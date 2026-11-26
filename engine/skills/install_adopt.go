@@ -72,7 +72,7 @@ func PlanAdopt(in InstallInput) (InstallPlan, []string) {
 			continue
 		}
 		if present == 0 {
-			refuse("skill %s is not installed in this project (neither %s exists), so there is nothing to adopt; run `labdrian skills install --project-id %s`", sk.ID, projectTargetDirs(sk.ID), in.ProjectID)
+			refuse("skill %s is not installed in this project (%s does not exist), so there is nothing to adopt; run `labdrian skills install --project-id %s`", sk.ID, projectTargetDirs(sk.ID), in.ProjectID)
 			continue
 		}
 		installs = append(installs, desired)
@@ -100,7 +100,7 @@ func projectTargetDirs(id string) string {
 	for _, t := range projectTargets {
 		dirs = append(dirs, t.Dir+"/"+id)
 	}
-	return strings.Join(dirs, " nor ")
+	return strings.Join(dirs, ", ")
 }
 
 // checkAdoptable looks at the skill in each runtime directory and reports how many

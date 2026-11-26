@@ -111,15 +111,10 @@ func projectTree(t *testing.T, root string) map[string]string {
 }
 
 // copyByHand puts the project skill in the project the way a person, or an install from before
-// records, would: both runtimes unless it is told which, and no record.
-func (w installCLIWorld) copyByHand(content string, runtimes ...string) {
+// records, would: no record.
+func (w installCLIWorld) copyByHand(content string) {
 	w.t.Helper()
-	if len(runtimes) == 0 {
-		runtimes = []string{".claude", ".agents"}
-	}
-	for _, runtime := range runtimes {
-		writeTestFile(w.t, filepath.Join(w.project, runtime, "skills", "proj", "SKILL.md"), content)
-	}
+	writeTestFile(w.t, filepath.Join(w.project, ".claude", "skills", "proj", "SKILL.md"), content)
 }
 
 var installVerbs = []struct {
@@ -141,8 +136,8 @@ func TestInstallTellsWhatItDidToEachSkill(t *testing.T) {
 	if r.stdout != "installed: proj\n" || r.stderr != "" || !reflect.DeepEqual(r.exits, []int{0}) {
 		t.Errorf("install = %q, %q, %v", r.stdout, r.stderr, r.exits)
 	}
-	if data, err := os.ReadFile(filepath.Join(w.project, ".agents", "skills", "proj", "SKILL.md")); err != nil || string(data) != overlaySkillMD("proj") {
-		t.Errorf("the .agents copy = %q, %v", data, err)
+	if data, err := os.ReadFile(filepath.Join(w.project, ".claude", "skills", "proj", "SKILL.md")); err != nil || string(data) != overlaySkillMD("proj") {
+		t.Errorf("the .claude copy = %q, %v", data, err)
 	}
 	r = w.run(skillsInstall, deps, w.args("install")...)
 	if r.stdout != "unchanged: proj\n" || !reflect.DeepEqual(r.exits, []int{0}) {
@@ -160,18 +155,6 @@ func TestInstallSaysWhenTheRegistryAdmitsNothingToTheProject(t *testing.T) {
 	r := w.run(skillsInstall, w.deps(noopOverlayLocker{}), "install", "--registry", w.reg, "--source-root", w.root, "--project-id", "nobody")
 	if r.stdout != "no project-scoped skills admitted for project \"nobody\"\n" || r.stderr != "" || !reflect.DeepEqual(r.exits, []int{0}) {
 		t.Errorf("install = %q, %q, %v", r.stdout, r.stderr, r.exits)
-	}
-}
-
-func TestAdoptTellsTheNoteForTheRuntimeThatDoesNotHaveTheSkill(t *testing.T) {
-	w := newInstallCLIWorld(t)
-	w.copyByHand(overlaySkillMD("proj"), ".claude")
-
-	r := w.run(skillsAdopt, w.deps(noopOverlayLocker{}), w.args("adopt")...)
-
-	want := "adopted: proj\nnote: .agents/skills/proj is not installed; run `labdrian skills install --project-id p` to add it\n"
-	if r.stdout != want || r.stderr != "" || !reflect.DeepEqual(r.exits, []int{0}) {
-		t.Errorf("exit %v, stdout %q, stderr %q, want stdout %q and nothing on stderr", r.exits, r.stdout, r.stderr, want)
 	}
 }
 

@@ -75,12 +75,12 @@ func TestUninstall_ReportsADirectoryItCouldNotRemoveWithTheCause(t *testing.T) {
 	if err := ExecuteInstallPlan(plan, f.root, testProjectFS()); err != nil {
 		t.Fatal(err)
 	}
-	stuck := filepath.Join(f.root, ".agents", "skills", "pdf")
+	stuck := filepath.Join(f.root, ".claude", "skills", "pdf")
 
 	kept := RemoveEmptySkillDirs(refusingDirRemoval{testProjectFS(), stuck}, f.root, plan)
 
-	if len(kept) != 1 || kept[0].Path != ".agents/skills/pdf" || !errors.Is(kept[0].Err, os.ErrPermission) {
-		t.Errorf("kept = %+v, want .agents/skills/pdf with the permission error", kept)
+	if len(kept) != 1 || kept[0].Path != ".claude/skills/pdf" || !errors.Is(kept[0].Err, os.ErrPermission) {
+		t.Errorf("kept = %+v, want .claude/skills/pdf with the permission error", kept)
 	}
 }
 
@@ -108,8 +108,8 @@ func TestUninstall_RemovesEveryRecordedFileTheRecordAndTheSkillDirectories(t *te
 	if got := statusOf(plan, "pdf"); got != InstallUninstalled {
 		t.Errorf("status = %q, want %q", got, InstallUninstalled)
 	}
-	if len(plan.Deletes) != 4 {
-		t.Errorf("the plan removes %d files, want the 4 recorded ones (2 files in 2 runtimes)", len(plan.Deletes))
+	if len(plan.Deletes) != 2 {
+		t.Errorf("the plan removes %d files, want the 2 recorded ones", len(plan.Deletes))
 	}
 }
 
@@ -132,12 +132,12 @@ func TestUninstall_TheLastRecordLeavesTheLockFile(t *testing.T) {
 func TestUninstall_RefusesAnEditedFileAndRemovesNothing(t *testing.T) {
 	f := newOwnFixture(t)
 	f.install(skill("pdf", pdfV1))
-	f.write(".agents/skills/pdf/references/guide.md", "my notes\n")
+	f.write(".claude/skills/pdf/references/guide.md", "my notes\n")
 	before := f.snapshot()
 
 	_, refusals := f.planUninstall("pdf")
 
-	refusedWith(t, refusals, "skills uninstall", ".agents/skills/pdf/references/guide.md", "was edited")
+	refusedWith(t, refusals, "skills uninstall", ".claude/skills/pdf/references/guide.md", "was edited")
 	assertSameTree(t, before, f.snapshot())
 }
 
@@ -189,9 +189,6 @@ func TestUninstall_LeavesAnUnrecordedFileAndTheDirectoryThatHoldsIt(t *testing.T
 	if f.exists(".claude/skills/pdf/SKILL.md") || f.exists(".claude/skills/pdf/references/guide.md") {
 		t.Error("a recorded file was left")
 	}
-	if f.exists(".agents/skills/pdf") {
-		t.Error(".agents/skills/pdf is still there, although it held only recorded files")
-	}
 	if want := []string{".claude/skills/pdf"}; strings.Join(kept, ",") != strings.Join(want, ",") {
 		t.Errorf("kept = %v, want %v", kept, want)
 	}
@@ -200,14 +197,11 @@ func TestUninstall_LeavesAnUnrecordedFileAndTheDirectoryThatHoldsIt(t *testing.T
 	}
 }
 
-// A runtime directory that is gone, or a recorded file someone already deleted, leaves nothing to
-// remove there; the rest is removed as usual.
-func TestUninstall_ToleratesARuntimeDirectoryOrAFileThatIsAlreadyGone(t *testing.T) {
+// A recorded file someone already deleted leaves nothing to remove there; the rest is removed as
+// usual.
+func TestUninstall_ToleratesAFileThatIsAlreadyGone(t *testing.T) {
 	f := newOwnFixture(t)
 	f.install(skill("pdf", pdfV1))
-	if err := os.RemoveAll(filepath.Join(f.root, ".agents", "skills", "pdf")); err != nil {
-		t.Fatal(err)
-	}
 	if err := os.Remove(filepath.Join(f.root, ".claude", "skills", "pdf", "references", "guide.md")); err != nil {
 		t.Fatal(err)
 	}
@@ -217,7 +211,7 @@ func TestUninstall_ToleratesARuntimeDirectoryOrAFileThatIsAlreadyGone(t *testing
 	if len(plan.Deletes) != 1 {
 		t.Errorf("the plan removes %d files, want the one still there", len(plan.Deletes))
 	}
-	if f.exists(".claude/skills/pdf") || f.exists(".agents/skills/pdf") {
+	if f.exists(".claude/skills/pdf") {
 		t.Error("a skill directory is still there")
 	}
 	if len(kept) != 0 || len(f.lock().Installs) != 0 {

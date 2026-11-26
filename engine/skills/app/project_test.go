@@ -86,7 +86,7 @@ func (w *projectWorld) target(runtime string) string {
 // nothingWritten says a refusal left the project as the fixture made it, the decoy included.
 func (w *projectWorld) nothingWritten() {
 	w.t.Helper()
-	for _, rel := range []string{".claude", ".agents", ".labdrian"} {
+	for _, rel := range []string{".claude", ".labdrian"} {
 		if _, err := os.Stat(filepath.Join(w.root, rel)); !errors.Is(err, fs.ErrNotExist) {
 			w.t.Errorf("%s must not exist after a refusal (stat err = %v)", rel, err)
 		}
@@ -120,16 +120,13 @@ func TestProjectRegisterWritesEveryTargetAndTheLockLast(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantPaths := []string{".claude/skills/" + tidyID + "/SKILL.md", ".agents/skills/" + tidyID + "/SKILL.md", skills.ProjectLockRelPath}
+	wantPaths := []string{".claude/skills/" + tidyID + "/SKILL.md", skills.ProjectLockRelPath}
 	if strings.Join(res.Wrote, "|") != strings.Join(wantPaths, "|") || len(res.Planned) != 0 {
 		t.Errorf("Wrote = %v, Planned = %v, want %v written", res.Wrote, res.Planned, wantPaths)
 	}
 	written := read(t, w.target("claude"))
 	if res.SHA256 != skills.HashSkill([]byte(written)) || res.Revision != 1 {
 		t.Errorf("SHA256 = %q, Revision = %d, want the digest of what was written and revision 1", res.SHA256, res.Revision)
-	}
-	if read(t, w.target("agents")) != written {
-		t.Error("the two runtimes do not hold the same bytes")
 	}
 	if got := read(t, w.decoy); got != w.decoyRaw {
 		t.Errorf("the decoy lock file changed to %q", got)
@@ -142,7 +139,7 @@ func TestProjectRegisterDryRunSaysThePlanAndWritesNothing(t *testing.T) {
 
 	res, err := w.register(true)
 
-	want := []string{".claude/skills/" + tidyID + "/SKILL.md", ".agents/skills/" + tidyID + "/SKILL.md", skills.ProjectLockRelPath}
+	want := []string{".claude/skills/" + tidyID + "/SKILL.md", skills.ProjectLockRelPath}
 	if err != nil || strings.Join(res.Planned, "|") != strings.Join(want, "|") || len(res.Wrote) != 0 || res.SHA256 != "" || res.Revision != 0 {
 		t.Fatalf("ProjectRegister = %+v, %v, want only the plan %v", res, err, want)
 	}
@@ -292,11 +289,11 @@ func TestProjectReviseReplacesTheSkillOfTheAgentAndBumpsItsRevision(t *testing.T
 
 	res, err := w.revise(false)
 
-	if err != nil || res.Revision != 2 || len(res.Wrote) != 3 || res.SHA256 != skills.HashSkill([]byte(read(t, w.target("claude")))) {
-		t.Fatalf("ProjectRevise = %+v, %v, want revision 2, three paths and the digest of the new bytes", res, err)
+	if err != nil || res.Revision != 2 || len(res.Wrote) != 2 || res.SHA256 != skills.HashSkill([]byte(read(t, w.target("claude")))) {
+		t.Fatalf("ProjectRevise = %+v, %v, want revision 2, two paths and the digest of the new bytes", res, err)
 	}
-	if !strings.Contains(read(t, w.target("agents")), "Recheck a worktree") {
-		t.Error("the revised bytes are not in the second runtime")
+	if !strings.Contains(read(t, w.target("claude")), "Recheck a worktree") {
+		t.Error("the revised bytes are not in the skill")
 	}
 }
 
@@ -306,7 +303,7 @@ func TestProjectReviseDryRunSaysThePlanAndWritesNothing(t *testing.T) {
 
 	res, err := w.revise(true)
 
-	if err != nil || len(res.Planned) != 3 || res.Planned[2] != skills.ProjectLockRelPath || len(res.Wrote) != 0 {
+	if err != nil || len(res.Planned) != 2 || res.Planned[1] != skills.ProjectLockRelPath || len(res.Wrote) != 0 {
 		t.Fatalf("ProjectRevise = %+v, %v, want the plan, the lock last", res, err)
 	}
 	sameTree(t, before, w.snapshot())
@@ -376,11 +373,11 @@ func TestProjectRetireRemovesTheSkillAndItsLockEntry(t *testing.T) {
 
 	res, err := w.retire(tidyID, false)
 
-	want := []string{".claude/skills/" + tidyID + "/SKILL.md", ".agents/skills/" + tidyID + "/SKILL.md"}
+	want := []string{".claude/skills/" + tidyID + "/SKILL.md"}
 	if err != nil || strings.Join(res.Removed, "|") != strings.Join(want, "|") {
 		t.Fatalf("ProjectRetire = %+v, %v, want %v removed", res, err, want)
 	}
-	for _, runtime := range []string{"claude", "agents"} {
+	for _, runtime := range []string{"claude"} {
 		if _, err := os.Stat(w.target(runtime)); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("%s: the skill must be removed, stat err = %v", runtime, err)
 		}
@@ -400,8 +397,8 @@ func TestProjectRetireDryRunSaysThePlanAndWritesNothing(t *testing.T) {
 
 	res, err := w.retire(tidyID, true)
 
-	if err != nil || len(res.Planned) != 3 || res.Planned[2] != skills.ProjectLockRelPath || len(res.Removed) != 0 {
-		t.Fatalf("ProjectRetire = %+v, %v, want the two deletions and the lock", res, err)
+	if err != nil || len(res.Planned) != 2 || res.Planned[1] != skills.ProjectLockRelPath || len(res.Removed) != 0 {
+		t.Fatalf("ProjectRetire = %+v, %v, want the deletion and the lock", res, err)
 	}
 	sameTree(t, before, w.snapshot())
 }
@@ -611,8 +608,8 @@ func TestProjectRetireWorksOnAnUncleanSpellingOfTheRoot(t *testing.T) {
 
 	res, err := ProjectRetire(w.ports(), ProjectRetireInput{ProjectRoot: unclean, RegistryPath: projectRegistryPath, ID: tidyID, Reason: "human-request"})
 
-	if err != nil || len(res.Removed) != 2 {
-		t.Fatalf("ProjectRetire = %+v, %v, want both files removed", res, err)
+	if err != nil || len(res.Removed) != 1 {
+		t.Fatalf("ProjectRetire = %+v, %v, want the file removed", res, err)
 	}
 	if _, err := os.Stat(w.target("claude")); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("the skill is still there: %v", err)

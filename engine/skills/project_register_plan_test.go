@@ -97,7 +97,6 @@ func TestPlanProjectRegister_PlansEveryTarget(t *testing.T) {
 
 	wantRels := []string{
 		".claude/skills/" + id + "/SKILL.md",
-		".agents/skills/" + id + "/SKILL.md",
 	}
 	for i, want := range wantRels {
 		w := plan.Writes[i]
@@ -828,7 +827,7 @@ func TestPlanProjectRegister_IdentityBranchesThroughThePlanner(t *testing.T) {
 // destination" — was enforced LEXICALLY only: underSkillsDir inspects the
 // repo-relative string, and the resolved containment check only proves the
 // destination is inside the root, never that it is outside <root>/skills. So
-// with `.claude/skills` (or `.agents/skills`) a symlink to the project's own
+// with `.claude/skills` a symlink to the project's own
 // `skills/` tree, the registration was ACCEPTED and its bytes would have
 // physically landed in the source tree decision (f) protects.
 func TestPlanProjectRegister_RefusesDestinationResolvingIntoSkillsTree(t *testing.T) {
@@ -856,22 +855,6 @@ func TestPlanProjectRegister_RefusesDestinationResolvingIntoSkillsTree(t *testin
 		if underSkillsDir(".claude/skills/tidy-worktree/SKILL.md") {
 			t.Fatal("precondition: the lexical guard was expected to admit the destination")
 		}
-
-		plan, err := PlanProjectRegister(in)
-		if err == nil {
-			t.Fatalf("expected a refusal, got a plan with %d writes", len(plan.Writes))
-		}
-		if !strings.Contains(err.Error(), "resolves into the project's own skills/ tree") {
-			t.Errorf("refusal %q does not name the resolved skills/ tree reason", err.Error())
-		}
-		if len(plan.Writes) != 0 || plan.Lock.Rel != "" {
-			t.Errorf("a refusal must return the zero plan, got %+v", plan)
-		}
-	})
-
-	t.Run("symlinked_agents_skills", func(t *testing.T) {
-		in := registerInput(t, "tidy-worktree")
-		linkSkills(t, in.ProjectRoot, ".agents/skills")
 
 		plan, err := PlanProjectRegister(in)
 		if err == nil {
@@ -1035,48 +1018,6 @@ func TestPlanProjectRegister_RefusesLockTargetWithDotDotSegments(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "outside the project root") {
 		t.Errorf("refusal %q does not name the lexical containment reason", err.Error())
-	}
-	if len(plan.Writes) != 0 || plan.Lock.Rel != "" {
-		t.Errorf("a refusal must return the zero plan, got %+v", plan)
-	}
-}
-
-// TestPlanProjectRegister_RefusesAliasedTargets closes ALIAS-1 (review round
-// 2, carried to slice 3b-ii): the two FIXED targets are distinct strings, but
-// nothing stopped them resolving to the SAME physical directory — with
-// `<root>/.agents` a symlink to `<root>/.claude`, both destinations name one
-// file on disk.
-//
-// The registration is REFUSED rather than collapsed to a single write. Two
-// reasons decide it: (1) the lock would record two targets for one file, so
-// EvaluateOwnership would later read the same bytes twice and a human deleting
-// "one" copy would appear to have deleted both; (2) rollback's headline
-// guarantee — the pre-run tree comes back byte-identical — becomes
-// conditionally false, because the second planned write would silently
-// overwrite the first and only one of the two removals can succeed. A refusal
-// keeps both properties unconditional, and an aliased `.agents` is an unusual
-// project layout the human can undo, not a state the tool should guess at.
-func TestPlanProjectRegister_RefusesAliasedTargets(t *testing.T) {
-	in := registerInput(t, "tidy-worktree")
-	root := filepath.Clean(in.ProjectRoot)
-	if err := os.MkdirAll(filepath.Join(root, ".claude"), 0o755); err != nil {
-		t.Fatalf("mkdir .claude: %v", err)
-	}
-	// Precondition: without the alias this exact input plans cleanly, so the
-	// refusal below can only be about the alias.
-	if _, err := PlanProjectRegister(in); err != nil {
-		t.Fatalf("precondition: the un-aliased input must plan cleanly, got %v", err)
-	}
-	if err := os.Symlink(filepath.Join(root, ".claude"), filepath.Join(root, ".agents")); err != nil {
-		t.Fatalf("symlink .agents -> .claude: %v", err)
-	}
-
-	plan, err := PlanProjectRegister(in)
-	if err == nil {
-		t.Fatalf("expected a refusal for two targets resolving to one file, got a plan with %d writes", len(plan.Writes))
-	}
-	if !strings.Contains(err.Error(), "resolve to the same file") {
-		t.Errorf("refusal %q does not name the aliasing reason", err.Error())
 	}
 	if len(plan.Writes) != 0 || plan.Lock.Rel != "" {
 		t.Errorf("a refusal must return the zero plan, got %+v", plan)

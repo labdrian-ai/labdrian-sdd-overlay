@@ -3,7 +3,6 @@ $ skills project-register --project-root <WORLD>/project --candidate procedural/
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .agents/skills/tidy-worktree/SKILL.md
 wrote: .labdrian/procedural-skills.lock.json
 sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
 revision: 1
@@ -20,8 +19,7 @@ revision: 1
       "sha256": "61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57",
       "revision": 1,
       "targets": [
-        ".claude/skills/tidy-worktree/SKILL.md",
-        ".agents/skills/tidy-worktree/SKILL.md"
+        ".claude/skills/tidy-worktree/SKILL.md"
       ]
     }
   ]
@@ -37,7 +35,6 @@ $ skills project-revise --project-root <WORLD>/project --candidate procedural/ca
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .agents/skills/tidy-worktree/SKILL.md
 wrote: .labdrian/procedural-skills.lock.json
 sha256: b86b925b9f904a6c8d50f94cce621207a47b33632be6bb9a3b9d064274390ab4
 revision: 2
@@ -47,7 +44,6 @@ $ skills project-retire --project-root <WORLD>/project --registry <WORLD>/overla
 exit: 0
 --- stdout ---
 removed: .claude/skills/tidy-worktree/SKILL.md
-removed: .agents/skills/tidy-worktree/SKILL.md
 --- stderr ---
 
 --- project/.labdrian/procedural-skills.lock.json ---

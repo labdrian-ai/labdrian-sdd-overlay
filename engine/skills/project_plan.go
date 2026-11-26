@@ -15,7 +15,6 @@ type ProjectTarget struct{ Name, Dir string }
 // document.
 var projectTargets = []ProjectTarget{
 	{"claude", ".claude/skills"},
-	{"agents", ".agents/skills"},
 }
 
 // ProjectFileMode is the mode of every file a project registration writes:

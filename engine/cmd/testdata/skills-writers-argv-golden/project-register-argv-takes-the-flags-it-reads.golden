@@ -3,7 +3,6 @@ $ skills project-register --dry-run --registry <WORLD>/overlay/skills.registry.y
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .agents/skills/tidy-worktree/SKILL.md
 plan: .labdrian/procedural-skills.lock.json
 --- stderr ---
 
@@ -12,7 +11,6 @@ $ skills project-register --dry-run --project-root <WORLD>/project --candidate p
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .agents/skills/tidy-worktree/SKILL.md
 plan: .labdrian/procedural-skills.lock.json
 --- stderr ---
 
@@ -21,7 +19,6 @@ $ skills project-register <WORLD>/drafts/tidy/SKILL.md --dry-run --project-root 
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .agents/skills/tidy-worktree/SKILL.md
 plan: .labdrian/procedural-skills.lock.json
 --- stderr ---
 
@@ -30,7 +27,6 @@ $ skills project-register --dry-run --project-root <WORLD>/absent --project-root
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .agents/skills/tidy-worktree/SKILL.md
 plan: .labdrian/procedural-skills.lock.json
 --- stderr ---
 
@@ -39,7 +35,6 @@ $ skills project-register --dry-run --project-root <WORLD>/project --candidate f
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .agents/skills/tidy-worktree/SKILL.md
 plan: .labdrian/procedural-skills.lock.json
 --- stderr ---
 
@@ -48,7 +43,6 @@ $ skills project-register --dry-run --dry-run --project-root <WORLD>/project --c
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .agents/skills/tidy-worktree/SKILL.md
 plan: .labdrian/procedural-skills.lock.json
 --- stderr ---
 
@@ -57,7 +51,6 @@ $ skills project-register --dry-run --project-root <WORLD>/project --candidate p
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .agents/skills/tidy-worktree/SKILL.md
 plan: .labdrian/procedural-skills.lock.json
 --- stderr ---
 

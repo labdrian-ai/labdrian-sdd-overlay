@@ -19,7 +19,6 @@ type projectRevisionFixture struct {
 	root      string
 	lockPath  string
 	first     string
-	second    string
 	oldSkill  []byte
 	oldLock   []byte
 	draftPath string
@@ -57,7 +56,6 @@ func newProjectRevisionFixture(t *testing.T, id string) projectRevisionFixture {
 		root:      in.ProjectRoot,
 		lockPath:  plan.Lock.Abs,
 		first:     plan.Writes[0].Abs,
-		second:    plan.Writes[1].Abs,
 		oldSkill:  oldSkill,
 		oldLock:   oldLock,
 		draftPath: draftPath,
@@ -177,7 +175,7 @@ func TestPlanProjectRevise_HashMatchBumpsRevisionAndHash(t *testing.T) {
 	if len(lock.Skills) != 1 || lock.Skills[0].Revision != 2 || lock.Skills[0].SHA256 != plan.SHA256 {
 		t.Errorf("revised lock entry = %+v, want revision 2 and hash %q", lock.Skills, plan.SHA256)
 	}
-	for _, target := range []string{f.first, f.second} {
+	for _, target := range []string{f.first} {
 		data, err := os.ReadFile(target)
 		if err != nil {
 			t.Fatalf("read revised target %q: %v", target, err)
@@ -212,8 +210,8 @@ func TestExecuteProjectRevisePlan_RollbackRestoresBackups(t *testing.T) {
 	assertSameTree(t, before, snapshotTree(t, f.root))
 }
 
-// TestPlanProjectRevise_RefusesDestinationsThatResolveToOneFile: two targets of the skill, or a
-// target and the lock, that name one physical file would overwrite each other. The revision is
+// TestPlanProjectRevise_RefusesDestinationsThatResolveToOneFile: the target of the skill and
+// the lock, if they name one physical file, would overwrite each other. The revision is
 // refused, naming both.
 func TestPlanProjectRevise_RefusesDestinationsThatResolveToOneFile(t *testing.T) {
 	f := newProjectRevisionFixture(t, "tidy-worktree")
@@ -225,7 +223,6 @@ func TestPlanProjectRevise_RefusesDestinationsThatResolveToOneFile(t *testing.T)
 		path, as     string
 		wantNameBoth []string
 	}{
-		{"two_targets", f.second, f.first, []string{projectTargets[0].Dir, projectTargets[1].Dir}},
 		{"target_and_lock", f.lockPath, f.first, []string{projectTargets[0].Dir, ProjectLockRelPath}},
 	}
 	for _, tc := range cases {

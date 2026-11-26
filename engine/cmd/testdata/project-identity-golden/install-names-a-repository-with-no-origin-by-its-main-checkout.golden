@@ -10,10 +10,6 @@ installed: by-directory
 .git/HEAD (21 bytes)
 .git/config (36 bytes)
 sub/
-sub/.agents/
-sub/.agents/skills/
-sub/.agents/skills/by-directory/
-sub/.agents/skills/by-directory/SKILL.md (302 bytes)
 sub/.claude/
 sub/.claude/skills/
 sub/.claude/skills/by-directory/
@@ -29,10 +25,6 @@ installed: by-directory
 --- stderr ---
 
 --- tree of feature-x ---
-.agents/
-.agents/skills/
-.agents/skills/by-directory/
-.agents/skills/by-directory/SKILL.md
 .claude/
 .claude/skills/
 .claude/skills/by-directory/

@@ -33,7 +33,7 @@ $ skills adopt --registry <WORLD>/overlay/skills.registry.yaml --source-root <WO
 exit: 1
 --- stdout ---
 --- stderr ---
-error: skills adopt: skill by-choice is not installed in this project (neither .claude/skills/by-choice nor .agents/skills/by-choice exists), so there is nothing to adopt; run `labdrian skills install --project-id chosen`
+error: skills adopt: skill by-choice is not installed in this project (.claude/skills/by-choice does not exist), so there is nothing to adopt; run `labdrian skills install --project-id chosen`
 error: skills adopt: refused, so nothing was adopted
 
 # a renamed checkout of the same origin is the same project: adopt asks for its skill, which is not installed there
@@ -41,6 +41,6 @@ $ skills adopt --registry <WORLD>/overlay/skills.registry.yaml --source-root <WO
 exit: 1
 --- stdout ---
 --- stderr ---
-error: skills adopt: skill by-origin is not installed in this project (neither .claude/skills/by-origin nor .agents/skills/by-origin exists), so there is nothing to adopt; run `labdrian skills install --project-id github.com/acme/demo`
+error: skills adopt: skill by-origin is not installed in this project (.claude/skills/by-origin does not exist), so there is nothing to adopt; run `labdrian skills install --project-id github.com/acme/demo`
 error: skills adopt: refused, so nothing was adopted
 

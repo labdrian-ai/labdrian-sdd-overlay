@@ -30,7 +30,7 @@ func TestUninstallRemovesWhatInstallWroteAndSaysEachFile(t *testing.T) {
 
 	r := w.run(skillsUninstall, deps, "uninstall", "proj")
 
-	want := "removed: .claude/skills/proj/SKILL.md\nremoved: .agents/skills/proj/SKILL.md\nuninstalled: proj\n"
+	want := "removed: .claude/skills/proj/SKILL.md\nuninstalled: proj\n"
 	if r.stdout != want || r.stderr != "" || !reflect.DeepEqual(r.exits, []int{0}) {
 		t.Errorf("exit %v, stdout %q, stderr %q, want stdout %q", r.exits, r.stdout, r.stderr, want)
 	}
@@ -55,7 +55,7 @@ func TestUninstallDryRunSaysWhatItWouldRemoveAndChangesNothing(t *testing.T) {
 
 	r := w.run(skillsUninstall, deps, "uninstall", "--dry-run", "proj")
 
-	want := "plan: remove .claude/skills/proj/SKILL.md\nplan: remove .agents/skills/proj/SKILL.md\nplan: update .labdrian/procedural-skills.lock.json (drops the install record of proj; the file stays)\n"
+	want := "plan: remove .claude/skills/proj/SKILL.md\nplan: update .labdrian/procedural-skills.lock.json (drops the install record of proj; the file stays)\n"
 	if r.stdout != want || r.stderr != "" || !reflect.DeepEqual(r.exits, []int{0}) {
 		t.Errorf("exit %v, stdout %q, stderr %q, want stdout %q", r.exits, r.stdout, r.stderr, want)
 	}
@@ -83,16 +83,16 @@ func TestUninstallRefusesAnEditedFileNamingItAndRemovesNothing(t *testing.T) {
 
 func TestUninstallKeepsAndNamesADirectoryThatHoldsFilesInstallDidNotWrite(t *testing.T) {
 	w, deps := installedWorld(t)
-	writeTestFile(t, filepath.Join(w.project, ".agents", "skills", "proj", "notes.md"), "mine\n")
+	writeTestFile(t, filepath.Join(w.project, ".claude", "skills", "proj", "notes.md"), "mine\n")
 
 	r := w.run(skillsUninstall, deps, "uninstall", "proj")
 
-	want := "removed: .claude/skills/proj/SKILL.md\nremoved: .agents/skills/proj/SKILL.md\n" +
-		"note: kept .agents/skills/proj: it holds files skills install did not write\nuninstalled: proj\n"
+	want := "removed: .claude/skills/proj/SKILL.md\n" +
+		"note: kept .claude/skills/proj: it holds files skills install did not write\nuninstalled: proj\n"
 	if r.stdout != want || r.code() != 0 {
 		t.Errorf("exit %d, stdout %q, stderr %q, want stdout %q", r.code(), r.stdout, r.stderr, want)
 	}
-	if got := w.tree()[".agents/skills/proj/notes.md"]; got != "mine\n" {
+	if got := w.tree()[".claude/skills/proj/notes.md"]; got != "mine\n" {
 		t.Errorf("the unrecorded file holds %q", got)
 	}
 }
@@ -112,12 +112,12 @@ func (s stuckDir) Remove(name string) error {
 
 func TestUninstallNamesTheCauseOfADirectoryItCouldNotRemove(t *testing.T) {
 	w, deps := installedWorld(t)
-	deps.Project = stuckDir{deps.Project, filepath.Join(w.project, ".agents", "skills", "proj")}
+	deps.Project = stuckDir{deps.Project, filepath.Join(w.project, ".claude", "skills", "proj")}
 
 	r := w.run(skillsUninstall, deps, "uninstall", "proj")
 
-	want := "removed: .claude/skills/proj/SKILL.md\nremoved: .agents/skills/proj/SKILL.md\n" +
-		"note: kept .agents/skills/proj: it could not be removed (permission denied); it holds nothing skills install recorded, so remove it by hand\n" +
+	want := "removed: .claude/skills/proj/SKILL.md\n" +
+		"note: kept .claude/skills/proj: it could not be removed (permission denied); it holds nothing skills install recorded, so remove it by hand\n" +
 		"uninstalled: proj\n"
 	if r.stdout != want || r.code() != 0 {
 		t.Errorf("exit %d, stdout %q, stderr %q, want stdout %q", r.code(), r.stdout, r.stderr, want)

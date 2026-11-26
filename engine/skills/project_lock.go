@@ -44,9 +44,9 @@ type ProjectLock struct {
 
 // ProjectInstallEntry records one registry skill `skills install` wrote into the
 // project: its id and, for every file of it, what the file held when it was written.
-// The same files, with the same digests, are in each target directory
-// (.claude/skills/<id>/ and .agents/skills/<id>/); which targets they are is the
-// fixed projectTargets table, not a field, as it is for a procedural skill.
+// The same files, with the same digests, are in the target directory
+// (.claude/skills/<id>/); which target it is is the fixed projectTargets table, not a field,
+// as it is for a procedural skill.
 type ProjectInstallEntry struct {
 	ID    string               `json:"id"`
 	Files []ProjectInstallFile `json:"files"`

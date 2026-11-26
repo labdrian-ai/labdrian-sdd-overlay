@@ -56,7 +56,7 @@ func TestDocsDescribeTheSkillsLockAndTheBusyExit(t *testing.T) {
 			// Two locks can each be waited for, so the wait can be twice the bound.
 			"twice the lock bound",
 			// What install does with what it does not own, and adopt.
-			".agents/skills",
+			".claude/skills",
 			"only what it installed",
 			"hand-edited",
 			"skills adopt",

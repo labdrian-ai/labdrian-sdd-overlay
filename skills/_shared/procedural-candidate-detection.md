@@ -513,21 +513,11 @@ ownership.
 ## 10. Runtime targets
 
 Project-tier registration (`procedural-skill-registration`) writes exactly
-two fixed target directories, one `SKILL.md` per directory, and never a
-third. `.pi/skills/` is never written by this capability.
+one fixed target directory, one `SKILL.md` in it, and never another.
 
 | Directory | Runtime(s) | Status | Evidence |
 |---|---|---|---|
 | `.claude/skills/` | Claude Code | verified | Claude Code loads project skills from `.claude/skills/<id>/SKILL.md` directly; no trust prompt applies. |
-| `.agents/skills/` | Pi (always, after project trust); Codex (discovery and body loading, on this host) | verified | Pi: installed Pi docs (`docs/security.md`, `docs/skills.md`) list project `.agents/skills` as a trust-requiring resource; project skills load only after trust. Codex: `codex-smoke.md` (2026-09-18, Codex 0.148.0) recorded verdict `PASS`, scoped to discovery of `.agents/skills/<id>/` (name and description exposed in Codex's skill list); loading the skill body was inconclusive then, because the body-read probe hit a host filesystem-sandbox limitation, not a discovery failure, and was verified live on 2026-09-28 (Codex 0.148.0): with a nonce present only in a project skill's body, `codex exec` read `.agents/skills/<id>/SKILL.md` through its own sandboxed shell and answered the exact nonce, after three host-side causes were fixed without weakening the sandbox (record: `odd/tasks/phase5-closeout.md`, C4). |
-
-**Pi trust note**: writing to `.agents/skills/` in a project Pi has not yet
-trusted makes Pi prompt for project trust once, on its next start, under the
-default `defaultProjectTrust: ask`; a non-interactive Pi run ignores the
-skill until the project is trusted. This is the accepted, disclosed cost of
-writing one Pi-visible copy (revised decision (e)); it also means Pi never
-sees a duplicate skill name for the same procedural skill. Every successful
-`project-register` run prints a `note:` line disclosing this (section 11).
 
 ## 11. Registration and commit procedure
 
@@ -556,9 +546,8 @@ at the first refusal.
    must print nothing. An ignored target refuses, and `git add -f` is
    forbidden: a skill git cannot see is a skill no reviewer can see.
 6. **Write.** The same command without `--dry-run` prints `wrote: <rel>` per
-   path, then `sha256: <hex>`, then `revision: <n>`, and finally the Pi
-   trust `note:` line. The `wrote:` set is the pathspec for every step
-   below.
+   path, then `sha256: <hex>`, then `revision: <n>`. The `wrote:` set is
+   the pathspec for every step below.
 7. **Stage with an explicit pathspec.** `git -C R add -- <wrote paths>`, then `git -C R diff --cached --name-only` must equal the wrote set exactly. On a mismatch, run `git -C R restore --staged -- <wrote paths>` and refuse.
 8. **Commit with an explicit pathspec.** `git -C R commit -m "<conventional message>" -- <wrote paths>`.
    Messages: `feat(skills): register project skill <id>`, `feat(skills): revise project skill <id>` or `chore(skills): retire project skill <id>`.
@@ -603,13 +592,6 @@ For every wrote path absent from `HEAD` (including newly staged `SKILL.md` files
 The lock follows the same classification: an existing lock is restored with the tracked-path command; a first-run lock is unstaged and hash-verified before deletion.
 After these operations, `git -C R diff --cached --name-only` must show no wrote path, and every wrote path that existed in `HEAD` must match `HEAD` in both the index and worktree. The recovery must leave unrelated staged or worktree changes untouched.
 `git clean` and `git reset --hard` are never used.
-
-### The Pi trust note
-
-Every successful run prints `note: Pi loads .agents/skills only after the project is trusted; Pi may prompt once for project trust.` as its last line,
-the disclosure section 10 requires. The agent relays every `note:` line to the user and never uses one as a pathspec.
-A refusal and a `--dry-run` both print no `note:` line, because neither one
-creates the consequence it discloses.
 
 ## Acceptance checklist (procedural-skill-registration, executed during `sdd-verify`)
 

@@ -7,19 +7,6 @@ installed: only-demo
 --- stderr ---
 
 --- state of demo ---
-.agents/
-.agents/skills/
-.agents/skills/only-demo/
-.agents/skills/only-demo/SKILL.md 0644 296 a4d04cee6b49
-.agents/skills/tidy-notes/
-.agents/skills/tidy-notes/SKILL.md 0644 298 46b5a07e78bd
-.agents/skills/tidy-notes/bin/
-.agents/skills/tidy-notes/bin/run.sh 0644 19 f5dd87fa1cf3
-.agents/skills/tidy-notes/references/
-.agents/skills/tidy-notes/references/nested/
-.agents/skills/tidy-notes/references/nested/gone.md 0644 33 69c4e0827f74
-.agents/skills/tidy-notes/references/notes.md 0644 31 f4a77fd56f81
-.agents/skills/tidy-notes/references/old.md 0644 14 3ea75077c171
 .claude/
 .claude/skills/
 .claude/skills/only-demo/
@@ -45,17 +32,6 @@ unchanged: only-demo
 --- stderr ---
 
 --- state of demo ---
-.agents/
-.agents/skills/
-.agents/skills/only-demo/
-.agents/skills/only-demo/SKILL.md 0644 296 a4d04cee6b49
-.agents/skills/tidy-notes/
-.agents/skills/tidy-notes/SKILL.md 0644 298 46b5a07e78bd
-.agents/skills/tidy-notes/bin/
-.agents/skills/tidy-notes/bin/run.sh 0755 19 51d5cad9e6f3
-.agents/skills/tidy-notes/references/
-.agents/skills/tidy-notes/references/new.md 0644 6 3428719b7688
-.agents/skills/tidy-notes/references/notes.md 0644 31 f4a77fd56f81
 .claude/
 .claude/skills/
 .claude/skills/only-demo/
@@ -79,16 +55,6 @@ unchanged: only-demo
 --- stderr ---
 
 --- state of demo ---
-.agents/
-.agents/skills/
-.agents/skills/only-demo/
-.agents/skills/only-demo/SKILL.md 0644 296 a4d04cee6b49
-.agents/skills/tidy-notes/
-.agents/skills/tidy-notes/SKILL.md 0644 298 46b5a07e78bd
-.agents/skills/tidy-notes/bin/
-.agents/skills/tidy-notes/bin/run.sh 0755 19 51d5cad9e6f3
-.agents/skills/tidy-notes/references/
-.agents/skills/tidy-notes/references/notes.md 0644 31 f4a77fd56f81
 .claude/
 .claude/skills/
 .claude/skills/only-demo/

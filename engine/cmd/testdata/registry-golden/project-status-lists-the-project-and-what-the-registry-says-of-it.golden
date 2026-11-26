@@ -2,7 +2,6 @@ $ skills project-register --project-root <WORLD>/project --candidate procedural/
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .agents/skills/tidy-worktree/SKILL.md
 wrote: .labdrian/procedural-skills.lock.json
 sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
 revision: 1
@@ -12,7 +11,6 @@ $ skills project-register --project-root <WORLD>/project --candidate procedural/
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-two/SKILL.md
-wrote: .agents/skills/tidy-two/SKILL.md
 wrote: .labdrian/procedural-skills.lock.json
 sha256: 5aea37c0e4d9297242d06bd6245dcd9539c2ace9638b9b7f1d9e80f648898e38
 revision: 1

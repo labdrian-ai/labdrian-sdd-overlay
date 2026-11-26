@@ -5,10 +5,6 @@ installed: by-directory
 --- stderr ---
 
 --- tree of demo ---
-.agents/
-.agents/skills/
-.agents/skills/by-directory/
-.agents/skills/by-directory/SKILL.md (302 bytes)
 .claude/
 .claude/skills/
 .claude/skills/by-directory/

@@ -350,7 +350,7 @@ func TestSkillsClaimsStateTheirScope(t *testing.T) {
 	const fixtureOnly = "fixture overlay and a sandbox home"
 	for target, phrases := range map[string][]string{
 		capability.TargetClaude: {
-			"Project tier", "skills install and adopt", ".claude/skills and .agents/skills", "they own by hash",
+			"Project tier", "skills install and adopt", ".claude/skills", "they own by hash",
 			"project-register, revise, and retire", "locks serialize writers",
 			"Global tier: skills add needs an approval record", "labdrian apply deploys global skills, not the engine", fixtureOnly, "never the real skills",
 			"report-only and covers the project tier only", "No test observes a session loading a skill",

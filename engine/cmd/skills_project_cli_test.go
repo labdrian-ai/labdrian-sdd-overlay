@@ -176,7 +176,7 @@ func TestProjectRegisterTellsEachPathThenTheDigestAndTheRevision(t *testing.T) {
 		t.Fatalf("exit %d, stderr %q", r.code(), r.stderr)
 	}
 	lines := strings.Split(strings.TrimRight(r.stdout, "\n"), "\n")
-	wantRels := []string{".claude/skills/" + projectTidyID + "/SKILL.md", ".agents/skills/" + projectTidyID + "/SKILL.md", skills.ProjectLockRelPath}
+	wantRels := []string{".claude/skills/" + projectTidyID + "/SKILL.md", skills.ProjectLockRelPath}
 	if len(lines) != len(wantRels)+2 {
 		t.Fatalf("stdout = %q, want one wrote: line per path, then sha256 and revision", r.stdout)
 	}
@@ -189,8 +189,8 @@ func TestProjectRegisterTellsEachPathThenTheDigestAndTheRevision(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if lines[3] != "sha256: "+skills.HashSkill(written) || lines[4] != "revision: 1" {
-		t.Errorf("the closing lines are %q, want the digest of the bytes written, and revision 1 last", lines[3:])
+	if lines[2] != "sha256: "+skills.HashSkill(written) || lines[3] != "revision: 1" {
+		t.Errorf("the closing lines are %q, want the digest of the bytes written, and revision 1 last", lines[2:])
 	}
 	if got, _ := os.ReadFile(w.decoy); string(got) != w.decoyRaw {
 		t.Errorf("the decoy lock file changed to %q", got)
@@ -204,7 +204,7 @@ func TestProjectRegisterDryRunTellsThePlanAndNothingElse(t *testing.T) {
 
 	r := w.run(skillsProjectRegister, w.deps(noopOverlayLocker{}), w.registerArgs("--dry-run")...)
 
-	want := "plan: .claude/skills/" + projectTidyID + "/SKILL.md\nplan: .agents/skills/" + projectTidyID + "/SKILL.md\nplan: " + skills.ProjectLockRelPath + "\n"
+	want := "plan: .claude/skills/" + projectTidyID + "/SKILL.md\nplan: " + skills.ProjectLockRelPath + "\n"
 	if r.code() != 0 || r.stdout != want || r.stderr != "" {
 		t.Errorf("exit %d, stdout %q, stderr %q, want exit 0 and %q", r.code(), r.stdout, r.stderr, want)
 	}
@@ -255,12 +255,12 @@ func TestProjectReviseTellsEachPathTheDigestAndTheRevisionAndNoNote(t *testing.T
 	w.registered()
 
 	r := w.run(skillsProjectRevise, w.deps(noopOverlayLocker{}), w.reviseArgs("--dry-run")...)
-	if r.code() != 0 || !strings.HasSuffix(r.stdout, "plan: "+skills.ProjectLockRelPath+"\n") || strings.Count(r.stdout, "plan: ") != 3 {
+	if r.code() != 0 || !strings.HasSuffix(r.stdout, "plan: "+skills.ProjectLockRelPath+"\n") || strings.Count(r.stdout, "plan: ") != 2 {
 		t.Errorf("dry run: exit %d, stdout %q, stderr %q", r.code(), r.stdout, r.stderr)
 	}
 	r = w.run(skillsProjectRevise, w.deps(noopOverlayLocker{}), w.reviseArgs()...)
-	if r.code() != 0 || strings.Count(r.stdout, "wrote: ") != 3 || !strings.HasSuffix(r.stdout, "revision: 2\n") || strings.Contains(r.stdout, "note:") {
-		t.Errorf("revise: exit %d, stdout %q, stderr %q, want three paths, the digest and revision 2, and no note", r.code(), r.stdout, r.stderr)
+	if r.code() != 0 || strings.Count(r.stdout, "wrote: ") != 2 || !strings.HasSuffix(r.stdout, "revision: 2\n") || strings.Contains(r.stdout, "note:") {
+		t.Errorf("revise: exit %d, stdout %q, stderr %q, want two paths, the digest and revision 2, and no note", r.code(), r.stdout, r.stderr)
 	}
 }
 
@@ -286,7 +286,7 @@ func TestProjectRetireTellsEachFileItRemoved(t *testing.T) {
 
 	r := w.run(skillsProjectRetire, w.deps(noopOverlayLocker{}), w.retireArgs(projectTidyID, "--reason", "human-request")...)
 
-	want := "removed: .claude/skills/" + projectTidyID + "/SKILL.md\nremoved: .agents/skills/" + projectTidyID + "/SKILL.md\n"
+	want := "removed: .claude/skills/" + projectTidyID + "/SKILL.md\n"
 	if r.code() != 0 || r.stdout != want || r.stderr != "" {
 		t.Errorf("exit %d, stdout %q, stderr %q, want %q", r.code(), r.stdout, r.stderr, want)
 	}

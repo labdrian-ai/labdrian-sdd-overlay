@@ -17,7 +17,7 @@ import (
 var pdfV2 = map[string]string{"SKILL.md": "# pdf v2\n", "NOTES.md": "notes\n"} // drops references/guide.md
 
 // updateScenario is an installed skill (v1) and the plan that moves it to v2: a
-// replaced file, a created file, and a removed file, in each runtime directory, and
+// replaced file, a created file, and a removed file, and
 // the lock rewritten.
 func updateScenario(t *testing.T) (*ownFixture, InstallPlan, map[string]string) {
 	t.Helper()
@@ -27,8 +27,8 @@ func updateScenario(t *testing.T) (*ownFixture, InstallPlan, map[string]string) 
 	if len(refusals) != 0 {
 		t.Fatalf("setup refused: %v", refusals)
 	}
-	if len(plan.Writes) != 4 || len(plan.Deletes) != 2 || plan.Lock.Rel == "" {
-		t.Fatalf("setup plan has %d writes, %d deletes, lock %q; want 4, 2, and the lock", len(plan.Writes), len(plan.Deletes), plan.Lock.Rel)
+	if len(plan.Writes) != 2 || len(plan.Deletes) != 1 || plan.Lock.Rel == "" {
+		t.Fatalf("setup plan has %d writes, %d deletes, lock %q; want 2, 1, and the lock", len(plan.Writes), len(plan.Deletes), plan.Lock.Rel)
 	}
 	return f, plan, f.snapshot()
 }
@@ -64,15 +64,14 @@ func TestExecuteInstallPlan_CommitsWritesThenRemovalsThenTheLockLast(t *testing.
 			committed = append(committed, op+" "+strings.TrimPrefix(path, f.root+"/"))
 		}
 	}
-	// Files in path order within a runtime directory, the claude directory first;
+	// Files in path order;
 	// then the removals; then the lock; and only then the emptied directories, which
 	// are not part of the rollback.
 	want := []string{
 		"rename .claude/skills/pdf/NOTES.md", "rename .claude/skills/pdf/SKILL.md",
-		"rename .agents/skills/pdf/NOTES.md", "rename .agents/skills/pdf/SKILL.md",
-		"remove .claude/skills/pdf/references/guide.md", "remove .agents/skills/pdf/references/guide.md",
+		"remove .claude/skills/pdf/references/guide.md",
 		"rename " + ProjectLockRelPath,
-		"remove .claude/skills/pdf/references", "remove .agents/skills/pdf/references",
+		"remove .claude/skills/pdf/references",
 	}
 	if strings.Join(committed, "\n") != strings.Join(want, "\n") {
 		t.Errorf("commit order:\n%s\nwant:\n%s", strings.Join(committed, "\n"), strings.Join(want, "\n"))
@@ -89,13 +88,10 @@ func TestExecuteInstallPlan_ALoneFailureAnywhereRestoresTheTreeExactly(t *testin
 			return failOnce("rename", f.abs(".claude/skills/pdf/NOTES.md"), boom, false)
 		},
 		"the last write fails": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
-			return failOnce("rename", f.abs(".agents/skills/pdf/SKILL.md"), boom, false)
+			return failOnce("rename", f.abs(".claude/skills/pdf/SKILL.md"), boom, false)
 		},
 		"the first removal fails": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
 			return failOnce("remove", f.abs(".claude/skills/pdf/references/guide.md"), boom, false)
-		},
-		"the second removal fails": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
-			return failOnce("remove", f.abs(".agents/skills/pdf/references/guide.md"), boom, false)
 		},
 		"the lock cannot be committed": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
 			return failOnce("rename", f.abs(ProjectLockRelPath), boom, false)
@@ -104,10 +100,10 @@ func TestExecuteInstallPlan_ALoneFailureAnywhereRestoresTheTreeExactly(t *testin
 			return failOnce("rename", f.abs(ProjectLockRelPath), boom, true)
 		},
 		"a replacement lands and still reports failure": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
-			return failOnce("rename", f.abs(".agents/skills/pdf/NOTES.md"), boom, true)
+			return failOnce("rename", f.abs(".claude/skills/pdf/NOTES.md"), boom, true)
 		},
 		"a removal lands and still reports failure": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
-			guide := f.abs(".agents/skills/pdf/references/guide.md")
+			guide := f.abs(".claude/skills/pdf/references/guide.md")
 			fired := false
 			return func(fsys *fakeProjectFS, op, path string) error {
 				if fired || op != "remove" || path != guide {
@@ -140,14 +136,14 @@ func TestExecuteInstallPlan_ALoneFailureAnywhereRestoresTheTreeExactly(t *testin
 func TestExecuteInstallPlan_AFailedFirstInstallLeavesNothingBehind(t *testing.T) {
 	boom := errors.New("injected failure")
 	for name, fail := range map[string]func(f *ownFixture) func(*fakeProjectFS, string, string) error{
-		"a rename in the second runtime": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
-			return failAt("rename", f.abs(".agents/skills/pdf/SKILL.md"), boom)
+		"the last rename": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
+			return failAt("rename", f.abs(".claude/skills/pdf/SKILL.md"), boom)
 		},
 		"the lock": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
 			return failAt("rename", f.abs(ProjectLockRelPath), boom)
 		},
 		"a directory that is half made": func(f *ownFixture) func(*fakeProjectFS, string, string) error {
-			return failPartialMkdir(f.abs(".agents/skills/pdf/references"), boom)
+			return failPartialMkdir(f.abs(".claude/skills/pdf/references"), boom)
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -163,7 +159,7 @@ func TestExecuteInstallPlan_AFailedFirstInstallLeavesNothingBehind(t *testing.T)
 			}
 
 			assertSameTree(t, before, f.snapshot())
-			for _, dir := range []string{".claude", ".agents", ".labdrian"} {
+			for _, dir := range []string{".claude", ".labdrian"} {
 				if f.exists(dir) {
 					t.Errorf("%s was left behind", dir)
 				}
@@ -212,12 +208,12 @@ func TestExecuteInstallPlan_RefusesAPathThatAppearedAfterThePlanWasBuilt(t *test
 	if len(refusals) != 0 {
 		t.Fatal(refusals)
 	}
-	f.write(".agents/skills/pdf/SKILL.md", "appeared meanwhile\n")
+	f.write(".claude/skills/pdf/SKILL.md", "appeared meanwhile\n")
 	before := f.snapshot()
 
 	err := ExecuteInstallPlan(plan, f.root, testProjectFS())
 
-	if err == nil || !strings.Contains(err.Error(), ".agents/skills/pdf/SKILL.md") || !strings.Contains(err.Error(), "skills install") {
+	if err == nil || !strings.Contains(err.Error(), ".claude/skills/pdf/SKILL.md") || !strings.Contains(err.Error(), "skills install") {
 		t.Fatalf("error = %v, want a refusal naming the path, worded for install", err)
 	}
 	assertSameTree(t, before, f.snapshot())
@@ -230,11 +226,11 @@ func TestExecuteInstallPlan_WordsEveryFailureForTheVerbThatRanIt(t *testing.T) {
 	boom := errors.New("injected failure")
 	for _, verb := range []string{"install", "adopt"} {
 		// A plan for the verb over a project where its one destination is the lock (adopt
-		// writes only that) or the skill file in the second runtime (install).
+		// writes only that) or the skill file (install).
 		plan := func(t *testing.T) (*ownFixture, InstallPlan) {
 			f := newOwnFixture(t)
 			if verb == "adopt" {
-				f.preexisting("pdf", pdfV1, ".claude", ".agents")
+				f.preexisting("pdf", pdfV1, ".claude")
 				p, refusals := f.adoptPlan(skill("pdf", pdfV1))
 				if len(refusals) != 0 {
 					t.Fatalf("setup refused: %v", refusals)
@@ -253,7 +249,7 @@ func TestExecuteInstallPlan_WordsEveryFailureForTheVerbThatRanIt(t *testing.T) {
 			f, p := plan(t)
 			appeared := ProjectLockRelPath
 			if verb == "install" {
-				appeared = ".agents/skills/pdf/SKILL.md"
+				appeared = ".claude/skills/pdf/SKILL.md"
 			}
 			f.write(appeared, "appeared meanwhile\n")
 
@@ -354,10 +350,7 @@ func TestExecuteInstallPlan_PrunesOnlyDirectoriesItEmptied(t *testing.T) {
 	if !f.exists(".claude/skills/pdf/a/mine.txt") || !f.exists(".claude/skills/pdf/a") {
 		t.Error("a directory that still holds a person's file was removed")
 	}
-	if f.exists(".agents/skills/pdf/a") {
-		t.Error("the other runtime's emptied directory a was not pruned")
-	}
-	if !f.exists(".claude/skills/pdf/SKILL.md") || !f.exists(".agents/skills/pdf/SKILL.md") {
+	if !f.exists(".claude/skills/pdf/SKILL.md") {
 		t.Error("a skill directory was pruned")
 	}
 }

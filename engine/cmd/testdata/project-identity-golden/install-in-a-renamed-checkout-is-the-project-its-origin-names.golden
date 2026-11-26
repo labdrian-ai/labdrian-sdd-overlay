@@ -6,10 +6,6 @@ installed: by-origin
 --- stderr ---
 
 --- tree of renamed-checkout ---
-.agents/
-.agents/skills/
-.agents/skills/by-origin/
-.agents/skills/by-origin/SKILL.md (296 bytes)
 .claude/
 .claude/skills/
 .claude/skills/by-origin/

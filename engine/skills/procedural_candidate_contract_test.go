@@ -402,61 +402,10 @@ func TestProceduralCandidateContractArtifact(t *testing.T) {
 	t.Run("Section10_RuntimeTargetsTableRowsPresent", func(t *testing.T) {
 		for _, required := range []string{
 			"| `.claude/skills/` | Claude Code | verified |",
-			"| `.agents/skills/` | Pi (always, after project trust); Codex (discovery and body loading, on this host) | verified |",
 		} {
 			if !strings.Contains(contract, required) {
 				t.Fatalf("contract must contain runtime targets table row starting %q verbatim", required)
 			}
-		}
-	})
-
-	// Updated deliberately with the Phase 8 documentation corrections: the row used to
-	// say Codex body loading was "unverified on this host". It was verified live on
-	// 2026-09-28 (odd/tasks/phase5-closeout.md, C4), so the contract now says that, and
-	// keeps the original discovery-scoped smoke verdict as the history it still is.
-	t.Run("Section10_CodexStatusCellRecordsTheSmokeVerdictAndTheLiveBodyLoading", func(t *testing.T) {
-		for _, required := range []string{
-			"recorded verdict `PASS`, scoped to discovery of `.agents/skills/<id>/` (name and description exposed in Codex's skill list)",
-			"loading the skill body was inconclusive then",
-			"was verified live on 2026-09-28 (Codex 0.148.0)",
-			"answered the exact nonce",
-		} {
-			if !strings.Contains(contract, required) {
-				t.Fatalf("contract must state the Codex verdict history verbatim: %q", required)
-			}
-		}
-		if strings.Contains(contract, "unverified on this host") {
-			t.Fatal("contract still says the Codex skill body is unverified on this host; it was verified live on 2026-09-28")
-		}
-	})
-
-	t.Run("Section10_PiTrustNotePresent", func(t *testing.T) {
-		required := "**Pi trust note**:"
-		if !strings.Contains(contract, required) {
-			t.Fatalf("contract must contain the Pi trust note marker %q verbatim", required)
-		}
-	})
-
-	t.Run("Section10_NeverWritesPiSkillsDirectory", func(t *testing.T) {
-		const header = "| Directory | Runtime(s) | Status | Evidence |"
-		idx := strings.Index(contract, header)
-		if idx < 0 {
-			t.Fatalf("contract must contain runtime targets table header %q", header)
-		}
-		lines := strings.Split(contract[idx:], "\n")
-		// lines[0] is the header row, lines[1] is the separator row.
-		for _, line := range lines[2:] {
-			trimmed := strings.TrimSpace(line)
-			if !strings.HasPrefix(trimmed, "|") {
-				break
-			}
-			if strings.Contains(trimmed, ".pi/skills") {
-				t.Fatalf("runtime targets table must never name .pi/skills/ in any cell of any row, found: %q", trimmed)
-			}
-		}
-		required := "`.pi/skills/` is never written by this capability."
-		if !strings.Contains(contract, required) {
-			t.Fatalf("contract must state the never-write-.pi/skills rule verbatim: %q", required)
 		}
 	})
 
@@ -664,18 +613,6 @@ func TestProceduralCandidateContractArtifact(t *testing.T) {
 		const expectedRows = 6
 		if rowCount != expectedRows {
 			t.Fatalf("section 11's refusal table must have exactly %d data rows, found %d", expectedRows, rowCount)
-		}
-	})
-
-	t.Run("Section11_TrustNotePrintedOnSuccessOnlyAndNeverAPathspec", func(t *testing.T) {
-		slice := section11(t)
-		for _, required := range []string{
-			"note: Pi loads .agents/skills only after the project is trusted; Pi may prompt once for project trust.",
-			"The agent relays every `note:` line to the user and never uses one as a pathspec.",
-		} {
-			if !strings.Contains(slice, required) {
-				t.Fatalf("section 11 must state the Pi trust note rule verbatim: %q", required)
-			}
 		}
 	})
 
