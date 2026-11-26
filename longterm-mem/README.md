@@ -1,7 +1,7 @@
 # longterm-mem
 
 Packaged mid/long-term memory layer for the runtimes covered by
-`labdrian-sdd-overlay` (Claude Code, opencode, codex).
+`labdrian-sdd-overlay` (Claude Code).
 
 - **Engram** — mid-term memory: current-project decisions, bugs, conventions.
   `longterm-mem` reads it through a read-only SQLite connection; it never
@@ -28,7 +28,7 @@ affecting `engine/`'s own dependency manifest.
 
 ## Install / status / uninstall
 
-`overlay longterm-mem install|status|uninstall [--target claude|opencode|codex|all] [--purge]`
+`overlay longterm-mem install|status|uninstall [--target claude|all] [--purge]`
 builds the binary, deploys it to a fixed path, and records/reports its
 per-runtime registration through the same `engine runtime` lifecycle surface
 the other overlay components use (D4). This is also run automatically, once
@@ -40,7 +40,7 @@ normally need to run `install` by hand after a fresh `overlay apply`.
   then per requested target records the registration via
   `engine runtime install --component longterm-mem --target <t>` and reports
   a per-runtime status (`supported`, `partial`, `unsupported`, or
-  `restart_required`) for Claude Code, opencode, and codex.
+  `restart_required`) for Claude Code.
 - **`status`** / **`uninstall`**: never build. They talk to the same engine
   runtime lifecycle surface directly. No `update`/`rollback` action is
   offered for this component — reinstall to pick up a new binary.
@@ -65,10 +65,11 @@ tests). Once `install` places it there it stays there, invocable, until an
 **`install` end to end**: after the overlay-side build/copy/record/report
 loop above, `install` calls `longterm-mem register --target <t>` per
 requested target, which writes the MCP entry into that runtime's own config
-file (`~/.claude.json`, `opencode.json`, `config.toml`), and `uninstall`
+file (`~/.claude.json`), and `uninstall`
 calls `longterm-mem unregister`. Both are ownership-tagged, idempotent, and
-refuse an untagged same-named entry.
-For `opencode` the entry is OpenCode v2's `mcp.servers.longterm-mem` (`{"type":"local","command":["<bin>","mcp"],"codemode":true}`); `register` also removes the 1.x `mcp.longterm-mem` entry an earlier version wrote, in the same write, only when it is that entry (recorded in install-state, or equal to the 1.x entry of this binary), and `unregister` removes it only when install-state recorded it. Any other `mcp.longterm-mem` is a stranger's entry: `register` refuses it (exit 6) and `unregister` reports it unmanaged. The only planned module-owned
+refuse an untagged same-named entry. Claude Code is the only runtime: any other
+`--target` is refused with exit 2.
+The only planned module-owned
 subcommand that does not exist yet is `vaults` (direct management of
 `vaults.json` seeding); registry seeding is lazy and belongs to the commands that write: the first `sync`
 (without `--dry-run`), `promote`, `promote reconcile` or `index`, or the MCP `promote` tool, that has to find a
@@ -91,8 +92,8 @@ The binary (`longterm-mem <subcommand> [flags]`) currently dispatches:
 | `doctor` | `[--project P]` `[--vault DIR]` `[--json]` | Deeper diagnostics: prerequisites, wiki-lint, registration consistency, embedding index presence/freshness and backend reachability, and an advisory check that names promoted pages `sync` no longer refreshes (see [Frozen pages](#frozen-pages)). Each check answers `PASS`, `FAIL` or `warn`; only a `FAIL` makes the exit code 9, so a `warn` never changes it. |
 | `promote` | `[--project P]` `--source memorycard` `--id N` `[--vault DIR]` | Explicitly promote one memorycard memory by id (refused, exit 6, when it is bridged to a page that already exists). `--source memorycard` is required: without it, or with another name, the command is exit 2; see [Promoting from memorycard](docs/promote-from-memorycard.md). (Previously: `--source engram\|memorycard`, default `engram`, and `--id` was an Engram observation id.) `promote reconcile <address>` adopts one already-promoted page whose precedence entry cannot tell longterm-mem's own write from a human edit, so promotion stops refusing it; deliberately one address at a time. |
 | `mcp` | — | Run the MCP stdio server (`query`, `get`, `promote` tools). |
-| `register` | `--target claude\|opencode\|codex\|all` `[--binary PATH]` `[--config-root DIR]` `[--state-dir DIR]` | Write this binary's MCP entry into the runtime's config file (ownership-tagged, idempotent). |
-| `unregister` | `--target claude\|opencode\|codex\|all` `[--config-root DIR]` `[--state-dir DIR]` | Remove the entry `register` wrote; an entry it does not own is left untouched and reported as `unmanaged`. |
+| `register` | `--target claude` `[--binary PATH]` `[--config-root DIR]` `[--state-dir DIR]` | Write this binary's MCP entry into the runtime's config file (ownership-tagged, idempotent). |
+| `unregister` | `--target claude` `[--config-root DIR]` `[--state-dir DIR]` | Remove the entry `register` wrote; an entry it does not own is left untouched and reported as `unmanaged`. |
 
 ### Project identity
 

@@ -30,11 +30,10 @@ const Prefix = "longterm-mem-test-home-"
 var xdgRoots = []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"}
 
 // overridden are the variables that name a path of the machine and that the programs of this module read: the
-// directory of a runtime's configuration, the state directory and the overrides of the Engram database, the vault
+// state directory and the overrides of the Engram database, the vault
 // registry, the state directory and the vault. A run unsets them, so that a test which does not name its own finds
 // the default under the home of the run and not the path whoever runs the tests exported.
 var overridden = []string{
-	"CODEX_HOME",
 	"STATE_DIR",
 	"LONGTERM_MEM_ENGRAM_DB",
 	"LONGTERM_MEM_STATE_DIR",

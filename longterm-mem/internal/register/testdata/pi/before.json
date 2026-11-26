@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "other-tool": {
-      "type": "stdio",
-      "command": "/usr/local/bin/other-tool"
-    }
-  }
-}

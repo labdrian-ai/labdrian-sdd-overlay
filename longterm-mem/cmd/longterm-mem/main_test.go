@@ -301,38 +301,22 @@ func TestRun_DispatchesPromoteSubcommand(t *testing.T) {
 	}
 }
 
-// TestDefaultRegisterConfigRoot (11b.7) pins where each runtime's config
-// is looked for when --config-root is not given. The two rows that matter
-// most are the ones an end-to-end test cannot see: a relative
-// $XDG_CONFIG_HOME or $CODEX_HOME is ignored rather than joined against
-// the current directory, because a config root that depends on where the
-// command was invoked from would write into whatever directory the user
-// happened to be standing in.
+// TestDefaultRegisterConfigRoot (11b.7) pins where the runtime's config
+// is looked for when --config-root is not given: Claude's is $HOME itself, and
+// a target that names no runtime resolves to nothing.
 func TestDefaultRegisterConfigRoot(t *testing.T) {
 	home := t.TempDir()
-	xdg := t.TempDir()
-	codexHome := t.TempDir()
+	t.Setenv("HOME", home)
 
 	for _, tc := range []struct {
-		name      string
-		target    string
-		xdgConfig string
-		codexHome string
-		want      string
+		name   string
+		target string
+		want   string
 	}{
 		{name: "claude is $HOME itself", target: "claude", want: home},
-		{name: "opencode honours an absolute XDG_CONFIG_HOME", target: "opencode", xdgConfig: xdg, want: filepath.Join(xdg, "opencode")},
-		{name: "opencode ignores a relative XDG_CONFIG_HOME", target: "opencode", xdgConfig: "relative/config", want: filepath.Join(home, ".config", "opencode")},
-		{name: "opencode falls back to ~/.config", target: "opencode", want: filepath.Join(home, ".config", "opencode")},
-		{name: "codex honours an absolute CODEX_HOME", target: "codex", codexHome: codexHome, want: codexHome},
-		{name: "codex ignores a relative CODEX_HOME", target: "codex", codexHome: "relative/codex", want: filepath.Join(home, ".codex")},
-		{name: "codex falls back to ~/.codex", target: "codex", want: filepath.Join(home, ".codex")},
 		{name: "an unknown target resolves to nothing", target: "bogus", want: ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("HOME", home)
-			t.Setenv("XDG_CONFIG_HOME", tc.xdgConfig)
-			t.Setenv("CODEX_HOME", tc.codexHome)
 			if got := defaultRegisterConfigRoot(tc.target); got != tc.want {
 				t.Errorf("defaultRegisterConfigRoot(%q) = %q, want %q", tc.target, got, tc.want)
 			}
@@ -464,92 +448,30 @@ func TestCmdRegister_ConflictExitsSix(t *testing.T) {
 	}
 }
 
-// TestCmdRegister_AllExpandsToClaudeAndOpencodeAndCodex (11b.7, 12a.6):
-// --target all registers every currently-wired runtime (claude, opencode,
-// codex as of 12a.6), each resolving its own default config root from
-// HOME/XDG_CONFIG_HOME/CODEX_HOME rather than a single shared
-// --config-root (which --target all refuses to accept, per the usage
-// guard above).
-func TestCmdRegister_AllExpandsToClaudeAndOpencodeAndCodex(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-	codexHome := t.TempDir()
-	t.Setenv("CODEX_HOME", codexHome)
-
-	if err := os.WriteFile(filepath.Join(home, ".claude.json"), []byte(`{"mcpServers":{}}`), 0o600); err != nil {
-		t.Fatalf("seed .claude.json: %v", err)
-	}
-	opencodeDir := filepath.Join(xdgConfig, "opencode")
-	if err := os.MkdirAll(opencodeDir, 0o755); err != nil {
-		t.Fatalf("mkdir opencode config dir: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(opencodeDir, "opencode.json"), []byte(`{"mcp":{}}`), 0o600); err != nil {
-		t.Fatalf("seed opencode.json: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(codexHome, "config.toml"), []byte("theme = \"dark\"\n"), 0o600); err != nil {
-		t.Fatalf("seed config.toml: %v", err)
-	}
-
-	exit := run([]string{"register", "--target", "all", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"})
-	if exit != 0 {
-		t.Fatalf("run([register --target all]) = %d, want 0", exit)
-	}
-
-	claudeGot, err := os.ReadFile(filepath.Join(home, ".claude.json"))
-	if err != nil {
-		t.Fatalf("read claude config: %v", err)
-	}
-	if !strings.Contains(string(claudeGot), `"longterm-mem":`) {
-		t.Fatalf("claude config missing longterm-mem entry:\n%s", claudeGot)
-	}
-	opencodeGot, err := os.ReadFile(filepath.Join(opencodeDir, "opencode.json"))
-	if err != nil {
-		t.Fatalf("read opencode config: %v", err)
-	}
-	if !strings.Contains(string(opencodeGot), `"longterm-mem":`) {
-		t.Fatalf("opencode config missing longterm-mem entry:\n%s", opencodeGot)
-	}
-	codexGot, err := os.ReadFile(filepath.Join(codexHome, "config.toml"))
-	if err != nil {
-		t.Fatalf("read codex config: %v", err)
-	}
-	if !strings.Contains(string(codexGot), `[mcp_servers.longterm-mem]`) {
-		t.Fatalf("codex config missing longterm-mem section:\n%s", codexGot)
-	}
-}
-
-// TestCmdRegister_UnresolvableBinaryPathIsRefused (11b.7, R-016/R-017):
+// TestCmdRegister_UnresolvableBinaryPathIsRefused (11b.7, R-016):
 // when --binary is omitted and the default path cannot be resolved
 // (HOME unset), register must refuse rather than write an entry whose
-// command is the empty string. XDG_CONFIG_HOME still resolves opencode's
-// config root, so the config root guard does not cover this case: without
-// its own check, the writer would happily install a structurally valid
-// entry that can never start a server, and register would report success.
+// command is the empty string. --config-root is supplied, so the config
+// root guard does not cover this case: without its own check, the writer
+// would happily install a structurally valid entry that can never start a
+// server, and register would report success.
 func TestCmdRegister_UnresolvableBinaryPathIsRefused(t *testing.T) {
 	t.Setenv("HOME", "")
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-
-	opencodeDir := filepath.Join(xdgConfig, "opencode")
-	if err := os.MkdirAll(opencodeDir, 0o755); err != nil {
-		t.Fatalf("mkdir opencode config dir: %v", err)
-	}
-	configPath := filepath.Join(opencodeDir, "opencode.json")
-	original := []byte(`{"mcp":{}}`)
+	configRoot := t.TempDir()
+	configPath := filepath.Join(configRoot, ".claude.json")
+	original := []byte(`{"mcpServers":{}}`)
 	if err := os.WriteFile(configPath, original, 0o600); err != nil {
-		t.Fatalf("seed opencode.json: %v", err)
+		t.Fatalf("seed .claude.json: %v", err)
 	}
 
-	exit := run([]string{"register", "--target", "opencode", "--state-dir", t.TempDir()})
+	exit := run([]string{"register", "--target", "claude", "--config-root", configRoot, "--state-dir", t.TempDir()})
 	if exit == 0 {
-		t.Fatalf("run([register --target opencode]) with an unresolvable binary path = 0, want non-zero")
+		t.Fatalf("run([register --target claude]) with an unresolvable binary path = 0, want non-zero")
 	}
 
 	got, err := os.ReadFile(configPath)
 	if err != nil {
-		t.Fatalf("read opencode config: %v", err)
+		t.Fatalf("read claude config: %v", err)
 	}
 	if string(got) != string(original) {
 		t.Fatalf("config was modified despite an unresolvable binary path:\nbefore = %s\nafter = %s", original, got)
@@ -564,218 +486,24 @@ func TestCmdRegister_UnresolvableBinaryPathIsRefused(t *testing.T) {
 // would find no record and refuse its own previous write as a conflict.
 func TestCmdRegister_UnresolvableStateDirIsRefused(t *testing.T) {
 	t.Setenv("HOME", "")
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-
-	opencodeDir := filepath.Join(xdgConfig, "opencode")
-	if err := os.MkdirAll(opencodeDir, 0o755); err != nil {
-		t.Fatalf("mkdir opencode config dir: %v", err)
-	}
-	configPath := filepath.Join(opencodeDir, "opencode.json")
-	original := []byte(`{"mcp":{}}`)
+	configRoot := t.TempDir()
+	configPath := filepath.Join(configRoot, ".claude.json")
+	original := []byte(`{"mcpServers":{}}`)
 	if err := os.WriteFile(configPath, original, 0o600); err != nil {
-		t.Fatalf("seed opencode.json: %v", err)
+		t.Fatalf("seed .claude.json: %v", err)
 	}
 
-	exit := run([]string{"register", "--target", "opencode", "--binary", "/opt/bin/longterm-mem"})
+	exit := run([]string{"register", "--target", "claude", "--config-root", configRoot, "--binary", "/opt/bin/longterm-mem"})
 	if exit == 0 {
-		t.Fatalf("run([register --target opencode --binary ...]) with an unresolvable state dir = 0, want non-zero")
+		t.Fatalf("run([register --target claude --binary ...]) with an unresolvable state dir = 0, want non-zero")
 	}
 
 	got, err := os.ReadFile(configPath)
 	if err != nil {
-		t.Fatalf("read opencode config: %v", err)
+		t.Fatalf("read claude config: %v", err)
 	}
 	if string(got) != string(original) {
 		t.Fatalf("config was modified despite an unresolvable state dir:\nbefore = %s\nafter = %s", original, got)
-	}
-}
-
-// TestCmdRegister_HardFailureOutranksConflict (11b.7): with --target all,
-// one runtime refusing an untagged entry (exit 6) and another failing
-// outright must not resolve to 6. A conflict is a recoverable, expected
-// outcome a caller is meant to resolve by hand; a hard failure means a
-// target was not registered at all. Reporting the softer of the two
-// silently hides the harder one, which is exactly what cmdRegister's own
-// doc comment promises never happens.
-func TestCmdRegister_HardFailureOutranksConflict(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-
-	// claude: an untagged same-named entry install-state does not own, so
-	// this target conflicts.
-	claudeConfig := filepath.Join(home, ".claude.json")
-	if err := os.WriteFile(claudeConfig, []byte(`{"mcpServers":{"longterm-mem":{"type":"stdio","command":"/someone/elses/binary"}}}`), 0o600); err != nil {
-		t.Fatalf("seed .claude.json: %v", err)
-	}
-	// opencode: a config file that exists but cannot be parsed, so this
-	// target fails outright. A *missing* file would no longer do: since
-	// codex joined "all"'s expansion (12a.6) an absent config means the
-	// runtime is not installed and is skipped, which is a different
-	// outcome from a runtime that is installed and broken.
-	opencodeDir := filepath.Join(xdgConfig, "opencode")
-	if err := os.MkdirAll(opencodeDir, 0o755); err != nil {
-		t.Fatalf("mkdir opencode config dir: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(opencodeDir, "opencode.json"), []byte(`{"mcp":`), 0o600); err != nil {
-		t.Fatalf("seed unparseable opencode.json: %v", err)
-	}
-
-	exit := run([]string{"register", "--target", "all", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"})
-	if exit != 1 {
-		t.Fatalf("run([register --target all]) with one conflict and one hard failure = %d, want 1 — the hard failure must not be hidden behind the conflict's exit 6", exit)
-	}
-}
-
-// TestCmdRegister_AllSkipsRuntimesThatAreNotInstalled (12a.6): --target
-// all means "every runtime this machine has", not "every runtime that
-// exists". Most machines do not have all three. Before codex joined the
-// expansion, a missing config could only mean the user asked for that
-// runtime by name and was wrong; now it routinely means the runtime is
-// simply not installed, and failing the whole run over it would report
-// exit 1 for a run in which claude and opencode were registered
-// correctly.
-func TestCmdRegister_AllSkipsRuntimesThatAreNotInstalled(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-	t.Setenv("CODEX_HOME", "")
-
-	if err := os.WriteFile(filepath.Join(home, ".claude.json"), []byte(`{"mcpServers":{}}`), 0o600); err != nil {
-		t.Fatalf("seed .claude.json: %v", err)
-	}
-	opencodeDir := filepath.Join(xdgConfig, "opencode")
-	if err := os.MkdirAll(opencodeDir, 0o755); err != nil {
-		t.Fatalf("mkdir opencode config dir: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(opencodeDir, "opencode.json"), []byte(`{"mcp":{}}`), 0o600); err != nil {
-		t.Fatalf("seed opencode.json: %v", err)
-	}
-	// No ~/.codex/config.toml at all: codex is not installed here.
-
-	var exit int
-	stdout := captureStdout(t, func() {
-		exit = run([]string{"register", "--target", "all", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"})
-	})
-	if exit != 0 {
-		t.Fatalf("run([register --target all]) with codex absent = %d, want 0; stdout:\n%s", exit, stdout)
-	}
-	if !strings.Contains(stdout, "codex") || !strings.Contains(stdout, "skipped") {
-		t.Fatalf("stdout does not report codex as skipped:\n%s", stdout)
-	}
-
-	claudeGot, err := os.ReadFile(filepath.Join(home, ".claude.json"))
-	if err != nil {
-		t.Fatalf("read claude config: %v", err)
-	}
-	if !strings.Contains(string(claudeGot), `"longterm-mem":`) {
-		t.Fatalf("claude was not registered even though it is installed:\n%s", claudeGot)
-	}
-	if _, statErr := os.Stat(filepath.Join(home, ".codex", "config.toml")); !os.IsNotExist(statErr) {
-		t.Fatalf("a codex config was created for a runtime that is not installed (stat err: %v)", statErr)
-	}
-}
-
-// TestCmdRegister_NamedTargetWithoutAConfigStillFails (12a.6): the skip
-// above is scoped to the "all" expansion. Asking for one runtime by name
-// is a statement that it should be there, so a missing config is a real
-// failure and must not be silently reported as success.
-func TestCmdRegister_NamedTargetWithoutAConfigStillFails(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("CODEX_HOME", "")
-
-	if exit := run([]string{"register", "--target", "codex", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"}); exit != 1 {
-		t.Fatalf("run([register --target codex]) with no codex config = %d, want 1", exit)
-	}
-}
-
-// TestCmdRegister_TargetAll_SkipsAbsentPi (4.2, R-005, C6): pi has no
-// package built and is not listed anywhere — piInstalled's probe says no
-// — so --target all silently skips it while still registering the other
-// runtimes, exactly like an absent codex config does.
-func TestCmdRegister_TargetAll_SkipsAbsentPi(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("STATE_DIR", "")
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-	t.Setenv("CODEX_HOME", "")
-
-	if err := os.WriteFile(filepath.Join(home, ".claude.json"), []byte(`{"mcpServers":{}}`), 0o600); err != nil {
-		t.Fatalf("seed .claude.json: %v", err)
-	}
-	opencodeDir := filepath.Join(xdgConfig, "opencode")
-	if err := os.MkdirAll(opencodeDir, 0o755); err != nil {
-		t.Fatalf("mkdir opencode config dir: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(opencodeDir, "opencode.json"), []byte(`{"mcp":{}}`), 0o600); err != nil {
-		t.Fatalf("seed opencode.json: %v", err)
-	}
-	// No ~/.codex/config.toml, no ~/.labdrian-overlay/pi/labdrian-pi, no
-	// ~/.pi/agent/settings.json: neither codex nor pi is installed here.
-
-	exit := run([]string{"register", "--target", "all", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"})
-	if exit != 0 {
-		t.Fatalf("run([register --target all]) with pi absent = %d, want 0", exit)
-	}
-	if _, statErr := os.Stat(filepath.Join(home, ".labdrian-overlay", "pi", "labdrian-pi", "mcp.json")); !os.IsNotExist(statErr) {
-		t.Fatalf("an mcp.json was created for a pi package that was never installed (stat err: %v)", statErr)
-	}
-}
-
-// TestCmdRegister_TargetPiExplicit_FailsWhenPackageAbsent (4.2, R-005,
-// C6): asking for pi by name is a statement that it should be there, so a
-// failed probe is a real failure, matching every other target's explicit-
-// vs-all asymmetry (TestCmdRegister_NamedTargetWithoutAConfigStillFails).
-func TestCmdRegister_TargetPiExplicit_FailsWhenPackageAbsent(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("STATE_DIR", "")
-
-	exit := run([]string{"register", "--target", "pi", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"})
-	if exit != 1 {
-		t.Fatalf("run([register --target pi]) with no pi package built = %d, want 1", exit)
-	}
-}
-
-// TestCmdRegister_TargetPi_RegistersWhenInstalled (4.3/4.4, R-005): once
-// piInstalled's probe says yes (a package dir with mcp.json, and
-// ~/.pi/agent/settings.json listing it), --target pi writes
-// mcpServers.longterm-mem into mcp.json exactly like the other three
-// writers do into their own config.
-func TestCmdRegister_TargetPi_RegistersWhenInstalled(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	packageDir := filepath.Join(home, ".labdrian-overlay", "pi", "labdrian-pi")
-	if err := os.MkdirAll(packageDir, 0o755); err != nil {
-		t.Fatalf("mkdir package dir: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(packageDir, "mcp.json"), []byte(`{"mcpServers":{}}`), 0o600); err != nil {
-		t.Fatalf("seed mcp.json: %v", err)
-	}
-	settingsDir := filepath.Join(home, ".pi", "agent")
-	if err := os.MkdirAll(settingsDir, 0o755); err != nil {
-		t.Fatalf("mkdir settings dir: %v", err)
-	}
-	settings := `{"packages":["` + packageDir + `"]}`
-	if err := os.WriteFile(filepath.Join(settingsDir, "settings.json"), []byte(settings), 0o600); err != nil {
-		t.Fatalf("seed settings.json: %v", err)
-	}
-
-	exit := run([]string{"register", "--target", "pi", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"})
-	if exit != 0 {
-		t.Fatalf("run([register --target pi]) with pi installed = %d, want 0", exit)
-	}
-	got, err := os.ReadFile(filepath.Join(packageDir, "mcp.json"))
-	if err != nil {
-		t.Fatalf("read mcp.json: %v", err)
-	}
-	if !strings.Contains(string(got), `"longterm-mem":`) {
-		t.Fatalf("mcp.json missing longterm-mem entry:\n%s", got)
 	}
 }
 
@@ -907,30 +635,5 @@ func TestCLI_NoResidualProcessAfterAnySubcommand(t *testing.T) {
 		if residual, pgErr := exec.Command("pgrep", "-f", vaultRoot).CombinedOutput(); pgErr == nil {
 			t.Fatalf("%v left a residual process referencing the fixture vault: %s\ncommand output:\n%s", args, residual, out)
 		}
-	}
-}
-
-// TestCmdRegister_TargetPi_AcceptsRelativePackageListing: `pi install`
-// records local packages relative to ~/.pi/agent/ (observed on Pi 0.85.1),
-// so the installed-probe must resolve entries against that directory.
-func TestCmdRegister_TargetPi_AcceptsRelativePackageListing(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	packageDir := filepath.Join(home, ".labdrian-overlay", "pi", "labdrian-pi")
-	if err := os.MkdirAll(packageDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(packageDir, "mcp.json"), []byte(`{"mcpServers":{}}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	settingsDir := filepath.Join(home, ".pi", "agent")
-	if err := os.MkdirAll(settingsDir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(settingsDir, "settings.json"), []byte(`{"packages":["../../.labdrian-overlay/pi/labdrian-pi"]}`), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if exit := run([]string{"register", "--target", "pi", "--state-dir", t.TempDir(), "--binary", "/opt/bin/longterm-mem"}); exit != 0 {
-		t.Fatalf("run([register --target pi]) with a relative listing = %d, want 0", exit)
 	}
 }

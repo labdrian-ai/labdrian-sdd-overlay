@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "other-tool": {
-      "type": "stdio",
-      "command": "/usr/local/bin/other-tool"
-    },
-    "longterm-mem": {"type":"stdio","command":"/opt/labdrian-overlay/bin/longterm-mem","args":["mcp"]}
-  }
-}

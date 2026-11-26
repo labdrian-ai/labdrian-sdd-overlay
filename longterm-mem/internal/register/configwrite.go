@@ -15,9 +15,8 @@ const configCreatePerm = 0o600
 // backupPath is where a config's pre-edit bytes are kept.
 func backupPath(path string) string { return path + ".bak" }
 
-// replaceConfig is the single write sequence all four runtime-config
-// writers share (WriteMember, RemoveMember, WriteTOMLSection,
-// RemoveTOMLSection): back the original bytes up next to the config, then
+// replaceConfig is the single write sequence the runtime-config
+// writers share (WriteMember, RemoveMember): back the original bytes up next to the config, then
 // durably replace the config with replacement.
 //
 // Ordering is the point. The backup lands on disk BEFORE the replacement is

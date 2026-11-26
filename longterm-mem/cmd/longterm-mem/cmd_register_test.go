@@ -92,33 +92,22 @@ func TestCmdRegister_UnresolvablePathsExitEight(t *testing.T) {
 			// --binary is supplied, so only the state directory is
 			// unresolvable.
 			name: "unresolvable state dir",
-			args: []string{"register", "--target", "opencode", "--binary", "/opt/bin/longterm-mem"},
+			args: []string{"register", "--target", "claude", "--binary", "/opt/bin/longterm-mem"},
 		},
 		{
 			// --state-dir is supplied, so only the binary path is.
 			name: "unresolvable binary path",
-			args: []string{"register", "--target", "opencode", "--state-dir", "PLACEHOLDER"},
+			args: []string{"register", "--target", "claude", "--state-dir", "PLACEHOLDER"},
 		},
 		{
 			// Both are supplied, so only the config root is left
-			// unresolvable -- and claude's root is HOME itself, which
-			// XDG_CONFIG_HOME cannot stand in for.
+			// unresolvable -- and claude's root is HOME itself.
 			name: "unresolvable config root",
 			args: []string{"register", "--target", "claude", "--state-dir", "PLACEHOLDER", "--binary", "/opt/bin/longterm-mem"},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("HOME", "")
-			xdgConfig := t.TempDir()
-			t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-			opencodeDir := filepath.Join(xdgConfig, "opencode")
-			if err := os.MkdirAll(opencodeDir, 0o755); err != nil {
-				t.Fatalf("mkdir opencode config dir: %v", err)
-			}
-			if err := os.WriteFile(filepath.Join(opencodeDir, "opencode.json"), []byte(`{"mcp":{}}`), 0o600); err != nil {
-				t.Fatalf("seed opencode.json: %v", err)
-			}
-
 			args := append([]string(nil), tc.args...)
 			for i, a := range args {
 				if a == "PLACEHOLDER" {

@@ -14,24 +14,16 @@ type fakeMachine struct {
 	roots    map[string]string // target -> default config root; absent is unresolvable
 	stateDir string
 	binary   string
-	// installedPi is the package directory the machine says pi is installed at.
-	installedPi string
-
-	piProbes []string
 }
 
 func (m *fakeMachine) ConfigRoot(target string) string { return m.roots[target] }
 func (m *fakeMachine) StateDir() string                { return m.stateDir }
 func (m *fakeMachine) Binary() string                  { return m.binary }
-func (m *fakeMachine) PiInstalled(packageDir string) bool {
-	m.piProbes = append(m.piProbes, packageDir)
-	return m.installedPi != "" && packageDir == m.installedPi
-}
 
-// aMachine is a machine that has everything: a root for every runtime, a state directory and a binary.
+// aMachine is a machine that has everything: a root for the runtime, a state directory and a binary.
 func aMachine() *fakeMachine {
 	return &fakeMachine{
-		roots:    map[string]string{Claude: "/home", Opencode: "/home/.config/opencode", Codex: "/home/.codex", Pi: "/state/pi/labdrian-pi"},
+		roots:    map[string]string{Claude: "/home"},
 		stateDir: "/state/longterm-mem",
 		binary:   "/state/bin/longterm-mem",
 	}
@@ -88,11 +80,9 @@ func TestExpand(t *testing.T) {
 		want   []string
 		known  bool
 	}{
-		"claude":   {Claude, []string{Claude}, true},
-		"opencode": {Opencode, []string{Opencode}, true},
-		"codex":    {Codex, []string{Codex}, true},
-		"pi":       {Pi, []string{Pi}, true},
-		"all is every runtime with a configuration file of its own, and not pi": {All, []string{Claude, Opencode, Codex}, true},
+		"claude":              {Claude, []string{Claude}, true},
+		"a retired runtime":   {"retired", nil, false},
+		"all":                 {"all", nil, false},
 		"a name nobody knows": {"bogus", nil, false},
 		"nothing":             {"", nil, false},
 		"a name in capitals":  {"Claude", nil, false},
@@ -107,8 +97,8 @@ func TestExpand(t *testing.T) {
 }
 
 // The request is refused before any runtime is touched, in the order the questions are asked: a target is named,
-// it is one that exists, a config root goes with a single one, the state directory and the binary can be told,
-// and pi is installed when it is asked for by name. The first that fails is the answer, and nothing was attempted.
+// it is one that exists, and the state directory and the binary can be told. The first that fails is the answer,
+// and nothing was attempted.
 func TestRegister_RefusesTheRequestBeforeTouchingAnyRuntime(t *testing.T) {
 	cannotTell := func() *fakeMachine { m := aMachine(); m.stateDir, m.binary = "", ""; return m }
 
@@ -119,24 +109,11 @@ func TestRegister_RefusesTheRequestBeforeTouchingAnyRuntime(t *testing.T) {
 	}{
 		"no target": {Request{}, aMachine(), Refusal{Kind: TargetRequired}},
 		"no target is said before the state directory is missed": {Request{}, cannotTell(), Refusal{Kind: TargetRequired}},
-		"an unknown target":                                {Request{Target: "bogus"}, aMachine(), Refusal{Kind: UnknownTarget, Target: "bogus"}},
-		"all with a config root":                           {Request{Target: All, ConfigRoot: "/x"}, aMachine(), Refusal{Kind: ConfigRootNeedsOneTarget}},
-		"an unknown target is said before the config root": {Request{Target: "bogus", ConfigRoot: "/x"}, aMachine(), Refusal{Kind: UnknownTarget, Target: "bogus"}},
-		"no state directory":                               {Request{Target: Claude, Binary: "/b"}, cannotTell(), Refusal{Kind: StateDirUnresolved}},
-		"no state directory is said before the binary":     {Request{Target: Claude}, cannotTell(), Refusal{Kind: StateDirUnresolved}},
-		"no binary": {Request{Target: Claude, StateDir: "/s"}, cannotTell(), Refusal{Kind: BinaryUnresolved}},
-		"pi, asked for by name, where it is not installed": {
-			Request{Target: Pi}, aMachine(), Refusal{Kind: PiNotInstalled, Root: "/state/pi/labdrian-pi"},
-		},
-		"pi, in the package directory it was given, where it is not installed": {
-			Request{Target: Pi, ConfigRoot: "/pkg"}, aMachine(), Refusal{Kind: PiNotInstalled, Root: "/pkg"},
-		},
-		"pi, with no package directory to be told": {
-			Request{Target: Pi}, func() *fakeMachine { m := aMachine(); m.roots = nil; return m }(), Refusal{Kind: PiNotInstalled, Root: ""},
-		},
-		"the state directory is said before pi": {
-			Request{Target: Pi}, func() *fakeMachine { m := cannotTell(); m.binary = "/b"; return m }(), Refusal{Kind: StateDirUnresolved},
-		},
+		"an unknown target":                            {Request{Target: "bogus"}, aMachine(), Refusal{Kind: UnknownTarget, Target: "bogus"}},
+		"a retired runtime":                            {Request{Target: "retired"}, aMachine(), Refusal{Kind: UnknownTarget, Target: "retired"}},
+		"no state directory":                           {Request{Target: Claude, Binary: "/b"}, cannotTell(), Refusal{Kind: StateDirUnresolved}},
+		"no state directory is said before the binary": {Request{Target: Claude}, cannotTell(), Refusal{Kind: StateDirUnresolved}},
+		"no binary":                                    {Request{Target: Claude, StateDir: "/s"}, cannotTell(), Refusal{Kind: BinaryUnresolved}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			registrar := &fakeRegistrar{}
@@ -166,7 +143,7 @@ func TestRegister_UsesWhatIsGivenAndAsksTheMachineForTheRest(t *testing.T) {
 			Request{Target: Claude, ConfigRoot: "/c", StateDir: "/s", Binary: "/b"}, call{"register", Claude, "/c", "/s", "/b"},
 		},
 		"only the binary given": {
-			Request{Target: Codex, Binary: "/b"}, call{"register", Codex, "/home/.codex", "/state/longterm-mem", "/b"},
+			Request{Target: Claude, Binary: "/b"}, call{"register", Claude, "/home", "/state/longterm-mem", "/b"},
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -184,86 +161,28 @@ func TestRegister_UsesWhatIsGivenAndAsksTheMachineForTheRest(t *testing.T) {
 	}
 }
 
-// All is every runtime that has a configuration file of its own, in the order they are listed, each attempted with
-// the root of its own, whatever happened to the ones before it; pi is not among them unless it is installed, and
-// when it is it is the last.
-func TestRegister_AllAttemptsEveryRuntimeInOrder(t *testing.T) {
-	t.Run("pi not installed", func(t *testing.T) {
-		registrar := &fakeRegistrar{registerErr: map[string]error{Claude: errors.New("boom")}}
-		machine := aMachine()
-
-		report := using(registrar, machine).Register(Request{Target: All})
-
-		if want := []string{Claude, Opencode, Codex}; !reflect.DeepEqual(targetsOf(report.Results), want) {
-			t.Errorf("attempted %v, want %v: a failure does not stop the others", targetsOf(report.Results), want)
-		}
-		wantRoots := []string{"/home", "/home/.config/opencode", "/home/.codex"}
-		for i, result := range report.Results {
-			if result.Root != wantRoots[i] {
-				t.Errorf("%s was attempted at %q, want %q", result.Target, result.Root, wantRoots[i])
-			}
-		}
-		if !reflect.DeepEqual(machine.piProbes, []string{"/state/pi/labdrian-pi"}) {
-			t.Errorf("pi was probed at %v, want once, at the package directory of the machine", machine.piProbes)
-		}
-	})
-
-	t.Run("pi installed", func(t *testing.T) {
-		registrar := &fakeRegistrar{}
-		machine := aMachine()
-		machine.installedPi = "/state/pi/labdrian-pi"
-
-		report := using(registrar, machine).Register(Request{Target: All})
-
-		if want := []string{Claude, Opencode, Codex, Pi}; !reflect.DeepEqual(targetsOf(report.Results), want) {
-			t.Errorf("attempted %v, want %v", targetsOf(report.Results), want)
-		}
-	})
-
-	t.Run("pi, by name, where it is installed", func(t *testing.T) {
-		registrar := &fakeRegistrar{}
-		machine := aMachine()
-		machine.installedPi = "/pkg"
-
-		report := using(registrar, machine).Register(Request{Target: Pi, ConfigRoot: "/pkg"})
-
-		want := []call{{"register", Pi, "/pkg", "/state/longterm-mem", "/state/bin/longterm-mem"}}
-		if report.Refusal != nil || !reflect.DeepEqual(registrar.calls, want) {
-			t.Errorf("registrar was asked %v (refusal %+v), want %v", registrar.calls, report.Refusal, want)
-		}
-	})
-}
-
 // A runtime whose root cannot be told is not attempted, and is told apart from one that was attempted and failed:
 // the remedy is the caller's environment, not the runtime's configuration.
 func TestRegister_ARuntimeWithNoRootIsNotAttempted(t *testing.T) {
 	registrar := &fakeRegistrar{}
 	machine := aMachine()
-	delete(machine.roots, Opencode)
+	delete(machine.roots, Claude)
 
-	report := using(registrar, machine).Register(Request{Target: All})
+	report := using(registrar, machine).Register(Request{Target: Claude})
 
-	want := []Outcome{Done, RootUnresolved, Done}
-	if !reflect.DeepEqual(outcomesOf(report.Results), want) {
+	if want := []Outcome{RootUnresolved}; !reflect.DeepEqual(outcomesOf(report.Results), want) {
 		t.Errorf("outcomes = %v, want %v", outcomesOf(report.Results), want)
 	}
-	if !reflect.DeepEqual(targetsOf(report.Results), []string{Claude, Opencode, Codex}) {
-		t.Errorf("results are for %v, want every runtime, the one with no root included", targetsOf(report.Results))
-	}
-	for _, c := range registrar.calls {
-		if c.target == Opencode {
-			t.Errorf("opencode was attempted though no root could be told: %+v", c)
-		}
+	if len(registrar.calls) != 0 {
+		t.Errorf("the registrar was asked %v, want nothing", registrar.calls)
 	}
 }
 
-// What the registrar says of a runtime is one of four things, and which is decided by its error and by whether the
-// run was --target all: the entry written, a configuration that is not there (skipped, but only when the run asked
-// for every runtime and so for those that exist), an entry that is not ours, or a failure.
+// What the registrar says of the runtime is one of three things, decided by its error: the entry written, an entry
+// that is not ours, or a failure (a configuration that is not there is a failure, since the runtime was named).
 func TestRegister_ClassifiesWhatTheRegistrarSays(t *testing.T) {
 	notThere := fmt.Errorf("register: claude: read /x: %w", fs.ErrNotExist)
 	conflict := fmt.Errorf("register: claude: /x: %w", ErrConflict)
-	both := fmt.Errorf("%w and %w", ErrConflict, fs.ErrNotExist)
 	boom := errors.New("boom")
 
 	for name, tc := range map[string]struct {
@@ -275,9 +194,6 @@ func TestRegister_ClassifiesWhatTheRegistrarSays(t *testing.T) {
 		"an entry that is not ours":       {Request{Target: Claude}, conflict, NotOurs},
 		"a failure":                       {Request{Target: Claude}, boom, Failed},
 		"no configuration, asked by name": {Request{Target: Claude}, notThere, Failed},
-		"no configuration, of every one":  {Request{Target: All}, notThere, Skipped},
-		"a conflict is a conflict even where a missing file is a skip": {Request{Target: All}, both, NotOurs},
-		"a failure of every one": {Request{Target: All}, boom, Failed},
 	} {
 		t.Run(name, func(t *testing.T) {
 			registrar := &fakeRegistrar{registerErr: map[string]error{Claude: tc.err}}
@@ -287,11 +203,8 @@ func TestRegister_ClassifiesWhatTheRegistrarSays(t *testing.T) {
 			if got := report.Results[0]; got.Target != Claude || got.Outcome != tc.want {
 				t.Fatalf("first result = %+v, want claude %v", got, tc.want)
 			}
-			if tc.err != nil && tc.want != Skipped && !errors.Is(report.Results[0].Err, tc.err) {
+			if tc.err != nil && !errors.Is(report.Results[0].Err, tc.err) {
 				t.Errorf("Err = %v, want the registrar's error to be carried", report.Results[0].Err)
-			}
-			if tc.want == Skipped && report.Results[0].Err != nil {
-				t.Errorf("a skipped runtime carries the error %v, want none", report.Results[0].Err)
 			}
 		})
 	}
@@ -299,7 +212,7 @@ func TestRegister_ClassifiesWhatTheRegistrarSays(t *testing.T) {
 
 // The failure of a run is one verdict among the outcomes of the targets, and the harder outranks the softer: a
 // target attempted and broken, then a path that could not be told (nothing attempted, the environment's fault),
-// then an entry that is not ours (recoverable by hand). Skipped runtimes and written ones are not failures.
+// then an entry that is not ours (recoverable by hand). A written runtime is not a failure.
 func TestReport_FailureIsTheHardestOutcome(t *testing.T) {
 	for name, tc := range map[string]struct {
 		outcomes []Outcome
@@ -307,7 +220,6 @@ func TestReport_FailureIsTheHardestOutcome(t *testing.T) {
 	}{
 		"nothing attempted":                       {nil, NoFailure},
 		"all written":                             {[]Outcome{Done, Done}, NoFailure},
-		"written and skipped":                     {[]Outcome{Done, Skipped, Skipped}, NoFailure},
 		"an entry that is not ours":               {[]Outcome{Done, NotOurs}, SomeEntryNotOurs},
 		"a path that could not be told":           {[]Outcome{Done, RootUnresolved}, SomePathUnresolved},
 		"a failure":                               {[]Outcome{Done, Failed}, SomeTargetFailed},
@@ -329,8 +241,7 @@ func TestReport_FailureIsTheHardestOutcome(t *testing.T) {
 	}
 }
 
-// Unregister asks fewer questions than Register (it writes no entry, so it needs no binary, and pi is not part of
-// all because it is never in the list a machine's configuration files make), in the same order.
+// Unregister asks fewer questions than Register (it writes no entry, so it needs no binary), in the same order.
 func TestUnregister_RefusesWhatIsRefusedAndAsksNoMore(t *testing.T) {
 	noState := func() *fakeMachine { m := aMachine(); m.stateDir = ""; return m }
 	noBinary := func() *fakeMachine { m := aMachine(); m.binary = ""; return m }
@@ -342,10 +253,8 @@ func TestUnregister_RefusesWhatIsRefusedAndAsksNoMore(t *testing.T) {
 	}{
 		"no target":              {Request{}, aMachine(), &Refusal{Kind: TargetRequired}},
 		"an unknown target":      {Request{Target: "bogus"}, aMachine(), &Refusal{Kind: UnknownTarget, Target: "bogus"}},
-		"all with a config root": {Request{Target: All, ConfigRoot: "/x"}, aMachine(), &Refusal{Kind: ConfigRootNeedsOneTarget}},
 		"no state directory":     {Request{Target: Claude}, noState(), &Refusal{Kind: StateDirUnresolved}},
 		"no binary is no matter": {Request{Target: Claude}, noBinary(), nil},
-		"pi is not asked about":  {Request{Target: Pi}, aMachine(), nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			report := using(&fakeRegistrar{}, tc.machine).Unregister(tc.request)
@@ -357,29 +266,6 @@ func TestUnregister_RefusesWhatIsRefusedAndAsksNoMore(t *testing.T) {
 				t.Errorf("Refusal = %+v, want %+v", report.Refusal, *tc.want)
 			}
 		})
-	}
-}
-
-func TestUnregister_AllIsEveryRuntimeWithAConfigurationFileAndNeverPi(t *testing.T) {
-	registrar := &fakeRegistrar{}
-	machine := aMachine()
-	machine.installedPi = "/state/pi/labdrian-pi"
-
-	report := using(registrar, machine).Unregister(Request{Target: All})
-
-	if want := []string{Claude, Opencode, Codex}; !reflect.DeepEqual(targetsOf(report.Results), want) {
-		t.Errorf("attempted %v, want %v", targetsOf(report.Results), want)
-	}
-	if len(machine.piProbes) != 0 {
-		t.Errorf("pi was probed at %v, want no probe: unregister of a runtime that is not there is a no-op, not a skip", machine.piProbes)
-	}
-	want := []call{
-		{"unregister", Claude, "/home", "/state/longterm-mem", ""},
-		{"unregister", Opencode, "/home/.config/opencode", "/state/longterm-mem", ""},
-		{"unregister", Codex, "/home/.codex", "/state/longterm-mem", ""},
-	}
-	if !reflect.DeepEqual(registrar.calls, want) {
-		t.Errorf("registrar was asked %v, want %v", registrar.calls, want)
 	}
 }
 
@@ -396,11 +282,11 @@ func TestUnregister_ClassifiesWhatTheRegistrarSays(t *testing.T) {
 		err     error
 		want    Outcome
 	}{
-		"nothing to do":         {Request{Target: Claude}, Noop, nil, Done},
-		"removed":               {Request{Target: Claude}, Removed, nil, Done},
-		"an entry not ours":     {Request{Target: Claude}, Unmanaged, nil, NotOurs},
-		"a failure":             {Request{Target: Claude}, Noop, boom, Failed},
-		"a missing file of all": {Request{Target: All}, Noop, notThere, Failed},
+		"nothing to do":     {Request{Target: Claude}, Noop, nil, Done},
+		"removed":           {Request{Target: Claude}, Removed, nil, Done},
+		"an entry not ours": {Request{Target: Claude}, Unmanaged, nil, NotOurs},
+		"a failure":         {Request{Target: Claude}, Noop, boom, Failed},
+		"a missing file":    {Request{Target: Claude}, Noop, notThere, Failed},
 	} {
 		t.Run(name, func(t *testing.T) {
 			registrar := &fakeRegistrar{removal: map[string]Removal{Claude: tc.removal}, unregisterErr: map[string]error{Claude: tc.err}}
@@ -423,9 +309,9 @@ func TestUnregister_ARuntimeWithNoRootIsNotAttempted(t *testing.T) {
 	machine := aMachine()
 	machine.roots = nil
 
-	report := using(registrar, machine).Unregister(Request{Target: All})
+	report := using(registrar, machine).Unregister(Request{Target: Claude})
 
-	if want := []Outcome{RootUnresolved, RootUnresolved, RootUnresolved}; !reflect.DeepEqual(outcomesOf(report.Results), want) {
+	if want := []Outcome{RootUnresolved}; !reflect.DeepEqual(outcomesOf(report.Results), want) {
 		t.Errorf("outcomes = %v, want %v", outcomesOf(report.Results), want)
 	}
 	if len(registrar.calls) != 0 {

@@ -1,0 +1,6 @@
+args: unregister --target claude --state-dir <home>/state
+exit: 8
+--- stdout ---
+--- stderr ---
+longterm-mem: unregister: claude: could not resolve a config root; set HOME or pass --config-root
+--- machine ---

@@ -78,28 +78,28 @@ func TestInstallState_FingerprintRoundTrip(t *testing.T) {
 }
 
 // TestInstallState_DeleteRemovesOnlyTheNamedTarget (12b.4, R-019 "Partial
-// uninstall does not remove the shared binary"): with three targets
-// recorded, deleting one leaves the other two exactly as they were —
+// uninstall does not remove the shared binary"): with several targets
+// recorded, deleting one leaves the other exactly as they were —
 // proving unregistering one runtime never touches another runtime's
 // ownership record.
 func TestInstallState_DeleteRemovesOnlyTheNamedTarget(t *testing.T) {
 	st := &InstallState{Targets: map[string]TargetRecord{}}
 	st.Set("claude", TargetRecord{Fingerprint: "fp-claude"})
-	st.Set("opencode", TargetRecord{Fingerprint: "fp-opencode"})
-	st.Set("codex", TargetRecord{Fingerprint: "fp-codex"})
+	st.Set("second", TargetRecord{Fingerprint: "fp-second"})
+	st.Set("third", TargetRecord{Fingerprint: "fp-third"})
 
-	st.Delete("opencode")
+	st.Delete("second")
 
-	if _, ok := st.Get("opencode"); ok {
-		t.Fatalf("Get(%q) after Delete: record still present", "opencode")
+	if _, ok := st.Get("second"); ok {
+		t.Fatalf("Get(%q) after Delete: record still present", "second")
 	}
 	claudeRec, ok := st.Get("claude")
 	if !ok || claudeRec.Fingerprint != "fp-claude" {
-		t.Fatalf("claude record disturbed by deleting opencode: %+v, ok=%v", claudeRec, ok)
+		t.Fatalf("claude record disturbed by deleting second: %+v, ok=%v", claudeRec, ok)
 	}
-	codexRec, ok := st.Get("codex")
-	if !ok || codexRec.Fingerprint != "fp-codex" {
-		t.Fatalf("codex record disturbed by deleting opencode: %+v, ok=%v", codexRec, ok)
+	thirdRec, ok := st.Get("third")
+	if !ok || thirdRec.Fingerprint != "fp-third" {
+		t.Fatalf("third record disturbed by deleting second: %+v, ok=%v", thirdRec, ok)
 	}
 
 	// Deleting a target with no record is a no-op, not a panic or error.

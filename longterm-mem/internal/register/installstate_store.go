@@ -66,18 +66,12 @@ type Writer struct {
 var _ runtimes.Registrar = Writer{}
 
 // Register installs (or reinstalls) the entry into target's configuration at configRoot, recording its fingerprint
-// under stateDir: the writer of the runtime target names (RegisterClaude, RegisterOpencode, RegisterCodex,
-// RegisterPi). A target it does not know is an error that names it.
+// under stateDir: the writer of the runtime target names (RegisterClaude, the only one). A target it does
+// not know is an error that names it.
 func (w Writer) Register(target, configRoot, stateDir, binary string) error {
 	switch target {
 	case claudeTarget:
 		return w.RegisterClaude(configRoot, stateDir, binary)
-	case opencodeTarget:
-		return w.RegisterOpencode(configRoot, stateDir, binary)
-	case codexTarget:
-		return w.RegisterCodex(configRoot, stateDir, binary)
-	case piTarget:
-		return w.RegisterPi(configRoot, stateDir, binary)
 	default:
 		return fmt.Errorf("register: %s: unknown target", target)
 	}

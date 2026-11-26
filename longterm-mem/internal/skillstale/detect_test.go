@@ -137,8 +137,8 @@ func (w *world) lockBytes() []byte {
 	}
 	entries := make([]string, len(w.ids))
 	for i, id := range w.ids {
-		entries[i] = fmt.Sprintf(`{"id": %q, "provenance": "procedural", "candidate": %q, "sha256": %q, "revision": 1, "targets": [%q, ".agents/skills/%s/SKILL.md"]}`,
-			id, candidateOf(id), strings.Repeat("a", 64), targetOf(id), id)
+		entries[i] = fmt.Sprintf(`{"id": %q, "provenance": "procedural", "candidate": %q, "sha256": %q, "revision": 1, "targets": [%q]}`,
+			id, candidateOf(id), strings.Repeat("a", 64), targetOf(id))
 	}
 	return []byte(`{"version": 1, "skills": [` + strings.Join(entries, ", ") + `]}`)
 }
@@ -430,7 +430,7 @@ func TestDetect_ReadsOnlyTheFirstTargetOfAnEntry(t *testing.T) {
 	w.detect(t)
 
 	if want := []string{targetOf("s")}; !reflect.DeepEqual(w.source.skillsRead, want) {
-		t.Errorf("skill files read = %v, want only the first target %v (all targets hold the same bytes)", w.source.skillsRead, want)
+		t.Errorf("skill files read = %v, want only the first target %v", w.source.skillsRead, want)
 	}
 	if w.source.lockReads != 1 {
 		t.Errorf("the lock was read %d times, want once", w.source.lockReads)

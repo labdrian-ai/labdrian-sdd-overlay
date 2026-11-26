@@ -1,0 +1,6 @@
+args: unregister --target claude
+exit: 0
+--- stdout ---
+longterm-mem: unregister: claude: noop
+--- stderr ---
+--- machine ---

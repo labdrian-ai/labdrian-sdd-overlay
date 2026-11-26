@@ -1,7 +1,6 @@
 package register
 
 import (
-	"bytes"
 	"encoding/json"
 )
 
@@ -26,8 +25,7 @@ import (
 // LongtermMemAdapter answers the same ownership question about the same
 // files for `doctor`/`status`, and it canonicalizes: JSON entries are
 // decoded and re-marshaled (encoding/json sorts object keys and emits no
-// insignificant whitespace) and codex sections are compared with trailing
-// newlines trimmed. Two derivations of one fact that disagree do not have
+// insignificant whitespace) and nothing else is canonicalized. Two derivations of one fact that disagree do not have
 // a "stricter" side and a "looser" side; they have a side that is wrong
 // about a real file. This module and that adapter must call the same
 // entry ours, so the functions below reproduce that adapter's
@@ -58,21 +56,4 @@ func ownershipFingerprintJSON(entry []byte) string {
 		return ""
 	}
 	return Fingerprint(canonical)
-}
-
-// ownershipFingerprintTOML returns a codex section's canonical ownership
-// fingerprint: the hash of its text with trailing newlines trimmed,
-// mirroring engine/runtime's tomlSectionFingerprint/ownedCodexFingerprint
-// pair byte for byte.
-//
-// Trailing newlines are the one thing that legitimately differs between
-// the section template longterm-mem writes (always newline-terminated)
-// and the same section sitting at the end of a file an editor saved
-// without a final newline. Everything else inside the section is compared
-// verbatim: this is a line-oriented format with no parse step on the
-// write side (tomlsplice.go), so there is no canonical form to normalize
-// toward beyond that, and inventing one would start accepting sections
-// longterm-mem did not write.
-func ownershipFingerprintTOML(section []byte) string {
-	return Fingerprint(bytes.TrimRight(section, "\n"))
 }

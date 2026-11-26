@@ -174,7 +174,7 @@ func (cfg Config) inspect(entry ProjectLockEntry, candidates map[string]candidat
 	return finding, nil
 }
 
-// readBody reads the first target of the entry, as all of its targets hold the same bytes, and returns the
+// readBody reads the first target of the entry and returns the
 // skill's text below its front matter.
 func (cfg Config) readBody(entry ProjectLockEntry) (string, error) {
 	if len(entry.Targets) == 0 {

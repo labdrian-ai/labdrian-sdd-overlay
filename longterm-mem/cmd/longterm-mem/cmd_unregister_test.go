@@ -123,44 +123,19 @@ func TestCmdUnregister_UnmanagedExitsSix(t *testing.T) {
 	}
 }
 
-// TestCmdUnregister_AllSkipsRuntimesThatAreNotInstalled (12b.5): unlike
-// cmdRegister's --target all (which needs its own "skip a missing config"
-// special case, 12a.6), a runtime that was never installed is exactly
-// UnregisterNoop -- exit 0, no special-casing required, proving
-// cmd_unregister.go's own doc comment about why it needs no such guard.
-func TestCmdUnregister_AllSkipsRuntimesThatAreNotInstalled(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
-	t.Setenv("CODEX_HOME", "")
-
-	if err := os.WriteFile(filepath.Join(home, ".claude.json"), []byte(`{"mcpServers":{}}`), 0o600); err != nil {
-		t.Fatalf("seed .claude.json: %v", err)
-	}
-	// No opencode.json, no codex config.toml: neither is installed here.
-
-	exit := run([]string{"unregister", "--target", "all", "--state-dir", t.TempDir()})
-	if exit != 0 {
-		t.Fatalf("run([unregister --target all]) with only claude present = %d, want 0", exit)
-	}
-}
-
 // TestCmdUnregister_UnresolvableStateDirExitsEight mirrors cmdRegister's
 // own exit-code discipline: a state directory that could not be resolved
 // from the environment is a precondition failure, not a target that was
 // attempted and failed, and it must not share exit 1 with one.
 func TestCmdUnregister_UnresolvableStateDirExitsEight(t *testing.T) {
 	t.Setenv("HOME", "")
-	xdgConfig := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", xdgConfig)
 
 	var exit int
 	_ = captureStderr(t, func() {
-		exit = run([]string{"unregister", "--target", "opencode"})
+		exit = run([]string{"unregister", "--target", "claude"})
 	})
 	if exit != 8 {
-		t.Fatalf("run([unregister --target opencode]) with an unresolvable state dir = %d, want 8", exit)
+		t.Fatalf("run([unregister --target claude]) with an unresolvable state dir = %d, want 8", exit)
 	}
 }
 

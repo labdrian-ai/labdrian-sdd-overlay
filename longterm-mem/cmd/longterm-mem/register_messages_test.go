@@ -47,8 +47,6 @@ func TestCmdUnregister_FailuresNameUnregisterNotRegister(t *testing.T) {
 		configName string
 	}{
 		{"claude", ".claude.json"},
-		{"opencode", "opencode.json"},
-		{"codex", "config.toml"},
 	} {
 		t.Run(tc.target+"/unreadable config", func(t *testing.T) {
 			configRoot, stateDir := t.TempDir(), t.TempDir()

@@ -11,16 +11,15 @@ import (
 )
 
 // goldenWriterCase describes one JSON-backed runtime writer's golden-fixture
-// scenarios (11b.8, D9; R-016/R-017): the three scenarios every JSON writer
-// (claude.go, opencode.go) must satisfy, driven from
+// scenarios (11b.8, D9; R-016): the scenarios every JSON writer
+// (claude.go) must satisfy, driven from
 // testdata/<runtime>/*.json rather than each runtime's _test.go file
 // re-deriving fixture plumbing. Adding a runtime means adding a
 // goldenWriterCase value pointed at its own testdata directory and calling
 // runGoldenWriterScenarios, not copying these three test bodies — that is
 // the harness this REFACTOR step exists to guarantee.
 //
-// Fixture naming convention inside testdataDir (shared with the future
-// codex/TOML and uninstall writers, 12a/12b):
+// Fixture naming convention inside testdataDir:
 //
 //	before.json          the runtime config before any longterm-mem writer
 //	                      call, with unrelated entries only.
@@ -35,30 +34,19 @@ import (
 //	                      the fixture slice 12b (R-019) creates, per this
 //	                      comment's own earlier promise (see
 //	                      apply-progress.md Slice 11b).
-//
-// codex (12a, R-018) drives this same harness with fixtureExt set to
-// ".toml" instead of ".json" — see fixtureExt's own doc comment for why a
-// field, rather than a second near-identical harness, is the honest fix:
-// every byte comparison and fixture-plumbing method below is format-
-// agnostic (it only ever moves raw bytes around), so the only thing that
-// was ever JSON-specific was the four hardcoded ".json" literals and the
-// JSON-syntax "not a duplicate" needle (duplicateNeedle generalizes that).
 type goldenWriterCase struct {
-	// target is install-state's target key ("claude", "opencode", "codex").
+	// target is install-state's target key ("claude").
 	target string
 	// configFileName is the runtime config's file name inside configRoot
-	// (".claude.json", "opencode.json", "config.toml").
+	// (".claude.json").
 	configFileName string
 	// memberKey is the entry's key inside its container object
-	// ("longterm-mem" for every runtime this slice writes).
+	// ("longterm-mem").
 	memberKey string
 	// testdataDir holds this runtime's golden fixtures, relative to the
 	// register package directory.
 	testdataDir string
-	// fixtureExt is the golden fixture file name suffix — ".json" for
-	// claude/opencode, ".toml" for codex. It is the ONLY thing that
-	// differs about which literal fixture file each scenario reads;
-	// nothing else in this harness decodes or otherwise assumes JSON.
+	// fixtureExt is the golden fixture file name suffix, ".json".
 	fixtureExt string
 	// register drives the runtime's own Register* entry point.
 	register func(configRoot, stateDir, binary string) error
@@ -81,17 +69,12 @@ type goldenWriterCase struct {
 	// really means untouched bytes, not merely "the golden file matches".
 	unrelatedSnippet string
 	// duplicateNeedle is a literal byte sequence that must occur exactly
-	// once in the config after a reinstall — the format-specific spelling
-	// of "this is the memberKey entry/section, and there is only one of
-	// it": `"longterm-mem":` for JSON, `[mcp_servers.longterm-mem]` for
-	// TOML. Kept as an explicit field, not derived from memberKey, because
-	// deriving it would smuggle a JSON-syntax assumption back into the
-	// shared method below.
+	// once in the config after a reinstall — the spelling of "this is the
+	// memberKey entry, and there is only one of it": `"longterm-mem":`.
 	duplicateNeedle string
 }
 
-// Each of a runtime's three Test<Runtime>_* functions (claude_test.go,
-// opencode_test.go) calls exactly one of the test<Scenario> methods below
+// Each of a runtime's Test<Runtime>_* functions (claude_test.go) calls exactly one of the test<Scenario> methods below
 // on its own goldenWriterCase value — the harness's per-scenario methods,
 // not a single "run everything" entry point, so `go test -run
 // TestClaude_ReinstallIsIdempotent` (etc.) runs precisely the scenario its
@@ -247,8 +230,8 @@ func (c goldenWriterCase) testUntaggedSameNamedEntryRefused(t *testing.T) {
 // disk with nothing behind it), WHEN Unregister runs, THEN the result is
 // byte-identical to the golden after-uninstall.<ext> fixture — for every
 // runtime this slice covers, that fixture is byte-identical to before.<ext>
-// itself, proving Remove/TOMLRemove are genuine inverses of Splice/
-// TOMLSplice's own insert path, not merely "produces something valid" —
+// itself, proving Remove is the genuine inverse of Splice's
+// own insert path, not merely "produces something valid" —
 // and the unrelated snippet survives byte-for-byte throughout.
 func (c goldenWriterCase) testUninstallRemovesOwnedEntry(t *testing.T) {
 	dir := t.TempDir()
@@ -311,17 +294,10 @@ func (c goldenWriterCase) testUninstallUntaggedEntryPreservedAndReported(t *test
 	}
 }
 
-// testMissingContainerIsSynthesized (A4) is JSON-only: GIVEN a runtime
-// config that exists but declares no MCP container object at all — a fresh
-// opencode install has no "mcp" key, which makes this the ordinary case on
-// a new machine, not an exotic one — WHEN longterm-mem installs, THEN it
-// synthesizes the container at the document root, exactly as the TOML
-// writer already appends a missing table at EOF, and every unrelated byte
-// survives.
-//
-// codex does not drive this scenario: TOML has no container object to
-// synthesize (tomlsplice.go's apply appends at EOF), so its equivalent has
-// always worked and is covered by testUnrelatedEntriesPreserved.
+// testMissingContainerIsSynthesized (A4): GIVEN a runtime config that
+// exists but declares no MCP container object at all, WHEN longterm-mem
+// installs, THEN it synthesizes the container at the document root, and
+// every unrelated byte survives.
 func (c goldenWriterCase) testMissingContainerIsSynthesized(t *testing.T) {
 	dir := t.TempDir()
 	stateDir := t.TempDir()
@@ -542,25 +518,24 @@ func TestJSONInstall_UnsavableInstallStateWithdrawsTheConfigWrite(t *testing.T) 
 	}
 }
 
-// TestRegisterOpencode_ConfigWithNoMCPKeyIsInstalledInto (A4) is the
+// TestRegisterClaude_ConfigWithNoMCPKeyIsInstalledInto (A4) is the
 // end-to-end half of TestJSONSplice_SynthesizesAMissingContainer: it drives
-// a real RegisterOpencode call (and so the whole jsonInstall flow —
+// a real RegisterClaude call (and so the whole jsonInstall flow —
 // Decide, WriteMember's json.Valid gate, the .bak, install-state) against
-// the config a fresh opencode install actually writes, which has no "mcp"
-// key at all. Before A4 this exited 1 with "container key not found",
+// a config that has no "mcpServers" key at all. Before A4 this exited 1 with "container key not found",
 // making the commonest config on a new machine the one register could not
 // handle.
-func TestRegisterOpencode_ConfigWithNoMCPKeyIsInstalledInto(t *testing.T) {
+func TestRegisterClaude_ConfigWithNoMCPKeyIsInstalledInto(t *testing.T) {
 	configRoot := t.TempDir()
-	configPath := filepath.Join(configRoot, opencodeConfigFileName)
+	configPath := filepath.Join(configRoot, claudeConfigFileName)
 	original := []byte(`{"theme":"system"}`)
 	if err := os.WriteFile(configPath, original, 0o600); err != nil {
-		t.Fatalf("seed opencode.json: %v", err)
+		t.Fatalf("seed .claude.json: %v", err)
 	}
 	stateDir := t.TempDir()
 
-	if err := fileWriter().RegisterOpencode(configRoot, stateDir, "/opt/bin/longterm-mem"); err != nil {
-		t.Fatalf("RegisterOpencode into a config with no %q key returned error: %v", opencodeContainerKey, err)
+	if err := fileWriter().RegisterClaude(configRoot, stateDir, "/opt/bin/longterm-mem"); err != nil {
+		t.Fatalf("RegisterClaude into a config with no %q key returned error: %v", claudeContainerKey, err)
 	}
 
 	got, err := os.ReadFile(configPath)
@@ -571,15 +546,15 @@ func TestRegisterOpencode_ConfigWithNoMCPKeyIsInstalledInto(t *testing.T) {
 		t.Fatalf("the unrelated theme key did not survive verbatim:\n%s", got)
 	}
 	if !isPureInsertion(original, got) {
-		t.Fatalf("synthesizing %q rewrote bytes outside the inserted span:\nbefore =\n%s\nafter =\n%s", opencodeContainerKey, original, got)
+		t.Fatalf("synthesizing %q rewrote bytes outside the inserted span:\nbefore =\n%s\nafter =\n%s", claudeContainerKey, original, got)
 	}
 
-	entry, present, err := readMember(configPath, opencodeContainerKey, "longterm-mem")
+	entry, present, err := readMember(configPath, claudeContainerKey, "longterm-mem")
 	if err != nil {
 		t.Fatalf("read back the installed entry: %v", err)
 	}
 	if !present {
-		t.Fatalf("%s.longterm-mem is not present after install:\n%s", opencodeContainerKey, got)
+		t.Fatalf("%s.longterm-mem is not present after install:\n%s", claudeContainerKey, got)
 	}
 	if !bytes.Contains(entry, []byte("/opt/bin/longterm-mem")) {
 		t.Fatalf("installed entry does not name the binary: %s", entry)

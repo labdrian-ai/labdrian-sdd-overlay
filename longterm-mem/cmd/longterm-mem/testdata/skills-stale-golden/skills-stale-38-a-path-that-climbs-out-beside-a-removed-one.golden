@@ -3,6 +3,6 @@ exit: 0
 --- stdout ---
 longterm-mem: skills-stale: checked <project> for project skillsgolden
 climbing-skill candidate:procedural/candidates/repeated-success/climbing-skill status:registered
-  REMOVED removed.go (by e1e3dd6aca5c3bc1da0c03148220771cd4ec902c)
+  REMOVED removed.go (by bbb37ffd36703958669ee756cb3ae5c48f87fbff)
   Nothing was changed. Review this report before making a separate retirement decision.
 --- stderr ---
