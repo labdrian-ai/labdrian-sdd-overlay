@@ -66,12 +66,6 @@ func mergeHooks(root map[string]interface{}, hookCommand string) bool {
 	if addClearanceDenyRule(root) {
 		changed = true
 	}
-	if addMainAgent(root) {
-		changed = true
-	}
-	if addOutputStyle(root) {
-		changed = true
-	}
 	if wrapCodegraphPrompt(hooks, hookCommand) {
 		changed = true
 	}

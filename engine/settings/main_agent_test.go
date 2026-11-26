@@ -13,16 +13,6 @@ func agentOf(t *testing.T, doc settings.Document) (interface{}, bool) {
 	return v, ok
 }
 
-func TestMergeWritesTheMainAgentKey(t *testing.T) {
-	doc := settings.Empty()
-	if !mustMerge(t, &doc) {
-		t.Fatal("Merge reported no change on an empty document")
-	}
-	if v, ok := agentOf(t, doc); !ok || v != "foreman" {
-		t.Errorf(`agent = %v, %v; want "foreman"`, v, ok)
-	}
-}
-
 func TestMergeTwiceKeepsTheMainAgentKeyAndChangesNothing(t *testing.T) {
 	doc := settings.Empty()
 	mustMerge(t, &doc)

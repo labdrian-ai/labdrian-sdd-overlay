@@ -51,31 +51,7 @@ func runMergeSettings(p process, args []string) {
 		return
 	}
 	fmt.Fprintln(p.stdout, "merge-settings: hooks installed successfully")
-	noticeForeignMainAgent(p, settingsPath)
-	noticeForeignOutputStyle(p, settingsPath)
 	noticeCodegraphPromptReplaced(p, settingsPath, wasBare)
-}
-
-// noticeForeignMainAgent says on stderr when the settings hold an "agent" key with a value other than
-// the foreman's: the install leaves it as it is, so the foreman main session is not enabled, and a
-// silent success would hide that. The install still succeeds (exit 0). A file that cannot be read
-// again says nothing: the install has just read and written it.
-func noticeForeignMainAgent(p process, settingsPath string) {
-	doc, _, err := (settingsfile.File{Path: settingsPath}).Read()
-	if err != nil || settings.MainAgent(doc.Root()) != settings.MainAgentConflict {
-		return
-	}
-	fmt.Fprintln(p.stderr, "notice: "+settings.ForeignMainAgentNotice(settingsPath, settings.MainAgentValueJSON(doc.Root())))
-}
-
-// noticeForeignOutputStyle says the same on stderr for the "outputStyle" key: a value other than "labdrian"
-// is left as it is, so the labdrian output style is not enabled. Owned and absent say nothing.
-func noticeForeignOutputStyle(p process, settingsPath string) {
-	doc, _, err := (settingsfile.File{Path: settingsPath}).Read()
-	if err != nil || settings.OutputStyle(doc.Root()) != settings.OutputStyleConflict {
-		return
-	}
-	fmt.Fprintln(p.stderr, "notice: "+settings.ForeignOutputStyleNotice(settingsPath, settings.OutputStyleValueJSON(doc.Root())))
 }
 
 // codegraphPromptIsBare reports whether the settings at settingsPath hold the bare codegraph prompt hook the

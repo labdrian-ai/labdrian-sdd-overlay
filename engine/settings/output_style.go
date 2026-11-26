@@ -41,8 +41,5 @@ func ForeignOutputStyleNotice(location, valueJSON string) string {
 		location, OutputStyleKey, valueJSON, OutputStyleName)
 }
 
-// addOutputStyle sets the key to OutputStyleName when it is absent and reports whether it did.
-func addOutputStyle(root map[string]interface{}) bool { return outputStyleKey.add(root) }
-
 // removeOutputStyle deletes the key only when it holds exactly OutputStyleName and reports whether it did.
 func removeOutputStyle(root map[string]interface{}) bool { return outputStyleKey.remove(root) }

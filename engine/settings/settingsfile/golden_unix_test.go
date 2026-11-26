@@ -468,21 +468,7 @@ func withoutEntriesAddedSinceTheRecording(t *testing.T, label, text string, merg
 	if merged && refreshes != 1 {
 		t.Errorf("%s: %d registry refresh entries, want the one a merge writes", label, refreshes)
 	}
-	// The top-level "agent": "foreman" key (S6, T7) is not in the recording either: a file a merge just wrote holds it
-	// once, at the indent of the top level, and the recorded file never had it.
-	const agentLine = "\n  \"agent\": \"" + settings.MainAgentName + "\""
-	if at := strings.Index(text, agentLine); at >= 0 {
-		text = cutWithComma(t, label+": the agent key", text, at, at+len(agentLine))
-	} else if merged {
-		t.Errorf("%s: no \"agent\": \"foreman\" key, want the one a merge writes", label)
-	}
-	// The top-level "outputStyle": "labdrian" key (T27) is not in the recording either, for the same reason.
-	const outputStyleLine = "\n  \"outputStyle\": \"" + settings.OutputStyleName + "\""
-	if at := strings.Index(text, outputStyleLine); at >= 0 {
-		text = cutWithComma(t, label+": the outputStyle key", text, at, at+len(outputStyleLine))
-	} else if merged {
-		t.Errorf("%s: no \"outputStyle\": \"labdrian\" key, want the one a merge writes", label)
-	}
+	// A merge writes neither the "agent" nor the "outputStyle" key (playbook-v5-convergence-2): the playbook plugin owns them.
 	return text
 }
 

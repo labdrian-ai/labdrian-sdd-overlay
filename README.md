@@ -32,6 +32,12 @@ bin/labdrian-overlay install-alias
 # 4. Make sure ~/.local/bin is on your PATH. If `labdrian` is not found, add this to
 #    your ~/.bashrc or ~/.zshrc and reopen the shell:
 #      export PATH="$HOME/.local/bin:$PATH"
+
+# 5. Install the playbook, the upstream plugin that owns the rules, the output style and the
+#    main-session behaviour (the overlay never copies it). Inside Claude Code:
+#      /plugin marketplace add andresfrei/playbook
+#      /plugin install playbook@playbook
+#    Turn auto-update on for the playbook marketplace in /plugin, so a new version arrives by itself.
 ```
 
 **Prerequisite:** the TUI runs `go run .`, so you need **Go installed** (`brew install go` or https://go.dev/dl).
@@ -150,9 +156,9 @@ backups the backend cannot confirm is not offered a restore.
 | `restore --target claude\|opencode\|codex [--list] [--backup TIMESTAMP]` | **modifies** | Roll a single target back to one of its retained backups (up to 3, auto-pruned; default: most recent). Refuses `--target all`. `--list` shows retained backups without changing anything. |
 | `targets` | read-only | Print the target catalog, one target per line as `<name><TAB><kind>` (`copy` or `package`), in the order `--target all` expands to. The TUI reads it instead of keeping its own list. |
 | `version` (also: `--version`) | read-only | Print this clone's current release version and each target's recorded deployed version. |
-| `install-hooks` | **modifies** | Build the Go engine binary + wire `UserPromptSubmit`/`PreToolUse`/`Agent` hooks, including the workflow projection family, the skills approve guard, the review stop-hook on `Stop`, the builder guard on the `Agent` tool, the registry refresh on `UserPromptSubmit` (runs `registry refresh` so the skills table of the project's registry is current when a prompt is sent; its exit is forced to 0 and it skips a registry whose lock is taken), and the top-level `"agent": "foreman"` key that runs the main session as the foreman, and the top-level `"outputStyle": "labdrian"` key (the owner's output style; a value of another style is left as it is), into `~/.claude/settings.json` (backs up to `.bak` first; an `agent` key with another value is left as it is, and the install prints a notice saying the foreman main session was not enabled). A `UserPromptSubmit` hook whose command is exactly `codegraph prompt-hook` (written by the codegraph installer) is replaced, in place, by a wrapper that skips task notifications and runs codegraph unchanged for every other prompt (a bare entry beside a wrapper is removed, the other fields of the entry are kept, and the install prints a notice on stderr); a codegraph reinstall writes the bare command back, so re-run `install-hooks`. Run once to activate scoping; re-run it after an upgrade that adds a hook family, then restart Claude Code to load the hooks. If `$CODEX_HOME` (default `~/.codex`) already exists, also merge three Codex memory hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) into `hooks.json`, with a `.bak` backup. Trust each new handler once in the Codex TUI (`/hooks`, key `t`); upgrading from SessionStart alone needs two more trusts, without changing the existing SessionStart trust. Never edits trust state or `config.toml`. |
-| `uninstall-hooks` | **modifies** | Remove the overlay hook entries (the minimalism and design pairs, the SessionEnd sync-trigger, the review-receipt and shaper guard entries, the workflow projection hooks, the approve guard entries, the review stop-hook, the builder guard, and the registry refresh, and the `"agent": "foreman"` key only when it holds exactly `foreman`, which names the agent file the overlay installs, so removing that agent never leaves the key pointing at it and the `"outputStyle"` key only when it holds exactly `labdrian`) from `~/.claude/settings.json`, including entries left by contracts retired in earlier versions, and remove our three Codex memory entries from `$CODEX_HOME/hooks.json` (default `~/.codex`).  The wrapped codegraph prompt hook is written back as the bare `codegraph prompt-hook` command, in place. Foreign entries and keys are preserved. |
-| `status-hooks` | read-only | Check engine binary, hooks wired, contracts readable; when Codex's home exists, check all three memory entries and name missing or drifted events with the `install-hooks` remedy. Present never means trusted (`/hooks`, key `t`). No Codex home means no extra line. A missing or drifted review stop-hook, builder guard or registry refresh, a missing `"agent"` key, or an `"agent"` key that holds another value (a conflict the overlay never overwrites), and the same for the `"outputStyle"` key (missing, or a value other than `labdrian`), is a warning, and so is a codegraph prompt hook that is back to the bare `codegraph prompt-hook` command (wrapped, or no such entry, is ok) until `install-hooks` is re-run or the key is fixed. Exit 0 healthy, 1 failed, 2 warnings alone. |
+| `install-hooks` | **modifies** | Build the Go engine binary + wire `UserPromptSubmit`/`PreToolUse`/`Agent` hooks, including the workflow projection family, the skills approve guard, the review stop-hook on `Stop`, the builder guard on the `Agent` tool, the registry refresh on `UserPromptSubmit` (runs `registry refresh` so the skills table of the project's registry is current when a prompt is sent; its exit is forced to 0 and it skips a registry whose lock is taken) into `~/.claude/settings.json` (backs up to `.bak` first). It writes neither the `"agent"` nor the `"outputStyle"` key: the playbook plugin owns the main-session behaviour and the output style. A `UserPromptSubmit` hook whose command is exactly `codegraph prompt-hook` (written by the codegraph installer) is replaced, in place, by a wrapper that skips task notifications and runs codegraph unchanged for every other prompt (a bare entry beside a wrapper is removed, the other fields of the entry are kept, and the install prints a notice on stderr); a codegraph reinstall writes the bare command back, so re-run `install-hooks`. Run once to activate scoping; re-run it after an upgrade that adds a hook family, then restart Claude Code to load the hooks. If `$CODEX_HOME` (default `~/.codex`) already exists, also merge three Codex memory hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) into `hooks.json`, with a `.bak` backup. Trust each new handler once in the Codex TUI (`/hooks`, key `t`); upgrading from SessionStart alone needs two more trusts, without changing the existing SessionStart trust. Never edits trust state or `config.toml`. |
+| `uninstall-hooks` | **modifies** | Remove the overlay hook entries (the minimalism and design pairs, the SessionEnd sync-trigger, the review-receipt and shaper guard entries, the workflow projection hooks, the approve guard entries, the review stop-hook, the builder guard, and the registry refresh, and the `"agent"` and `"outputStyle"` keys an older install wrote, only while they hold exactly `foreman` and `labdrian`) from `~/.claude/settings.json`, including entries left by contracts retired in earlier versions, and remove our three Codex memory entries from `$CODEX_HOME/hooks.json` (default `~/.codex`).  The wrapped codegraph prompt hook is written back as the bare `codegraph prompt-hook` command, in place. Foreign entries and keys are preserved. |
+| `status-hooks` | read-only | Check engine binary, hooks wired, contracts readable; when Codex's home exists, check all three memory entries and name missing or drifted events with the `install-hooks` remedy. Present never means trusted (`/hooks`, key `t`). No Codex home means no extra line. A missing or drifted review stop-hook, builder guard or registry refresh is a warning, and so is a codegraph prompt hook that is back to the bare `codegraph prompt-hook` command (wrapped, or no such entry, is ok) until `install-hooks` is re-run or the key is fixed. Exit 0 healthy, 1 failed, 2 warnings alone. |
 | `doctor [--fix]` | read-only | Host-toolchain preflight: go, gentle-ai, discovery tools (bat/rg/fd/sd/eza), engine binary, the skill registry of the project (judged by the engine, with the check `status` makes: absent is fine, empty or unreadable fails, one without a scoped block warns) — plus a per-target version/digest consistency row (WARN only, never fails the exit code). `--fix` best-effort installs missing discovery tools via Homebrew. |
 | `validate-entry-contract --schema PATH --instance PATH` | read-only | Validate a pre-SDD entry candidate against the version-matched schema and deterministic cross-field rules. |
 | `install-alias [name]` | **modifies** | Symlink `labdrian` (or a custom name) into `~/.local/bin`. Run once per machine. |
@@ -380,10 +386,8 @@ overlay install-hooks
     anti-generic-design), a SessionEnd entry that fires a non-blocking longterm-mem
     sync at session close, the review-receipt and shaper clearance guards, the workflow
     projection hooks, the skills approve guard, the review stop-hook on Stop, and the
-    builder guard on the Agent tool (each described below), and the top-level "agent": "foreman"
-    key that runs the main session as the foreman; an "agent" key with another value is left
-    as it is. It also writes the top-level "outputStyle": "labdrian" key (a value of another style is left
-    as it is, and the install prints a notice on stderr saying the style was not enabled, as it does for "agent"). Backs up settings.json to
+    builder guard on the Agent tool (each described below). It writes neither the
+    "agent" nor the "outputStyle" key: the playbook plugin owns them. Backs up settings.json to
     settings.json.bak before modifying. Run once to activate; inert until then.
     Re-run it after an upgrade that adds a hook family, then restart Claude Code, which
     loads hooks only when it starts.
@@ -402,8 +406,8 @@ overlay install-hooks
 
 overlay uninstall-hooks
     Remove every overlay hook entry (each family install-hooks wires, projection, approve
-    guard, review stop-hook and builder guard included, and the "agent" key only when it holds
-    exactly "foreman", and the "outputStyle" key only when it holds exactly "labdrian") from
+    guard, review stop-hook and builder guard included, and the "agent" and "outputStyle" keys
+    an older install wrote, only while they hold exactly "foreman" and "labdrian") from
     ~/.claude/settings.json, including entries left
     by contracts retired in earlier versions, leaving all other keys and hooks intact (on Stop,
     only the review stop-hook entry is removed). Also removes only our Codex
@@ -421,11 +425,6 @@ overlay status-hooks
     The review stop-hook is checked like the families added after the first two: a missing or
     drifted entry is a warning, with the install-hooks remedy and a note to restart Claude Code.
     The builder guard is checked the same way, and even installed it is a speed bump.
-    The top-level "agent" key is checked the same way: missing is a warning, and a value other
-    than "foreman" is reported as a conflict (a warning) that install-hooks does not overwrite,
-    and install-hooks says so on stderr when it leaves one.
-    The top-level "outputStyle" key is checked the same way (a warning when missing or when it holds a value other
-    than "labdrian"), and install-hooks says so on stderr when it leaves a foreign one.
     The codegraph prompt hook is checked too: a warning when the bare "codegraph prompt-hook" command is back
     (install-hooks wraps it again); wrapped, or no such entry, is ok.
 

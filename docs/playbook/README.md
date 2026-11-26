@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. Next unit: U2, install the playbook as a dependency.
+- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. Next unit: U3, Claude Code only.
 
 ## Closed works
 

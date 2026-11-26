@@ -42,9 +42,5 @@ func ForeignMainAgentNotice(location, valueJSON string) string {
 // MainAgent reports the state of the main-session agent key in root.
 func MainAgent(root map[string]interface{}) MainAgentState { return mainAgentKey.state(root) }
 
-// addMainAgent sets the key to MainAgentName when it is absent and reports whether it did. A key
-// that already holds the name needs nothing, and one that holds another value is never overwritten.
-func addMainAgent(root map[string]interface{}) bool { return mainAgentKey.add(root) }
-
 // removeMainAgent deletes the key only when it holds exactly MainAgentName and reports whether it did.
 func removeMainAgent(root map[string]interface{}) bool { return mainAgentKey.remove(root) }

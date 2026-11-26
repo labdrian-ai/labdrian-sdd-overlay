@@ -150,21 +150,6 @@ func TestClaudeStatusSaysMissingStaleOrCurrentForTheBlock(t *testing.T) {
 	}
 }
 
-func TestClaudeStatusKeepsTheHookAndMainAgentVerdictsBeforeTheBlock(t *testing.T) {
-	root := t.TempDir()
-	adapter := claudeWithRules(root, &rulesSource{text: rulesV1})
-	adapter.Install()
-	if err := os.WriteFile(claudeMD(root), []byte("none\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	rootSettings := parseClaudeSettingsFile(t, settingsPathOf(root))
-	delete(rootSettings, "agent")
-	writeSettingsMap(t, settingsPathOf(root), rootSettings)
-	if result := adapter.Status(); !strings.HasPrefix(result.Message, `Claude settings "agent" key is missing`) {
-		t.Errorf("Status = %q, want the main agent verdict first", result.Message)
-	}
-}
-
 func TestClaudeInstallWithAnUnreadableSourceKeepsTheHooksAndClaudeMD(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(claudeMD(root), []byte(liveShapedFile), 0o644); err != nil {

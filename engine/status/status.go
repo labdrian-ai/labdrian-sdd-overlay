@@ -211,8 +211,6 @@ func (s Service) Check(req Request) Report {
 		checkReviewStopHook(loaded, binaryPath),
 		checkBuilderGuard(loaded, binaryPath),
 		checkRegistryRefreshHook(loaded, binaryPath),
-		checkMainAgent(loaded, binaryPath),
-		checkOutputStyle(loaded, binaryPath),
 		checkCodegraphPromptHook(loaded, binaryPath),
 		CheckContract(contractPath, s.Files),
 	}
@@ -444,51 +442,6 @@ func checkBuilderGuard(s loadedSettings, binaryPath string) Check {
 			Note: "missing or drifted: " + strings.Join(missing, ", ") + "; " + cost + " (" + speedBump + "); " + remediation + "; " + restartNote}
 	}
 	return Check{Label: label, Level: OK, Note: "installed; " + speedBump + "; " + restartNote + " if this session started earlier"}
-}
-
-// checkMainAgent reports whether the settings key that makes the main Claude Code session run as the
-// foreman (S6) is set. A missing key warns with the install remedy alone (installing writes the key,
-// so uninstalling first is not needed) and the restart note; settings that cannot be read fail. A key
-// that holds another value is a conflict and warns too: the overlay never overwrites it, so the note
-// says what to do instead. A value that is not a string is printed as JSON.
-func checkMainAgent(s loadedSettings, binaryPath string) Check {
-	label := `settings: "agent" (main session runs as the foreman)`
-	const cost = "the main session does not run as the foreman"
-	const installRemedy = "run 'labdrian install-hooks'"
-	if c, done := s.beforeEntries(label, Warn, "; "+cost+"; "+installRemedy+"; "+restartNote); done {
-		return c
-	}
-	switch settings.MainAgent(s.root) {
-	case settings.MainAgentOwned:
-		return Check{Label: label, Level: OK, Note: "installed; " + restartNote + " if this session started earlier"}
-	case settings.MainAgentConflict:
-		return Check{Label: label, Level: Warn,
-			Note: fmt.Sprintf(`"agent" is %s, not %q; the overlay never overwrites it, so %s; set it to %q or remove the key, then run 'labdrian install-hooks'`,
-				settings.MainAgentValueJSON(s.root), settings.MainAgentName, cost, settings.MainAgentName)}
-	}
-	return Check{Label: label, Level: Warn, Note: `"agent" key missing in ` + s.path + "; " + cost + "; " + installRemedy + "; " + restartNote}
-}
-
-// checkOutputStyle reports whether the settings key that names the output style of a session is the
-// labdrian one (T27), as checkMainAgent does for the main-session agent: missing warns with the install
-// remedy, another value is a conflict the overlay never overwrites, and a value that is not a string
-// is printed as JSON.
-func checkOutputStyle(s loadedSettings, binaryPath string) Check {
-	label := `settings: "outputStyle" (labdrian output style)`
-	const cost = "the labdrian output style is not enabled"
-	const installRemedy = "run 'labdrian install-hooks'"
-	if c, done := s.beforeEntries(label, Warn, "; "+cost+"; "+installRemedy+"; "+restartNote); done {
-		return c
-	}
-	switch settings.OutputStyle(s.root) {
-	case settings.OutputStyleOwned:
-		return Check{Label: label, Level: OK, Note: "installed; " + restartNote + " if this session started earlier"}
-	case settings.OutputStyleConflict:
-		return Check{Label: label, Level: Warn,
-			Note: fmt.Sprintf(`"outputStyle" is %s, not %q; the overlay never overwrites it, so %s; set it to %q or remove the key, then run 'labdrian install-hooks'`,
-				settings.OutputStyleValueJSON(s.root), settings.OutputStyleName, cost, settings.OutputStyleName)}
-	}
-	return Check{Label: label, Level: Warn, Note: `"outputStyle" key missing in ` + s.path + "; " + cost + "; " + installRemedy + "; " + restartNote}
 }
 
 // checkCodegraphPromptHook reports whether the codegraph prompt hook runs through the labdrian wrapper that

@@ -15,16 +15,6 @@ func outputStyleOf(doc settings.Document) (interface{}, bool) {
 	return v, ok
 }
 
-func TestMergeWritesTheOutputStyleKey(t *testing.T) {
-	doc := settings.Empty()
-	if !mustMerge(t, &doc) {
-		t.Fatal("Merge reported no change on an empty document")
-	}
-	if v, ok := outputStyleOf(doc); !ok || v != "labdrian" {
-		t.Errorf(`outputStyle = %v, %v; want "labdrian"`, v, ok)
-	}
-}
-
 func TestMergeTwiceKeepsTheOutputStyleKeyAndChangesNothing(t *testing.T) {
 	doc := settings.Empty()
 	mustMerge(t, &doc)
