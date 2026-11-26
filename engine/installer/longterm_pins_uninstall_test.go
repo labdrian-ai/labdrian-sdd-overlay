@@ -33,9 +33,9 @@ func TestLongtermPins_UninstallTakesOneTargetOutAndKeepsTheBinaryWhileOthersRema
 		name, tracking string
 		args           []string
 	}{
-		{"one-of-three", "claude\nopencode\ncodex\n", []string{"--target", "claude"}},
-		{"sorted-and-once", "opencode\nclaude\nclaude\n", []string{"--target", "claude"}},
-		{"a-target-that-was-not-recorded", "opencode\n", []string{"--target", "claude"}},
+		{"one-of-three", "claude\nzedit\nvimrc\n", []string{"--target", "claude"}},
+		{"sorted-and-once", "zedit\nclaude\nclaude\n", []string{"--target", "claude"}},
+		{"a-target-that-was-not-recorded", "zedit\n", []string{"--target", "claude"}},
 		{"the-name-of-a-newer-build-stays", "claude\nzed\n", []string{"--target", "all"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -75,7 +75,7 @@ func TestLongtermPins_UninstallWithoutARecordLeavesTheBinaryUnlessPurged(t *test
 }
 
 func TestLongtermPins_UninstallPurgeRemovesTheBinaryWhateverIsRecorded(t *testing.T) {
-	w := uninstallWorld(t, "claude\nopencode\ncodex\n")
+	w := uninstallWorld(t, "claude\nzedit\nvimrc\n")
 	pinLongterm(t, w, "longterm/uninstall/purge-with-others-recorded", w.runLongterm("longterm-mem", "uninstall", "--target", "claude", "--purge"))
 
 	failing := uninstallWorld(t, "claude\n")
@@ -104,14 +104,14 @@ func TestLongtermPins_UninstallKeepsATargetRecordedWhenItsEntryWasNotRemoved(t *
 
 func TestLongtermPins_UninstallWithoutAUsableBinaryClearsTheRecordWithoutUnregistering(t *testing.T) {
 	missing := longtermWorld(t)
-	missing.seedTracking("claude\nopencode\n")
+	missing.seedTracking("claude\nzedit\n")
 	pinLongterm(t, missing, "longterm/uninstall/binary-missing-others-recorded", missing.runLongterm("longterm-mem", "uninstall", "--target", "claude"))
 
 	last := longtermWorld(t)
 	last.seedTracking("claude\n")
 	pinLongterm(t, last, "longterm/uninstall/binary-missing-last-target", last.runLongterm("longterm-mem", "uninstall", "--target", "claude"))
 
-	plain := uninstallWorld(t, "claude\nopencode\n")
+	plain := uninstallWorld(t, "claude\nzedit\n")
 	if err := os.Chmod(plain.sharedBinary(), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -124,9 +124,9 @@ func TestLongtermPins_UninstallReadsTheRecordAsEvidenceAndDropsOnlyWhatIsNotANam
 	}{
 		{"a-nul-byte-makes-a-name-garbage", "\x00zed\n", "claude"},
 		{"a-name-cut-short-is-garbage", "clau", "claude"},
-		{"a-name-cut-short-keeps-the-lines-above", "zed\nclaude\nopenc", "claude"},
-		{"garbage-is-compacted-away", "\x00garbage\n{not-a-target}\n\nclaude\nopencode\n", "claude"},
-		{"a-carriage-return-is-garbage", "claude\r\ncodex\n", "claude"},
+		{"a-name-cut-short-keeps-the-lines-above", "zed\nclaude\nzed", "claude"},
+		{"garbage-is-compacted-away", "\x00garbage\n{not-a-target}\n\nclaude\nzedit\n", "claude"},
+		{"a-carriage-return-is-garbage", "claude\r\nvimrc\n", "claude"},
 		{"a-padded-name-is-garbage", " claude\nclaude \n", "claude"},
 		{"a-name-of-64-bytes-is-a-name", strings.Repeat("a", 64) + "\n", "claude"},
 		{"a-name-of-65-bytes-is-garbage", strings.Repeat("a", 65) + "\n", "claude"},
@@ -144,7 +144,7 @@ func TestLongtermPins_UninstallReadsTheRecordAsEvidenceAndDropsOnlyWhatIsNotANam
 // unreadableRecordWorld is a world that has a record of the installed targets nobody can read.
 func unreadableRecordWorld(t *testing.T, pins ...string) *pinWorld {
 	t.Helper()
-	w := uninstallWorld(t, "claude\nopencode\n")
+	w := uninstallWorld(t, "claude\nzedit\n")
 	if canReadWhatIsMode0(t, w.stateDir()) {
 		pinSkipped(t, "this user can read a file whose mode is 0", pins...)
 	}
@@ -175,7 +175,7 @@ func TestLongtermPins_UninstallKeepsTheBinaryWhenTheRecordItDoesNotRewriteCannot
 }
 
 func TestLongtermPins_UninstallStopsWhenTheRecordCannotBeRewritten(t *testing.T) {
-	w := uninstallWorld(t, "claude\nopencode\n")
+	w := uninstallWorld(t, "claude\nzedit\n")
 	dir := w.trackingFile()[:strings.LastIndex(w.trackingFile(), "/")]
 	if err := os.Chmod(dir, 0o555); err != nil {
 		t.Fatal(err)
@@ -191,14 +191,14 @@ func TestLongtermPins_UninstallStopsWhenTheRecordCannotBeRewritten(t *testing.T)
 }
 
 func TestLongtermPins_UninstallWaitsForTheLockOfTheRecordAndRefusesWhenItStaysTaken(t *testing.T) {
-	w := uninstallWorld(t, "claude\nopencode\n")
+	w := uninstallWorld(t, "claude\nzedit\n")
 	release := w.holdLock()
 	run := w.runLongterm("longterm-mem", "uninstall", "--target", "claude")
 	release()
 	pinLongterm(t, w, "longterm/uninstall/lock-held", run)
 
 	// The directory the script's lock used to be, left behind by a run that was killed, is left alone.
-	stale := uninstallWorld(t, "claude\nopencode\n")
+	stale := uninstallWorld(t, "claude\nzedit\n")
 	stale.leftLockDirectory(10 * time.Minute)
 	pinLongterm(t, stale, "longterm/uninstall/lock-abandoned", stale.runLongterm("longterm-mem", "uninstall", "--target", "claude"))
 }

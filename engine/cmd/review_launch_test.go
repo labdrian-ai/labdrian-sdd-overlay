@@ -100,7 +100,7 @@ func TestLaunchRunsTheReviewerInTheWorktreeAndRecordsItsReply(t *testing.T) {
 }
 
 func TestLaunchRefusesARuntimeOtherThanClaude(t *testing.T) {
-	for _, runtime := range []string{"codex", "pi", "Claude", ""} {
+	for _, runtime := range []string{"cursor", "vim", "Claude", ""} {
 		t.Run("runtime "+runtime, func(t *testing.T) {
 			w := newLaunchWorld(t)
 			b := w.bind()

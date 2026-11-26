@@ -69,7 +69,7 @@ func assertRules(t *testing.T, skill, section, text string, rules []oddRule) {
 	}
 }
 
-// Both skills are named for their directory (the Pi package build refuses a name that differs), open
+// Both skills are named for their directory (the lint refuses a name that differs), open
 // their description with the trigger words the skill registry matches on, and carry the license, author
 // and version that the lint requires.
 func TestOddRoleSkillsAreNamedForTheirDirectoryAndOpenTheirDescriptionWithTheTrigger(t *testing.T) {
@@ -292,10 +292,9 @@ func TestTestFirstSkillSaysWhatToDoWhereTheCycleDoesNotFit(t *testing.T) {
 }
 
 // Each skill is deployed by a manifest row of the overlay (custom, not from upstream) that takes the
-// skill route, to the skills directory of Claude Code, Codex and Pi (C15, S5), like role-chain: the
-// runtimes the role agents run on. The skill is the one file of its directory, so the row of SKILL.md
+// skill route, to the skills directory of Claude Code (C15, S5), like role-chain. The skill is the one file of its directory, so the row of SKILL.md
 // is the only row of the skill.
-func TestOddRoleSkillsAreDeployedByTheSkillRoutesToClaudeCodexAndPi(t *testing.T) {
+func TestOddRoleSkillsAreDeployedByTheSkillRoutesToClaude(t *testing.T) {
 	root := skillsRepoRoot(t)
 	rows := ReadManifestRows([]byte(readRepoFile(t, root, "overlay.manifest")))
 	for _, name := range oddRoleSkills {
@@ -315,7 +314,7 @@ func TestOddRoleSkillsAreDeployedByTheSkillRoutesToClaudeCodexAndPi(t *testing.T
 			t.Errorf("rows of %s/ = %+v, want exactly %+v", name, found, want)
 			continue
 		}
-		for _, target := range []string{"claude", "codex", "pi"} {
+		for _, target := range []string{"claude"} {
 			t.Run(name+"/"+target, func(t *testing.T) {
 				routes, err := ResolveRoutes(rows, false, "/o", RouteDestinations{Target: target, SkillsRoot: "/h/skills", AgentsRoot: "/h/agents"})
 				if err != nil {

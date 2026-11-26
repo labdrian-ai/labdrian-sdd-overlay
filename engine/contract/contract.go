@@ -7,8 +7,7 @@
 // There is one parse of the phase scope of the document (Parse), one of its context
 // (ParseContext), ParseBoth for the reader of both, and one parse of a list (parseList). A reader parses only what it reads: the
 // propagator that scopes a row of the skill registry and the status verb that checks a contract
-// read the scope; the gate reads the scope and the context, and so does the OpenCode adapter
-// for every contract but the unconditional minimalism one. A malformed context breaks the
+// read the scope; the gate reads the scope and the context. A malformed context breaks the
 // readers of the context and no other. Before this package three places read the frontmatter
 // with three list parsers, and the lists of phases were read leniently:
 // "applies_to_phases: sdd-tasks, sdd-apply" was taken as two phases and "[sdd-tasks" as one.

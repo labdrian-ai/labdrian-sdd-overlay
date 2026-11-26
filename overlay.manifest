@@ -41,11 +41,6 @@ engine/runtime/core/lifecycle.go managed
 engine/runtime/core/lifecycle_test.go managed
 engine/runtime/claude.go managed
 engine/runtime/claude_test.go managed
-engine/runtime/codex.go managed
-engine/runtime/codex_test.go managed
-engine/runtime/opencode.go managed
-engine/runtime/opencode_test.go managed
-engine/runtime/labdrian-runtime-parity-plugin.mjs managed
 engine/assets/assets.go managed
 engine/assets/assets_test.go managed
 engine/assets/anti-generic-design.md managed

@@ -27,19 +27,12 @@ func Perform(adapter Adapter, action Action) LifecycleResult {
 // target answered. One failing target fails the run; a target that did not fail does not hide
 // another that did.
 //
-// For a status, a target fails unless it is supported, with one exception: a codex that is only
-// partial does not fail a run over several targets, because its activation cannot be proven yet
-// and a partial answer is all it can give. Asked alone, codex partial fails like any other target.
-// For every other action, a target fails when it is partial or unsupported; restart_required is
+// For a status, a target fails unless it is supported. For every other action, a target fails when it is partial or unsupported; restart_required is
 // the normal answer of an install or an update that took effect.
 func AggregateStatus(action Action, results []LifecycleResult) bool {
-	several := len(results) > 1
 	for _, r := range results {
 		if action == ActionStatus {
-			switch {
-			case r.Status == CapabilityRestartRequired, r.Status == CapabilityUnsupported:
-				return true
-			case r.Status == CapabilityPartial && !(several && r.Target == TargetCodex):
+			if r.Status == CapabilityRestartRequired || r.Status == CapabilityUnsupported || r.Status == CapabilityPartial {
 				return true
 			}
 			continue

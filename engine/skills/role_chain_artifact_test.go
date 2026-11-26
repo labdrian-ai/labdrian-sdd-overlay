@@ -308,7 +308,7 @@ func TestRoleChainSkillConfinesSpikesAndReviewsOutsideTheRepository(t *testing.T
 // The skill is deployed by a manifest row of the overlay (custom, not from upstream) that takes the
 // skill route, to the skills directory of every runtime that has the skill (v3 section 3: "deployed to
 // all three runtimes by the existing skill routes").
-func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaudeCodexAndPi(t *testing.T) {
+func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaude(t *testing.T) {
 	root := skillsRepoRoot(t)
 	rows := ReadManifestRows([]byte(readRepoFile(t, root, "overlay.manifest")))
 	for _, path := range []string{"role-chain/SKILL.md", "sweeper/SKILL.md"} {
@@ -321,7 +321,7 @@ func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaudeCodexAndPi(t *testing.T
 		if want := []ManifestRow{{Path: path, Tag: "custom"}}; !reflect.DeepEqual(found, want) {
 			t.Fatalf("rows named %s = %+v, want exactly %+v", path, found, want)
 		}
-		for _, target := range []string{"claude", "codex", "pi"} {
+		for _, target := range []string{"claude"} {
 			t.Run(path+"/"+target, func(t *testing.T) {
 				routes, err := ResolveRoutes(rows, false, "/o", RouteDestinations{Target: target, SkillsRoot: "/h/skills", AgentsRoot: "/h/agents"})
 				if err != nil {

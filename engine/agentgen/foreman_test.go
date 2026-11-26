@@ -2,7 +2,7 @@ package agentgen_test
 
 // The foreman (S2, S5 of odd/tasks/labdrian-orchestrator-opencode.md): the parent that talks with the
 // owner and launches the eight roles. It has one source, roles/foreman/body.md, and one generated file,
-// agents/foreman.md for Claude Code: no Pi file and no Codex file (S5), and it is not one of the eight
+// agents/foreman.md for Claude Code: no other file (S5), and it is not one of the eight
 // roles of the chain, so none of the tables of roles_test.go holds it. Its model is the frontier row of
 // the tier table (S18), never an id written in the generator.
 
@@ -68,7 +68,7 @@ func TestTheClaudeFileOfTheForemanIsItsFrontmatterAndItsSource(t *testing.T) {
 		t.Errorf("agents/foreman.md =\n%s\nwant\n%s", got, want)
 	}
 	// The Claude file has no effort field (Claude Code takes none from the file), and the foreman has no
-	// Pi or Codex file that would take one.
+	// other file that would take one.
 	// Only the frontmatter is read: between the opening --- line and the next --- line, so body prose that
 	// says "thinking: x" is no field. Both fences must be found, whatever the line ending, or the check fails.
 	// A key counts with any indentation, quoting or space before its colon.

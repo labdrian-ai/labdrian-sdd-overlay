@@ -18,7 +18,7 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - pi
+        - claude
     lifecycle:
       updateStrategy: vendor-merge
   - id: second
@@ -28,7 +28,7 @@ skills:
     install:
       defaultScope: global
       targets:
-        - codex
+        - claude
     lifecycle:
       updateStrategy: vendor-merge
   - id: third
@@ -38,7 +38,7 @@ skills:
     install:
       defaultScope: project
       targets:
-        - opencode
+        - claude
       allowedProjects:
         - demo
         - demo
@@ -85,7 +85,7 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - pi
+        - claude
     lifecycle:
       updateStrategy: vendor-merge
   - id: second
@@ -95,7 +95,7 @@ skills:
     install:
       defaultScope: global
       targets:
-        - codex
+        - claude
     lifecycle:
       updateStrategy: vendor-merge
   - id: third
@@ -105,7 +105,7 @@ skills:
     install:
       defaultScope: project
       targets:
-        - opencode
+        - claude
       allowedProjects:
         - demo
         - demo

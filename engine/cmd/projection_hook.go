@@ -62,7 +62,6 @@ import (
 	"io"
 	"strings"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/capability"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
@@ -93,12 +92,12 @@ func runProjectionCore(d deps, args []string, processCwd string, stdin io.Reader
 	}
 }
 
-// runProjectionHook implements 'projection hook --event <event> [--source claude|codex|opencode]'. From the
+// runProjectionHook implements 'projection hook --event <event>'. From the
 // moment the command line has been understood, nothing it does can change the
 // exit code from 0: a hook that fails must not fail the prompt or the tool call
 // it serves.
 func runProjectionHook(d deps, args []string, processCwd string, stdin io.Reader, stdout, stderr io.Writer, exit func(int)) {
-	event, source, err := parseHookArgs(args)
+	event, err := parseHookArgs(args)
 	if err != nil {
 		fmt.Fprintf(stderr, "error: projection hook: %v\n", err)
 		exit(1)
@@ -122,13 +121,13 @@ func runProjectionHook(d deps, args []string, processCwd string, stdin io.Reader
 	var written func() // what to do once out was written, or nil
 	switch event {
 	case hookwire.EventPreToolUse:
-		out = preToolUse(d, stdin, processCwd, source)
+		out = preToolUse(d, stdin, processCwd)
 	case hookwire.EventSessionStart:
-		out = sessionStart(d, stdin, processCwd, source)
+		out = sessionStart(d, stdin, processCwd)
 	case hookwire.EventPostToolUse:
-		out = postToolUse(d, stdin, processCwd, source)
+		out = postToolUse(d, stdin, processCwd)
 	default:
-		out, written = userPromptSubmit(d, stdin, processCwd, source)
+		out, written = userPromptSubmit(d, stdin, processCwd)
 	}
 	if len(out) > 0 {
 		// Nothing to do if the write fails: the prompt or the call goes through, and a block that was not
@@ -140,45 +139,34 @@ func runProjectionHook(d deps, args []string, processCwd string, stdin io.Reader
 	exit(0)
 }
 
-// parseHookArgs checks --event and the optional --source (default: claude).
-// The last occurrence of a repeated flag wins, as for the other verbs. Source
-// validation uses the adapter's own accepted vocabulary, before stdin is read.
-func parseHookArgs(args []string) (event, source string, err error) {
-	source = "claude"
+// parseHookArgs checks --event. The last occurrence of a repeated flag wins, as for the other
+// verbs. It is checked before stdin is read.
+func parseHookArgs(args []string) (event string, err error) {
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		switch {
 		case a == "--event":
 			if i+1 >= len(args) {
-				return "", "", fmt.Errorf("--event requires a value")
+				return "", fmt.Errorf("--event requires a value")
 			}
 			i++
 			event = args[i]
-		case a == "--source":
-			if i+1 >= len(args) {
-				return "", "", fmt.Errorf("--source requires a value (supported: claude, codex, opencode)")
-			}
-			i++
-			source = args[i]
 		case strings.HasPrefix(a, "-"):
-			return "", "", fmt.Errorf("unknown flag %q", a)
+			return "", fmt.Errorf("unknown flag %q", a)
 		default:
-			return "", "", fmt.Errorf("unexpected argument %q", a)
+			return "", fmt.Errorf("unexpected argument %q", a)
 		}
 	}
 	supported := hookwire.EventUserPromptSubmit + ", " + hookwire.EventPreToolUse + ", " + hookwire.EventSessionStart + ", " + hookwire.EventPostToolUse
 	if event == "" {
-		return "", "", fmt.Errorf("--event is required (supported: %s)", supported)
+		return "", fmt.Errorf("--event is required (supported: %s)", supported)
 	}
 	switch event {
 	case hookwire.EventUserPromptSubmit, hookwire.EventPreToolUse, hookwire.EventSessionStart, hookwire.EventPostToolUse:
 	default:
-		return "", "", fmt.Errorf("unsupported --event %q (supported: %s)", event, supported)
+		return "", fmt.Errorf("unsupported --event %q (supported: %s)", event, supported)
 	}
-	if _, err := hookwire.AdaptToolName(source, ""); err != nil {
-		return "", "", err
-	}
-	return event, source, nil
+	return event, nil
 }
 
 // warningOutput renders one warning line as the hook's only output, in the shape
@@ -211,7 +199,7 @@ func warningOutput(event, warning string) []byte {
 // in silence: there is nothing to be loyal to. A store that cannot be opened or
 // read is different, because the repository may well be bound, so it gets one
 // warning.
-func userPromptSubmit(d deps, stdin io.Reader, processCwd, source string) (out []byte, written func()) {
+func userPromptSubmit(d deps, stdin io.Reader, processCwd string) (out []byte, written func()) {
 	// One byte past the cap is enough for the decoder to see the input is over
 	// it, and no more of an endless input is ever read.
 	data, err := io.ReadAll(io.LimitReader(stdin, hookwire.MaxEnvelopeBytes+1))
@@ -227,7 +215,7 @@ func userPromptSubmit(d deps, stdin io.Reader, processCwd, source string) (out [
 	if in.Event != "" && in.Event != hookwire.EventUserPromptSubmit {
 		return nil, nil
 	}
-	outcome := d.promptHook().OnPrompt(app.PromptRequest{InputDir: in.Cwd, ProcessDir: processCwd, Runtime: projectionRuntime(source)})
+	outcome := d.promptHook().OnPrompt(app.PromptRequest{InputDir: in.Cwd, ProcessDir: processCwd})
 	switch outcome.Kind {
 	case app.PromptWarning:
 		return warningOutput(hookwire.EventUserPromptSubmit, outcome.Warning), nil
@@ -241,27 +229,22 @@ func userPromptSubmit(d deps, stdin io.Reader, processCwd, source string) (out [
 			// prompt until the binding is removed. Neither is recorded as the last block.
 			return reply, nil
 		}
-		return addOncePerChange(sessionKey(source, in.SessionID), reply)
+		return addOncePerChange(sessionKey(in.SessionID), reply)
 	}
 	return nil, nil
 }
 
-// projectionRuntime is the capability target whose limits a prompt's projection names for the hook source:
-// OpenCode's own for opencode, and Claude Code's ("") for claude and codex, as before (S10, L117).
-func projectionRuntime(source string) string {
-	if source == "opencode" {
-		return capability.TargetOpenCode
-	}
-	return ""
-}
+// hookSource is the runtime that sends the hooks. It is part of the key of a session in the store, as it
+// always was, so the keys of sessions recorded before it was fixed still match.
+const hookSource = "claude"
 
-// sessionKey names a session for the store: the source that sent it and its id together, because two runtimes
-// may send the same id and are two sessions. "" when the input names no session.
-func sessionKey(source, session string) string {
+// sessionKey names a session for the store: the runtime that sent it and its id together. "" when the input
+// names no session.
+func sessionKey(session string) string {
 	if session == "" {
 		return ""
 	}
-	return source + "\x00" + session
+	return hookSource + "\x00" + session
 }
 
 // addOncePerChange decides what a session's prompt prints of its block, and what to do once it was written (S19).
@@ -310,7 +293,7 @@ func forgetLastBlock(key string) {
 // session's first prompt. Its one write, for an input that names a session, is the reset of that
 // session's last block (S19), which its output does not depend on: the binding of a closed workflow is left for
 // the prompt hook to remove.
-func sessionStart(d deps, stdin io.Reader, processCwd, source string) []byte {
+func sessionStart(d deps, stdin io.Reader, processCwd string) []byte {
 	data, err := io.ReadAll(io.LimitReader(stdin, hookwire.MaxEnvelopeBytes+1))
 	if err != nil {
 		return nil
@@ -322,7 +305,7 @@ func sessionStart(d deps, stdin io.Reader, processCwd, source string) []byte {
 	if in.Event != "" && in.Event != hookwire.EventSessionStart {
 		return nil
 	}
-	forgetLastBlock(sessionKey(source, in.SessionID))
+	forgetLastBlock(sessionKey(in.SessionID))
 	block := sessionInstructions(d, processCwd)(in.Cwd)
 	out, err := hookwire.SessionStartReply{Context: block}.Encode()
 	if err != nil {
@@ -339,7 +322,7 @@ func sessionStart(d deps, stdin io.Reader, processCwd, source string) []byte {
 // read, a binding or workflow that cannot be followed. The gate runs on every
 // tool call, and the prompt hook already warns about those, so it does not
 // repeat the warning. It reads and never writes.
-func preToolUse(d deps, stdin io.Reader, processCwd, source string) []byte {
+func preToolUse(d deps, stdin io.Reader, processCwd string) []byte {
 	data, err := io.ReadAll(io.LimitReader(stdin, hookwire.MaxEnvelopeBytes+1))
 	if err != nil {
 		return nil
@@ -349,11 +332,6 @@ func preToolUse(d deps, stdin io.Reader, processCwd, source string) []byte {
 		return nil
 	}
 	if in.Event != "" && in.Event != hookwire.EventPreToolUse {
-		return nil
-	}
-	// Adapt only the decoded name, before the use case classifies the call.
-	in.Tool, err = hookwire.AdaptToolName(source, in.Tool)
-	if err != nil {
 		return nil
 	}
 	// The use case decides relevance first, from the tool name alone: the gate
@@ -378,17 +356,12 @@ func preToolUse(d deps, stdin io.Reader, processCwd, source string) []byte {
 // which records the reads the gate checks. Every step that cannot go on ends in silence, as for
 // the gate: unusable input, another event's input, a directory outside every repository, a binding
 // or workflow that cannot be followed. Its one write is the evidence.
-func postToolUse(d deps, stdin io.Reader, processCwd, source string) []byte {
+func postToolUse(d deps, stdin io.Reader, processCwd string) []byte {
 	in, err := hookwire.DecodePostToolUse(stdin)
 	if err != nil {
 		return nil
 	}
 	if in.Event != "" && in.Event != hookwire.EventPostToolUse {
-		return nil
-	}
-	// IDs, input, cwd and response metadata remain exactly as decoded.
-	in.Tool, err = hookwire.AdaptToolName(source, in.Tool)
-	if err != nil {
 		return nil
 	}
 	outcome := d.promptHook().OnToolResult(app.ToolResultRequest{

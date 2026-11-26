@@ -64,8 +64,8 @@ func TestTargetConstantScanNamesWhatItCannotJudge(t *testing.T) {
 	const src = `package core
 const (
 	TargetGood  Target = capability.TargetClaude
-	TargetLit   Target = "codex"
-	TargetOther Target = other.TargetPi
+	TargetLit   Target = "cursor"
+	TargetOther Target = other.TargetX
 	TargetImplicit
 	TargetAll Target = "all"
 )
@@ -74,11 +74,11 @@ const TargetBare Target
 // Go wants as many values as names: the scan names the constant that has none, and the spec that
 // has too many.
 const TargetA, TargetB Target = capability.TargetClaude
-const TargetC Target = capability.TargetCodex, capability.TargetPi
+const TargetC Target = capability.TargetClaude, capability.TargetClaude
 
 // An untyped spec, and the ones that repeat it, are not Target constants.
 const (
-	TargetTyped Target = capability.TargetPi
+	TargetTyped Target = capability.TargetClaude
 	Counter0           = iota
 	Counter1
 )

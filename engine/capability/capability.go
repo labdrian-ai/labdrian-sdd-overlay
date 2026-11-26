@@ -16,8 +16,8 @@
 // type describes the result of one lifecycle action (and includes
 // restart_required), while a Status here describes how much of a capability
 // is proven. This package is a leaf over the standard library. It must not
-// import engine/runtime, which would pull the Pi adapter's os/exec
-// dependency into every consumer; a static test in engine/runtime pins this.
+// import engine/runtime, which would pull its adapters
+// and their dependencies into every consumer; a static test in engine/runtime pins this.
 package capability
 
 import "encoding/json"
@@ -94,14 +94,11 @@ const (
 // other, and engine/skills accepts these names in a registry entry. They are
 // plain strings, not runtime.Target values, so this package depends on neither.
 const (
-	TargetClaude   = "claude"
-	TargetCodex    = "codex"
-	TargetPi       = "pi"
-	TargetOpenCode = "opencode"
+	TargetClaude = "claude"
 )
 
 // targetOrder is the fixed order in which declarations are listed.
-var targetOrder = [...]string{TargetClaude, TargetCodex, TargetPi, TargetOpenCode}
+var targetOrder = [...]string{TargetClaude}
 
 // Targets returns the declared runtime targets in their fixed order. The
 // returned slice is a copy; callers may modify it.

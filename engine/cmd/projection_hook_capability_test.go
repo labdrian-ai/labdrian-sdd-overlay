@@ -25,28 +25,15 @@ func limitsLine(t *testing.T, target string) string {
 	return "capability limits (" + target + "): " + strings.Join(parts, ", ")
 }
 
-// A bound session is told the limits of the runtime that runs it: OpenCode's own for --source opencode,
-// Claude Code's for no source, --source claude and --source codex, as before (S10, L117).
-func TestThePromptProjectionNamesTheCapabilityLimitsOfTheRuntimeThatAsks(t *testing.T) {
+// A bound session is told the limits of the runtime that runs it, Claude Code's.
+func TestThePromptProjectionNamesTheCapabilityLimitsOfClaudeCode(t *testing.T) {
 	w := newPhase7World(t, enginetest.Binary(t))
 	w.bindRunning("proj-1", "wf-1", "odd", "authorize")
 	input := hookInput(t, w.repo, "", "please continue with the task")
 
-	cases := []struct {
-		args   []string
-		target string
-	}{
-		{nil, capability.TargetClaude},
-		{[]string{"--source", "claude"}, capability.TargetClaude},
-		{[]string{"--source", "codex"}, capability.TargetClaude},
-		{[]string{"--source", "opencode"}, capability.TargetOpenCode},
-	}
-	for _, c := range cases {
-		args := append([]string{"projection", "hook", "--event", "UserPromptSubmit"}, c.args...)
-		ctx := decodeHookOutput(t, w.engine(w.dir, input, args...).asHook()).Context
-		got := contextLineWithPrefix(ctx, "capability limits (")
-		if want := limitsLine(t, c.target); got != want {
-			t.Errorf("%v: the projected context says %q, want %q", c.args, got, want)
-		}
+	ctx := decodeHookOutput(t, w.engine(w.dir, input, "projection", "hook", "--event", "UserPromptSubmit").asHook()).Context
+	got := contextLineWithPrefix(ctx, "capability limits (")
+	if want := limitsLine(t, capability.TargetClaude); got != want {
+		t.Errorf("the projected context says %q, want %q", got, want)
 	}
 }

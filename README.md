@@ -1282,7 +1282,7 @@ gentle-ai-overlay runtime install|update|uninstall|status --target opencode
     The parts do not stop each other: a refused opencode.json still writes AGENTS.md and the report, and the result is
     partial naming the reason; when both cleanups of `uninstall` fail, its message names both.
 
-gentle-ai-overlay runtime capabilities [--target claude|codex|pi|opencode|all]
+gentle-ai-overlay runtime capabilities [--target claude|all]
     Engine verb (Phase 7): there is no `overlay runtime` wrapper, so run it on the installed engine
     binary, ~/.claude/bin/gentle-ai-overlay. Read-only and declarative: it prints, as JSON, what
     each runtime adapter declares it supports (default --target all; a single target prints one
@@ -1319,7 +1319,7 @@ gentle-ai-overlay runtime capabilities [--target claude|codex|pi|opencode|all]
     session's projected context lists every capability that is not supported, so it now lists skills=partial
     with the others.
 
-gentle-ai-overlay runtime probe [--target claude|codex|pi|all]
+gentle-ai-overlay runtime probe [--target claude|all]
     Engine verb (Phase 7), run on the installed engine binary like runtime capabilities. Read-only: it
     prints, as JSON ({"version":1,"observations":[...]}), one observation per signal, from the
     real HOME and PATH: whether each selected runtime's credentials file is present (credentials:claude-code,

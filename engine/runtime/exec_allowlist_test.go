@@ -16,9 +16,8 @@ import (
 // isolation of this package is not needed for them, only inherited.
 //
 // The policy is Decision 3 of the Phase 7 design: no os/exec in any new Phase
-// 7 code, enforced statically. The one exception it named, the Pi adapter, is
-// gone: the adapter reaches the `pi` CLI through the CommandRunner port, whose
-// process adapter is engine/execrunner (H24). It is modelled on engine/skills'
+// 7 code, enforced statically. The one exception it named is gone: a CLI is
+// reached through a CommandRunner port, whose process adapter is engine/execrunner (H24). It is modelled on engine/skills'
 // zero-fetch import allowlist.
 
 const (
@@ -56,8 +55,8 @@ func forbiddenPhase7Import(path string) string {
 		return "network access; Phase 7 code makes no network calls"
 	case path == longtermMemModule || strings.HasPrefix(path, longtermMemModule+"/"):
 		return "depends on the longterm-mem module, which Phase 7 code must not import"
-	case strings.Contains(path, "gentle-ai") || strings.Contains(path, "gentle-pi"):
-		return "depends on Gentle AI or gentle-pi, which Phase 7 code must not import"
+	case strings.Contains(path, "gentle-ai"):
+		return "depends on Gentle AI, which Phase 7 code must not import"
 	case path == engineModulePath+"/runtime":
 		return "imports engine/runtime, the home of the runtime adapters; Phase 7 packages sit below it (runtime may import them, never the reverse)"
 	}
@@ -140,10 +139,9 @@ func TestPhase7ForbiddenImports(t *testing.T) {
 		// The longterm-mem module, by exact path or as a parent of a package.
 		{"github.com/labdrian-ai/labdrian-sdd-overlay/longterm-mem", true},
 		{"github.com/labdrian-ai/labdrian-sdd-overlay/longterm-mem/internal/store", true},
-		// Gentle AI and gentle-pi, wherever they are hosted.
+		// Gentle AI, wherever it is hosted.
 		{"github.com/Gentleman-Programming/gentle-ai", true},
 		{"github.com/Gentleman-Programming/gentle-ai/internal/review", true},
-		{"example.com/vendor/gentle-pi/client", true},
 		// engine/runtime is the home of the runtime adapters, above the Phase 7 packages.
 		{"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime", true},
 
@@ -197,8 +195,8 @@ func TestPhase7ImportViolationsNameTheFileAndTheImport(t *testing.T) {
 	}
 }
 
-// TestRuntimeImportsNoExec pins that no production file of engine/runtime imports os/exec. The
-// Pi adapter, the one file that did, now starts `pi` through the CommandRunner port; a file that
+// TestRuntimeImportsNoExec pins that no production file of engine/runtime imports os/exec. A
+// file that started a CLI went through the CommandRunner port; a file that
 // brings os/exec back puts a process the tests cannot fake in the package whose tests must never
 // reach a real CLI.
 func TestRuntimeImportsNoExec(t *testing.T) {
@@ -217,7 +215,7 @@ func TestRuntimeImportsNoExec(t *testing.T) {
 
 // TestPhase7PackagesImportNoExecOrNetwork pins that no Phase 7 production
 // file imports os/exec, any net package, the longterm-mem module, Gentle AI or
-// gentle-pi, or engine/runtime. _test.go files are exempt: later acceptance
+// engine/runtime. _test.go files are exempt: later acceptance
 // tests build and run the engine binary.
 func TestPhase7PackagesImportNoExecOrNetwork(t *testing.T) {
 	imports := make(map[string][]string)

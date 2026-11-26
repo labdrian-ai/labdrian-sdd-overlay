@@ -5,7 +5,7 @@ package main
 // against the BUILT engine binary: separate OS processes, realistic Claude Code
 // hook JSON on stdin, a hand-made repository (never the git binary), and an
 // isolated HOME and XDG_STATE_HOME under t.TempDir(). No test here can reach
-// ~/.claude, ~/.pi, ~/.codex, ~/.local/state/labdrian, or Engram: every child
+// ~/.claude, ~/.local/state/labdrian, or Engram: every child
 // process gets an explicit, minimal environment (HOME, XDG_STATE_HOME, and a PATH
 // that is a directory of the test's own).
 //
@@ -266,7 +266,7 @@ func phase7Capabilities(t *testing.T, binary string) {
 		t.Errorf("stderr = %q, want none", run.stderr)
 	}
 	all := phase7DecodeReport(t, run.stdout)
-	wantTargets := []string{capability.TargetClaude, capability.TargetCodex, capability.TargetPi, capability.TargetOpenCode}
+	wantTargets := []string{capability.TargetClaude}
 	var gotTargets []string
 	for _, d := range all.Declarations {
 		gotTargets = append(gotTargets, d.Target)
@@ -332,37 +332,6 @@ func phase7Capabilities(t *testing.T, binary string) {
 			}
 			if d.Untested != "" {
 				t.Errorf("claude is marked untested (%q)", d.Untested)
-			}
-		default:
-			// C23 M12b adds partial Codex memory enforcement; other claims remain declared only.
-			for _, name := range phase7 {
-				c, ok := byName[name]
-				if !ok {
-					t.Errorf("%s has no %s claim", d.Target, name)
-					continue
-				}
-				if d.Target == capability.TargetCodex && name == capability.MemoryEnforcement {
-					if c.Status != capability.Partial || c.Detail == "" || len(c.Tests) == 0 {
-						t.Errorf("%s %s = %s with %d tests and detail %q, want partial, named tests, and a written limit", d.Target, name, c.Status, len(c.Tests), c.Detail)
-					}
-					continue
-				}
-				if d.Target == capability.TargetOpenCode {
-					// T16: OpenCode states claims of its own. A partial one names its tests
-					// and a limit; an unsupported one names none and says why.
-					if c.Detail == "" || c.Status == capability.Supported || (c.Status == capability.Partial) != (len(c.Tests) != 0) {
-						t.Errorf("opencode %s = %s with %d tests and detail %q, want partial with tests or unsupported without, and a written limit", name, c.Status, len(c.Tests), c.Detail)
-					}
-					continue
-				}
-				if c.Status != capability.Unsupported || c.Detail == "" || len(c.Tests) != 0 {
-					t.Errorf("%s %s = %s with %d tests and detail %q, want unsupported, no tests, and a written limit", d.Target, name, c.Status, len(c.Tests), c.Detail)
-				}
-			}
-			// Only OpenCode carries an untested reason: its model sessions are the one
-			// thing no test drives (T17).
-			if untested := d.Untested != ""; untested != (d.Target == capability.TargetOpenCode) {
-				t.Errorf("%s untested = %q: only opencode is marked untested", d.Target, d.Untested)
 			}
 		}
 	}
@@ -790,9 +759,8 @@ func phase7PresenceProber(t *testing.T, binary string) {
 		t.Cleanup(func() { _ = os.Chmod(path, 0o600) })
 	}
 	// Claude Code's credentials file cannot be read by its owner, so a prober that
-	// opened it would fail; a stat still sees it. Pi's and Engram's are ordinary.
+	// opened it would fail; a stat still sees it. Engram's is ordinary.
 	writeFile(0, ".claude", ".credentials.json")
-	writeFile(0o600, ".pi", "agent", "auth.json")
 	writeFile(0o600, ".engram", "engram.db")
 	// gentle-ai is on PATH, and would leave a marker if anything ran it.
 	marker := filepath.Join(t.TempDir(), "gentle-ai-was-run")
@@ -814,8 +782,6 @@ func phase7PresenceProber(t *testing.T, binary string) {
 	type expectation struct{ status, detail string }
 	want := map[string]expectation{
 		"credentials:claude-code":  {"available", "the Claude Code credentials file is present (not opened; this does not prove the runtime is authenticated)"},
-		"credentials:codex":        {"unavailable", "was not found"},
-		"credentials:pi":           {"available", "the Pi credentials file is present (not opened; this does not prove the runtime is authenticated)"},
 		"memory:engram":            {"available", "the Engram database file is present (not opened, so its contents and health are unverified)"},
 		"memory:longterm-mem":      {"unavailable", "was not found"},
 		"memory:procedural-skills": {"unavailable", "the procedural skills lock"},

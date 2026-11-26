@@ -7,7 +7,7 @@ package main
 // bookkeeping under
 // $XDG_STATE_HOME/labdrian/workflows/<project_id>/<workflow_id>.jsonl. No verb
 // here executes a workflow step or check (that is Phase 7), and no verb
-// requires Gentle AI, gentle-pi, a runtime, memory, or auth to be present: an
+// requires Gentle AI, a runtime, memory, or auth to be present: an
 // unavailable declared dependency is recorded on the event as an observation,
 // never approved or hidden (see engine/workflow's DependencyProber).
 //

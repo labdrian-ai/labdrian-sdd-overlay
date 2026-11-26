@@ -15,7 +15,6 @@ skills:
       defaultScope: project
       targets:
         - claude
-        - pi
       allowedProjects:
         - demo
     lifecycle:
@@ -28,8 +27,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
 

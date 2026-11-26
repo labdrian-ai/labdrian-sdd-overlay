@@ -103,7 +103,7 @@ func (f File) Write(doc settings.Document) error {
 }
 
 // WriteBytes publishes already-rendered JSON with the same mode, symlink and atomic backup
-// semantics as Write. Codex's shared hooks document uses it without re-marshaling foreign bytes.
+// semantics as Write. It leaves the bytes it does not own as they are.
 func (f File) WriteBytes(data []byte) error {
 	target, err := f.resolve()
 	if err != nil {

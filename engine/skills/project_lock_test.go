@@ -962,7 +962,7 @@ func (f fakeDirEntry) Info() (fs.FileInfo, error) { return nil, fs.ErrNotExist }
 // proves EvaluateOwnership never falls back to os.ReadFile/os.ReadDir. Those
 // writes are safe because t.TempDir() is a fresh per-test directory the
 // testing package removes afterwards: never $HOME, never .claude/skills,
-// .agents/skills, .pi or skills-lock.json.
+// .agents/skills or skills-lock.json.
 func fakeFS(files map[string]string) (func(string) ([]byte, error), func(string) ([]fs.DirEntry, error)) {
 	readFile := func(p string) ([]byte, error) {
 		content, ok := files[p]

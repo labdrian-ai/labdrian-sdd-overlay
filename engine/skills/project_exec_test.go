@@ -41,7 +41,7 @@ func TestExecuteProjectPlan_WritesEveryTargetAndLockLast(t *testing.T) {
 		if !bytes.Equal(got, w.Data) {
 			t.Errorf("%q holds %q, want %q", w.Rel, got, w.Data)
 		}
-		if strings.Contains(w.Rel, ".pi/") || strings.Contains(w.Rel, "skills-lock.json") {
+		if strings.Contains(w.Rel, "skills-lock.json") {
 			t.Errorf("executed write %q names a forbidden path", w.Rel)
 		}
 	}

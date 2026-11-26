@@ -36,7 +36,7 @@ func validDraft(name string) []byte {
 // registerInput builds a RegisterInput whose every field is valid, over a
 // real (empty) project root created with t.TempDir. The draft lives OUTSIDE
 // that root, as step 2 requires. Nothing here touches $HOME, the live
-// .claude/skills, .agents/skills, .pi or skills-lock.json.
+// .claude/skills, .agents/skills or skills-lock.json.
 func registerInput(t *testing.T, id string) RegisterInput {
 	t.Helper()
 	base := t.TempDir()
@@ -75,7 +75,7 @@ func planRelPaths(p ProjectPlan) []string {
 
 // TestPlanProjectRegister_PlansEveryTarget is the positive case: a valid
 // registration plans one SKILL.md per fixed target directory plus the lock,
-// with the hash of the STAMPED bytes, revision 1, and never a .pi/ path.
+// with the hash of the STAMPED bytes, revision 1.
 func TestPlanProjectRegister_PlansEveryTarget(t *testing.T) {
 	const id = "tidy-worktree"
 	in := registerInput(t, id)
@@ -162,11 +162,8 @@ func TestPlanProjectRegister_PlansEveryTarget(t *testing.T) {
 		t.Errorf("plan.Deletes = %v, want none for a first registration", plan.Deletes)
 	}
 
-	// Never .pi/, in any planned path.
+	// Never skills-lock.json, in any planned path.
 	for _, rel := range planRelPaths(plan) {
-		if strings.Contains(rel, ".pi/") {
-			t.Errorf("planned path %q names .pi/ — this capability never writes it", rel)
-		}
 		if strings.Contains(rel, "skills-lock.json") {
 			t.Errorf("planned path %q names skills-lock.json — never opened by this capability", rel)
 		}
@@ -480,10 +477,8 @@ func TestPlanProjectRegister_RefusesDestinationUnderSkillsDir(t *testing.T) {
 
 // TestProjectTargetsMatchContractTable parses section 10 of the
 // procedural-candidate-detection contract and fails unless its Directory rows
-// equal the Go projectTargets rows exactly, in order, and neither side names
-// .pi/skills (design.md, "Fixed table"). Only the Directory column is
-// compared: Runtime(s), Status and Evidence are prose, and the Codex status
-// cell is explicitly non-branching.
+// equal the Go projectTargets rows exactly, in order (design.md, "Fixed table"). Only the
+// Directory column is compared: Runtime(s), Status and Evidence are prose.
 func TestProjectTargetsMatchContractTable(t *testing.T) {
 	repoRoot := ooQualityContractRepoRoot(t)
 	content := readRepoFile(t, repoRoot, "skills/_shared/procedural-candidate-detection.md")
@@ -523,14 +518,6 @@ func TestProjectTargetsMatchContractTable(t *testing.T) {
 	for i, dir := range dirs {
 		if dir != projectTargets[i].Dir {
 			t.Errorf("row %d: contract %q != Go %q", i, dir, projectTargets[i].Dir)
-		}
-		if strings.Contains(dir, ".pi/skills") {
-			t.Errorf("contract row %d names .pi/skills, which is never written", i)
-		}
-	}
-	for i, target := range projectTargets {
-		if strings.Contains(target.Dir, ".pi/skills") {
-			t.Errorf("Go row %d names .pi/skills, which is never written", i)
 		}
 	}
 }

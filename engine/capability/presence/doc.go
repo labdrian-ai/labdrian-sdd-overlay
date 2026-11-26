@@ -47,9 +47,7 @@
 //     shortened to MaxReasonRunes. With no ProjectContext the project is unknown.
 //   - gentle-ai-review: an executable file named gentle-ai in one of the
 //     absolute directories of the PATH value the prober was given.
-//   - credentials:claude-code, credentials:codex, credentials:pi: the files
-//     <home>/.claude/.credentials.json, <home>/.codex/auth.json, and
-//     <home>/.pi/agent/auth.json.
+//   - credentials:claude-code: the file <home>/.claude/.credentials.json.
 //
 // Any other capability name is unavailable: absence of a check is reported, not
 // guessed.

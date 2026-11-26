@@ -86,7 +86,7 @@ func (w *projectWorld) target(runtime string) string {
 // nothingWritten says a refusal left the project as the fixture made it, the decoy included.
 func (w *projectWorld) nothingWritten() {
 	w.t.Helper()
-	for _, rel := range []string{".claude", ".agents", ".labdrian", ".pi"} {
+	for _, rel := range []string{".claude", ".agents", ".labdrian"} {
 		if _, err := os.Stat(filepath.Join(w.root, rel)); !errors.Is(err, fs.ErrNotExist) {
 			w.t.Errorf("%s must not exist after a refusal (stat err = %v)", rel, err)
 		}
@@ -130,9 +130,6 @@ func TestProjectRegisterWritesEveryTargetAndTheLockLast(t *testing.T) {
 	}
 	if read(t, w.target("agents")) != written {
 		t.Error("the two runtimes do not hold the same bytes")
-	}
-	if _, err := os.Stat(filepath.Join(w.root, ".pi")); err == nil {
-		t.Error(".pi/ must never be created")
 	}
 	if got := read(t, w.decoy); got != w.decoyRaw {
 		t.Errorf("the decoy lock file changed to %q", got)

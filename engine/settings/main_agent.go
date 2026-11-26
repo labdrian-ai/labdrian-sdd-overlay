@@ -1,7 +1,5 @@
 package settings
 
-import "fmt"
-
 // MainAgentKey is the top-level settings key that makes a Claude Code main session run as a named
 // agent from ~/.claude/agents, and MainAgentName is the one value the overlay owns: the foreman.
 // Any other value of the key belongs to someone else: Merge leaves it alone, Remove keeps it, and
@@ -26,18 +24,6 @@ const (
 	// MainAgentConflict: the key holds another value, which is not ours to change.
 	MainAgentConflict = KeyConflict
 )
-
-// MainAgentValueJSON is the value of the key in root as JSON, for a message that names it: a string
-// in quotes, anything else as it would be written in the file. It is empty when the key is absent.
-func MainAgentValueJSON(root map[string]interface{}) string { return mainAgentKey.valueJSON(root) }
-
-// ForeignMainAgentNotice is the sentence an install says when the key at location (the settings file) holds
-// the foreign value valueJSON: it was left as it is, so the foreman main session was not enabled. The
-// install verb of the command line and the Claude runtime adapter both say it, from here.
-func ForeignMainAgentNotice(location, valueJSON string) string {
-	return fmt.Sprintf("%s holds \"%s\": %s; it was left as it is, so the foreman main session was not enabled (set it to %q or remove the key, then run install-hooks again)",
-		location, MainAgentKey, valueJSON, MainAgentName)
-}
 
 // MainAgent reports the state of the main-session agent key in root.
 func MainAgent(root map[string]interface{}) MainAgentState { return mainAgentKey.state(root) }

@@ -14,13 +14,13 @@ import (
 // fix named, and nothing else refuses it: `runtime update` and `runtime install` run on it and
 // write the entry (labdrian-orchestrator-opencode T30 commit d, correction 3).
 func TestAnInstallWithoutTheRegistryRefreshHookIsPartialAndUpdateRepairsIt(t *testing.T) {
-	t.Setenv("LABDRIAN_OVERLAY_DIR", writeMinimalismOverlayFixture(t))
+	t.Setenv("LABDRIAN_OVERLAY_DIR", writeOwnerRulesOverlayFixture(t))
 	t.Setenv("HOME", t.TempDir())
 	configRoot := t.TempDir()
 	run := func(args ...string) (int, string, string) {
 		var out, errBuf bytes.Buffer
 		code := -1
-		runRuntimeCore(testDeps(), noPi(), noGit(), append(args, "--target", "claude", "--config-root", configRoot),
+		runRuntimeCore(testDeps(), append(args, "--target", "claude", "--config-root", configRoot),
 			&out, &errBuf, func(c int) { code = c })
 		return code, out.String(), errBuf.String()
 	}

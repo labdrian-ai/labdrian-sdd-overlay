@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 	"testing"
 
@@ -25,9 +24,7 @@ func (f readerFunc) ReadFile(path string) ([]byte, error) { return f(path) }
 // The golden files under testdata/contract-golden record what the verbs that read a
 // contract document print today: 'gate-task' (the PreToolUse hook that injects a contract
 // into a sub-agent prompt, or strips it), 'propagate' (which scopes a registry row from the
-// contract's frontmatter), the contract check of the status verb, and 'runtime install
-// --target opencode' (which derives the prompt configuration of the OpenCode plugin from
-// the contracts of the overlay). They were recorded from the program as it was before
+// contract's frontmatter), the contract check of the status verb. They were recorded from the program as it was before
 // Phase 9 unit H13 (docs/architecture/hexagonal-target.md) put one parse of a contract
 // document, and one strict list parser, in engine/contract: until then three places read
 // a contract's frontmatter with three different list parsers (propagator, gate, runtime),
@@ -49,8 +46,7 @@ func (f readerFunc) ReadFile(path string) ([]byte, error) { return f(path) }
 // has always said "the registry at <path> read empty on all 3 attempts" (see the propagate
 // goldens, recorded from the command before the move). Every other transcript is the same bytes.
 //
-// The verbs run in process over an in-memory file system, except 'runtime install', which
-// is given a temporary overlay and configuration root. Each case is its own subtest.
+// The verbs run in process over an in-memory file system. Each case is its own subtest.
 var updateContractGolden = flag.Bool("update-contract-golden", false, "rewrite the golden files of the contract-reading verbs")
 
 // contractWorld is the scratch space of one case: an in-memory file system the verbs read
@@ -59,31 +55,16 @@ type contractWorld struct {
 	t     *testing.T
 	files map[string]string
 	b     strings.Builder
-	names map[string]string
 }
 
 func newContractWorld(t *testing.T) *contractWorld {
 	t.Helper()
-	return &contractWorld{t: t, files: map[string]string{}, names: map[string]string{}}
+	return &contractWorld{t: t, files: map[string]string{}}
 }
 
 func (w *contractWorld) write(format string, args ...any) { fmt.Fprintf(&w.b, format, args...) }
 
-// name registers path to be written as placeholder in the transcript.
-func (w *contractWorld) name(path, placeholder string) { w.names[path] = placeholder }
-
-func (w *contractWorld) text() string {
-	text := w.b.String()
-	paths := make([]string, 0, len(w.names))
-	for p := range w.names {
-		paths = append(paths, p)
-	}
-	sort.Slice(paths, func(i, j int) bool { return len(paths[i]) > len(paths[j]) })
-	for _, p := range paths {
-		text = strings.ReplaceAll(text, p, w.names[p])
-	}
-	return text
-}
+func (w *contractWorld) text() string { return w.b.String() }
 
 func (w *contractWorld) readFile(path string) ([]byte, error) {
 	if content, ok := w.files[path]; ok {
@@ -197,64 +178,6 @@ func (w *contractWorld) withRegistry(contractContent string) {
 func (w *contractWorld) checkContract(label string) {
 	res := status.CheckContract(contractFile, readerFunc(w.readFile))
 	w.write("# %s\nlabel: %s\nok: %v\nnote: %s\n\n", label, res.Label, res.Level != status.Fail, res.Note)
-}
-
-// opencodeInstall records 'runtime install --target opencode' with a temporary overlay whose
-// minimalism contract and optional OO-quality contract are the given text, then the
-// prompt configuration it wrote.
-func (w *contractWorld) opencodeInstall(minimalism, oo string) {
-	w.t.Helper()
-	overlay, configRoot := w.t.TempDir(), w.t.TempDir()
-	shared := filepath.Join(overlay, "skills", "_shared")
-	if err := os.MkdirAll(shared, 0o755); err != nil {
-		w.t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(shared, "minimalism-contract.md"), []byte(minimalism), 0o644); err != nil {
-		w.t.Fatal(err)
-	}
-	if oo != "" {
-		if err := os.WriteFile(filepath.Join(shared, "oo-quality-contract.md"), []byte(oo), 0o644); err != nil {
-			w.t.Fatal(err)
-		}
-	}
-	w.t.Setenv("LABDRIAN_OVERLAY_DIR", overlay)
-	w.name(overlay, "<OVERLAY>")
-	w.name(configRoot, "<CONFIG>")
-	// The MCP programs opencode.json names are found on a PATH of the case's own, so the transcript
-	// does not depend on what the machine running the tests has installed.
-	bin := w.t.TempDir()
-	for _, program := range []string{"memorycard", "codegraph"} {
-		if err := os.WriteFile(filepath.Join(bin, program), []byte("#!/bin/sh\n"), 0o755); err != nil {
-			w.t.Fatal(err)
-		}
-	}
-	w.t.Setenv("PATH", bin)
-	w.name(bin, "<BIN>")
-
-	var stdout, stderr bytes.Buffer
-	exitCode := -1
-	runRuntimeCore(testDeps(), noPi(), noGit(), []string{"install", "--target", "opencode", "--config-root", configRoot}, &stdout, &stderr, func(code int) { exitCode = code })
-	exit := "none"
-	if exitCode >= 0 {
-		exit = fmt.Sprint(exitCode)
-	}
-	w.write("$ runtime install --target opencode --config-root <CONFIG>\nexit: %s\n--- stdout ---\n%s--- stderr ---\n%s", exit, ensureNewline(stdout.String()), ensureNewline(stderr.String()))
-	data, err := os.ReadFile(filepath.Join(configRoot, "labdrian-runtime-parity.json"))
-	if err != nil {
-		w.write("--- prompt_config ---\n(no configuration written)\n")
-		return
-	}
-	var config struct {
-		PromptConfig json.RawMessage `json:"prompt_config"`
-	}
-	if err := json.Unmarshal(data, &config); err != nil {
-		w.t.Fatalf("decode the configuration: %v", err)
-	}
-	var pretty bytes.Buffer
-	if err := json.Indent(&pretty, config.PromptConfig, "", "  "); err != nil {
-		w.t.Fatalf("indent the prompt configuration: %v", err)
-	}
-	w.write("--- prompt_config ---\n%s\n", pretty.String())
 }
 
 // contractGoldenCase is one scenario and the golden file its transcript is compared with.
@@ -521,46 +444,6 @@ func contractGoldenCases() []contractGoldenCase {
 				w.files[contractFile] = c.content
 				w.checkContract(c.label)
 			}
-		}},
-		// ---- runtime install --target opencode ---------------------------------------
-		{"runtime-opencode-reads-the-contracts-of-the-overlay", func(w *contractWorld) {
-			w.opencodeInstall(contractDoc(fmApplies, fmExcluded, fmInject), ooContract)
-		}},
-		{"runtime-opencode-without-the-oo-contract", func(w *contractWorld) {
-			w.opencodeInstall(contractDoc(fmApplies, fmExcluded, fmInject), "")
-		}},
-		{"runtime-opencode-refuses-a-minimalism-contract-it-cannot-use", func(w *contractWorld) {
-			w.opencodeInstall("no frontmatter here", "")
-			w.opencodeInstall(contractDoc(fmExcluded, fmInject), "")
-		}},
-		{"runtime-opencode-refuses-an-oo-contract-it-cannot-use", func(w *contractWorld) {
-			valid := contractDoc(fmApplies, fmExcluded, fmInject)
-			w.opencodeInstall(valid, "no frontmatter here")
-			w.opencodeInstall(valid, contractDoc(fmExcluded, fmInject, "language_context: [typescript]"))
-			w.opencodeInstall(valid, contractDoc(fmApplies, fmInject, "language_context: typescript"))
-			w.opencodeInstall(valid, contractDoc(fmApplies, fmInject, "activation_context: review"))
-			w.opencodeInstall(valid, contractDoc(fmApplies, fmInject, "context_operator: prompt_contains"))
-		}},
-		{"runtime-opencode-context-lists-quotes-and-case", func(w *contractWorld) {
-			valid := contractDoc(fmApplies, fmExcluded, fmInject)
-			w.opencodeInstall(valid, contractDoc(fmApplies, fmInject, `language_context: ["TypeScript", 'NestJS']`, "activation_context: [ Review , ]"))
-		}},
-		{"runtime-opencode-minimalism-context-metadata-accepted-today", func(w *contractWorld) {
-			w.opencodeInstall(contractDoc(fmApplies, fmExcluded, fmInject, "language_context: typescript"), "")
-			w.opencodeInstall(contractDoc(fmApplies, fmExcluded, fmInject, "context_operator: prompt_contains"), "")
-		}},
-		{"runtime-opencode-refuses-phases-without-brackets", func(w *contractWorld) {
-			w.opencodeInstall(contractDoc("applies_to_phases: sdd-tasks, sdd-apply", fmExcluded, fmInject), "")
-		}},
-		{"runtime-opencode-refuses-oo-phases-without-brackets", func(w *contractWorld) {
-			valid := contractDoc(fmApplies, fmExcluded, fmInject)
-			w.opencodeInstall(valid, contractDoc("applies_to_phases: sdd-design, sdd-apply", "excluded_phases: sdd-propose", fmInject, "language_context: [typescript]"))
-		}},
-		{"runtime-opencode-phases-quoted-items-accepted-today", func(w *contractWorld) {
-			w.opencodeInstall(contractDoc(`applies_to_phases: ["sdd-tasks", 'sdd-apply']`, `excluded_phases: ["sdd-propose"]`, fmInject), "")
-		}},
-		{"runtime-opencode-refuses-excluded-with-no-value", func(w *contractWorld) {
-			w.opencodeInstall(contractDoc(fmApplies, "excluded_phases:", fmInject), "")
 		}},
 	}
 }

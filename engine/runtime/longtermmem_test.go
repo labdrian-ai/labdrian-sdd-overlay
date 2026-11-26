@@ -12,33 +12,27 @@ import (
 )
 
 // longtermMemFixture builds a self-contained set of temp paths for one
-// LongtermMemAdapter under test: a state dir, a binary, and the three
-// runtime config files.
+// LongtermMemAdapter under test: a state dir, a binary, and the Claude
+// config file.
 type longtermMemFixture struct {
-	stateDir     string
-	binaryPath   string
-	claudePath   string
-	openCodePath string
-	codexPath    string
+	stateDir   string
+	binaryPath string
+	claudePath string
 }
 
 func newLongtermMemFixture(t *testing.T) longtermMemFixture {
 	t.Helper()
 	root := t.TempDir()
 	return longtermMemFixture{
-		stateDir:     filepath.Join(root, "state"),
-		binaryPath:   filepath.Join(root, "bin", "longterm-mem"),
-		claudePath:   filepath.Join(root, "claude.json"),
-		openCodePath: filepath.Join(root, "opencode.json"),
-		codexPath:    filepath.Join(root, "config.toml"),
+		stateDir:   filepath.Join(root, "state"),
+		binaryPath: filepath.Join(root, "bin", "longterm-mem"),
+		claudePath: filepath.Join(root, "claude.json"),
 	}
 }
 
 func (f longtermMemFixture) adapter() engineRuntime.LongtermMemAdapter {
 	a := engineRuntime.NewLongtermMemAdapter(core.Config{}, f.stateDir, f.binaryPath)
 	a.ClaudeConfigPath = f.claudePath
-	a.OpenCodeConfigPath = f.openCodePath
-	a.CodexConfigPath = f.codexPath
 	return a
 }
 
@@ -60,22 +54,6 @@ func (f longtermMemFixture) writeClaudeEntry(t *testing.T) {
 	}
 }
 
-func (f longtermMemFixture) writeOpenCodeEntry(t *testing.T) {
-	t.Helper()
-	content := `{"mcp":{"servers":{"longterm-mem":{"type":"local","command":["` + f.binaryPath + `","mcp"],"codemode":true}}}}`
-	if err := os.WriteFile(f.openCodePath, []byte(content), 0o644); err != nil {
-		t.Fatalf("write opencode config: %v", err)
-	}
-}
-
-func (f longtermMemFixture) writeCodexEntry(t *testing.T) {
-	t.Helper()
-	content := "[mcp_servers.other]\ncommand = \"/other\"\n\n[mcp_servers.longterm-mem]\ncommand = \"" + f.binaryPath + "\"\nargs = [\"mcp\"]\n"
-	if err := os.WriteFile(f.codexPath, []byte(content), 0o644); err != nil {
-		t.Fatalf("write codex config: %v", err)
-	}
-}
-
 // writeFile is the shared "this runtime's config file exists on disk with
 // exactly these bytes" helper the presence/ownership fixtures below use.
 func writeFile(t *testing.T, path, content string) {
@@ -85,7 +63,7 @@ func writeFile(t *testing.T, path, content string) {
 	}
 }
 
-// The three "the runtime is installed, but longterm-mem is not registered
+// The "the runtime is installed, but longterm-mem is not registered
 // with it" fixtures: a real config file carrying somebody else's servers and
 // no longterm-mem entry at all.
 func (f longtermMemFixture) writeClaudeConfigWithoutEntry(t *testing.T) {
@@ -93,17 +71,7 @@ func (f longtermMemFixture) writeClaudeConfigWithoutEntry(t *testing.T) {
 	writeFile(t, f.claudePath, `{"mcpServers":{"other-server":{"type":"stdio","command":"/other"}}}`)
 }
 
-func (f longtermMemFixture) writeOpenCodeConfigWithoutEntry(t *testing.T) {
-	t.Helper()
-	writeFile(t, f.openCodePath, `{"mcp":{"servers":{"other-tool":{"type":"local","command":["/other"]}}}}`)
-}
-
-func (f longtermMemFixture) writeCodexConfigWithoutEntry(t *testing.T) {
-	t.Helper()
-	writeFile(t, f.codexPath, "theme = \"dark\"\n\n[mcp_servers.other]\ncommand = \"/other\"\n")
-}
-
-// The three A2 fixtures: a same-named longterm-mem entry this overlay did
+// The A2 fixture: a same-named longterm-mem entry this overlay did
 // NOT write, pointing at somebody else's binary. `longterm-mem register`
 // refuses to touch these (ErrConflict, exit 6); the engine must never claim
 // one as its own either.
@@ -112,16 +80,6 @@ const foreignBinary = "/somebody/elses/binary"
 func (f longtermMemFixture) writeForeignClaudeEntry(t *testing.T) {
 	t.Helper()
 	writeFile(t, f.claudePath, `{"mcpServers":{"longterm-mem":{"type":"stdio","command":"`+foreignBinary+`"}}}`)
-}
-
-func (f longtermMemFixture) writeForeignOpenCodeEntry(t *testing.T) {
-	t.Helper()
-	writeFile(t, f.openCodePath, `{"mcp":{"servers":{"longterm-mem":{"type":"local","command":["`+foreignBinary+`","mcp"],"codemode":true}}}}`)
-}
-
-func (f longtermMemFixture) writeForeignCodexEntry(t *testing.T) {
-	t.Helper()
-	writeFile(t, f.codexPath, "[mcp_servers.longterm-mem]\ncommand = \""+foreignBinary+"\"\n")
 }
 
 // reasonFor returns the per-runtime status line for target out of an
@@ -159,28 +117,25 @@ func registrationTargets(t *testing.T, stateDir string) map[string]bool {
 }
 
 // TestLongtermMemAdapter_AbsentRuntimeIsNotADefect is the correction to the
-// measured behaviour where a machine running only Claude Code reported
-// `partial` forever: a runtime that is not installed at all is not a defect
-// this component can diagnose, so it must not drag the component's status
-// down. This mirrors longterm-mem-mcp-registration's "Multi-Target Expansion
-// Skips Runtimes That Are Not Installed" requirement on the engine side.
+// measured behaviour where a machine without the runtime reported `partial`
+// forever: a runtime that is not installed at all is not a defect this
+// component can diagnose, so it must not drag the component's status down.
+// This mirrors longterm-mem-mcp-registration's "Multi-Target Expansion Skips
+// Runtimes That Are Not Installed" requirement on the engine side.
 func TestLongtermMemAdapter_AbsentRuntimeIsNotADefect(t *testing.T) {
 	f := newLongtermMemFixture(t)
 	f.writeExecutableBinary(t)
-	f.writeClaudeEntry(t)
-	// opencode and codex config files are deliberately never created: those
-	// runtimes are not installed on this machine.
+	// The Claude config file is deliberately never created: the runtime is
+	// not installed on this machine.
 
 	a := f.adapter()
 	install := a.Install()
 	if install.Status != core.CapabilitySupported {
-		t.Fatalf("Install() on a machine running only Claude Code = %v, want supported; reasons=%v", install.Status, install.Reasons)
+		t.Fatalf("Install() on a machine without the runtime = %v, want supported; reasons=%v", install.Status, install.Reasons)
 	}
-	for _, target := range []string{"opencode", "codex"} {
-		line := reasonFor(t, install.Reasons, target)
-		if !strings.Contains(line, engineRuntime.LongtermMemReasonRuntimeNotInstalled) {
-			t.Fatalf("Install() line for %q = %q, want it to report %q", target, line, engineRuntime.LongtermMemReasonRuntimeNotInstalled)
-		}
+	line := reasonFor(t, install.Reasons, "claude")
+	if !strings.Contains(line, engineRuntime.LongtermMemReasonRuntimeNotInstalled) {
+		t.Fatalf("Install() line for claude = %q, want it to report %q", line, engineRuntime.LongtermMemReasonRuntimeNotInstalled)
 	}
 
 	status := a.Status()
@@ -198,18 +153,11 @@ func TestLongtermMemAdapter_AbsentRuntimeIsNotADefect(t *testing.T) {
 func TestLongtermMemAdapter_InstallDoesNotFabricateRecordsForAbsentRuntimes(t *testing.T) {
 	f := newLongtermMemFixture(t)
 	f.writeExecutableBinary(t)
-	f.writeClaudeEntry(t)
 
 	f.adapter().Install()
 
-	got := registrationTargets(t, f.stateDir)
-	if !got["claude"] {
-		t.Fatalf("registration.json should record claude, whose entry IS present; got %v", got)
-	}
-	for _, target := range []string{"opencode", "codex"} {
-		if got[target] {
-			t.Fatalf("registration.json fabricated a record for %q, whose runtime is not installed; got %v", target, got)
-		}
+	if got := registrationTargets(t, f.stateDir); got["claude"] {
+		t.Fatalf("registration.json fabricated a record for claude, whose runtime is not installed; got %v", got)
 	}
 }
 
@@ -222,14 +170,12 @@ func TestLongtermMemAdapter_PresentRuntimeWithoutEntryIsNotADefect(t *testing.T)
 	f := newLongtermMemFixture(t)
 	f.writeExecutableBinary(t)
 	f.writeClaudeConfigWithoutEntry(t)
-	f.writeOpenCodeConfigWithoutEntry(t)
-	f.writeCodexConfigWithoutEntry(t)
 
 	result := f.adapter().Status()
 	if result.Status != core.CapabilitySupported {
-		t.Fatalf("Status() with three installed-but-unregistered runtimes = %v, want supported; reasons=%v", result.Status, result.Reasons)
+		t.Fatalf("Status() with an installed-but-unregistered runtime = %v, want supported; reasons=%v", result.Status, result.Reasons)
 	}
-	for _, target := range []string{"claude", "opencode", "codex"} {
+	for _, target := range []string{"claude"} {
 		line := reasonFor(t, result.Reasons, target)
 		if !strings.Contains(line, engineRuntime.LongtermMemReasonNotRegistered) {
 			t.Fatalf("line for %q = %q, want %q (the runtime is installed, just unregistered)", target, line, engineRuntime.LongtermMemReasonNotRegistered)
@@ -306,17 +252,15 @@ func TestLongtermMemAdapter_ForeignEntryIsNeverAdoptedAsOurOwn(t *testing.T) {
 	f := newLongtermMemFixture(t)
 	f.writeExecutableBinary(t)
 	f.writeForeignClaudeEntry(t)
-	f.writeForeignOpenCodeEntry(t)
-	f.writeForeignCodexEntry(t)
 
 	a := f.adapter()
 	install := a.Install()
 	if install.Status != core.CapabilityPartial {
-		t.Fatalf("Install() over three foreign entries = %v, want partial — adopting them silently is the A2 defect; reasons=%v", install.Status, install.Reasons)
+		t.Fatalf("Install() over a foreign entry = %v, want partial — adopting them silently is the A2 defect; reasons=%v", install.Status, install.Reasons)
 	}
 
 	got := registrationTargets(t, f.stateDir)
-	for _, target := range []string{"claude", "opencode", "codex"} {
+	for _, target := range []string{"claude"} {
 		if got[target] {
 			t.Fatalf("registration.json recorded %q from a foreign entry — the overlay is now tracking somebody else's server as its own; got %v", target, got)
 		}
@@ -350,8 +294,6 @@ func TestLongtermMemAdapter_UninstallReportsItsOwnVerdict(t *testing.T) {
 		f := newLongtermMemFixture(t)
 		f.writeExecutableBinary(t)
 		f.writeClaudeEntry(t)
-		f.writeOpenCodeEntry(t)
-		f.writeCodexEntry(t)
 
 		a := f.adapter()
 		a.Install()
@@ -395,7 +337,7 @@ func TestLongtermMemAdapter_UninstallReportsItsOwnVerdict(t *testing.T) {
 		if len(result.Reasons) == 0 {
 			t.Fatalf("Uninstall() dropped the per-runtime observation lines entirely; result=%q", result.String())
 		}
-		for _, target := range []string{"claude", "opencode", "codex"} {
+		for _, target := range []string{"claude"} {
 			reasonFor(t, result.Reasons, target)
 		}
 		// The lines are INFORMATION about what remains, not complaints:
@@ -408,68 +350,22 @@ func TestLongtermMemAdapter_UninstallReportsItsOwnVerdict(t *testing.T) {
 	})
 }
 
-// What Install() then Status() say of opencode for each shape its config can hold: the v2 entry is healthy, the
-// 1.x entry this overlay wrote is partial and says to run register (it is not registered the way opencode v2 reads
-// it), a foreign 1.x entry is the unmanaged entry it always was, and no entry is not registered.
-func TestLongtermMemAdapter_OpenCodeStatusForEachEntryShape(t *testing.T) {
-	cases := []struct {
-		name       string
-		config     func(f longtermMemFixture) string
-		wantStatus core.CapabilityStatus
-		wantReason string
-		recorded   bool
-	}{
-		{"v2 entry", func(f longtermMemFixture) string {
-			return `{"mcp":{"servers":{"longterm-mem":{"type":"local","command":["` + f.binaryPath + `","mcp"],"codemode":true}}}}`
-		}, core.CapabilitySupported, "", true},
-		{"owned 1.x entry", func(f longtermMemFixture) string {
-			return `{"mcp":{"longterm-mem":{"type":"local","command":["` + f.binaryPath + `","mcp"],"enabled":true}}}`
-		}, core.CapabilityPartial, engineRuntime.LongtermMemReasonOpenCode1xEntry, false},
-		{"foreign 1.x entry", func(f longtermMemFixture) string {
-			return `{"mcp":{"longterm-mem":{"type":"local","command":["/someone/elses","mcp"],"enabled":true}}}`
-		}, core.CapabilityPartial, engineRuntime.LongtermMemReasonEntryWithoutRecord, false},
-		{"no entry", func(f longtermMemFixture) string {
-			return `{"mcp":{"servers":{"other":{"type":"local","command":["/other"]}}}}`
-		}, core.CapabilitySupported, engineRuntime.LongtermMemReasonNotRegistered, false},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			f := newLongtermMemFixture(t)
-			f.writeExecutableBinary(t)
-			writeFile(t, f.openCodePath, tc.config(f))
-			a := f.adapter()
-			a.Install()
-			for label, result := range map[string]core.LifecycleResult{"Install": a.Install(), "Status": a.Status()} {
-				line := reasonFor(t, result.Reasons, "opencode")
-				if !strings.Contains(line, string(tc.wantStatus)) || (tc.wantReason != "" && !strings.Contains(line, tc.wantReason)) {
-					t.Fatalf("%s() line for opencode = %q, want status %q reason %q", label, line, tc.wantStatus, tc.wantReason)
-				}
-			}
-			if got := registrationTargets(t, f.stateDir)["opencode"]; got != tc.recorded {
-				t.Fatalf("opencode recorded = %v, want %v", got, tc.recorded)
-			}
-		})
-	}
-}
-
 // TestLongtermMemAdapter_InstallRecordsRegistrationAndReportsStatus is
-// 10a.2: given the binary already built/copied and the three runtime
-// entries already present (as the module-owned "register" step would have
-// left them), Install() writes registration.json and reports per-runtime
-// status for claude/opencode/codex.
+// 10a.2: given the binary already built/copied and the runtime entry
+// already present (as the module-owned "register" step would have left
+// it), Install() writes registration.json and reports per-runtime status
+// for claude.
 func TestLongtermMemAdapter_InstallRecordsRegistrationAndReportsStatus(t *testing.T) {
 	f := newLongtermMemFixture(t)
 	f.writeExecutableBinary(t)
 	f.writeClaudeEntry(t)
-	f.writeOpenCodeEntry(t)
-	f.writeCodexEntry(t)
 
 	result := f.adapter().Install()
 
 	if result.Status != core.CapabilitySupported {
 		t.Fatalf("Install() status = %v (message=%q, reasons=%v), want supported", result.Status, result.Message, result.Reasons)
 	}
-	for _, target := range []string{"claude", "opencode", "codex"} {
+	for _, target := range []string{"claude"} {
 		found := false
 		for _, reason := range result.Reasons {
 			if strings.HasPrefix(reason, target+": ") {
@@ -495,7 +391,7 @@ func TestLongtermMemAdapter_InstallRecordsRegistrationAndReportsStatus(t *testin
 	if !ok {
 		t.Fatalf("registration.json missing targets object: %#v", reg)
 	}
-	for _, target := range []string{"claude", "opencode", "codex"} {
+	for _, target := range []string{"claude"} {
 		record, ok := targets[target].(map[string]interface{})
 		if !ok {
 			t.Fatalf("registration.json missing target record for %q: %#v", target, targets)
@@ -516,8 +412,6 @@ func TestLongtermMemAdapter_StatusAndUninstallRequireNoBuild(t *testing.T) {
 	f := newLongtermMemFixture(t)
 	// Deliberately no writeExecutableBinary(t) call: the binary never exists.
 	f.writeClaudeEntry(t)
-	f.writeOpenCodeEntry(t)
-	f.writeCodexEntry(t)
 
 	a := f.adapter()
 	// Simulate a prior Install() having already recorded a registration by
@@ -608,9 +502,7 @@ func TestLongtermMemAdapter_UpdateAndRollbackRefused(t *testing.T) {
 }
 
 func TestNewLongtermMemAdapterDefaultsFollowTheConfig(t *testing.T) {
-	xdg := t.TempDir()
-	codexHome := t.TempDir()
-	cfg := core.Config{Home: "/home/p", XDGConfigHome: xdg, CodexHome: codexHome, ConfigRoot: "/ignored"}
+	cfg := core.Config{Home: "/home/p", ConfigRoot: "/ignored"}
 
 	a := engineRuntime.NewLongtermMemAdapter(cfg, "", "")
 
@@ -618,8 +510,6 @@ func TestNewLongtermMemAdapterDefaultsFollowTheConfig(t *testing.T) {
 		"state dir": {a.StateDir, "/home/p/.labdrian-overlay"},
 		"binary":    {a.BinaryPath, "/home/p/.labdrian-overlay/bin/longterm-mem"},
 		"claude":    {a.ClaudeConfigPath, "/home/p/.claude.json"},
-		"opencode":  {a.OpenCodeConfigPath, filepath.Join(xdg, "opencode", "opencode.json")},
-		"codex":     {a.CodexConfigPath, filepath.Join(codexHome, "config.toml")},
 	} {
 		if filepath.ToSlash(c.got) != filepath.ToSlash(c.want) {
 			t.Errorf("%s = %q, want %q (the component has no single --config-root to take)", name, c.got, c.want)
@@ -649,7 +539,7 @@ func TestNewLongtermMemAdapterWithoutAHomeHasNoDefaultPaths(t *testing.T) {
 	a := engineRuntime.NewLongtermMemAdapter(core.Config{}, "", "")
 	for name, got := range map[string]string{
 		"state dir": a.StateDir, "binary": a.BinaryPath,
-		"claude": a.ClaudeConfigPath, "opencode": a.OpenCodeConfigPath, "codex": a.CodexConfigPath,
+		"claude": a.ClaudeConfigPath,
 	} {
 		if got != "" {
 			t.Errorf("%s = %q without a home, want none", name, got)

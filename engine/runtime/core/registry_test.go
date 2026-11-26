@@ -79,20 +79,20 @@ func TestRegisterRefusesANilFactoryAndADuplicate(t *testing.T) {
 func TestNewBuildsTheAdapterOfARegisteredTargetFromTheConfig(t *testing.T) {
 	r := core.NewRegistry()
 	var seen core.Config
-	err := r.Register(core.TargetCodex, func(cfg core.Config) core.Adapter {
+	err := r.Register(core.TargetClaude, func(cfg core.Config) core.Adapter {
 		seen = cfg
-		return fakeAdapter{target: core.TargetCodex}
+		return fakeAdapter{target: core.TargetClaude}
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	cfg := core.Config{Home: "/h", ConfigRoot: "/root"}
-	adapter, err := r.New(core.TargetCodex, cfg)
+	adapter, err := r.New(core.TargetClaude, cfg)
 	if err != nil {
-		t.Fatalf("New(codex): %v", err)
+		t.Fatalf("New(claude): %v", err)
 	}
-	if adapter.Target() != core.TargetCodex {
-		t.Errorf("New(codex).Target() = %q", adapter.Target())
+	if adapter.Target() != core.TargetClaude {
+		t.Errorf("New(claude).Target() = %q", adapter.Target())
 	}
 	if seen != cfg {
 		t.Errorf("the factory was given %+v, want the Config New was given: %+v", seen, cfg)
@@ -102,7 +102,7 @@ func TestNewBuildsTheAdapterOfARegisteredTargetFromTheConfig(t *testing.T) {
 func TestNewRefusesAnUnregisteredTargetAndAll(t *testing.T) {
 	r := core.NewRegistry()
 	mustRegister(t, r, core.TargetClaude)
-	for _, target := range []core.Target{core.TargetPi, core.TargetAll, "future"} {
+	for _, target := range []core.Target{core.TargetAll, "future"} {
 		adapter, err := r.New(target, core.Config{})
 		if err == nil || !strings.Contains(err.Error(), "not registered") {
 			t.Errorf("New(%q) = %v, %v, want an error naming it as not registered", target, adapter, err)
@@ -115,17 +115,21 @@ func TestNewRefusesAnUnregisteredTargetAndAll(t *testing.T) {
 
 func TestNewRefusesAFactoryThatBuildsTheWrongAdapter(t *testing.T) {
 	r := core.NewRegistry()
-	if err := r.Register(core.TargetClaude, factoryOf(core.TargetPi)); err != nil {
+	if err := r.Register(core.TargetClaude, factoryOf("other")); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.Register(core.TargetCodex, func(core.Config) core.Adapter { return nil }); err != nil {
+	if _, err := r.New(core.TargetClaude, core.Config{}); err == nil || !strings.Contains(err.Error(), `adapter of "other"`) {
+		t.Errorf("New(claude) with a factory that builds another runtime = %v, want an error naming it", err)
+	}
+}
+
+func TestNewRefusesAFactoryThatBuildsNothing(t *testing.T) {
+	r := core.NewRegistry()
+	if err := r.Register(core.TargetClaude, func(core.Config) core.Adapter { return nil }); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.New(core.TargetClaude, core.Config{}); err == nil || !strings.Contains(err.Error(), `adapter of "pi"`) {
-		t.Errorf("New(claude) with a factory that builds pi = %v, want an error naming pi", err)
-	}
-	if _, err := r.New(core.TargetCodex, core.Config{}); err == nil || !strings.Contains(err.Error(), "built no adapter") {
-		t.Errorf("New(codex) with a factory that builds nothing = %v, want an error saying so", err)
+	if _, err := r.New(core.TargetClaude, core.Config{}); err == nil || !strings.Contains(err.Error(), "built no adapter") {
+		t.Errorf("New(claude) with a factory that builds nothing = %v, want an error saying so", err)
 	}
 }
 
@@ -148,9 +152,7 @@ func TestParseAcceptsARegisteredTargetOrAllIgnoringSpace(t *testing.T) {
 func TestParseRefusesWhatIsNotRegistered(t *testing.T) {
 	r := core.NewRegistry()
 	mustRegister(t, r, core.TargetClaude)
-	// pi is a declared target but this registry has not registered it: it is as unknown as a name
-	// nobody declared.
-	for _, raw := range []string{"pi", "future-cli", "", "Claude", "longterm-mem"} {
+	for _, raw := range []string{"future-cli", "", "Claude", "longterm-mem"} {
 		got, err := r.Parse(raw)
 		if err == nil || !strings.Contains(err.Error(), `unknown target "`+raw+`"`) {
 			t.Errorf("Parse(%q) = %q, %v, want an error naming the target it refused", raw, got, err)
@@ -158,12 +160,10 @@ func TestParseRefusesWhatIsNotRegistered(t *testing.T) {
 	}
 }
 
-func TestExpandListsTheRegisteredTargetsInRegistrationOrder(t *testing.T) {
+func TestExpandListsTheRegisteredTargets(t *testing.T) {
 	r := core.NewRegistry()
-	for _, target := range []core.Target{core.TargetPi, core.TargetClaude, core.TargetCodex} {
-		mustRegister(t, r, target)
-	}
-	want := []core.Target{core.TargetPi, core.TargetClaude, core.TargetCodex}
+	mustRegister(t, r, core.TargetClaude)
+	want := []core.Target{core.TargetClaude}
 	if got := r.Expand(core.TargetAll); !reflect.DeepEqual(got, want) {
 		t.Errorf("Expand(all) = %v, want %v", got, want)
 	}

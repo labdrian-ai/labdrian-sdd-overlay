@@ -46,8 +46,6 @@ func TestEvidenceStore_DeploysToClaudeAndToNoOtherTarget(t *testing.T) {
 		root   string
 	}{
 		{"claude", RouteDestinations{Target: "claude", SkillsRoot: "/s", AgentsRoot: "/a"}, "/s"},
-		{"codex", RouteDestinations{Target: "codex", SkillsRoot: "/c", AgentsRoot: "/ca"}, ""},
-		{"opencode", RouteDestinations{Target: "opencode", SkillsRoot: "/o2", AgentsRoot: "/oa"}, ""},
 	} {
 		routes, err := ResolveRoutes(rows, false, testOverlay, tc.dest)
 		if err != nil {

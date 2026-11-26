@@ -27,21 +27,15 @@ const (
 	CapabilityMemoryProcedural  = "memory:procedural-skills"
 	CapabilityGentleAIReview    = "gentle-ai-review"
 	CapabilityCredentialsClaude = "credentials:claude-code"
-	CapabilityCredentialsCodex  = "credentials:codex"
-	CapabilityCredentialsPi     = "credentials:pi"
 )
 
 // CredentialsCapability returns the capability name of the credentials
-// presence check for a runtime target (capability.TargetClaude, TargetCodex, or
-// TargetPi), and false for a target that has none (OpenCode, or an unknown value).
+// presence check for a runtime target (capability.TargetClaude), and false for a
+// target that has none (an unknown value).
 func CredentialsCapability(target string) (string, bool) {
 	switch target {
 	case capability.TargetClaude:
 		return CapabilityCredentialsClaude, true
-	case capability.TargetCodex:
-		return CapabilityCredentialsCodex, true
-	case capability.TargetPi:
-		return CapabilityCredentialsPi, true
 	}
 	return "", false
 }
@@ -137,16 +131,6 @@ var fileChecks = map[string]presenceCheck{
 	CapabilityCredentialsClaude: {
 		rel:     []string{".claude", ".credentials.json"},
 		subject: "the Claude Code credentials file",
-		limit:   "not opened; this does not prove the runtime is authenticated",
-	},
-	CapabilityCredentialsCodex: {
-		rel:     []string{".codex", "auth.json"},
-		subject: "the Codex credentials file",
-		limit:   "not opened; this does not prove the runtime is authenticated",
-	},
-	CapabilityCredentialsPi: {
-		rel:     []string{".pi", "agent", "auth.json"},
-		subject: "the Pi credentials file",
 		limit:   "not opened; this does not prove the runtime is authenticated",
 	},
 }

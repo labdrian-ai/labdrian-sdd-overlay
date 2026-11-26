@@ -10,8 +10,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: my-custom
@@ -22,7 +20,5 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only

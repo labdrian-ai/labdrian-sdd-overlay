@@ -50,19 +50,19 @@ func TestParseKeepsEveryWellFormedNameOnceAndSortedAndDropsOnlyWhatIsNotOne(t *t
 	}{
 		{"nothing", "", nil},
 		{"one name", "claude\n", []string{"claude"}},
-		{"sorted and once", "opencode\nclaude\nclaude\n", []string{"claude", "opencode"}},
+		{"sorted and once", "zedit\nclaude\nclaude\n", []string{"claude", "zedit"}},
 		{"sorted by bytes", "b\nB\na\n", []string{"B", "a", "b"}},
 		{"a name only a newer build knows", "zed\n", []string{"zed"}},
-		{"a name cut short at the end of the file", "claude\nopenc", []string{"claude"}},
+		{"a name cut short at the end of the file", "claude\nzed", []string{"claude"}},
 		{"only a name cut short", "clau", nil},
 		{"a NUL byte makes a name garbage", "\x00zed\n", nil},
 		{"a NUL byte in the middle", "ze\x00d\n", nil},
 		{"garbage and blank lines around a name", "\x00garbage\n{not-a-target}\n\nclaude\n", []string{"claude"}},
-		{"a carriage return is not part of a name", "claude\r\ncodex\n", []string{"codex"}},
-		{"padding is not part of a name", " claude\nclaude \ncodex\n", []string{"codex"}},
+		{"a carriage return is not part of a name", "claude\r\nvimrc\n", []string{"vimrc"}},
+		{"padding is not part of a name", " claude\nclaude \nvimrc\n", []string{"vimrc"}},
 		{"a name of 65 bytes", strings.Repeat("a", 65) + "\nclaude\n", []string{"claude"}},
 		{"only blank lines", "\n\n\n", nil},
-		{"a file that ends without a line end after valid lines", "claude\ncodex", []string{"claude"}},
+		{"a file that ends without a line end after valid lines", "claude\nvimrc", []string{"claude"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := ownership.Parse([]byte(tc.content)).Names()
@@ -74,11 +74,11 @@ func TestParseKeepsEveryWellFormedNameOnceAndSortedAndDropsOnlyWhatIsNotOne(t *t
 }
 
 func TestTargetsAnswerWhatTheyHoldAndWriteThemselvesBackAsARecord(t *testing.T) {
-	targets := ownership.Parse([]byte("opencode\nclaude\nzed\n"))
+	targets := ownership.Parse([]byte("zedit\nclaude\nzed\n"))
 	if !targets.Contains("zed") || !targets.Contains("claude") || targets.Contains("clau") || targets.Contains("") {
 		t.Errorf("Contains: %q holds zed and claude and no other name", targets.Names())
 	}
-	if got := string(targets.Content()); got != "claude\nopencode\nzed\n" {
+	if got := string(targets.Content()); got != "claude\nzed\nzedit\n" {
 		t.Errorf("Content() = %q, want each name on a line of its own, sorted", got)
 	}
 	if ownership.Parse(nil).Content() == nil || len(ownership.Parse(nil).Content()) != 0 {
@@ -104,7 +104,7 @@ func TestWithoutTakesOutOnlyTheWholeNameAndKeepsTheOthersUnknownOnesIncluded(t *
 }
 
 func TestNamesIsACopy(t *testing.T) {
-	targets := ownership.Parse([]byte("claude\ncodex\n"))
+	targets := ownership.Parse([]byte("claude\nvimrc\n"))
 	targets.Names()[0] = "changed"
 	if !targets.Contains("claude") {
 		t.Error("changing the slice Names returned changed the set")
@@ -112,7 +112,7 @@ func TestNamesIsACopy(t *testing.T) {
 }
 
 func TestAdmitRefusesWhatTheVocabularyDoesNotKnow(t *testing.T) {
-	knows := func(name string) bool { return name == "claude" || name == "pi" }
+	knows := func(name string) bool { return name == "claude" || name == "emacs" }
 	if err := ownership.Admit("claude", knows); err != nil {
 		t.Errorf("Admit(claude) = %v, want nil", err)
 	}
@@ -190,7 +190,7 @@ func TestDisposeRemovesTheBinaryOnlyWhenPurgedOrWhenTheRecordIsThereAndEmpty(t *
 	absent := ownership.Observation{State: ownership.Absent}
 	unreadable := ownership.Observation{State: ownership.Unreadable}
 	empty := ownership.Observation{State: ownership.Readable}
-	holding := observation(ownership.Readable, "opencode")
+	holding := observation(ownership.Readable, "zedit")
 	for _, tc := range []struct {
 		name  string
 		purge bool

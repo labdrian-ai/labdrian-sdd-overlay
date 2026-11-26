@@ -65,7 +65,7 @@ const (
 )
 
 // newBinaryWorld makes a world for the built program: a directory of its own, a home in it, a
-// PATH that holds nothing (no case starts a program, and none can reach a pi or git of the
+// PATH that holds nothing (no case starts a program, and none can reach a git of the
 // machine) and nothing else in the environment.
 func newBinaryWorld(t *testing.T) *registryWorld {
 	t.Helper()

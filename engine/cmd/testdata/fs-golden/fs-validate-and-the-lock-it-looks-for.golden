@@ -9,7 +9,7 @@ global skill approvals verified (3 skills: 3 approved)
 
 --- state of . ---
 overlay.manifest 0644 140 6cc75793ba0c
-skills.registry.yaml 0644 1016 6f05a223aa1f
+skills.registry.yaml 0644 936 fe0a123c4f08
 skills/
 skills/alpha/
 skills/alpha/.approval.json 0644 194 dfc68bfd3baf
@@ -44,7 +44,7 @@ global skill approvals verified (3 skills: 3 approved)
 --- state of . ---
 .skills.registry.yaml.lock/
 overlay.manifest 0644 140 6cc75793ba0c
-skills.registry.yaml 0644 1016 6f05a223aa1f
+skills.registry.yaml 0644 936 fe0a123c4f08
 skills/
 skills/alpha/
 skills/alpha/.approval.json 0644 194 dfc68bfd3baf

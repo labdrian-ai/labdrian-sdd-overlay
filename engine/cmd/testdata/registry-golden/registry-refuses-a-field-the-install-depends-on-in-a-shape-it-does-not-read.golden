@@ -59,7 +59,7 @@ $ skills list --registry <WORLD>/docs/09.yaml
 exit: 1
 --- stdout ---
 --- stderr ---
-error: parsing registry: line 47: install.allowedProjects must be a list of values, one "- value" line each
+error: parsing registry: line 43: install.allowedProjects must be a list of values, one "- value" line each
 
 # install.targets with a value
 $ skills list --registry <WORLD>/docs/10.yaml

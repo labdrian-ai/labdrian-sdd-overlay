@@ -158,8 +158,8 @@ func TestAMalformedTableAndAMissingSourceAreReportedTogether(t *testing.T) {
 			}
 		}
 	}
-	// Every directory the generator writes a role file into (Files: agents/, pi/agents/, codex/agents/).
-	for _, dir := range []string{"agents", "pi", "codex"} {
+	// Every directory the generator writes a role file into (Files: agents/).
+	for _, dir := range []string{"agents"} {
 		if _, err := os.Stat(filepath.Join(root, dir)); err == nil {
 			t.Errorf("Generate wrote %s/ although the table was refused", dir)
 		}
@@ -212,34 +212,23 @@ func TestATableUnderALaterHeadingIsNotTheTierTable(t *testing.T) {
 }
 
 // The model of a generated file is the table's, not a constant of the generator: another id in the
-// table reaches the Claude and Pi files of exactly the roles of that tier, and the Codex files, which
-// carry no model, do not change.
+// table reaches the Claude files of exactly the roles of that tier.
 func TestTheModelsOfTheFilesAreReadFromTheTable(t *testing.T) {
 	root := seededRoot(t)
 	before := artifactsByPath(t, root)
 	editModels(t, root, func(s string) string {
-		s = strings.Replace(s, "| mid | `sonnet` |", "| mid | `sonnet-next` |", 1)
-		return strings.Replace(s, "| `opus` | `pi-claude-cli/claude-opus-5` |", "| `opus` | `pi-claude-cli/claude-opus-next` |", 1)
+		return strings.Replace(s, "| mid | `sonnet` |", "| mid | `sonnet-next` |", 1)
 	})
 	after := artifactsByPath(t, root)
 
 	for _, r := range wantRoles {
-		claude, pi, codex := "agents/"+r.name+".md", "pi/agents/"+r.name+".md", "codex/agents/"+r.name+".toml"
-		if after[codex] != before[codex] {
-			t.Errorf("%s: the Codex file changed with the table", r.name)
-		}
-		wantClaude, wantPi := before[claude], before[pi]
-		switch r.claudeModel {
-		case "sonnet":
+		claude := "agents/" + r.name + ".md"
+		wantClaude := before[claude]
+		if r.claudeModel == "sonnet" {
 			wantClaude = strings.Replace(wantClaude, "model: sonnet\n", "model: sonnet-next\n", 1)
-		case "opus":
-			wantPi = strings.Replace(wantPi, "claude-opus-5\n", "claude-opus-next\n", 1)
 		}
 		if after[claude] != wantClaude {
 			t.Errorf("%s: the Claude file is\n%s\nwant\n%s", r.name, after[claude], wantClaude)
-		}
-		if after[pi] != wantPi {
-			t.Errorf("%s: the Pi file is\n%s\nwant\n%s", r.name, after[pi], wantPi)
 		}
 	}
 }

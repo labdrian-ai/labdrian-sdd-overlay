@@ -45,8 +45,6 @@ func fixtureHome(t *testing.T) string {
 		{".engram", "engram.db"},
 		{".labdrian-overlay", "longterm-mem-registration.json"},
 		{".claude", ".credentials.json"},
-		{".codex", "auth.json"},
-		{".pi", "agent", "auth.json"},
 	} {
 		writeFixture(t, filepath.Join(append([]string{home}, rel...)...), 0o600)
 	}
@@ -108,8 +106,6 @@ func TestPresenceProberReportsEachFileSignalFromTheFixtureHome(t *testing.T) {
 		"memory:engram":           "the Engram database file is present (not opened, so its contents and health are unverified)",
 		"memory:longterm-mem":     "the longterm-mem registration record is present (not opened; whether a runtime has the MCP server loaded is unverified)",
 		"credentials:claude-code": "the Claude Code credentials file is present (not opened; this does not prove the runtime is authenticated)",
-		"credentials:codex":       "the Codex credentials file is present (not opened; this does not prove the runtime is authenticated)",
-		"credentials:pi":          "the Pi credentials file is present (not opened; this does not prove the runtime is authenticated)",
 	} {
 		t.Run(name, func(t *testing.T) {
 			got := probeOne(t, p, name)
@@ -122,7 +118,7 @@ func TestPresenceProberReportsEachFileSignalFromTheFixtureHome(t *testing.T) {
 
 func TestPresenceProberNeverReportsAuthenticatedOrHealthy(t *testing.T) {
 	p := presence.Prober{Home: fixtureHome(t), Path: binDir(t)}
-	names := []string{"memory:engram", "memory:longterm-mem", "gentle-ai-review", "credentials:claude-code", "credentials:codex", "credentials:pi"}
+	names := []string{"memory:engram", "memory:longterm-mem", "gentle-ai-review", "credentials:claude-code"}
 	got, err := p.Probe(context.Background(), names)
 	if err != nil {
 		t.Fatal(err)
@@ -152,8 +148,6 @@ func TestPresenceProberReportsAMissingFileAsUnavailableWithoutThePath(t *testing
 		"memory:engram":           "the Engram database file was not found",
 		"memory:longterm-mem":     "the longterm-mem registration record was not found",
 		"credentials:claude-code": "the Claude Code credentials file was not found",
-		"credentials:codex":       "the Codex credentials file was not found",
-		"credentials:pi":          "the Pi credentials file was not found",
 	} {
 		got := probeOne(t, p, name)
 		if got.Status != workflow.ObservationUnavailable || !strings.HasPrefix(got.Detail, subject) {
@@ -170,7 +164,7 @@ func TestPresenceProberFixedSignalsAndUnknownCapabilities(t *testing.T) {
 	if got := probeOne(t, p, "memory:procedural-skills"); got.Status != workflow.ObservationUnavailable || got.Detail != "the project directory is unknown, so the procedural skills lock was not looked for" {
 		t.Errorf("procedural skills = %+v, want unavailable because the project is unknown, even when everything else is present", got)
 	}
-	for _, name := range []string{"memory:other", "credentials:opencode", "credentials:", "", "gentle-ai", "GENTLE-AI-REVIEW"} {
+	for _, name := range []string{"memory:other", "credentials:cursor", "credentials:", "", "gentle-ai", "GENTLE-AI-REVIEW"} {
 		got := probeOne(t, p, name)
 		if got.Status != workflow.ObservationUnavailable || got.Detail != "no presence check exists for this capability" {
 			t.Errorf("%q = %+v, want unavailable with the fixed detail", name, got)
@@ -180,7 +174,7 @@ func TestPresenceProberFixedSignalsAndUnknownCapabilities(t *testing.T) {
 
 func TestPresenceProberAnswersInTheOrderAndLengthOfTheRequest(t *testing.T) {
 	p := presence.Prober{Home: fixtureHome(t)}
-	names := []string{"credentials:pi", "nope", "memory:engram", "credentials:pi"}
+	names := []string{"credentials:claude-code", "nope", "memory:engram", "credentials:claude-code"}
 	got, err := p.Probe(context.Background(), names)
 	if err != nil || len(got) != len(names) {
 		t.Fatalf("Probe() = %v, %v, want %d observations", got, err, len(names))
@@ -201,7 +195,7 @@ func TestPresenceProberWithoutAHomeReportsEveryHomeSignalUnavailable(t *testing.
 		t.Run(name, func(t *testing.T) {
 			rec := &recordingFS{}
 			p := presence.Prober{Home: home, ProbeFS: rec}
-			for _, signal := range []string{"memory:engram", "memory:longterm-mem", "credentials:claude-code", "credentials:codex", "credentials:pi"} {
+			for _, signal := range []string{"memory:engram", "memory:longterm-mem", "credentials:claude-code"} {
 				got := probeOne(t, p, signal)
 				if got.Status != workflow.ObservationUnavailable || !strings.Contains(got.Detail, "home directory is unknown") {
 					t.Errorf("%s = %+v, want unavailable because the home is unknown", signal, got)
@@ -304,7 +298,7 @@ func TestPresenceProberOnlyStatsTheExpectedPaths(t *testing.T) {
 	bin := binDir(t)
 	rec := &recordingFS{}
 	p := presence.Prober{Home: home, Path: bin, ProbeFS: rec}
-	names := []string{"memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "credentials:codex", "credentials:pi", "unknown"}
+	names := []string{"memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "unknown"}
 	if _, err := p.Probe(context.Background(), names); err != nil {
 		t.Fatal(err)
 	}
@@ -317,8 +311,6 @@ func TestPresenceProberOnlyStatsTheExpectedPaths(t *testing.T) {
 		"lstat " + filepath.Join(home, ".labdrian-overlay", "longterm-mem-registration.json"),
 		"lstat " + filepath.Join(bin, binary),
 		"lstat " + filepath.Join(home, ".claude", ".credentials.json"),
-		"lstat " + filepath.Join(home, ".codex", "auth.json"),
-		"lstat " + filepath.Join(home, ".pi", "agent", "auth.json"),
 	}
 	if strings.Join(rec.calls, "\n") != strings.Join(want, "\n") {
 		t.Errorf("calls =\n%s\nwant\n%s", strings.Join(rec.calls, "\n"), strings.Join(want, "\n"))
@@ -326,44 +318,38 @@ func TestPresenceProberOnlyStatsTheExpectedPaths(t *testing.T) {
 }
 
 func TestPresenceProberTreatsASymlinkAsPresentOnlyIfItResolvesToARegularFile(t *testing.T) {
-	home := t.TempDir()
 	target := filepath.Join(t.TempDir(), "elsewhere.json")
 	writeFixture(t, target, 0o600)
-	if err := os.MkdirAll(filepath.Join(home, ".codex"), 0o755); err != nil {
-		t.Fatal(err)
+	// linkHome returns a home whose Claude credentials file is a symlink to dest.
+	linkHome := func(dest string) string {
+		home := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(dest, filepath.Join(home, ".claude", ".credentials.json")); err != nil {
+			t.Skipf("symlinks unavailable: %v", err)
+		}
+		return home
 	}
-	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(home, ".pi", "agent"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(target, filepath.Join(home, ".codex", "auth.json")); err != nil {
-		t.Skipf("symlinks unavailable: %v", err)
-	}
-	if err := os.Symlink(filepath.Join(home, "missing-target"), filepath.Join(home, ".claude", ".credentials.json")); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(t.TempDir(), filepath.Join(home, ".pi", "agent", "auth.json")); err != nil {
-		t.Fatal(err)
-	}
-	p := presence.Prober{Home: home}
+	okHome, danglingHome, dirHome := linkHome(target), linkHome(filepath.Join(t.TempDir(), "missing-target")), linkHome(t.TempDir())
 
-	ok := probeOne(t, p, "credentials:codex")
+	ok := probeOne(t, presence.Prober{Home: okHome}, "credentials:claude-code")
 	if ok.Status != workflow.ObservationAvailable || !strings.HasSuffix(ok.Detail, "; the checked path is a symlink") {
 		t.Errorf("a symlink to a regular file = %+v, want available and marked as a symlink", ok)
 	}
-	dangling := probeOne(t, p, "credentials:claude-code")
+	dangling := probeOne(t, presence.Prober{Home: danglingHome}, "credentials:claude-code")
 	if dangling.Status != workflow.ObservationUnavailable || !strings.Contains(dangling.Detail, "symlink whose target cannot be followed") {
 		t.Errorf("a dangling symlink = %+v, want unavailable naming the link", dangling)
 	}
-	toDir := probeOne(t, p, "credentials:pi")
+	toDir := probeOne(t, presence.Prober{Home: dirHome}, "credentials:claude-code")
 	if toDir.Status != workflow.ObservationUnavailable {
 		t.Errorf("a symlink to a directory = %+v, want unavailable", toDir)
 	}
 	for _, o := range []workflow.Observation{ok, dangling, toDir} {
-		if strings.Contains(o.Detail, home) || strings.Contains(o.Detail, target) {
-			t.Errorf("detail %q names a path", o.Detail)
+		for _, home := range []string{okHome, danglingHome, dirHome} {
+			if strings.Contains(o.Detail, home) || strings.Contains(o.Detail, target) {
+				t.Errorf("detail %q names a path", o.Detail)
+			}
 		}
 	}
 }
@@ -375,15 +361,15 @@ func TestPresenceProberNamesTheErrorClassNotThePath(t *testing.T) {
 		want string
 	}{
 		"permission denied": {fs.ErrPermission, "permission denied"},
-		"other error":       {errors.New("input/output error on " + home + "/.codex/auth.json"), "the path could not be examined"},
+		"other error":       {errors.New("input/output error on " + home + "/.claude/.credentials.json"), "the path could not be examined"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			p := presence.Prober{Home: home, ProbeFS: &failingFS{err: tc.err}}
-			got := probeOne(t, p, "credentials:codex")
+			got := probeOne(t, p, "credentials:claude-code")
 			if got.Status != workflow.ObservationUnavailable || !strings.HasSuffix(got.Detail, tc.want) {
 				t.Errorf("observation = %+v, want unavailable ending %q", got, tc.want)
 			}
-			if strings.Contains(got.Detail, home) || strings.Contains(got.Detail, "auth.json") || strings.Contains(got.Detail, "input/output") {
+			if strings.Contains(got.Detail, home) || strings.Contains(got.Detail, ".credentials.json") || strings.Contains(got.Detail, "input/output") {
 				t.Errorf("detail %q repeats the error text or the path", got.Detail)
 			}
 		})
@@ -438,7 +424,7 @@ func TestPresenceProberStopsBetweenCapabilitiesAndBetweenPathDirectories(t *test
 		ctx, cancel := context.WithCancel(context.Background())
 		fsys := &cancelingFS{cancel: cancel}
 		p := presence.Prober{Home: fixtureHome(t), ProbeFS: fsys}
-		got, err := p.Probe(ctx, []string{"memory:engram", "memory:longterm-mem", "credentials:pi"})
+		got, err := p.Probe(ctx, []string{"memory:engram", "memory:longterm-mem", "credentials:claude-code"})
 		if !errors.Is(err, context.Canceled) || got != nil {
 			t.Errorf("Probe() = %v, %v, want the context's error", got, err)
 		}
@@ -471,7 +457,7 @@ func TestPresenceProberDetailsStayWithinTheObservationBounds(t *testing.T) {
 		{},
 		{Home: home, ProbeFS: &failingFS{err: errors.New(strings.Repeat("x", 10000))}},
 	} {
-		names := []string{"memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "credentials:codex", "credentials:pi", "other"}
+		names := []string{"memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "other"}
 		got, err := p.Probe(context.Background(), names)
 		if err != nil {
 			t.Fatal(err)
@@ -505,17 +491,15 @@ func TestPresenceCapabilityNamesMatchWhatTheLifecycleRequests(t *testing.T) {
 	}
 }
 
-func TestCredentialsCapabilityMapsTheThreeRuntimesThatHaveOne(t *testing.T) {
+func TestCredentialsCapabilityMapsTheRuntimeThatHasOne(t *testing.T) {
 	for target, want := range map[string]string{
 		capability.TargetClaude: "credentials:claude-code",
-		capability.TargetCodex:  "credentials:codex",
-		capability.TargetPi:     "credentials:pi",
 	} {
 		if got, ok := presence.CredentialsCapability(target); !ok || got != want {
 			t.Errorf("CredentialsCapability(%q) = %q, %v, want %q", target, got, ok, want)
 		}
 	}
-	for _, target := range []string{capability.TargetOpenCode, "", "all", "claude-code"} {
+	for _, target := range []string{"other", "", "all", "claude-code"} {
 		if got, ok := presence.CredentialsCapability(target); ok || got != "" {
 			t.Errorf("CredentialsCapability(%q) = %q, %v, want none", target, got, ok)
 		}

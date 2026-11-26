@@ -10,10 +10,6 @@ import (
 // ownership rules): install and update write "labdrian", uninstall removes the key only while it holds
 // exactly that, a foreign value such as "Gentleman" is kept and announced, and status reports the key.
 
-func foreignStyleNotice(path, value string) string {
-	return path + ` holds "outputStyle": ` + value + `; it was left as it is, so the labdrian output style was not enabled (set it to "labdrian" or remove the key, then run install-hooks again)`
-}
-
 func TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian(t *testing.T) {
 	for _, tc := range []struct {
 		name  string

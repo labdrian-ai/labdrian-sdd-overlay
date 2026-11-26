@@ -9,20 +9,39 @@ import (
 	"testing"
 )
 
+// ownerRulesSandbox is the world of one run: the home and the overlay checkout.
+type ownerRulesSandbox struct {
+	home, overlay string
+}
+
+func newOwnerRulesSandbox(t *testing.T) ownerRulesSandbox {
+	t.Helper()
+	return ownerRulesSandbox{home: t.TempDir(), overlay: writeOwnerRulesOverlayFixture(t)}
+}
+
+func readFileText(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
 // ownerRulesRun runs `runtime <args>` in the sandbox of s, home and overlay of its own, and answers
 // stdout, stderr and the exit code.
-func ownerRulesRun(t *testing.T, s openCodeSandbox, args ...string) (stdout, stderr string, exit int) {
+func ownerRulesRun(t *testing.T, s ownerRulesSandbox, args ...string) (stdout, stderr string, exit int) {
 	t.Helper()
 	d := testDeps()
-	d.getenv = environmentOf(map[string]string{"HOME": s.home, "PATH": s.bin, "LABDRIAN_OVERLAY_DIR": s.overlay})
+	d.getenv = environmentOf(map[string]string{"HOME": s.home, "LABDRIAN_OVERLAY_DIR": s.overlay})
 	var out, errBuf bytes.Buffer
 	exit = -1
-	runRuntimeCore(d, noPi(), noGit(), args, &out, &errBuf, func(code int) { exit = code })
+	runRuntimeCore(d, args, &out, &errBuf, func(code int) { exit = code })
 	return out.String(), errBuf.String(), exit
 }
 
 func TestRuntimeOwnerRulesComponentRunsTheFourActionsOnClaudeMDAlone(t *testing.T) {
-	s := newOpenCodeSandbox(t)
+	s := newOwnerRulesSandbox(t)
 	claudeDir := filepath.Join(s.home, ".claude")
 	if err := os.MkdirAll(claudeDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -62,7 +81,7 @@ func TestRuntimeOwnerRulesComponentRunsTheFourActionsOnClaudeMDAlone(t *testing.
 }
 
 func TestRuntimeOwnerRulesComponentWithNoCheckoutExitsOneForInstallUpdateAndStatusButUninstallRemoves(t *testing.T) {
-	s := newOpenCodeSandbox(t)
+	s := newOwnerRulesSandbox(t)
 	s.overlay = ""
 	old, err := os.Getwd()
 	if err != nil {
@@ -102,7 +121,7 @@ func TestRuntimeOwnerRulesComponentWithNoCheckoutExitsOneForInstallUpdateAndStat
 	run("uninstall", 0, "[claude] uninstall: restart_required — owner rules removed from "+claudeMD+"\n")
 }
 func TestRuntimeOwnerRulesComponentHonoursConfigRoot(t *testing.T) {
-	s := newOpenCodeSandbox(t)
+	s := newOwnerRulesSandbox(t)
 	root := filepath.Join(t.TempDir(), "elsewhere")
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		t.Fatal(err)
@@ -119,17 +138,13 @@ func TestRuntimeOwnerRulesComponentHonoursConfigRoot(t *testing.T) {
 	}
 }
 
-func TestRuntimeOwnerRulesComponentRefusesEveryTargetButClaude(t *testing.T) {
+func TestRuntimeOwnerRulesComponentRefusesTheTargetAll(t *testing.T) {
 	const want = "error: --component owner-rules supports --target claude only\n"
 	for name, targetArgs := range map[string][]string{
-		"codex":    {"--target", "codex"},
-		"opencode": {"--target", "opencode"},
-		"pi":       {"--target", "pi"},
-		"all":      {"--target", "all"},
-		"none":     nil,
+		"all": {"--target", "all"},
 	} {
 		for _, action := range []string{"status", "install", "update", "uninstall"} {
-			s := newOpenCodeSandbox(t)
+			s := newOwnerRulesSandbox(t)
 			args := append([]string{action, "--component", "owner-rules"}, targetArgs...)
 			out, errOut, exit := ownerRulesRun(t, s, args...)
 			if exit != 1 || errOut != want || out != "" {

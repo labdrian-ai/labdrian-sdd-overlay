@@ -158,7 +158,7 @@ func (b *fakeBinaries) Remove(path string) error {
 
 func knowsEveryRuntime(name string) bool {
 	switch name {
-	case "claude", "opencode", "codex", "pi":
+	case "claude", "zedit", "vimrc", "emacs":
 		return true
 	}
 	return false
@@ -172,19 +172,19 @@ func service(store *fakeStore, binaryThere bool) (*app.Service, *fakeBinaries) {
 func TestRecordAppendsANameTheRecordDoesNotHoldInsideOneLock(t *testing.T) {
 	store := recordHolding(t, "claude\n")
 	svc, _ := service(store, false)
-	if err := svc.Record("codex"); err != nil {
-		t.Fatalf("Record(codex) = %v", err)
+	if err := svc.Record("vimrc"); err != nil {
+		t.Fatalf("Record(vimrc) = %v", err)
 	}
-	if got, want := store.trace(), "make-record-dir lock read append:codex release"; got != want {
+	if got, want := store.trace(), "make-record-dir lock read append:vimrc release"; got != want {
 		t.Errorf("calls = %q, want %q: the record is read, decided on and written under one hold of the lock", got, want)
 	}
-	if string(store.content) != "claude\ncodex\n" {
+	if string(store.content) != "claude\nvimrc\n" {
 		t.Errorf("record = %q, want the name appended to what it held", store.content)
 	}
 }
 
 func TestRecordOfANameAlreadyThereWritesNothing(t *testing.T) {
-	store := recordHolding(t, "codex\nclaude\nclaude\n")
+	store := recordHolding(t, "vimrc\nclaude\nclaude\n")
 	svc, _ := service(store, false)
 	if err := svc.Record("claude"); err != nil {
 		t.Fatalf("Record(claude) = %v", err)
@@ -197,11 +197,11 @@ func TestRecordOfANameAlreadyThereWritesNothing(t *testing.T) {
 func TestRecordCreatesTheRecordWhenThereIsNone(t *testing.T) {
 	store := noRecord(t)
 	svc, _ := service(store, false)
-	if err := svc.Record("pi"); err != nil {
+	if err := svc.Record("emacs"); err != nil {
 		t.Fatal(err)
 	}
-	if string(store.content) != "pi\n" || !store.exists {
-		t.Errorf("record = %q (exists %v), want pi", store.content, store.exists)
+	if string(store.content) != "emacs\n" || !store.exists {
+		t.Errorf("record = %q (exists %v), want emacs", store.content, store.exists)
 	}
 }
 
@@ -211,7 +211,7 @@ func TestRecordReadsWhatTheRecordHoldsAsEvidenceBeforeDeciding(t *testing.T) {
 		appended              bool
 	}{
 		{"a name only a newer build knows is not the name", "zed\n", "claude", true},
-		{"a name cut short is not the name", "claude\nopenc", "opencode", true},
+		{"a name cut short is not the name", "claude\nzed", "zedit", true},
 		{"garbage is not the name", "\x00claude\n", "claude", true},
 		{"the name among others", "zed\nclaude\n", "claude", false},
 	} {
@@ -287,7 +287,7 @@ func TestRecordStopsAtEachStepThatFailsAndLetsTheLockGo(t *testing.T) {
 		store.state = ownership.Unreadable
 		svc, _ := service(store, false)
 		var unreadable *app.UnreadableError
-		if err := svc.Record("codex"); !errors.As(err, &unreadable) {
+		if err := svc.Record("vimrc"); !errors.As(err, &unreadable) {
 			t.Fatalf("Record = %v, want an *UnreadableError", err)
 		}
 		if got, want := store.trace(), "make-record-dir lock read release"; got != want {
@@ -299,7 +299,7 @@ func TestRecordStopsAtEachStepThatFailsAndLetsTheLockGo(t *testing.T) {
 		store.appendErr = boom
 		svc, _ := service(store, false)
 		var appendErr *app.AppendError
-		if err := svc.Record("codex"); !errors.As(err, &appendErr) || !errors.Is(err, boom) {
+		if err := svc.Record("vimrc"); !errors.As(err, &appendErr) || !errors.Is(err, boom) {
 			t.Fatalf("Record = %v, want an *AppendError that wraps the cause", err)
 		}
 		if !strings.HasSuffix(store.trace(), "release") {
@@ -309,12 +309,12 @@ func TestRecordStopsAtEachStepThatFailsAndLetsTheLockGo(t *testing.T) {
 }
 
 func TestReleaseRewritesTheRecordWithoutTheNameInsideOneLock(t *testing.T) {
-	store := recordHolding(t, "opencode\nclaude\nclaude\ncodex\n")
+	store := recordHolding(t, "zedit\nclaude\nclaude\nvimrc\n")
 	svc, _ := service(store, false)
 	if err := svc.Release("claude"); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := store.trace(), "exists make-record-dir lock read replace:codex\nopencode\n release"; got != want {
+	if got, want := store.trace(), "exists make-record-dir lock read replace:vimrc\nzedit\n release"; got != want {
 		t.Errorf("calls = %q, want %q", got, want)
 	}
 }
@@ -322,10 +322,10 @@ func TestReleaseRewritesTheRecordWithoutTheNameInsideOneLock(t *testing.T) {
 func TestReleaseKeepsWhatIsNotTheNameAndCompactsGarbageAway(t *testing.T) {
 	for _, tc := range []struct{ name, content, release, want string }{
 		{"a name only a newer build knows stays", "claude\nzed\n", "claude", "zed\n"},
-		{"the last name leaves an empty record, not none", "codex\n", "codex", ""},
-		{"a name that was not there still rewrites the record", "\x00junk\nclaude\n", "codex", "claude\n"},
+		{"the last name leaves an empty record, not none", "vimrc\n", "vimrc", ""},
+		{"a name that was not there still rewrites the record", "\x00junk\nclaude\n", "vimrc", "claude\n"},
 		{"only the whole name goes", "claude-next\nclaude\n", "claude", "claude-next\n"},
-		{"a name cut short is gone with the rewrite", "claude\nopenc", "codex", "claude\n"},
+		{"a name cut short is gone with the rewrite", "claude\nzed", "vimrc", "claude\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			store := recordHolding(t, tc.content)
@@ -366,7 +366,7 @@ func TestReleaseRewritesFromWhatIsThereWhenTheRecordIsGoneUnderTheLock(t *testin
 }
 
 func TestReleaseNeverRewritesARecordItCannotRead(t *testing.T) {
-	store := recordHolding(t, "claude\nopencode\n")
+	store := recordHolding(t, "claude\nzedit\n")
 	store.state = ownership.Unreadable
 	svc, _ := service(store, false)
 	var unreadable *app.UnreadableError
@@ -376,7 +376,7 @@ func TestReleaseNeverRewritesARecordItCannotRead(t *testing.T) {
 	if strings.Contains(store.trace(), "replace") {
 		t.Errorf("calls = %q: a rewrite from a record that could not be read would truncate it", store.trace())
 	}
-	if string(store.content) != "claude\nopencode\n" {
+	if string(store.content) != "claude\nzedit\n" {
 		t.Errorf("record = %q, want it as it was", store.content)
 	}
 }
@@ -404,7 +404,7 @@ func TestReleaseStopsAtEachStepThatFails(t *testing.T) {
 		}
 	})
 	t.Run("the rewrite fails", func(t *testing.T) {
-		store := recordHolding(t, "claude\nopencode\n")
+		store := recordHolding(t, "claude\nzedit\n")
 		store.replaceErr = &app.ReplaceError{Stage: app.StageCreate, Err: boom}
 		svc, _ := service(store, false)
 		var replace *app.ReplaceError
@@ -425,7 +425,7 @@ func TestTrackedReportsTheRecordAsFoundWithoutTheLock(t *testing.T) {
 		names []string
 	}{
 		{"absent", noRecord(t), ownership.Absent, nil},
-		{"readable", recordHolding(t, "opencode\nclaude\nclaude\n\x00bad\n"), ownership.Readable, []string{"claude", "opencode"}},
+		{"readable", recordHolding(t, "zedit\nclaude\nclaude\n\x00bad\n"), ownership.Readable, []string{"claude", "zedit"}},
 		{"unreadable", &fakeStore{t: t, exists: true, state: ownership.Unreadable, content: []byte("claude\n")}, ownership.Unreadable, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -474,9 +474,9 @@ func TestAssessAppliesTheRuleToTheRecordAsFoundWithoutTheLock(t *testing.T) {
 		}
 	})
 	t.Run("the remaining targets come back with the verdict", func(t *testing.T) {
-		svc, _ := service(recordHolding(t, "opencode\ncodex\n"), true)
+		svc, _ := service(recordHolding(t, "zedit\nvimrc\n"), true)
 		got := svc.Assess(ownership.Intent{})
-		if !reflect.DeepEqual(got.Observation.Targets.Names(), []string{"codex", "opencode"}) {
+		if !reflect.DeepEqual(got.Observation.Targets.Names(), []string{"vimrc", "zedit"}) {
 			t.Errorf("remaining = %q", got.Observation.Targets.Names())
 		}
 	})
@@ -524,7 +524,7 @@ func TestRetireLeavesEverythingWhenARuntimeMayDependOnTheBinary(t *testing.T) {
 		purge bool
 		want  ownership.Disposal
 	}{
-		{"a target is recorded", recordHolding(t, "opencode\n"), false, ownership.KeepBinary},
+		{"a target is recorded", recordHolding(t, "zedit\n"), false, ownership.KeepBinary},
 		{"no record", noRecord(t), false, ownership.KeepBinary},
 		{"the record cannot be read", &fakeStore{t: t, exists: true, state: ownership.Unreadable}, false, ownership.HoldBinaryUnreadable},
 	} {
@@ -558,7 +558,7 @@ func TestRetireReadsTheRecordAsEvidence(t *testing.T) {
 		{"a name only a newer build knows", "zed\n", ownership.KeepBinary},
 		{"a NUL byte makes a well-formed name garbage", "\x00zed\n", ownership.DisposeOfBinary},
 		{"a name cut short is garbage", "clau", ownership.DisposeOfBinary},
-		{"a name cut short does not discard the names above it", "claude\nopenc", ownership.KeepBinary},
+		{"a name cut short does not discard the names above it", "claude\nzed", ownership.KeepBinary},
 		{"garbage alone does not wedge the binary", "\x00garbage\n{not-a-target}\n\n", ownership.DisposeOfBinary},
 		{"a carriage return is garbage", "claude\r\n", ownership.DisposeOfBinary},
 	} {
@@ -584,7 +584,7 @@ func TestRetireWithPurgeRemovesWhateverTheRecordSays(t *testing.T) {
 		name  string
 		store *fakeStore
 	}{
-		{"a target is recorded", recordHolding(t, "claude\nopencode\n")},
+		{"a target is recorded", recordHolding(t, "claude\nzedit\n")},
 		{"no record", noRecord(t)},
 		{"the record cannot be read", &fakeStore{t: t, exists: true, state: ownership.Unreadable}},
 	} {
@@ -609,7 +609,7 @@ func TestRetireDecidesOnTheRecordAsItIsUnderTheLockNotAsItWasAssessed(t *testing
 	if verdict := svc.Assess(ownership.Intent{}).Verdict; verdict != ownership.Retire {
 		t.Fatalf("Assess = %v, want Retire", verdict)
 	}
-	store.afterLock = func(f *fakeStore) { f.content = []byte("opencode\n") }
+	store.afterLock = func(f *fakeStore) { f.content = []byte("zedit\n") }
 	got, err := svc.Retire(app.RetireRequest{Binary: binary})
 	if err != nil {
 		t.Fatal(err)
@@ -679,7 +679,7 @@ func TestRetireStopsAtEachStepThatFails(t *testing.T) {
 func TestReleaseSaysEveryFailedRewriteAsAReplaceError(t *testing.T) {
 	boom := errors.New("boom")
 	t.Run("a plain error is wrapped, with no stage", func(t *testing.T) {
-		store := recordHolding(t, "claude\nopencode\n")
+		store := recordHolding(t, "claude\nzedit\n")
 		store.replaceErr = boom
 		svc, _ := service(store, false)
 		err := svc.Release("claude")
@@ -766,7 +766,7 @@ func TestRetireNeedsNoDirectoryOfTheRecordAndLockMakesTheStateDirectory(t *testi
 // first never reaches them. The test follows the script's two paths through the use case.
 func TestPurgeDoesNotSkipTheRewriteOfAnUnreadableRecordButForcesTheRemovalAfterIt(t *testing.T) {
 	unreadable := func() *fakeStore {
-		store := recordHolding(t, "claude\nopencode\n")
+		store := recordHolding(t, "claude\nzedit\n")
 		store.state = ownership.Unreadable
 		return store
 	}

@@ -867,27 +867,11 @@ func TestRoleAgentsAreDeployedToClaudeByCustomAgentRows(t *testing.T) {
 	}
 }
 
-// The overlay's own Claude agents (the rows of agents/<role>.md) reach no runtime but Claude Code, and
-// none is a row from upstream: a sync or a restore from upstream never takes the role agents for its
-// own. (The agent of Codex has a row of its own, above, and the agent of Pi reaches it through the
-// package.)
-func TestRoleAgentsAreNeitherCopiedToOtherRuntimesNorManaged(t *testing.T) {
+// The overlay's own Claude agents (the rows of agents/<role>.md) are no row from upstream: a sync or
+// a restore from upstream never takes the role agents for its own.
+func TestRoleAgentsAreNotManaged(t *testing.T) {
 	root := skillsRepoRoot(t)
 	rows := ReadManifestRows([]byte(readRepoFile(t, root, "overlay.manifest")))
-	for _, target := range []string{"codex", "pi", "opencode"} {
-		dest := RouteDestinations{Target: target, SkillsRoot: "/h/skills", AgentsRoot: "/h/agents"}
-		routes, err := ResolveRoutes(rows, false, "/o", dest)
-		if err != nil {
-			t.Fatalf("ResolveRoutes for %s: %v", target, err)
-		}
-		for _, r := range routes {
-			for _, spec := range roleAgentSpecs() {
-				if r.Path == spec.role+".md" && r.Dest != "" {
-					t.Errorf("%s: %s is copied to %s, want it copied nowhere", target, r.Path, r.Dest)
-				}
-			}
-		}
-	}
 	managed, err := ResolveRoutes(rows, true, "/o", RouteDestinations{Target: "claude", SkillsRoot: "/h/skills", AgentsRoot: "/h/agents"})
 	if err != nil {
 		t.Fatalf("ResolveRoutes of the managed rows: %v", err)
@@ -903,8 +887,7 @@ func TestRoleAgentsAreNeitherCopiedToOtherRuntimesNorManaged(t *testing.T) {
 
 // The agents the role agents replaced are gone, rows and files together (PR 5 of the role design, v3
 // section 6 row 5): GADU, the sdd-* phase agents and the repository's copies of gentle-ai's review-*
-// and jd-* agents have no manifest row, and no file in agents/, pi/agents/ or opencode/agents/ --
-// the three places a row or the Pi package would take one from. gentle-ai keeps its own review-* and
+// and jd-* agents have no manifest row, and no file in agents/. gentle-ai keeps its own review-* and
 // jd-* agents; the overlay no longer carries a copy of them.
 func TestTheAgentsTheRoleAgentsReplacedAreGoneWithTheirRows(t *testing.T) {
 	root := skillsRepoRoot(t)
@@ -918,11 +901,11 @@ func TestTheAgentsTheRoleAgentsReplacedAreGoneWithTheirRows(t *testing.T) {
 	}
 	for _, name := range retired {
 		for _, row := range rows {
-			if row.Path == name || row.Path == "opencode/agents/"+name {
+			if row.Path == name {
 				t.Errorf("the manifest still has the row %+v of the retired agent %s", row, name)
 			}
 		}
-		for _, dir := range []string{"agents", "pi/agents", "opencode/agents"} {
+		for _, dir := range []string{"agents"} {
 			if _, err := os.Stat(filepath.Join(root, dir, name)); !os.IsNotExist(err) {
 				t.Errorf("%s/%s is still there (Stat err = %v)", dir, name, err)
 			}

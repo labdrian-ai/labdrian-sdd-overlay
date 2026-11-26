@@ -134,9 +134,9 @@ func TestReadTellsAnAbsentRecordFromOneThatCannotBeRead(t *testing.T) {
 	if state, content := store.Read(); state != ownership.Absent || content != nil {
 		t.Errorf("Read() with nothing there = %v, %q", state, content)
 	}
-	seed(t, store, "claude\n\x00zed\nopenc")
+	seed(t, store, "claude\n\x00zed\nzed")
 	state, content := store.Read()
-	if state != ownership.Readable || string(content) != "claude\n\x00zed\nopenc" {
+	if state != ownership.Readable || string(content) != "claude\n\x00zed\nzed" {
 		t.Errorf("Read() = %v, %q, want the bytes as they are: it is the rule's to judge them", state, content)
 	}
 	if err := os.Remove(store.Layout.Record()); err != nil {
@@ -177,15 +177,15 @@ func TestAppendAddsALineAfterWhateverTheRecordHeldAndTouchesNothingElse(t *testi
 	if got := onDisk(t, store); got != "claude\n" {
 		t.Errorf("record = %q, want a record made with the line", got)
 	}
-	if err := os.WriteFile(store.Layout.Record(), []byte("\x00garbage\nopenc"), 0o644); err != nil {
+	if err := os.WriteFile(store.Layout.Record(), []byte("\x00garbage\nzed"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.Append("opencode"); err != nil {
+	if err := store.Append("zedit"); err != nil {
 		t.Fatal(err)
 	}
 	// The record is appended to and never rewritten: garbage stays, and a name cut short runs into
 	// the name that follows it, as it always did.
-	if got := onDisk(t, store); got != "\x00garbage\nopencopencode\n" {
+	if got := onDisk(t, store); got != "\x00garbage\nzedzedit\n" {
 		t.Errorf("record = %q, want the line added to the bytes as they were", got)
 	}
 }
@@ -223,7 +223,7 @@ func TestAppendsFromManyWritersAtOnceAreAllWholeLines(t *testing.T) {
 	if err := store.MakeRecordDir(); err != nil {
 		t.Fatal(err)
 	}
-	names := []string{"claude", "opencode", "codex", "pi", "a", "bb", "ccc", "dddd"}
+	names := []string{"claude", "zedit", "vimrc", "emacs", "a", "bb", "ccc", "dddd"}
 	var wg sync.WaitGroup
 	for _, name := range names {
 		wg.Add(1)
@@ -243,11 +243,11 @@ func TestAppendsFromManyWritersAtOnceAreAllWholeLines(t *testing.T) {
 
 func TestReplacePutsTheNewRecordInThePlaceOfTheOldWithMode0600AndLeavesNoTemporaryFile(t *testing.T) {
 	store := newStore(t)
-	seed(t, store, "claude\nopencode\n")
-	if err := store.Replace([]byte("opencode\n")); err != nil {
+	seed(t, store, "claude\nzedit\n")
+	if err := store.Replace([]byte("zedit\n")); err != nil {
 		t.Fatal(err)
 	}
-	if got := onDisk(t, store); got != "opencode\n" {
+	if got := onDisk(t, store); got != "zedit\n" {
 		t.Errorf("record = %q", got)
 	}
 	info, err := os.Stat(store.Layout.Record())
@@ -277,7 +277,7 @@ func TestReplacePutsTheNewRecordInThePlaceOfTheOldWithMode0600AndLeavesNoTempora
 func TestReplaceNeverShowsAReaderHalfARecord(t *testing.T) {
 	store := newStore(t)
 	old := strings.Repeat("claude\n", 20000)
-	next := strings.Repeat("opencode\n", 20000)
+	next := strings.Repeat("zedit\n", 20000)
 	seed(t, store, old)
 	stop := make(chan struct{})
 	var wg sync.WaitGroup
@@ -321,7 +321,7 @@ func TestReplaceNamesTheStageThatFailedAndLeavesTheRecordAsItWas(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer os.Chmod(store.Layout.RecordDir(), 0o755)
-		err := store.Replace([]byte("opencode\n"))
+		err := store.Replace([]byte("zedit\n"))
 		var replace *app.ReplaceError
 		if !errors.As(err, &replace) || replace.Stage != app.StageCreate {
 			t.Fatalf("Replace = %v, want a *ReplaceError at StageCreate", err)
@@ -336,7 +336,7 @@ func TestReplaceNamesTheStageThatFailedAndLeavesTheRecordAsItWas(t *testing.T) {
 		if err := os.MkdirAll(filepath.Join(store.Layout.Record(), "in-the-way"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		err := store.Replace([]byte("opencode\n"))
+		err := store.Replace([]byte("zedit\n"))
 		var replace *app.ReplaceError
 		if !errors.As(err, &replace) || replace.Stage != app.StagePublish {
 			t.Fatalf("Replace = %v, want a *ReplaceError at StagePublish", err)
@@ -532,7 +532,7 @@ func TestALockHeldByAProcessThatIsKilledIsFreeForTheNext(t *testing.T) {
 // Append says it is not atomic against a crash.
 func TestARecordWithAPartialLastLineIsReadWithoutIt(t *testing.T) {
 	store := newStore(t)
-	seed(t, store, "claude\nopenc")
+	seed(t, store, "claude\nzed")
 	svc := app.New(store, fsstore.Binaries{}, knows)
 
 	if got := svc.Tracked().Targets.Names(); len(got) != 1 || got[0] != "claude" {
@@ -551,20 +551,20 @@ func TestARecordWithAPartialLastLineIsReadWithoutIt(t *testing.T) {
 
 	// The next append runs into the partial line, and the two are one name nobody knows, which holds
 	// the binary. Kept as the script had it.
-	if err := svc.Record("opencode"); err != nil {
+	if err := svc.Record("zedit"); err != nil {
 		t.Fatal(err)
 	}
-	if got := onDisk(t, store); got != "claude\nopencopencode\n" {
+	if got := onDisk(t, store); got != "claude\nzedzedit\n" {
 		t.Errorf("record = %q, want the append to run into the partial line as it always did", got)
 	}
-	if got := svc.Tracked().Targets.Names(); len(got) != 2 || got[1] != "opencopencode" {
+	if got := svc.Tracked().Targets.Names(); len(got) != 2 || got[1] != "zedzedit" {
 		t.Errorf("the record reads as %q, want claude and the name the two made", got)
 	}
 
 	// A rewrite made while the partial line is still the last one compacts it away.
 	again := newStore(t)
-	seed(t, again, "claude\nopenc")
-	if err := app.New(again, fsstore.Binaries{}, knows).Release("codex"); err != nil {
+	seed(t, again, "claude\nzed")
+	if err := app.New(again, fsstore.Binaries{}, knows).Release("vimrc"); err != nil {
 		t.Fatal(err)
 	}
 	if got := onDisk(t, again); got != "claude\n" {
@@ -578,17 +578,17 @@ func TestARecordWithAPartialLastLineIsReadWithoutIt(t *testing.T) {
 // path is in its way.
 func TestAStrayDirectoryAtTheOldSharedTemporaryPathBlocksNeitherAnAppendNorARewrite(t *testing.T) {
 	store := newStore(t)
-	seed(t, store, "claude\nopencode\n")
+	seed(t, store, "claude\nzedit\n")
 	if err := os.Mkdir(store.Layout.Record()+".tmp", 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.Append("codex"); err != nil {
+	if err := store.Append("vimrc"); err != nil {
 		t.Fatalf("Append = %v", err)
 	}
-	if err := store.Replace([]byte("opencode\n")); err != nil {
+	if err := store.Replace([]byte("zedit\n")); err != nil {
 		t.Fatalf("Replace = %v", err)
 	}
-	if got := onDisk(t, store); got != "opencode\n" {
+	if got := onDisk(t, store); got != "zedit\n" {
 		t.Errorf("record = %q", got)
 	}
 }
@@ -687,7 +687,7 @@ func (s slowStore) Read() (ownership.State, []byte) {
 
 func knows(name string) bool {
 	switch name {
-	case "claude", "opencode", "codex", "pi":
+	case "claude", "zedit", "vimrc", "emacs":
 		return true
 	}
 	return false
@@ -705,7 +705,7 @@ func raceService(t *testing.T) (*app.Service, *fsstore.Store) {
 func TestParallelRecordsKeepEveryTarget(t *testing.T) {
 	svc, store := raceService(t)
 	var wg sync.WaitGroup
-	for _, name := range []string{"claude", "opencode", "codex", "pi"} {
+	for _, name := range []string{"claude", "zedit", "vimrc", "emacs"} {
 		wg.Add(1)
 		go func(name string) {
 			defer wg.Done()
@@ -722,9 +722,9 @@ func TestParallelRecordsKeepEveryTarget(t *testing.T) {
 
 func TestParallelReleasesLoseNoRemovalAndDropNoOtherTarget(t *testing.T) {
 	svc, store := raceService(t)
-	seed(t, store, "claude\nopencode\ncodex\n")
+	seed(t, store, "claude\nzedit\nvimrc\n")
 	var wg sync.WaitGroup
-	for _, name := range []string{"claude", "opencode"} {
+	for _, name := range []string{"claude", "zedit"} {
 		wg.Add(1)
 		go func(name string) {
 			defer wg.Done()
@@ -734,19 +734,19 @@ func TestParallelReleasesLoseNoRemovalAndDropNoOtherTarget(t *testing.T) {
 		}(name)
 	}
 	wg.Wait()
-	if got := onDisk(t, store); got != "codex\n" {
-		t.Errorf("record = %q, want only codex: neither removal is lost and the untouched target stays", got)
+	if got := onDisk(t, store); got != "vimrc\n" {
+		t.Errorf("record = %q, want only vimrc: neither removal is lost and the untouched target stays", got)
 	}
 }
 
 func TestARecordRacingAReleaseLosesNeither(t *testing.T) {
 	svc, store := raceService(t)
-	seed(t, store, "claude\ncodex\n")
+	seed(t, store, "claude\nvimrc\n")
 	var wg sync.WaitGroup
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		if err := svc.Record("opencode"); err != nil {
+		if err := svc.Record("zedit"); err != nil {
 			t.Error(err)
 		}
 	}()
@@ -758,8 +758,8 @@ func TestARecordRacingAReleaseLosesNeither(t *testing.T) {
 		}
 	}()
 	wg.Wait()
-	if got := ownership.Parse([]byte(onDisk(t, store))); !got.Contains("opencode") || !got.Contains("codex") || got.Contains("claude") {
-		t.Errorf("record holds %q, want opencode and codex and not claude", got.Names())
+	if got := ownership.Parse([]byte(onDisk(t, store))); !got.Contains("zedit") || !got.Contains("vimrc") || got.Contains("claude") {
+		t.Errorf("record holds %q, want zedit and vimrc and not claude", got.Names())
 	}
 }
 
@@ -774,7 +774,7 @@ func TestRetireRacingARecordNeverRemovesTheBinaryTheRecordIsRegisteringAgainst(t
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		if err := svc.Record("opencode"); err != nil {
+		if err := svc.Record("zedit"); err != nil {
 			t.Error(err)
 		}
 	}()
@@ -789,7 +789,7 @@ func TestRetireRacingARecordNeverRemovesTheBinaryTheRecordIsRegisteringAgainst(t
 	if _, err := os.Stat(binary); err != nil {
 		t.Errorf("the shared binary was removed while a record of a target registered against it was being made: %v", err)
 	}
-	if got := onDisk(t, store); got != "opencode\n" {
+	if got := onDisk(t, store); got != "zedit\n" {
 		t.Errorf("record = %q, want the record the add made: it was not erased with the binary", got)
 	}
 }
@@ -804,7 +804,7 @@ func (failingReplace) Replace([]byte) error {
 
 func TestAFailedCriticalSectionLetsTheLockGo(t *testing.T) {
 	store := newStore(t)
-	seed(t, store, "claude\nopencode\n")
+	seed(t, store, "claude\nzedit\n")
 	svc := app.New(failingReplace{Store: store}, fsstore.Binaries{}, knows)
 	if err := svc.Release("claude"); err == nil {
 		t.Fatal("Release = nil, want the failure of the rewrite")
@@ -814,10 +814,10 @@ func TestAFailedCriticalSectionLetsTheLockGo(t *testing.T) {
 		t.Fatalf("the lock is still held after the failure: %v", err)
 	}
 	release()
-	if got := onDisk(t, store); got != "claude\nopencode\n" {
+	if got := onDisk(t, store); got != "claude\nzedit\n" {
 		t.Errorf("record = %q, want it as it was", got)
 	}
-	if err := app.New(store, fsstore.Binaries{}, knows).Record("codex"); err != nil {
+	if err := app.New(store, fsstore.Binaries{}, knows).Record("vimrc"); err != nil {
 		t.Errorf("the next writer cannot record a target: %v", err)
 	}
 }

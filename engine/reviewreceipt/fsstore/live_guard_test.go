@@ -11,8 +11,7 @@ import (
 // TestMain isolates every test in this package from the developer's live machine. These
 // tests run a real git in temporary repositories, and git reads the user's global
 // configuration from HOME and XDG_CONFIG_HOME; the rule for every package that keeps files
-// is isolation regardless (an earlier engine test ran a real `pi remove` during
-// `go test ./...`), and a new package does not inherit the guard that the packages around it
+// is isolation regardless, and a new package does not inherit the guard that the packages around it
 // install for themselves. The review-transaction stores the tests use are always the ones
 // they create inside their own temporary repositories, never the developer's.
 func TestMain(m *testing.M) {

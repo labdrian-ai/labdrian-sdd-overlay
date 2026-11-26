@@ -8,8 +8,7 @@ import (
 )
 
 // TestMain isolates every test in this package from the developer's live
-// machine. This package writes under the XDG state home, and an earlier engine
-// test ran a real `pi remove` during `go test ./...`, so the rule for every
+// machine. This package writes under the XDG state home, so the rule for every
 // Phase 7 package is isolation regardless of what its tests do: a new package
 // does not inherit the guard that engine/runtime and engine/cmd install for
 // themselves. HOME and both XDG roots point at a fresh temporary directory

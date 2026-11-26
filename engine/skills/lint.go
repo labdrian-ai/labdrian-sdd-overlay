@@ -559,8 +559,7 @@ func checkHomePathLeak(fm parsedFrontmatter, body string) []string {
 func SplitSkillFile(data []byte) (frontmatter, body string, err error) {
 	frontmatter, body, fault := splitFences(data)
 	if fault != 0 {
-		// The words are the fault's own, so the lint rule and ReadFrontmatter's error
-		// cannot say different things, and a fault added later is an error here too.
+		// The words are the fault's own, so a fault added later is an error here too.
 		return "", "", &LintError{Rule: "frontmatter-fence", Msg: fault.String()}
 	}
 	return frontmatter, body, nil

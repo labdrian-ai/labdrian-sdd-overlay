@@ -114,8 +114,7 @@ func TestRegistryLockPath_IsADotSiblingOfTheRegistry(t *testing.T) {
 
 // The lock file is created beside the real registry by the first write, so the
 // repository must ignore it or every checkout that ever ran `skills add` would
-// show an untracked file (and `pipkg build`, which asks git whether the overlay is
-// clean, would call it dirty).
+// show an untracked file.
 func TestTheRegistryLockIsGitIgnored(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("..", "..", ".gitignore"))
 	if err != nil {

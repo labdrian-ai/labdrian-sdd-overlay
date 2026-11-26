@@ -167,7 +167,7 @@ var projectVerbs = []struct {
 
 // ---- what each verb tells --------------------------------------------------------------------
 
-func TestProjectRegisterTellsEachPathThenTheDigestTheRevisionAndTheTrustNote(t *testing.T) {
+func TestProjectRegisterTellsEachPathThenTheDigestAndTheRevision(t *testing.T) {
 	w := newProjectCLIWorld(t)
 
 	r := w.run(skillsProjectRegister, w.deps(noopOverlayLocker{}), w.registerArgs()...)
@@ -177,8 +177,8 @@ func TestProjectRegisterTellsEachPathThenTheDigestTheRevisionAndTheTrustNote(t *
 	}
 	lines := strings.Split(strings.TrimRight(r.stdout, "\n"), "\n")
 	wantRels := []string{".claude/skills/" + projectTidyID + "/SKILL.md", ".agents/skills/" + projectTidyID + "/SKILL.md", skills.ProjectLockRelPath}
-	if len(lines) != len(wantRels)+3 {
-		t.Fatalf("stdout = %q, want one wrote: line per path, then sha256, revision and the note", r.stdout)
+	if len(lines) != len(wantRels)+2 {
+		t.Fatalf("stdout = %q, want one wrote: line per path, then sha256 and revision", r.stdout)
 	}
 	for i, rel := range wantRels {
 		if lines[i] != "wrote: "+rel {
@@ -189,8 +189,8 @@ func TestProjectRegisterTellsEachPathThenTheDigestTheRevisionAndTheTrustNote(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	if lines[3] != "sha256: "+skills.HashSkill(written) || lines[4] != "revision: 1" || lines[5] != skills.PiTrustNote {
-		t.Errorf("the closing lines are %q, want the digest of the bytes written, revision 1 and the Pi trust note last", lines[3:])
+	if lines[3] != "sha256: "+skills.HashSkill(written) || lines[4] != "revision: 1" {
+		t.Errorf("the closing lines are %q, want the digest of the bytes written, and revision 1 last", lines[3:])
 	}
 	if got, _ := os.ReadFile(w.decoy); string(got) != w.decoyRaw {
 		t.Errorf("the decoy lock file changed to %q", got)
@@ -198,7 +198,7 @@ func TestProjectRegisterTellsEachPathThenTheDigestTheRevisionAndTheTrustNote(t *
 }
 
 // --dry-run says the paths the agent feeds to `git check-ignore`, and nothing else: no write, no
-// digest, no revision, and no Pi trust note, which discloses a consequence only a write creates.
+// digest, no revision.
 func TestProjectRegisterDryRunTellsThePlanAndNothingElse(t *testing.T) {
 	w := newProjectCLIWorld(t)
 
@@ -224,8 +224,8 @@ func TestProjectRegisterRefusalPrintsNothingOnStdoutAndNoNote(t *testing.T) {
 
 	r := w.run(skillsProjectRegister, w.deps(noopOverlayLocker{}), args...)
 
-	if r.code() != 1 || r.stdout != "" || strings.Contains(r.stderr, skills.PiTrustNote) || !strings.Contains(r.stderr, "outside the project root") {
-		t.Errorf("exit %d, stdout %q, stderr %q, want a refusal that explains itself and prints no note", r.code(), r.stdout, r.stderr)
+	if r.code() != 1 || r.stdout != "" || !strings.Contains(r.stderr, "outside the project root") {
+		t.Errorf("exit %d, stdout %q, stderr %q, want a refusal that explains itself and prints nothing on stdout", r.code(), r.stdout, r.stderr)
 	}
 }
 

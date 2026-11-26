@@ -1,10 +1,8 @@
-// Package execrunner is the process adapter of the ports that start a program: the
-// CommandRunner the runtime adapters own, and the Runner of the git adapter of the package
-// builder (pipkg/gitsource). It looks a program up on the PATH of the process and runs it with a
-// fixed argument vector. It is the one place in the module that starts a program of the machine
-// (the CLI of a runtime, today `pi`, and `git`). The composition root wires it into the Pi
-// adapter and the git adapter (cmd); the runtime adapters and their tests see only their port,
-// and no test of the runtime or of cmd imports this package.
+// Package execrunner is the process adapter of the ports that start a program. It looks a
+// program up on the PATH of the process and runs it with a fixed argument vector. It is the one
+// place in the module that starts a program of the machine (`git`, `codegraph` and the like). The
+// composition root (cmd) wires it into the adapters that need it; the adapters and their tests see
+// only their port.
 package execrunner
 
 import (

@@ -21,7 +21,6 @@ func registryGoldenCases() []registryGoldenCase {
 	cases = append(cases, registryPolicyCases()...)
 	cases = append(cases, registryVerbCases()...)
 	cases = append(cases, registryProjectCases()...)
-	cases = append(cases, registryPackageCases()...)
 	return cases
 }
 
@@ -102,7 +101,7 @@ func registryReadingCases() []registryGoldenCase {
 				{"the version in single quotes", strings.Replace(baseEntry, `version: "1"`, "version: '1'", 1)},
 				{"lines that end with a carriage return", strings.ReplaceAll(baseEntry, "\n", "\r\n")},
 				{"a path that is not the id", changed("path: alpha", "path: group/alpha")},
-				{"targets in their own order, and repeated", changed("        - claude\n", "        - pi\n        - claude\n        - pi\n")},
+				{"targets in their own order, and repeated", changed("        - claude\n", "        - claude\n        - claude\n")},
 				{"an id that is not a slug", changed("id: alpha", "id: Alpha Beta é")},
 				{"a core skill with no upstream", changed("type: custom", "type: core")},
 				{"a project skill with no projects", changed("defaultScope: global", "defaultScope: project")},
@@ -124,7 +123,7 @@ skills:
     install:
       targets:
         - "claude"
-        - 'pi'
+        - 'claude'
       defaultScope: "global"
     source:
       upstream:
@@ -139,7 +138,7 @@ skills:
     install:
       defaultScope: global
       targets:
-        - codex
+        - claude
     lifecycle:
       updateStrategy: vendor-merge
   - id: third
@@ -160,7 +159,7 @@ skills:
         - "'single'"
         - ""
       targets:
-        - opencode
+        - claude
     lifecycle:
       updateStrategy: overlay-only
   - id: ünï-fourth
@@ -323,7 +322,7 @@ func registryRefusalCases() []registryGoldenCase {
 				// Decision 5 of the owner: the format took the last of a key of the root said twice
 				// (the entries of the first block of 'skills' were lost without a word); it is refused
 				// now, naming both lines, as a key that repeats inside a mapping is.
-				{"a key at the root twice: skills", baseEntry + "skills:\n  - id: other\n    path: other\n    source:\n      type: custom\n    install:\n      defaultScope: global\n      targets:\n        - codex\n    lifecycle:\n      updateStrategy: overlay-only\n"},
+				{"a key at the root twice: skills", baseEntry + "skills:\n  - id: other\n    path: other\n    source:\n      type: custom\n    install:\n      defaultScope: global\n      targets:\n        - claude\n    lifecycle:\n      updateStrategy: overlay-only\n"},
 				{"a key at the root twice: version", "version: \"2\"\n" + baseEntry},
 				{"a key at the root twice: version, the second one a version it does not know", baseEntry + "version: \"2\"\n"},
 				{"a key at the root twice: one the reader does not know", "extra: 1\n" + baseEntry + "extra: 2\n"},

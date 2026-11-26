@@ -55,16 +55,6 @@ func (k ownedKey) valueJSON(root map[string]interface{}) string {
 	return strings.TrimSuffix(buf.String(), "\n")
 }
 
-// add sets the key to the owned value when it is absent and reports whether it did. A key that
-// already holds the value needs nothing, and one that holds another value is never overwritten.
-func (k ownedKey) add(root map[string]interface{}) bool {
-	if k.state(root) != KeyMissing {
-		return false
-	}
-	root[k.key] = k.name
-	return true
-}
-
 // remove deletes the key only when it holds exactly the owned value and reports whether it did.
 func (k ownedKey) remove(root map[string]interface{}) bool {
 	if k.state(root) != KeyOwned {

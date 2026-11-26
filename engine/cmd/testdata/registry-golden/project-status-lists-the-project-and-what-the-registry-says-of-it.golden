@@ -6,7 +6,6 @@ wrote: .agents/skills/tidy-worktree/SKILL.md
 wrote: .labdrian/procedural-skills.lock.json
 sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
 revision: 1
-note: Pi loads .agents/skills only after the project is trusted; Pi may prompt once for project trust.
 --- stderr ---
 
 $ skills project-register --project-root <WORLD>/project --candidate procedural/candidates/repeated-success/renamed-two --registry <WORLD>/overlay/skills.registry.yaml <WORLD>/drafts/two/SKILL.md
@@ -17,7 +16,6 @@ wrote: .agents/skills/tidy-two/SKILL.md
 wrote: .labdrian/procedural-skills.lock.json
 sha256: 5aea37c0e4d9297242d06bd6245dcd9539c2ace9638b9b7f1d9e80f648898e38
 revision: 1
-note: Pi loads .agents/skills only after the project is trusted; Pi may prompt once for project trust.
 --- stderr ---
 
 # a registry that has nothing of them

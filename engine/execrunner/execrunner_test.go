@@ -29,8 +29,8 @@ func fakeBinary(t *testing.T, name, script string) string {
 }
 
 func TestLookPathFindsTheProgramOnThePath(t *testing.T) {
-	want := fakeBinary(t, "pi", "exit 0")
-	got, err := New().LookPath("pi")
+	want := fakeBinary(t, "fake-cli", "exit 0")
+	got, err := New().LookPath("fake-cli")
 	if err != nil {
 		t.Fatalf("LookPath: %v", err)
 	}
@@ -40,13 +40,13 @@ func TestLookPathFindsTheProgramOnThePath(t *testing.T) {
 }
 
 func TestLookPathReportsAMissingProgram(t *testing.T) {
-	if _, err := New().LookPath("pi"); err == nil {
-		t.Fatal("LookPath found a pi on an empty PATH")
+	if _, err := New().LookPath("fake-cli"); err == nil {
+		t.Fatal("LookPath found a program on an empty PATH")
 	}
 }
 
 func TestRunReturnsTheCombinedOutput(t *testing.T) {
-	bin := fakeBinary(t, "pi", `printf 'out\n'; printf 'err\n' >&2`)
+	bin := fakeBinary(t, "fake-cli", `printf 'out\n'; printf 'err\n' >&2`)
 	out, err := New().Run(context.Background(), bin)
 	if err != nil {
 		t.Fatalf("Run: %v", err)
@@ -58,7 +58,7 @@ func TestRunReturnsTheCombinedOutput(t *testing.T) {
 
 // The arguments reach the program one by one and as they are: nothing is interpreted by a shell.
 func TestRunPassesTheArgumentsUninterpreted(t *testing.T) {
-	bin := fakeBinary(t, "pi", `for a in "$@"; do printf '[%s]' "$a"; done`)
+	bin := fakeBinary(t, "fake-cli", `for a in "$@"; do printf '[%s]' "$a"; done`)
 	hostile := `dir; $(touch injected); ` + "`id`" + ` \`
 	out, err := New().Run(context.Background(), bin, "install", hostile)
 	if err != nil {
@@ -72,7 +72,7 @@ func TestRunPassesTheArgumentsUninterpreted(t *testing.T) {
 // A failing program is an error that still carries what it printed, so the adapter can tell the
 // person why.
 func TestRunKeepsTheOutputOfAFailingProgram(t *testing.T) {
-	bin := fakeBinary(t, "pi", `printf 'no such package\n'; exit 3`)
+	bin := fakeBinary(t, "fake-cli", `printf 'no such package\n'; exit 3`)
 	out, err := New().Run(context.Background(), bin, "install", "x")
 	if err == nil {
 		t.Fatal("Run reported success for a program that exited 3")
@@ -93,7 +93,7 @@ func TestRunReportsAProgramThatCannotStart(t *testing.T) {
 
 // The deadline stops a program that never ends, and the error says it was the deadline.
 func TestRunStopsAProgramAtItsDeadline(t *testing.T) {
-	bin := fakeBinary(t, "pi", `exec /bin/sleep 30`)
+	bin := fakeBinary(t, "fake-cli", `exec /bin/sleep 30`)
 	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
 	defer cancel()
 
@@ -113,7 +113,7 @@ func TestRunStopsAProgramAtItsDeadline(t *testing.T) {
 // A deadline that has passed before the program starts starts nothing.
 func TestRunStartsNothingAfterTheDeadline(t *testing.T) {
 	marker := filepath.Join(t.TempDir(), "ran")
-	bin := fakeBinary(t, "pi", `: > '`+marker+`'`)
+	bin := fakeBinary(t, "fake-cli", `: > '`+marker+`'`)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
@@ -132,7 +132,7 @@ func TestRunStartsNothingAfterTheDeadline(t *testing.T) {
 // the pipes (no WaitDelay) is caught, and one that waited past the grace is too. The sleep is
 // stopped when the test ends, so no process outlives it.
 func TestRunDoesNotWaitForAGrandchildHoldingThePipes(t *testing.T) {
-	bin := fakeBinary(t, "pi", lingeringGrandchild(t))
+	bin := fakeBinary(t, "fake-cli", lingeringGrandchild(t))
 	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
 	defer cancel()
 

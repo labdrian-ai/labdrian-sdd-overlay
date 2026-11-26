@@ -55,20 +55,6 @@ func (Installer) Uninstall(path, hookCommand string) error {
 	return file.Write(doc)
 }
 
-// topLevel is the top-level object of the settings file at path, nil when the file is absent. A file
-// that cannot be read or parsed is returned as the system or encoding/json reported it.
-func topLevel(path string) (map[string]interface{}, error) {
-	data, present, err := File{Path: path}.Bytes()
-	if err != nil || !present {
-		return nil, err
-	}
-	doc, err := settings.Parse(data)
-	if err != nil {
-		return nil, err
-	}
-	return doc.Root(), nil
-}
-
 // Inspect says what the settings file at path holds for the binary at hookCommand. found is false
 // when there is no file, or it holds the JSON value null, which holds nothing. owned is true when
 // every hook family the overlay installs is in place and owned by that binary. A file that cannot

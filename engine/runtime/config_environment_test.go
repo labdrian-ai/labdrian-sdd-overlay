@@ -13,10 +13,8 @@ import (
 // os.Environ, or os.Getenv/os.LookupEnv, whatever it is given (a literal, a named constant of the
 // package, or anything else), is a place that decides what the configuration of a run is. The
 // composition root reads it once and hands the adapters a Config and their options (HOME,
-// XDG_CONFIG_HOME, CODEX_HOME, OVERLAY_DIR, LABDRIAN_OVERLAY_DIR, STATE_DIR,
-// LABDRIAN_PI_SKIP_SUBAGENTS, LABDRIAN_PI_DEPLOY_REF); a read in the package is a second place, and
-// the one that made --config-root differ between runtimes. There is no exception: the last one,
-// the OpenCode contract lookup, moved to the composition root with H26.
+// LABDRIAN_OVERLAY_DIR, STATE_DIR); a read in the package is a second place. There is no
+// exception.
 func TestAdaptersReadNoEnvironment(t *testing.T) {
 	fset := token.NewFileSet()
 	files := nonTestGoFiles(t, ".")

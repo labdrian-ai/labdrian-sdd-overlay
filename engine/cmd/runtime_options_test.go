@@ -4,7 +4,6 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/pipkg"
 	runtimecore "github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings/settingsfile"
 )
@@ -13,7 +12,7 @@ import (
 // to act: parsing a command line only asks it which targets there are.
 func optionsRegistry(t *testing.T) *runtimecore.Registry {
 	t.Helper()
-	registry, err := newRuntimeRegistry(nil, settingsfile.Installer{}, noPi(), noGit(), pipkg.Options{})
+	registry, err := newRuntimeRegistry(settingsfile.Installer{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,21 +26,21 @@ func TestParseRuntimeArgsFillsTheOptionsOfTheCommandLine(t *testing.T) {
 		args []string
 		want runtimeOptions
 	}{
-		{"an action alone gets the defaults: opencode, the parity component, no root and no state",
+		{"an action alone gets the defaults: claude, the parity component, no root and no state",
 			[]string{"status"},
-			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetOpenCode, Component: componentRuntimeParity}},
+			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetClaude, Component: componentRuntimeParity}},
 		{"every option", []string{"install", "--target", "claude", "--config-root", "/r", "--component", "longterm-mem", "--state-dir", "/s"},
 			runtimeOptions{Action: runtimecore.ActionInstall, Target: runtimecore.TargetClaude, ConfigRoot: "/r", Component: componentLongtermMem, StateDir: "/s"}},
 		{"all is a target", []string{"update", "--target", "all"},
 			runtimeOptions{Action: runtimecore.ActionUpdate, Target: runtimecore.TargetAll, Component: componentRuntimeParity}},
-		{"a target is trimmed", []string{"uninstall", "--target", "  pi "},
-			runtimeOptions{Action: runtimecore.ActionUninstall, Target: runtimecore.TargetPi, Component: componentRuntimeParity}},
-		{"the last occurrence of a flag wins", []string{"status", "--target", "claude", "--target", "codex", "--config-root", "/a", "--config-root", "/b"},
-			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetCodex, ConfigRoot: "/b", Component: componentRuntimeParity}},
+		{"a target is trimmed", []string{"uninstall", "--target", "  claude "},
+			runtimeOptions{Action: runtimecore.ActionUninstall, Target: runtimecore.TargetClaude, Component: componentRuntimeParity}},
+		{"the last occurrence of a flag wins", []string{"status", "--target", "all", "--target", "claude", "--config-root", "/a", "--config-root", "/b"},
+			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetClaude, ConfigRoot: "/b", Component: componentRuntimeParity}},
 		{"the order of the flags does not matter", []string{"status", "--state-dir", "/s", "--component", "longterm-mem"},
-			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetOpenCode, Component: componentLongtermMem, StateDir: "/s"}},
+			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetClaude, Component: componentLongtermMem, StateDir: "/s"}},
 		{"a value may look like a flag", []string{"status", "--config-root", "--target"},
-			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetOpenCode, ConfigRoot: "--target", Component: componentRuntimeParity}},
+			runtimeOptions{Action: runtimecore.ActionStatus, Target: runtimecore.TargetClaude, ConfigRoot: "--target", Component: componentRuntimeParity}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

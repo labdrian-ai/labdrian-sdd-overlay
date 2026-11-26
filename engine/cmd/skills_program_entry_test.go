@@ -82,7 +82,7 @@ func TestTheProjectVerbsAreEachTheVerbTheTableNamesThem(t *testing.T) {
 	w := newProjectCLIWorld(t)
 
 	r := throughTheProgram("project-register", w.registerArgs())
-	if r.code() != 0 || !strings.HasPrefix(r.stdout, "wrote: .claude/skills/"+projectTidyID+"/SKILL.md\n") || !strings.HasSuffix(r.stdout, skills.PiTrustNote+"\n") {
+	if r.code() != 0 || !strings.HasPrefix(r.stdout, "wrote: .claude/skills/"+projectTidyID+"/SKILL.md\n") || !strings.HasSuffix(r.stdout, "revision: 1\n") {
 		t.Fatalf("project-register: exit %d, stdout %q, stderr %q", r.code(), r.stdout, r.stderr)
 	}
 	r = throughTheProgram("project-status", w.statusArgs(projectTidyID))

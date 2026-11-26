@@ -9,10 +9,6 @@ import (
 
 const installedOK = "merge-settings: hooks installed successfully\n"
 
-func foreignStyleNoticeLine(path, value string) string {
-	return "notice: " + path + " holds \"outputStyle\": " + value + "; it was left as it is, so the labdrian output style was not enabled (set it to \"labdrian\" or remove the key, then run install-hooks again)\n"
-}
-
 func TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian(t *testing.T) {
 	for _, tc := range []struct {
 		name, style string

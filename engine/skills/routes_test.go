@@ -17,10 +17,6 @@ func destinations(target string) RouteDestinations {
 	switch target {
 	case "claude":
 		d.SkillsRoot, d.AgentsRoot = "/h/.claude/skills", "/h/.claude/agents"
-	case "opencode":
-		d.SkillsRoot, d.AgentsRoot = "/h/.config/opencode/skills", "/h/.config/opencode/agents"
-	case "codex":
-		d.SkillsRoot, d.AgentsRoot = "/h/.codex/skills", "/h/.codex/agents"
 	}
 	return d
 }
@@ -31,15 +27,14 @@ const testOverlay = "/o"
 
 // The routing refuses a longterm-mem/** row whose route is outside validLongtermMemRoutes, a
 // variable of ondisk.go, so what the refusal tests below show depends on what it holds. It is
-// exactly the five routes of the manifest (the codex-agent route joined the four of D13 in slice 4
-// of the role agents) and the words the refusal gives them, and the routes the on-disk check sends
-// outside skills/ (nonSkillRoutes) are these but the skill route itself.
-func TestValidLongtermMemRoutesAreExactlyTheFiveRoutes(t *testing.T) {
-	want := map[string]bool{"skill": true, "agent": true, "opencode-agent": true, "codex-agent": true, "mcp": true}
+// exactly the three routes of the manifest and the words the refusal gives them, and the routes the
+// on-disk check sends outside skills/ (nonSkillRoutes) are these but the skill route itself.
+func TestValidLongtermMemRoutesAreExactlyTheThreeRoutes(t *testing.T) {
+	want := map[string]bool{"skill": true, "agent": true, "mcp": true}
 	if !reflect.DeepEqual(validLongtermMemRoutes, want) {
 		t.Errorf("validLongtermMemRoutes = %v, want exactly %v", validLongtermMemRoutes, want)
 	}
-	for _, spelled := range []string{"skill", "agent", "opencode-agent", "codex-agent", "mcp"} {
+	for _, spelled := range []string{"skill", "agent", "mcp"} {
 		if !validLongtermMemRoutes[spelled] {
 			t.Errorf("%q is not a valid route, but the refusal says it is: %s", spelled, (&UnroutedRowError{Path: "longterm-mem/x"}).Error())
 		}
@@ -103,38 +98,12 @@ func TestResolveRoutesPlacesEachKindOfRow(t *testing.T) {
 	}{
 		{"a bare skill row goes to the skills of Claude", ManifestRow{"go-testing/SKILL.md", "managed", ""}, "claude",
 			ResolvedRoute{"go-testing/SKILL.md", "skill", "skills/go-testing/SKILL.md", "/o/skills/go-testing/SKILL.md", "/h/.claude/skills/go-testing/SKILL.md"}},
-		{"a bare skill row goes nowhere for OpenCode (S13: it reads the skills of ~/.claude)", ManifestRow{"go-testing/SKILL.md", "managed", ""}, "opencode",
-			ResolvedRoute{"go-testing/SKILL.md", "skill", "skills/go-testing/SKILL.md", "/o/skills/go-testing/SKILL.md", ""}},
-		{"a bare skill row goes to the skills of Codex", ManifestRow{"go-testing/SKILL.md", "managed", ""}, "codex",
-			ResolvedRoute{"go-testing/SKILL.md", "skill", "skills/go-testing/SKILL.md", "/o/skills/go-testing/SKILL.md", "/h/.codex/skills/go-testing/SKILL.md"}},
 		{"a row that says skill is the same", ManifestRow{"shared/helper.md", "managed", "skill"}, "claude",
 			ResolvedRoute{"shared/helper.md", "skill", "skills/shared/helper.md", "/o/skills/shared/helper.md", "/h/.claude/skills/shared/helper.md"}},
 		{"a claude-skill row goes to the skills of Claude", ManifestRow{"_shared/x/run.sh", "custom", "claude-skill"}, "claude",
 			ResolvedRoute{"_shared/x/run.sh", "claude-skill", "skills/_shared/x/run.sh", "/o/skills/_shared/x/run.sh", "/h/.claude/skills/_shared/x/run.sh"}},
-		{"a claude-skill row goes nowhere for Codex", ManifestRow{"_shared/x/run.sh", "custom", "claude-skill"}, "codex",
-			ResolvedRoute{"_shared/x/run.sh", "claude-skill", "skills/_shared/x/run.sh", "/o/skills/_shared/x/run.sh", ""}},
-		{"a claude-skill row goes nowhere for OpenCode", ManifestRow{"_shared/x/run.sh", "custom", "claude-skill"}, "opencode",
-			ResolvedRoute{"_shared/x/run.sh", "claude-skill", "skills/_shared/x/run.sh", "/o/skills/_shared/x/run.sh", ""}},
 		{"an agent goes to the agents of Claude", ManifestRow{"GADU.md", "custom", "agent"}, "claude",
 			ResolvedRoute{"GADU.md", "agent", "agents/GADU.md", "/o/agents/GADU.md", "/h/.claude/agents/GADU.md"}},
-		{"an agent goes nowhere for OpenCode", ManifestRow{"GADU.md", "custom", "agent"}, "opencode",
-			ResolvedRoute{"GADU.md", "agent", "agents/GADU.md", "/o/agents/GADU.md", ""}},
-		{"an agent goes nowhere for Codex", ManifestRow{"GADU.md", "custom", "agent"}, "codex",
-			ResolvedRoute{"GADU.md", "agent", "agents/GADU.md", "/o/agents/GADU.md", ""}},
-		{"a native agent of OpenCode goes to its agents by its name", ManifestRow{"opencode/agents/GADU.md", "custom", "opencode-agent"}, "opencode",
-			ResolvedRoute{"opencode/agents/GADU.md", "opencode-agent", "opencode/agents/GADU.md", "/o/opencode/agents/GADU.md", "/h/.config/opencode/agents/GADU.md"}},
-		{"a native agent of OpenCode goes nowhere for Claude", ManifestRow{"opencode/agents/GADU.md", "custom", "opencode-agent"}, "claude",
-			ResolvedRoute{"opencode/agents/GADU.md", "opencode-agent", "opencode/agents/GADU.md", "/o/opencode/agents/GADU.md", ""}},
-		{"a native agent of OpenCode keeps what is below its directory", ManifestRow{"opencode/agents/team/GADU.md", "custom", "opencode-agent"}, "opencode",
-			ResolvedRoute{"opencode/agents/team/GADU.md", "opencode-agent", "opencode/agents/team/GADU.md", "/o/opencode/agents/team/GADU.md", "/h/.config/opencode/agents/team/GADU.md"}},
-		{"a native agent of Codex goes to its agents by its name", ManifestRow{"codex/agents/builder.toml", "custom", "codex-agent"}, "codex",
-			ResolvedRoute{"codex/agents/builder.toml", "codex-agent", "codex/agents/builder.toml", "/o/codex/agents/builder.toml", "/h/.codex/agents/builder.toml"}},
-		{"a native agent of Codex goes nowhere for Claude", ManifestRow{"codex/agents/builder.toml", "custom", "codex-agent"}, "claude",
-			ResolvedRoute{"codex/agents/builder.toml", "codex-agent", "codex/agents/builder.toml", "/o/codex/agents/builder.toml", ""}},
-		{"a native agent of Codex goes nowhere for OpenCode", ManifestRow{"codex/agents/builder.toml", "custom", "codex-agent"}, "opencode",
-			ResolvedRoute{"codex/agents/builder.toml", "codex-agent", "codex/agents/builder.toml", "/o/codex/agents/builder.toml", ""}},
-		{"a native agent of Codex keeps what is below its directory", ManifestRow{"codex/agents/team/builder.toml", "custom", "codex-agent"}, "codex",
-			ResolvedRoute{"codex/agents/team/builder.toml", "codex-agent", "codex/agents/team/builder.toml", "/o/codex/agents/team/builder.toml", "/h/.codex/agents/team/builder.toml"}},
 		{"an mcp row has a source and no destination", ManifestRow{"longterm-mem/go.mod", "custom", "mcp"}, "claude",
 			ResolvedRoute{"longterm-mem/go.mod", "mcp", "longterm-mem/go.mod", "/o/longterm-mem/go.mod", ""}},
 		{"a third column nobody knows is the skill route under its own name", ManifestRow{"weird/SKILL.md", "managed", "unknown-route"}, "claude",
@@ -162,17 +131,11 @@ func TestResolveRoutesNeverDeploysWhatNoDirectoryOfTheOverlayHolds(t *testing.T)
 		{"a file of the engine", ManifestRow{"engine/go.mod", "managed", ""}},
 		{"a file of the engine with a route of its own", ManifestRow{"engine/go.mod", "managed", "skill"}},
 		{"a file of the engine that says mcp", ManifestRow{"engine/go.mod", "managed", "mcp"}},
-		{"a file of the engine that says opencode-agent", ManifestRow{"engine/x.md", "managed", "opencode-agent"}},
 		{"a file at the root", ManifestRow{"skills.registry.yaml", "custom", ""}},
 		{"a file at the root that says mcp", ManifestRow{"README.md", "custom", "mcp"}},
-		{"a native agent of OpenCode outside its directory", ManifestRow{"other/stray.md", "custom", "opencode-agent"}},
-		{"a native agent of OpenCode named by its directory alone", ManifestRow{"opencode/agents/", "custom", "opencode-agent"}},
-		{"a file of the engine that says codex-agent", ManifestRow{"engine/x.toml", "managed", "codex-agent"}},
-		{"a native agent of Codex outside its directory", ManifestRow{"other/stray.toml", "custom", "codex-agent"}},
-		{"a native agent of Codex named by its directory alone", ManifestRow{"codex/agents/", "custom", "codex-agent"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			for _, target := range []string{"claude", "opencode", "codex"} {
+			for _, target := range []string{"claude"} {
 				got, err := ResolveRoutes([]ManifestRow{tc.row}, false, testOverlay, destinations(target))
 				want := ResolvedRoute{Path: tc.row.Path, Route: "non-deployable", RepoRel: tc.row.Path}
 				if err != nil || !reflect.DeepEqual(got, []ResolvedRoute{want}) {
@@ -270,13 +233,13 @@ func TestResolveRoutesRefusesALongtermMemRowWithoutAKnownRoute(t *testing.T) {
 		want string
 	}{
 		{"no route", ManifestRow{"longterm-mem/internal/foo.go", "custom", ""},
-			"route_resolve: longterm-mem row 'longterm-mem/internal/foo.go' declares no route (missing third column); must be one of: skill, agent, opencode-agent, codex-agent, mcp"},
+			"route_resolve: longterm-mem row 'longterm-mem/internal/foo.go' declares no route (missing third column); must be one of: skill, agent, mcp"},
 		{"no tag and no route", ManifestRow{Path: "longterm-mem/only-one-field"},
-			"route_resolve: longterm-mem row 'longterm-mem/only-one-field' declares no route (missing third column); must be one of: skill, agent, opencode-agent, codex-agent, mcp"},
+			"route_resolve: longterm-mem row 'longterm-mem/only-one-field' declares no route (missing third column); must be one of: skill, agent, mcp"},
 		{"a route nobody knows", ManifestRow{"longterm-mem/internal/bar.go", "custom", "bogus"},
-			"route_resolve: longterm-mem row 'longterm-mem/internal/bar.go' declares an unrecognized route 'bogus'; must be one of: skill, agent, opencode-agent, codex-agent, mcp"},
+			"route_resolve: longterm-mem row 'longterm-mem/internal/bar.go' declares an unrecognized route 'bogus'; must be one of: skill, agent, mcp"},
 		{"claude-skill is not a route of longterm-mem", ManifestRow{"longterm-mem/x.md", "custom", "claude-skill"},
-			"route_resolve: longterm-mem row 'longterm-mem/x.md' declares an unrecognized route 'claude-skill'; must be one of: skill, agent, opencode-agent, codex-agent, mcp"},
+			"route_resolve: longterm-mem row 'longterm-mem/x.md' declares an unrecognized route 'claude-skill'; must be one of: skill, agent, mcp"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := ResolveRoutes([]ManifestRow{tc.row}, false, testOverlay, destinations("claude"))
@@ -288,8 +251,8 @@ func TestResolveRoutesRefusesALongtermMemRowWithoutAKnownRoute(t *testing.T) {
 	}
 }
 
-func TestResolveRoutesAcceptsEachRouteOfTheFiveUnderLongtermMem(t *testing.T) {
-	for _, route := range []string{"skill", "agent", "opencode-agent", "codex-agent", "mcp"} {
+func TestResolveRoutesAcceptsEachRouteOfTheThreeUnderLongtermMem(t *testing.T) {
+	for _, route := range []string{"skill", "agent", "mcp"} {
 		_, err := ResolveRoutes([]ManifestRow{{"longterm-mem/x/y.go", "custom", route}}, false, testOverlay, destinations("claude"))
 		if err != nil {
 			t.Errorf("route %q under longterm-mem/: %v, want it accepted", route, err)
@@ -326,10 +289,6 @@ func TestResolveRoutesRefusesARowThatGoesToADirectoryNobodyNamed(t *testing.T) {
 			"manifest row 'a/SKILL.md' is copied to the skills directory of claude, and none was given"},
 		{"an agent with no agents directory", ManifestRow{"GADU.md", "custom", "agent"}, RouteDestinations{Target: "claude", SkillsRoot: "/s"},
 			"manifest row 'GADU.md' is copied to the agents directory of claude, and none was given"},
-		{"a native agent of OpenCode with no agents directory", ManifestRow{"opencode/agents/G.md", "custom", "opencode-agent"}, RouteDestinations{Target: "opencode", SkillsRoot: "/s"},
-			"manifest row 'opencode/agents/G.md' is copied to the agents directory of opencode, and none was given"},
-		{"a native agent of Codex with no agents directory", ManifestRow{"codex/agents/b.toml", "custom", "codex-agent"}, RouteDestinations{Target: "codex", SkillsRoot: "/s"},
-			"manifest row 'codex/agents/b.toml' is copied to the agents directory of codex, and none was given"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := ResolveRoutes([]ManifestRow{tc.row}, false, testOverlay, tc.dest)
@@ -338,18 +297,5 @@ func TestResolveRoutesRefusesARowThatGoesToADirectoryNobodyNamed(t *testing.T) {
 				t.Errorf("ResolveRoutes error = %v, want a MissingRootError saying %q", err, tc.want)
 			}
 		})
-	}
-}
-
-func TestResolveRoutesDoesNotAskForAnAgentsDirectoryItWillNotUse(t *testing.T) {
-	// An agent row is the agent of Claude Code and goes nowhere for Codex: no directory is needed.
-	got, err := ResolveRoutes([]ManifestRow{{"GADU.md", "custom", "agent"}}, false, testOverlay, RouteDestinations{Target: "codex", SkillsRoot: "/s"})
-	if err != nil || len(got) != 1 || got[0].Dest != "" {
-		t.Errorf("ResolveRoutes = %+v, %v, want the agent row placed for Codex with no destination", got, err)
-	}
-	// A codex-agent row is the agent of Codex and goes nowhere for Claude Code: no directory either.
-	got, err = ResolveRoutes([]ManifestRow{{"codex/agents/b.toml", "custom", "codex-agent"}}, false, testOverlay, RouteDestinations{Target: "claude", SkillsRoot: "/s"})
-	if err != nil || len(got) != 1 || got[0].Dest != "" {
-		t.Errorf("ResolveRoutes = %+v, %v, want the codex-agent row placed for Claude with no destination", got, err)
 	}
 }

@@ -21,7 +21,7 @@ func TestDiff(t *testing.T) {
 				Type:     "core",
 				Upstream: &Upstream{Owner: "gentleman-programming"},
 			},
-			Install:   Install{DefaultScope: "global", Targets: []string{"claude", "opencode", "codex"}},
+			Install:   Install{DefaultScope: "global", Targets: []string{"claude"}},
 			Lifecycle: Lifecycle{UpdateStrategy: "vendor-merge"},
 		}
 	}
@@ -31,7 +31,7 @@ func TestDiff(t *testing.T) {
 			ID:        id,
 			Path:      id,
 			Source:    Source{Type: "custom"},
-			Install:   Install{DefaultScope: "global", Targets: []string{"claude", "opencode", "codex"}},
+			Install:   Install{DefaultScope: "global", Targets: []string{"claude"}},
 			Lifecycle: Lifecycle{UpdateStrategy: "overlay-only"},
 		}
 	}

@@ -7,8 +7,7 @@
 //
 // It also writes the short form of a name, its first ShortLength characters (Short), the one place the engine cuts a name so,
 // held by the engine-wide lint TestTheShortNameOfAnObjectIsWrittenOnce. Its users are the stored review results, the worktree
-// of a candidate and the stop hook's markers and reasons (review, cmd), and the deploy tip of the Pi package report (pipkg's
-// DeployTip).
+// of a candidate and the stop hook's markers and reasons (review, cmd).
 //
 // It is a domain package: pure standard library, no file, no process.
 package gitobject
@@ -21,8 +20,7 @@ const (
 )
 
 // ShortLength is how many characters of an object name the short form keeps: 12, which names the stored results of a review,
-// the worktree of a candidate and the markers of the stop hook. The deploy tip of the Pi package report (pipkg's DeployTip) is
-// cut to it too, which pipkg/source_test.go pins.
+// the worktree of a candidate and the markers of the stop hook.
 const ShortLength = 12
 
 // Short is the first ShortLength characters of an object name, the whole name when it is shorter. It is the one place the

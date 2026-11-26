@@ -14,14 +14,12 @@ import (
 // knownManifestRoutes is every value a third column may hold. RouteNonDeployable is not in it: it is an
 // output of the routing, never a value to write.
 var knownManifestRoutes = map[string]bool{
-	"":                 true,
-	RouteSkill:         true,
-	RouteClaudeSkill:   true,
-	RouteAgent:         true,
-	RouteOpencodeAgent: true,
-	RouteCodexAgent:    true,
-	RouteOutputStyle:   true,
-	RouteMCP:           true,
+	"":               true,
+	RouteSkill:       true,
+	RouteClaudeSkill: true,
+	RouteAgent:       true,
+	RouteOutputStyle: true,
+	RouteMCP:         true,
 }
 
 // unknownRouteRows is the rows whose third column is no known route, compared exactly.
@@ -112,12 +110,11 @@ func TestRouteTexts_NameEveryReasonADestIsEmpty(t *testing.T) {
 		}
 	}
 
-	wants := []string{"opencode", "mcp", "never deployed"}
+	wants := []string{"mcp", "never deployed"}
 	for route := range skillRouteTargets {
 		wants = append(wants, route)
 	}
-	// The shell comment no longer names OpenCode: the overlay targets Claude Code alone.
-	wantsS := wants[1:]
+	wantsS := wants
 	for _, block := range []struct {
 		name, text string
 		found      bool
@@ -137,13 +134,13 @@ func TestRouteTexts_NameEveryReasonADestIsEmpty(t *testing.T) {
 			}
 		}
 	}
-	// Block R is the comment above the skills-directory branch of resolveRoute: OpenCode gets no copy, and
-	// it must not say "every target".
+	// Block R is the comment above the skills-directory branch of resolveRoute: a scoped route gets no copy
+	// for another runtime, and it must not say "every target".
 	if !okR {
 		t.Error("block R (the skills-directory comment of resolveRoute) not found")
 	} else {
 		lower := strings.ToLower(blockR)
-		rWants := []string{"opencode"}
+		var rWants []string
 		for route := range skillRouteTargets {
 			rWants = append(rWants, route)
 		}
@@ -158,7 +155,5 @@ func TestRouteTexts_NameEveryReasonADestIsEmpty(t *testing.T) {
 	}
 	if lineK == "" {
 		t.Error("line K (the RouteSkill comment of engine/skills/routes.go) not found")
-	} else if !strings.Contains(lineK, "OpenCode") {
-		t.Errorf("line K does not name OpenCode: %s", lineK)
 	}
 }

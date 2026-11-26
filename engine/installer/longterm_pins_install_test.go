@@ -70,7 +70,7 @@ func TestLongtermPins_InstallAppendsToTheRecordItFindsAndKeepsWhatIsInIt(t *test
 	}{
 		{"an-unknown-name-stays", "zed\n", "claude"},
 		{"the-same-name-twice-is-recorded-once", "claude\nclaude\n", "claude"},
-		{"names-in-any-order", "opencode\ncodex\n", "claude"},
+		{"names-in-any-order", "zedit\nvimrc\n", "claude"},
 		{"bytes-that-are-not-names-stay", "\x00garbage\n{not-a-target}\n\n", "claude"},
 		{"a-name-cut-short-runs-into-the-next-one", "zed\nclau", "claude"},
 		{"a-name-with-a-carriage-return", "claude\r\n", "claude"},

@@ -28,7 +28,7 @@ func runCapabilitiesTest(args ...string) capabilitiesRun {
 	var out, errBuf bytes.Buffer
 	code := -1
 	exited := false
-	runRuntimeCore(testDeps(), noPi(), noGit(), append([]string{"capabilities"}, args...), &out, &errBuf, func(c int) {
+	runRuntimeCore(testDeps(), append([]string{"capabilities"}, args...), &out, &errBuf, func(c int) {
 		if !exited {
 			code = c
 			exited = true
@@ -52,7 +52,7 @@ func decodeCapabilitiesReport(t *testing.T, r capabilitiesRun) capability.Report
 	return report
 }
 
-func TestRuntimeCapabilitiesDefaultsToAllFourTargetsInOrder(t *testing.T) {
+func TestRuntimeCapabilitiesDefaultsToAllTargetsInOrder(t *testing.T) {
 	report := decodeCapabilitiesReport(t, runCapabilitiesTest())
 	if report.Version != capability.ReportVersion {
 		t.Errorf("version = %d, want %d", report.Version, capability.ReportVersion)
@@ -61,7 +61,7 @@ func TestRuntimeCapabilitiesDefaultsToAllFourTargetsInOrder(t *testing.T) {
 	for _, d := range report.Declarations {
 		targets = append(targets, d.Target)
 	}
-	if want := []string{"claude", "codex", "pi", "opencode"}; !reflect.DeepEqual(targets, want) {
+	if want := []string{"claude"}; !reflect.DeepEqual(targets, want) {
 		t.Fatalf("targets = %v, want %v", targets, want)
 	}
 }
@@ -109,7 +109,7 @@ func TestRuntimeCapabilitiesPrintsExactlyTheReportOfTheDeclarations(t *testing.T
 	}
 }
 
-func TestRuntimeCapabilitiesMarksOnlyOpenCodeUntested(t *testing.T) {
+func TestRuntimeCapabilitiesMarksNoTargetUntested(t *testing.T) {
 	r := runCapabilitiesTest()
 	var generic struct {
 		Declarations []map[string]any `json:"declarations"`
@@ -117,17 +117,12 @@ func TestRuntimeCapabilitiesMarksOnlyOpenCodeUntested(t *testing.T) {
 	if err := json.Unmarshal([]byte(r.stdout), &generic); err != nil {
 		t.Fatalf("stdout is not valid JSON: %v\n%s", err, r.stdout)
 	}
-	if len(generic.Declarations) != 4 {
-		t.Fatalf("got %d declarations, want 4", len(generic.Declarations))
+	if len(generic.Declarations) != 1 {
+		t.Fatalf("got %d declarations, want 1", len(generic.Declarations))
 	}
 	for _, d := range generic.Declarations {
-		target, _ := d["target"].(string)
-		untested, present := d["untested"]
-		switch {
-		case target == "opencode" && (!present || untested == ""):
-			t.Errorf("opencode must carry a non-empty untested reason (no test drives a model session, T17), got %v", untested)
-		case target != "opencode" && present:
-			t.Errorf("%s must not carry an untested key, got %v", target, untested)
+		if untested, present := d["untested"]; present {
+			t.Errorf("%s must not carry an untested key, got %v", d["target"], untested)
 		}
 	}
 	if strings.Contains(r.stdout, "null") {
@@ -136,12 +131,12 @@ func TestRuntimeCapabilitiesMarksOnlyOpenCodeUntested(t *testing.T) {
 }
 
 func TestRuntimeCapabilitiesTargetIsTrimmedAndLastValueWins(t *testing.T) {
-	trimmed := decodeCapabilitiesReport(t, runCapabilitiesTest("--target", " codex "))
-	if len(trimmed.Declarations) != 1 || trimmed.Declarations[0].Target != "codex" {
-		t.Errorf("a padded --target should select codex, got %+v", trimmed.Declarations)
+	trimmed := decodeCapabilitiesReport(t, runCapabilitiesTest("--target", " claude "))
+	if len(trimmed.Declarations) != 1 || trimmed.Declarations[0].Target != "claude" {
+		t.Errorf("a padded --target should select claude, got %+v", trimmed.Declarations)
 	}
-	last := decodeCapabilitiesReport(t, runCapabilitiesTest("--target", "claude", "--target", "pi"))
-	if len(last.Declarations) != 1 || last.Declarations[0].Target != "pi" {
+	last := decodeCapabilitiesReport(t, runCapabilitiesTest("--target", "all", "--target", "claude"))
+	if len(last.Declarations) != 1 || last.Declarations[0].Target != "claude" {
 		t.Errorf("the last --target should win, got %+v", last.Declarations)
 	}
 }
@@ -153,13 +148,13 @@ func TestRuntimeCapabilitiesRefusals(t *testing.T) {
 		wantCode   int
 		wantStderr string
 	}{
-		{"an unknown target is refused", []string{"--target", "cursor"}, 2, `unknown target "cursor" (expected claude, codex, pi, opencode, or all)`},
+		{"an unknown target is refused", []string{"--target", "cursor"}, 2, `unknown target "cursor" (expected claude, or all)`},
 		{"targets are case sensitive", []string{"--target", "Claude"}, 2, `unknown target "Claude"`},
 		{"an empty target is refused", []string{"--target", ""}, 2, `unknown target ""`},
 		{"an unknown flag is refused", []string{"--bogus"}, 1, `unknown flag "--bogus"`},
 		{"the equals form is an unknown flag", []string{"--target=claude"}, 1, `unknown flag "--target=claude"`},
 		{"a flag that belongs to other actions is an unknown flag", []string{"--config-root", "/tmp/x"}, 1, `unknown flag "--config-root"`},
-		{"a flag after a good target is still refused", []string{"--target", "pi", "--bogus"}, 1, `unknown flag "--bogus"`},
+		{"a flag after a good target is still refused", []string{"--target", "claude", "--bogus"}, 1, `unknown flag "--bogus"`},
 		{"--target without a value is a usage error", []string{"--target"}, 1, "--target requires a value"},
 		{"a positional argument is a usage error", []string{"claude"}, 1, `unexpected argument "claude"`},
 	}
@@ -188,7 +183,7 @@ func TestRuntimeCapabilitiesRefusals(t *testing.T) {
 func TestRuntimeCapabilitiesReportsFailedStdoutWrite(t *testing.T) {
 	var errBuf bytes.Buffer
 	var codes []int
-	runRuntimeCore(testDeps(), noPi(), noGit(), []string{"capabilities"}, failingMemoryWriter{}, &errBuf, func(c int) {
+	runRuntimeCore(testDeps(), []string{"capabilities"}, failingMemoryWriter{}, &errBuf, func(c int) {
 		codes = append(codes, c)
 	})
 	if !reflect.DeepEqual(codes, []int{1}) {
@@ -286,7 +281,7 @@ func TestRuntimeCapabilitiesSourceImportsNoFilesystemOrAdapters(t *testing.T) {
 func TestRuntimeActionErrorNamesCapabilities(t *testing.T) {
 	var out, errBuf bytes.Buffer
 	code := -1
-	runRuntimeCore(testDeps(), noPi(), noGit(), []string{"--target", "claude"}, &out, &errBuf, func(c int) {
+	runRuntimeCore(testDeps(), []string{"--target", "claude"}, &out, &errBuf, func(c int) {
 		if code == -1 {
 			code = c
 		}
@@ -299,11 +294,11 @@ func TestRuntimeActionErrorNamesCapabilities(t *testing.T) {
 // The usage line of 'runtime capabilities' names the targets the command accepts, the ones the
 // capability package declares, and all.
 func TestUsageNamesTheTargetsOfRuntimeCapabilities(t *testing.T) {
-	want := "  engine runtime capabilities [--target " + strings.Join([]string{capability.TargetClaude, capability.TargetCodex, capability.TargetPi, capability.TargetOpenCode, "all"}, "|") + "]\n"
+	want := "  engine runtime capabilities [--target " + strings.Join([]string{capability.TargetClaude, "all"}, "|") + "]\n"
 	if !strings.Contains(captureUsage(t), want) {
 		t.Errorf("usage does not contain the line %q", want)
 	}
-	for _, target := range []string{capability.TargetClaude, capability.TargetCodex, capability.TargetPi, capability.TargetOpenCode} {
+	for _, target := range []string{capability.TargetClaude} {
 		if r := runCapabilitiesTest("--target", target); r.code != 0 {
 			t.Errorf("--target %s, which usage names, exits %d", target, r.code)
 		}

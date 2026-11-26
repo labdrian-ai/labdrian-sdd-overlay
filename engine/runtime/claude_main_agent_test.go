@@ -22,10 +22,6 @@ func writeSettingsMap(t *testing.T, path string, root map[string]interface{}) {
 
 func settingsPathOf(root string) string { return filepath.Join(root, "settings.json") }
 
-func foreignAgentNotice(path, value string) string {
-	return path + ` holds "agent": ` + value + `; it was left as it is, so the foreman main session was not enabled (set it to "foreman" or remove the key, then run install-hooks again)`
-}
-
 func installedWith(t *testing.T, edit func(root map[string]interface{})) (string, string) {
 	t.Helper()
 	root := t.TempDir()

@@ -167,13 +167,13 @@ func TestInstalledTargetsReadsItsArgumentsStrictlyAndTouchesNothingWhenItRefuses
 
 func TestInstalledTargetsRecordAddsTheTargetOnceAndSaysNothing(t *testing.T) {
 	w := newTargetsWorld(t)
-	for _, target := range []string{"claude", "codex", "claude"} {
+	for _, target := range []string{"claude", "claude"} {
 		run := runTargets(w.args("record", "--target", target)...)
 		if run.stdout != "" || run.stderr != "" || len(run.exits) != 0 {
 			t.Fatalf("record %s = %q, %q, exits %v; want it silent", target, run.stdout, run.stderr, run.exits)
 		}
 	}
-	if got := w.record(t); got != "claude\ncodex\n" {
+	if got := w.record(t); got != "claude\n" {
 		t.Errorf("record = %q, want each target once, in the order they were recorded", got)
 	}
 }
@@ -191,23 +191,23 @@ func TestInstalledTargetsRecordRefusesATargetThisBuildCannotInstallForBeforeMaki
 
 func TestInstalledTargetsRecordAppendsToWhatTheRecordHeldAsTheScriptDid(t *testing.T) {
 	w := newTargetsWorld(t)
-	w.seed(t, "\x00garbage\nopenc")
-	if run := runTargets(w.args("record", "--target", "opencode")...); run.stderr != "" || len(run.exits) != 0 {
+	w.seed(t, "\x00garbage\nclau")
+	if run := runTargets(w.args("record", "--target", "claude")...); run.stderr != "" || len(run.exits) != 0 {
 		t.Fatalf("stderr %q, exits %v", run.stderr, run.exits)
 	}
-	if got := w.record(t); got != "\x00garbage\nopencopencode\n" {
+	if got := w.record(t); got != "\x00garbage\nclauclaude\n" {
 		t.Errorf("record = %q: the line is added after the bytes that were there", got)
 	}
 }
 
 func TestInstalledTargetsReleaseTakesTheTargetOutAndRewritesTheRecordSorted(t *testing.T) {
 	w := newTargetsWorld(t)
-	w.seed(t, "opencode\nclaude\nclaude\ncodex\n\x00junk\n")
+	w.seed(t, "zedit\nclaude\nclaude\nvimrc\n\x00junk\n")
 	run := runTargets(w.args("release", "--target", "claude")...)
 	if run.stdout != "" || run.stderr != "" || len(run.exits) != 0 {
 		t.Fatalf("release = %q, %q, exits %v; want it silent", run.stdout, run.stderr, run.exits)
 	}
-	if got := w.record(t); got != "codex\nopencode\n" {
+	if got := w.record(t); got != "vimrc\nzedit\n" {
 		t.Errorf("record = %q", got)
 	}
 	info, err := os.Stat(w.layout.Record())
@@ -232,9 +232,9 @@ func TestInstalledTargetsListPrintsTheNamesTheRecordVouchesFor(t *testing.T) {
 	if run := runTargets(w.args("list")...); run.stdout != "" || run.stderr != "" || len(run.exits) != 0 {
 		t.Errorf("list of no record = %q, %q, exits %v; want nothing", run.stdout, run.stderr, run.exits)
 	}
-	w.seed(t, "opencode\nzed\nclaude\nclaude\n\x00junk\nclau")
+	w.seed(t, "zedit\nzed\nclaude\nclaude\n\x00junk\nclau")
 	run := runTargets(w.args("list")...)
-	if run.stdout != "claude\nopencode\nzed\n" || run.stderr != "" || len(run.exits) != 0 {
+	if run.stdout != "claude\nzed\nzedit\n" || run.stderr != "" || len(run.exits) != 0 {
 		t.Errorf("list = %q, %q, exits %v; want the names, sorted, once each", run.stdout, run.stderr, run.exits)
 	}
 }
@@ -256,15 +256,15 @@ func TestInstalledTargetsSayWhatTheyDoWithARecordNobodyCanRead(t *testing.T) {
 	t.Run("record refuses to append", func(t *testing.T) {
 		w := newTargetsWorld(t)
 		w.seed(t, "claude\n")
-		run := runTargetsWith(unreadableWiring(), w.args("record", "--target", "opencode")...)
-		want := readerWarning(w) + "ERROR: longterm-mem: could not read " + w.layout.Record() + "; refusing to record opencode against install state that cannot be inspected\n"
+		run := runTargetsWith(unreadableWiring(), w.args("record", "--target", "claude")...)
+		want := readerWarning(w) + "ERROR: longterm-mem: could not read " + w.layout.Record() + "; refusing to record claude against install state that cannot be inspected\n"
 		if run.stderr != want || !equalInts(run.exits, []int{1}) {
 			t.Errorf("stderr %q, exits %v; want %q", run.stderr, run.exits, want)
 		}
 	})
 	t.Run("release refuses to rewrite", func(t *testing.T) {
 		w := newTargetsWorld(t)
-		w.seed(t, "claude\nopencode\n")
+		w.seed(t, "claude\nzedit\n")
 		run := runTargetsWith(unreadableWiring(), w.args("release", "--target", "claude")...)
 		want := readerWarning(w) + "ERROR: longterm-mem: could not read " + w.layout.Record() + "; refusing to rewrite it from a file that could not be inspected\n"
 		if run.stderr != want || !equalInts(run.exits, []int{1}) {
@@ -305,8 +305,8 @@ func TestInstalledTargetsAssessSaysWhatAnUninstallComesTo(t *testing.T) {
 		{"nothing is recorded: the registration record and the binary may go", "", nil, nil, nil, nil},
 		{"a target is recorded", "claude\n", nil,
 			func(targetsWorld) string { return stillInstalled("claude") }, nil, []int{3}},
-		{"two targets are recorded, one to a line", "opencode\ncodex\n", nil,
-			func(targetsWorld) string { return stillInstalled("codex\nopencode") }, nil, []int{3}},
+		{"two targets are recorded, one to a line", "zedit\nvimrc\n", nil,
+			func(targetsWorld) string { return stillInstalled("vimrc\nzedit") }, nil, []int{3}},
 		{"a name only a newer build knows holds the binary", "zed\n", nil,
 			func(targetsWorld) string { return stillInstalled("zed") }, nil, []int{3}},
 		{"garbage alone holds nothing", "\x00zed\nclau", nil, nil, nil, nil},
@@ -398,7 +398,7 @@ func TestInstalledTargetsRetireSaysWhenTheBinaryWasAlreadyGoneAndStillRemovesThe
 
 func TestInstalledTargetsRetireLeavesEverythingWhileARuntimeMayDependOnTheBinary(t *testing.T) {
 	for _, tc := range []struct{ name, record string }{
-		{"a target is recorded", "opencode\n"},
+		{"a target is recorded", "zedit\n"},
 		{"there is no record", "-"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -420,7 +420,7 @@ func TestInstalledTargetsRetireLeavesEverythingWhileARuntimeMayDependOnTheBinary
 
 func TestInstalledTargetsRetireWithPurgeRemovesWhateverTheRecordSays(t *testing.T) {
 	w := newTargetsWorld(t)
-	w.seed(t, "claude\nopencode\n")
+	w.seed(t, "claude\nzedit\n")
 	w.placeBinary(t)
 	run := runTargets(w.args("retire", "--binary", w.binary, "--purge")...)
 	if want := "==> longterm-mem binary removed: " + w.binary + "\n"; run.stdout != want {
@@ -560,14 +560,14 @@ func TestInstalledTargetsSaysEachFailureInTheWordsOfTheScriptAndEndsWithExit1(t 
 
 func TestInstalledTargetsRefusesAfterTheWaitWhenAnotherWriterKeepsTheLockAndChangesNothing(t *testing.T) {
 	w := newTargetsWorld(t)
-	w.seed(t, "claude\nopencode\n")
+	w.seed(t, "claude\nzedit\n")
 	held, err := filelock.Acquire(w.layout.Lock(), filelock.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer held()
 	for _, args := range [][]string{
-		w.args("record", "--target", "codex"),
+		w.args("record", "--target", "claude"),
 		w.args("release", "--target", "claude"),
 		w.args("retire", "--binary", w.binary, "--purge"),
 	} {
@@ -581,7 +581,7 @@ func TestInstalledTargetsRefusesAfterTheWaitWhenAnotherWriterKeepsTheLockAndChan
 			t.Errorf("%s waited %v, want about the bound", args[0], time.Since(start))
 		}
 	}
-	if got := w.record(t); got != "claude\nopencode\n" {
+	if got := w.record(t); got != "claude\nzedit\n" {
 		t.Errorf("record = %q, want it untouched", got)
 	}
 }
@@ -638,8 +638,8 @@ func TestInstalledTargetsLetGoOfTheLockWhenTheyEnd(t *testing.T) {
 	w := newTargetsWorld(t)
 	w.seed(t, "claude\n")
 	for _, args := range [][]string{
-		w.args("record", "--target", "codex"),
-		w.args("release", "--target", "codex"),
+		w.args("record", "--target", "claude"),
+		w.args("release", "--target", "vimrc"),
 		w.args("record", "--target", "zed"),
 		w.args("retire", "--binary", w.binary),
 	} {
@@ -670,25 +670,23 @@ func TestInstalledTargetsKeepTheRecordUnderTheCleanedStateDirectory(t *testing.T
 }
 
 // The subcommand as the program runs it: routed by run, wired to the file system, and knowing the
-// runtimes the engine knows.
-func TestInstalledTargetsRunsOverTheFilesOfTheMachineAndKnowsTheRuntimesOfTheEngine(t *testing.T) {
+// runtime the engine knows.
+func TestInstalledTargetsRunsOverTheFilesOfTheMachineAndKnowsTheRuntimeOfTheEngine(t *testing.T) {
 	w := newTargetsWorld(t)
-	for _, name := range []string{"claude", "opencode", "codex", "pi"} {
-		p := newCapturedProcess()
-		run(p.process, testDeps(), []string{"installed-targets", "record", "--state-dir", w.state, "--target", name})
-		if p.err.String() != "" || len(p.exits) != 0 {
-			t.Fatalf("record %s = stderr %q, exits %v", name, p.err.String(), p.exits)
-		}
-	}
-	if got := w.record(t); got != "claude\nopencode\ncodex\npi\n" {
-		t.Errorf("record = %q, want the four runtimes of the engine", got)
-	}
 	p := newCapturedProcess()
+	run(p.process, testDeps(), []string{"installed-targets", "record", "--state-dir", w.state, "--target", "claude"})
+	if p.err.String() != "" || len(p.exits) != 0 {
+		t.Fatalf("record claude = stderr %q, exits %v", p.err.String(), p.exits)
+	}
+	if got := w.record(t); got != "claude\n" {
+		t.Errorf("record = %q, want the runtime of the engine", got)
+	}
+	p = newCapturedProcess()
 	run(p.process, testDeps(), []string{"installed-targets", "record", "--state-dir", w.state, "--target", "cursor"})
 	if want := "ERROR: longterm-mem: refusing to record an unknown install target: cursor\n"; p.err.String() != want || !equalInts(p.exits, []int{1}) {
 		t.Errorf("record cursor = stderr %q, exits %v; want %q and exit 1", p.err.String(), p.exits, want)
 	}
-	if got := w.record(t); got != "claude\nopencode\ncodex\npi\n" {
+	if got := w.record(t); got != "claude\n" {
 		t.Errorf("record = %q after a refusal, want it as it was", got)
 	}
 }

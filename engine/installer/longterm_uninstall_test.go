@@ -92,10 +92,10 @@ func TestStatusUninstall_SkipBuildStep(t *testing.T) {
 	t.Run("UninstallSingleTargetSkipsBuildAndLeavesBinaryInPlace", func(t *testing.T) {
 		stateDir := t.TempDir()
 		binPath, before := placeDummyBinary(t, stateDir)
-		// This is the dangerous case: opencode and codex are still tracked
+		// This is the dangerous case: zedit and vimrc are still tracked
 		// installed. Uninstalling only claude must never remove a binary
 		// those still-installed targets depend on.
-		trackFile := seedInstalledTargets(t, stateDir, "claude\nopencode\ncodex\n")
+		trackFile := seedInstalledTargets(t, stateDir, "claude\nzedit\nvimrc\n")
 
 		out, err := overlaytest.Combined(t, overlay, newEnv(t, stateDir), "", "longterm-mem", "uninstall", "--target", "claude")
 		if err != nil {
@@ -111,7 +111,7 @@ func TestStatusUninstall_SkipBuildStep(t *testing.T) {
 		if strings.Contains(string(remaining), "claude") {
 			t.Errorf("expected 'claude' removed from tracked installed targets, got: %q", remaining)
 		}
-		for _, want := range []string{"opencode", "codex"} {
+		for _, want := range []string{"zedit", "vimrc"} {
 			if !strings.Contains(string(remaining), want) {
 				t.Errorf("expected %q to remain tracked installed, got: %q", want, remaining)
 			}

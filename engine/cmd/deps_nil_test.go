@@ -72,20 +72,11 @@ func TestACommandRunOverAZeroDepsReadsNoEnvironmentAndEndsAsItShould(t *testing.
 		{
 			name: "runtime status",
 			run: func(p *capturedProcess) {
-				runRuntimeCore(deps{}, noPi(), noGit(), []string{"status", "--target", "claude", "--config-root", root}, &p.out, &p.err, p.exit)
+				runRuntimeCore(deps{}, []string{"status", "--target", "claude", "--config-root", root}, &p.out, &p.err, p.exit)
 			},
 			wantExits: []int{1},
 			stream:    stdoutOf,
 			want:      "[claude] status: unsupported — Claude settings file not found",
-		},
-		{
-			name: "pipkg",
-			run: func(p *capturedProcess) {
-				runPipkgCore(deps{}, noGit(), []string{"build", "--overlay-root", root, "--registry", root + "/r.yaml", "--dest-dir", root + "/d"}, &p.out, &p.err, p.exit)
-			},
-			wantExits: []int{1},
-			stream:    stderrOf,
-			want:      "overlaps overlay root",
 		},
 		{
 			name: "runtime wrapper",
@@ -95,13 +86,6 @@ func TestACommandRunOverAZeroDepsReadsNoEnvironmentAndEndsAsItShould(t *testing.
 			wantExits: []int{1},
 			stream:    stdoutOf,
 			want:      "[claude] status: unsupported — Claude settings file not found",
-		},
-		{
-			name:      "pipkg wrapper",
-			run:       func(p *capturedProcess) { runPipkg(p.process, deps{}, []string{"bogus"}) },
-			wantExits: []int{1},
-			stream:    stderrOf,
-			want:      `unknown pipkg verb "bogus"`,
 		},
 		{
 			name: "skills list",

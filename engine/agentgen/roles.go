@@ -147,17 +147,16 @@ var roles = []role{
 
 // foreman is the parent of the role chain (S2 of odd/tasks/labdrian-orchestrator-opencode.md): the agent a
 // main session runs as, which talks with the owner and launches the eight roles. It is not one of them:
-// the closed role vocabulary of engine/roles has no foreman, and it has two files here, the Claude one and the OpenCode one (S5).
+// the closed role vocabulary of engine/roles has no foreman, and it has one file here, the Claude one.
 // Its model is the frontier row of the tier table, as the parent's is (S18, models.md of role-chain). Its
 // tools are the Claude names; the subagent tool is Agent (T1 of the feature), which the eight roles never
-// hold. AskUserQuestion shows the owner a question menu; in OpenCode it keeps the question tool (T48, L134).
+// hold. AskUserQuestion shows the owner a question menu.
 // It writes only the feature document: the Edit and Write it holds are a limit of its instructions,
 // not of its tool list (S16 B8).
 var foreman = role{
 	name:        "foreman",
 	description: "Talks with the owner and drives the labdrian workflow: entry, the role chain and closure; writes only the feature document.",
 	tier:        tierFrontier,
-	// Its OpenCode file keeps the skill tool (S7): the recorded run of S13 loads a skill body in its session.
 	tools: []string{
 		"Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent", "AskUserQuestion",
 		"mcp__memorycard__mem_search", "mcp__memorycard__mem_get", "mcp__memorycard__mem_save", "mcp__memorycard__mem_update",
@@ -165,7 +164,7 @@ var foreman = role{
 	},
 }
 
-// claudeOnlyRoles are the roles that have a Claude file and no Pi, Codex or OpenCode file. The classifier
+// claudeOnlyRoles are the roles that have a Claude file and no other. The classifier
 // is off the role chain (L10 of odd/tasks/merge-playbook-into-sdd-overlay.md) and Claude Code only (OD-7,
 // L21): the learning loop is deployed there alone. It has no effort, because the Claude file takes none
 // (claudeKeys), and no memorycard tool, so body drops the line of the core prefix that sends a role there.
@@ -283,9 +282,9 @@ func (r role) claudeFile(model, notice, body string) string {
 		"\ntools: " + strings.Join(r.tools, ", ") + "\n---\n\n" + body
 }
 
-// projectClaude makes the Claude file of a role that has no Pi or Codex file (the foreman and the roles
-// of claudeOnlyRoles): its source, the comment lines of its notice (empty for none), the model of its tier
-// from the table, and no Pi or Codex file.
+// projectClaude makes the Claude file of a role that has no other file (the foreman and the roles
+// of claudeOnlyRoles): its source, the comment lines of its notice (empty for none), and the model of its tier
+// from the table.
 func (r role) projectClaude(source, notice string, models ModelTable) (Artifact, error) {
 	model, err := models.ID(r.tier, runtimeClaude)
 	if err != nil {

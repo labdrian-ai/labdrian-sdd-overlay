@@ -8,7 +8,7 @@ import (
 )
 
 // The owner's voice has one source in this repository, output-styles/labdrian.md, which the
-// output-style route copies to ~/.claude/output-styles and the OpenCode AGENTS.md carries. The approved
+// output-style route copies to ~/.claude/output-styles. The approved
 // text is L78 (the owner's "apruebo") plus L80 (the one frontmatter line keep-coding-instructions: true,
 // which keeps the software-engineering instructions of Claude Code in the main session). These tests pin
 // the whole file to it, byte for byte.

@@ -6,9 +6,8 @@ import (
 	"testing"
 )
 
-// TestMain keeps every test of this package away from the programs of the machine it runs on: an
-// earlier version of the Pi tests ran a real `pi remove` against the setup of the person who ran
-// `go test`. The PATH of the run is an empty temporary directory, so a test that forgets to name
+// TestMain keeps every test of this package away from the programs of the machine it runs on: a
+// test that started a real CLI would act on the setup of the person who ran `go test`. The PATH of the run is an empty temporary directory, so a test that forgets to name
 // the directory of its fake binary finds nothing to start. A test that needs a binary puts a
 // fake one in its own directory and names it with t.Setenv("PATH", dir).
 func TestMain(m *testing.M) {
@@ -24,7 +23,7 @@ func TestMain(m *testing.M) {
 
 // TestTheRunPathHoldsNoRealProgram proves the guard of TestMain is in force.
 func TestTheRunPathHoldsNoRealProgram(t *testing.T) {
-	for _, name := range []string{"pi", "claude", "codex", "opencode", "sh", "git"} {
+	for _, name := range []string{"fake-cli", "claude", "sh", "git"} {
 		if path, err := exec.LookPath(name); err == nil {
 			t.Errorf("%q resolves to %s on the PATH of the test run; the tests of this package must see none", name, path)
 		}

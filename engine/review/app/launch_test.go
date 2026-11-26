@@ -124,7 +124,7 @@ func TestLaunchRefusesBeforeTheReviewerStarts(t *testing.T) {
 
 func TestLaunchStoresNothingWhenTheReviewerDoesNotAnswer(t *testing.T) {
 	service, _, store, reviewer, _, brief := launchWorld(t)
-	reviewer.reply, reviewer.err = nil, fmt.Errorf("codex exited 1: %w", app.ErrReviewerDidNotAnswer)
+	reviewer.reply, reviewer.err = nil, fmt.Errorf("the reviewer exited 1: %w", app.ErrReviewerDidNotAnswer)
 	_, err := service.Launch("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "default", "gpt-5.5", brief)
 	if !errors.Is(err, app.ErrReviewerDidNotAnswer) {
 		t.Fatalf("Launch() error = %v, want one wrapping ErrReviewerDidNotAnswer", err)

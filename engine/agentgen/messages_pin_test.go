@@ -13,8 +13,8 @@ import (
 // which they name the artifacts: the command prints them, and a person reads the first
 // line to know what to run.
 
-// allPaths are the files of the table in order, as Generate and Check name them: the Claude, Pi and
-// Codex file of each role in the order of the roles.
+// allPaths are the files of the table in order, as Generate and Check name them: the Claude file
+// of each role in the order of the roles.
 func allPaths() []string {
 	var paths []string
 	for _, r := range wantRoles {

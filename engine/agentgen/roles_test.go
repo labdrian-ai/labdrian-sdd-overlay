@@ -1,11 +1,11 @@
 package agentgen_test
 
 // The projection of the role agents (per-role design v3, sections 2 and 5): each role has one source,
-// roles/<role>/body.md, and the generator writes three files from it, for Claude Code, Pi and Codex.
+// roles/<role>/body.md, and the generator writes one file from it, for Claude Code.
 // The tables below are written out here, not read from the generator, so that the generator is
 // checked against a table it does not own. They copy the Claude agent files that exist before this
 // slice (their descriptions, models and tools byte for byte) and add what the slice decides: the
-// Pi model and tool names, and the effort of each role.
+// effort of each role.
 
 import (
 	"os"
@@ -29,10 +29,6 @@ const memoryLine = "Read every artifact the prompt locates (file path, or memory
 const byIDLine = "Read every artifact the prompt locates (file path, or memorycard id via mem_get) before acting. A missing required locator is a blocker: report it, never substitute another store."
 
 const (
-	piSonnet = "pi-claude-cli/claude-sonnet-5"
-	piOpus   = "pi-claude-cli/claude-opus-5"
-	piHaiku  = "pi-claude-cli/claude-haiku-4-5"
-
 	builderClaudeTools  = "Read, Edit, Write, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, mcp__codegraph__codegraph_explore"
 	shaperClaudeTools   = "Read, Edit, Write, Grep, Glob, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__codegraph__codegraph_explore"
 	polisherClaudeTools = "Read, Glob, Grep, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__codegraph__codegraph_explore"
@@ -41,13 +37,11 @@ const (
 	deliveryClaudeTools = "Read, Edit, Write, Glob, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__codegraph__codegraph_explore"
 )
 
-// wantRole is what is expected of one role in the three files.
+// wantRole is what is expected of one role in its file.
 type wantRole struct {
 	name, description string
 	claudeModel       string
 	claudeTools       string
-	piModel           string
-	piTools           string
 	effort            string
 	// memory says that the role has a memorycard tool, so its body keeps the line that sends it there.
 	memory bool
@@ -56,21 +50,21 @@ type wantRole struct {
 // wantRoles are the eight roles in the order of the table of per-role design v3, section 2.
 var wantRoles = []wantRole{
 	{"builder", "Implements the tasks a labdrian workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.",
-		"sonnet", builderClaudeTools, piSonnet, "read, edit, write, find, grep, bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, codegraph", "medium", true},
+		"sonnet", builderClaudeTools, "medium", true},
 	{"shaper", "Writes the Specs and Tasks of the feature document of a labdrian workflow and returns open product decisions as risks.",
-		"opus", shaperClaudeTools, piOpus, "read, edit, write, grep, find, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, codegraph", "medium", true},
+		"opus", shaperClaudeTools, "medium", true},
 	{"polisher", "Polisher role, the read-only blind judge of an immutable target (judgment-day launches it for both judges); returns one JSON findings object.",
-		"sonnet", polisherClaudeTools, piSonnet, "read, find, grep, mcp__memorycard__mem_search, mcp__memorycard__mem_get, codegraph", "medium", true},
+		"sonnet", polisherClaudeTools, "medium", true},
 	{"prototyper", "Answers listed feasibility questions with throwaway spikes in a disposable worktree and returns kill, narrow or continue per question.",
-		"sonnet", prototypeClaudeTool, piSonnet, "read, find, grep, bash, write, edit, mcp__memorycard__mem_search, mcp__memorycard__mem_get", "medium", true},
+		"sonnet", prototypeClaudeTool, "medium", true},
 	{"sweeper", "Removal-only cleanup of dead code and stale prose that a work unit left behind; commits one chore(sweep) commit or none.",
-		"sonnet", sweeperClaudeTools, piSonnet, "read, edit, find, grep, bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, codegraph", "medium", true},
+		"sonnet", sweeperClaudeTools, "medium", true},
 	{"reviewer", "Reviewer role, the read-only reader of a committed diff and its detached worktree (send base, head, diff_sha256, the diff, the worktree path and the lens rows); returns one JSON object of findings.",
-		"opus", "Read, Grep, Glob", piOpus, "read, grep, find", "medium", false},
+		"opus", "Read, Grep, Glob", "medium", false},
 	{"verifier", "Verifier role, runs the checks a prompt names and reproduces the findings it lists (send the finding ids, the exact checks and the worktree); returns reproduced, not-reproduced or not-run per id, or, with no finding id, the report of an exemption, each check as pass, fail or not-run.",
-		"opus", "Read, Grep, Glob, Bash, mcp__memorycard__mem_get", piOpus, "read, grep, find, bash, mcp__memorycard__mem_get", "medium", true},
+		"opus", "Read, Grep, Glob, Bash, mcp__memorycard__mem_get", "medium", true},
 	{"delivery", "Closes the feature document of a finished labdrian workflow in place with a final Log entry, recording unfinished work as unfinished.",
-		"haiku", deliveryClaudeTools, piHaiku, "read, edit, write, find, bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, codegraph", "low", true},
+		"haiku", deliveryClaudeTools, "low", true},
 }
 
 // seededRoot is a root with the role sources of this repository under roles/ and nothing else: all
@@ -165,7 +159,7 @@ func generated(t *testing.T) string {
 	return root
 }
 
-func TestGenerateWritesTheClaudePiAndCodexFileOfEveryRole(t *testing.T) {
+func TestGenerateWritesTheClaudeFileOfEveryRole(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
 		for _, path := range []string{"agents/" + r.name + ".md"} {
@@ -211,7 +205,7 @@ func TestARoleWithNoMemoryToolIsNotSentToMemorycardInAnyFile(t *testing.T) {
 }
 
 // The files of the roles are plain: no generated-file comment (the Claude files of the roles carry none
-// today, and what Pi reads after the frontmatter is the prompt of the agent), only ASCII.
+// today), only ASCII.
 func TestTheFilesOfTheRolesAreAsciiWithNoGeneratedHeader(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
@@ -231,8 +225,7 @@ func TestTheFilesOfTheRolesAreAsciiWithNoGeneratedHeader(t *testing.T) {
 
 // No file of a role tells it to call a memorycard tool it does not hold: the memory line names
 // mem_search and mem_get, the by-id line mem_get alone, and each tool a file names is in the tools of
-// that runtime. The Codex files carry the same body and no tool list (an agent file of Codex has no
-// allowlist), so there is nothing of theirs to compare.
+// the role.
 func TestNoRoleIsToldToCallAMemoryToolItDoesNotHold(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
@@ -250,112 +243,4 @@ func TestNoRoleIsToldToCallAMemoryToolItDoesNotHold(t *testing.T) {
 			}
 		}
 	}
-}
-
-// piMCPTool is the name Pi gives a tool of an MCP server: mcp__<server>__<tool>, every character
-// outside [A-Za-z0-9_] replaced by an underscore (createMcpToolName in
-// dist/extensions/mcp/tools.js of pi-coding-agent 1.4.0, read 2026-11-05).
-func piMCPTool(server, tool string) string {
-	name := "mcp__" + server + "__" + tool
-	return strings.Map(func(c rune) rune {
-		if c == '_' || c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' {
-			return c
-		}
-		return '_'
-	}, name)
-}
-
-// The tool names of Pi are the ones the installed sources register: the built-in tools of Pi and the
-// one native tool gentle-pi names codegraph (verified 2026-10-22 against Pi 1.3.0 and gentle-pi
-// 4.3.0), and the tools of the memorycard MCP server Pi loads from its mcp.json, by the name Pi gives
-// an MCP tool (piMCPTool; gentle-engram, which registered bare mem_* names, is no longer installed).
-// gentle-pi drops a name it does not know without a word, so a name outside this set would take a
-// tool from a role and say nothing.
-func TestThePiToolsOfEveryRoleAreNamesTheInstalledSourcesRegister(t *testing.T) {
-	known := map[string]bool{
-		"read": true, "edit": true, "write": true, "bash": true, "grep": true, "find": true,
-		"codegraph": true,
-	}
-	// The memorycard server is the key "memorycard" of ~/.pi/agent/mcp.json.
-	for _, tool := range []string{"mem_search", "mem_get", "mem_save", "mem_update"} {
-		known[piMCPTool("memorycard", tool)] = true
-	}
-	for _, r := range wantRoles {
-		for _, tool := range strings.Split(r.piTools, ", ") {
-			if !known[tool] {
-				t.Errorf("the Pi tools of %s name %q, which no installed source registers", r.name, tool)
-			}
-		}
-	}
-}
-
-// decodeCodex reads a Codex agent file the way a TOML reader reads the subset the generator writes:
-// a key, an equals sign and a basic string on one line, or a multi-line basic string that ends at its
-// closing delimiter. The only escapes it knows are the two the generator writes; any other fails.
-func decodeCodex(t *testing.T, text string) (keys []string, values map[string]string) {
-	t.Helper()
-	values = map[string]string{}
-	for rest := text; rest != ""; {
-		line, after, _ := strings.Cut(rest, "\n")
-		key, value, ok := strings.Cut(line, " = ")
-		if !ok {
-			t.Fatalf("not a key = value line: %q", line)
-		}
-		keys = append(keys, key)
-		if value == `"""` {
-			values[key], rest = decodeMultiline(t, after)
-			continue
-		}
-		if len(value) < 2 || value[0] != '"' || value[len(value)-1] != '"' {
-			t.Fatalf("%s is not a basic string: %q", key, value)
-		}
-		values[key], _ = unescape(t, value[1:len(value)-1], false)
-		rest = after
-	}
-	return keys, values
-}
-
-// decodeMultiline reads the body of a multi-line basic string whose opening delimiter and its newline
-// are already read, up to the closing delimiter, and returns what follows the line of the delimiter.
-func decodeMultiline(t *testing.T, text string) (decoded, rest string) {
-	t.Helper()
-	decoded, tail := unescape(t, text, true)
-	_, after, _ := strings.Cut(tail, "\n")
-	return decoded, after
-}
-
-// unescape decodes the escapes \\ and \" of text. With multiline it stops at the closing delimiter (a
-// run of three to five quotation marks, of which the last three close) and returns the rest.
-func unescape(t *testing.T, text string, multiline bool) (decoded, rest string) {
-	t.Helper()
-	var b strings.Builder
-	for i := 0; i < len(text); i++ {
-		switch c := text[i]; {
-		case c == '\\':
-			i++
-			if i >= len(text) || (text[i] != '\\' && text[i] != '"') {
-				t.Fatalf("an escape this decoder does not know in %q", text)
-			}
-			b.WriteByte(text[i])
-		case c == '"' && multiline:
-			run := 0
-			for i+run < len(text) && text[i+run] == '"' {
-				run++
-			}
-			if run >= 3 {
-				b.WriteString(strings.Repeat(`"`, run-3))
-				return b.String(), text[i+run:]
-			}
-			b.WriteString(strings.Repeat(`"`, run))
-			i += run - 1
-		case c == '"':
-			t.Fatalf("an unescaped quotation mark in a basic string: %q", text)
-		default:
-			b.WriteByte(c)
-		}
-	}
-	if multiline {
-		t.Fatalf("a multi-line string with no closing delimiter: %q", text)
-	}
-	return b.String(), ""
 }

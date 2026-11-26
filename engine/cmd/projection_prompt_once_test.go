@@ -247,30 +247,5 @@ func TestABlockThatWasNotWrittenIsAddedByTheNextPrompt(t *testing.T) {
 	assertSilent(t, "and then the same block is not added again", e.promptIn(t, "session-1"))
 }
 
-// The record is of a source and a session together: the same session id sent by two runtimes is two sessions.
-func TestTheSameSessionIdUnderTwoSourcesIsTwoSessions(t *testing.T) {
-	e := newHookEnv(t)
-	e.running(t, "proj-1", "wf-1", "odd")
-	run := func(event, source string, input string) hookRun {
-		return runProjectionArgsWith(e.deps, []string{"hook", "--event", event, "--source", source}, input, e.dir)
-	}
-	prompt := hookInput(t, e.repo, "shared-id", "a prompt")
-	start := strings.Replace(sessionStartInput(t, e.repo, "startup"), `"session-1"`, `"shared-id"`, 1)
-	first := run("UserPromptSubmit", "claude", prompt)
-	requireBlock(t, "claude", first)
-	// OpenCode's block names OpenCode's capability limits (S10, L117), so it is its own block, not Claude's.
-	other := run("UserPromptSubmit", "opencode", prompt)
-	requireBlock(t, "opencode", other)
-	assertSilent(t, "claude again", run("UserPromptSubmit", "claude", prompt))
-	assertSilent(t, "opencode again", run("UserPromptSubmit", "opencode", prompt))
-	if r := run("SessionStart", "opencode", start); r.stdout == "" {
-		t.Fatalf("SessionStart = %+v, want its block", r)
-	}
-	if got := run("UserPromptSubmit", "opencode", prompt); !reflect.DeepEqual(got, other) {
-		t.Errorf("opencode after its SessionStart = %+v, want the block again", got)
-	}
-	assertSilent(t, "a SessionStart of opencode does not reset claude", run("UserPromptSubmit", "claude", prompt))
-}
-
 // quote is s as a JSON string.
 func quote(s string) string { return `"` + strings.ReplaceAll(s, `"`, `\"`) + `"` }

@@ -38,7 +38,7 @@ func classifierNotice(t *testing.T, root string) string {
 }
 
 // The table holds agents/classifier.md exactly once, directly before the Claude file of the foreman, and
-// no Pi, Codex or OpenCode file for it (OD-7: the learning loop is for Claude Code alone).
+// no other file for it (OD-7: the learning loop is for Claude Code alone).
 func TestTheClassifierHasAClaudeFileAndNoOther(t *testing.T) {
 	table, err := agentgen.Artifacts(seededRoot(t))
 	if err != nil {
@@ -62,9 +62,9 @@ func TestTheClassifierHasAClaudeFileAndNoOther(t *testing.T) {
 	if at < 0 || at+1 >= len(paths) || paths[at+1] != "agents/foreman.md" {
 		t.Errorf("agents/classifier.md is not directly before agents/foreman.md in %v", paths)
 	}
-	for _, other := range []string{"pi/agents/classifier.md", "codex/agents/classifier.toml", "opencode/agents/classifier.md"} {
-		if slices.Contains(paths, other) {
-			t.Errorf("the table holds %s: the classifier is for Claude Code alone", other)
+	for _, p := range paths {
+		if p != "agents/classifier.md" && strings.Contains(p, "classifier") {
+			t.Errorf("the table holds %s: the classifier is for Claude Code alone", p)
 		}
 	}
 }

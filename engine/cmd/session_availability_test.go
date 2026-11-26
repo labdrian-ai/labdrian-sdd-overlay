@@ -155,7 +155,7 @@ func TestASourceThatFailsIsUnavailableWithTheReason(t *testing.T) {
 		}, nil, false, true, projection.ProceduralSkills{}, memoryscope.SourceLongtermMem, "the longterm-mem program failed: exit status 2", false},
 		{"longterm-mem answers but no runtime has its entry", map[string]func(context.Context, []string) error{
 			"longterm-mem": succeeds,
-		}, nil, false, false, projection.ProceduralSkills{}, memoryscope.SourceLongtermMem, "no longterm-mem MCP entry is registered in Claude Code, OpenCode or Codex", false},
+		}, nil, false, false, projection.ProceduralSkills{}, memoryscope.SourceLongtermMem, "no longterm-mem MCP entry is registered in Claude Code", false},
 		{"there is no procedural lock", nil, nil, false, true, projection.ProceduralSkills{}, memoryscope.SourceProceduralSkills, "no procedural skills lock: none installed", false},
 		{"the procedural lock is unreadable", nil, nil, false, true, projection.ProceduralSkills{Unreadable: "unsupported version 2"}, memoryscope.SourceProceduralSkills, "the procedural skills lock cannot be read: unsupported version 2", false},
 	}

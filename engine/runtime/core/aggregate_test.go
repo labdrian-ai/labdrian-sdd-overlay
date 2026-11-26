@@ -40,16 +40,16 @@ func TestPerformAsksTheMethodOfTheAction(t *testing.T) {
 }
 
 func TestPerformAnswersAnActionItDoesNotKnowAsUnsupportedWithoutAskingTheAdapter(t *testing.T) {
-	adapter := &recordingAdapter{target: TargetCodex}
+	adapter := &recordingAdapter{target: TargetClaude}
 	got := Perform(adapter, Action("rewind"))
 	if len(adapter.asked) != 0 {
 		t.Errorf("an unknown action reached the adapter: %q", adapter.asked)
 	}
-	if got.Target != TargetCodex || got.Status != CapabilityUnsupported || got.Message != "unknown runtime action" || got.Reasons != nil {
+	if got.Target != TargetClaude || got.Status != CapabilityUnsupported || got.Message != "unknown runtime action" || got.Reasons != nil {
 		t.Errorf("Perform(unknown) = %+v, want the unsupported answer of the adapter's target", got)
 	}
 	// The action it names is status, as the command has always printed it.
-	if got.String() != "[codex] status: unsupported — unknown runtime action" {
+	if got.String() != "[claude] status: unsupported — unknown runtime action" {
 		t.Errorf("the line it prints = %q", got.String())
 	}
 }
@@ -58,7 +58,7 @@ func result(target Target, status CapabilityStatus) LifecycleResult {
 	return NewLifecycleResult(target, ActionStatus, status, "", nil)
 }
 
-func TestAggregateStatusOfAStatusRunFailsOnAnyStatusButSupportedAndCodexPartialAmongSeveral(t *testing.T) {
+func TestAggregateStatusOfAStatusRunFailsOnAnyStatusButSupported(t *testing.T) {
 	cases := []struct {
 		name    string
 		results []LifecycleResult
@@ -69,13 +69,6 @@ func TestAggregateStatusOfAStatusRunFailsOnAnyStatusButSupportedAndCodexPartialA
 		{"one restart required", []LifecycleResult{result(TargetClaude, CapabilityRestartRequired)}, true},
 		{"one unsupported", []LifecycleResult{result(TargetClaude, CapabilityUnsupported)}, true},
 		{"one partial", []LifecycleResult{result(TargetClaude, CapabilityPartial)}, true},
-		{"codex alone, partial: the exemption is for a run over several", []LifecycleResult{result(TargetCodex, CapabilityPartial)}, true},
-		{"codex partial among supported ones", []LifecycleResult{result(TargetClaude, CapabilitySupported), result(TargetCodex, CapabilityPartial)}, false},
-		{"another target partial among supported ones", []LifecycleResult{result(TargetClaude, CapabilitySupported), result(TargetOpenCode, CapabilityPartial)}, true},
-		{"codex partial and another unsupported", []LifecycleResult{result(TargetCodex, CapabilityPartial), result(TargetPi, CapabilityUnsupported)}, true},
-		{"codex unsupported is not exempt", []LifecycleResult{result(TargetClaude, CapabilitySupported), result(TargetCodex, CapabilityUnsupported)}, true},
-		{"codex restart required is not exempt", []LifecycleResult{result(TargetClaude, CapabilitySupported), result(TargetCodex, CapabilityRestartRequired)}, true},
-		{"the failing one is the last", []LifecycleResult{result(TargetClaude, CapabilitySupported), result(TargetOpenCode, CapabilitySupported), result(TargetPi, CapabilityRestartRequired)}, true},
 		{"a status the vocabulary does not have", []LifecycleResult{result(TargetClaude, CapabilityStatus("unknown"))}, false},
 	}
 	for _, c := range cases {
@@ -103,13 +96,13 @@ func TestAggregateStatusOfAnyOtherActionFailsOnPartialAndUnsupportedOnly(t *test
 				t.Errorf("AggregateStatus(%s, %s) = %v, want %v", action, c.status, got, c.want)
 			}
 		}
-		// The exemption of a partial codex belongs to status alone.
+		// A partial target fails the run of every action, among several as alone.
 		several := []LifecycleResult{
 			NewLifecycleResult(TargetClaude, action, CapabilitySupported, "", nil),
-			NewLifecycleResult(TargetCodex, action, CapabilityPartial, "", nil),
+			NewLifecycleResult(TargetClaude, action, CapabilityPartial, "", nil),
 		}
 		if !AggregateStatus(action, several) {
-			t.Errorf("AggregateStatus(%s) let a partial codex pass among several; only status does", action)
+			t.Errorf("AggregateStatus(%s) let a partial target pass among several", action)
 		}
 	}
 }

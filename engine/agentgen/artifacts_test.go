@@ -195,8 +195,7 @@ func repoRoot(t *testing.T) string {
 	return filepath.Join(wd, "..", "..")
 }
 
-// A role on OpenCode cannot load a skill by name (its skill tool is denied), so each skill a body names
-// as "`<id>` skill" must have a SKILL.md the adapter can hand the role by path. A body that names one
+// Each skill a body names as "`<id>` skill" must have a SKILL.md in the repository. A body that names one
 // that is not in the repository stops generation, with the body, the id and the file in one message.
 func TestABodyThatNamesASkillThatIsNotInTheRepositoryIsNamedAndNothingIsWritten(t *testing.T) {
 	root := seededRoot(t)

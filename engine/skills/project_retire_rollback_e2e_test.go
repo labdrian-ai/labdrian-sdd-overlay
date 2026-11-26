@@ -126,8 +126,7 @@ func denyWrites(t *testing.T, dir string) {
 // project-register/project-retire need: a lint-clean draft outside the root,
 // a readable registry that never matches the id under test, and an isolated
 // HOME/state dir so nothing here can touch the real user's $HOME, ~/.claude,
-// or ~/.pi (engine tests have previously run real `pi remove` against live
-// state when this guard was missing).
+// (a test that reached the live state of whoever ran it is what this guard is for).
 type retireE2EEnv struct {
 	binPath      string
 	home         string

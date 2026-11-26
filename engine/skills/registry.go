@@ -3,7 +3,6 @@ package skills
 import (
 	"errors"
 	"fmt"
-	"io"
 )
 
 // RegistryRepository is the port through which the skills domain reads and writes its own
@@ -31,8 +30,7 @@ import (
 //     error: the adapter returns what it understood, and Registry.Unread says what it left out,
 //     one note per field. The verbs that read warn of it and go on, except validate (which fails,
 //     CheckVerifiable); the verbs that rewrite the registry (AddEntry, RemoveEntry) refuse it,
-//     because writing it back would drop the fields, and so does the build of the Pi package
-//     (CheckBuildable), which would build an artifact from a partial read.
+//     because writing it back would drop the fields.
 //     What an adapter must not leave out in silence is the fields its own policy says are needed
 //     to read the registry as it means (for the YAML file, the must-understand set): it refuses
 //     the store instead.
@@ -134,73 +132,11 @@ func (r Registry) UnreadWarning() string {
 	return ""
 }
 
-// WarnOfUnread returns a repository that tells stderr what the reader left out of a registry it
-// loads or decodes, in the words of Registry.UnreadWarning, for the callers that read a registry
-// through the repository they are given and have no stderr of their own (the Pi package, the Pi
-// runtime adapter). It tells it once, and only of a registry that is usable: one the domain
-// refuses is refused in its own words. Everything else is the repository's own answer. A nil
-// repository stays nil, so that what reads through it refuses for want of one.
-func WarnOfUnread(repo RegistryRepository, stderr io.Writer) RegistryRepository {
-	if repo == nil {
-		return nil
-	}
-	return warningRegistries{RegistryRepository: repo, stderr: stderr}
-}
-
-// WithoutUnreadWarning returns the repository that repo warns through (WarnOfUnread), without its
-// warning, and any other repository as it is. It is for what refuses a registry that was read in
-// part and says what was left out in the refusal: a build, which the warning would precede with
-// the same words. A nil repository stays nil.
-func WithoutUnreadWarning(repo RegistryRepository) RegistryRepository {
-	if w, ok := repo.(warningRegistries); ok {
-		return w.RegistryRepository
-	}
-	return repo
-}
-
-type warningRegistries struct {
-	RegistryRepository
-	stderr io.Writer
-}
-
-func (w warningRegistries) Load(location string) (Registry, error) {
-	reg, err := w.RegistryRepository.Load(location)
-	w.tell(reg, err)
-	return reg, err
-}
-
-func (w warningRegistries) Decode(data []byte) (Registry, error) {
-	reg, err := w.RegistryRepository.Decode(data)
-	w.tell(reg, err)
-	return reg, err
-}
-
-// tell warns only of a registry that is usable, so it judges the registry it was handed with
-// Validate. That is a second validation pass over the registry on every read: the callers
-// (pipkg, the Pi runtime adapter) judge it again, through ReadRegistry, for their own control
-// flow. The cost is one pass over a few dozen entries, paid so that a registry the domain
-// refuses is refused in its own words and never preceded by a warning about it.
-func (w warningRegistries) tell(reg Registry, err error) {
-	if err != nil || reg.Validate() != nil {
-		return
-	}
-	if warning := reg.UnreadWarning(); warning != "" {
-		fmt.Fprintln(w.stderr, warning)
-	}
-}
-
 // CheckWritable says whether the registry may be written back as it is, and when it may not, why:
 // a registry the reader did not read whole would lose what the reader left out, so it is not
 // changed and written (add, remove) and an adapter does not encode it. Reading it, listing it,
 // installing from it lose nothing and are not refused.
 func (r Registry) CheckWritable() error { return r.refuseIfReadInPart("rewriting it would drop them") }
-
-// CheckBuildable says whether a package may be built from the registry, and when it may not, why:
-// a package is an artifact others consume, and one built from a registry the reader did not read
-// whole would be built from a partial read, with no trace of what was left out.
-func (r Registry) CheckBuildable() error {
-	return r.refuseIfReadInPart("a package built from it would be built from a partial read")
-}
 
 // CheckVerifiable says whether the registry may be vouched for, and when it may not, why:
 // validate is the verb a CI uses to detect drift, and a registry the reader did not read whole

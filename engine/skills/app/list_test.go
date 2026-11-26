@@ -12,16 +12,16 @@ import (
 func TestListSkillsSortsByIdAndCarriesWhatListTells(t *testing.T) {
 	repo := registries{"r.yaml": registryOf(
 		entry("zeta", "custom", "claude"),
-		entry("alpha", "core", "claude", "pi"),
-		entry("mid", "custom", "codex"),
+		entry("alpha", "core", "claude"),
+		entry("mid", "custom", "claude"),
 	)}
 	got, err := ListSkills(repo, ListInput{RegistryPath: "r.yaml"})
 	if err != nil {
 		t.Fatalf("ListSkills: %v", err)
 	}
 	want := []ListedSkill{
-		{ID: "alpha", SourceType: "core", UpdateStrategy: "vendor-merge", Targets: []string{"claude", "pi"}},
-		{ID: "mid", SourceType: "custom", UpdateStrategy: "overlay-only", Targets: []string{"codex"}},
+		{ID: "alpha", SourceType: "core", UpdateStrategy: "vendor-merge", Targets: []string{"claude"}},
+		{ID: "mid", SourceType: "custom", UpdateStrategy: "overlay-only", Targets: []string{"claude"}},
 		{ID: "zeta", SourceType: "custom", UpdateStrategy: "overlay-only", Targets: []string{"claude"}},
 	}
 	if !reflect.DeepEqual(got.Skills, want) {

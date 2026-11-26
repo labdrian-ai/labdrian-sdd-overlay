@@ -2,25 +2,6 @@ package settings
 
 import "testing"
 
-func TestCommandOwnedByNeedsTheBinaryBareOrQuotedAndTheIdentity(t *testing.T) {
-	const identity = LabdrianProjectionIdentity
-	for _, c := range []struct {
-		name, command, binary string
-		want                  bool
-	}{
-		{"bare path and identity", "/opt/bin/overlay projection hook --event SessionStart", "/opt/bin/overlay", true},
-		{"quoted path and identity", `'/p/it'\''s/overlay' projection hook --event SessionStart`, "/p/it's/overlay", true},
-		{"identity without the binary", "/other/bin/tool projection hook", "/opt/bin/overlay", false},
-		{"binary without the identity", "/opt/bin/overlay gate-task", "/opt/bin/overlay", false},
-		{"empty command", "", "/opt/bin/overlay", false},
-		{"empty binary path, which every command contains", "/opt/bin/overlay projection hook", "", false},
-	} {
-		if got := CommandOwnedBy(c.command, c.binary, identity); got != c.want {
-			t.Errorf("%s: CommandOwnedBy(%q, %q) = %t, want %t", c.name, c.command, c.binary, got, c.want)
-		}
-	}
-}
-
 // An empty word is mentioned by no command, so a query or a status check handed an empty binary
 // path finds nothing instead of answering on the family's token alone.
 func TestAnEmptyWordIsMentionedByNoEntry(t *testing.T) {

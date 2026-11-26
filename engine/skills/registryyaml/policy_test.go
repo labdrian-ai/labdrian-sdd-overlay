@@ -40,7 +40,6 @@ skills:
         - demo
       targets:
         - claude
-        - pi
     lifecycle:
       updateStrategy: vendor-merge
   - id: beta
@@ -290,7 +289,7 @@ func TestAnUnknownKeyThatRepeatsInAMappingIsStillRefused(t *testing.T) {
 // What follows an unknown field is read as ever, and the domain still judges it: the tolerance is
 // not an escape from the rules.
 func TestWhatIsKnownIsStillJudgedWhenSomethingElseIsLeftOut(t *testing.T) {
-	doc := replaceLine(t, policyDoc, "        - pi", "        - vim")
+	doc := replaceLine(t, policyDoc, "        - claude", "        - vim")
 	doc = replaceLine(t, doc, "      defaultScope: project", "      defaultScope: project\n      mode: x")
 	_, err := skills.DecodeRegistry(registryyaml.NewRepository(nil), []byte(doc))
 	if err == nil || !strings.Contains(err.Error(), `install.targets contains invalid value "vim"`) {

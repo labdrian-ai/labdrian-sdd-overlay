@@ -64,7 +64,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - pi
     lifecycle:
       updateStrategy: vendor-merge
 `
@@ -82,7 +81,7 @@ func TestSkillsListPrintsOneSortedLineForEachEntry(t *testing.T) {
 	dir := t.TempDir()
 	reg := writeCLIFile(t, dir, "r.yaml", cliRegistry)
 	got := runSkillsVerb(skillsList, skillsTestDeps(), "list", "--registry", reg)
-	want := "alpha\tcore\tvendor-merge\tclaude,pi\nzeta\tcustom\toverlay-only\tclaude\n"
+	want := "alpha\tcore\tvendor-merge\tclaude\nzeta\tcustom\toverlay-only\tclaude\n"
 	if got.stdout != want || got.stderr != "" || len(got.exits) != 0 {
 		t.Errorf("list = %+v, want stdout %q and nothing else", got, want)
 	}
@@ -217,7 +216,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
     lifecycle:
       updateStrategy: vendor-merge
   - id: middle-skill
@@ -227,7 +225,7 @@ skills:
     install:
       defaultScope: global
       targets:
-        - codex
+        - claude
     lifecycle:
       updateStrategy: overlay-only
 `

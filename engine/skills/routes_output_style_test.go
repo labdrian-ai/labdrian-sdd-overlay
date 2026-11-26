@@ -7,19 +7,16 @@ import (
 )
 
 // The output-style route (T27): a row named by a bare file is copied from output-styles/ to the
-// output styles directory of Claude Code, which sits beside its agents directory, and goes nowhere
-// for any other target. It follows the agent route: the bare file name is the row, the directory of
+// output styles directory of Claude Code, which sits beside its agents directory. It follows the agent route: the bare file name is the row, the directory of
 // the overlay it comes from is the route's.
 
-func TestResolveRoutesPlacesAnOutputStyleForClaudeOnly(t *testing.T) {
+func TestResolveRoutesPlacesAnOutputStyleForClaude(t *testing.T) {
 	row := ManifestRow{"labdrian.md", "custom", "output-style"}
 	for _, tc := range []struct {
 		target string
 		want   ResolvedRoute
 	}{
 		{"claude", ResolvedRoute{"labdrian.md", "output-style", "output-styles/labdrian.md", "/o/output-styles/labdrian.md", "/h/.claude/output-styles/labdrian.md"}},
-		{"opencode", ResolvedRoute{"labdrian.md", "output-style", "output-styles/labdrian.md", "/o/output-styles/labdrian.md", ""}},
-		{"codex", ResolvedRoute{"labdrian.md", "output-style", "output-styles/labdrian.md", "/o/output-styles/labdrian.md", ""}},
 	} {
 		t.Run(tc.target, func(t *testing.T) {
 			got, err := ResolveRoutes([]ManifestRow{row}, false, testOverlay, destinations(tc.target))
@@ -33,16 +30,9 @@ func TestResolveRoutesPlacesAnOutputStyleForClaudeOnly(t *testing.T) {
 	}
 }
 
-// A target that does not take the row needs no directory for it, as an agent row of another runtime
-// needs none; Claude Code does need the directory its output styles sit beside.
-func TestResolveRoutesAsksForTheClaudeDirectoryOfAnOutputStyleOnlyWhenItWillUseIt(t *testing.T) {
+// Claude Code needs the directory its output styles sit beside.
+func TestResolveRoutesAsksForTheClaudeDirectoryOfAnOutputStyle(t *testing.T) {
 	row := []ManifestRow{{"labdrian.md", "custom", "output-style"}}
-	for _, target := range []string{"opencode", "codex"} {
-		got, err := ResolveRoutes(row, false, testOverlay, RouteDestinations{Target: target, SkillsRoot: "/s"})
-		if err != nil || len(got) != 1 || got[0].Dest != "" {
-			t.Errorf("%s: ResolveRoutes = %+v, %v, want the row placed with no destination", target, got, err)
-		}
-	}
 	_, err := ResolveRoutes(row, false, testOverlay, RouteDestinations{Target: "claude", SkillsRoot: "/s"})
 	var missing *MissingRootError
 	if !errors.As(err, &missing) || missing.Path != "labdrian.md" || missing.Directory != "output-styles" || missing.Target != "claude" {
@@ -58,7 +48,7 @@ func TestResolveRoutesStillRefusesAnOutputStyleRouteUnderLongtermMem(t *testing.
 	if !errors.As(err, &unrouted) {
 		t.Fatalf("ResolveRoutes error = %v, want an UnroutedRowError", err)
 	}
-	const want = "route_resolve: longterm-mem row 'longterm-mem/x.md' declares an unrecognized route 'output-style'; must be one of: skill, agent, opencode-agent, codex-agent, mcp"
+	const want = "route_resolve: longterm-mem row 'longterm-mem/x.md' declares an unrecognized route 'output-style'; must be one of: skill, agent, mcp"
 	if err.Error() != want {
 		t.Errorf("error = %q, want %q", err.Error(), want)
 	}

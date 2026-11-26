@@ -7,7 +7,7 @@ package main
 // manifest, skills/), a temporary project directory, realistic Claude Code hook JSON
 // on stdin, and an isolated HOME and XDG_STATE_HOME under t.TempDir(). The engine
 // never runs git, and nothing here does either. No test in this file can reach
-// ~/.claude, ~/.pi, ~/.codex, ~/.local/state/labdrian, Engram, or the repository's
+// ~/.claude, ~/.local/state/labdrian, Engram, or the repository's
 // own skills, registry, or manifest for writing: every child process gets an
 // explicit, minimal environment (HOME, XDG_STATE_HOME, and a PATH that is an empty
 // directory of the test's own), and the overlay and the project are directories the
@@ -1423,10 +1423,10 @@ func phase8Install(t *testing.T, binary string) {
 func phase8Capabilities(t *testing.T, binary string) {
 	w := newPhase8World(t, binary)
 	report := phase7DecodeReport(t, w.engine(w.dir, "", "runtime", "capabilities").must(t, "runtime capabilities").stdout)
-	if len(report.Declarations) != 4 {
+	if len(report.Declarations) != 1 {
 		t.Fatalf("%d declarations, want one per runtime", len(report.Declarations))
 	}
-	// Every runtime states a skills claim. All four are partial: no test observes a
+	// Every runtime states a skills claim. It is partial: no test observes a
 	// session loading a skill, and each claim says so and names the tests behind it.
 	for _, d := range report.Declarations {
 		var claim *capability.Claim
@@ -1451,17 +1451,9 @@ func phase8Capabilities(t *testing.T, binary string) {
 		if err := capability.CheckEvidence(capabilitytest.NewCatalog(os.DirFS("..")), d); err != nil {
 			t.Errorf("%s cites a test that does not exist: %v", d.Target, err)
 		}
-		// The global tier depends on labdrian apply, not on the engine, for the runtimes
-		// apply writes; Pi receives its skills as a package instead, and says so.
-		switch d.Target {
-		case capability.TargetClaude, capability.TargetCodex, capability.TargetOpenCode:
-			if !strings.Contains(claim.Detail, "labdrian apply") {
-				t.Errorf("%s skills detail does not state the dependency on labdrian apply: %q", d.Target, claim.Detail)
-			}
-		case capability.TargetPi:
-			if !strings.Contains(claim.Detail, "labdrian-pi package") {
-				t.Errorf("pi skills detail does not name the package it receives skills as: %q", claim.Detail)
-			}
+		// The global tier depends on labdrian apply, not on the engine.
+		if !strings.Contains(claim.Detail, "labdrian apply") {
+			t.Errorf("%s skills detail does not state the dependency on labdrian apply: %q", d.Target, claim.Detail)
 		}
 	}
 	// --target selects exactly the declaration `all` prints, skills claim included.
@@ -1492,9 +1484,7 @@ func phase8Capabilities(t *testing.T, binary string) {
 // phase8NoExecOrNetwork is the import check for the files Phase 8 added or changed in
 // the packages that have no allowlist of their own. engine/skills is held by
 // TestZeroFetchImportAllowlist and engine/filelock by
-// TestProductionFilesImportOnlyTheLockingStdlib, so neither is repeated. engine/pipkg,
-// also changed, runs the pi CLI as its adapter always did: its one process evidence
-// predates Phase 8 and is not new code.
+// TestProductionFilesImportOnlyTheLockingStdlib, so neither is repeated.
 func phase8NoExecOrNetwork(t *testing.T, _ string) {
 	files := []string{
 		"../status/status.go", "skills_guard.go", "skills_lock.go",

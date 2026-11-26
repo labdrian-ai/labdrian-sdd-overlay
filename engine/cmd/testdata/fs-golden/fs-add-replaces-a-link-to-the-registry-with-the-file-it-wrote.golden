@@ -11,7 +11,7 @@ overlay.manifest 0600 42 a77145c1e8f8
 real/
 real/overlay.manifest 0644 22 602f4f6fe352
 real/skills.registry.yaml 0644 204 f4f6d939ffdf
-skills.registry.yaml 0600 418 cc13be4b39bb
+skills.registry.yaml 0600 383 053ddab1c860
 skills/
 skills/alpha/
 skills/alpha/.approval.json 0644 194 dfc68bfd3baf

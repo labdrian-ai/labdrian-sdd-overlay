@@ -3,14 +3,7 @@ package settings
 import "strings"
 
 // The recognizers below are the one place that decides whether a hook command mentions a word,
-// so every family, status helper, query and the Codex document read an entry the same way.
-
-// CommandOwnedBy reports whether one hook command is ours: it mentions the binary, bare or
-// shell-quoted, and the family's identity token. An empty binary path is mentioned by no command,
-// so it owns nothing.
-func CommandOwnedBy(command, binary, identity string) bool {
-	return commandMentions(command, binary) && commandMentions(command, identity)
-}
+// so every family, status helper and query read an entry the same way.
 
 // commandMentions reports whether command holds word as a substring, bare (as entries written
 // before the commands were quoted have it) or shell-quoted (as they are written now). An empty

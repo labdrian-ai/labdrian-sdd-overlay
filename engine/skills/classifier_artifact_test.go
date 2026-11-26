@@ -113,15 +113,12 @@ func TestClassifierIsDeployedToClaudeAlone(t *testing.T) {
 		if row.Path == "classifier.md" {
 			found = append(found, row)
 		}
-		if row.Path == "codex/agents/classifier.toml" || row.Path == "opencode/agents/classifier.md" {
-			t.Errorf("the manifest has a row for %s: the classifier is for Claude Code alone", row.Path)
-		}
 	}
 	if want := []ManifestRow{{Path: "classifier.md", Tag: "custom", Route: "agent"}}; !reflect.DeepEqual(found, want) {
 		t.Fatalf("rows named classifier.md = %+v, want exactly %+v", found, want)
 	}
 
-	for target, want := range map[string]string{"claude": "/h/.claude/agents/classifier.md", "codex": "", "opencode": "", "pi": ""} {
+	for target, want := range map[string]string{"claude": "/h/.claude/agents/classifier.md"} {
 		routes, err := ResolveRoutes(rows, false, "/o", RouteDestinations{Target: target, SkillsRoot: "/h/skills", AgentsRoot: "/h/.claude/agents"})
 		if err != nil {
 			t.Fatalf("%s: ResolveRoutes over the manifest of the repository: %v", target, err)
@@ -142,12 +139,6 @@ func TestClassifierIsDeployedToClaudeAlone(t *testing.T) {
 
 	if _, err := os.Stat(filepath.Join(root, "agents", "classifier.md")); err != nil {
 		t.Errorf("agents/classifier.md: %v", err)
-	}
-	// A Pi file would be shipped by the Pi package, which copies every pi/agents/*.md.
-	for _, absent := range []string{"pi/agents/classifier.md", "codex/agents/classifier.toml", "opencode/agents/classifier.md"} {
-		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(absent))); err == nil {
-			t.Errorf("%s exists: the classifier is for Claude Code alone", absent)
-		}
 	}
 }
 
