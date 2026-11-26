@@ -393,7 +393,7 @@ func TestReleaseBackend_StateWriteTarget_PreservesOtherTargetsOnUpdate(t *testin
 	if _, code := runBackendFunc(t, overlayDir, homeDir, "state_write_target", "claude", "v1.0.0", "hash-claude"); code != 0 {
 		t.Fatalf("first state_write_target failed")
 	}
-	if _, code := runBackendFunc(t, overlayDir, homeDir, "state_write_target", "opencode", "v1.0.0", "hash-opencode"); code != 0 {
+	if _, code := runBackendFunc(t, overlayDir, homeDir, "state_write_target", "beta", "v1.0.0", "hash-beta"); code != 0 {
 		t.Fatalf("second state_write_target failed")
 	}
 
@@ -402,7 +402,7 @@ func TestReleaseBackend_StateWriteTarget_PreservesOtherTargetsOnUpdate(t *testin
 		t.Fatalf("state_read_target exit=%d, want 0\noutput:\n%s", code, out)
 	}
 	if !strings.HasPrefix(strings.TrimSpace(out), "v1.0.0\thash-claude\t") {
-		t.Errorf("writing opencode's entry clobbered claude's prior entry: %q", out)
+		t.Errorf("writing beta's entry clobbered claude's prior entry: %q", out)
 	}
 }
 

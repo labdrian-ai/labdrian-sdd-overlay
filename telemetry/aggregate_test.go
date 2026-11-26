@@ -83,9 +83,9 @@ func TestPercentiles(t *testing.T) {
 func TestGrouping(t *testing.T) {
 	var a Aggregator
 	for _, c := range []Call{
-		{Source: "pi", Role: "sub", Model: "z", Project: "z", Day: "2026-10-22", AgentType: "writer", Input: 2},
+		{Source: "other", Role: "sub", Model: "z", Project: "z", Day: "2026-10-22", AgentType: "writer", Input: 2},
 		{Source: "claude", Role: "main", Model: "a", Project: "a", Day: "2026-10-21", Input: 1},
-		{Source: "pi", Role: "sub", Model: "z", Project: "z", Day: "2026-10-22", AgentType: "writer", Input: 3},
+		{Source: "other", Role: "sub", Model: "z", Project: "z", Day: "2026-10-22", AgentType: "writer", Input: 3},
 	} {
 		a.Add(c)
 	}
@@ -95,7 +95,7 @@ func TestGrouping(t *testing.T) {
 		got  []Group
 		keys []string
 	}{
-		{"source", r.BySource, []string{"claude", "pi"}},
+		{"source", r.BySource, []string{"claude", "other"}},
 		{"role", r.ByRole, []string{"main", "sub"}},
 		{"model", r.ByModel, []string{"a", "z"}},
 		{"project", r.ByProject, []string{"a", "z"}},
@@ -148,10 +148,10 @@ func TestCosts(t *testing.T) {
 
 func TestInsertionOrder(t *testing.T) {
 	calls := []Call{
-		{Source: "pi", Model: "z", Input: 9, CostUSD: cost(1e16)},
+		{Source: "other", Model: "z", Input: 9, CostUSD: cost(1e16)},
 		{Source: "claude", Model: "a", Input: 2, CostUSD: cost(1)},
-		{Source: "pi", Model: "a", Input: 3, CostUSD: cost(1)},
-		{Source: "pi", Model: "a", Input: 4},
+		{Source: "other", Model: "a", Input: 3, CostUSD: cost(1)},
+		{Source: "other", Model: "a", Input: 4},
 	}
 	rng := rand.New(rand.NewSource(42))
 	var want []byte

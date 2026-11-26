@@ -100,30 +100,19 @@ func TestOverlayCLIContract_LatestBackup_MetaThatNamesNoVersion(t *testing.T) {
 	}
 }
 
-// TestOverlayCLIContract_LatestBackup_TargetIsolation: one target's backups
-// never answer for another's.
-func TestOverlayCLIContract_LatestBackup_TargetIsolation(t *testing.T) {
+// TestOverlayCLIContract_LatestBackup_AnUnknownTargetIsAnError: the backend
+// refuses restore for a target outside its catalog, so asking about one is an
+// error rather than an empty answer. The model never asks (it lists only the
+// catalog's copy targets), and this pins why that guard exists.
+func TestOverlayCLIContract_LatestBackup_AnUnknownTargetIsAnError(t *testing.T) {
 	cli, _, stateDir := realCLI(t)
-	writeBackupFixture(t, stateDir, "claude", "20260101T000000Z", "v1.0.0\tabc\t2026-01-01T00:00:00Z")
-
-	if b, ok, err := cli.LatestBackup("opencode"); err != nil || ok {
-		t.Errorf("LatestBackup(opencode) = %+v, %v, %v; want no backup, since only claude has any", b, ok, err)
-	}
-}
-
-// TestOverlayCLIContract_LatestBackup_APackageTargetIsAnError: the backend
-// refuses restore for a package target, so asking about one is an error rather
-// than an empty answer. The model never asks (restore is CopyTargetsOnly), and
-// this pins why that guard exists.
-func TestOverlayCLIContract_LatestBackup_APackageTargetIsAnError(t *testing.T) {
-	cli, _, stateDir := realCLI(t)
-	// Even a leftover directory must not make a package target restorable.
-	if err := os.MkdirAll(filepath.Join(stateDir, "backups", "pi", "20260101T000000Z"), 0o755); err != nil {
+	// Even a leftover directory must not make an unknown target restorable.
+	if err := os.MkdirAll(filepath.Join(stateDir, "backups", "beta", "20260101T000000Z"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
-	if b, ok, err := cli.LatestBackup("pi"); err == nil || ok {
-		t.Errorf("LatestBackup(pi) = %+v, %v, %v; want an error", b, ok, err)
+	if b, ok, err := cli.LatestBackup("beta"); err == nil || ok {
+		t.Errorf("LatestBackup(beta) = %+v, %v, %v; want an error", b, ok, err)
 	}
 }
 

@@ -14,13 +14,12 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/telemetry"
 )
 
-const usage = `Usage: telemetry report [--claude-root DIR] [--pi-root DIR] [--json] [--top N] [--prices FILE]
+const usage = `Usage: telemetry report [--claude-root DIR] [--json] [--top N] [--prices FILE]
   --claude-root DIR  Claude logs (default $HOME/.claude/projects)
-  --pi-root DIR      Pi logs (default $HOME/.pi/agent/sessions)
   --json             Print exactly Report.JSON(); stats stay on stderr
   --top N            Model/agent/project rows and latest days (default 10; positive)
   --prices FILE      User-supplied USD/million-token prices; estimates are separate
-Missing default roots are skipped; explicit missing roots are errors.
+A missing default root is skipped; an explicit missing root is an error.
 `
 
 func main() {
@@ -36,7 +35,6 @@ func run(args []string, stdout, stderr io.Writer, home string) int {
 	fs := flag.NewFlagSet("report", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	claude := fs.String("claude-root", filepath.Join(home, ".claude/projects"), "")
-	pi := fs.String("pi-root", filepath.Join(home, ".pi/agent/sessions"), "")
 	jsonOutput := fs.Bool("json", false, "")
 	top := fs.Int("top", 10, "")
 	pricesPath := fs.String("prices", "", "")
@@ -55,24 +53,17 @@ func run(args []string, stdout, stderr io.Writer, home string) int {
 		}
 	}
 	a := telemetry.NewAggregator(prices)
-	readable := false
-	for _, source := range []struct {
-		name, root string
-		read       func(string, func(telemetry.Call)) (telemetry.Stats, error)
-	}{{"claude", *claude, telemetry.ReadClaude}, {"pi", *pi, telemetry.ReadPi}} {
-		stats, err := source.read(source.root, a.Add)
-		if err != nil {
-			if os.IsNotExist(err) && !explicit[source.name+"-root"] {
-				fmt.Fprintf(stderr, "%s: not found: %s (skipped default root)\n", source.name, source.root)
-				continue
-			}
-			fmt.Fprintf(stderr, "%s: %v\n", source.name, err)
-			return 1
-		}
-		fmt.Fprintf(stderr, "%s: files=%d lines=%d calls=%d skipped=%d no_id=%d duplicates=%d unreadable_files=%d\n", source.name, stats.Files, stats.Lines, stats.Calls, stats.Skipped, stats.NoID, stats.Duplicates, stats.UnreadableFiles)
-		readable = readable || stats.Read > 0
+	stats, err := telemetry.ReadClaude(*claude, a.Add)
+	switch {
+	case err != nil && os.IsNotExist(err) && !explicit["claude-root"]:
+		fmt.Fprintf(stderr, "claude: not found: %s (skipped default root)\n", *claude)
+	case err != nil:
+		fmt.Fprintf(stderr, "claude: %v\n", err)
+		return 1
+	default:
+		fmt.Fprintf(stderr, "claude: files=%d lines=%d calls=%d skipped=%d no_id=%d duplicates=%d unreadable_files=%d\n", stats.Files, stats.Lines, stats.Calls, stats.Skipped, stats.NoID, stats.Duplicates, stats.UnreadableFiles)
 	}
-	if !readable {
+	if stats.Read == 0 {
 		fmt.Fprintln(stderr, "no readable source")
 		return 1
 	}
@@ -80,7 +71,6 @@ func run(args []string, stdout, stderr io.Writer, home string) int {
 	if explicit["prices"] {
 		fmt.Fprintf(stderr, "prices: models=%d estimated_calls=%d unpriced_calls=%d\n", prices.Len(), r.Summary.EstimatedCalls, r.Summary.Calls-r.Summary.CostCalls-r.Summary.EstimatedCalls)
 	}
-	var err error
 	if *jsonOutput {
 		var b []byte
 		b, err = r.JSON()

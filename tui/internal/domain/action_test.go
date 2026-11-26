@@ -111,7 +111,7 @@ func TestSkillsActionsRegistered(t *testing.T) {
 }
 
 // TestSkillRegistryRefreshNotInTUIMenu is a regression guard: the
-// "Actualizar registry SDD Codex" (skill-registry refresh) action was
+// "Actualizar registry SDD Gamma" (skill-registry refresh) action was
 // intentionally removed from the TUI menu as part of the 11->7 simplification.
 // The backend capability (bin/labdrian-overlay skill-registry refresh) is
 // untouched and remains reachable via the bash CLI directly — only its TUI

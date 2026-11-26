@@ -1,10 +1,10 @@
 ### the confirmation
                ? No se pudo verificar el estado del repo (sin red / sin fetch previo)
-               ╭──────────────────────────────────────────────────────────╮          
-               │ Ejecutar Aplicar cambios en: claude, opencode, codex, pi │          
-               │                                                          │          
-               │ Atención: Esta acción modifica los destinos.             │          
-               ╰──────────────────────────────────────────────────────────╯          
+               ╭─────────────────────────────────────────────────────────╮           
+               │ Ejecutar Aplicar cambios en: claude, beta, gamma, delta │           
+               │                                                         │           
+               │ Atención: Esta acción modifica los destinos.            │           
+               ╰─────────────────────────────────────────────────────────╯           
                                                                                      
                ──────────────────────────────────────────────────────────────────────
                                                                                      

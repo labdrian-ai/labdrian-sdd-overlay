@@ -82,7 +82,7 @@ func TestSyncReport_ATargetNamedAgainIsTheSameVerdictUpdatedByTheFieldsTheLaterL
 	report.Add([]SyncLine{
 		verdictOf("claude", VerdictFields{OverlayNotDeployed: intp(1), RepoBehindRelease: intp(2), RecordedVersion: strp("v1.0.0")}),
 		remedyOf("claude", "apply it"),
-		verdictOf("codex", VerdictFields{}),
+		verdictOf("gamma", VerdictFields{}),
 	})
 	report.Add([]SyncLine{
 		verdictOf("claude", VerdictFields{OverlayNotDeployed: intp(0), UpstreamChanged: intp(4)}),
@@ -90,8 +90,8 @@ func TestSyncReport_ATargetNamedAgainIsTheSameVerdictUpdatedByTheFieldsTheLaterL
 	})
 
 	verdicts := report.Verdicts()
-	if got := targetsOf(verdicts); got != "claude,codex" {
-		t.Fatalf("verdicts of %q, want claude (once, where first seen) then codex", got)
+	if got := targetsOf(verdicts); got != "claude,gamma" {
+		t.Fatalf("verdicts of %q, want claude (once, where first seen) then gamma", got)
 	}
 	claude := verdicts[0]
 	if claude.UpstreamChanged != 4 || claude.OverlayNotDeployed != 0 || claude.Action != "capture it" {
@@ -109,16 +109,16 @@ func TestSyncReport_ATargetNamedAgainIsTheSameVerdictUpdatedByTheFieldsTheLaterL
 func TestSyncReport_VerdictsComeInTheOrderTargetsWereFirstNamed(t *testing.T) {
 	var report SyncReport
 	report.Add([]SyncLine{
-		remedyOf("pi", "a remedy before any verdict"),
+		remedyOf("delta", "a remedy before any verdict"),
 		verdictOf("claude", VerdictFields{}),
 		fileOf("agents/A.md", "IN_SYNC"), // no section is open: it names no one
-		sectionOf("codex"), fileOf("agents/B.md", "IN_SYNC"),
-		verdictOf("pi", VerdictFields{}),
+		sectionOf("gamma"), fileOf("agents/B.md", "IN_SYNC"),
+		verdictOf("delta", VerdictFields{}),
 		verdictOf("claude", VerdictFields{}),
 	})
 
-	if got := targetsOf(report.Verdicts()); got != "pi,claude,codex" {
-		t.Errorf("verdicts of %q, want pi, claude, codex: the order each was first named", got)
+	if got := targetsOf(report.Verdicts()); got != "delta,claude,gamma" {
+		t.Errorf("verdicts of %q, want delta, claude, gamma: the order each was first named", got)
 	}
 }
 
@@ -142,7 +142,7 @@ func TestSyncReport_TheStatusIsRankedAgainWhenAVerdictLineArrives(t *testing.T) 
 	}
 
 	var unranked SyncReport
-	unranked.Add([]SyncLine{remedyOf("pi", "a remedy and no verdict")})
+	unranked.Add([]SyncLine{remedyOf("delta", "a remedy and no verdict")})
 	if got := unranked.Verdicts()[0].Status; got != SyncUnknown {
 		t.Errorf("a target no VERDICT line named has status %d, want SyncUnknown: nothing was said about it", got)
 	}
@@ -158,18 +158,18 @@ func TestSyncReport_AnAgentFileBelongsToTheSectionLastOpened(t *testing.T) {
 	})
 	report.Add([]SyncLine{
 		fileOf("agents/CARRIED.md", "OVERLAY_NOT_DEPLOYED"), // claude's section is still open
-		sectionOf("codex"), verdictOf("codex", VerdictFields{}), fileOf("agents/OWN.md", "UPSTREAM_CHANGED"),
+		sectionOf("gamma"), verdictOf("gamma", VerdictFields{}), fileOf("agents/OWN.md", "UPSTREAM_CHANGED"),
 	})
 
 	verdicts := report.Verdicts()
-	if got := targetsOf(verdicts); got != "claude,codex" {
-		t.Fatalf("verdicts of %q, want claude and codex", got)
+	if got := targetsOf(verdicts); got != "claude,gamma" {
+		t.Fatalf("verdicts of %q, want claude and gamma", got)
 	}
 	if got, want := verdicts[0].AgentFiles, []AgentFileEntry{{Path: "agents/CARRIED.md", Status: "OVERLAY_NOT_DEPLOYED"}}; !reflect.DeepEqual(got, want) {
 		t.Errorf("claude.AgentFiles = %+v, want %+v", got, want)
 	}
 	if got, want := verdicts[1].AgentFiles, []AgentFileEntry{{Path: "agents/OWN.md", Status: "UPSTREAM_CHANGED"}}; !reflect.DeepEqual(got, want) {
-		t.Errorf("codex.AgentFiles = %+v, want %+v", got, want)
+		t.Errorf("gamma.AgentFiles = %+v, want %+v", got, want)
 	}
 }
 

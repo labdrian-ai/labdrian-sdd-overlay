@@ -8,20 +8,20 @@ Resultado · Verificar sincronización
 │   cambios upstream: 0  overlay sin desplegar: 0                                                  │
 │   versión: v1.2.0                                                                                │
 │   → in sync with gentle-ai (healthy)                                                             │
-│ ! opencode   Pendiente de aplicación                                                             │
+│ ! beta       Pendiente de aplicación                                                             │
 │   cambios upstream: 0  overlay sin desplegar: 2                                                  │
 │   versión: v1.1.0 (digest desactualizado)                                                        │
-│   → run 'labdrian apply --target opencode'                                                       │
+│   → run 'labdrian apply --target beta'                                                           │
 │   Agents:                                                                                        │
 │     ! agents/GADU.md                                                                             │
 │     ✓ agents/SDD.md                                                                              │
-│ ✗ codex      Requiere capture + apply                                                            │
+│ ✗ gamma      Requiere capture + apply                                                            │
 │   cambios upstream: 3  overlay sin desplegar: 1  detrás del release: 2  detrás de origin: 5      │
 │   versión: v1.0.0                                                                                │
-│   → gentle-ai sync detected: run 'labdrian capture --target codex' then 'labdrian apply'         │
+│   → gentle-ai sync detected: run 'labdrian capture --target gamma' then 'labdrian apply'         │
 │   Agents:                                                                                        │
 │     ✗ agents/Orchestrator.md                                                                     │
-│ ~ pi         Detrás del release                                                                  │
+│ ~ delta      Detrás del release                                                                  │
 │   cambios upstream: 0  overlay sin desplegar: 0  detrás del release: 2                           │
 │   versión: nunca desplegado                                                                      │
 │   → self-update to catch up with the latest release                                              │
@@ -36,15 +36,15 @@ salida  [lines 1-15 of 23]
 │ REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.2.0 DIGEST_MATCH=yes                                   │
 │ ACTION:claude: in sync with gentle-ai (healthy)                                                  │
 │                                                                                                  │
-│ === sync-check: opencode (/stub/.config/opencode) ===                                            │
+│ === sync-check: beta (/stub/.config/beta) ===                                                    │
 │   OVERLAY_NOT_DEPLOYED: skills/bar (live missing)                                                │
 │   OVERLAY_NOT_DEPLOYED: agents/GADU.md (live missing)                                            │
 │   IN_SYNC: agents/SDD.md (same)                                                                  │
-│ VERDICT:opencode:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=0                  │
+│ VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=0                      │
 │ REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.1.0 DIGEST_MATCH=no                                    │
-│ ACTION:opencode: run 'labdrian apply --target opencode'                                          │
+│ ACTION:beta: run 'labdrian apply --target beta'                                                  │
 │                                                                                                  │
-│ === sync-check: codex (/stub/.codex) ===                                                         │
+│ === sync-check: gamma (/stub/.gamma) ===                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────

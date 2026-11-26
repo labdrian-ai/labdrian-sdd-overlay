@@ -17,14 +17,14 @@ func TestTheTestsRunInAHomeOfTheirOwn(t *testing.T) { testhome.Check(t) }
 func threeCopyTargets() []Target {
 	return []Target{
 		{Name: "claude", Kind: KindCopy},
-		{Name: "opencode", Kind: KindCopy},
-		{Name: "codex", Kind: KindCopy},
+		{Name: "beta", Kind: KindCopy},
+		{Name: "gamma", Kind: KindCopy},
 	}
 }
 
 // fourTargets adds the package target, as the backend's own catalog does.
 func fourTargets() []Target {
-	return append(threeCopyTargets(), Target{Name: "pi", Kind: KindPackage})
+	return append(threeCopyTargets(), Target{Name: "delta", Kind: KindPackage})
 }
 
 // fakeCatalog is a TargetCatalog that answers from memory and counts how many

@@ -63,7 +63,7 @@ func TestModel_ShowsNoTargetsUntilTheCatalogArrives(t *testing.T) {
 	if !strings.Contains(rendered, "Cargando destinos") {
 		t.Errorf("before the catalog arrives the targets screen should say it is loading, got:\n%s", rendered)
 	}
-	for _, name := range []string{"claude", "opencode", "codex"} {
+	for _, name := range []string{"claude", "beta", "gamma"} {
 		if strings.Contains(rendered, name) {
 			t.Errorf("target %q is shown before any catalog arrived:\n%s", name, rendered)
 		}
@@ -75,7 +75,7 @@ func TestModel_ShowsNoTargetsUntilTheCatalogArrives(t *testing.T) {
 }
 
 // TestCatalogLoaded_ShowsEveryBackendTargetSelected: whatever the backend
-// lists is what the operator sees, selected by default, pi included when the
+// lists is what the operator sees, selected by default, delta included when the
 // backend lists it.
 func TestCatalogLoaded_ShowsEveryBackendTargetSelected(t *testing.T) {
 	m := newTestModelWith(t, &fakeCatalog{targets: fourTargets()})
@@ -109,7 +109,7 @@ func TestCatalogFailure_FailsClosed(t *testing.T) {
 		if !strings.Contains(rendered, "catalog unreadable") {
 			t.Errorf("the targets screen must show why the catalog could not be read, got:\n%s", rendered)
 		}
-		for _, name := range []string{"claude", "opencode", "codex", "[✓]", "[ ]"} {
+		for _, name := range []string{"claude", "beta", "gamma", "[✓]", "[ ]"} {
 			if strings.Contains(rendered, name) {
 				t.Errorf("%q is shown although no catalog was read:\n%s", name, rendered)
 			}
@@ -160,7 +160,7 @@ func targetNames(targets []domain.Target) string {
 	return strings.Join(names, ", ")
 }
 
-// TestCapture_NeverRunsAgainstAPackageTarget: with pi shown and selected by
+// TestCapture_NeverRunsAgainstAPackageTarget: with delta shown and selected by
 // default, capture runs for the copy targets only, and the confirm screen
 // names exactly those.
 func TestCapture_NeverRunsAgainstAPackageTarget(t *testing.T) {
@@ -174,11 +174,11 @@ func TestCapture_NeverRunsAgainstAPackageTarget(t *testing.T) {
 	if m.scr != screenConfirm {
 		t.Fatalf("capture with copy targets selected should reach the confirm screen, got %v", m.scr)
 	}
-	if got := targetNames(m.pendingTargets); got != "claude, opencode, codex" {
+	if got := targetNames(m.pendingTargets); got != "claude, beta, gamma" {
 		t.Errorf("capture will run against %q, want only the copy targets", got)
 	}
 	rendered := stripANSI(m.View())
-	if !strings.Contains(rendered, "en: claude, opencode, codex") || strings.Contains(rendered, "codex, pi") {
+	if !strings.Contains(rendered, "en: claude, beta, gamma") || strings.Contains(rendered, "gamma, delta") {
 		t.Errorf("the confirm screen must name exactly the targets capture runs against, got:\n%s", rendered)
 	}
 }
@@ -187,7 +187,7 @@ func TestCapture_NeverRunsAgainstAPackageTarget(t *testing.T) {
 // left, so there is nothing to confirm or run.
 func TestCapture_WithOnlyAPackageTargetSelectedIsANoOp(t *testing.T) {
 	m := newTestModelWith(t, &fakeCatalog{targets: fourTargets()})
-	m.selected = map[int]bool{3: true} // pi alone
+	m.selected = map[int]bool{3: true} // delta alone
 	m.scr = screenActions
 	m.aCursor = findAction(t, m, "capture")
 
@@ -195,7 +195,7 @@ func TestCapture_WithOnlyAPackageTargetSelectedIsANoOp(t *testing.T) {
 	after := updated.(model)
 
 	if after.scr != screenActions || cmd != nil {
-		t.Errorf("capture with only pi selected must do nothing, got screen %v and cmd %v", after.scr, cmd != nil)
+		t.Errorf("capture with only delta selected must do nothing, got screen %v and cmd %v", after.scr, cmd != nil)
 	}
 	if after.pendingAction.Command == "capture" {
 		t.Error("pendingAction was set to capture although no selected target can be captured")
@@ -205,9 +205,9 @@ func TestCapture_WithOnlyAPackageTargetSelectedIsANoOp(t *testing.T) {
 // TestRestore_NeverRunsAgainstAPackageTarget: even a package target that has
 // a backup directory is not offered a restore, because the backend refuses it.
 func TestRestore_NeverRunsAgainstAPackageTarget(t *testing.T) {
-	restore := &fakeRestore{backed: []string{"claude", "pi"}}
+	restore := &fakeRestore{backed: []string{"claude", "delta"}}
 	m := newLoadedModel(t, &fakeCatalog{targets: fourTargets()}, restore)
-	m.selected = map[int]bool{0: true, 3: true} // claude and pi
+	m.selected = map[int]bool{0: true, 3: true} // claude and delta
 	m = enterRestore(t, m)
 
 	if m.scr != screenConfirm {
@@ -218,15 +218,15 @@ func TestRestore_NeverRunsAgainstAPackageTarget(t *testing.T) {
 	}
 	for _, candidates := range restore.asked {
 		for _, asked := range candidates {
-			if asked == "pi" {
-				t.Error("the planner was asked about pi's backups, but restore never applies to a package target")
+			if asked == "delta" {
+				t.Error("the planner was asked about delta's backups, but restore never applies to a package target")
 			}
 		}
 	}
 }
 
 // TestRunActionCmd_HandsTheRunnerTheSelectionAndTheCatalogShown drives the bug of T1
-// from the model: the operator starts with everything selected, turns pi off, and
+// from the model: the operator starts with everything selected, turns delta off, and
 // runs an action. The runner decides what `--target all` may mean, and it can only
 // decide it if it is given both what was selected and the whole catalog that was
 // shown; the model must never narrow the second to the first.
@@ -237,7 +237,7 @@ func TestRunActionCmd_HandsTheRunnerTheSelectionAndTheCatalogShown(t *testing.T)
 	d.Runner = runner
 	updated, _ := newModel(d).Update(loadTargetsCmd(catalog)())
 	m := updated.(model)
-	m.selected[3] = false // pi
+	m.selected[3] = false // delta
 
 	done := m.runActionCmd(domain.Action{Name: "Estado", Command: "status", SupportsAll: true}, m.selectedTargets())().(runDoneMsg)
 
@@ -245,10 +245,10 @@ func TestRunActionCmd_HandsTheRunnerTheSelectionAndTheCatalogShown(t *testing.T)
 		t.Fatalf("the runner was asked %d times, want once", len(runner.calls))
 	}
 	call := runner.calls[0]
-	if got := targetNames(call.selected); got != "claude, opencode, codex" {
+	if got := targetNames(call.selected); got != "claude, beta, gamma" {
 		t.Errorf("the runner was told to run against %q, want the three that stay selected", got)
 	}
-	if got := targetNames(call.shown); got != "claude, opencode, codex, pi" {
+	if got := targetNames(call.shown); got != "claude, beta, gamma, delta" {
 		t.Errorf("the runner was shown the catalog %q, want all four the operator saw", got)
 	}
 	if done.result.Action.Command != "status" {

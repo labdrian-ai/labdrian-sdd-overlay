@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -18,7 +19,7 @@ import (
 var update = flag.Bool("update", false, "update human golden under testdata")
 
 const data = "../../testdata"
-const stats = "claude: files=2 lines=5 calls=2 skipped=2 no_id=0 duplicates=1 unreadable_files=0\npi: files=1 lines=2 calls=2 skipped=0 no_id=0 duplicates=0 unreadable_files=0\n"
+const stats = "claude: files=3 lines=7 calls=4 skipped=2 no_id=0 duplicates=1 unreadable_files=0\n"
 
 func invoke(t *testing.T, args ...string) (int, string, string) {
 	t.Helper()
@@ -28,7 +29,7 @@ func invoke(t *testing.T, args ...string) (int, string, string) {
 }
 func fixtures(t *testing.T, extra ...string) string {
 	t.Helper()
-	args := append([]string{"report", "--claude-root", data + "/claude", "--pi-root", data + "/pi"}, extra...)
+	args := append([]string{"report", "--claude-root", data + "/claude"}, extra...)
 	code, out, err := invoke(t, args...)
 	if code != 0 || err != stats {
 		t.Fatalf("code=%d stderr=%q, want 0 / %q", code, err, stats)
@@ -54,9 +55,6 @@ func TestHumanGolden(t *testing.T) {
 func TestJSONGolden(t *testing.T) {
 	var a telemetry.Aggregator
 	if _, err := telemetry.ReadClaude(data+"/claude", a.Add); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := telemetry.ReadPi(data+"/pi", a.Add); err != nil {
 		t.Fatal(err)
 	}
 	want, err := a.Report().JSON()
@@ -89,64 +87,42 @@ func TestStatsAndPrivacy(t *testing.T) {
 // counter, apart from skipped lines; the counter never reaches stdout.
 func TestStatsNoID(t *testing.T) {
 	const at = `"timestamp":"2026-10-20T13:57:50.903Z"`
-	claudeRoot, piRoot := t.TempDir(), t.TempDir()
-	for path, lines := range map[string][]string{
-		filepath.Join(claudeRoot, "p", "s.jsonl"): {
-			`{"type":"assistant",` + at + `,"message":{"id":"m","model":"a","usage":{"input_tokens":1}}}`,
-			`{"type":"assistant",` + at + `,"message":{"model":"a","usage":{"input_tokens":1}}}`,
-		},
-		filepath.Join(piRoot, "p", "t_s.jsonl"): {
-			`{"type":"message","id":"l",` + at + `,"message":{"role":"assistant","model":"b","responseId":"r","usage":{"input":1}}}`,
-			`{"type":"message",` + at + `,"message":{"role":"assistant","model":"b","usage":{"input":1}}}`,
-		},
-	} {
-		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0600); err != nil {
-			t.Fatal(err)
-		}
+	root := t.TempDir()
+	path := filepath.Join(root, "p", "s.jsonl")
+	lines := []string{
+		`{"type":"assistant",` + at + `,"message":{"id":"m","model":"a","usage":{"input_tokens":1}}}`,
+		`{"type":"assistant",` + at + `,"message":{"model":"a","usage":{"input_tokens":1}}}`,
 	}
-	code, out, err := invoke(t, "report", "--claude-root", claudeRoot, "--pi-root", piRoot)
-	want := "claude: files=1 lines=2 calls=1 skipped=0 no_id=1 duplicates=0 unreadable_files=0\npi: files=1 lines=2 calls=1 skipped=0 no_id=1 duplicates=0 unreadable_files=0\n"
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	code, out, err := invoke(t, "report", "--claude-root", root)
+	want := "claude: files=1 lines=2 calls=1 skipped=0 no_id=1 duplicates=0 unreadable_files=0\n"
 	if code != 0 || err != want || strings.Contains(out, "no_id") {
 		t.Fatalf("code=%d stderr=%q stdout=%q", code, err, out)
 	}
 }
 
-func TestMissingRoots(t *testing.T) {
+func TestMissingRoot(t *testing.T) {
 	home := t.TempDir()
 	var out, err bytes.Buffer
-	code := run([]string{"report", "--claude-root", data + "/claude"}, &out, &err, home)
-	note := fmt.Sprintf("pi: not found: %s (skipped default root)\n", filepath.Join(home, ".pi/agent/sessions"))
-	if code != 0 || out.Len() == 0 || err.String() != strings.SplitAfter(stats, "\n")[0]+note {
-		t.Fatalf("code=%d out=%q err=%q", code, out.String(), err.String())
-	}
-	out.Reset()
-	err.Reset()
-	code = run([]string{"report", "--pi-root", data + "/pi"}, &out, &err, home)
-	note = fmt.Sprintf("claude: not found: %s (skipped default root)\n", filepath.Join(home, ".claude/projects"))
-	if code != 0 || out.Len() == 0 || err.String() != note+strings.SplitAfter(stats, "\n")[1] {
-		t.Fatalf("code=%d out=%q err=%q", code, out.String(), err.String())
-	}
 	missing := filepath.Join(home, "missing")
-	for _, source := range []string{"claude", "pi"} {
-		out.Reset()
-		err.Reset()
-		code = run([]string{"report", "--" + source + "-root", missing, "--" + map[string]string{"claude": "pi", "pi": "claude"}[source] + "-root", data + "/" + map[string]string{"claude": "pi", "pi": "claude"}[source]}, &out, &err, home)
-		if code != 1 || out.Len() != 0 || !strings.Contains(err.String(), source+": ") || !strings.Contains(err.String(), missing) || strings.Contains(err.String(), "skipped default") {
-			t.Fatalf("code=%d out=%q err=%q", code, out.String(), err.String())
-		}
+	code := run([]string{"report", "--claude-root", missing}, &out, &err, home)
+	if code != 1 || out.Len() != 0 || !strings.Contains(err.String(), "claude: ") || !strings.Contains(err.String(), missing) || strings.Contains(err.String(), "skipped default") {
+		t.Fatalf("code=%d out=%q err=%q", code, out.String(), err.String())
 	}
 }
 func TestNoReadableSource(t *testing.T) {
 	for _, empty := range []bool{false, true} {
 		home := t.TempDir()
 		args := []string{"report"}
-		want := fmt.Sprintf("claude: not found: %s (skipped default root)\npi: not found: %s (skipped default root)\n", filepath.Join(home, ".claude/projects"), filepath.Join(home, ".pi/agent/sessions"))
+		want := fmt.Sprintf("claude: not found: %s (skipped default root)\n", filepath.Join(home, ".claude/projects"))
 		if empty {
-			args = append(args, "--claude-root", home, "--pi-root", home)
-			want = "claude: files=0 lines=0 calls=0 skipped=0 no_id=0 duplicates=0 unreadable_files=0\npi: files=0 lines=0 calls=0 skipped=0 no_id=0 duplicates=0 unreadable_files=0\n"
+			args = append(args, "--claude-root", home)
+			want = "claude: files=0 lines=0 calls=0 skipped=0 no_id=0 duplicates=0 unreadable_files=0\n"
 		}
 		var out, err bytes.Buffer
 		code := run(args, &out, &err, home)
@@ -169,7 +145,7 @@ func TestUsageErrors(t *testing.T) {
 }
 func TestTop(t *testing.T) {
 	out := fixtures(t, "--top", "1")
-	for _, want := range []string{"By model\n", "… and 3 more", "… and 1 more", "2026-10-22", "main", "sub", "claude", "pi"} {
+	for _, want := range []string{"By model\n", "… and 3 more", "… and 1 more", "2026-10-22", "main", "sub", "claude"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q:\n%s", want, out)
 		}
@@ -181,7 +157,7 @@ func TestTop(t *testing.T) {
 	}
 	// Context ties must break by key; only a-haiku survives top 1.
 	models := strings.Split(strings.Split(out, "By model\n")[1], "By agent type\n")[0]
-	if !strings.Contains(models, "a-haiku") || strings.Contains(models, "b-gpt") {
+	if !strings.Contains(models, "a-haiku") || strings.Contains(models, "b-sonnet") {
 		t.Fatalf("model ordering: %s", models)
 	}
 }
@@ -214,12 +190,9 @@ func rowKeys(t *testing.T, out, section string) []string {
 }
 
 func TestCost(t *testing.T) {
-	if out := fixtures(t); !strings.Contains(out, "$3.75 (2 calls)") || !strings.Contains(out, "n/a") {
+	// Claude logs record no cost: without a price table every cost is n/a.
+	if out := fixtures(t); !strings.Contains(out, "n/a") || strings.Contains(out, "$") {
 		t.Fatal(out)
-	}
-	code, out, err := invoke(t, "report", "--claude-root", data+"/claude")
-	if code != 0 || !strings.Contains(out, "n/a") || strings.Contains(out, "$") || !strings.Contains(err, "skipped default root") {
-		t.Fatalf("%d %q %q", code, out, err)
 	}
 }
 func TestFormatting(t *testing.T) {
@@ -242,7 +215,7 @@ func TestFormatting(t *testing.T) {
 func hashes(t *testing.T) map[string][32]byte {
 	t.Helper()
 	result := map[string][32]byte{}
-	for _, root := range []string{data + "/claude", data + "/pi"} {
+	for _, root := range []string{data + "/claude"} {
 		err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 			if err != nil || d.IsDir() {
 				return err
@@ -259,18 +232,13 @@ func hashes(t *testing.T) map[string][32]byte {
 }
 func TestPricesHumanColumn(t *testing.T) {
 	before := hashes(t)
-	code, out, err := invoke(t, "report", "--claude-root", data+"/claude", "--pi-root", data+"/pi", "--prices", data+"/prices.example.json")
-	if code != 0 || err != stats+"prices: models=4 estimated_calls=2 unpriced_calls=0\n" {
+	code, out, err := invoke(t, "report", "--claude-root", data+"/claude", "--prices", data+"/prices.example.json")
+	if code != 0 || err != stats+"prices: models=4 estimated_calls=4 unpriced_calls=0\n" {
 		t.Fatalf("code=%d stderr=%q", code, err)
 	}
 	summary := strings.Split(out, "By role\n")[0]
-	if !strings.Contains(summary, "Cost") || !strings.Contains(summary, "Est. cost") || !strings.Contains(summary, "$3.75 (2 calls)") || !strings.Contains(summary, "~$6.40 (2 calls)") {
+	if !strings.Contains(summary, "Cost") || !strings.Contains(summary, "Est. cost") || !strings.Contains(summary, "~$14.10 (4 calls)") {
 		t.Fatalf("summary: %s", summary)
-	}
-	for _, line := range strings.Split(out, "\n") {
-		if strings.HasPrefix(strings.TrimSpace(line), "b-gpt ") && !strings.HasSuffix(strings.TrimSpace(line), "-") {
-			t.Fatalf("unestimated row missing dash: %s", line)
-		}
 	}
 	for _, forbidden := range []string{"PRIVATE_SENTINEL", "synthetic", "malformed", "session"} {
 		if strings.Contains(out, forbidden) {
@@ -282,19 +250,14 @@ func TestPricesHumanColumn(t *testing.T) {
 	}
 }
 
-func TestPricesJSONRecordedFixture(t *testing.T) {
-	code, out, stderr := invoke(t, "report", "--claude-root", data+"/claude", "--pi-root", data+"/pi", "--prices", data+"/prices.example.json", "--json")
+func TestPricesJSONEstimates(t *testing.T) {
+	code, out, stderr := invoke(t, "report", "--claude-root", data+"/claude", "--prices", data+"/prices.example.json", "--json")
 	var r telemetry.Report
 	if err := json.Unmarshal([]byte(out), &r); err != nil {
 		t.Fatal(err)
 	}
-	if code != 0 || stderr != stats+"prices: models=4 estimated_calls=2 unpriced_calls=0\n" || r.Summary.EstimatedCalls != 2 || r.Summary.EstimatedCostUSD == nil || *r.Summary.EstimatedCostUSD != 6.4 || r.Summary.CostUSD == nil || *r.Summary.CostUSD != 3.75 || r.Summary.CostCalls != 2 {
+	if code != 0 || stderr != stats+"prices: models=4 estimated_calls=4 unpriced_calls=0\n" || r.Summary.EstimatedCalls != 4 || r.Summary.EstimatedCostUSD == nil || math.Abs(*r.Summary.EstimatedCostUSD-14.1) > 1e-9 || r.Summary.CostUSD != nil || r.Summary.CostCalls != 0 {
 		t.Fatalf("code=%d stderr=%q summary=%+v", code, stderr, r.Summary)
-	}
-	for _, g := range r.BySource {
-		if g.Key == "pi" && (g.EstimatedCalls != 0 || g.EstimatedCostUSD != nil || g.CostUSD == nil || *g.CostUSD != 3.75) {
-			t.Fatalf("Pi re-estimated: %+v", g)
-		}
 	}
 }
 
@@ -303,7 +266,7 @@ func TestPricesCoverageStats(t *testing.T) {
 		model               string
 		estimated, unpriced int
 	}{
-		{"z-sonnet", 1, 1}, {"b-gpt", 0, 2},
+		{"z-sonnet", 1, 3}, {"x-none", 0, 4},
 	} {
 		t.Run(tc.model, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "prices.json")
@@ -311,13 +274,18 @@ func TestPricesCoverageStats(t *testing.T) {
 			if err := os.WriteFile(path, []byte(table), 0444); err != nil {
 				t.Fatal(err)
 			}
-			code, out, stderr := invoke(t, "report", "--claude-root", data+"/claude", "--pi-root", data+"/pi", "--prices", path)
+			code, out, stderr := invoke(t, "report", "--claude-root", data+"/claude", "--prices", path)
 			wantStats := stats + fmt.Sprintf("prices: models=1 estimated_calls=%d unpriced_calls=%d\n", tc.estimated, tc.unpriced)
 			if code != 0 || stderr != wantStats {
 				t.Fatalf("code=%d stderr=%q want=%q", code, stderr, wantStats)
 			}
 			if tc.estimated == 0 && out != fixtures(t) {
 				t.Fatal("price table without matches changed human output")
+			}
+			for _, line := range strings.Split(out, "\n") {
+				if tc.estimated > 0 && strings.HasPrefix(strings.TrimSpace(line), "a-haiku ") && !strings.HasSuffix(strings.TrimSpace(line), "-") {
+					t.Fatalf("unestimated row missing dash: %s", line)
+				}
 			}
 			after, err := os.ReadFile(path)
 			if err != nil || string(after) != table {
@@ -336,7 +304,7 @@ func TestPricesFileErrors(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		code, out, stderr := invoke(t, "report", "--claude-root", data+"/claude", "--pi-root", data+"/pi", "--prices", path)
+		code, out, stderr := invoke(t, "report", "--claude-root", data+"/claude", "--prices", path)
 		if code != 1 || out != "" || !strings.HasPrefix(stderr, "prices: ") || !strings.HasSuffix(stderr, "\n") || strings.Contains(stderr, "files=") {
 			t.Fatalf("code=%d out=%q stderr=%q", code, out, stderr)
 		}

@@ -5,9 +5,9 @@ salida
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ $ bin/labdrian-overlay status --target all                                                       │
 │ claude: deployed                                                                                 │
-│ opencode: deployed                                                                               │
-│ codex: deployed                                                                                  │
-│ pi: deployed                                                                                     │
+│ beta: deployed                                                                                   │
+│ gamma: deployed                                                                                  │
+│ delta: deployed                                                                                  │
 │                                                                                                  │
 │ $ bin/labdrian-overlay status-hooks                                                              │
 │ hooks: installed                                                                                 │
