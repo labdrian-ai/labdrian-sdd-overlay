@@ -1,0 +1,40 @@
+# playbook-v5-convergence
+
+## What and why
+
+The owner wants the overlay to work like the playbook, which "esta andando fantastico" (playbook-v5-convergence-1). The overlay merged playbook v3.6.0; the playbook is now v5.7.0 (playbook-v5-convergence-4), and the open tasks of `odd/tasks/merge-playbook-into-sdd-overlay.md` rest on files v5 deleted.
+
+After this work:
+
+- The playbook is the upstream plugin `playbook@playbook`, installed in `~/.claude`, never copied (playbook-v5-convergence-2). Its `define`, `close`, `audit` and `release` lead and close every change.
+- The overlay targets Claude Code only (playbook-v5-convergence-6).
+- Plans live in `docs/playbook/works/<name>/`; `odd/tasks/` is history (playbook-v5-convergence-5).
+- The role chain is the `builder` build mode for risky changes, with builder, sweeper, reviewer and verifier only (playbook-v5-convergence-8).
+- The engine's review gates ask a review only of a commit whose `Risk:` names an item (playbook-v5-convergence-3).
+
+## Out of scope
+
+- The overlay's other skills (for example `go-testing`, `test-first`, `security-audit`), except those that exist only for a retired role, runtime or the ODD document.
+- Changes to the playbook plugin itself.
+- The memorycard and longterm-mem layer, except removing deploy targets of retired runtimes.
+
+## Units
+
+Each unit fits one short session and ends with its check passing and `CI=true go test ./... -count=1` green in `engine/`.
+
+| # | Unit | Check | State |
+|---|---|---|---|
+| U1 | Close the open works: archive `feat/hermes-runtime-validated` and `feat/review-efficiency` (playbook-v5-convergence-7); keep the text of `skills/role-chain/references/rounds.md` from `feat/review-efficiency` for U4. Mark `merge-playbook-into-sdd-overlay` replaced by this work. | Both branches are tagged `archive/<name>` and listed as closed in `docs/playbook/README.md`; the ODD document of the merge says it is replaced. | Pending |
+| U2 | Install the playbook as a dependency: `labdrian install-hooks` stops writing `"agent": "foreman"` and `"outputStyle": "labdrian"`; the README's install steps add `/plugin marketplace add andresfrei/playbook` and `/plugin install playbook@playbook`, with auto-update. | A fresh `install-hooks` on a scratch `HOME` writes neither key; `status-hooks` no longer warns about them. | Pending |
+| U3 | Claude Code only: `labdrian apply`, `overlay.manifest`, `skills.registry.yaml`, `gadu-generate` and CI stop handling Codex, opencode and Pi; remove `codex/`, `opencode/agents/`, `pi/`. | `bin/lib/targets.sh` defines only the Claude target and `labdrian apply --target` refuses any other; `gadu-generate --check` writes only `agents/`; no file outside `odd/` and `docs/` names a retired target. | Pending |
+| U4 | Retire roles: remove foreman, shaper, estimator, prototyper, polisher, delivery and classifier from `roles/`, `agents/`, `engine/agentgen`; rewrite `role-chain` as the builder mode (builder → sweeper → reviewer → verifier), taking `rounds.md`; retire the skills that exist only for retired roles (`inception-pipeline`, `sdd-time-estimation` and others the unit lists). | No file outside `odd/` and `docs/` names a retired role; `role-chain` passes its lint budget. | Pending |
+| U5 | Retire the classification loop of PRs #792–#795: the evidence store under `skills/_shared/evidence/`, `review findings`, the Classify step and its stop-hook trigger. | the verb list `labdrian review` prints on an unknown verb names no `findings`; no file outside `odd/` and `docs/` names the evidence store. | Pending |
+| U6 | Risk-based gates: `review check` and the stop hook ask nothing of a `Risk: none` commit, and ask sweep, review and verify (no polisher) of a commit whose `Risk:` names an item. | RED then GREEN tests in `engine/review` and `engine/review/app` for both cases; CI's review anchor passes a branch of `Risk: none` commits with no record. | Pending |
+| U7 | Plans in works: the builder guard reads `docs/playbook/works/<name>/spec.md` and its unit instead of an ODD task line; retire `odd-feature-doc`. | RED then GREEN tests in `engine/oddtask` or its replacement; a builder launch naming a work and unit passes, one naming none is refused. | Pending |
+| U8 | Documentation: README, `docs/playbook/product.md`, `technology.md` and `skills.md` describe Claude Code plus the playbook; `close` recommends the version. | `check-wiki.sh` passes; no shared page contradicts the code (`/playbook:audit wiki`). | Pending |
+
+## Done when
+
+All units are Done, CI is green on the pull request, and a fresh Claude Code session in a project starts with the playbook rules and its wiki, with no foreman.
+
+Delivery: a `feat/*` branch, a pull request, a merge commit to `main` with CI green (audit-2026-11-25-3).

@@ -4,7 +4,8 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- Hermes runtime, on branch `feat/hermes-runtime-validated`, feature document `odd/tasks/hermes-runtime.md` on that branch.
+- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. Next unit: U1, close the open works.
+- Hermes runtime, on branch `feat/hermes-runtime-validated`: to be archived by U1 (playbook-v5-convergence-7).
 
 ## Pages
 
