@@ -1,5 +1,7 @@
 # merge-playbook-into-sdd-overlay
 
+> **Replaced** by the work [playbook-v5-convergence](../../docs/playbook/works/playbook-v5-convergence/spec.md) (playbook-v5-convergence-5, 2026-11-26). Kept as history; its open tasks T5–T18 are re-planned there.
+
 Objective: merge the playbook wiki and agents (playbook v3.6.0, MIT) into labdrian-sdd-overlay as one tool, layered (option B: wiki = project definitions, ODD docs = per-feature execution, linked by decision ids), learning loop first. Requirements: memorycard #6142 (R-001..R-015); roadmap item 36, appendix-8 #6150.
 Branch: `feat/playbook-merge` (from origin/main ce22eb3f) in the clone `~/labdrian-sdd-overlay-playbook-merge`; delivery strategy `ask-on-risk` (forecast above 400 authored lines, chain strategy still to be asked); test runner `go test ./...` in `engine/` (CI "Engine Tests"), `go run ./cmd/ gadu-generate --check`, `bash -n` and `shellcheck` for shell.
 

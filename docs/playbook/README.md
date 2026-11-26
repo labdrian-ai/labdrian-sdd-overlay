@@ -4,8 +4,12 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. Next unit: U1, close the open works.
-- Hermes runtime, on branch `feat/hermes-runtime-validated`: to be archived by U1 (playbook-v5-convergence-7).
+- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. Next unit: U2, install the playbook as a dependency.
+
+## Closed works
+
+- Hermes runtime: closed without delivery, branch `feat/hermes-runtime-validated`, tag `archive/hermes-runtime` (playbook-v5-convergence-7).
+- review-efficiency: closed without delivery, branch `feat/review-efficiency`, tag `archive/review-efficiency`; its `skills/role-chain/references/rounds.md` is read from the tag by U4 (playbook-v5-convergence-7).
 
 ## Pages
 
