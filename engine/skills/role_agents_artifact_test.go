@@ -809,7 +809,7 @@ func TestShaperAndDeliveryDescriptionsSayWhatTheRolesNowDo(t *testing.T) {
 // the close, says the opposite, so it is gone from the delta of the role and from the three files made from it.
 func TestDeliveryNoLongerSaysThatAFailedReportNeverBlocksTheClose(t *testing.T) {
 	root := skillsRepoRoot(t)
-	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md", "codex/agents/delivery.toml", "pi/agents/delivery.md"} {
+	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md"} {
 		text := readRepoFile(t, root, path)
 		for _, gone := range []string{"verification is optional", "never blocks the close"} {
 			if strings.Contains(text, gone) {
@@ -863,53 +863,6 @@ func TestRoleAgentsAreDeployedToClaudeByCustomAgentRows(t *testing.T) {
 	for _, row := range rows {
 		if strings.HasPrefix(row.Path, "roles/") {
 			t.Errorf("row %q: the role sources are not deployed, so no row names them", row.Path)
-		}
-	}
-}
-
-// Each role agent is deployed to Codex by a row of its own (slice 4 of the role agents): the file is
-// codex/agents/<role>.toml, the route is codex-agent, and the row is the overlay's (custom). The tag
-// is the one of the rows of the Claude agents of the overlay and not "managed", which the overlay
-// takes from upstream: a capture or a restore of managed files would copy a deployed file over the
-// generated one, and the file is generated from roles/<role>/body.md. The file is copied to the
-// agents directory of Codex and to no other runtime.
-func TestRoleAgentsAreDeployedToCodexByCustomCodexAgentRows(t *testing.T) {
-	root := skillsRepoRoot(t)
-	rows := ReadManifestRows([]byte(readRepoFile(t, root, "overlay.manifest")))
-	for _, target := range []string{"claude", "opencode", "codex"} {
-		dest := RouteDestinations{Target: target, SkillsRoot: "/h/" + target + "/skills", AgentsRoot: "/h/" + target + "/agents"}
-		routes, err := ResolveRoutes(rows, false, "/o", dest)
-		if err != nil {
-			t.Fatalf("ResolveRoutes for %s over the manifest of the repository: %v", target, err)
-		}
-		for _, spec := range roleAgentSpecs() {
-			path := "codex/agents/" + spec.role + ".toml"
-			var found []ManifestRow
-			for _, row := range rows {
-				if row.Path == path {
-					found = append(found, row)
-				}
-			}
-			if want := []ManifestRow{{Path: path, Tag: "custom", Route: "codex-agent"}}; !reflect.DeepEqual(found, want) {
-				t.Errorf("rows named %s = %+v, want exactly %+v", path, found, want)
-				continue
-			}
-			var route ResolvedRoute
-			for _, r := range routes {
-				if r.Path == path {
-					route = r
-				}
-			}
-			want := ResolvedRoute{Path: path, Route: "codex-agent", RepoRel: path, RepoSource: "/o/" + path}
-			if target == "codex" {
-				want.Dest = "/h/codex/agents/" + spec.role + ".toml"
-			}
-			if route != want {
-				t.Errorf("%s resolves for %s to %+v, want %+v", path, target, route, want)
-			}
-			if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(path))); err != nil {
-				t.Errorf("the row %s names a file that is not in the repository: %v", path, err)
-			}
 		}
 	}
 }
@@ -1082,7 +1035,7 @@ func TestJudgmentDayProtocolIsUnchanged(t *testing.T) {
 func TestSweeperDeltaLineNamesTheProjectCandidates(t *testing.T) {
 	root := skillsRepoRoot(t)
 	const line = "Sweep only the candidates the prompt lists (detector lines, hits of removed names and flags, stray and leftover paths, orphaned fixtures, unused requirements): delete what is dead, correct or delete prose that names what no longer exists, nothing else; behaviour, public names, CLI output, and the goldens and assertions a test reads stay identical."
-	for _, path := range []string{"roles/sweeper/body.md", "agents/sweeper.md", "pi/agents/sweeper.md", "codex/agents/sweeper.toml"} {
+	for _, path := range []string{"roles/sweeper/body.md", "agents/sweeper.md"} {
 		t.Run(path, func(t *testing.T) {
 			text := readRepoFile(t, root, path)
 			if strings.Count(text, "\n"+line+"\n") != 1 {
@@ -1102,7 +1055,7 @@ func TestBuilderAndSweeperDeltasCarryTheTrailerAndTheSweepReport(t *testing.T) {
 	const builderLine = "End every commit message with a final trailer block holding exactly one line `Risk: none` or `Risk: <items>`: the numbers 1 to 6 of the high-risk items the commit's own diff touches, separated by commas with no space (for example `Risk: 3,5`); `labdrian review check` refuses a commit without it."
 	const sweeperLine = "Commit the sweep as one `chore(sweep): <what>` commit with its own `Risk:` trailer, or none, and return as your report the JSON object `{\"commit\": \"<full sha>\"|null, \"candidates\": [{\"candidate\": ..., \"disposition\": removed|corrected|live|finding, \"evidence\": ...}]}`, one entry for each candidate `labdrian review sweep` printed, with `commit` null when you committed nothing (\"nothing to sweep\" is a valid result); the parent stores it with `labdrian review record --role sweeper`."
 	for role, line := range map[string]string{"builder": builderLine, "sweeper": sweeperLine} {
-		for _, path := range []string{"roles/" + role + "/body.md", "agents/" + role + ".md", "pi/agents/" + role + ".md", "codex/agents/" + role + ".toml"} {
+		for _, path := range []string{"roles/" + role + "/body.md", "agents/" + role + ".md"} {
 			t.Run(path, func(t *testing.T) {
 				text := readRepoFile(t, root, path)
 				if strings.Count(text, "\n"+line+"\n") != 1 {
@@ -1121,7 +1074,7 @@ func TestBuilderAndSweeperDeltasCarryTheTrailerAndTheSweepReport(t *testing.T) {
 func TestDeliveryRequiresAPassingRunAtTheHeadWhenNoCI(t *testing.T) {
 	root := skillsRepoRoot(t)
 	want := "Before you append the entry, also run `labdrian review ci --landing <delivered head> --head <delivered head>` and put its exact output line in the entry; when it exits 0 (no CI), the test run must be at the delivered head and pass: when it was not run or failed, close nothing and return status blocked naming it. On any other exit put its stderr line in the entry instead; the no-CI closure then does not apply."
-	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md", "opencode/agents/delivery.md", "codex/agents/delivery.toml", "pi/agents/delivery.md"} {
+	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md"} {
 		if text := readRepoFile(t, root, path); !strings.Contains(text, want) {
 			t.Errorf("%s does not hold %q", path, want)
 		}
@@ -1133,7 +1086,7 @@ func TestDeliveryRequiresAPassingRunAtTheHeadWhenNoCI(t *testing.T) {
 func TestDeliveryRecordsTheLocalTestResultAtTheDeliveredHead(t *testing.T) {
 	root := skillsRepoRoot(t)
 	want := "Run the test runner the feature document's header names at the delivered head and put the command and its exact result in the entry; when the worktree is not at that head, write it not run."
-	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md", "opencode/agents/delivery.md", "codex/agents/delivery.toml", "pi/agents/delivery.md"} {
+	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md"} {
 		if text := readRepoFile(t, root, path); !strings.Contains(text, want) {
 			t.Errorf("%s does not hold %q", path, want)
 		}

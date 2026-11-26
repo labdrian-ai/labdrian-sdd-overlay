@@ -27,42 +27,20 @@ longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
 register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-@@@ longterm/install/a-second-target
-exit 0
---- stdout
-==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
---- stderr
-(nothing)
---- state directory
-bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
-longterm-mem/installed-targets (mode 644): "claude\ncodex\n"
---- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target codex --binary $HOME/.labdrian-overlay/bin/longterm-mem
 @@@ longterm/install/all
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
 ==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
-longterm-mem/installed-targets (mode 644): "claude\nopencode\ncodex\npi\n"
+longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target opencode --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target codex --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target pi --binary $HOME/.labdrian-overlay/bin/longterm-mem --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/install/register-refused
 exit 0
 --- stdout
@@ -115,93 +93,45 @@ bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-@@@ longterm/install/all-mixed
-exit 0
---- stdout
-==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
---- stderr
-WARN: longterm-mem register --target opencode failed (exit 1); opencode was not registered and is NOT recorded as installed. Not failing the run: --target all asks for the runtimes this machine has, and a runtime it does not have looks exactly like this from here.
-WARN: longterm-mem register --target codex: refused — an entry exists that longterm-mem does not own, and it was left untouched. codex is NOT recorded as installed; remove that entry by hand and re-run install to register codex.
---- state directory
-bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
-longterm-mem/installed-targets (mode 644): "claude\npi\n"
---- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target opencode --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target codex --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target pi --binary $HOME/.labdrian-overlay/bin/longterm-mem --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/install/all-every-register-fails
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
 ==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude failed (exit 1); claude was not registered and is NOT recorded as installed. Not failing the run: --target all asks for the runtimes this machine has, and a runtime it does not have looks exactly like this from here.
-WARN: longterm-mem register --target opencode failed (exit 1); opencode was not registered and is NOT recorded as installed. Not failing the run: --target all asks for the runtimes this machine has, and a runtime it does not have looks exactly like this from here.
-WARN: longterm-mem register --target codex failed (exit 1); codex was not registered and is NOT recorded as installed. Not failing the run: --target all asks for the runtimes this machine has, and a runtime it does not have looks exactly like this from here.
-WARN: longterm-mem register --target pi failed (exit 1); pi was not registered and is NOT recorded as installed. Not failing the run: --target all asks for the runtimes this machine has, and a runtime it does not have looks exactly like this from here.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target opencode --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target codex --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target pi --binary $HOME/.labdrian-overlay/bin/longterm-mem --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/install/all-every-register-is-version-skewed
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
 ==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude: this binary does not accept the invocation (exit 2, version skew), so claude was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
-WARN: longterm-mem register --target opencode: this binary does not accept the invocation (exit 2, version skew), so opencode was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
-WARN: longterm-mem register --target codex: this binary does not accept the invocation (exit 2, version skew), so codex was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
-WARN: longterm-mem register --target pi: this binary does not accept the invocation (exit 2, version skew), so pi was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target opencode --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target codex --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target pi --binary $HOME/.labdrian-overlay/bin/longterm-mem --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/install/all-every-path-is-unresolvable
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
 ==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
-[longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and claude is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
-WARN: longterm-mem register --target opencode: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and opencode is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
-WARN: longterm-mem register --target codex: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and codex is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
-WARN: longterm-mem register --target pi: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and pi is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target opencode --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target codex --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target pi --binary $HOME/.labdrian-overlay/bin/longterm-mem --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/install/build-fails
 exit 1
 --- stdout
@@ -251,9 +181,9 @@ exit 0
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
-longterm-mem/installed-targets (mode 644): "opencode\nclaude\ncodex\n"
+longterm-mem/installed-targets (mode 644): "opencode\ncodex\nclaude\n"
 --- calls of longterm-mem
-register --target codex --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
 @@@ longterm/install/record-bytes-that-are-not-names-stay
 exit 0
 --- stdout
@@ -279,9 +209,9 @@ exit 0
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
-longterm-mem/installed-targets (mode 644): "claude\nopencopencode\n"
+longterm-mem/installed-targets (mode 644): "zed\nclauclaude\n"
 --- calls of longterm-mem
-register --target opencode --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
 @@@ longterm/install/record-a-name-with-a-carriage-return
 exit 0
 --- stdout
@@ -307,9 +237,9 @@ exit 0
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
-longterm-mem/installed-targets (mode 644): "pi\n"
+longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
-register --target pi --binary $HOME/.labdrian-overlay/bin/longterm-mem --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
+register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
 @@@ longterm/install/record-unreadable
 exit 1
 --- stdout
@@ -318,13 +248,13 @@ exit 1
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed; opencode: supported — runtime not installed; codex: supported — runtime not installed
 --- stderr
 WARN: longterm-mem: $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
-ERROR: longterm-mem: could not read $HOME/.labdrian-overlay/longterm-mem/installed-targets; refusing to record opencode against install state that cannot be inspected
+ERROR: longterm-mem: could not read $HOME/.labdrian-overlay/longterm-mem/installed-targets; refusing to record claude against install state that cannot be inspected
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 0): <cannot be read>
 --- calls of longterm-mem
-register --target opencode --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
 @@@ longterm/install/record-directory-is-a-file
 exit 1
 --- stdout
@@ -395,25 +325,25 @@ unregister --target claude
 @@@ longterm/uninstall/sorted-and-once
 exit 0
 --- stdout
-  longterm-mem: unregistered the requested target(s); still installed for: claude (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
+  longterm-mem: unregistered the requested target(s); still installed for: opencode (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
-longterm-mem/installed-targets (mode 600): "claude\n"
+longterm-mem/installed-targets (mode 600): "opencode\n"
 --- calls of longterm-mem
-unregister --target opencode
+unregister --target claude
 @@@ longterm/uninstall/a-target-that-was-not-recorded
 exit 0
 --- stdout
-  longterm-mem: unregistered the requested target(s); still installed for: claude (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
+  longterm-mem: unregistered the requested target(s); still installed for: opencode (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
-longterm-mem/installed-targets (mode 600): "claude\n"
+longterm-mem/installed-targets (mode 600): "opencode\n"
 --- calls of longterm-mem
-unregister --target codex
+unregister --target claude
 @@@ longterm/uninstall/the-name-of-a-newer-build-stays
 exit 0
 --- stdout
@@ -425,9 +355,6 @@ bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 600): "zed\n"
 --- calls of longterm-mem
 unregister --target claude
-unregister --target opencode
-unregister --target codex
-unregister --target pi --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/uninstall/last-target
 exit 0
 --- stdout
@@ -438,8 +365,8 @@ exit 0
 --- state directory
 (nothing)
 --- calls of longterm-mem
-unregister --target codex
-@@@ longterm/uninstall/all-four
+unregister --target claude
+@@@ longterm/uninstall/all-one
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report; opencode: runtime not installed on this machine; nothing to report; codex: runtime not installed on this machine; nothing to report
@@ -450,9 +377,6 @@ exit 0
 (nothing)
 --- calls of longterm-mem
 unregister --target claude
-unregister --target opencode
-unregister --target codex
-unregister --target pi --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/uninstall/an-empty-record
 exit 0
 --- stdout
@@ -575,22 +499,6 @@ bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 unregister --target claude
-@@@ longterm/uninstall/unregister-mixed-under-all
-exit 1
---- stdout
-(nothing)
---- stderr
-WARN: longterm-mem unregister --target opencode: unmanaged (an entry exists that longterm-mem does not own; left untouched). opencode stays tracked as installed, because that entry was NOT removed and may be ours under a lost install-state.json -- inspect opencode's config and remove the entry by hand, then re-run uninstall, or pass --purge to drop the shared binary regardless.
-WARN: longterm-mem unregister --target codex failed (exit 1); keeping it tracked as installed
-WARN: longterm-mem: at least one target failed to unregister; leaving the registration record and the shared binary untouched (re-run uninstall for the failed target(s) once resolved, or pass --purge to force removal)
---- state directory
-bin/longterm-mem (mode 755): "<the fake longterm-mem>"
-longterm-mem/installed-targets (mode 600): "codex\nopencode\n"
---- calls of longterm-mem
-unregister --target claude
-unregister --target opencode
-unregister --target codex
-unregister --target pi --config-root $HOME/.labdrian-overlay/pi/labdrian-pi
 @@@ longterm/uninstall/binary-missing-others-recorded
 exit 0
 --- stdout
@@ -615,12 +523,12 @@ WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not e
 @@@ longterm/uninstall/binary-not-executable
 exit 0
 --- stdout
-  longterm-mem: unregistered the requested target(s); still installed for: claude (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
+  longterm-mem: unregistered the requested target(s); still installed for: opencode (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
 WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
 --- state directory
 bin/longterm-mem (mode 644): "<the fake longterm-mem>"
-longterm-mem/installed-targets (mode 600): "claude\n"
+longterm-mem/installed-targets (mode 600): "opencode\n"
 --- calls of longterm-mem
 (nothing)
 @@@ longterm/uninstall/record-a-nul-byte-makes-a-name-garbage
@@ -648,36 +556,36 @@ unregister --target claude
 @@@ longterm/uninstall/record-a-name-cut-short-keeps-the-lines-above
 exit 0
 --- stdout
-  longterm-mem: unregistered the requested target(s); still installed for: claude (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
+  longterm-mem: unregistered the requested target(s); still installed for: zed (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
-longterm-mem/installed-targets (mode 600): "claude\n"
+longterm-mem/installed-targets (mode 600): "zed\n"
 --- calls of longterm-mem
-unregister --target codex
+unregister --target claude
 @@@ longterm/uninstall/record-garbage-is-compacted-away
 exit 0
 --- stdout
-  longterm-mem: unregistered the requested target(s); still installed for: claude (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
+  longterm-mem: unregistered the requested target(s); still installed for: opencode (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
-longterm-mem/installed-targets (mode 600): "claude\n"
+longterm-mem/installed-targets (mode 600): "opencode\n"
 --- calls of longterm-mem
-unregister --target opencode
+unregister --target claude
 @@@ longterm/uninstall/record-a-carriage-return-is-garbage
 exit 0
 --- stdout
-[longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report; opencode: runtime not installed on this machine; nothing to report; codex: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+  longterm-mem: unregistered the requested target(s); still installed for: codex (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
 (nothing)
 --- state directory
-(nothing)
+bin/longterm-mem (mode 755): "<the fake longterm-mem>"
+longterm-mem/installed-targets (mode 600): "codex\n"
 --- calls of longterm-mem
-unregister --target codex
+unregister --target claude
 @@@ longterm/uninstall/record-a-padded-name-is-garbage
 exit 0
 --- stdout
@@ -688,7 +596,7 @@ exit 0
 --- state directory
 (nothing)
 --- calls of longterm-mem
-unregister --target codex
+unregister --target claude
 @@@ longterm/uninstall/record-a-name-of-64-bytes-is-a-name
 exit 0
 --- stdout

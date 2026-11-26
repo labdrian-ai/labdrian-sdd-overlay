@@ -67,7 +67,6 @@
           "tests": [
             "cmd:TestProjectRegisterTellsEachPathThenTheDigestTheRevisionAndTheTrustNote",
             "installer:TestApply_AgentsLandInNativeAgentDirs",
-            "installer:TestCodexAgentsLandInTheAgentsDirectoryOfCodexAndNowhereElse",
             "installer:TestUnrelatedSkillUnchanged",
             "skills/app:TestInstallCopiesTheSkillIntoBothRuntimesAndRecordsIt",
             "skills:TestInstall_AbsentTargetsAreCreatedInBothRuntimesAndRecorded"

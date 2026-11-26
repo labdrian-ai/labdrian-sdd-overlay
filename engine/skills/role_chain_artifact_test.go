@@ -139,7 +139,7 @@ func TestRoleChainAppendsNameWorkflowOpenBeforeTheBuilder(t *testing.T) {
 	}
 }
 
-// The parent is frontier at medium effort. The three tiers and the Codex spawn rule live in the reference,
+// The parent is frontier at medium effort. The three tiers live in the reference,
 // because the body is at the recommended token budget (v3 D15).
 func TestRoleChainSkillNamesTheParentModelAndPointsAtTheTiers(t *testing.T) {
 	_, _, body := roleChainSkill(t)
@@ -150,14 +150,9 @@ func TestRoleChainSkillNamesTheParentModelAndPointsAtTheTiers(t *testing.T) {
 	ref := readRepoFile(t, skillsRepoRoot(t), "skills/role-chain/references/models.md")
 	for _, fragment := range []string{
 		"frontier at medium effort",
-		"Frontier, medium", "shaper", "reviewer", "verifier", "`opus`", "pi-claude-cli/claude-opus-5",
-		"Mid, medium", "builder", "polisher", "prototyper", "sweeper", "`sonnet`", "pi-claude-cli/claude-sonnet-5",
-		"Light, low", "delivery", "`haiku`", "pi-claude-cli/claude-haiku-4-5",
-		"Sol; not Astra or Fable",
-		"Pass medium effort for yourself only when that spawn already accepts an effort flag",
-		"model_reasoning_effort",
-		"`labdrian review launch --runtime codex --model M` takes `--model` and no effort flag",
-		"spawn_agent",
+		"Frontier, medium", "shaper", "reviewer", "verifier", "`opus`",
+		"Mid, medium", "builder", "polisher", "prototyper", "sweeper", "`sonnet`",
+		"Light, low", "delivery", "`haiku`",
 	} {
 		if !strings.Contains(ref, fragment) {
 			t.Errorf("references/models.md must carry %q", fragment)

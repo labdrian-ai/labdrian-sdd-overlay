@@ -10,7 +10,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
@@ -738,44 +737,4 @@ func TestPiAdapter_StatusTellsAnAgentLinksDirectoryItCannotList(t *testing.T) {
 		t.Fatalf("Status with links it cannot list = %s, want partial", result)
 	}
 	assertMessageHasOnce(t, result.Message, "agents linked at ~/.pi/agent/agents (the links cannot be listed: ")
-}
-
-// The agents this overlay really ships pass what Install checks of them: every pi/agents file of
-// the repository, the role agents, becomes a link, and none is refused for its frontmatter.
-func TestPiAdapter_InstallLinksTheAgentsOfThisOverlay(t *testing.T) {
-	overlayRoot, err := filepath.Abs(filepath.Join("..", ".."))
-	if err != nil {
-		t.Fatal(err)
-	}
-	entries, err := os.ReadDir(filepath.Join(overlayRoot, "pi", "agents"))
-	if err != nil {
-		t.Fatalf("read the pi/agents of the overlay: %v", err)
-	}
-	var files []string
-	for _, entry := range entries {
-		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".md") {
-			files = append(files, entry.Name())
-		}
-	}
-	for _, role := range []string{"builder.md", "reviewer.md"} {
-		if !slices.Contains(files, role) {
-			t.Fatalf("the overlay ships %v for Pi, want its role agents (%s is missing)", files, role)
-		}
-	}
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	registryPath := filepath.Join(overlayRoot, "skills.registry.yaml")
-	destDir := filepath.Join(t.TempDir(), "labdrian-pi")
-	buildPiPackage(t, overlayRoot, registryPath, destDir)
-
-	result := newPiAdapterAt(t, overlayRoot, registryPath, destDir).Install()
-	if result.Status == core.CapabilityUnsupported {
-		t.Fatalf("Install must not be unsupported, got: %s", result)
-	}
-	for _, file := range files {
-		assertAgentLinked(t, home, destDir, file)
-	}
-	if strings.Contains(result.Message, "frontmatter") {
-		t.Errorf("Install refused an agent of the overlay: %s", result.Message)
-	}
 }

@@ -10,7 +10,6 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/claudeprint"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/codexexec"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/synctrigger"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/synctrigger/osproc"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
@@ -105,10 +104,7 @@ type deps struct {
 	now        func() time.Time
 	syncRunner synctrigger.Runner
 
-	// reviewRunner starts codex for 'review launch'; nil, as in the program, is the operating system's
-	// (execrunner). A test that must never start the real codex gives it one that records.
-	reviewRunner codexexec.Runner
-	// claudeRunner starts claude for 'review launch --runtime claude', as reviewRunner starts codex.
+	// claudeRunner starts claude for 'review launch'; nil, as in the program, is the operating system's (execrunner).
 	claudeRunner claudeprint.Runner
 
 	// skillsLockWait is how long a skills verb waits for a taken lock before it gives up with
@@ -211,16 +207,8 @@ func (d deps) syncTriggerRunner() synctrigger.Runner {
 	return osproc.Runner{}
 }
 
-// launchMaxOutput bounds what the program holds of one stream of codex.
+// launchMaxOutput bounds what the program holds of one stream of claude.
 const launchMaxOutput = 64 << 20
-
-// launchRunner is the Runner of 'review launch': the deps' own, or the operating system's.
-func (d deps) launchRunner() codexexec.Runner {
-	if d.reviewRunner != nil {
-		return d.reviewRunner
-	}
-	return execrunner.New().WithMaxOutput(launchMaxOutput)
-}
 
 // launchClaudeRunner is the Runner of 'review launch --runtime claude': the deps' own, or the operating system's.
 func (d deps) launchClaudeRunner() claudeprint.Runner {

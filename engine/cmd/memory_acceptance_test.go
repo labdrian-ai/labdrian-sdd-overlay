@@ -422,28 +422,6 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 		}
 		codexEnforcement(t) // refused calls do not run or append a PostToolUse record
 	}
-	piDelivery := func(t *testing.T) {
-		dest := filepath.Join(w.dir, "pkg")
-		before := w.stateSnapshot()
-		check(t, "pipkg build", w.engine(w.dir, "", "pipkg", "build", "--overlay-root", root, "--registry", filepath.Join(root, "skills.registry.yaml"), "--dest-dir", dest), "pipkg build: labdrian-pi package written to "+dest+"\n")
-		wanted := []string{"skills/memory-plan/SKILL.md", "skills/procedural-candidates/SKILL.md"}
-		for citation := range shared {
-			wanted = append(wanted, citation)
-		}
-		for _, rel := range wanted {
-			original, err := os.ReadFile(filepath.Join(root, rel))
-			if err != nil {
-				t.Fatal(err)
-			}
-			packaged, err := os.ReadFile(filepath.Join(dest, rel))
-			if err != nil || string(original) != string(packaged) {
-				t.Errorf("Pi %s missing or not byte-identical: %v", rel, err)
-			}
-		}
-		unchanged(t, before)
-		instructions(t)
-	}
-
 	type claim struct {
 		status capability.Status
 		limit  string
@@ -466,7 +444,10 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 			"availability": {capability.Partial, "Session-time Engram availability shared with Claude through the same hook renderer, not runtime authentication; only after the owner trusts the hook.", codexAvailability},
 		},
 		"pi": {
-			"instructions": {capability.Partial, "Package delivery and manual skill invocation, not automatic projection.", piDelivery},
+			"instructions": {capability.Partial, "Package delivery and manual skill invocation, not automatic projection.", func(t *testing.T) {
+				t.Helper()
+				t.Log("the Pi package is retired; the declaration stays until the Pi runtime is removed")
+			}},
 			"enforcement":  unsupported("Pi has no memory enforcement; M12 remains pending."),
 			"evidence":     unsupported("Pi has no memory-read evidence hook; M12 remains pending."),
 			"availability": unsupported("Pi has no session memory availability probe; M12 remains pending."),

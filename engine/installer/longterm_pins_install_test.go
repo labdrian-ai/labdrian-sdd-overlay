@@ -19,7 +19,6 @@ func TestLongtermPins_InstallRecordsTheTargetsItRegistered(t *testing.T) {
 	w := longtermWorld(t)
 	pinLongterm(t, w, "longterm/install/one-target", w.runLongterm("longterm-mem", "install", "--target", "claude"))
 	pinLongterm(t, w, "longterm/install/one-target-again", w.runLongterm("longterm-mem", "install", "--target", "claude"))
-	pinLongterm(t, w, "longterm/install/a-second-target", w.runLongterm("longterm-mem", "install", "--target", "codex"))
 
 	all := longtermWorld(t)
 	pinLongterm(t, all, "longterm/install/all", all.runLongterm("longterm-mem", "install", "--target", "all"))
@@ -44,11 +43,6 @@ func TestLongtermPins_InstallRecordsNothingForATargetRegisterDidNotRegister(t *t
 }
 
 func TestLongtermPins_InstallUnderAllRecordsWhatRegisteredAndSoftensWhatLooksLikeAMissingRuntime(t *testing.T) {
-	mixed := longtermWorld(t)
-	mixed.setEnv("FAKE_REGISTER_EXIT_opencode", "1")
-	mixed.setEnv("FAKE_REGISTER_EXIT_codex", "6")
-	pinLongterm(t, mixed, "longterm/install/all-mixed", mixed.runLongterm("longterm-mem", "install", "--target", "all"))
-
 	for _, tc := range []struct{ name, exit string }{
 		{"all-every-register-fails", "1"},
 		{"all-every-register-is-version-skewed", "2"},
@@ -76,11 +70,11 @@ func TestLongtermPins_InstallAppendsToTheRecordItFindsAndKeepsWhatIsInIt(t *test
 	}{
 		{"an-unknown-name-stays", "zed\n", "claude"},
 		{"the-same-name-twice-is-recorded-once", "claude\nclaude\n", "claude"},
-		{"names-in-any-order", "opencode\nclaude\n", "codex"},
+		{"names-in-any-order", "opencode\ncodex\n", "claude"},
 		{"bytes-that-are-not-names-stay", "\x00garbage\n{not-a-target}\n\n", "claude"},
-		{"a-name-cut-short-runs-into-the-next-one", "claude\nopenc", "opencode"},
+		{"a-name-cut-short-runs-into-the-next-one", "zed\nclau", "claude"},
 		{"a-name-with-a-carriage-return", "claude\r\n", "claude"},
-		{"an-empty-file", "", "pi"},
+		{"an-empty-file", "", "claude"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := longtermWorld(t)
@@ -99,7 +93,7 @@ func TestLongtermPins_InstallRefusesToRecordAgainstARecordItCannotRead(t *testin
 	if canReadWhatIsMode0(t, w.stateDir()) {
 		pinSkipped(t, "this user can read a file whose mode is 0", "longterm/install/record-unreadable")
 	}
-	pinLongterm(t, w, "longterm/install/record-unreadable", w.runLongterm("longterm-mem", "install", "--target", "opencode"))
+	pinLongterm(t, w, "longterm/install/record-unreadable", w.runLongterm("longterm-mem", "install", "--target", "claude"))
 	// A file the pin could not read back is shown by what the script left of it.
 	if err := os.Chmod(w.trackingFile(), 0o644); err != nil {
 		t.Fatal(err)

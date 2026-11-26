@@ -32,26 +32,9 @@ cmd_status() {
   echo "=== Diff stat upstream..main ==="
   git diff --stat upstream..main || echo "(no diff)"
 
-  # Set when the pi package target has nothing healthy to report --
-  # not built, or built but drifted (R4-silent-package-skip): forces
-  # status's own aggregate exit non-zero below, so pi's incompleteness
-  # cannot read as a clean report. Reachable both for an explicit
-  # --target pi and for pi riding along inside --target all.
-  local pi_stub_included=""
-
   for t in $(resolve_targets "$target_arg"); do
     echo ""
     echo "=== Status: $t ==="
-
-    if ! is_copy_target "$t"; then
-      if [[ "$t" == "pi" ]]; then
-        pipkg_status_and_report || pi_stub_included=1
-      else
-        package_target_stub_message "$t"
-        pi_stub_included=1
-      fi
-      continue
-    fi
 
     local rel_path rr_src rr_dest repo_file live_file
     manifest_routes_load "$t"
@@ -93,9 +76,5 @@ cmd_status() {
     fi
   done
 
-  # Read-only, but not exempt: a run that included pi and only printed its
-  # stub reported nothing about pi's own health, and must not exit 0 as if
-  # it had (R4-silent-package-skip).
-  [[ -n "$pi_stub_included" ]] && return 1
   return 0
 }

@@ -24,45 +24,6 @@ main
   version: never deployed
 --- stderr
 (nothing)
-@@@ status-before/opencode
-exit 0
---- stdout
-=== Branch ===
-main
-
-=== Diff stat upstream..main ===
- skills/late/SKILL.md | 1 +
- 1 file changed, 1 insertion(+)
-
-=== Status: opencode ===
-  MISSING in target: opencode/agents/GADU.md
-  version: never deployed
---- stderr
-(nothing)
-@@@ status-before/codex
-exit 0
---- stdout
-=== Branch ===
-main
-
-=== Diff stat upstream..main ===
- skills/late/SKILL.md | 1 +
- 1 file changed, 1 insertion(+)
-
-=== Status: codex ===
-  MISSING in target: skill-a/SKILL.md
-  MISSING in target: skill-a/refs/notes.md
-  MISSING in target: skill-b/SKILL.md
-  MISSING in target: shared/helper.md
-  MISSING in target: weird/SKILL.md
-  MISSING in target: bare/SKILL.md
-  MISSING in target: dup/SKILL.md
-  MISSING in target: dup/SKILL.md
-  MISSING in repo: absent/SKILL.md
-  MISSING in target: late/SKILL.md
-  version: never deployed
---- stderr
-(nothing)
 @@@ apply/claude
 exit 0
 --- stdout
@@ -73,36 +34,6 @@ Already up to date.
   (created target directory: $HOME/.claude/skills)
   WARNING: skills/absent/SKILL.md not found in overlay, skipping
   claude: deployed=10 in-sync=1
-
-Deploy complete.
-==> Returned to branch: main
-==> No 'origin' remote — skipping main push
---- stderr
-(nothing)
-@@@ apply/opencode
-exit 0
---- stdout
-==> Merging upstream into main...
-Already up to date.
-
-=== Deploying to: opencode ===
-  opencode: deployed=1 in-sync=0
-
-Deploy complete.
-==> Returned to branch: main
-==> No 'origin' remote — skipping main push
---- stderr
-(nothing)
-@@@ apply/codex
-exit 0
---- stdout
-==> Merging upstream into main...
-Already up to date.
-
-=== Deploying to: codex ===
-  (created target directory: $HOME/.codex/skills)
-  WARNING: skills/absent/SKILL.md not found in overlay, skipping
-  codex: deployed=8 in-sync=1
 
 Deploy complete.
 ==> Returned to branch: main
@@ -120,16 +51,7 @@ Deploy complete.
 .claude/skills/skill-a/refs/notes.md: # skill-a notes
 .claude/skills/skill-b/SKILL.md: # skill-b
 .claude/skills/weird/SKILL.md: # weird
-.codex/skills/bare/SKILL.md: # bare
-.codex/skills/dup/SKILL.md: # dup
-.codex/skills/late/SKILL.md: # late
-.codex/skills/shared/helper.md: # helper
-.codex/skills/skill-a/SKILL.md: # skill-a
-.codex/skills/skill-a/refs/notes.md: # skill-a notes
-.codex/skills/skill-b/SKILL.md: # skill-b
-.codex/skills/weird/SKILL.md: # weird
-.config/opencode/agents/GADU.md: # GADU opencode
-.labdrian-overlay/state.json: claude untagged 601180afa172544ce939bf6474e0e64934a2280bfd085928bf0eb2d96410fd86; codex untagged 5e33010b3bb9ecdc0a1ea1c3118b0be893d823b9800560df3543ab63e1ef9bed; opencode untagged 73b1890b9bb529e44fe1bd575f2b36b08a5f2075975cadf74bdebce8446801f3
+.labdrian-overlay/state.json: claude untagged 601180afa172544ce939bf6474e0e64934a2280bfd085928bf0eb2d96410fd86
 @@@ status-synced/claude
 exit 0
 --- stdout
@@ -176,78 +98,6 @@ exit 0
 
 VERDICT:claude:UPSTREAM_CHANGED=1 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=untagged DIGEST_MATCH=yes
 ACTION:claude: gentle-ai sync detected: run 'labdrian capture --target claude' then 'labdrian apply' to re-merge your customizations
---- stderr
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
-@@@ status-synced/opencode
-exit 0
---- stdout
-=== Branch ===
-main
-
-=== Diff stat upstream..main ===
- skills/late/SKILL.md | 1 +
- 1 file changed, 1 insertion(+)
-
-=== Status: opencode ===
-  in sync  : opencode/agents/GADU.md
-  version: in sync at untagged
---- stderr
-(nothing)
-@@@ sync-check-synced/opencode
-exit 0
---- stdout
-
-=== sync-check: opencode ($HOME/.config/opencode/skills) ===
-  IN_SYNC: opencode/agents/GADU.md
-
-VERDICT:opencode:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=untagged DIGEST_MATCH=yes
-ACTION:opencode: in sync with gentle-ai (healthy) at untagged
---- stderr
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
-@@@ status-synced/codex
-exit 0
---- stdout
-=== Branch ===
-main
-
-=== Diff stat upstream..main ===
- skills/late/SKILL.md | 1 +
- 1 file changed, 1 insertion(+)
-
-=== Status: codex ===
-  in sync  : skill-a/SKILL.md
-  in sync  : skill-a/refs/notes.md
-  in sync  : skill-b/SKILL.md
-  in sync  : shared/helper.md
-  in sync  : weird/SKILL.md
-  in sync  : bare/SKILL.md
-  in sync  : dup/SKILL.md
-  in sync  : dup/SKILL.md
-  MISSING in repo: absent/SKILL.md
-  in sync  : late/SKILL.md
-  version: in sync at untagged
---- stderr
-(nothing)
-@@@ sync-check-synced/codex
-exit 0
---- stdout
-
-=== sync-check: codex ($HOME/.codex/skills) ===
-  IN_SYNC: skills/skill-a/SKILL.md
-  IN_SYNC: skills/skill-a/refs/notes.md
-  IN_SYNC: skills/skill-b/SKILL.md
-  IN_SYNC: skills/shared/helper.md
-  UPSTREAM_CHANGED: weird/SKILL.md
-  IN_SYNC: skills/bare/SKILL.md
-  IN_SYNC: skills/dup/SKILL.md
-  IN_SYNC: skills/dup/SKILL.md
-  OVERLAY_NOT_DEPLOYED: skills/absent/SKILL.md (live missing)
-  IN_SYNC: skills/late/SKILL.md
-
-VERDICT:codex:UPSTREAM_CHANGED=1 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=untagged DIGEST_MATCH=yes
-ACTION:codex: gentle-ai sync detected: run 'labdrian capture --target codex' then 'labdrian apply' to re-merge your customizations
 --- stderr
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
@@ -301,80 +151,6 @@ ACTION:claude: gentle-ai sync detected: run 'labdrian capture --target claude' t
 --- stderr
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
-@@@ status-drift/opencode
-exit 0
---- stdout
-=== Branch ===
-main
-
-=== Diff stat upstream..main ===
- skills/late/SKILL.md    | 1 +
- skills/skill-a/SKILL.md | 2 +-
- 2 files changed, 2 insertions(+), 1 deletion(-)
-
-=== Status: opencode ===
-  DIFFERS  : opencode/agents/GADU.md
-  version: untagged (drift detected -- run 'labdrian apply --target opencode')
---- stderr
-(nothing)
-@@@ sync-check-drift/opencode
-exit 0
---- stdout
-
-=== sync-check: opencode ($HOME/.config/opencode/skills) ===
-  UPSTREAM_CHANGED: opencode/agents/GADU.md
-
-VERDICT:opencode:UPSTREAM_CHANGED=1 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=untagged DIGEST_MATCH=no
-ACTION:opencode: gentle-ai sync detected: run 'labdrian capture --target opencode' then 'labdrian apply' to re-merge your customizations
---- stderr
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
-@@@ status-drift/codex
-exit 0
---- stdout
-=== Branch ===
-main
-
-=== Diff stat upstream..main ===
- skills/late/SKILL.md    | 1 +
- skills/skill-a/SKILL.md | 2 +-
- 2 files changed, 2 insertions(+), 1 deletion(-)
-
-=== Status: codex ===
-  DIFFERS  : skill-a/SKILL.md
-  in sync  : skill-a/refs/notes.md
-  in sync  : skill-b/SKILL.md
-  in sync  : shared/helper.md
-  in sync  : weird/SKILL.md
-  in sync  : bare/SKILL.md
-  in sync  : dup/SKILL.md
-  in sync  : dup/SKILL.md
-  MISSING in repo: absent/SKILL.md
-  in sync  : late/SKILL.md
-  version: in sync at untagged
---- stderr
-(nothing)
-@@@ sync-check-drift/codex
-exit 0
---- stdout
-
-=== sync-check: codex ($HOME/.codex/skills) ===
-  OVERLAY_NOT_DEPLOYED: skills/skill-a/SKILL.md (live matches upstream, customization not deployed)
-  IN_SYNC: skills/skill-a/refs/notes.md
-  IN_SYNC: skills/skill-b/SKILL.md
-  IN_SYNC: skills/shared/helper.md
-  UPSTREAM_CHANGED: weird/SKILL.md
-  IN_SYNC: skills/bare/SKILL.md
-  IN_SYNC: skills/dup/SKILL.md
-  IN_SYNC: skills/dup/SKILL.md
-  OVERLAY_NOT_DEPLOYED: skills/absent/SKILL.md (live missing)
-  IN_SYNC: skills/late/SKILL.md
-
-VERDICT:codex:UPSTREAM_CHANGED=1 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=untagged DIGEST_MATCH=yes
-ACTION:codex: gentle-ai sync detected: run 'labdrian capture --target codex' then 'labdrian apply' to re-merge your customizations
---- stderr
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
-SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
 @@@ apply-again/claude
 exit 0
 --- stdout
@@ -396,7 +172,7 @@ backups/claude/<STAMP>/.meta: untagged	601180afa172544ce939bf6474e0e64934a2280bf
 backups/claude/<STAMP>/agents/GADU.md: # GADU claude
 backups/claude/<STAMP>/skills/skill-a/SKILL.md: # skill-a
 backups/claude/<STAMP>/weird/SKILL.md: # weird
-state.json: claude untagged 6ba6ec3ac9925f84212b071ad82cf090e7b54680b78e78352f1a2efe184ec7b7; codex untagged 5e33010b3bb9ecdc0a1ea1c3118b0be893d823b9800560df3543ab63e1ef9bed; opencode untagged 73b1890b9bb529e44fe1bd575f2b36b08a5f2075975cadf74bdebce8446801f3
+state.json: claude untagged 6ba6ec3ac9925f84212b071ad82cf090e7b54680b78e78352f1a2efe184ec7b7
 @@@ restore/list
 exit 0
 --- stdout
@@ -427,7 +203,7 @@ backups/claude/<STAMP>/.meta: untagged	601180afa172544ce939bf6474e0e64934a2280bf
 backups/claude/<STAMP>/agents/GADU.md: # GADU claude
 backups/claude/<STAMP>/skills/skill-a/SKILL.md: # skill-a
 backups/claude/<STAMP>/weird/SKILL.md: # weird
-state.json: claude untagged 601180afa172544ce939bf6474e0e64934a2280bfd085928bf0eb2d96410fd86; codex untagged 5e33010b3bb9ecdc0a1ea1c3118b0be893d823b9800560df3543ab63e1ef9bed; opencode untagged 73b1890b9bb529e44fe1bd575f2b36b08a5f2075975cadf74bdebce8446801f3
+state.json: claude untagged 601180afa172544ce939bf6474e0e64934a2280bfd085928bf0eb2d96410fd86
 @@@ capture/claude
 exit 0
 --- stdout
@@ -450,35 +226,6 @@ exit 0
 agents/GADU.md: # GADU claude live
 agents/claude-only.md: # claude only
 engine/go.mod: module engine
-opencode/agents/GADU.md: # GADU opencode
-other/stray.md: # stray
-skills.registry.yaml: skills: []
-skills/bare/SKILL.md: # bare
-skills/dup/SKILL.md: # dup
-skills/shared/helper.md: # helper live
-skills/skill-a/SKILL.md: # skill-a live
-skills/skill-a/refs/notes.md: # skill-a notes
-skills/skill-b/SKILL.md: # skill-b
-skills/weird/SKILL.md: # weird live
-weird/SKILL.md: # weird at its repository path
-@@@ capture/opencode
-exit 0
---- stdout
-==> Capturing managed files from $HOME/.config/opencode/skills
-==>   copied: opencode/agents/GADU.md
-[upstream <SHA>] upstream: sync from gentle-ai <DAY>
- 1 file changed, 1 insertion(+), 1 deletion(-)
-==> upstream updated
-==> No 'origin' remote — skipping upstream push
-==> Returned to branch: main
---- stderr
-(nothing)
-@@@ capture/opencode-upstream
-agents/GADU.md: # GADU claude live
-agents/claude-only.md: # claude only
-engine/go.mod: module engine
-opencode/agents/GADU.md: # GADU opencode live
-other/stray.md: # stray
 skills.registry.yaml: skills: []
 skills/bare/SKILL.md: # bare
 skills/dup/SKILL.md: # dup
@@ -496,13 +243,12 @@ exit 0
 ==>   extracted: skills/skill-a/refs/notes.md
 ==>   extracted: skills/shared/helper.md
 ==>   extracted: agents/GADU.md
-==>   extracted: opencode/agents/GADU.md
   WARNING: not found in tarball, skipping: files/home/labdrian/.claude/engine/go.mod
 ==>   extracted: weird/SKILL.md
 ==>   extracted: skills/dup/SKILL.md
   WARNING: not found in tarball, skipping: files/home/labdrian/.claude/skills/absent/SKILL.md
 [upstream <SHA>] upstream: sync from gentle-ai <DAY>
- 7 files changed, 7 insertions(+), 7 deletions(-)
+ 6 files changed, 6 insertions(+), 6 deletions(-)
 ==> upstream updated
 ==> No 'origin' remote — skipping upstream push
 ==> Returned to branch: main
@@ -512,8 +258,6 @@ exit 0
 agents/GADU.md: # GADU claude backup
 agents/claude-only.md: # claude only
 engine/go.mod: module engine
-opencode/agents/GADU.md: # GADU opencode backup
-other/stray.md: # stray
 skills.registry.yaml: skills: []
 skills/bare/SKILL.md: # bare
 skills/dup/SKILL.md: # dup backup
@@ -529,7 +273,7 @@ exit 0
 ==> Bootstrapping overlay repo at $OVERLAY
 Initialized empty Git repository in $OVERLAY/.git/
 [master (root-commit) <SHA>] chore: initial overlay scaffold
- 4 files changed, 25 insertions(+)
+ 4 files changed, 23 insertions(+)
  create mode 100644 .gitignore
  create mode 100644 README.md
  create mode 100644 bin/overlay
@@ -539,15 +283,13 @@ Initialized empty Git repository in $OVERLAY/.git/
 ==>   extracted: skills/skill-a/refs/notes.md
 ==>   extracted: skills/shared/helper.md
 ==>   extracted: agents/GADU.md
-==>   extracted: opencode/agents/GADU.md
   WARNING: not found in tarball, skipping: files/home/labdrian/.claude/engine/go.mod
 ==>   extracted: weird/SKILL.md
 ==>   extracted: skills/dup/SKILL.md
   WARNING: not found in tarball, skipping: files/home/labdrian/.claude/skills/absent/SKILL.md
 [upstream <SHA>] upstream: baseline from gentle-ai 1.40.2
- 7 files changed, 7 insertions(+)
+ 6 files changed, 6 insertions(+)
  create mode 100644 agents/GADU.md
- create mode 100644 opencode/agents/GADU.md
  create mode 100644 skills/dup/SKILL.md
  create mode 100644 skills/shared/helper.md
  create mode 100644 skills/skill-a/SKILL.md
@@ -584,7 +326,6 @@ Bootstrap complete.
 README.md: # labdrian-sdd-overlay
 agents/GADU.md: # GADU claude backup
 bin/overlay: #!/bin/sh
-opencode/agents/GADU.md: # GADU opencode backup
 skills/dup/SKILL.md: # dup backup
 skills/shared/helper.md: # helper backup
 skills/skill-a/SKILL.md: # skill-a backup
@@ -595,7 +336,6 @@ skills/weird/SKILL.md: # weird backup
 README.md: # labdrian-sdd-overlay
 agents/GADU.md: # GADU claude live
 bin/overlay: #!/bin/sh
-opencode/agents/GADU.md: # GADU opencode backup
 skills/bare/SKILL.md: # bare live
 skills/dup/SKILL.md: # dup backup
 skills/shared/helper.md: # helper backup
@@ -861,7 +601,6 @@ exit 0
 ==>   extracted: skills/skill-a/refs/notes.md
 ==>   extracted: skills/shared/helper.md
 ==>   extracted: agents/GADU.md
-==>   extracted: opencode/agents/GADU.md
   WARNING: not found in tarball, skipping: files/home/labdrian/.claude/engine/go.mod
 ==>   extracted: weird/SKILL.md
 ==>   extracted: skills/dup/SKILL.md
@@ -900,7 +639,6 @@ Bootstrap complete.
 README.md: # labdrian-sdd-overlay
 agents/GADU.md: # GADU claude backup
 bin/overlay: #!/bin/sh
-opencode/agents/GADU.md: # GADU opencode backup
 skills/bare/SKILL.md: # bare live
 skills/dup/SKILL.md: # dup backup
 skills/shared/helper.md: # helper backup
@@ -912,7 +650,6 @@ skills/weird/SKILL.md: # weird backup
 README.md: # labdrian-sdd-overlay
 agents/GADU.md: # GADU claude live
 bin/overlay: #!/bin/sh
-opencode/agents/GADU.md: # GADU opencode backup
 skills/bare/SKILL.md: # bare live
 skills/dup/SKILL.md: # dup backup
 skills/shared/helper.md: # helper backup

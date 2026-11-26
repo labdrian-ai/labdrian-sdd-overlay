@@ -28,7 +28,7 @@
 #   <path> <route> <repo_rel> <repo_source> <dest>
 #
 #   path         the first column of the row
-#   route        skill, claude-skill (Claude Code only), agent, output-style, opencode-agent, codex-agent, mcp or
+#   route        skill, claude-skill (Claude Code only), agent, output-style, mcp or
 #                non-deployable;
 #                a third column nobody knows keeps its own name and is the skill
 #                route
@@ -37,7 +37,7 @@
 #   repo_source  the absolute path it is copied from; empty when non-deployable
 #   dest         the absolute path it is copied to for <target>; empty when it
 #                goes nowhere for that target (an agent or output style for
-#                another runtime, a skill row for opencode, a claude-skill
+#                another runtime, a claude-skill
 #                row for any target but claude, an mcp row, a row that is
 #                never deployed)
 #
@@ -77,21 +77,11 @@ manifest_routes_rows() {
 }
 
 # route_tar_path resolves where a manifest row is stored inside a backup tarball.
-# The legacy backup layout is under ~/.claude. OpenCode-native agent rows must use
-# ~/.config/opencode instead, and Codex-native agent rows ~/.codex.
+# The backup layout is under ~/.claude.
 route_tar_path() {
   local route="$1"
   local repo_rel="$2"  # the repo_rel column of manifest_routes_load
 
-  case "$route" in
-    opencode-agent)
-      printf 'files/home/labdrian/.config/opencode/%s' "${repo_rel#opencode/}"
-      ;;
-    codex-agent)
-      printf 'files/home/labdrian/.codex/%s' "${repo_rel#codex/}"
-      ;;
-    *)
-      printf 'files/home/labdrian/.claude/%s' "$repo_rel"
-      ;;
-  esac
+  : "$route"
+  printf 'files/home/labdrian/.claude/%s' "$repo_rel"
 }

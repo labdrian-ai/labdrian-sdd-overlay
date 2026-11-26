@@ -30,23 +30,16 @@ func editModels(t *testing.T, root string, edit func(string) string) {
 	}
 }
 
-// The table of this repository holds today's Claude aliases and Pi ids and the OpenCode row.
-func TestTheModelTableHoldsEveryTierForEveryRuntime(t *testing.T) {
+// The table of this repository holds today's Claude aliases.
+func TestTheModelTableHoldsEveryTierForClaude(t *testing.T) {
 	table, err := agentgen.ReadModelTable(repoRoot(t))
 	if err != nil {
 		t.Fatalf("ReadModelTable: %v", err)
 	}
-	want := map[string]map[string]string{
-		"frontier": {"claude": "opus", "pi": "pi-claude-cli/claude-opus-5", "opencode": "openai/gpt-6.1-sol#medium"},
-		"mid":      {"claude": "sonnet", "pi": "pi-claude-cli/claude-sonnet-5", "opencode": "openai/gpt-6.1-terra#medium"},
-		"light":    {"claude": "haiku", "pi": "pi-claude-cli/claude-haiku-4-5", "opencode": "openai/gpt-6-luna#low"},
-	}
-	for tier, runtimes := range want {
-		for runtime, id := range runtimes {
-			got, err := table.ID(tier, runtime)
-			if err != nil || got != id {
-				t.Errorf("ID(%s, %s) = %q, %v; want %q", tier, runtime, got, err, id)
-			}
+	for tier, id := range map[string]string{"frontier": "opus", "mid": "sonnet", "light": "haiku"} {
+		got, err := table.ID(tier, "claude")
+		if err != nil || got != id {
+			t.Errorf("ID(%s, claude) = %q, %v; want %q", tier, got, err, id)
 		}
 	}
 }
@@ -58,39 +51,32 @@ func TestATableThatLacksATierOrARuntimeIsRefusedBeforeAnythingIsWritten(t *testi
 		want string
 	}{
 		"no light row": {func(s string) string {
-			return strings.Replace(s, "| light | `haiku` | `pi-claude-cli/claude-haiku-4-5` | `openai/gpt-6-luna#low` |\n", "", 1)
+			return strings.Replace(s, "| light | `haiku` |\n", "", 1)
 		}, "light"},
-		"no pi column": {func(s string) string {
-			s = strings.Replace(s, "| tier | claude | pi | opencode |", "| tier | claude | opencode |", 1)
-			s = strings.Replace(s, "| --- | --- | --- | --- |", "| --- | --- | --- |", 1)
-			for _, id := range []string{"pi-claude-cli/claude-opus-5", "pi-claude-cli/claude-sonnet-5", "pi-claude-cli/claude-haiku-4-5"} {
-				s = strings.Replace(s, " `"+id+"` |", "", 1)
-			}
+		"no claude column": {func(s string) string {
+			s = strings.Replace(s, "| tier | claude |", "| tier | other |", 1)
 			return s
-		}, "pi"},
-		"no opencode column": {func(s string) string {
-			s = strings.Replace(s, "| tier | claude | pi | opencode |", "| tier | claude | pi |", 1)
-			for _, id := range []string{"openai/gpt-6.1-sol#medium", "openai/gpt-6.1-terra#medium", "openai/gpt-6-luna#low"} {
-				s = strings.Replace(s, " `"+id+"` |", "", 1)
-			}
-			return strings.Replace(s, "| --- | --- | --- | --- |", "| --- | --- | --- |", 1)
-		}, "opencode"},
+		}, "claude"},
 		"an empty id": {func(s string) string {
-			return strings.Replace(s, "`openai/gpt-6.1-terra#medium`", " ", 1)
+			return strings.Replace(s, "| mid | `sonnet` |", "| mid |   |", 1)
 		}, "mid"},
 		"a duplicate tier row": {func(s string) string {
-			row := "| mid | `sonnet` | `pi-claude-cli/claude-sonnet-5` | `openai/gpt-6.1-terra#medium` |\n"
+			row := "| mid | `sonnet` |\n"
 			return strings.Replace(s, row, row+row, 1)
 		}, "duplicate"},
 		"no separator row": {func(s string) string {
-			return strings.Replace(s, "| --- | --- | --- | --- |\n", "", 1)
+			return strings.Replace(s, "| --- | --- |\n", "", 1)
 		}, "separator"},
 		"a duplicate runtime column": {func(s string) string {
-			s = strings.Replace(s, "| tier | claude | pi | opencode |", "| tier | claude | pi | pi |", 1)
+			s = strings.Replace(s, "| tier | claude |", "| tier | claude | claude |", 1)
+			s = strings.Replace(s, "| --- | --- |", "| --- | --- | --- |", 1)
+			s = strings.Replace(s, " `opus` |", " `opus` | `opus` |", 1)
+			s = strings.Replace(s, " `sonnet` |", " `sonnet` | `sonnet` |", 1)
+			s = strings.Replace(s, " `haiku` |", " `haiku` | `haiku` |", 1)
 			return s
 		}, "duplicate"},
 		"an id with a space": {func(s string) string {
-			return strings.Replace(s, "`openai/gpt-6.1-terra#medium`", "`openai/gpt 6#medium`", 1)
+			return strings.Replace(s, "| mid | `sonnet` |", "| mid | `son net` |", 1)
 		}, "mid"},
 		"the table outside its heading": {func(s string) string {
 			return strings.Replace(s, "## Tier table", "## Ids", 1)
@@ -116,7 +102,7 @@ func TestATableThatLacksATierOrARuntimeIsRefusedBeforeAnythingIsWritten(t *testi
 
 // A table of the same shape outside the `## Tier table` section is not the tier table.
 func TestOnlyTheTableUnderItsHeadingIsRead(t *testing.T) {
-	decoy := "Earlier prose.\n\n| tier | claude | pi | opencode |\n| --- | --- | --- | --- |\n| frontier | `bad` | `bad` | `bad` |\n| mid | `bad` | `bad` | `bad` |\n| light | `bad` | `bad` | `bad` |\n\n"
+	decoy := "Earlier prose.\n\n| tier | claude |\n| --- | --- |\n| frontier | `bad` |\n| mid | `bad` |\n| light | `bad` |\n\n"
 	root := seededRoot(t)
 	editModels(t, root, func(s string) string { return strings.Replace(s, "## Tier table", decoy+"## Tier table", 1) })
 
@@ -132,7 +118,7 @@ func TestOnlyTheTableUnderItsHeadingIsRead(t *testing.T) {
 // A table that cannot be used is a problem of parsing it, not of reading the file.
 func TestAMalformedTableIsReportedAsParsingNotReading(t *testing.T) {
 	root := seededRoot(t)
-	editModels(t, root, func(s string) string { return strings.Replace(s, "| --- | --- | --- | --- |\n", "", 1) })
+	editModels(t, root, func(s string) string { return strings.Replace(s, "| --- | --- |\n", "", 1) })
 
 	err := agentgen.Generate(root)
 
@@ -145,7 +131,7 @@ func TestAMalformedTableIsReportedAsParsingNotReading(t *testing.T) {
 // whose sources were read have nothing to report of their own, since the table is why they have no files.
 func TestAMalformedTableAndAMissingSourceAreReportedTogether(t *testing.T) {
 	root := seededRoot(t)
-	editModels(t, root, func(s string) string { return strings.Replace(s, "| --- | --- | --- | --- |\n", "", 1) })
+	editModels(t, root, func(s string) string { return strings.Replace(s, "| --- | --- |\n", "", 1) })
 	if err := os.Remove(filepath.Join(root, "roles", "builder", "body.md")); err != nil {
 		t.Fatal(err)
 	}
@@ -194,8 +180,8 @@ func TestTheHeadingAndRowsAreReadWithWindowsLineEndingsAndTrailingSpace(t *testi
 			if err != nil {
 				t.Fatalf("ReadModelTable: %v", err)
 			}
-			if got, _ := table.ID("light", "opencode"); got != "openai/gpt-6-luna#low" {
-				t.Errorf("ID(light, opencode) = %q", got)
+			if got, _ := table.ID("light", "claude"); got != "haiku" {
+				t.Errorf("ID(light, claude) = %q", got)
 			}
 		})
 	}
@@ -205,7 +191,7 @@ func TestTheHeadingAndRowsAreReadWithWindowsLineEndingsAndTrailingSpace(t *testi
 func TestAHeaderRowWithoutItsClosingPipeIsRefusedNotAPanic(t *testing.T) {
 	root := seededRoot(t)
 	editModels(t, root, func(s string) string {
-		return strings.Replace(s, "| tier | claude | pi | opencode |", "| tier | claude", 1)
+		return strings.Replace(s, "| tier | claude |", "| tier", 1)
 	})
 
 	if _, err := agentgen.ReadModelTable(root); err == nil || !strings.Contains(err.Error(), "separator") {
@@ -264,7 +250,7 @@ func TestAnIdWithBracketsOrAnAtSignIsReadAndWrittenVerbatim(t *testing.T) {
 	root := seededRoot(t)
 	editModels(t, root, func(s string) string {
 		s = strings.Replace(s, "| frontier | `opus` |", "| frontier | `opus[1m]` |", 1)
-		return strings.Replace(s, "| mid | `sonnet` | `pi-claude-cli/claude-sonnet-5` |", "| mid | `sonnet` | `pi-claude-cli/model@20250929` |", 1)
+		return strings.Replace(s, "| mid | `sonnet` |", "| mid | `model@20250929` |", 1)
 	})
 
 	table, err := agentgen.ReadModelTable(root)
@@ -278,8 +264,8 @@ func TestAnIdWithBracketsOrAnAtSignIsReadAndWrittenVerbatim(t *testing.T) {
 	if !strings.Contains(files["agents/shaper.md"], "\nmodel: opus[1m]\n") {
 		t.Errorf("the Claude file of the shaper does not carry the id verbatim:\n%s", files["agents/shaper.md"])
 	}
-	if !strings.Contains(files["pi/agents/builder.md"], "\nmodel: pi-claude-cli/model@20250929\n") {
-		t.Errorf("the Pi file of the builder does not carry the id verbatim:\n%s", files["pi/agents/builder.md"])
+	if !strings.Contains(files["agents/builder.md"], "\nmodel: model@20250929\n") {
+		t.Errorf("the Claude file of the builder does not carry the id verbatim:\n%s", files["agents/builder.md"])
 	}
 }
 

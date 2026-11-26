@@ -168,7 +168,7 @@ func generated(t *testing.T) string {
 func TestGenerateWritesTheClaudePiAndCodexFileOfEveryRole(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
-		for _, path := range []string{"agents/" + r.name + ".md", "pi/agents/" + r.name + ".md", "codex/agents/" + r.name + ".toml"} {
+		for _, path := range []string{"agents/" + r.name + ".md"} {
 			if data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path))); err != nil || len(data) == 0 {
 				t.Errorf("%s: (%d bytes, %v), want a file with something in it", path, len(data), err)
 			}
@@ -190,49 +190,13 @@ func TestTheClaudeFileOfARoleIsItsFrontmatterAndItsBody(t *testing.T) {
 	}
 }
 
-// The Pi file of a role has the frontmatter gentle-pi reads (name, description, a provider-prefixed
-// model, thinking and a comma list of tools, which stays one inline scalar) and the same body.
-func TestThePiFileOfARoleIsItsFrontmatterAndItsBody(t *testing.T) {
-	root := generated(t)
-	for _, r := range wantRoles {
-		t.Run(r.name, func(t *testing.T) {
-			want := "---\nname: " + r.name + "\ndescription: " + r.description + "\nmodel: " + r.piModel + "\nthinking: " + r.effort + "\ntools: " + r.piTools + "\n---\n\n" + wantBody(t, root, r)
-			if got := readText(t, filepath.Join(root, "pi", "agents", r.name+".md")); got != want {
-				t.Errorf("pi/agents/%s.md =\n%s\nwant\n%s", r.name, got, want)
-			}
-		})
-	}
-}
-
-// The Codex file of a role has the four fields of the design and no model (the parent passes it at
-// spawn, D14) and no tools (an agent file of Codex has no allowlist): its instructions are the body.
-func TestTheCodexFileOfARoleHasTheFourFieldsOfTheDesignAndTheBody(t *testing.T) {
-	root := generated(t)
-	for _, r := range wantRoles {
-		t.Run(r.name, func(t *testing.T) {
-			keys, values := decodeCodex(t, readText(t, filepath.Join(root, "codex", "agents", r.name+".toml")))
-			if want := []string{"name", "description", "developer_instructions", "model_reasoning_effort"}; strings.Join(keys, ",") != strings.Join(want, ",") {
-				t.Fatalf("keys = %v, want %v", keys, want)
-			}
-			for key, want := range map[string]string{
-				"name": r.name, "description": r.description, "model_reasoning_effort": r.effort,
-				"developer_instructions": wantBody(t, root, r),
-			} {
-				if values[key] != want {
-					t.Errorf("%s = %q, want %q", key, values[key], want)
-				}
-			}
-		})
-	}
-}
-
 // A role with no memorycard tool is not sent to memorycard by its instructions, in any of the three
 // files; a role with one keeps the line. Only the reviewer has none. No file sends a role to Engram.
 func TestARoleWithNoMemoryToolIsNotSentToMemorycardInAnyFile(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
 		t.Run(r.name, func(t *testing.T) {
-			for _, path := range []string{"agents/" + r.name + ".md", "pi/agents/" + r.name + ".md", "codex/agents/" + r.name + ".toml"} {
+			for _, path := range []string{"agents/" + r.name + ".md"} {
 				text := readText(t, filepath.Join(root, filepath.FromSlash(path)))
 				has := strings.Contains(text, "memorycard topic via mem_search, then mem_get") || strings.Contains(text, "memorycard id via mem_get")
 				if has != r.memory {
@@ -251,7 +215,7 @@ func TestARoleWithNoMemoryToolIsNotSentToMemorycardInAnyFile(t *testing.T) {
 func TestTheFilesOfTheRolesAreAsciiWithNoGeneratedHeader(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
-		for _, path := range []string{"agents/" + r.name + ".md", "pi/agents/" + r.name + ".md", "codex/agents/" + r.name + ".toml"} {
+		for _, path := range []string{"agents/" + r.name + ".md"} {
 			text := readText(t, filepath.Join(root, filepath.FromSlash(path)))
 			if strings.Contains(text, "<!--") || strings.Contains(strings.ToLower(text), "do not edit") {
 				t.Errorf("%s carries a generated-file header", path)
@@ -272,7 +236,7 @@ func TestTheFilesOfTheRolesAreAsciiWithNoGeneratedHeader(t *testing.T) {
 func TestNoRoleIsToldToCallAMemoryToolItDoesNotHold(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
-		for path, tools := range map[string]string{"agents/" + r.name + ".md": r.claudeTools, "pi/agents/" + r.name + ".md": r.piTools} {
+		for path, tools := range map[string]string{"agents/" + r.name + ".md": r.claudeTools} {
 			text := readText(t, filepath.Join(root, filepath.FromSlash(path)))
 			for line, names := range map[string][]string{memoryLine: {"mem_search", "mem_get"}, byIDLine: {"mem_get"}} {
 				if !strings.Contains(text, line) {
@@ -322,48 +286,6 @@ func TestThePiToolsOfEveryRoleAreNamesTheInstalledSourcesRegister(t *testing.T) 
 				t.Errorf("the Pi tools of %s name %q, which no installed source registers", r.name, tool)
 			}
 		}
-	}
-}
-
-// What the source of a role holds reaches the instructions of Codex whole, whatever characters it
-// has: backslashes, runs of quotation marks and a quotation mark before the end.
-func TestTheCodexInstructionsAreTheBodyWhateverCharactersItHolds(t *testing.T) {
-	root := seededRoot(t)
-	body := strings.Replace(readText(t, filepath.Join(root, "roles", "builder", "body.md")), "Artifacts are in English.", "A path C:\\work\\x, a run \"\"\"\"\"\" of quotes, one \"\" pair and a tab\there; the end is quoted: \"", 1)
-	if err := os.WriteFile(filepath.Join(root, "roles", "builder", "body.md"), []byte(body), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := agentgen.Generate(root); err != nil {
-		t.Fatalf("Generate: %v", err)
-	}
-
-	_, values := decodeCodex(t, readText(t, filepath.Join(root, "codex", "agents", "builder.toml")))
-
-	if values["developer_instructions"] != body {
-		t.Errorf("developer_instructions =\n%q\nwant\n%q", values["developer_instructions"], body)
-	}
-}
-
-// A character that TOML does not allow in a string cannot be written, and the generator says so
-// instead of writing a file that Codex would refuse.
-func TestARoleSourceWithAControlCharacterIsRefusedBeforeAnythingIsWritten(t *testing.T) {
-	for name, bad := range map[string]string{"a carriage return": "\r", "a bell": "\a", "an escape": "\x1b"} {
-		t.Run(name, func(t *testing.T) {
-			root := seededRoot(t)
-			body := readText(t, filepath.Join(root, "roles", "builder", "body.md")) + "x" + bad + "y\n"
-			if err := os.WriteFile(filepath.Join(root, "roles", "builder", "body.md"), []byte(body), 0o644); err != nil {
-				t.Fatal(err)
-			}
-
-			err := agentgen.Generate(root)
-
-			if err == nil || !strings.Contains(err.Error(), "builder") || !strings.Contains(err.Error(), "control character") {
-				t.Errorf("Generate error = %v, want one that names the role and the control character", err)
-			}
-			if _, statErr := os.Stat(filepath.Join(root, "agents")); statErr == nil {
-				t.Error("Generate wrote files although a source was refused")
-			}
-		})
 	}
 }
 

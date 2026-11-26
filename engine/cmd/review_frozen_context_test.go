@@ -28,7 +28,7 @@ func (w *reviewWorld) bindText() string {
 }
 
 func TestFrozenContextPrintsWhatLaunchHandsTheReviewerForTheBrief(t *testing.T) {
-	w := newLaunchWorld(t, false)
+	w := newLaunchWorld(t)
 	brief := "Review this candidate.\n\n" + w.bindText()
 	b := w.bind()
 	w.claude.stdout = reply(t, b, nil)

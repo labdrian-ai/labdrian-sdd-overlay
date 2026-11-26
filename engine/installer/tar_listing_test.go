@@ -21,7 +21,6 @@ func largeSnapshotFiles() map[string]string {
 		"files/home/labdrian/.claude/skills/skill-a/refs/notes.md": "# notes backup\n",
 		"files/home/labdrian/.claude/skills/shared/helper.md":      "# helper backup\n",
 		"files/home/labdrian/.claude/agents/GADU.md":               "# GADU claude backup\n",
-		"files/home/labdrian/.config/opencode/agents/GADU.md":      "# GADU opencode backup\n",
 		"files/home/labdrian/.claude/weird/SKILL.md":               "# weird backup\n",
 		"files/home/labdrian/.claude/skills/dup/SKILL.md":          "# dup backup\n",
 	}
@@ -40,7 +39,7 @@ func checkEverythingInTheListingWasFound(t *testing.T, run pinRun) {
 	}
 	for _, extracted := range []string{
 		"skills/skill-a/SKILL.md", "skills/skill-a/refs/notes.md", "skills/shared/helper.md",
-		"agents/GADU.md", "opencode/agents/GADU.md", "weird/SKILL.md", "skills/dup/SKILL.md",
+		"agents/GADU.md", "weird/SKILL.md", "skills/dup/SKILL.md",
 	} {
 		if !strings.Contains(run.Stdout, "extracted: "+extracted+"\n") {
 			t.Errorf("%s is in the snapshot and was not extracted:\n%s", extracted, run.Stdout)

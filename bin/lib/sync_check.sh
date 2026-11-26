@@ -8,15 +8,6 @@
 # Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
-# cmd_sync_check's --target pi output always includes a "pipkg check:
-# compared against ..." basis-disclosure line (via pipkg_sync_check_and_report,
-# R-006/R-007): "builtFrom ref <sha>" when the deployed package's recorded
-# commit was resolvable locally, "main; builtFrom <sha> is not resolvable
-# locally" on fallback, or "the worktree" when OVERLAY_DIR is not a git
-# repository at all. This is what closes #315: a feature branch with
-# unrelated changes no longer reports false drift, because the comparison
-# target is disclosed rather than silently assumed to be the current
-# checkout.
 cmd_sync_check() {
   # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
   cd "$OVERLAY_DIR"
@@ -55,40 +46,12 @@ cmd_sync_check() {
   release_version="$(resolve_latest_release_tag main "$check_origin")"
   [[ "$release_version" == "none" ]] && release_version="untagged"
 
-  # Set when the pi package target's sync-check is anything other than
-  # IN_SYNC -- not built, drifted, or (for a future package target with no
-  # real check yet) unsupported (R4-silent-package-skip): forces
-  # sync-check's own aggregate exit non-zero below, so pi's incompleteness
-  # cannot read as a clean, healthy report. Reachable both for an explicit
-  # --target pi and for pi riding along inside --target all.
-  local pi_stub_included=""
-
   for t in $(resolve_targets "$target_arg"); do
-    if ! is_copy_target "$t"; then
-      echo ""
-      echo "=== sync-check: $t ==="
-      if [[ "$t" == "pi" ]]; then
-        pipkg_sync_check_and_report || pi_stub_included=1
-      else
-        # R2-sync-check-success-without-check: "partial" without a
-        # VERDICT/SYNC_CHECK line a health check can key off read as "this
-        # ran and found nothing wrong". "unsupported" plus an explicit
-        # VERDICT line below make its incompleteness detectable the same
-        # way every other target's VERDICT line is.
-        echo "SYNC_CHECK:$t: unsupported -- package target without a lifecycle adapter"
-        package_target_stub_message "$t"
-        echo ""
-        echo "VERDICT:$t:UNSUPPORTED"
-        pi_stub_included=1
-      fi
-      continue
-    fi
-
     local tpath="${TARGET_PATHS[$t]}"
     echo ""
     echo "=== sync-check: $t ($tpath) ==="
 
-    if copies_skills "$t" && [[ ! -d "$tpath" ]]; then
+    if [[ ! -d "$tpath" ]]; then
       echo "SYNC_CHECK:$t: target dir not found at $tpath -- skipping"
       continue
     fi
@@ -202,9 +165,5 @@ cmd_sync_check() {
     fi
   done
 
-  # A run that included pi and only printed its stub reported nothing
-  # about pi's own health, and must not exit 0 as if it had
-  # (R4-silent-package-skip).
-  [[ -n "$pi_stub_included" ]] && return 1
   return 0
 }

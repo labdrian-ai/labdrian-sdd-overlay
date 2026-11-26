@@ -37,31 +37,18 @@ func artifactContents(t *testing.T, root string) map[string]string {
 	return files
 }
 
-// The table holds the Claude file of the foreman after the files of the eight roles, and no Pi or Codex
-// file for it.
-func TestTheForemanHasNoPiOrCodexFileAndItsClaudeFileFollowsTheRoles(t *testing.T) {
+// The table holds the Claude file of the foreman last, after the files of the eight roles and the classifier.
+func TestTheClaudeFileOfTheForemanComesLast(t *testing.T) {
 	root := seededRoot(t)
 	table, err := agentgen.Artifacts(root)
 	if err != nil {
 		t.Fatalf("Artifacts: %v", err)
 	}
-
-	var paths []string
-	for _, a := range table {
-		paths = append(paths, a.Path)
+	if at := table[len(table)-1].Path; at != "agents/foreman.md" {
+		t.Errorf("the last artifact is %q, want agents/foreman.md", at)
 	}
-	// The OpenCode files of the nine agents come after it (opencode_test.go), so the Claude file of the foreman
-	// is the tenth from the end.
-	if at := paths[len(paths)-10]; at != "agents/foreman.md" {
-		t.Errorf("the tenth artifact from the end is %q, want agents/foreman.md after the 24 files of the eight roles", at)
-	}
-	for _, p := range paths {
-		if p == "pi/agents/foreman.md" || p == "codex/agents/foreman.toml" {
-			t.Errorf("the table holds %s: the foreman has no Pi or Codex file", p)
-		}
-	}
-	if len(paths) != 35 {
-		t.Errorf("%d artifacts, want 35: the three files of each of the eight roles, the Claude files of the classifier and the foreman and the nine OpenCode files", len(paths))
+	if len(table) != 10 {
+		t.Errorf("%d artifacts, want 10: the Claude files of the eight roles, the classifier and the foreman", len(table))
 	}
 }
 

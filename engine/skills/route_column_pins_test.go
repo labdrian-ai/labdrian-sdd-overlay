@@ -116,19 +116,22 @@ func TestRouteTexts_NameEveryReasonADestIsEmpty(t *testing.T) {
 	for route := range skillRouteTargets {
 		wants = append(wants, route)
 	}
+	// The shell comment no longer names OpenCode: the overlay targets Claude Code alone.
+	wantsS := wants[1:]
 	for _, block := range []struct {
 		name, text string
 		found      bool
+		wants      []string
 	}{
-		{"block G (the Dest comment of engine/skills/routes.go)", blockG, okG},
-		{"block S (the dest column of bin/lib/manifest_routes.sh)", blockS, okS},
+		{"block G (the Dest comment of engine/skills/routes.go)", blockG, okG, wants},
+		{"block S (the dest column of bin/lib/manifest_routes.sh)", blockS, okS, wantsS},
 	} {
 		if !block.found {
 			t.Errorf("%s not found", block.name)
 			continue
 		}
 		lower := strings.ToLower(block.text)
-		for _, want := range wants {
+		for _, want := range block.wants {
 			if !strings.Contains(lower, strings.ToLower(want)) {
 				t.Errorf("%s does not say %q:\n%s", block.name, want, block.text)
 			}

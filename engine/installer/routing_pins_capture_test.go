@@ -37,9 +37,6 @@ func TestRoutingPins_CaptureCopiesTheLiveFilesOfManagedRows(t *testing.T) {
 	overlaytest.WriteFile(w.t, w.home, ".claude/skills/weird/SKILL.md", "# weird live\n")
 	pin(t, "capture/claude", pinRunText(w.run("capture", "--target", "claude")))
 	pin(t, "capture/claude-upstream", w.branchFiles("upstream"))
-	overlaytest.WriteFile(w.t, w.home, ".config/opencode/agents/GADU.md", "# GADU opencode live\n")
-	pin(t, "capture/opencode", pinRunText(w.run("capture", "--target", "opencode")))
-	pin(t, "capture/opencode-upstream", w.branchFiles("upstream"))
 }
 
 // writeSnapshot writes, at rel under the home of the world, a snapshot with a file for some of the
@@ -52,7 +49,6 @@ func writeSnapshot(t *testing.T, w *pinWorld, rel string) string {
 		"files/home/labdrian/.claude/skills/skill-a/refs/notes.md": "# notes backup\n",
 		"files/home/labdrian/.claude/skills/shared/helper.md":      "# helper backup\n",
 		"files/home/labdrian/.claude/agents/GADU.md":               "# GADU claude backup\n",
-		"files/home/labdrian/.config/opencode/agents/GADU.md":      "# GADU opencode backup\n",
 		"files/home/labdrian/.claude/weird/SKILL.md":               "# weird backup\n",
 		"files/home/labdrian/.claude/skills/dup/SKILL.md":          "# dup backup\n",
 	})

@@ -14,9 +14,9 @@ import (
 
 // Artifacts is the one table of what the generator emits: where each file goes under the
 // repository root and what it holds. Generate writes it and Check compares with it, and they are
-// the same files in the same order: the three of each role. The GADU persona is not in it: PR 5 of
+// the same files in the same order: the Claude file of each role. The GADU persona is not in it: PR 5 of
 // the design retired it, and with it the four files it projected.
-func TestArtifactsAreTheThreeFilesOfEachRoleAndNothingElseInTheOrderTheyAreWrittenAndReported(t *testing.T) {
+func TestArtifactsAreTheClaudeFileOfEachRoleAndNothingElseInTheOrderTheyAreWrittenAndReported(t *testing.T) {
 	got, err := agentgen.Artifacts(seededRoot(t))
 	if err != nil {
 		t.Fatalf("Artifacts: %v", err)
@@ -97,22 +97,8 @@ func TestEveryRoleSourceOfTheRepositoryIsProjected(t *testing.T) {
 		if !entry.IsDir() {
 			continue
 		}
-		paths := []string{"agents/" + entry.Name() + ".md", "pi/agents/" + entry.Name() + ".md", "codex/agents/" + entry.Name() + ".toml"}
-		if entry.Name() == "foreman" || entry.Name() == "classifier" {
-			// The parent of the chain has no Pi or Codex file (S5), and the classifier is for Claude Code
-			// alone (OD-7): the other two are asserted absent, and so is the OpenCode file of the classifier.
-			if projected[paths[1]] || projected[paths[2]] {
-				t.Errorf("roles/%s/ is projected to Pi or Codex, want no Pi or Codex file", entry.Name())
-			}
-			if entry.Name() == "classifier" && projected["opencode/agents/classifier.md"] {
-				t.Errorf("roles/classifier/ is projected to OpenCode, want no OpenCode file")
-			}
-			paths = paths[:1]
-		}
-		for _, path := range paths {
-			if !projected[path] {
-				t.Errorf("roles/%s/ has a source, and the generator emits no %s", entry.Name(), path)
-			}
+		if path := "agents/" + entry.Name() + ".md"; !projected[path] {
+			t.Errorf("roles/%s/ has a source, and the generator emits no %s", entry.Name(), path)
 		}
 	}
 }

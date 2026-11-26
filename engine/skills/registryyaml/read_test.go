@@ -572,7 +572,7 @@ func TestReadRegistry_RealRegistryHasKnowledgeIngestionEntry(t *testing.T) {
 	if entry.Install.DefaultScope != "global" {
 		t.Errorf("Install.DefaultScope = %q, want %q", entry.Install.DefaultScope, "global")
 	}
-	wantTargets := []string{"claude", "opencode", "codex", "pi"}
+	wantTargets := []string{"claude"}
 	if len(entry.Install.Targets) != len(wantTargets) {
 		t.Fatalf("Install.Targets = %v, want %v", entry.Install.Targets, wantTargets)
 	}

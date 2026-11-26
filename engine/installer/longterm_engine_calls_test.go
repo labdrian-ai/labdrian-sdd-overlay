@@ -145,9 +145,6 @@ func TestEngineCalls_UninstallWithoutAUsableBinaryReleasesEveryTargetWithoutUnre
 	w.runLongterm("longterm-mem", "uninstall", "--target", "all")
 	want := lines(
 		"installed-targets release --state-dir "+state+" --target claude",
-		"installed-targets release --state-dir "+state+" --target opencode",
-		"installed-targets release --state-dir "+state+" --target codex",
-		"installed-targets release --state-dir "+state+" --target pi",
 		"installed-targets assess --state-dir "+state,
 		"runtime uninstall --component longterm-mem --state-dir "+state,
 		"installed-targets retire --state-dir "+state+" --binary "+state+"/bin/longterm-mem",

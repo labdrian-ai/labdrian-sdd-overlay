@@ -56,11 +56,9 @@ func pinRegistryRun(t *testing.T, w *pinWorld, name string, run pinRun) {
 	pin(t, name, pinRunText(run)+w.showRegistry(w.registryPath()))
 }
 
-// skillsRoots are where each copy target keeps its skills, under the home of the world.
+// skillsRoots are where each target keeps its skills, under the home of the world.
 var skillsRoots = map[string]string{
-	"claude":   ".claude/skills",
-	"opencode": ".config/opencode/skills",
-	"codex":    ".codex/skills",
+	"claude": ".claude/skills",
 }
 
 // project is the directory the registry belongs to.

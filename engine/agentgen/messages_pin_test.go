@@ -18,16 +18,10 @@ import (
 func allPaths() []string {
 	var paths []string
 	for _, r := range wantRoles {
-		paths = append(paths, "agents/"+r.name+".md", "pi/agents/"+r.name+".md", "codex/agents/"+r.name+".toml")
+		paths = append(paths, "agents/"+r.name+".md")
 	}
-	// The foreman is the parent, not a role of the chain: it has a Claude file after the roles and no Pi or Codex file (S5), and the
-	// nine OpenCode files come last: the eight roles, then the foreman.
-	// The classifier, off the chain and for Claude Code alone, has its Claude file directly before the foreman's.
-	paths = append(paths, "agents/classifier.md", "agents/foreman.md")
-	for _, r := range wantRoles {
-		paths = append(paths, "opencode/agents/"+r.name+".md")
-	}
-	return append(paths, "opencode/agents/foreman.md")
+	// The classifier, off the chain, has its Claude file directly before the foreman's.
+	return append(paths, "agents/classifier.md", "agents/foreman.md")
 }
 
 const regenerate = "run: gentle-ai-overlay gadu-generate"
@@ -54,11 +48,11 @@ func TestCheckNamesEveryArtifactThatIsMissingInTheOrderOfTheTable(t *testing.T) 
 func TestCheckSaysWhichArtifactsAreStaleAndWhichCannotBeReadAndPassesTheOthers(t *testing.T) {
 	root := generated(t)
 	// The second is stale; the third cannot be read (a directory is where its file should be).
-	stale := filepath.Join(root, "pi", "agents", "builder.md")
+	stale := filepath.Join(root, "agents", "builder.md")
 	if err := os.WriteFile(stale, []byte("hand-edited\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	unreadable := filepath.Join(root, "codex", "agents", "builder.toml")
+	unreadable := filepath.Join(root, "agents", "shaper.md")
 	if err := os.Remove(unreadable); err != nil {
 		t.Fatal(err)
 	}
@@ -81,10 +75,10 @@ func TestCheckSaysWhichArtifactsAreStaleAndWhichCannotBeReadAndPassesTheOthers(t
 	if len(lines) != 3 || lines[0] != "generated agent artifacts are stale or missing:" {
 		t.Fatalf("Check error = %q, want its heading and two lines", err)
 	}
-	if want := "  pi/agents/builder.md: stale — committed content diverges from generator output (" + regenerate + ")"; lines[1] != want {
+	if want := "  agents/builder.md: stale — committed content diverges from generator output (" + regenerate + ")"; lines[1] != want {
 		t.Errorf("first problem = %q, want %q", lines[1], want)
 	}
-	if want := "  codex/agents/builder.toml: cannot read committed file: " + readErr.Error(); lines[2] != want {
+	if want := "  agents/shaper.md: cannot read committed file: " + readErr.Error(); lines[2] != want {
 		t.Errorf("second problem = %q, want %q", lines[2], want)
 	}
 }
@@ -117,14 +111,14 @@ func TestGenerateSaysWhichArtifactCouldNotBeWrittenAndWhy(t *testing.T) {
 // artifact: the Check of CI is what keeps the files of the roles what the generator writes.
 func TestCheckSaysWhichRoleFileIsStale(t *testing.T) {
 	root := generated(t)
-	edited := filepath.Join(root, "codex", "agents", "polisher.toml")
+	edited := filepath.Join(root, "agents", "polisher.md")
 	if err := os.WriteFile(edited, []byte("hand-edited\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	err := agentgen.Check(root)
 
-	want := "generated agent artifacts are stale or missing:\n  codex/agents/polisher.toml: stale — committed content diverges from generator output (" + regenerate + ")"
+	want := "generated agent artifacts are stale or missing:\n  agents/polisher.md: stale — committed content diverges from generator output (" + regenerate + ")"
 	if err == nil || err.Error() != want {
 		t.Errorf("Check error = %v\nwant\n%s", err, want)
 	}
@@ -167,7 +161,7 @@ func TestGenerateWritesEveryArtifactAndPutsBackWhatWasEdited(t *testing.T) {
 		}
 		first[p] = string(data)
 	}
-	if err := os.WriteFile(filepath.Join(root, "pi", "agents", "builder.md"), []byte("edited"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "agents", "builder.md"), []byte("edited"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 

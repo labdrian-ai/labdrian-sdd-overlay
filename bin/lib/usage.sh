@@ -13,10 +13,10 @@ Usage: labdrian <command> [options]
 
 Commands:
   bootstrap                        Initialize overlay repo and branches
-  capture [--target claude|opencode|codex] [--from-backup DIR]
+  capture [--target claude] [--from-backup DIR]
                                    Capture managed files from target (default: claude).
                                    Pushes the 'upstream' mirror branch to origin.
-  apply [--target claude|opencode|codex|pi|all]
+  apply [--target claude|all]
                                    Merge upstream and deploy to target(s) (default: all).
                                    Pushes 'main' to origin immediately after the merge, so a
                                    local apply never strands main ahead of origin.
@@ -24,15 +24,6 @@ Commands:
                                    with --component owner-rules, which writes only the owner rules
                                    block of ~/.claude/CLAUDE.md, never settings.json (install-hooks
                                    owns it); a failed install makes apply exit non-zero.
-                                   For codex it then runs 'engine runtime install --target codex',
-                                   which keeps the owner rules block in ~/AGENTS.md,
-                                   <codex root>/AGENTS.md and <codex root>/agents.md; a failed
-                                   install makes apply exit non-zero.
-                                   For opencode it runs 'engine runtime install --target opencode' the same
-                                   way, before the longterm-mem step: the plugins, opencode.json
-                                   and the AGENTS.md block that longterm-mem register reads.
-                                   A failed opencode install records no state for it, skips its
-                                   longterm-mem register, and makes apply exit non-zero.
                                    After a merge, run 'skills validate': each global skill the
                                    merge changed needs a human approval (see skills approve
                                    below), which an agent cannot give.
@@ -48,7 +39,7 @@ Commands:
                                    target's recorded version (up-to-date/behind/never deployed).
                                    Refreshes only cached tags/remote refs -- never a branch head,
                                    the working tree, target files, or state.
-  restore --target claude|opencode|codex [--list] [--backup TIMESTAMP]
+  restore --target claude [--list] [--backup TIMESTAMP]
                                    DESTRUCTIVE: rolls a single target back from one of its
                                    retained backups (up to 3, auto-pruned; default: most
                                    recent). Refuses --target all. --list shows retained
@@ -65,9 +56,9 @@ Commands:
                                    (from local main) and each target's recorded deployed
                                    version, naming any that are behind. Never-deployed
                                    targets are reported honestly, never fabricated.
-  status [--target claude|opencode|codex|pi|all]
+  status [--target claude|all]
                                    Show drift between repo and target(s) (default: all)
-  sync-check [--target claude|opencode|codex|pi|all] [--check-origin|--fetch]
+  sync-check [--target claude|all] [--check-origin|--fetch]
                                    Validate gentle-ai sync state per target (default: all).
                                    Also reports REPO_BEHIND_ORIGIN=<count|NA> on each VERDICT
                                    line: how many commits local main is behind this repo's own
@@ -90,10 +81,6 @@ Commands:
                                    reinstall writes the bare one back; re-run to wrap it). Re-run it after an
                                    upgrade that adds a hook family, then restart Claude Code
                                    to load the hooks.
-                                   If CODEX_HOME (default ~/.codex) already exists, merge
-                                   the Codex SessionStart memory-instructions hook into
-                                   hooks.json, with an atomic .bak backup. Trust it once
-                                   in the Codex TUI (/hooks, key t); config.toml is untouched.
                                    DELIBERATE ACTION — not called by 'apply'. Run once to
                                    activate; the hooks are INERT until this command runs.
                                    Also best-effort installs discovery tools (bat rg fd sd
@@ -103,16 +90,13 @@ Commands:
                                    (the review stop-hook on Stop and the builder guard
                                    on Agent among them),
                                    the bare "codegraph prompt-hook" command written back in place of its wrapper,
-                                   and our Codex SessionStart hook from CODEX_HOME/hooks.json
-                                   (default ~/.codex), leaving foreign bytes intact.
+                                   leaving foreign bytes intact.
   status-hooks                     Read-only check of overlay installation health: binary
                                    present, hooks wired, contract readable. Exits 0 if all
                                    OK, 1 if any check fails, 2 for warnings alone (a missing
                                    or drifted review stop-hook or builder guard is one,
                                    as is a codegraph prompt hook back to the bare command,
                                    until install-hooks is re-run).
-                                   Codex is reported only if its home exists; presence
-                                   does not prove trust (/hooks, key t). Read-only.
   doctor [--fix]                   Read-only host-toolchain preflight: checks go (required),
                                    gentle-ai, bat/rg/fd/sd/eza, the engine binary, and the
                                    skill-registry of the project, which the engine judges
@@ -121,7 +105,7 @@ Commands:
                                    --fix: after the checks, attempt to install any missing
                                    discovery tools (bat rg fd sd eza) via Homebrew (best-effort,
                                    non-fatal), then re-check and report the result.
-  skill-registry refresh [--cwd DIR] [--target claude|opencode|codex] [--no-repair]
+  skill-registry refresh [--cwd DIR] [--target claude] [--no-repair]
                                    Write the table of skills of .atl/skill-registry.md with
                                    the engine (registry refresh; no gentle-ai). --no-repair
                                    does nothing; --target is validated and has no other
@@ -244,7 +228,7 @@ Commands:
                                    nothing locked, when the registry it would lock does not exist.
   shaper <verb>                    Forward Shaper handoff verbs to the engine unchanged
                                    assess    read-only readiness (exit 0 ready, 3 draft, 2 invalid)
-                                   clearance record --stdin  store a human decision (Pi /shaper-clear)
+                                   clearance record --stdin  store a human decision
   roles <verb>                     Forward reusable-role handoff verbs to the engine unchanged.
                                    Roles are data only; no verb launches an agent or grants authority.
                                    validate --file PATH                       read-only: parse and validate one record
@@ -355,26 +339,20 @@ Commands:
                                              refused; print the outcome (verified or no-feature) and the features as
                                              JSON, store nothing
                                              (exit 0 verified or no-feature, 1 refused or error)
-                                   launch --runtime claude|codex --feature NAME --base REV --head REV --rows ID,ID --model MODEL [--cwd REPO]
-                                             the one verb that starts a reviewer, on Codex read-only and on Claude
+                                   launch --runtime claude --feature NAME --base REV --head REV --rows ID,ID --model MODEL [--cwd REPO]
+                                             the one verb that starts a reviewer, on Claude
                                              Code with no tool: read the brief
                                              from stdin, bind the candidate as review bind does and run
-                                             codex exec --sandbox read-only --model <model> --cd <worktree>
-                                             --skip-git-repo-check --ephemeral --ignore-user-config with the reviewer
-                                             instructions of the deployed Codex agent file (a missing one says run:
-                                             labdrian-overlay apply --target codex) and the brief, then record its
-                                             last message as review record does, printing what it prints;
-                                             with --runtime claude run instead one tool-free claude --print
+                                             one tool-free claude --print
                                              --strict-mcp-config in the worktree, its stdin the lean preamble (the JSON Schema of the reply; no agent file is read),
                                              a blank line, the brief and its
                                              ## Frozen context (changed paths line, git diff --no-renames -U3), and record
-                                             its stdout; --runtime must be claude or codex: on Pi the parent launches
-                                             the reviewer agent natively; --model is required; refused before the
+                                             its stdout; --runtime must be claude. --model is required; refused before the
                                              reviewer starts (exit 1): a candidate over the 150000-byte limit of one launch,
                                              and a brief that is empty, not UTF-8, or that does not name the full
                                              base, the full head, the diff_sha256 and the worktree path of the
-                                             binding; a codex that fails or leaves no last message is an error that
-                                             names codex and repeats what it printed on stderr, and nothing is
+                                             binding; a claude that fails or leaves no reply is an error that
+                                             names claude and repeats what it printed on stderr, and nothing is
                                              stored; a reply refused for its shape (a member missing, a value outside its
                                              enumeration, a location that is not path:line) is asked for again once,
                                              the brief followed by ## Your previous reply was refused and the refusal
@@ -457,7 +435,7 @@ Commands:
                                              second verdict, so only a new review result of the same head runs the
                                              check again, and review check refuses the head while the held result is
                                              stored: findings not checked
-                                   Only launch starts an agent, the reviewer on Codex; no other verb launches an
+                                   Only launch starts an agent, the reviewer; no other verb launches an
                                    agent or dispatches work.
   memory <verb>                    Forward memory-directive verbs to the engine unchanged.
                                    Read-only: no verb queries or writes memory; query execution
@@ -468,7 +446,7 @@ Commands:
                                              handoff-supplied directive, and print the plan as JSON
   workflow <verb>                  Forward standalone workflow lifecycle verbs to the engine unchanged.
                                    Local bookkeeping under $XDG_STATE_HOME/labdrian/workflows/<project>/<workflow>.jsonl;
-                                   no verb requires Gentle AI, gentle-pi, a runtime, memory, or auth (an
+                                   no verb requires Gentle AI, a runtime, memory, or auth (an
                                    unavailable dependency is recorded on the event, and one is recorded available
                                    only when its file or binary is seen by stat, never opened, run, or trusted), and no
                                    verb executes a workflow step or check (that is Phase 7).
@@ -526,16 +504,15 @@ Commands:
                                    Exit 0=clean, 1=stranded change found, 2=usage, 3=could not
                                    determine (an unreadable signal, an unreadable ledger, or a
                                    stale waiver); propagated unchanged from the guard.
-  gadu-generate [--check]          Regenerate the role agents (agents/<role>.md,
-                                   pi/agents/<role>.md, codex/agents/<role>.toml) from
+  gadu-generate [--check]          Regenerate the role agents (agents/<role>.md) from
                                    roles/<role>/body.md under OVERLAY_DIR. The verb keeps the
                                    name it had when the same run also wrote the GADU operator.
                                    Optional --check verifies freshness without writing.
   longterm-mem install|status|uninstall
-    [--target claude|opencode|codex|all] [--purge]
+    [--target claude|all] [--purge]
                                    Build (install only), copy to the fixed path
                                    $STATE_DIR/bin/longterm-mem, and report/record
-                                   per-runtime (claude, opencode, codex) MCP
+                                   MCP
                                    registration via the engine runtime lifecycle
                                    surface (D4, R-014/R-015). status/uninstall never
                                    build. The binary is removed only when --target
@@ -568,8 +545,6 @@ Commands:
 
 Targets:
   claude   → ~/.claude/skills
-  opencode → no skill copy (it reads ~/.claude/skills); its agents go to ~/.config/opencode/agents
-  codex    → ~/.codex/skills
 
 Hook activation notes:
   - 'labdrian apply' does NOT call install-hooks. Deploy of skills and hook

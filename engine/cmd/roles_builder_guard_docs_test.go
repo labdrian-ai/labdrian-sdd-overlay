@@ -184,9 +184,9 @@ func TestInstallHooksSummariesNameTheBuilderGuard(t *testing.T) {
 	}
 }
 
-// The shaper marks the tasks it designed, and the three role files carry the line.
+// The shaper marks the tasks it designed, and the role files carry the line.
 func TestTheShaperRoleFilesTellItToMarkTheTasksItDesigned(t *testing.T) {
-	for _, name := range []string{"roles/shaper/body.md", "agents/shaper.md", "pi/agents/shaper.md", "codex/agents/shaper.toml"} {
+	for _, name := range []string{"roles/shaper/body.md", "agents/shaper.md"} {
 		text := readRepositoryFile(t, name)
 		for _, want := range []string{"shaped: L<n>", "(<date>, shaper)", "never mark a task you did not design"} {
 			if !strings.Contains(text, want) {
@@ -197,9 +197,9 @@ func TestTheShaperRoleFilesTellItToMarkTheTasksItDesigned(t *testing.T) {
 }
 
 // The shaper writes the goal file the foreman's prompt names (T49, L147), and never rewrites one that exists; the role
-// body and the four generated shaper files carry both fragments.
+// body and the generated shaper file carry both fragments.
 func TestTheShaperRoleFilesTellItToWriteTheGoalTheForemanNames(t *testing.T) {
-	for _, name := range []string{"roles/shaper/body.md", "agents/shaper.md", "pi/agents/shaper.md", "codex/agents/shaper.toml", "opencode/agents/shaper.md"} {
+	for _, name := range []string{"roles/shaper/body.md", "agents/shaper.md"} {
 		text := readRepositoryFile(t, name)
 		for _, want := range []string{
 			"When the prompt names `odd/goals/<feature>.json`, write it as a Goal of version 3",

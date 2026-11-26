@@ -21,8 +21,8 @@ func overlayRoot(getenv func(string) string) (string, error) {
 }
 
 // runAgentgenGenerate implements the 'gadu-generate [--check]' subcommand.
-// Without --check: calls agentgen.Generate(repoRoot) to write all artifacts: the Claude, Pi and
-// Codex files of every role.
+// Without --check: calls agentgen.Generate(repoRoot) to write all artifacts: the Claude file of
+// every role.
 // With    --check: calls agentgen.Check(repoRoot)    to verify they are not stale.
 // Exits non-zero on error. OVERLAY_DIR must be set; the installed binary
 // cannot resolve the repo root reliably via os.Executable().
@@ -60,5 +60,5 @@ func runAgentgenGenerate(p process, d deps, args []string) {
 		p.exit(1)
 		return
 	}
-	fmt.Fprintln(p.stdout, "gadu-generate: agents/<role>.md, pi/agents/<role>.md, and codex/agents/<role>.toml written")
+	fmt.Fprintln(p.stdout, "gadu-generate: agents/<role>.md written")
 }

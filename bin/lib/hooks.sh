@@ -40,15 +40,6 @@ cmd_install_hooks() {
     --hook-command "$ENGINE_BINARY" \
     || die "merge-settings failed"
 
-  local codex_home="${CODEX_HOME:-$HOME/.codex}"
-  if [[ -d "$codex_home" ]]; then
-    "$ENGINE_BINARY" merge-codex-hooks \
-      --hooks "$codex_home/hooks.json" --hook-command "$ENGINE_BINARY" \
-      || die "merge-codex-hooks failed"
-    echo "Codex memory hooks (SessionStart, PreToolUse, PostToolUse) installed; trust each new or changed handler once in the Codex TUI (/hooks, key t): a handler whose matcher changed is replaced and runs again only once trusted."
-    echo "Upgrading from SessionStart alone needs two more trusts; existing SessionStart trust is unchanged; no trust state or config.toml is changed."
-  fi
-
   echo ""
   echo "install-hooks complete."
   echo "  binary  : $ENGINE_BINARY"
@@ -139,13 +130,6 @@ cmd_uninstall_hooks() {
     --settings "$settings_path" \
     --hook-command "$ENGINE_BINARY" \
     || die "uninstall-hooks failed"
-
-  local codex_home="${CODEX_HOME:-$HOME/.codex}"
-  if [[ -d "$codex_home" ]]; then
-    "$ENGINE_BINARY" uninstall-codex-hooks \
-      --hooks "$codex_home/hooks.json" --hook-command "$ENGINE_BINARY" \
-      || die "uninstall-codex-hooks failed"
-  fi
 
   echo ""
   echo "uninstall-hooks complete."

@@ -194,7 +194,7 @@ func TestGaduGenerateWritesTheArtifactsTheCheckThenAcceptsAndTheCheckRefusesThei
 	}
 
 	generated := agentgenRun(t, env)
-	if want := "gadu-generate: agents/<role>.md, pi/agents/<role>.md, and codex/agents/<role>.toml written\n"; generated.out.String() != want || len(generated.exits) != 0 || generated.err.Len() != 0 {
+	if want := "gadu-generate: agents/<role>.md written\n"; generated.out.String() != want || len(generated.exits) != 0 || generated.err.Len() != 0 {
 		t.Errorf("generate: stdout %q, stderr %q, exits %v; want %q and no exit", generated.out.String(), generated.err.String(), generated.exits, want)
 	}
 
@@ -214,7 +214,7 @@ func TestGaduGenerateWritesTheFilesOfTheRolesToo(t *testing.T) {
 		t.Fatalf("generate: stderr %q, exits %v", p.err.String(), p.exits)
 	}
 
-	for _, path := range []string{"agents/reviewer.md", "pi/agents/reviewer.md", "codex/agents/reviewer.toml", "codex/agents/delivery.toml"} {
+	for _, path := range []string{"agents/reviewer.md", "agents/delivery.md"} {
 		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(path))); err != nil {
 			t.Errorf("the command did not write %s: %v", path, err)
 		}

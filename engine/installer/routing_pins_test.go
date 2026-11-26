@@ -8,8 +8,8 @@ package installer_test
 // deployed files back, and routing_pins_manifest_test.go the manifests that are not ordinary.
 //
 // The manifest below has a row of every kind the script tells apart: a bare two-column row, an
-// explicit skill, an agent, an opencode-agent, the rows that are never deployed (an engine file, a
-// root file, an opencode-agent row outside opencode/agents/), a route the script does not know, a
+// explicit skill, an agent, the rows that are never deployed (an engine file, a
+// root file), a route the script does not know, a
 // row with a path and no tag, a path named twice, and a row whose source is not in the overlay.
 
 import (
@@ -30,8 +30,6 @@ skill-b/SKILL.md   custom
 shared/helper.md   managed   skill
 GADU.md   managed   agent
 claude-only.md   custom   agent
-opencode/agents/GADU.md   managed   opencode-agent
-other/stray.md   custom   opencode-agent
 engine/go.mod   managed
 skills.registry.yaml   custom
 weird/SKILL.md   managed   unknown-route
@@ -54,15 +52,13 @@ var pinFiles = map[string]string{
 	"skills/dup/SKILL.md":          "# dup\n",
 	"agents/GADU.md":               "# GADU claude\n",
 	"agents/claude-only.md":        "# claude only\n",
-	"opencode/agents/GADU.md":      "# GADU opencode\n",
 	"engine/go.mod":                "module engine\n",
 	"skills.registry.yaml":         "skills: []\n",
-	"other/stray.md":               "# stray\n",
 	"weird/SKILL.md":               "# weird at its repository path\n",
 }
 
 // pinCopyTargets are the targets that copy files, in the order `--target all` expands to.
-var pinCopyTargets = []string{"claude", "opencode", "codex"}
+var pinCopyTargets = []string{"claude"}
 
 // fullPinWorld is the world with the full manifest, a customization only 'main' has, and nothing
 // deployed.
@@ -123,7 +119,6 @@ func TestRoutingPins_StatusAndSyncCheckTellEachKindOfDrift(t *testing.T) {
 	}
 	// A file only main has, edited in place.
 	overlaytest.WriteFile(w.t, w.home, ".claude/skills/late/SKILL.md", "# late edited in place\n")
-	overlaytest.WriteFile(w.t, w.home, ".config/opencode/agents/GADU.md", "# GADU opencode edited in place\n")
 	for _, target := range pinCopyTargets {
 		pin(t, "status-drift/"+target, pinRunText(w.run("status", "--target", target)))
 		pin(t, "sync-check-drift/"+target, pinRunText(w.run("sync-check", "--target", target)))

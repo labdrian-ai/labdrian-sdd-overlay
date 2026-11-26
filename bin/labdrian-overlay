@@ -30,7 +30,6 @@ _modules=(
   deploy_state
   release
   backups
-  pi_package
   discovery_tools
   usage
   longterm_mem

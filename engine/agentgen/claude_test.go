@@ -7,10 +7,8 @@ import (
 	"testing"
 )
 
-// The body ClaudeInstructions reads out of the Claude file of every role is the body the generator wrote, the one
-// CodexInstructions reads out of the Codex file of the same role. The foreman and each Claude-only role have no Codex
-// file: their body is the source of roles/<name>/body.md as the role projects it, and a Claude-only role's file carries
-// notice comment lines before name: (T3c-f, L51).
+// The body ClaudeInstructions reads out of the Claude file of every role is the body the role projects from its source
+// roles/<name>/body.md, and a Claude-only role's file carries notice comment lines before name: (T3c-f, L51).
 func TestClaudeInstructionsIsTheBodyOfTheClaudeFileOfEveryRole(t *testing.T) {
 	artifacts, err := Artifacts(filepath.Join("..", ".."))
 	if err != nil {
@@ -20,27 +18,18 @@ func TestClaudeInstructionsIsTheBodyOfTheClaudeFileOfEveryRole(t *testing.T) {
 	for _, a := range artifacts {
 		files[a.Path] = a.Content
 	}
-	for _, r := range roles {
-		t.Run(r.name, func(t *testing.T) {
-			want, err := CodexInstructions([]byte(files["codex/agents/"+r.name+".toml"]))
-			if err != nil {
-				t.Fatal(err)
-			}
-			got, err := ClaudeInstructions([]byte(files["agents/"+r.name+".md"]))
-			if err != nil || got != want {
-				t.Errorf("ClaudeInstructions = %q, %v; want %q", got, err, want)
-			}
-		})
-	}
 	type projected struct {
 		name string
 		body func(source string) (string, error)
 	}
-	withoutCodex := []projected{{foreman.name, foreman.body}}
-	for _, r := range claudeOnlyRoles {
-		withoutCodex = append(withoutCodex, projected{r.name, r.body})
+	all := []projected{{foreman.name, foreman.body}}
+	for _, r := range roles {
+		all = append(all, projected{r.name, r.body})
 	}
-	for _, r := range withoutCodex {
+	for _, r := range claudeOnlyRoles {
+		all = append(all, projected{r.name, r.body})
+	}
+	for _, r := range all {
 		t.Run(r.name, func(t *testing.T) {
 			source, err := os.ReadFile(filepath.Join("..", "..", "roles", r.name, "body.md"))
 			if err != nil {

@@ -1,9 +1,9 @@
 package shelltest
 
 // `labdrian apply --target claude` runs `engine runtime install --target claude --component owner-rules`,
-// the one step codex and opencode share, so that the owner rules block of ~/.claude/CLAUDE.md is written and
+// so that the owner rules block of ~/.claude/CLAUDE.md is written and
 // nothing else of the Claude adapter (settings.json stays install-hooks' alone). The step cases use the
-// recording engine of apply_codex_runtime_test.go; the last test runs the whole command with the engine the
+// recording engine below; the last test runs the whole command with the engine the
 // tests build, on a sandbox home.
 
 import (
@@ -16,6 +16,14 @@ import (
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
+
+// recordingEngine appends its arguments and the checkout it was told about to "$RECORD" and answers
+// with the text and exit code of the case.
+const recordingEngine = `#!/bin/sh
+printf '%s|LABDRIAN_OVERLAY_DIR=%s|HOME=%s|CWD=%s\n' "$*" "$LABDRIAN_OVERLAY_DIR" "$HOME" "$(pwd)" >> "$RECORD"
+echo "$ANSWER"
+exit "$EXIT"
+`
 
 const claudeStepSnippet = `OVERLAY_DIR="$1"; ENGINE_BINARY="$2"; cd "$OVERLAY_DIR"
 rc=0; runtime_install_and_report claude || rc=$?; echo "exit: $rc"

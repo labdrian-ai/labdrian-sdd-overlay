@@ -22,21 +22,7 @@ const memoryLine = "Read every artifact the prompt locates (file path, or memory
 const byIDLine = "Read every artifact the prompt locates (file path, or memorycard id via mem_get) before acting. A missing required locator is a blocker: report it, never substitute another store."
 
 // The three tiers of the tier table (skills/role-chain/references/models.md), which holds the model id
-// of each tier for each runtime. Codex has no id there: its files omit the model, the parent passes it
-// at spawn (D14).
-//
-// What the Pi column holds, as verified when the ids were chosen. The Pi refs are ids of the provider
-// pi-claude-cli, which registers the Anthropic models of Pi (index.ts:200 of pi-claude-cli 0.10.0), and
-// all three are in the model list of Pi 1.3.0 on this machine. Only the mid one is the ref that was
-// run: it completed a native subagent_run on 2026-09-13 (Pi 0.85.1, gentle-pi 2.6.0), while an
-// "anthropic/*" (OAuth) or "openai-codex/*" model ends the child with "assistant reported an error",
-// and an absent model routes to "anthropic/claude-opus-4-8" (also fails). The frontier and light refs
-// are the same provider's ids of the same generation, assumed to complete one too; the live check of
-// the PR (PR 4 of the design, row "live check per runtime") is what proves them. Separately, the
-// pi-claude-cli bridge passes the agent's system prompt to a fresh Claude Code process via
-// --append-system-prompt-file: a ~7 KB prompt HANGS that child indefinitely, while a ~400-byte prompt
-// completes normally. That limit belongs to the bridge; the role files are well under it (the largest,
-// the reviewer's, is about 2 KB in October 2026), and a run of a ~2 KB prompt has not been measured.
+// of each tier on Claude Code.
 const (
 	tierFrontier = "frontier"
 	tierMid      = "mid"
@@ -50,19 +36,13 @@ type role struct {
 	// tier is the model tier of the role (models.md of skills/role-chain); the ids of each runtime come from
 	// the tier table there, not from this file.
 	tier string
-	// effort is how hard the role thinks, written once for the two runtimes that take it from the file:
-	// the thinking of Pi and the model_reasoning_effort of Codex. The owner set three tiers (per-role
-	// design v3, D15): frontier and mid think at medium, light at low. Both vocabularies also know max
-	// (gentle-pi 4.3.0: off, minimal, low, medium, high, xhigh, max; Codex 0.148.0: low, medium, high,
-	// xhigh, max, ultra). Medium is the parent's effort, and the parent is not a row of this table.
+	// effort is how hard the role thinks. The owner set three tiers (per-role design v3, D15): frontier
+	// and mid think at medium, light at low. The Claude file takes none, so it is recorded here only.
 	effort string
 	// tools are the tools of the role in the names of Claude Code, in the order its agent file lists
 	// them. The Claude files that existed before the generator are the oracle for these lists, byte
-	// for byte; the tools of Pi are made from them (piTools).
+	// for byte.
 	tools []string
-	// openCodeSkill keeps the skill tool of OpenCode for a role whose Claude list names no Skill tool: only the
-	// foreman, whose recorded OpenCode run loads a skill body in its session (S7, S13).
-	openCodeSkill bool
 }
 
 // claudeOnlyRole is a role with a Claude file alone, and the only kind of role that can carry a license
@@ -178,7 +158,6 @@ var foreman = role{
 	description: "Talks with the owner and drives the labdrian workflow: entry, the role chain and closure; writes only the feature document.",
 	tier:        tierFrontier,
 	// Its OpenCode file keeps the skill tool (S7): the recorded run of S13 loads a skill body in its session.
-	openCodeSkill: true,
 	tools: []string{
 		"Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent", "AskUserQuestion",
 		"mcp__memorycard__mem_search", "mcp__memorycard__mem_get", "mcp__memorycard__mem_save", "mcp__memorycard__mem_update",
@@ -204,45 +183,6 @@ var claudeOnlyRoles = []claudeOnlyRole{
 		origin:      "andresfrei/playbook",
 		licenseName: "MIT License",
 	},
-}
-
-// piToolNames translates a tool of Claude Code into the tool of Pi that does the same.
-//
-// Verified on 2026-10-22 by reading the installed sources (Pi 1.3.0, gentle-pi 4.3.0), not by running
-// Pi:
-//   - read, edit, write, bash, grep and find are built-in tools of Pi (docs/cli.md of pi-coding-agent
-//     lists them in --tools), and the agents gentle-ai installs for Pi name them
-//     (~/.pi/agent/agents/gentle-ai-worker.md). Glob is find.
-//   - the memorycard tools keep their MCP name, mcp__memorycard__<tool>. Verified on 2026-11-05 by
-//     reading pi-coding-agent 1.4.0: Pi registers every tool of an MCP server as mcp__<server>__<tool>
-//     (createMcpToolName in dist/extensions/mcp/tools.js), and memorycard is the server key
-//     "memorycard" of its mcp.json (~/.pi/agent/mcp.json). gentle-pi treats a requested tool whose
-//     name starts with mcp__ as an MCP tool it cannot check up front (extensions/gentle-agents.ts:338
-//     of gentle-pi 4.4.0). gentle-engram, which registered the Engram
-//     tools by their bare names (mem_search, ...), is no longer installed (2026-11-04), so the bare
-//     names would reach no tool.
-//   - gentle-pi has one native CodeGraph tool, codegraph, with the operations init, query and explore
-//     (extensions/codegraph-tools.ts:345). It has no explore-only form: the tool a role gets on Pi
-//     can also run init, which writes the .codegraph index of the workspace.
-//
-// Not verified: that the child process of a subagent loads gentle-pi and the memorycard server, so that
-// these tools exist there. gentle-pi reads the tools field as a comma list or a YAML list
-// (lib/agents-config.ts:173-177), passes it to the child as --tools (lib/agents-runner.ts:283-329),
-// and Pi drops a name it does not know without a word (the comment at lib/agents-runner.ts:241), which
-// is why a test pins every name to this set.
-var piToolNames = map[string]string{
-	"Read":  "read",
-	"Edit":  "edit",
-	"Write": "write",
-	"Glob":  "find",
-	"Grep":  "grep",
-	"Bash":  "bash",
-
-	"mcp__memorycard__mem_search":       "mcp__memorycard__mem_search",
-	"mcp__memorycard__mem_get":          "mcp__memorycard__mem_get",
-	"mcp__memorycard__mem_save":         "mcp__memorycard__mem_save",
-	"mcp__memorycard__mem_update":       "mcp__memorycard__mem_update",
-	"mcp__codegraph__codegraph_explore": "codegraph",
 }
 
 // sourcePath is where the source of the role is, as a slash-separated path under the repository root.
@@ -326,55 +266,13 @@ func (r role) body(source string) (string, error) {
 	return strings.Replace(source, memoryLine+"\n", "", 1), nil
 }
 
-// piTools is the tools field of the Pi file: the tools of the role in the names of Pi, in the order of
-// the Claude list, each once.
-func (r role) piTools() (string, error) {
-	var names []string
-	seen := map[string]bool{}
-	for _, tool := range r.tools {
-		name, ok := piToolNames[tool]
-		if !ok {
-			return "", fmt.Errorf("the tool %s of %s has no name on Pi", tool, r.name)
-		}
-		if !seen[name] {
-			seen[name] = true
-			names = append(names, name)
-		}
-	}
-	return strings.Join(names, ", "), nil
-}
-
-// project makes the three files of the role from its source: for Claude Code, Pi and Codex, in that
-// order.
+// project makes the Claude file of the role from its source.
 func (r role) project(source string, models ModelTable) ([]Artifact, error) {
-	claudeModel, err := models.ID(r.tier, runtimeClaude)
+	file, err := r.projectClaude(source, "", models)
 	if err != nil {
 		return nil, err
 	}
-	piModel, err := models.ID(r.tier, runtimePi)
-	if err != nil {
-		return nil, err
-	}
-	body, err := r.body(source)
-	if err != nil {
-		return nil, err
-	}
-	piTools, err := r.piTools()
-	if err != nil {
-		return nil, err
-	}
-	codex, err := r.codexFile(body)
-	if err != nil {
-		return nil, err
-	}
-	claude := r.claudeFile(claudeModel, "", body)
-	pi := "---\nname: " + r.name + "\ndescription: " + r.description + "\nmodel: " + piModel +
-		"\nthinking: " + r.effort + "\ntools: " + piTools + "\n---\n\n" + body
-	return []Artifact{
-		{Path: "agents/" + r.name + ".md", Content: claude},
-		{Path: "pi/agents/" + r.name + ".md", Content: pi},
-		{Path: "codex/agents/" + r.name + ".toml", Content: codex},
-	}, nil
+	return []Artifact{file}, nil
 }
 
 // claudeFile is the Claude agent file: the four keys of claudeKeys, a blank line and the body. A role
@@ -398,27 +296,4 @@ func (r role) projectClaude(source, notice string, models ModelTable) (Artifact,
 		return Artifact{}, err
 	}
 	return Artifact{Path: "agents/" + r.name + ".md", Content: r.claudeFile(model, notice, body)}, nil
-}
-
-// codexFile is the Codex agent file: the four fields of the design in the order it lists them, and no
-// model (the parent passes it at spawn, D14) and no tools (an agent file of Codex has no allowlist).
-func (r role) codexFile(body string) (string, error) {
-	name, err := tomlString(r.name)
-	if err != nil {
-		return "", err
-	}
-	description, err := tomlString(r.description)
-	if err != nil {
-		return "", err
-	}
-	instructions, err := tomlMultiline(body)
-	if err != nil {
-		return "", err
-	}
-	effort, err := tomlString(r.effort)
-	if err != nil {
-		return "", err
-	}
-	return "name = " + name + "\ndescription = " + description + "\ndeveloper_instructions = " + instructions +
-		"\nmodel_reasoning_effort = " + effort + "\n", nil
 }

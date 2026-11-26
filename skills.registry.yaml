@@ -8,8 +8,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
   - id: chained-pr
@@ -20,8 +18,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: comment-writer
@@ -32,8 +28,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: issue-creation
@@ -44,8 +38,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
   - id: systemic-issue-triage
@@ -58,8 +50,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: work-unit-commits
@@ -70,8 +60,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: cognitive-doc-design
@@ -82,8 +70,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: go-testing
@@ -94,8 +80,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: judgment-day
@@ -106,8 +90,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: skill-creator
@@ -118,8 +100,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: skill-improver
@@ -130,8 +110,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: skill-registry
@@ -142,8 +120,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
   - id: requirements-from-transcripts
@@ -154,9 +130,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: clarify-request
@@ -167,9 +140,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: adhd-output
@@ -180,9 +150,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: chat-thread-analyzer
@@ -193,9 +160,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: project-inception
@@ -206,9 +170,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: inception-pipeline
@@ -219,9 +180,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: project-manifest
@@ -232,9 +190,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: project-architect
@@ -245,9 +200,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: roadmap-maker
@@ -258,9 +210,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: sdd-time-estimation
@@ -271,9 +220,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: anti-generic-design
@@ -284,9 +230,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: knowledge-ingestion
@@ -297,9 +240,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: memory-plan
@@ -310,8 +250,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: procedural-candidates
@@ -322,8 +260,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: role-chain
@@ -334,8 +270,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: sweeper
@@ -346,8 +280,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: odd-feature-doc
@@ -358,8 +290,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: test-first
@@ -370,8 +300,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: security-audit
@@ -384,7 +312,5 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - codex
-        - pi
     lifecycle:
       updateStrategy: overlay-only

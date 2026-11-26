@@ -128,7 +128,6 @@ Last updated: <DAY>
 ## Sources scanned
 
 - $HOME/.claude/skills
-- $HOME/.codex/skills
 
 ## Contract
 
@@ -176,7 +175,6 @@ Last updated: <DAY>
 ## Sources scanned
 
 - $HOME/.claude/skills
-- $HOME/.codex/skills
 
 ## Contract
 
@@ -224,7 +222,6 @@ Last updated: <DAY>
 ## Sources scanned
 
 - $HOME/.claude/skills
-- $HOME/.codex/skills
 
 ## Contract
 
@@ -272,7 +269,6 @@ Last updated: <DAY>
 ## Sources scanned
 
 - $HOME/.claude/skills
-- $HOME/.codex/skills
 
 ## Contract
 
@@ -320,7 +316,6 @@ Last updated: <DAY>
 ## Sources scanned
 
 - $HOME/.claude/skills
-- $HOME/.codex/skills
 
 ## Contract
 
@@ -368,7 +363,6 @@ Last updated: <DAY>
 ## Sources scanned
 
 - $HOME/.claude/skills
-- $HOME/.codex/skills
 
 ## Contract
 
@@ -421,7 +415,7 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-ERROR: Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude|opencode|codex] [--no-repair] [--force] [--quiet] [--no-gitignore]
+ERROR: Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]
 --- gentle-ai
 (nothing)
 --- registry
@@ -431,7 +425,7 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-ERROR: Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude|opencode|codex] [--no-repair] [--force] [--quiet] [--no-gitignore]
+ERROR: Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]
 --- gentle-ai
 (nothing)
 --- registry
@@ -441,7 +435,7 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-ERROR: Unknown option: --frobnicate. Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude|opencode|codex] [--no-repair] [--force] [--quiet] [--no-gitignore]
+ERROR: Unknown option: --frobnicate. Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]
 --- gentle-ai
 (nothing)
 --- registry
@@ -451,17 +445,7 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-ERROR: Unknown target: vim. Valid: claude, opencode, codex, pi
---- gentle-ai
-(nothing)
---- registry
-(absent)
-@@@ refresh/refused-package-target
-exit 1
---- stdout
-(nothing)
---- stderr
-ERROR: --target pi is a package target with no gentle-ai skill-registry.md; only claude, opencode, codex are supported here
+ERROR: Unknown target: vim. Valid: claude
 --- gentle-ai
 (nothing)
 --- registry

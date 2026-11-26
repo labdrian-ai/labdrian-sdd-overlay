@@ -15,10 +15,10 @@ import (
 )
 
 // Each skill is registered as a global skill of the overlay's own (custom, updated by the overlay
-// alone), installed for the three runtimes the role agents run on: Claude Code, Codex and Pi, as
-// role-chain is. OpenCode is not among them: it is not a runtime in use. The approval record of each is
+// alone), installed for Claude Code, the only runtime of the overlay, as
+// role-chain is. The approval record of each is
 // the owner's (`skills approve`), so no test here asks for one.
-func TestOddRoleSkillsAreRegisteredAsGlobalOverlaySkillsForClaudeCodexAndPi(t *testing.T) {
+func TestOddRoleSkillsAreRegisteredAsGlobalOverlaySkillsForClaude(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(repoRoot(t), "skills.registry.yaml"))
 	if err != nil {
 		t.Fatalf("reading the registry of the repository: %v", err)
@@ -39,7 +39,7 @@ func TestOddRoleSkillsAreRegisteredAsGlobalOverlaySkillsForClaudeCodexAndPi(t *t
 				ID:        id,
 				Path:      id,
 				Source:    skills.Source{Type: "custom"},
-				Install:   skills.Install{DefaultScope: "global", Targets: []string{"claude", "codex", "pi"}},
+				Install:   skills.Install{DefaultScope: "global", Targets: []string{"claude"}},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "overlay-only"},
 			}}
 			if !reflect.DeepEqual(found, want) {

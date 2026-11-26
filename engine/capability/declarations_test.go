@@ -475,7 +475,7 @@ func TestSkillsClaimsStateWhereTheRoleAgentsGo(t *testing.T) {
 		{
 			capability.TargetCodex,
 			[]string{"Role agents go to ~/.codex/agents the same way", "No test observes Codex loading a skill or an agent"},
-			[]string{"installer:TestCodexAgentsLandInTheAgentsDirectoryOfCodexAndNowhereElse"},
+			[]string{"installer:TestApply_AgentsLandInNativeAgentDirs"},
 		},
 		{
 			capability.TargetPi,

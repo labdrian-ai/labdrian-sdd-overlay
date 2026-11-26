@@ -21,17 +21,12 @@ import (
 // repository.
 const modelsPath = "skills/role-chain/references/models.md"
 
-// The runtimes the generator needs an id for. The OpenCode column has no consumer yet: the OpenCode agent
-// files (T12) read it, and S18 keeps the one table complete from the start.
-const (
-	runtimeClaude   = "claude"
-	runtimePi       = "pi"
-	runtimeOpenCode = "opencode"
-)
+// The runtime the generator needs an id for. A column of another runtime in the table is read and ignored.
+const runtimeClaude = "claude"
 
 var (
 	requiredTiers    = []string{tierFrontier, tierMid, tierLight}
-	requiredRuntimes = []string{runtimeClaude, runtimePi, runtimeOpenCode}
+	requiredRuntimes = []string{runtimeClaude}
 )
 
 // ModelTable maps a tier and a runtime to a model id.

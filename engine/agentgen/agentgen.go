@@ -2,15 +2,11 @@
 // to the runtimes that host it.
 //
 // The role agents of per-role design v3 (roles.go) have one source each, roles/<role>/body.md under
-// the root of the repository, and one table of the frontmatter of each runtime. Each becomes four
-// files:
-//   - agents/<role>.md        (Claude Code agent file)
-//   - pi/agents/<role>.md     (Pi native subagent file, read by gentle-pi)
-//   - codex/agents/<role>.toml (Codex agent file)
-//   - opencode/agents/<role>.md (OpenCode agent file, opencode.go)
+// the root of the repository, and one table of the Claude Code frontmatter. Each becomes one file,
+// agents/<role>.md.
 //
-// The foreman, the parent of the roles, has one source too, roles/foreman/body.md, and two files,
-// agents/foreman.md and opencode/agents/foreman.md (S2, S5 of odd/tasks/labdrian-orchestrator-opencode.md).
+// The foreman, the parent of the roles, has one source too, roles/foreman/body.md, and one file,
+// agents/foreman.md.
 //
 // The Claude-only roles (claudeOnlyRoles, the classifier) have one source each and one file, agents/<role>.md:
 // they are off the role chain and hosted by Claude Code alone (OD-7 of odd/tasks/merge-playbook-into-sdd-overlay.md).
@@ -70,7 +66,7 @@ func (e *sourceError) Unwrap() error { return e.err }
 
 // build makes the whole table of what the generator emits for the repository at repoRoot, in the
 // order Generate writes it and Check reports it: for each role, in the order of its table, its
-// Claude, Pi and Codex files, then the Claude file of each Claude-only role, then the foreman's. The sources of the roles are read from repoRoot; a role whose source
+// Claude file, then the Claude file of each Claude-only role, then the foreman's. The sources of the roles are read from repoRoot; a role whose source
 // cannot be read or projected has no files in the table and is returned as a problem, so that the
 // caller can say all of them.
 func build(repoRoot string) (table []Artifact, problems []*sourceError) {
@@ -105,8 +101,6 @@ func build(repoRoot string) (table []Artifact, problems []*sourceError) {
 		}
 		return r.noticeComments(string(data)), true
 	}
-	// The OpenCode files come last, after the Claude file of the foreman: the eight roles, then the foreman.
-	var openCode []Artifact
 	for _, r := range roles {
 		data, ok := source(r)
 		if !ok || modelsErr != nil {
@@ -122,12 +116,6 @@ func build(repoRoot string) (table []Artifact, problems []*sourceError) {
 			continue
 		}
 		table = append(table, files...)
-		file, err := r.projectOpenCode(data, models)
-		if err != nil {
-			problems = append(problems, &sourceError{path: r.sourcePath(), verb: "projecting", err: err})
-			continue
-		}
-		openCode = append(openCode, file)
 	}
 	// The Claude-only roles come after the eight roles and before the foreman, with their Claude file alone (OD-7).
 	for _, r := range claudeOnlyRoles {
@@ -146,7 +134,7 @@ func build(repoRoot string) (table []Artifact, problems []*sourceError) {
 		}
 		table = append(table, file)
 	}
-	// The foreman comes after them, with its Claude file and its OpenCode file only (S5).
+	// The foreman comes after them, with its Claude file only.
 	if data, ok := source(foreman); ok && modelsErr == nil {
 		file, err := foreman.projectClaude(data, "", models)
 		if err == nil {
@@ -156,14 +144,8 @@ func build(repoRoot string) (table []Artifact, problems []*sourceError) {
 			problems = append(problems, &sourceError{path: foreman.sourcePath(), verb: "projecting", err: err})
 		} else {
 			table = append(table, file)
-			if file, err := foreman.projectOpenCode(data, models); err != nil {
-				problems = append(problems, &sourceError{path: foreman.sourcePath(), verb: "projecting", err: err})
-			} else {
-				openCode = append(openCode, file)
-			}
 		}
 	}
-	table = append(table, openCode...)
 	// The table is reported after the sources: without it no role can be projected, so nothing is returned
 	// for the roles whose sources were read.
 	if modelsErr != nil {
@@ -178,8 +160,7 @@ func build(repoRoot string) (table []Artifact, problems []*sourceError) {
 }
 
 // checkSkillsNamed fails when the body of the role names a skill, in the form "`<id>` skill", whose
-// SKILL.md is not in the repository. A role on OpenCode has no skill tool, so the adapter hands it
-// that file by path (roles.SkillsNamed); the body and the file have to agree before any file is written.
+// SKILL.md is not in the repository. The body and the file have to agree before any file is written.
 func checkSkillsNamed(repoRoot string, r role, body string) error {
 	for _, id := range vocabulary.SkillsNamed(body) {
 		path := "skills/" + id + "/SKILL.md"
@@ -191,8 +172,7 @@ func checkSkillsNamed(repoRoot string, r role, body string) error {
 }
 
 // Artifacts is the table of what the generator emits for the repository at repoRoot, in the order
-// Generate writes it and Check reports it: for each role, agents/<role>.md, pi/agents/<role>.md and
-// codex/agents/<role>.toml, then agents/<role>.md of each Claude-only role.
+// Generate writes it and Check reports it: for each role, agents/<role>.md, then agents/<role>.md of each Claude-only role.
 //
 // Each call builds the table afresh, so no caller can change what the next one sees. It fails when
 // the source of a role cannot be read or projected.
