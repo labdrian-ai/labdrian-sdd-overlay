@@ -12,12 +12,8 @@ import (
 )
 
 const (
-	actualsSchemaRelPath             = "skills/_shared/actuals-record.schema.json"
-	timeEstimationSkillRelPath       = "skills/sdd-time-estimation/SKILL.md"
-	inceptionPipelineSkillRelPath    = "skills/inception-pipeline/SKILL.md"
-	inceptionClosureReferenceRelPath = "skills/inception-pipeline/references/closure-feedback.md"
-	roadmapMakerSkillRelPath         = "skills/roadmap-maker/SKILL.md"
-	correctedActualsFixtureRelPath   = "engine/skills/testdata/corrected-actuals-sync-check-repo-behind-origin.json"
+	actualsSchemaRelPath           = "skills/_shared/actuals-record.schema.json"
+	correctedActualsFixtureRelPath = "engine/skills/testdata/corrected-actuals-sync-check-repo-behind-origin.json"
 	// correctedActualsSkillsValidateOndiskGateFixtureRelPath mirrors Engram obs #2789
 	// (sdd/skills-validate-ondisk-gate/actuals, revision 3) so spec.md scenario 14
 	// ("Measured record re-based when both anchors resolve") is guarded by a committed
@@ -93,24 +89,6 @@ func TestActualsInstrumentationContract(t *testing.T) {
 		if _, ok := schema.Properties["total_wall_clock_hours"]; !ok {
 			t.Fatal("schema must still declare property total_wall_clock_hours (R-021 removes it from required only, not from properties)")
 		}
-
-		// The schema relaxation alone does not prove closure-feedback actually WRITES the
-		// record when total_wall_clock_hours is unresolved (spec.md scenarios "A cycle
-		// missing t0 still produces a usable record" and "Neither anchor resolves": "every
-		// other resolved field is still written"). This shipped behavioral clause in
-		// SKILL.md's Validate step was entirely unpinned before this batch: deleting it, or
-		// inverting it to the all-or-nothing rule R-021 exists to abolish, left the whole
-		// suite green (verify round 4, W1). Pinned at its unique site — both substrings
-		// occur exactly once in the file.
-		skill := readRepoFile(t, repoRoot, inceptionClosureReferenceRelPath)
-		for _, want := range []string{
-			"`total_wall_clock_hours` is validly absent when its anchors do not resolve (R-021)",
-			"every other resolved field is still required",
-		} {
-			if !strings.Contains(skill, want) {
-				t.Fatalf("closure-feedback Validate step must contain %q (R-021 write-anyway clause)", want)
-			}
-		}
 	})
 
 	t.Run("R015_R006_R007_R008_checkpoint_count_description", func(t *testing.T) {
@@ -120,164 +98,6 @@ func TestActualsInstrumentationContract(t *testing.T) {
 		}
 		if strings.Contains(schema, "LOWER BOUND") {
 			t.Fatal("checkpoint_count description must drop the structural LOWER BOUND framing")
-		}
-	})
-
-	t.Run("R006_R007_R015_inception_round_trip_and_explicit_zero", func(t *testing.T) {
-		skill := readRepoFile(t, repoRoot, inceptionClosureReferenceRelPath)
-		for _, want := range []string{
-			"one unit per distinct human round-trip reply",
-			"explicitly zero",
-		} {
-			if !strings.Contains(skill, want) {
-				t.Fatalf("closure-feedback must contain %q", want)
-			}
-		}
-		if strings.Contains(skill, "is a structural lower bound, not a complete count") {
-			t.Fatal("closure-feedback must drop the structural-lower-bound framing")
-		}
-	})
-
-	t.Run("R016_R017_R018_closure_feedback_anchor_prose", func(t *testing.T) {
-		skill := readRepoFile(t, repoRoot, inceptionClosureReferenceRelPath)
-		for _, want := range []string{
-			// D4: boundary co-move, archive → merge.
-			"through merge",
-			// D2 REVISION 3: the anchor is recorded in a versioned artifact at
-			// delivery — landing_commit + approved_tree — and is verifiable
-			// rather than merely asserted.
-			"landing_commit",
-			"approved_tree",
-			"verifiable rather than merely asserted",
-			// D2 REVISION 3: a mis-recorded anchor is rejected, not trusted
-			// (R-017 scenario "A mis-recorded anchor is rejected, not trusted").
-			// Pinned as the operative rejection clause rather than a bare word,
-			// because a bare pin cannot distinguish the RULE from any sentence
-			// that merely names the outcome. Note the case-collision rationale
-			// this comment used to give was wrong: strings.Contains is
-			// case-sensitive, uppercase "REJECTED" occurs exactly once in the
-			// shipped prose, and the "verified, self-asserted, rejected, or
-			// absent" sentence spells it lowercase, so it could never have
-			// satisfied a bare uppercase pin. The operative-clause pin is still
-			// the right shape — it binds the rule's own wording, not the
-			// vocabulary — only the stated reason needed correcting.
-			"the anchor is REJECTED, t1 is omitted, and the mismatch is disclosed in `variance_vs_plan`",
-			// D2 REVISION 3: the exact verification command, previously unpinned
-			// entirely — the design's Threat Matrix claimed RED coverage for the
-			// shipped git command shape that did not exist (verify round 3, W3).
-			"`git show -s --format=%T <landing_commit>` MUST equal the recorded `approved_tree`",
-			// D2 REVISION 3: a tree verifies a commit, it never discovers one.
-			// Pin the operative clause, not the bare word "earliest": that word
-			// survives whether the rule is stated or negated, so pinning it alone
-			// is vacuous — it passed unchanged while the rule was inverted.
-			"**verify** a commit, never to **discover** one",
-			// A shared tree cannot identify a landing commit; it is omitted, not guessed.
-			"the anchor is ambiguous",
-			// Phase 13 (orchestrator finding, verify round 6 W2): `approved_tree`
-			// was previously synthesized from `landing_commit`'s own tree when no
-			// review ran, making the mandated check compare a value against
-			// itself — structurally unfailable, so reporting it as "verified" was
-			// a fabricated assurance. `approved_tree` is now recorded ONLY when
-			// an independent receipt exists. Pinned as the operative rule clause,
-			// not a bare word, so the pin cannot survive the tautology's return.
-			"`approved_tree` MUST NOT be recorded at all",
-			// Phase 13: a no-review anchor still measures — it is USED, just
-			// never independently checked — recorded as self-asserted, not
-			// verified. This is the third outcome state this batch adds.
-			"the anchor is recorded as **self-asserted**: used, but with no independent authority to check it against",
-			// Phase 13: the resolution-outcome vocabulary itself, so a reader can
-			// never mistake a self-asserted anchor for a verified one. Pinned as
-			// the full four-way enumeration, not the bare word "self-asserted",
-			// so a rewrite that drops one of the other three states also fails.
-			"verified, self-asserted, rejected, or absent",
-			// D3: the archive-report section both stores must carry. Pinned as the
-			// operative Execute-item clause, not the bare heading name: "Cycle
-			// Timestamps" alone occurs at two sites (this Execute item and the
-			// Gotchas carve-out reference), so deleting the Execute item in full
-			// left the bare pin green — mutation-proven non-covering.
-			"Append a NEW closure-feedback Log entry containing a fenced Markdown block with a `## Cycle Timestamps` heading",
-			// D1: t0 is read from the typed field, never the rendered footer.
-			"typed `created_at` field",
-			// D1: typed provider metadata selects the exact topic, never a rendered footer parse.
-			"provider exposes typed creation metadata",
-			// D1: a pipeline-state observation with no topic_key is unresolvable.
-			"no `topic_key`",
-			// D1b: t0 falls back to the earliest created_at among the change's own
-			// observations when no pipeline-state observation exists — a change
-			// entered directly at SDD never runs inception-pipeline, and this is the
-			// exact path this very change takes at its own closure. Previously
-			// unpinned entirely.
-			"t0 falls back to the earliest `created_at` among the change",
-			"otherwise omit unresolved elapsed time and disclose why under R-021",
-			// D4: post-merge archive-authorization lag is excluded from
-			// checkpoint_count's boundary (R-003/4/5 scenario "Post-merge
-			// bookkeeping replies do not count"). Pinned as the operative
-			// checkpoint_count clause, not the bare word "bookkeeping": that word
-			// also appears on the unrelated total_wall_clock_hours sentence, so the
-			// bare pin survived deletion of this clause — mutation-proven
-			// non-covering.
-			"excluded from this count as post-boundary bookkeeping",
-			// D3: the append-only carve-out to closure-feedback's own "do not modify
-			// hop outputs" rule (it read "engine outputs" while the SDD engine wrote the
-			// archive report; on the role chain the delivery hop writes it, ADR C13-S0).
-			// Pinned as the operative Execute-item-3 clause,
-			// not the bare phrase "append-only carve-out": that phrase also
-			// appears in the unrelated Gotchas cross-reference sentence, so the
-			// bare pin survived deletion of the Execute item itself —
-			// mutation-proven non-covering (verify round 3, W2).
-			"a named, delimited, append-only carve-out to closure-feedback's own \"do NOT modify hop outputs\" rule",
-		} {
-			if !strings.Contains(skill, want) {
-				t.Fatalf("closure-feedback must contain %q", want)
-			}
-		}
-		for _, forbidden := range []string{
-			"through archive",
-			// D2 REVISION 3 removes the receipt-bound/path-scan two-rule
-			// resolution outright — neither name may survive anywhere in the
-			// prose, and "first-parent" scanning specifically must not
-			// reappear as a t1 resolution mechanism (design.md D2 revision 3,
-			// "No heuristic fallback").
-			"receipt-bound",
-			"path-scan",
-			"first-parent",
-			// C1 (round 2): the abolished positional/earliest-carrier resolution
-			// rule — "the earliest commit on the default branch carrying that
-			// tree MUST be chosen" — inverted the ratified "verify, never
-			// discover" rule. This is the structural guard work unit 4 adds so
-			// the rule cannot silently re-invert: nothing previously bound this
-			// FORBID list to positional-resolution language at all.
-			"carrying that tree MUST be chosen",
-			// Phase 13: the abolished tautological definition of `approved_tree`
-			// — "the receipt's final_candidate_tree when review ran... otherwise
-			// landing_commit's own tree" — made the mandated verification check
-			// compare a value against itself, so it could never fail. Pinned by
-			// its exact retired substring so this specific defect class cannot
-			// silently return under a differently-worded FORBID list.
-			"otherwise `landing_commit`'s own tree",
-		} {
-			if strings.Contains(skill, forbidden) {
-				t.Fatalf("closure-feedback must not retain the abolished D2 phrase %q", forbidden)
-			}
-		}
-	})
-
-	t.Run("R019_compute_time_deferral_rationale", func(t *testing.T) {
-		// R-019: the three compute-time fields' deferral reason must be stated
-		// in shipped documentation, not only in this change's own proposal/spec
-		// (verify's C3 finding: the rationale existed nowhere else).
-		skill := readRepoFile(t, repoRoot, inceptionClosureReferenceRelPath)
-		for _, want := range []string{
-			"implementation_hours",
-			"review_gate_hours",
-			"post_review_fix_hours",
-			"session-transient",
-			"no timestamp fields",
-			"no structured subagent durations",
-		} {
-			if !strings.Contains(skill, want) {
-				t.Fatalf("closure-feedback must state the R-019 compute-time deferral rationale, missing %q", want)
-			}
 		}
 	})
 
@@ -407,72 +227,6 @@ func TestActualsInstrumentationContract(t *testing.T) {
 		} {
 			if !strings.Contains(variance, want) {
 				t.Fatalf("fixture variance_vs_plan must contain %q", want)
-			}
-		}
-	})
-
-	t.Run("R001_R002_three_units_never_blended", func(t *testing.T) {
-		skill := readRepoFile(t, repoRoot, timeEstimationSkillRelPath)
-		hardRules := markdownSectionBody(t, skill, timeEstimationHardRulesHeading)
-		// Scoped to the R-001/R-002 list item itself: "agent-compute-time" also appears in
-		// other Hard Rules bullets, so a section-wide substring search could not detect the
-		// three-unit naming being dropped from this rule.
-		rule := markdownListItemContaining(t, hardRules, timeEstimationHardRulesHeading, "R-001/R-002")
-		for _, want := range []string{
-			"R-001/R-002",
-			// All three units must be named explicitly, not merely alluded to.
-			"agent-compute-time",
-			"elapsed-calendar-time",
-			"human-confirmation-checkpoint-count",
-			"never summed or averaged into one figure",
-			// The rewritten skill (OD2, 2026-10-22) emits one time unit: the shaper's
-			// `estimates[]` minutes. The rule binds them to agent-compute-time so a
-			// handoff range cannot be read as a calendar ETA or a checkpoint count.
-			// Neither phrase exists in the retired body.
-			"`low_minutes`/`high_minutes`",
-			"agent-compute-time only",
-			"never a calendar ETA",
-		} {
-			if !strings.Contains(rule, want) {
-				t.Fatalf("%s R-001/R-002 rule must contain %q, got %q", timeEstimationHardRulesHeading, want, rule)
-			}
-		}
-	})
-
-	t.Run("inception_row_fills_the_entry_estimate_cache", func(t *testing.T) {
-		// The entry contract requires estimate.planned_range_hours and complexity
-		// (skills/_shared/entry-contract.schema.json); after the rewrite the skill is their
-		// only producer, so its Decision Gates must carry an inception row that states the
-		// derivation instead of leaving inception-pipeline to invent them (owner, 2026-10-22).
-		skill := readRepoFile(t, repoRoot, timeEstimationSkillRelPath)
-		gates := markdownSectionBody(t, skill, "## Decision Gates")
-		var row string
-		for _, line := range strings.Split(gates, "\n") {
-			if strings.HasPrefix(line, "| inception |") {
-				row = line
-				break
-			}
-		}
-		if row == "" {
-			t.Fatalf("Decision Gates must have a row starting with %q, got %q", "| inception |", gates)
-		}
-		for _, want := range []string{"`planned_range_hours`", "`complexity`", "`no-actuals n=0`", "pieces"} {
-			if !strings.Contains(row, want) {
-				t.Fatalf("Decision Gates inception row must contain %q, got %q", want, row)
-			}
-		}
-	})
-
-	t.Run("R013_roadmap_maker_no_compute_time_source_invariant", func(t *testing.T) {
-		// This FORBID-list guards the R-013 tracking-line source invariant in the
-		// rewritten roadmap entry; it is not RED coverage for R-013.
-		skill := readRepoFile(t, repoRoot, roadmapMakerSkillRelPath)
-		for _, forbidden := range []string{
-			"total_wall_clock_hours", "checkpoint_count", "implementation_hours",
-			"review_gate_hours", "post_review_fix_hours",
-		} {
-			if strings.Contains(skill, forbidden) {
-				t.Fatalf("roadmap-maker must not source tracking-line data from %q", forbidden)
 			}
 		}
 	})
@@ -624,9 +378,6 @@ func TestAbolishedVocabularySweptFromCurrentSections(t *testing.T) {
 		for _, path := range []string{
 			proposalRelPath,
 			specRelPath,
-			inceptionPipelineSkillRelPath,
-			inceptionClosureReferenceRelPath,
-			timeEstimationSkillRelPath,
 			actualsSchemaRelPath,
 			correctedActualsFixtureRelPath,
 			correctedActualsSkillsValidateOndiskGateFixtureRelPath,
@@ -689,13 +440,12 @@ func TestReviewLensCountIsCountedFromTheRowsOfTheStoredResults(t *testing.T) {
 // TestTheDocumentedCallsOfTheActualsValidatorGiveItTheRepositoryRoot pins what own-rdd T10 (S13) moves in the two
 // places that tell the closing agent how to run the validator. The validator now requires --repo, the root that holds
 // the stored results review_lens_count is held to, and refuses a call without it as a usage error, so a document that
-// leaves it out would stop every closure. Each call is read where its document writes it (the fenced block of the
-// inception-pipeline skill, the inline code of the shared contracts) and must carry the schema, the instance and the
+// leaves it out would stop every closure. Each call is read where its document writes it (the inline code of the shared contracts) and must carry the schema, the instance and the
 // root the document already computes for the other two paths.
 func TestTheDocumentedCallsOfTheActualsValidatorGiveItTheRepositoryRoot(t *testing.T) {
 	repoRoot := actualsInstrumentationRepoRoot(t)
 	const start = `go run -C "$root/tools/actuals-record-validator" .`
-	for _, rel := range []string{inceptionClosureReferenceRelPath, "skills/_shared/pre-sdd-contracts.md"} {
+	for _, rel := range []string{"skills/_shared/pre-sdd-contracts.md"} {
 		t.Run(rel, func(t *testing.T) {
 			text := readRepoFile(t, repoRoot, rel)
 			at := strings.Index(text, start)

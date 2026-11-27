@@ -1,10 +1,10 @@
 # Models
 
-Three tiers. You, the parent that launches the roles, are frontier at medium effort. You are not a generated role file.
+Three tiers. You, the main session that launches the roles, are frontier at medium effort. You are not a generated role file.
 
-- Frontier, medium: comprehension, reasoning, and high-complexity work. shaper, reviewer, verifier. Claude alias `opus`.
-- Mid, medium: development, polishing, exploration, sweeps. builder, polisher, prototyper, sweeper, classifier. Claude alias `sonnet`.
-- Light, low: delivery and repetitive low-reasoning work. delivery. Claude alias `haiku`.
+- Frontier, medium: comprehension, reasoning, and high-complexity work. reviewer, verifier. Claude alias `opus`.
+- Mid, medium: development and sweeps. builder, sweeper. Claude alias `sonnet`.
+- Light, low: repetitive low-reasoning work. No role uses it today. Claude alias `haiku`.
 
 The agent file names the model. A per-launch `model` still overrides it: the second blind review, a refusal retry, and judgment-day's second judge.
 

@@ -182,41 +182,6 @@ func TestInstallHooksSummariesNameTheBuilderGuard(t *testing.T) {
 	}
 }
 
-// The shaper marks the tasks it designed, and the role files carry the line.
-func TestTheShaperRoleFilesTellItToMarkTheTasksItDesigned(t *testing.T) {
-	for _, name := range []string{"roles/shaper/body.md", "agents/shaper.md"} {
-		text := readRepositoryFile(t, name)
-		for _, want := range []string{"shaped: L<n>", "(<date>, shaper)", "never mark a task you did not design"} {
-			if !strings.Contains(text, want) {
-				t.Errorf("%s does not say %q", name, want)
-			}
-		}
-	}
-}
-
-// The shaper writes the goal file the foreman's prompt names (T49, L147), and never rewrites one that exists; the role
-// body and the generated shaper file carry both fragments.
-func TestTheShaperRoleFilesTellItToWriteTheGoalTheForemanNames(t *testing.T) {
-	for _, name := range []string{"roles/shaper/body.md", "agents/shaper.md"} {
-		text := readRepositoryFile(t, name)
-		for _, want := range []string{
-			"When the prompt names `odd/goals/<feature>.json`, write it as a Goal of version 3",
-			"Copy `version`, `project_id`, `goal_id` and `memory_directive` verbatim from the `labdrian workflow goal-base` output the prompt holds",
-			"without that output, write no goal and report it as a blocker",
-			"never add a source or a key",
-			"`constraints`, `non_goals` and `acceptance_criteria` are JSON arrays of strings and `objective`, `scope`, `runtime_scope` and `delivery_boundary` are strings",
-			"never rewrite a goal file that exists: report it",
-		} {
-			if !strings.Contains(text, want) {
-				t.Errorf("%s does not say %q", name, want)
-			}
-		}
-		if strings.Contains(text, "odd/goals/labdrian-orchestrator-opencode.json") {
-			t.Errorf("%s names a goal file of this repository", name)
-		}
-	}
-}
-
 // A Goal written as the shaper's sentence says (its keys in order, version, project_id, goal_id and memory_directive
 // copied verbatim from the output of 'workflow goal-base', L152) is accepted by goal.Parse, so are the two narrowed
 // forms the sentence allows, and a document with any one key missing is refused.

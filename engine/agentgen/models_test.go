@@ -250,8 +250,8 @@ func TestAnIdWithBracketsOrAnAtSignIsReadAndWrittenVerbatim(t *testing.T) {
 		t.Errorf("ID(frontier, claude) = %q", got)
 	}
 	files := artifactsByPath(t, root)
-	if !strings.Contains(files["agents/shaper.md"], "\nmodel: opus[1m]\n") {
-		t.Errorf("the Claude file of the shaper does not carry the id verbatim:\n%s", files["agents/shaper.md"])
+	if !strings.Contains(files["agents/reviewer.md"], "\nmodel: opus[1m]\n") {
+		t.Errorf("the Claude file of the reviewer does not carry the id verbatim:\n%s", files["agents/reviewer.md"])
 	}
 	if !strings.Contains(files["agents/builder.md"], "\nmodel: model@20250929\n") {
 		t.Errorf("the Claude file of the builder does not carry the id verbatim:\n%s", files["agents/builder.md"])

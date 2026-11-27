@@ -46,11 +46,6 @@ func TestTheMidLineOfModelsNamesEveryMidRole(t *testing.T) {
 			want = append(want, r.name)
 		}
 	}
-	for _, r := range claudeOnlyRoles {
-		if r.tier == tierMid {
-			want = append(want, r.name)
-		}
-	}
 	slices.Sort(got)
 	slices.Sort(want)
 	if !slices.Equal(got, want) {

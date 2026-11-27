@@ -2,9 +2,7 @@ package main
 
 // review subcommand, verb 'stop-hook': the Claude Code Stop hook that blocks the stop of an agent, once for each session,
 // commit and need, when a commit of its branch misses anything 'review check' asks of it: a Risk trailer, a sweep record,
-// the sweeper's answer to a fired sweep, a polisher record for a declared item, a review (own-rdd T6a, T6b6, S6, L18). When no
-// commit misses anything it asks, once for each session and result, for the classification of the stored results of the
-// branch whose kept findings docs/wiki/evidence.md does not hold yet (S6, T4w). It is an internal hook command, not one
+// the sweeper's answer to a fired sweep, a polisher record for a declared item, a review (own-rdd T6a, T6b6, S6, L18). It is an internal hook command, not one
 // a person runs: Claude Code starts it when the agent is about to stop, hands it the event as JSON on stdin, and reads what
 // it prints. `install-hooks` installs it (the settings review stop-hook family); Claude Code loads hook changes only when
 // it starts, so an existing install must re-run install-hooks and restart Claude Code. The tests feed it hook JSON
@@ -34,16 +32,12 @@ package main
 import (
 	"fmt"
 	"io"
-	"path/filepath"
 	"strings"
 	"unicode/utf8"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/execrunner"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/gitobject"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
 	reviewapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/app"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/evidencesh"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/fsstore"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/statestore"
 )
@@ -148,8 +142,7 @@ func lineBreakAt(text string, i int) int {
 // that cannot be read or used is nothing, in silence, and so is the input of another event; what the hook could not tell
 // is an error with no block, because a block that cannot be backed by the stores or by git would be asked at every stop.
 // A block can come with an error (a result the pass refused, named beside the ruling): both are returned and both are
-// printed, because a refusal returned beside a ruling is recorded as named. The classification question runs the evidence
-// store deployed under HOME (evidenceScript) through evidencesh.
+// printed, because a refusal returned beside a ruling is recorded as named.
 // One byte past the bound is enough for the decoder to see the input is over it, and no more of an endless input is
 // ever read.
 func stopHookAnswer(p process, d deps) ([]byte, error) {
@@ -173,8 +166,7 @@ func stopHookAnswer(p process, d deps) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	classified := evidencesh.New(execrunner.New().WithMaxOutput(evidenceScriptMaxOutput), evidencesh.Options{Script: evidenceScript(d), Environ: d.environment()})
-	ruling, err := newReviewService(d).WithAsked(asked).WithClassified(classified).Stop(dir, in.SessionID, in.Continuing)
+	ruling, err := newReviewService(d).WithAsked(asked).Stop(dir, in.SessionID, in.Continuing)
 	if !ruling.Block {
 		return nil, err
 	}
@@ -188,27 +180,12 @@ func stopHookAnswer(p process, d deps) ([]byte, error) {
 	return nil, fmt.Errorf("%w; encode the block: %w", err, encErr)
 }
 
-// evidenceScriptMaxOutput bounds what the evidence script may print on a stream: its answer is four bytes for each result
-// at most, and an error line is short.
-const evidenceScriptMaxOutput = 1 << 20
-
-// evidenceScript is the path of the evidence.sh the Claude Code skills tree holds: <HOME>/.claude/skills/_shared/evidence/
-// evidence.sh, where `labdrian apply` deploys the evidence store by the claude-skill route (T20). HOME is read through the
-// deps' environment; unset or relative it makes a relative path, which the adapter refuses at the call, so the review
-// question never depends on it and the error appears only at a stop that has a result with kept findings.
-func evidenceScript(d deps) string {
-	return filepath.Join(d.env("HOME"), ".claude", "skills", "_shared", "evidence", "evidence.sh")
-}
-
 // stopReason words the question of a block for the agent that reads it (own-rdd T6b6c, S6 e): for the one commit asked,
 // one line for each thing it misses, in the order review.Needs lists them (a Risk trailer, a sweep, the sweeper's answer,
 // the polisher records, the review), each with the exact command that answers it, and what counts as a record. The
 // question of a repository that tells no default branch has its own reason. <feature> is left for the agent to fill, as
 // the hook reads the records of every feature of the tree.
 func stopReason(r reviewapp.Ruling) string {
-	if len(r.Classify) > 0 {
-		return classifyReason(r.Classify)
-	}
 	q := r.Question
 	if r.NoDefault {
 		return fmt.Sprintf("The repository does not tell the default branch of branch %s (origin/HEAD is not set, and there is no branch main or master), "+
@@ -223,19 +200,6 @@ func stopReason(r reviewapp.Ruling) string {
 		"<feature> is the feature whose odd/tasks/<feature>.md holds the task of the commit. A record counts once it is stored and binds the commit, "+
 		"whatever its outcome; 'labdrian review check' judges the outcome. The stop hook asks for each thing a commit misses once for each session and commit.",
 		q.Head, q.Branch, q.Base, strings.Join(lines, "\n"))
-}
-
-// classifyReason words the block that asks for the classification of results (S6, L67, L84): a block with no review
-// question, so it names no branch or commit to review. Each line names the result, its commit and its kept findings, and
-// the command that lists them; <feature> and <stored> are the parts of the identifier before and after its first "/".
-func classifyReason(results []reviewapp.KeptResult) string {
-	lines := make([]string, len(results))
-	for i, r := range results {
-		feature, stored, _ := strings.Cut(r.Review, "/")
-		lines[i] = fmt.Sprintf("- %s (commit %s, %d kept): labdrian review findings --feature %s --stored %s.json", r.Review, gitobject.Short(r.Head), r.Kept, feature, stored)
-	}
-	return "Review results of the branch hold findings that docs/wiki/evidence.md does not hold yet:\n\n" + strings.Join(lines, "\n") + "\n\n" +
-		"Run the Classify step of the role-chain skill for each. The stop hook names each result once for each session, and names it again beside a result it has not named yet."
 }
 
 // needLine is the line of the block for one thing the commit of q misses.

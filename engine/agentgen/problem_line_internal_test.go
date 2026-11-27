@@ -1,6 +1,6 @@
 package agentgen
 
-// Check words a problem as missing or unreadable, with its subject, only for an error of reading; an error of
+// Check words a problem as missing or unreadable only for an error of reading; an error of
 // projecting is always a projection problem (T4s of odd/tasks/merge-playbook-into-sdd-overlay.md, L55, review
 // 490a46c0b44b-5 F2). The test reads the unexported sourceError, so it lives in package agentgen.
 
@@ -23,7 +23,7 @@ func TestAProjectingErrorIsNeverCalledMissing(t *testing.T) {
 		},
 		{
 			"a reading error that wraps ErrNotExist",
-			&sourceError{path: "roles/x/body.md", subject: subjectSource, verb: "reading", err: fs.ErrNotExist},
+			&sourceError{path: "roles/x/body.md", verb: "reading", err: fs.ErrNotExist},
 			"roles/x/body.md: missing (the source of the role is not in the repository)",
 		},
 	} {

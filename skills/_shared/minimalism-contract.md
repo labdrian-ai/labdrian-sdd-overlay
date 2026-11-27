@@ -1,12 +1,12 @@
 ---
-applies_to_phases: [shaper, builder]
+applies_to_phases: [builder]
 excluded_phases: [sdd-propose, sdd-spec, sdd-design, sdd-verify, sdd-archive, reviewer, verifier]
 injection_point: "## Skills to load before work"
 ---
 # Minimalism Contract
 
-> Scope: this contract is injected ONLY into `shaper` and `builder` prompts, the role agents
-> that took over from the removed `sdd-tasks` and `sdd-apply` agents. The frontmatter above is
+> Scope: this contract is injected ONLY into `builder` prompts, the role agent
+> that took over from the removed `sdd-apply` agent. The frontmatter above is
 > load-bearing: `engine gate-task` (the PreToolUse `Agent` hook) parses it on every sub-agent
 > launch to inject or strip the contract path, `engine propagate` renders the scoped Trigger
 > row of `.atl/skill-registry.md` from it.

@@ -44,36 +44,3 @@ func TestOddFeatureDocSkillGivesTheForemanItsPart(t *testing.T) {
 		}
 	}
 }
-
-// The role-chain skill names the foreman as its parent, in the description that the registry matches and
-// in the line before the first heading, and states the hand-off: delivery ends the chain and returns to
-// the foreman, not to the owner and not as a new record.
-func TestRoleChainSkillNamesTheForemanAsParentAndTheDeliveryHandOff(t *testing.T) {
-	_, frontmatter, body := roleChainSkill(t)
-	if description := parseYAMLScalar(t, frontmatter, "description"); !strings.Contains(description, "Trigger: the foreman runs the role chain;") {
-		t.Errorf("the description = %q, want it to name the foreman as the trigger", description)
-	}
-	const parent = "Parent: the `foreman`, frontier, medium effort. Tiers: `references/models.md`."
-	headings, under := roleChainSections(body)
-	if !strings.Contains(under[""], parent+"\n") {
-		t.Errorf("the text before the first heading must name the foreman as the parent, exactly:\n%s", parent)
-	}
-	if description := parseYAMLScalar(t, frontmatter, "description"); !strings.Contains(description, "`delivery` returns to the foreman, not the owner.") {
-		t.Errorf("the description = %q, want it to state the delivery -> foreman hand-off", description)
-	}
-	if strings.Contains(strings.Join(headings, "\n")+body, "orchestrator") {
-		t.Error("the role-chain skill must not call the parent an orchestrator")
-	}
-}
-
-// The inception-pipeline skill names the foreman as the parent that enters the chain and, when delivery
-// returns to it, runs the closure and reports to the owner.
-func TestInceptionPipelineNamesTheForemanAndTheDeliveryHandOff(t *testing.T) {
-	repoRoot := actualsInstrumentationRepoRoot(t)
-	skill := readRepoFile(t, repoRoot, inceptionPipelineSkillRelPath)
-	section := markdownSectionBody(t, skill, "## Chain entry")
-	const want = "delivery adds its final Log entry in place and returns to the parent, the `foreman`, not the owner;"
-	if !strings.Contains(section, want) {
-		t.Errorf("the Chain entry section must carry %q, got:\n%s", want, section)
-	}
-}

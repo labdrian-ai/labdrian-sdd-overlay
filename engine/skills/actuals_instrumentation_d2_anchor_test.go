@@ -211,34 +211,6 @@ func TestD2AnchorIsVerifiableAndUnambiguous(t *testing.T) {
 		}
 	})
 
-	t.Run("shipped_skill_prose_matches_the_proven_ambiguity_rule", func(t *testing.T) {
-		// Structural binding (design.md D2 revision 3 / verify's C1 class of
-		// defect: a prior remediation fixed SKILL.md's prose and left this
-		// file's proof asserting the abolished opposite rule, and nothing
-		// caught the drift because this file never read SKILL.md). The real
-		// collision proven above and the shipped prose it must match are now
-		// read and asserted together, in the same test file, so they cannot
-		// silently drift apart again.
-		skill := readRepoFile(t, repoRoot, inceptionPipelineSkillRelPath)
-		for _, want := range []string{
-			"**verify** a commit, never to **discover** one",
-			"the anchor is ambiguous",
-			"never resolved by position",
-		} {
-			if !strings.Contains(skill, want) {
-				t.Fatalf("shipped closure-feedback prose must contain %q — it must match the ambiguity rule the real repository history above proves", want)
-			}
-		}
-		for _, forbidden := range []string{
-			"carrying that tree MUST be chosen",
-			"earliest commit on the default branch carrying",
-		} {
-			if strings.Contains(skill, forbidden) {
-				t.Fatalf("shipped closure-feedback prose must not contain %q — that is the abolished positional-resolution rule the real 3-way tree collision above disproves", forbidden)
-			}
-		}
-	})
-
 	t.Run("no_recorded_anchor_yields_no_t1_and_attempts_no_folder_scan", func(t *testing.T) {
 		// A change predating the anchor convention (design.md D2 revision 3,
 		// "No heuristic fallback"): no landing_commit was ever recorded, so

@@ -14,7 +14,7 @@ Load this skill when you name a branch, write a commit message, or the owner ask
 ## Hard Rules
 
 - `git push`, `gh pr create` and `gh pr merge` run only on an owner message that asks for that step; one message asks for one step.
-- A pull request needs delivery's closing entry: the last `## Log` entry of `odd/tasks/<f>.md`, written by the delivery role, whose `labdrian review check --feature <f> --onto <base>` exited 0 (`<f>` is the feature, `<base>` the branch the PR targets).
+- A pull request needs `labdrian review check --feature <f> --onto <base>` to exit 0 (`<f>` is the feature, `<base>` the branch the PR targets).
 - A merge needs `gh pr checks` showing no failing or pending line.
 - Branch name: `^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)\/[a-z0-9._-]+$`.
 - Commit subject: `^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9\._-]+\))?!?: .+`.
@@ -25,7 +25,7 @@ Load this skill when you name a branch, write a commit message, or the owner ask
 
 | Condition | Action |
 |---|---|
-| Owner asks for a PR, no closing entry or `review check` not 0 | Stop; report what is missing. |
+| Owner asks for a PR and `review check` is not 0 | Stop; report what is missing. |
 | Owner asks for a push and nothing else | Push only. |
 | Owner asks for a merge, `gh pr checks` shows a failing or pending line | Stop; report the line. |
 | Branch or subject fails its pattern | Rename or amend before any push. |

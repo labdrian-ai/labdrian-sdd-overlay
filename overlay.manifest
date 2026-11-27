@@ -44,17 +44,9 @@ engine/runtime/claude_test.go managed
 engine/assets/assets.go managed
 engine/assets/assets_test.go managed
 engine/assets/anti-generic-design.md managed
-requirements-from-transcripts/SKILL.md custom
-clarify-request/SKILL.md custom
 adhd-output/SKILL.md custom
 adhd-output/LICENSE custom
 chat-thread-analyzer/SKILL.md custom
-project-inception/SKILL.md custom
-inception-pipeline/SKILL.md custom
-project-manifest/SKILL.md custom
-project-architect/SKILL.md custom
-roadmap-maker/SKILL.md custom
-sdd-time-estimation/SKILL.md custom
 anti-generic-design/SKILL.md custom
 knowledge-ingestion/SKILL.md custom
 memory-plan/SKILL.md custom
@@ -62,9 +54,8 @@ procedural-candidates/SKILL.md custom
 role-chain/SKILL.md custom
 role-chain/references/worktrees.md custom
 role-chain/references/models.md custom
-role-chain/references/prototyper.md custom
 role-chain/references/review-record.md custom
-role-chain/references/classify.md custom
+role-chain/references/rounds.md custom
 sweeper/SKILL.md custom
 odd-feature-doc/SKILL.md custom
 odd-feature-doc/references/format.md custom
@@ -88,7 +79,6 @@ skill-improver/SKILL.md custom
 skill-improver/references/skill-style-guide.md custom
 skill-registry/SKILL.md custom
 _shared/SKILL.md custom
-roadmap-maker/assets/roadmap-template.md custom
 anti-generic-design/references/critique-template.md custom
 anti-generic-design/references/example-output.md custom
 anti-generic-design/references/palette-typography.md custom
@@ -104,26 +94,11 @@ _shared/evidence/evidence.sh custom claude-skill
 _shared/evidence/evidence-rules.md custom claude-skill
 _shared/evidence/LICENSE custom claude-skill
 _shared/evidence/PROVENANCE.md custom claude-skill
-project-manifest/references/phase-templates.md custom
-project-manifest/references/universal-base-rules.md custom
-project-architect/references/architecture-template.md custom
-project-architect/references/blocked-response.md custom
-requirements-from-transcripts/references/output-template.md custom
-requirements-from-transcripts/references/patterns-catalog.md custom
-inception-pipeline/references/chain-entry.md custom
-inception-pipeline/references/closure-feedback.md custom
-inception-pipeline/references/tier-selection.md custom
 skills.registry.yaml custom
 builder.md               custom   agent
-shaper.md                custom   agent
-polisher.md              custom   agent
-prototyper.md            custom   agent
 sweeper.md               custom   agent
-delivery.md              custom   agent
 reviewer.md              custom   agent
 verifier.md              custom   agent
-classifier.md            custom   agent
-foreman.md               custom   agent
 labdrian.md              custom   output-style
 longterm-mem/go.mod custom mcp
 security-audit/SKILL.md custom

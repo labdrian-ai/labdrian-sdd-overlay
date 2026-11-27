@@ -19,7 +19,7 @@ import (
 // roleScopedRow is the row the registry of a project holds once `engine propagate` has run against
 // the contract as it ships: the phases are named in the order of the contract, joined with " and ",
 // and the excluded ones with "/".
-const roleScopedRow = "| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into shaper and builder sub-agent prompts under '## Skills to load before work'. Do NOT inject into sdd-propose/sdd-spec/sdd-design/sdd-verify/sdd-archive/reviewer/verifier. |"
+const roleScopedRow = "| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into builder sub-agent prompts under '## Skills to load before work'. Do NOT inject into sdd-propose/sdd-spec/sdd-design/sdd-verify/sdd-archive/reviewer/verifier. |"
 
 // realMinimalismContract is the contract of the repository, parsed the way `engine propagate` parses it.
 func realMinimalismContract(t *testing.T) contract.Contract {

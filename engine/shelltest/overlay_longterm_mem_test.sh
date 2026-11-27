@@ -1554,37 +1554,6 @@ case_longterm_mem_unknown_subcommand_still_dies() {
   pass "an unknown longterm-mem subcommand still dies; sync-trigger did not widen the whitelist"
 }
 
-# case_archive_sync_trigger_call_site_is_only_in_inception_pipeline guards
-# the closure-feedback call to sync-trigger: it must live in inception-pipeline's
-# required closure reference (the sdd-archive skill that used to be managed is
-# gone, T29).
-case_archive_sync_trigger_call_site_is_only_in_inception_pipeline() {
-  local inception_skill closure_reference call_line
-  inception_skill="$REPO_ROOT/skills/inception-pipeline/SKILL.md"
-  closure_reference="$REPO_ROOT/skills/inception-pipeline/references/closure-feedback.md"
-  call_line='labdrian longterm-mem sync-trigger --event archive --cwd "$root" || true'
-
-  if [[ ! -f "$inception_skill" ]]; then
-    fail "inception-pipeline SKILL.md not found at $inception_skill"
-    return
-  fi
-
-  if ! grep -q -F -e 'Before measuring or writing closure, read `references/closure-feedback.md`' "$inception_skill"; then
-    fail "inception-pipeline must require its closure reference before measurement or writes"
-    return
-  fi
-  if [[ ! -f "$closure_reference" ]]; then
-    fail "inception-pipeline closure reference not found at $closure_reference"
-    return
-  fi
-  if ! grep -q -F -e "$call_line" "$closure_reference"; then
-    fail "the archive sync-trigger call site is missing from inception-pipeline's closure reference" \
-      "expected literal line: $call_line"
-    return
-  fi
-  pass "the archive sync-trigger call site lives in inception-pipeline's required closure reference"
-}
-
 # ---------------------------------------------------------------------------
 # hazard (f): messages must name a command that exists
 # ---------------------------------------------------------------------------
@@ -2060,7 +2029,6 @@ case_sync_trigger_absent_engine_returns_zero
 case_sync_trigger_does_not_block_on_a_wedged_engine
 case_sync_trigger_forwards_event_and_cwd
 case_longterm_mem_unknown_subcommand_still_dies
-case_archive_sync_trigger_call_site_is_only_in_inception_pipeline
 case_no_message_names_a_command_called_overlay
 case_self_update_from_a_side_branch_legacy
 case_self_update_from_a_side_branch_tag

@@ -122,26 +122,6 @@ skills:
         - claude
     lifecycle:
       updateStrategy: overlay-only
-  - id: requirements-from-transcripts
-    path: requirements-from-transcripts
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
-  - id: clarify-request
-    path: clarify-request
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
   - id: adhd-output
     path: adhd-output
     source:
@@ -154,66 +134,6 @@ skills:
       updateStrategy: overlay-only
   - id: chat-thread-analyzer
     path: chat-thread-analyzer
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
-  - id: project-inception
-    path: project-inception
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
-  - id: inception-pipeline
-    path: inception-pipeline
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
-  - id: project-manifest
-    path: project-manifest
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
-  - id: project-architect
-    path: project-architect
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
-  - id: roadmap-maker
-    path: roadmap-maker
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
-  - id: sdd-time-estimation
-    path: sdd-time-estimation
     source:
       type: custom
     install:

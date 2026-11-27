@@ -45,24 +45,7 @@ type role struct {
 	tools []string
 }
 
-// claudeOnlyRole is a role with a Claude file alone, and the only kind of role that can carry a license
-// notice (T3c-f of odd/tasks/merge-playbook-into-sdd-overlay.md, L51): a role of roles or the foreman cannot
-// set the fields, because the type of those has none.
-type claudeOnlyRole struct {
-	role
-	// notice is the name of a license file in roles/<name>/ whose text the Claude file carries as comment
-	// lines of its frontmatter (T3c-b, L47): the license of the source travels with the copy and adds no
-	// prompt text.
-	notice string
-	// origin is the source repository the material of the notice comes from, as roles/<name>/PROVENANCE.md
-	// names it on its Source repository line. The header of the notice names it (L52).
-	origin string
-	// licenseName is the name of the license as the first line of the notice file states it. The header of
-	// the notice names it (L52).
-	licenseName string
-}
-
-// roles are the eight roles in the order of the table of per-role design v3, section 2.
+// roles are the four roles of the builder mode, in the order of the chain.
 var roles = []role{
 	{
 		name:        "builder",
@@ -73,38 +56,6 @@ var roles = []role{
 			"Read", "Edit", "Write", "Glob", "Grep", "Bash",
 			"mcp__memorycard__mem_search", "mcp__memorycard__mem_get", "mcp__memorycard__mem_save", "mcp__memorycard__mem_update",
 			"mcp__codegraph__codegraph_explore",
-		},
-	},
-	{
-		name:        "shaper",
-		description: "Writes the Specs and Tasks of the feature document of a labdrian workflow and returns open product decisions as risks.",
-		tier:        tierFrontier,
-		effort:      "medium",
-		tools: []string{
-			"Read", "Edit", "Write", "Grep", "Glob",
-			"mcp__memorycard__mem_search", "mcp__memorycard__mem_get", "mcp__memorycard__mem_save",
-			"mcp__codegraph__codegraph_explore",
-		},
-	},
-	{
-		name:        "polisher",
-		description: "Polisher role, the read-only blind judge of an immutable target (judgment-day launches it for both judges); returns one JSON findings object.",
-		tier:        tierMid,
-		effort:      "medium",
-		tools: []string{
-			"Read", "Glob", "Grep",
-			"mcp__memorycard__mem_search", "mcp__memorycard__mem_get",
-			"mcp__codegraph__codegraph_explore",
-		},
-	},
-	{
-		name:        "prototyper",
-		description: "Answers listed feasibility questions with throwaway spikes in a disposable worktree and returns kill, narrow or continue per question.",
-		tier:        tierMid,
-		effort:      "medium",
-		tools: []string{
-			"Read", "Glob", "Grep", "Bash", "Write", "Edit",
-			"mcp__memorycard__mem_search", "mcp__memorycard__mem_get",
 		},
 	},
 	{
@@ -132,100 +83,10 @@ var roles = []role{
 		effort:      "medium",
 		tools:       []string{"Read", "Grep", "Glob", "Bash", "mcp__memorycard__mem_get"},
 	},
-	{
-		name:        "delivery",
-		description: "Closes the feature document of a finished labdrian workflow in place with a final Log entry, recording unfinished work as unfinished.",
-		tier:        tierLight,
-		effort:      "low",
-		tools: []string{
-			"Read", "Edit", "Write", "Glob", "Bash",
-			"mcp__memorycard__mem_search", "mcp__memorycard__mem_get", "mcp__memorycard__mem_save",
-			"mcp__codegraph__codegraph_explore",
-		},
-	},
-}
-
-// foreman is the parent of the role chain (S2 of odd/tasks/labdrian-orchestrator-opencode.md): the agent a
-// main session runs as, which talks with the owner and launches the eight roles. It is not one of them:
-// the closed role vocabulary of engine/roles has no foreman, and it has one file here, the Claude one.
-// Its model is the frontier row of the tier table, as the parent's is (S18, models.md of role-chain). Its
-// tools are the Claude names; the subagent tool is Agent (T1 of the feature), which the eight roles never
-// hold. AskUserQuestion shows the owner a question menu.
-// It writes only the feature document: the Edit and Write it holds are a limit of its instructions,
-// not of its tool list (S16 B8).
-var foreman = role{
-	name:        "foreman",
-	description: "Talks with the owner and drives the labdrian workflow: entry, the role chain and closure; writes only the feature document.",
-	tier:        tierFrontier,
-	tools: []string{
-		"Read", "Grep", "Glob", "Edit", "Write", "Bash", "Agent", "AskUserQuestion",
-		"mcp__memorycard__mem_search", "mcp__memorycard__mem_get", "mcp__memorycard__mem_save", "mcp__memorycard__mem_update",
-		"mcp__codegraph__codegraph_explore",
-	},
-}
-
-// claudeOnlyRoles are the roles that have a Claude file and no other. The classifier
-// is off the role chain (L10 of odd/tasks/merge-playbook-into-sdd-overlay.md) and Claude Code only (OD-7,
-// L21): the learning loop is deployed there alone. It has no effort, because the Claude file takes none
-// (claudeKeys), and no memorycard tool, so body drops the line of the core prefix that sends a role there.
-// The classifier is read-only by its tools (owner, L47): Claude Code enforces it, and its rows are appended
-// by the parent (T4). Its file carries the MIT notice of roles/classifier/LICENSE as frontmatter comments.
-var claudeOnlyRoles = []claudeOnlyRole{
-	{
-		role: role{
-			name:        "classifier",
-			description: "Classifier role, off the role chain, read-only: classifies the findings one review kept (send them, the review identifier and date, the evidence page path, the general rules path and the evidence index) by the classify rules, and returns the Kinds and Evidence rows for the parent to append to docs/wiki/evidence.md.",
-			tier:        tierMid,
-			tools:       []string{"Read", "Grep", "Glob"},
-		},
-		notice:      "LICENSE",
-		origin:      "andresfrei/playbook",
-		licenseName: "MIT License",
-	},
 }
 
 // sourcePath is where the source of the role is, as a slash-separated path under the repository root.
 func (r role) sourcePath() string { return "roles/" + r.name + "/body.md" }
-
-// noticePath is where the license file of the role is, as a slash-separated path under the repository
-// root; it is empty when the role carries no notice.
-func (r claudeOnlyRole) noticePath() string {
-	if r.notice == "" {
-		return ""
-	}
-	return "roles/" + r.name + "/" + r.notice
-}
-
-// noticeHeader is the first comment line of the notice, with no line break: it names the origin and the license,
-// taken from the origin and licenseName fields of the role (L52).
-func (r claudeOnlyRole) noticeHeader() string {
-	return "# This agent includes material from " + r.origin + " under the " + r.licenseName + " below; see roles/" + r.name + "/PROVENANCE.md in the source repository."
-}
-
-// noticeRole is the Claude-only role of that name that carries a notice.
-func noticeRole(name string) (claudeOnlyRole, bool) {
-	for _, r := range claudeOnlyRoles {
-		if r.name == name && r.notice != "" {
-			return r, true
-		}
-	}
-	return claudeOnlyRole{}, false
-}
-
-// noticeComments are the frontmatter comment lines that carry the license text: a header line that names
-// the origin and the license, taken from the origin and licenseName fields of the role (L52), a "#" line,
-// then each line of the text as "# " plus the line, or "#" for a blank one.
-func (r claudeOnlyRole) noticeComments(text string) string {
-	out := r.noticeHeader() + "\n#\n"
-	for _, line := range strings.Split(strings.TrimSuffix(text, "\n"), "\n") {
-		if line == "" {
-			out += "#\n"
-		} else {
-			out += "# " + line + "\n"
-		}
-	}
-	return out
-}
 
 // hasMemoryTool says whether the role can reach memorycard: one of its tools is a tool of the
 // memorycard server.
@@ -267,25 +128,21 @@ func (r role) body(source string) (string, error) {
 
 // project makes the Claude file of the role from its source.
 func (r role) project(source string, models ModelTable) ([]Artifact, error) {
-	file, err := r.projectClaude(source, "", models)
+	file, err := r.projectClaude(source, models)
 	if err != nil {
 		return nil, err
 	}
 	return []Artifact{file}, nil
 }
 
-// claudeFile is the Claude agent file: the four keys of claudeKeys, a blank line and the body. A role
-// with a license notice carries its comment lines (claudeOnlyRole.noticeComments, empty for none) right
-// after the opening ---; with none, the file is as it was before notices.
-func (r role) claudeFile(model, notice, body string) string {
-	return "---\n" + notice + "name: " + r.name + "\ndescription: " + r.description + "\nmodel: " + model +
+// claudeFile is the Claude agent file: the four keys of claudeKeys, a blank line and the body.
+func (r role) claudeFile(model, body string) string {
+	return "---\nname: " + r.name + "\ndescription: " + r.description + "\nmodel: " + model +
 		"\ntools: " + strings.Join(r.tools, ", ") + "\n---\n\n" + body
 }
 
-// projectClaude makes the Claude file of a role that has no other file (the foreman and the roles
-// of claudeOnlyRoles): its source, the comment lines of its notice (empty for none), and the model of its tier
-// from the table.
-func (r role) projectClaude(source, notice string, models ModelTable) (Artifact, error) {
+// projectClaude makes the Claude file of a role: its source and the model of its tier from the table.
+func (r role) projectClaude(source string, models ModelTable) (Artifact, error) {
 	model, err := models.ID(r.tier, runtimeClaude)
 	if err != nil {
 		return Artifact{}, err
@@ -294,5 +151,5 @@ func (r role) projectClaude(source, notice string, models ModelTable) (Artifact,
 	if err != nil {
 		return Artifact{}, err
 	}
-	return Artifact{Path: "agents/" + r.name + ".md", Content: r.claudeFile(model, notice, body)}, nil
+	return Artifact{Path: "agents/" + r.name + ".md", Content: r.claudeFile(model, body)}, nil
 }

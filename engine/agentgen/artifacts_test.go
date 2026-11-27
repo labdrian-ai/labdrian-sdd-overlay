@@ -168,8 +168,7 @@ func snapshot(t *testing.T, dir string) string {
 }
 
 // The files of the roles that are committed in the repository are what the generator writes from
-// their sources, byte for byte: the guarantee that retiring the GADU persona changed none of the
-// eight roles. (CI runs the same check through the command, gadu-generate --check.)
+// their sources, byte for byte. (CI runs the same check through the command, gadu-generate --check.)
 func TestTheCommittedFilesOfTheRolesAreWhatTheGeneratorWrites(t *testing.T) {
 	root := repoRoot(t)
 	table, err := agentgen.Artifacts(root)
@@ -177,7 +176,7 @@ func TestTheCommittedFilesOfTheRolesAreWhatTheGeneratorWrites(t *testing.T) {
 		t.Fatalf("Artifacts of the repository: %v", err)
 	}
 	if len(table) != len(allPaths()) {
-		t.Fatalf("the table of the repository holds %d files, want the %d of the eight roles, the classifier and the foreman", len(table), len(allPaths()))
+		t.Fatalf("the table of the repository holds %d files, want the %d of the roles", len(table), len(allPaths()))
 	}
 
 	if err := agentgen.Check(root); err != nil {

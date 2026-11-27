@@ -36,7 +36,7 @@ const (
 // The roles the contract guides get it injected, once, under the header the contract names, and
 // their prompt is kept.
 func TestRealContractIsInjectedIntoTheRolesItGuides(t *testing.T) {
-	for _, role := range []string{"shaper", "builder"} {
+	for _, role := range []string{"builder"} {
 		t.Run(role, func(t *testing.T) {
 			got, changed := rewrite(realContract(t), role, "Do the work.")
 			if !changed {

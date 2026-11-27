@@ -24,23 +24,6 @@ func TestOddFeatureDocBodyStatesTheTaskLineFormat(t *testing.T) {
 	}
 }
 
-// The criteria that admit a question to the prototyper are a rule; only the example questions live in
-// the reference (review of 368afea2, F3). The explanation of exit 2 lives in a reference of its own.
-func TestRoleChainBodyStatesThePrototyperCriteria(t *testing.T) {
-	_, _, body := roleChainSkill(t)
-	_, under := roleChainSections(body)
-	const want = "a premise about an installed tool, a number, or fit within the appetite"
-	if !strings.Contains(under["Triggers"], want) {
-		t.Errorf("the Triggers section must state the criteria of a prototyper question: %q", want)
-	}
-	ref := readRepoFile(t, skillsRepoRoot(t), "skills/role-chain/references/review-record.md")
-	for _, frag := range []string{"`candidate`", "`paths`", "`inspection.status`", "`completed`", "any other rule of the reviewer's contract"} {
-		if !strings.Contains(ref, frag) {
-			t.Errorf("references/review-record.md must carry %q", frag)
-		}
-	}
-}
-
 func TestOddFeatureDocRestoredDuties(t *testing.T) {
 	whole, _, body := oddRoleSkillFile(t, "odd-feature-doc")
 	_, under := roleChainSections(body)
@@ -169,44 +152,12 @@ func TestRoleChainRestoredDuties(t *testing.T) {
 	_, under := roleChainSections(body)
 	for _, want := range []string{
 		"`reviewer → builder` (rework), the file as ledger.",
-		"Delivery recomputes `diff_sha256` and trusts the record only on equality.",
+		"`review check` recomputes `diff_sha256` and trusts the record only on equality.",
 	} {
 		t.Run(want, func(t *testing.T) {
 			if !strings.Contains(under["Binding"], want) {
 				t.Errorf("the Binding section must carry %q", want)
 			}
 		})
-	}
-	if !strings.Contains(under["Triggers"], "`references/prototyper.md`") {
-		t.Error("the Triggers section must link references/prototyper.md")
-	}
-	ref := readRepoFile(t, skillsRepoRoot(t), "skills/role-chain/references/prototyper.md")
-	for _, want := range []string{"does installed tool X behave as premise P says", "what is number N", "can X be done within the appetite"} {
-		if !strings.Contains(ref, want) {
-			t.Errorf("references/prototyper.md must carry %q", want)
-		}
-	}
-}
-
-func TestInceptionPipelineRestoredDuties(t *testing.T) {
-	skill := readRepoFile(t, actualsInstrumentationRepoRoot(t), inceptionPipelineSkillRelPath)
-	section := markdownSectionBody(t, skill, "## Chain entry")
-	for _, want := range []string{
-		"`prev_sha256` has 64 zeros",
-		"Builder records progress in its Log and delivery adds its final Log entry in place",
-		"`progress` and `close-report` are handoff kinds, not files",
-		"`references/chain-entry.md`",
-	} {
-		t.Run(want, func(t *testing.T) {
-			if !strings.Contains(section, want) {
-				t.Errorf("the Chain entry section must carry %q", want)
-			}
-		})
-	}
-	ref := readRepoFile(t, actualsInstrumentationRepoRoot(t), "skills/inception-pipeline/references/chain-entry.md")
-	for _, want := range []string{`{"version":1,"project_id":"acme-shop"`, `"payload_kind":"feature-doc"`, `"status":"completed"}`} {
-		if !strings.Contains(ref, want) {
-			t.Errorf("references/chain-entry.md must carry %q", want)
-		}
 	}
 }

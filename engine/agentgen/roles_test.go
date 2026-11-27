@@ -29,12 +29,8 @@ const memoryLine = "Read every artifact the prompt locates (file path, or memory
 const byIDLine = "Read every artifact the prompt locates (file path, or memorycard id via mem_get) before acting. A missing required locator is a blocker: report it, never substitute another store."
 
 const (
-	builderClaudeTools  = "Read, Edit, Write, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, mcp__codegraph__codegraph_explore"
-	shaperClaudeTools   = "Read, Edit, Write, Grep, Glob, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__codegraph__codegraph_explore"
-	polisherClaudeTools = "Read, Glob, Grep, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__codegraph__codegraph_explore"
-	prototypeClaudeTool = "Read, Glob, Grep, Bash, Write, Edit, mcp__memorycard__mem_search, mcp__memorycard__mem_get"
-	sweeperClaudeTools  = "Read, Edit, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__codegraph__codegraph_explore"
-	deliveryClaudeTools = "Read, Edit, Write, Glob, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__codegraph__codegraph_explore"
+	builderClaudeTools = "Read, Edit, Write, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, mcp__codegraph__codegraph_explore"
+	sweeperClaudeTools = "Read, Edit, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__codegraph__codegraph_explore"
 )
 
 // wantRole is what is expected of one role in its file.
@@ -47,24 +43,16 @@ type wantRole struct {
 	memory bool
 }
 
-// wantRoles are the eight roles in the order of the table of per-role design v3, section 2.
+// wantRoles are the roles of the builder mode, in the order of the chain.
 var wantRoles = []wantRole{
 	{"builder", "Implements the tasks a labdrian workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.",
 		"sonnet", builderClaudeTools, "medium", true},
-	{"shaper", "Writes the Specs and Tasks of the feature document of a labdrian workflow and returns open product decisions as risks.",
-		"opus", shaperClaudeTools, "medium", true},
-	{"polisher", "Polisher role, the read-only blind judge of an immutable target (judgment-day launches it for both judges); returns one JSON findings object.",
-		"sonnet", polisherClaudeTools, "medium", true},
-	{"prototyper", "Answers listed feasibility questions with throwaway spikes in a disposable worktree and returns kill, narrow or continue per question.",
-		"sonnet", prototypeClaudeTool, "medium", true},
 	{"sweeper", "Removal-only cleanup of dead code and stale prose that a work unit left behind; commits one chore(sweep) commit or none.",
 		"sonnet", sweeperClaudeTools, "medium", true},
 	{"reviewer", "Reviewer role, the read-only reader of a committed diff and its detached worktree (send base, head, diff_sha256, the diff, the worktree path and the lens rows); returns one JSON object of findings.",
 		"opus", "Read, Grep, Glob", "medium", false},
 	{"verifier", "Verifier role, runs the checks a prompt names and reproduces the findings it lists (send the finding ids, the exact checks and the worktree); returns reproduced, not-reproduced or not-run per id, or, with no finding id, the report of an exemption, each check as pass, fail or not-run.",
 		"opus", "Read, Grep, Glob, Bash, mcp__memorycard__mem_get", "medium", true},
-	{"delivery", "Closes the feature document of a finished labdrian workflow in place with a final Log entry, recording unfinished work as unfinished.",
-		"haiku", deliveryClaudeTools, "low", true},
 }
 
 // seededRoot is a root with the role sources of this repository under roles/ and nothing else: all
@@ -96,7 +84,7 @@ func seededRoot(t *testing.T) string {
 	}
 	// Each skill a body names must be in the repository, so the root has a SKILL.md for each (empty: the
 	// generator checks that the file is there and reads nothing from it).
-	sources := []string{"foreman", "classifier"}
+	var sources []string
 	for _, r := range wantRoles {
 		sources = append(sources, r.name)
 	}

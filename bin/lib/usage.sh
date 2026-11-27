@@ -206,10 +206,7 @@ Commands:
                                              the removal plan
                                    Project-tier skills stay autonomous: they need no approval record.
                                    The lint baseline (used by approve above and in the README) is the
-                                   global skills that existed at the Phase 8 base (main at 53f545d, the
-                                   commit the global skill lifecycle was built on) and still do: 37 at
-                                   the base, 28 after inception-pipeline, project-inception, project-manifest, project-architect, roadmap-maker and requirements-from-transcripts met lint, gadu-operator and gadu-orchestrate
-                                   were retired, and prespec-malandra was replaced by clarify-request. It is a list
+                                   list of global skills that met the lint budget before it applied. It is a list
                                    of ids for the lint, and excuses no skill from approval.
                                    Locking: add, remove, sync-manifest and approve hold an exclusive lock, and
                                    validate and install a shared one, on .skills.registry.yaml.lock beside the

@@ -79,13 +79,12 @@ func TestBranchPRSkillLeavesPushPullRequestAndMergeToTheOwner(t *testing.T) {
 	}
 }
 
-// delivery's closing entry is what a pull request waits for: its `review check` exited 0.
+// a pull request waits for its `review check` to exit 0.
 func TestBranchPRSkillWaitsForTheReviewCheckBeforeAPullRequest(t *testing.T) {
 	_, _, body := branchPRSkill(t)
 	for _, want := range []string{
 		"`labdrian review check --feature <f> --onto <base>`",
-		"exited 0",
-		"closing entry",
+		"to exit 0",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the body does not contain %q", want)
@@ -103,13 +102,6 @@ func TestBranchPRSkillMergesOnlyWhenNoCheckFails(t *testing.T) {
 	_, _, body := branchPRSkill(t)
 	if !strings.Contains(body, "\n- A merge needs `gh pr checks` showing no failing or pending line.\n") {
 		t.Error("no Hard Rule ties a merge to `gh pr checks` showing no failing or pending line")
-	}
-}
-
-func TestBranchPRSkillSaysWhereTheClosingEntryIs(t *testing.T) {
-	_, _, body := branchPRSkill(t)
-	if !strings.Contains(body, "the last `## Log` entry of `odd/tasks/<f>.md`, written by the delivery role") {
-		t.Error("the PR rule does not say the closing entry is delivery's last Log entry of the feature document")
 	}
 }
 

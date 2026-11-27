@@ -39,7 +39,7 @@ func repoContract(t *testing.T, path string) gate.Config {
 
 func TestTheGuardContractsAreInjectedIntoTheRolesTheyGuide(t *testing.T) {
 	for path, roles := range map[string][]string{
-		ooContractPath:  {"shaper", "builder"},
+		ooContractPath:  {"builder"},
 		antiGenericPath: {"builder"},
 	} {
 		for _, role := range roles {

@@ -25,8 +25,7 @@ import (
 // named in the registry are listed in adoptedRegistryIDs.
 var adoptedSkillDirs = []string{
 	"chained-pr", "work-unit-commits", "comment-writer", "cognitive-doc-design", "go-testing",
-	"judgment-day", "skill-creator", "skill-improver", "_shared", "requirements-from-transcripts",
-	"project-inception", "inception-pipeline", "project-manifest", "project-architect", "roadmap-maker",
+	"judgment-day", "skill-creator", "skill-improver", "_shared",
 	"branch-pr", "issue-creation",
 }
 

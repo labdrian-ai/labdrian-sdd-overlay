@@ -108,7 +108,7 @@ func TestRoleChainSweeperTriggerNamesTheSweepAndTheRecords(t *testing.T) {
 		t.Errorf("the Triggers section of role-chain must carry the pointer, exactly:\n%s", pointer)
 	}
 	_, _, body := sweeperSkill(t)
-	const want = "- Sweeper, on the builder's commit (`base` = parent): `labdrian review sweep --feature F --base B --head H` runs T1-T4 (`labdrian --help`); if it fires, launch the sweeper on its candidates, store its report with `labdrian review record --role sweeper`; if the `Risk:` trailer names an item, store each polisher judge's findings with `labdrian review record --role polisher`."
+	const want = "- Sweeper, on the builder's commit (`base` = parent): `labdrian review sweep --feature F --base B --head H` runs T1-T4 (`labdrian --help`); if it fires, launch the sweeper on its candidates, store its report with `labdrian review record --role sweeper`."
 	if _, under := roleChainSections(body); !strings.Contains(under["Triggers"], want+"\n") {
 		t.Errorf("the Triggers section of the sweeper skill must carry the sweeper line, exactly:\n%s", want)
 	}
@@ -117,7 +117,7 @@ func TestRoleChainSweeperTriggerNamesTheSweepAndTheRecords(t *testing.T) {
 		t.Errorf("the Triggers section of the sweeper skill must carry the proposals line right after the sweeper line, exactly:\n%s", proposals)
 	}
 	for _, fragment := range []string{
-		"labdrian review sweep --feature F --base B --head H", "labdrian review record --role sweeper", "labdrian review record --role polisher",
+		"labdrian review sweep --feature F --base B --head H", "labdrian review record --role sweeper",
 	} {
 		if !strings.Contains(body, fragment) {
 			t.Errorf("the role-chain skill must name %q", fragment)
@@ -142,16 +142,16 @@ func TestRoleChainAppendsNameWorkflowOpenBeforeTheBuilder(t *testing.T) {
 // because the body is at the recommended token budget (v3 D15).
 func TestRoleChainSkillNamesTheParentModelAndPointsAtTheTiers(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const line = "Parent: the `foreman`, frontier, medium effort. Tiers: `references/models.md`."
+	const line = "Parent: the main session, frontier, medium effort. Tiers: `references/models.md`. Rounds after a review: `references/rounds.md`."
 	if _, under := roleChainSections(body); !strings.Contains(under[""], line+"\n") {
 		t.Errorf("the text before the first heading must name the parent model, exactly:\n%s", line)
 	}
 	ref := readRepoFile(t, skillsRepoRoot(t), "skills/role-chain/references/models.md")
 	for _, fragment := range []string{
 		"frontier at medium effort",
-		"Frontier, medium", "shaper", "reviewer", "verifier", "`opus`",
-		"Mid, medium", "builder", "polisher", "prototyper", "sweeper", "`sonnet`",
-		"Light, low", "delivery", "`haiku`",
+		"Frontier, medium", "reviewer", "verifier", "`opus`",
+		"Mid, medium", "builder", "sweeper", "`sonnet`",
+		"Light, low", "`haiku`",
 	} {
 		if !strings.Contains(ref, fragment) {
 			t.Errorf("references/models.md must carry %q", fragment)
@@ -159,17 +159,16 @@ func TestRoleChainSkillNamesTheParentModelAndPointsAtTheTiers(t *testing.T) {
 	}
 }
 
-// The skill opens with the order of the chain, as v3 section 3 gives it: the prototyper, the sweeper
-// and the polisher are optional.
+// The skill opens with the order of the chain: the sweeper is optional.
 func TestRoleChainSkillStatesTheOrderOfTheChain(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const order = "Chain: `[prototyper] → shaper → estimator → builder → [sweeper] → [polisher] → reviewer → delivery`."
+	const order = "Chain: `builder → [sweeper] → reviewer → verifier`."
 	if _, under := roleChainSections(body); !strings.Contains(under[""], order) {
 		t.Errorf("the text before the first heading must state the order of the chain:\n%s\ngot:\n%s", order, under[""])
 	}
 }
 
-// The skill has the five groups of parent duties of v3 section 3, in the order it gives them, and no
+// The skill has the five groups of main-session duties of v3 section 3, in the order it gives them, and no
 // other section.
 func TestRoleChainSkillHasTheFiveParentDutiesInOrder(t *testing.T) {
 	_, _, body := roleChainSkill(t)
@@ -192,13 +191,10 @@ func roleChainDuties() []roleChainDuty {
 	return []roleChainDuty{
 		{"Appends", []string{
 			"`labdrian roles append --project P --goal G --chain C --stdin`", "`payload_kind`",
-			"`exploration`, `feature-doc`, `progress`, `review-report`, `verify-report`, `close-report`",
-			"`shaper → estimator`", "`estimator → builder`", "same payload digest",
+			"`progress`, `review-report`, `verify-report`, `close-report`",
 			"`partial` or `blocked`", "`interrupted`", "`resume_reason`",
 		}},
 		{"Triggers", []string{
-			"`references/prototyper.md`",
-			"back to the asker", "lookup/spike box",
 			"load the `sweeper` skill",
 			"readability row", "docs, public API, messages or help", "second blind launch", "another `model`", "Risk line",
 		}},
@@ -213,9 +209,9 @@ func roleChainDuties() []roleChainDuty {
 			"`odd/review-results/<feature>/<head12>-<n>.json`", "`review-diff`", "`review-result`", "`verifier-report`",
 			"recomputes `diff_sha256`", "only on equality",
 			"introduced, activated or worsened", "reproduced", "(`unknown`: on `base` first)", "`verifier`", "within 3 calls",
-			"`reviewer → builder` (rework)", "WARNING: fix before delivery", "SUGGESTION: carry", "`reviewer → delivery`",
+			"`reviewer → builder` (rework)", "WARNING: fix before delivery", "SUGGESTION: carry", "`reviewer → verifier`",
 		}},
-		{"Persistence", []string{"prototyper's and sweeper's artifacts", "keep saving"}},
+		{"Persistence", []string{"sweeper's artifacts", "keep saving"}},
 	}
 }
 
@@ -268,8 +264,8 @@ func TestRoleChainWorktreesRulesLiveInTheReferenceFile(t *testing.T) {
 		t.Errorf("the reference file must start with its own heading, got %q", reference)
 	}
 	for _, fragment := range []string{
-		"- Spikes: `git worktree add --detach ~/labdrian-sdd-overlay-worktrees/spike-<goal>`; reviews: `review bind` makes it. Never under the repository or the scratchpad; remove after the verdict.",
-		"- The prompt names one path an agent works in; the delivery writes only the paths it names. Pass Engram `project`.",
+		"- Reviews: `review bind` makes the worktree; any other: `git worktree add --detach ~/labdrian-sdd-overlay-worktrees/<name>`. Never under the repository or the scratchpad; remove after the verdict.",
+		"- The prompt names one path an agent works in; the builder writes only the paths it names. Pass the memorycard `project`.",
 	} {
 		if !strings.Contains(reference, "\n"+fragment+"\n") {
 			t.Errorf("the reference file lacks the line, verbatim: %s", fragment)
