@@ -47,20 +47,7 @@ func (s Service) gitFacts(repo Repository, commit string) (review.Facts, string,
 	}
 	risk, riskErr := review.DeclaredRisk(commit, message, trailers)
 	facts := review.Facts{Commit: commit, Risk: risk, RiskErr: riskErr}
-	if riskErr == nil && len(risk) == 0 {
-		if parent == "" {
-			return review.Facts{}, "", "", fmt.Errorf("the commit %s has no parent, so what it changes cannot be told", commit)
-		}
-		paths, err := s.git.Paths(repo, parent, commit)
-		if err != nil {
-			return review.Facts{}, "", "", fmt.Errorf("list the paths of %s..%s: %w", parent, commit, err)
-		}
-		removed, err := s.git.DeletedOrRenamed(repo, parent, commit)
-		if err != nil {
-			return review.Facts{}, "", "", fmt.Errorf("list the paths %s deletes or renames: %w", commit, err)
-		}
-		facts.Passive = review.IsPassive(risk, riskErr, paths, removed)
-	}
+	facts.Passive = review.IsPassive(risk, riskErr)
 	subject, _, _ := strings.Cut(message, "\n")
 	return facts, parent, subject, nil
 }

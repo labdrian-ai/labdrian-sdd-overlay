@@ -37,12 +37,12 @@ func TestCheckClearsTheHeadOfAStoredCleanResultAndRecomputesTheCandidateFromGit(
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Check() = %+v, %v; want %+v and no error", got, err, want)
 	}
-	// The head is read first (its first parent, its message and trailers, and, as it declares Risk: none, its paths
-	// and what it deletes: it is not passive), then the sweep that binds it, and then the result.
+	// The head is read first (its first parent, its message and trailers: it declares a risk, so it is not passive), then
+	// the sweep that binds it, and then the result.
 	bind := []string{"Commit " + baseSHA, "Commit " + headSHA, "Diff " + baseSHA + " " + headSHA, "Paths " + baseSHA + " " + headSHA}
 	wantGit := append([]string{
 		"Locate " + evidenceDir, "Commit HEAD",
-		"Parent " + headSHA, "Message " + headSHA, "Trailers", "Paths " + baseSHA + " " + headSHA, "DeletedOrRenamed " + baseSHA + " " + headSHA,
+		"Parent " + headSHA, "Message " + headSHA, "Trailers",
 	}, bind...)
 	wantGit = append(append(wantGit, "Parent "+headSHA), bind...)
 	if !reflect.DeepEqual(g.calls, wantGit) {

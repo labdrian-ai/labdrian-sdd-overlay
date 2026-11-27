@@ -34,10 +34,11 @@ func (w *reviewWorld) plant(name string, file []byte) {
 }
 
 // blockedAtThirdCommit makes the commits c0..c4 of the verifier's repro: clean results for c0..c1 and c1..c2, and a
-// result for c2..c3 whose BLOCKER the verifier reproduced. It returns the five commits.
+// result for c2..c3 whose BLOCKER the verifier reproduced; c2 and c3 declare a risk and c4 Risk: none, the one commit an
+// exemption takes. It returns the five commits.
 func (w *reviewWorld) blockedAtThirdCommit() [5]string {
 	w.t.Helper()
-	c := [5]string{w.base, w.head, w.commitMore("c2.txt"), w.commitMore("c3.txt"), w.commitMore("c4.txt")}
+	c := [5]string{w.base, w.head, w.commitWithRisk("c2.txt", "3"), w.commitWithRisk("c3.txt", "3"), w.commitMore("c4.txt")}
 	w.recordRange(c[0], c[1])
 	w.recordRange(c[1], c[2])
 	_, stored := w.recordBlocker(c[2], c[3])
@@ -67,12 +68,12 @@ func TestExemptRefusesARangeThatIsNotOneCommitAndStoresNothing(t *testing.T) {
 		}
 	}
 	t.Run("the base is further back than the first parent of the head", func(t *testing.T) {
-		w := newCheckedWorld(t)
+		w := newExemptWorld(t)
 		tip := w.commitMore("d.txt")
 		refused(t, w, w.base, tip, "the base is "+w.base, "the first parent of "+tip+" is "+w.head)
 	})
 	t.Run("the head has no parent", func(t *testing.T) {
-		w := newCheckedWorld(t)
+		w := newExemptWorld(t)
 		refused(t, w, w.head, w.base, w.base+" has no parent")
 	})
 }
@@ -81,13 +82,14 @@ func TestExemptRefusesARangeThatIsNotOneCommitAndStoresNothing(t *testing.T) {
 // verifier reproduced, and an exemption of c2..c4 that would step over c3. The exemption is refused, so c4 is cleared by
 // nothing; and when c4 is exempted as the one commit it is, the walk from c0 meets c3 and its blocking result.
 func TestAnExemptionCannotStepOverAReviewThatBlocksACommitInTheMiddleOfTheChain(t *testing.T) {
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	c := w.blockedAtThirdCommit()
 
 	if _, _, exits := w.exemptRange(c[2], c[4]); !equalInts(exits, []int{1}) {
 		t.Errorf("exempt c2..c4 exit calls = %v, want [1]: it would step over c3", exits)
 	}
-	w.wantNoChain(c[0], c[4], "head "+c[4]+": review: no stored result binds the head")
+	// c4 declares Risk: none, so it is a link of the chain with no record: what stops the walk is the review of c3 it follows.
+	w.wantNoChain(c[0], c[4], "head "+c[3]+": review: a stored result blocks the head")
 
 	if _, stderr, exits := w.exemptRange(c[3], c[4]); !equalInts(exits, []int{0}) {
 		t.Fatalf("setup: exempt c3..c4 exit calls = %v, stderr = %q; want [0]", exits, stderr)
@@ -99,7 +101,7 @@ func TestAnExemptionCannotStepOverAReviewThatBlocksACommitInTheMiddleOfTheChain(
 // the same base, which is the correction round of the verifier, so a clean result over two commits still clears the head
 // and the chain goes through it. The result that blocked the commit in between is about a head the chain no longer passes.
 func TestACleanResultOverTwoCommitsAfterACorrectionRoundStillClears(t *testing.T) {
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	first := w.recordRange(w.base, w.head)
 	broken := w.commitMore("c2.txt")
 	_, stored := w.recordBlocker(w.head, broken)
@@ -122,7 +124,7 @@ func TestACleanResultOverTwoCommitsAfterACorrectionRoundStillClears(t *testing.T
 // holds the base of each exemption it reads to the first parent git gives for its head, for the head alone and for a
 // chain, and the file is named.
 func TestCheckRefusesAStoredExemptionThatCoversMoreThanOneCommit(t *testing.T) {
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	tip := w.commitMore("d.txt")
 	b := w.bindRange(w.base, tip)
 	file, err := review.EncodeExemption(review.Candidate{Base: b.Base, Head: b.Head, DiffSHA256: b.DiffSHA256, Paths: b.Paths}, review.NoRisk, []byte(verifierReport))
@@ -145,7 +147,7 @@ func TestCheckRefusesAStoredExemptionThatCoversMoreThanOneCommit(t *testing.T) {
 func TestARangeWhoseBaseIsItsHeadCoversNoCommitAndClearsNothing(t *testing.T) {
 	const said = "base and head are the same commit"
 	t.Run("bind, record and exempt refuse it", func(t *testing.T) {
-		w := newCheckedWorld(t)
+		w := newExemptWorld(t)
 		for _, args := range [][]string{
 			{"bind", "--base", w.head, "--head", w.head},
 			{"record", "--feature", "own-rdd", "--base", w.head, "--head", w.head, "--rows", "default"},
@@ -163,7 +165,7 @@ func TestARangeWhoseBaseIsItsHeadCoversNoCommitAndClearsNothing(t *testing.T) {
 		}
 	})
 	t.Run("a stored result over it does not clear the head", func(t *testing.T) {
-		w := newCheckedWorld(t)
+		w := newExemptWorld(t)
 		// A result of the empty diff of the head with itself, whole and consistent: its reply holds to its binding and the
 		// binding is what git gives for the range, so only the range is wrong.
 		empty := reviewBinding{Base: w.head, Head: w.head, DiffSHA256: sum(nil), Paths: []string{}}
@@ -196,7 +198,7 @@ func TestRolesAppendNamesTheExemptionWhenItsReviewDiffIsNotTheOneItStored(t *tes
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			rolesTestStateHome(t)
-			w := newCheckedWorld(t)
+			w := newExemptWorld(t)
 			check := reviewEvidenceCheck(w.rolesDeps())
 			record := w.exemptedSkeleton()
 			for i := range record.Evidence {

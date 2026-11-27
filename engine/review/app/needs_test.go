@@ -70,22 +70,28 @@ func resweep(t *testing.T, g *fakeGit, store *fakeResults) {
 	store.put("own-rdd", review.SweepName(c, sweepNo), file)
 }
 
-// checkable is a fake git whose head declares Risk: none and a store that holds a clean sweep of it: a head that lacks
+// checkable is a fake git whose head declares a risk and a store that holds a clean sweep of it: a head that lacks
 // only its review.
 func checkable(t *testing.T) (*fakeGit, *fakeResults) {
 	t.Helper()
 	g, store := newFakeGit(), newFakeResults()
-	g.declares(headSHA, "none")
+	g.declares(headSHA, "3")
 	swept(t, store, baseSHA, headSHA, sweepNo)
 	return g, store
 }
 
-// A passive commit needs nothing: its trailer is Risk: none, it changes only task documents and review records, and it
-// deletes or renames nothing. Check clears it with no record, answers no file, and stores nothing.
+// exemptable is the world of a head that declares Risk: none, the one commit an exemption binds: a passive commit, so no
+// sweep record is stored.
+func exemptable() (*fakeGit, *fakeResults) {
+	return newFakeGitNone(), newFakeResults()
+}
+
+// A passive commit needs nothing: its trailer is Risk: none, whatever paths it changes and whether or not it deletes or
+// renames. Check clears it with no record, answers no file, and stores nothing.
 func TestCheckClearsAPassiveHeadWithoutAnyRecord(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
-	g.declares(headSHA, "none")
-	g.paths = []string{"odd/tasks/own-rdd.md", "odd/review-results/own-rdd/x.json", "odd/review-receipts/r.json"}
+	g, store := newFakeGitNone(), newFakeResults()
+	g.paths = []string{"engine/guard.go", "odd/review-results/own-rdd/x.json"}
+	g.deleted = []string{"engine/old.go"}
 
 	got, err := app.New(g, store).Check(evidenceDir, "own-rdd", "HEAD")
 
@@ -97,23 +103,19 @@ func TestCheckClearsAPassiveHeadWithoutAnyRecord(t *testing.T) {
 	}
 }
 
-// A commit is passive only when all four conditions hold: each one that fails asks for the rest of S6 (d).
-func TestCheckDoesNotTreatAsPassiveACommitThatFailsAnyConditionOfPassive(t *testing.T) {
+// A commit is passive only when its trailer is a valid Risk: none: a trailer that names an item or is missing asks for the
+// rest of S6 (d), whatever paths the commit changes.
+func TestCheckDoesNotTreatAsPassiveACommitWhoseTrailerIsNotRiskNone(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
 		setup func(g *fakeGit)
 		want  error
 	}{
-		{"a path outside the passive directories", func(g *fakeGit) { g.paths = []string{"odd/tasks/own-rdd.md", "engine/a.go"} }, review.ErrNoSweep},
-		{"a path that only begins like a passive directory", func(g *fakeGit) { g.paths = []string{"odd/tasks-old/own-rdd.md"} }, review.ErrNoSweep},
-		{"a deleted or renamed path", func(g *fakeGit) {
-			g.paths = []string{"odd/tasks/own-rdd.md"}
-			g.deleted = []string{"odd/tasks/old.md"}
-		}, review.ErrNoSweep},
 		{"a trailer that names an item", func(g *fakeGit) {
 			g.paths = []string{"odd/tasks/own-rdd.md"}
 			g.declares(headSHA, "3")
 		}, review.ErrNoSweep},
+		{"a trailer that names two items", func(g *fakeGit) { g.declares(headSHA, "2,4") }, review.ErrNoSweep},
 		{"a trailer that is missing", func(g *fakeGit) {
 			g.paths = []string{"odd/tasks/own-rdd.md"}
 			g.messages, g.trailers = map[string]string{}, map[string][]review.Trailer{}
@@ -121,7 +123,7 @@ func TestCheckDoesNotTreatAsPassiveACommitThatFailsAnyConditionOfPassive(t *test
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, store := newFakeGit(), newFakeResults()
-			g.declares(headSHA, "none")
+			g.declares(headSHA, "3")
 			tc.setup(g)
 
 			got, err := app.New(g, store).Check(evidenceDir, "own-rdd", "HEAD")
@@ -282,9 +284,9 @@ func TestCheckClearsAHeadWhoseRolesAllLeftTheirRecords(t *testing.T) {
 func TestCheckClearsASweepCommitWithoutASweepOfItsOwn(t *testing.T) {
 	sweepCommit := func(t *testing.T, subject string, names *string) (*fakeGit, *fakeResults) {
 		g, store := newFakeGit(), newFakeResults()
-		message := subject + "\n\nRisk: none"
+		message := subject + "\n\nRisk: 3"
 		g.messages[headSHA] = message
-		g.trailers[message] = []review.Trailer{{Key: "Risk", Value: "none"}}
+		g.trailers[message] = []review.Trailer{{Key: "Risk", Value: "3"}}
 		g.parents[baseSHA] = otherSHA
 		first := swept(t, store, otherSHA, baseSHA, 1, "?? stray.txt")
 		answered(t, store, otherSHA, baseSHA, 2, first, names)
@@ -378,7 +380,7 @@ func TestCheckRefusesARoleRecordThatDoesNotHold(t *testing.T) {
 func TestCheckDoesNotCountTheRoleRecordOfAnotherCommit(t *testing.T) {
 	collision := "222222222222" + strings.Repeat("3", 28) // another commit whose name begins like the head's
 	g, store := newFakeGit(), newFakeResults()
-	g.declares(headSHA, "none")
+	g.declares(headSHA, "3")
 	c := candidateFor(t, baseSHA, collision)
 	file, err := review.EncodeSweep(c, review.SweepFindings{})
 	if err != nil {
@@ -425,14 +427,14 @@ func TestCheckRefusesAnExemptionOfACommitWhoseTrailerNamesAnItem(t *testing.T) {
 	}
 }
 
-// chain makes the fakes for the commits base, head and tip: tip's parent is head, and both declare Risk: none and have a
-// clean sweep. The paths of every commit are the engine's, so none is passive.
+// chain makes the fakes for the commits base, head and tip: tip's parent is head, and both declare a risk and have a
+// clean sweep, so none is passive.
 func chain(t *testing.T) (*fakeGit, *fakeResults) {
 	t.Helper()
 	g, store := newFakeGit(), newFakeResults()
 	g.parents[otherSHA] = headSHA
-	g.declares(headSHA, "none")
-	g.declares(otherSHA, "none")
+	g.declares(headSHA, "3")
+	g.declares(otherSHA, "3")
 	swept(t, store, baseSHA, headSHA, sweepNo)
 	swept(t, store, headSHA, otherSHA, sweepNo)
 	return g, store
@@ -442,7 +444,7 @@ func chain(t *testing.T) (*fakeGit, *fakeResults) {
 // commit's parent is and ends at the commit, with no result and no exemption.
 func TestCheckChainTakesAPassiveCommitAsALinkWithNoRecord(t *testing.T) {
 	g, store := chain(t)
-	g.pathsOf = map[string][]string{headSHA: {"odd/tasks/own-rdd.md"}}
+	g.declares(headSHA, "none")
 	reviewed(t, store, headSHA, otherSHA, 1)
 
 	got, err := app.New(g, store).CheckChain(evidenceDir, "own-rdd", baseSHA, otherSHA)
@@ -498,7 +500,7 @@ func TestCheckChainHoldsTheCommitsInsideAReviewedRangeToWhatTheyNeed(t *testing.
 	}{
 		{"the commit inside has everything", func(*testing.T, *fakeGit, *fakeResults) {}, nil, ""},
 		{"the commit inside is passive", func(_ *testing.T, g *fakeGit, store *fakeResults) {
-			g.pathsOf = map[string][]string{headSHA: {"odd/tasks/own-rdd.md"}}
+			g.declares(headSHA, "none")
 			delete(store.files["own-rdd"], "222222222222-7.sweep.json")
 		}, nil, ""},
 		{"the commit inside has no trailer", func(_ *testing.T, g *fakeGit, _ *fakeResults) {

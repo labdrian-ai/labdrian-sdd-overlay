@@ -20,7 +20,7 @@ import (
 // A head that a stored exemption binds is cleared: exit 0, and stdout names the head, the exemption used and what the
 // candidate was recomputed to be. results is an empty array, not null: the head has none. Nothing is stored.
 func TestCheckClearsTheHeadOfAStoredExemptionAndPrintsTheFileItUsed(t *testing.T) {
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	b := w.bind()
 	if _, stderr, exits := w.exempt(verifierReport, "none"); !equalInts(exits, []int{0}) {
 		t.Fatalf("setup: review exempt exit calls = %v, stderr = %q; want [0]", exits, stderr)
@@ -70,7 +70,7 @@ func TestCheckLetsAStoredResultThatDoesNotClearTheHeadWinOverAnExemption(t *test
 			[]string{"a stored result is not clear", "findings not checked F1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			w := newCheckedWorld(t)
+			w := newExemptWorld(t)
 			if _, stderr, exits := w.exempt(verifierReport, "none"); !equalInts(exits, []int{0}) {
 				t.Fatalf("setup: review exempt exit calls = %v, stderr = %q; want [0]", exits, stderr)
 			}
@@ -113,12 +113,12 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndAHeadThatWasNeverExempted(t 
 		args  []string // the command line after "check"; the feature own-rdd when nil
 		say   func(w *reviewWorld) []string
 	}{
-		{"the head was never exempted", func(*reviewWorld) {}, nil, func(w *reviewWorld) []string {
+		{"the head was never exempted", func(w *reviewWorld) { w.declaresRisk("3") }, nil, func(w *reviewWorld) []string {
 			return []string{"head " + w.head + ": review: no stored result binds the head"}
 		}},
 		{"another head was exempted", func(w *reviewWorld) {
 			w.exempt(verifierReport, "none")
-			w.commitMore("d.txt") // the head to deliver is the commit after the one that was exempted
+			w.commitWithRisk("d.txt", "3") // the head to deliver is the commit after the one that was exempted, and it declares a risk
 		}, nil, func(w *reviewWorld) []string {
 			return []string{"head " + w.name("HEAD") + ": review: no stored result binds the head"}
 		}},
@@ -151,7 +151,7 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndAHeadThatWasNeverExempted(t 
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			w := newCheckedWorld(t)
+			w := newExemptWorld(t)
 			tc.setup(w)
 			w.sweepAll()
 			before := listNames(t, w.results("own-rdd"))
@@ -205,7 +205,7 @@ func TestUsageDocumentsWhatReviewCheckMakesOfAnExemption(t *testing.T) {
 // The built program: a head is refused until it is exempted, cleared by the exemption, and refused again once the
 // exemption is edited to name a high-risk item. The streams and the exit codes are the ones the verifier reads.
 func TestReviewExemptOfTheBuiltProgramClearsAnExemptedHeadAndRefusesAnEditedOne(t *testing.T) {
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	bin := engineBinary(t)
 	run := func(stdin string, args ...string) (stdout, stderr string, code int) {
 		t.Helper()
@@ -225,7 +225,12 @@ func TestReviewExemptOfTheBuiltProgramClearsAnExemptedHeadAndRefusesAnEditedOne(
 		return o.String(), e.String(), code
 	}
 
-	// The first thing the head lacks is its sweep (own-rdd T6b5, S6 f): the review is the last of what a commit needs.
+	// The head declares Risk: none, so `review check` asks nothing of it; with an item declared, the first thing it lacks is
+	// its sweep (own-rdd T6b5, S6 f): the review is the last of what a commit needs.
+	if out, errText, code := run("", "review", "check", "--feature", "own-rdd"); code != 0 || errText != "" || !strings.Contains(out, `"outcome": "clear"`) {
+		t.Fatalf("check of a Risk: none head: exit %d, stdout %q, stderr %q; want 0 and clear with no record", code, out, errText)
+	}
+	w.declaresRisk("3")
 	if out, errText, code := run("", "review", "check", "--feature", "own-rdd"); code != 1 || out != "" || !strings.Contains(errText, "commit "+w.head+": review: no sweep record binds the commit") {
 		t.Fatalf("check of a head never swept: exit %d, stdout %q, stderr %q; want 1, nothing and the reason", code, out, errText)
 	}
@@ -238,6 +243,7 @@ func TestReviewExemptOfTheBuiltProgramClearsAnExemptedHeadAndRefusesAnEditedOne(
 	if _, err := os.Stat(w.results("own-rdd")); err == nil {
 		t.Fatal("the refusals stored something")
 	}
+	w.declaresRisk("none")
 	out, errText, code := run(verifierReport, "review", "exempt", "--feature", "own-rdd", "--base", "HEAD~1", "--head", "HEAD", "--risk", "none")
 	if code != 0 || !strings.Contains(out, `"payload_kind": "review-exemption"`) || !strings.Contains(errText, w.head[:12]+"-1.exempt.json") {
 		t.Fatalf("exempt: exit %d, stdout %q, stderr %q; want 0, the skeleton and the file stored", code, out, errText)

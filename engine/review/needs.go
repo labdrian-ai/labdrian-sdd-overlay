@@ -3,7 +3,6 @@ package review
 import (
 	"errors"
 	"fmt"
-	"strings"
 )
 
 // This file is what a commit needs before it is ready for delivery (own-rdd T6b5, S6 d and f, L63): one pure function
@@ -17,33 +16,11 @@ var (
 	ErrNoSweeper = errors.New("review: no sweeper record answers the fired sweep record")
 )
 
-// passivePrefixes are the directories a passive commit may change: the task documents and the records the review
-// engine stores, which nothing executes.
-var passivePrefixes = []string{"odd/tasks/", "odd/review-results/", "odd/review-receipts/"}
-
-// IsPassive says whether a commit is passive (S6 d): its trailer is a valid Risk: none, every path it changes is under
-// odd/tasks/, odd/review-results/ or odd/review-receipts/, and its diff deletes or renames nothing. risk and riskErr are
-// what DeclaredRisk gave; paths are the paths the commit changes and removed the paths it deletes or renames. A passive
-// commit needs nothing else and covers its link of the chain without any record.
-func IsPassive(risk []int, riskErr error, paths, removed []string) bool {
-	if riskErr != nil || len(risk) > 0 || len(removed) > 0 {
-		return false
-	}
-	for _, path := range paths {
-		if !underPassive(path) {
-			return false
-		}
-	}
-	return true
-}
-
-func underPassive(path string) bool {
-	for _, prefix := range passivePrefixes {
-		if len(path) > len(prefix) && strings.HasPrefix(path, prefix) {
-			return true
-		}
-	}
-	return false
+// IsPassive says whether a commit is passive (S6 d, playbook-v5-convergence-3): its trailer is a valid Risk: none,
+// whatever paths it changes. risk and riskErr are what DeclaredRisk gave. A passive commit needs nothing and covers its
+// link of the chain without any record; a commit whose Risk: names an item is asked its sweep, its review and its verify.
+func IsPassive(risk []int, riskErr error) bool {
+	return riskErr == nil && len(risk) == 0
 }
 
 // Missing is the kind of thing a commit lacks.

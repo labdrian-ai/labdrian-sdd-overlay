@@ -80,6 +80,44 @@ func TestReviewAnchorVerifiesTheMergeOfAReviewedBranch(t *testing.T) {
 	}
 }
 
+// A branch whose commits all declare Risk: none, even when they change engine code, needs no record (playbook-v5-convergence-3):
+// its chain clears with no sweep and no review stored, so the anchor verifies the merge.
+func TestReviewAnchorVerifiesTheMergeOfABranchOfRiskNoneCommitsWithNoRecord(t *testing.T) {
+	w := newExemptWorld(t)
+	a := w.head
+	w.git("checkout", "-q", "-b", "feature")
+	w.commitMore("engine-change.txt") // a code commit that declares Risk: none
+	overlaytest.WriteFile(w.t, w.root, "odd/tasks/f.md", "a feature\n")
+	w.git("add", "-A")
+	w.git("commit", "-q", "-m", "docs: f", "-m", "Risk: none")
+	d := w.name("HEAD")
+	w.git("checkout", "-q", "main")
+	m := w.mergeFeature()
+
+	stdout, stderr, exits := w.run("", "anchor", "--merge", "HEAD")
+
+	want := fmt.Sprintf(`{
+  "merge": %q,
+  "base": %q,
+  "head": %q,
+  "tree": %q,
+  "outcome": "verified",
+  "features": [
+    {
+      "feature": "f",
+      "outcome": "clear"
+    }
+  ]
+}
+`, m, a, d, w.name(d+"^{tree}"))
+	if stdout != want || stderr != "" || !equalInts(exits, []int{0}) {
+		t.Errorf("stdout = %q, stderr = %q, exits = %v; want %q, nothing, [0]", stdout, stderr, exits, want)
+	}
+	if _, err := os.Stat(w.results("f")); err == nil {
+		t.Error("the results directory of the feature exists, want no record stored")
+	}
+}
+
 // A merge made after the base moved lands another tree than the one reviewed: it is refused with the text of S7 (e).
 func TestReviewAnchorRefusesAMergeAfterTheBaseMoved(t *testing.T) {
 	w := newCheckedWorld(t)

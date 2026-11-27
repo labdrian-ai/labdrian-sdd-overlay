@@ -23,7 +23,7 @@ func branchWorld() (*fakeGit, *fakeResults) {
 	g, store := newFakeGit(), newFakeResults()
 	g.standing = app.Standing{Branch: "feat/x", Default: "main", Commits: []string{headSHA, otherSHA}}
 	g.parents = map[string]string{headSHA: baseSHA, otherSHA: headSHA}
-	g.declares(otherSHA, "none")
+	g.declares(otherSHA, "3")
 	store.tasks = true
 	return g, store
 }
@@ -57,12 +57,12 @@ func TestNextUnreviewedAsksForTheFirstCommitOfABranchNoReviewCovers(t *testing.T
 		t.Fatalf("NextUnreviewed() = %+v, %v, %v; want %+v, true and no error", got, ask, err, want)
 	}
 	// The walk of S6 (e), pinned in L66: Locate, Standing, the Parent of the first commit (the base of the chain), then the
-	// git facts of each commit of the branch, oldest first (Parent, Message, Trailers and, for the passive test, Paths and
-	// DeletedOrRenamed), headSHA and then otherSHA.
+	// git facts of each commit of the branch, oldest first (Parent, Message and Trailers: the passive test reads no path),
+	// headSHA and then otherSHA.
 	if wantGit := []string{
 		"Locate " + evidenceDir, "Standing", "Parent " + headSHA,
-		"Parent " + headSHA, "Message " + headSHA, "Trailers", "Paths " + baseSHA + " " + headSHA, "DeletedOrRenamed " + baseSHA + " " + headSHA,
-		"Parent " + otherSHA, "Message " + otherSHA, "Trailers", "Paths " + headSHA + " " + otherSHA, "DeletedOrRenamed " + headSHA + " " + otherSHA,
+		"Parent " + headSHA, "Message " + headSHA, "Trailers",
+		"Parent " + otherSHA, "Message " + otherSHA, "Trailers",
 	}; !reflect.DeepEqual(g.calls, wantGit) {
 		t.Errorf("git calls = %q, want %q", g.calls, wantGit)
 	}
@@ -171,7 +171,7 @@ func sweepPath(t *testing.T, base, head string) string {
 func reviewMissing(t *testing.T, base, head string) app.Question {
 	t.Helper()
 	return app.Question{
-		Branch: "feat/x", Base: base, Head: head, Risk: "none", Sweep: sweepPath(t, base, head),
+		Branch: "feat/x", Base: base, Head: head, Risk: "3", Sweep: sweepPath(t, base, head),
 		Needs: []review.Need{{Missing: review.MissingReview, Err: review.ErrNoResult}},
 	}
 }
@@ -185,17 +185,15 @@ func lacks(q app.Question) []review.Missing {
 	return kinds
 }
 
-// A commit that only changes passive paths is never asked: it is a link of the chain, from its first parent to itself, so
-// a review that starts at it is reached, and a branch of such commits has nothing to ask.
+// A commit that declares Risk: none is never asked, whatever it changes: it is a link of the chain, from its first parent
+// to itself, so a review that starts at it is reached, and a branch of such commits has nothing to ask.
 func TestNextUnreviewedNeverAsksForAPassiveCommit(t *testing.T) {
-	passive := []string{"odd/tasks/own-rdd.md"}
 	t.Run("a passive commit between two reviewed commits", func(t *testing.T) {
 		g, store := newFakeGit(), newFakeResults()
 		g.standing = app.Standing{Branch: "feat/x", Default: "main", Commits: []string{headSHA, otherSHA, thirdSHA}}
 		g.parents = map[string]string{headSHA: baseSHA, otherSHA: headSHA, thirdSHA: otherSHA}
 		g.declares(otherSHA, "none")
-		g.declares(thirdSHA, "none")
-		g.pathsOf = map[string][]string{otherSHA: passive}
+		g.declares(thirdSHA, "3")
 		store.tasks = true
 		sweptFor(t, store, "own-rdd", baseSHA, headSHA, 1)
 		sweptFor(t, store, "own-rdd", otherSHA, thirdSHA, 1)
@@ -210,7 +208,9 @@ func TestNextUnreviewedNeverAsksForAPassiveCommit(t *testing.T) {
 	})
 	t.Run("a branch of passive commits only", func(t *testing.T) {
 		g, store := branchWorld()
-		g.paths = passive
+		g.declares(headSHA, "none")
+		g.declares(otherSHA, "none")
+		g.paths = []string{"engine/guard.go"}
 
 		got, ask, err := app.New(g, store).NextUnreviewed(evidenceDir)
 
@@ -228,8 +228,8 @@ func TestNextUnreviewedAsksAgainForAReviewedCommitWithNoSweepRecord(t *testing.T
 
 	got, ask, err := app.New(g, store).NextUnreviewed(evidenceDir)
 
-	if err != nil || !ask || got.Base != baseSHA || got.Head != headSHA || got.Sweep != "" || got.Risk != "none" || !reflect.DeepEqual(lacks(got), []review.Missing{review.MissingSweep}) {
-		t.Errorf("NextUnreviewed() = %+v, %v, %v; want the reviewed commit asked again for a sweep alone, Risk none and no sweep", got, ask, err)
+	if err != nil || !ask || got.Base != baseSHA || got.Head != headSHA || got.Sweep != "" || got.Risk != "3" || !reflect.DeepEqual(lacks(got), []review.Missing{review.MissingSweep}) {
+		t.Errorf("NextUnreviewed() = %+v, %v, %v; want the reviewed commit asked again for a sweep alone, Risk 3 and no sweep", got, ask, err)
 	}
 }
 

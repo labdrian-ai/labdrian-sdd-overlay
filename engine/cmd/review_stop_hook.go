@@ -214,11 +214,7 @@ func needLine(q reviewapp.Question, need review.Need) string {
 		return fmt.Sprintf("- Sweeper: the sweep record %s fired; launch the sweeper with its candidates, then: labdrian review record --role sweeper --feature <feature> --base %s --head %s",
 			q.Sweep, q.Base, q.Head)
 	case review.MissingReview:
-		line := fmt.Sprintf("- Review: labdrian review bind --base %s --head %s, then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it", q.Base, q.Head)
-		if q.Risk == review.NoRisk {
-			line += "; or, since the commit declares Risk: none, 'labdrian review exempt --risk none' it"
-		}
-		return line
+		return fmt.Sprintf("- Review: labdrian review bind --base %s --head %s, then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it", q.Base, q.Head)
 	}
 	return fmt.Sprintf("- %v", need.Err)
 }

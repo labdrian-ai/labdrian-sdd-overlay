@@ -78,7 +78,7 @@ func newFakeGit() *fakeGit {
 		diff: []byte(diffText), paths: changedPaths, parents: map[string]string{headSHA: baseSHA}, fail: map[string]error{},
 		messages: map[string]string{}, trailers: map[string][]review.Trailer{},
 	}
-	g.declares(headSHA, "none") // the head carries the trailer `review exempt` and `review check` ask of a commit
+	g.declares(headSHA, "3") // the head carries the trailer `review exempt` and `review check` ask of a commit
 	return g
 }
 
@@ -603,4 +603,11 @@ func sweptBranch(t *testing.T, store *fakeResults) {
 func sha256Of(data []byte) string {
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
+}
+
+// newFakeGitNone is newFakeGit whose head declares Risk: none, the one commit `review exempt` accepts.
+func newFakeGitNone() *fakeGit {
+	g := newFakeGit()
+	g.declares(headSHA, "none")
+	return g
 }

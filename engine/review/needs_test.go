@@ -113,29 +113,22 @@ func TestNeedsCarryTheReasonEachWrapsOneSentinel(t *testing.T) {
 	}
 }
 
-func TestIsPassiveHoldsTheFourConditionsOfAPassiveCommit(t *testing.T) {
+func TestIsPassiveIsARiskNoneTrailerWhateverThePaths(t *testing.T) {
 	failed := errors.New("trailer failed")
 	for _, tc := range []struct {
 		name    string
 		risk    []int
 		riskErr error
-		paths   []string
-		removed []string
 		want    bool
 	}{
-		{"every path under odd/tasks", []int{}, nil, []string{"odd/tasks/own-rdd.md"}, nil, true},
-		{"the three passive directories", []int{}, nil, []string{"odd/tasks/a.md", "odd/review-results/f/x.json", "odd/review-receipts/r.json"}, nil, true},
-		{"a commit that changes nothing", []int{}, nil, nil, nil, true},
-		{"a path outside the passive directories", []int{}, nil, []string{"odd/tasks/a.md", "engine/a.go"}, nil, false},
-		{"a directory that only begins like a passive one", []int{}, nil, []string{"odd/tasks-old/a.md"}, nil, false},
-		{"the passive directory itself is not a path under it", []int{}, nil, []string{"odd/tasks"}, nil, false},
-		{"a trailer that names an item", []int{3}, nil, []string{"odd/tasks/a.md"}, nil, false},
-		{"a trailer that fails", nil, failed, []string{"odd/tasks/a.md"}, nil, false},
-		{"a deleted or renamed path", []int{}, nil, []string{"odd/tasks/a.md"}, []string{"odd/tasks/old.md"}, false},
+		{"Risk: none", []int{}, nil, true},
+		{"a trailer that names one item", []int{3}, nil, false},
+		{"a trailer that names two items", []int{2, 4}, nil, false},
+		{"a trailer that fails", nil, failed, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := review.IsPassive(tc.risk, tc.riskErr, tc.paths, tc.removed); got != tc.want {
-				t.Errorf("IsPassive(%v, %v, %q, %q) = %v, want %v", tc.risk, tc.riskErr, tc.paths, tc.removed, got, tc.want)
+			if got := review.IsPassive(tc.risk, tc.riskErr); got != tc.want {
+				t.Errorf("IsPassive(%v, %v) = %v, want %v", tc.risk, tc.riskErr, got, tc.want)
 			}
 		})
 	}

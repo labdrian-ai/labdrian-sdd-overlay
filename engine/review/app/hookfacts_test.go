@@ -120,8 +120,9 @@ func TestFactsOfAnyFeatureMakesACommitASweepCommitWhenASweeperRecordOfAnyFeature
 	g, store := newFakeGit(), newFakeResults()
 	g.paths = []string{"engine/a.go"}
 	g.parents[otherSHA] = headSHA
-	g.messages[otherSHA] = "chore(sweep): remove dead code\n\nRisk: none"
-	g.trailers[g.messages[otherSHA]] = []review.Trailer{{Key: "Risk", Value: "none"}}
+	g.declares(otherSHA, "3")
+	g.messages[otherSHA] = "chore(sweep): remove dead code\n\nRisk: 3"
+	g.trailers[g.messages[otherSHA]] = []review.Trailer{{Key: "Risk", Value: "3"}}
 	store.put("first", "x.json", []byte("{}"))
 	sweep := sweptIn(t, store, "second", 1)
 	commit := otherSHA
@@ -157,8 +158,8 @@ func TestFactsOfAnyFeatureCountsARecordThatDoesNotDecodeOrHoldAsAbsent(t *testin
 }
 
 func TestFactsOfAnyFeatureReadsNoRecordOfAPassiveCommit(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
-	g.paths = []string{"odd/tasks/own-rdd.md"}
+	g, store := newFakeGitNone(), newFakeResults()
+	g.paths = []string{"engine/a.go"}
 	sweptIn(t, store, "first", 1)
 
 	facts, _, err := factsOf(t, g, store, headSHA, "first")

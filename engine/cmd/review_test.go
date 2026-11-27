@@ -41,6 +41,7 @@ type reviewWorld struct {
 	env    []string // the environment of the git that makes the repository
 	base   string
 	head   string
+	risk   string // the risk commitMore declares: "3" unless the world is made for exemptions ("none")
 }
 
 func newReviewWorld(t *testing.T) *reviewWorld {

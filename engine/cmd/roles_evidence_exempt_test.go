@@ -64,7 +64,7 @@ func chainAtSweeper(t *testing.T, check evidenceCheck, chain string) string {
 // from_role reviewer is refused by the chain and nothing is stored.
 func TestRolesAppendStoresAnExemptionFromTheChainsRoleToTheVerifier(t *testing.T) {
 	rolesTestStateHome(t)
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	check := reviewEvidenceCheck(w.rolesDeps())
 	printed := w.printedExemption()
 	if printed.FromRole != "" {
@@ -98,7 +98,7 @@ func TestRolesAppendStoresAnExemptionFromTheChainsRoleToTheVerifier(t *testing.T
 // verb stored, and the record goes from the reviewer to the verifier.
 func TestRolesAppendStoresTheRecordThatReviewExemptPrints(t *testing.T) {
 	rolesTestStateHome(t)
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	check := reviewEvidenceCheck(w.rolesDeps())
 	record := w.exemptedSkeleton()
 	var kinds []string
@@ -181,7 +181,7 @@ func TestRolesAppendRefusesAReviewExemptionWhoseEvidenceIsNotTheStoredExemption(
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			rolesTestStateHome(t)
-			w := newCheckedWorld(t)
+			w := newExemptWorld(t)
 			check := reviewEvidenceCheck(w.rolesDeps())
 			record := w.exemptedSkeleton()
 			named := evidenceOf(t, record, tc.kind) // the piece the message must name, as the skeleton has it
@@ -214,7 +214,7 @@ func TestRolesAppendRefusesAReviewExemptionWhoseEvidenceIsNotTheStoredExemption(
 // says the exemption was not made names no file, so it is stored as it always was, and the repository is not asked.
 func TestRolesAppendSaysItCouldNotCheckTheEvidenceOfAReviewExemption(t *testing.T) {
 	rolesTestStateHome(t)
-	w := newCheckedWorld(t)
+	w := newExemptWorld(t)
 	record := w.exemptedSkeleton()
 	outside := t.TempDir()
 	w.cwd = outside

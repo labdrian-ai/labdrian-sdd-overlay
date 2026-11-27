@@ -24,11 +24,20 @@ func (w *reviewWorld) declaresRisk(value string) {
 	w.head = w.name("HEAD")
 }
 
-// newCheckedWorld is the world of a delivery: its head declares its risk in the trailer "Risk: none", as every commit a
-// builder makes does (own-rdd T6b5, S6 a), so `review check` and `review exempt` read it.
+// newCheckedWorld is the world of a delivery: its head declares a risk item in the trailer "Risk: 3" (own-rdd T6b5, S6 a),
+// so `review check` asks its sweep and its review. newExemptWorld is the one whose head declares Risk: none, the one commit
+// `review exempt` accepts.
 func newCheckedWorld(t *testing.T) *reviewWorld {
 	t.Helper()
 	w := newReviewWorld(t)
+	w.declaresRisk("3")
+	return w
+}
+
+func newExemptWorld(t *testing.T) *reviewWorld {
+	t.Helper()
+	w := newReviewWorld(t)
+	w.risk = "none"
 	w.declaresRisk("none")
 	return w
 }

@@ -31,7 +31,7 @@ type stopWorld struct {
 	c3, c4 string // the two commits of the branch, oldest first; the branch was made on w.head
 }
 
-// newStopWorld is the world where each commit of the branch carries the trailer Risk: none and a clean sweep, so it lacks
+// newStopWorld is the world where each commit of the branch carries the trailer Risk: 3 and a clean sweep, so it lacks
 // only its review (T6b6b).
 func newStopWorld(t *testing.T) *stopWorld {
 	t.Helper()
@@ -108,15 +108,14 @@ func blockReasonOf(head, base string, lines ...string) string {
 
 const (
 	riskLineNoTrailer = `- Risk: it has no "Risk:" trailer in the final trailer block of its message. End the commit message with a final trailer block that holds the one line "Risk: none" or "Risk: <items>" (for example "Risk: 3,5"); when the commit is HEAD: git commit --amend --trailer "Risk: <none|items>". The rest of what the commit needs is asked once it declares its risk.`
-	exemptClause      = `; or, since the commit declares Risk: none, 'labdrian review exempt --risk none' it`
 )
 
 func sweepLine(base, head string) string {
 	return "- Sweep: labdrian review sweep --feature <feature> --base " + base + " --head " + head
 }
 
-func reviewLine(base, head, clause string) string {
-	return "- Review: labdrian review bind --base " + base + " --head " + head + ", then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it" + clause
+func reviewLine(base, head string) string {
+	return "- Review: labdrian review bind --base " + base + " --head " + head + ", then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it"
 }
 
 // hookDeps is the deps the hook runs over: the working directory of the world, the environment of its git and the state
@@ -211,7 +210,7 @@ func TestReviewStopHookBlocksAStopWhoseNextCommitHasNoReview(t *testing.T) {
 	if strings.Contains(reason, s.c4) {
 		t.Errorf("the reason is %q, want it to ask for the next commit only, and not name the later %s", reason, s.c4)
 	}
-	for _, want := range []string{"feature/stop", "labdrian review record", "labdrian review verify", "labdrian review exempt", "once for each session and commit"} {
+	for _, want := range []string{"feature/stop", "labdrian review record", "labdrian review verify", "once for each session and commit"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("the reason is %q, want it to say %q", reason, want)
 		}
@@ -280,10 +279,10 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head, riskLineNoTrailer, sweepLine(s.head, s.c3)))
 	})
-	t.Run("a head with Risk: none and no sweep", func(t *testing.T) {
+	t.Run("a head with a risk item and no sweep", func(t *testing.T) {
 		s := newStopWorldWith(t, nil)
 
-		s.requireReason("s1", blockReasonOf(s.c3, s.head, sweepLine(s.head, s.c3), reviewLine(s.head, s.c3, exemptClause)))
+		s.requireReason("s1", blockReasonOf(s.c3, s.head, sweepLine(s.head, s.c3), reviewLine(s.head, s.c3)))
 	})
 	t.Run("a head whose sweep fired and has no sweeper record", func(t *testing.T) {
 		s := newStopWorldWith(t, func(s *stopWorld) {
@@ -300,7 +299,7 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head,
 			"- Sweeper: the sweep record "+record+" fired; launch the sweeper with its candidates, then: labdrian review record --role sweeper --feature <feature> --base "+s.head+" --head "+s.c3,
-			reviewLine(s.head, s.c3, exemptClause)))
+			reviewLine(s.head, s.c3)))
 	})
 	t.Run("a head declaring Risk: 3,5 with a clean sweep asks only for its review", func(t *testing.T) {
 		s := newStopWorldWith(t, func(s *stopWorld) {
@@ -309,12 +308,12 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 		})
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head,
-			reviewLine(s.head, s.c3, "")))
+			reviewLine(s.head, s.c3)))
 	})
 	t.Run("a head with everything but its review", func(t *testing.T) {
 		s := newStopWorld(t)
 
-		s.requireReason("s1", blockReasonOf(s.c3, s.head, reviewLine(s.head, s.c3, exemptClause)))
+		s.requireReason("s1", blockReasonOf(s.c3, s.head, reviewLine(s.head, s.c3)))
 	})
 }
 
@@ -347,7 +346,7 @@ func TestReviewStopHookNeverAsksAPassiveCommitBelowAnUnreviewedOne(t *testing.T)
 		}
 	})
 
-	s.requireReason("s1", blockReasonOf(s.c4, s.c3, reviewLine(s.c3, s.c4, exemptClause)))
+	s.requireReason("s1", blockReasonOf(s.c4, s.c3, reviewLine(s.c3, s.c4)))
 
 	if got, want := s.asked("s1"), []string{s.c3[:12] + "-" + s.c4[:12] + "-review"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("the hook remembers %v, want %v", got, want)
@@ -469,7 +468,7 @@ func TestReviewStopHookAllowsAStopWhenAReviewReachesTheLastCommit(t *testing.T) 
 
 // A head cleared by an exemption counts as reviewed.
 func TestReviewStopHookCountsAnExemptionAsAReview(t *testing.T) {
-	s := newStopWorld(t)
+	s := newStopWorldWith(t, func(s *stopWorld) { s.recommit("Risk: none") }) // an exemption binds only a Risk: none commit
 	if _, stderr, exits := s.exemptRange(s.head, s.c3); !equalInts(exits, []int{0}) {
 		t.Fatalf("setup: review exempt exit calls = %v, stderr = %q; want [0]", exits, stderr)
 	}
@@ -479,10 +478,9 @@ func TestReviewStopHookCountsAnExemptionAsAReview(t *testing.T) {
 	if want := bindCommand(s.c3, s.c4); !strings.Contains(reason, want) {
 		t.Errorf("the reason is %q, want it to name %q: the exempted commit is reviewed", reason, want)
 	}
-	if _, stderr, exits := s.exemptRange(s.c3, s.c4); !equalInts(exits, []int{0}) {
-		t.Fatalf("setup: review exempt exit calls = %v, stderr = %q; want [0]", exits, stderr)
+	if _, stderr, exits := s.exemptRange(s.c3, s.c4); !equalInts(exits, []int{1}) {
+		t.Fatalf("review exempt of the risky %s exit calls = %v, stderr = %q; want [1]: only a Risk: none commit is exempt", s.c4, exits, stderr)
 	}
-	s.allowed("s2")
 }
 
 // A commit is reviewed when a stored result or exemption binds it, whatever its outcome: the hook asks whether it was
