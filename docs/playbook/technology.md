@@ -2,7 +2,7 @@
 
 | Technology | Version | Why |
 |---|---|---|
-| Go, 12 separate modules (engine, tui, longterm-mem, identity, telemetry, archguard, 6 under `tools/`) | `go 1.21` in most; `1.26.1` in tui and longterm-mem; `1.26.0` in tools/lint | Open |
+| Go, 13 separate modules (engine, tui, longterm-mem, identity, telemetry, archguard, 7 under `tools/`) | `go 1.21` in most; `1.26.1` in tui and longterm-mem; `1.26.0` in tools/lint | Open |
 | Bubbletea, Bubbles, Lipgloss (TUI) | v1.3.10, v1.0.0, v1.1.0 | Open |
 | `modernc.org/sqlite`, `modelcontextprotocol/go-sdk`, `pelletier/go-toml/v2` (longterm-mem) | v1.57.0, v1.7.0, v2.4.3 | Open |
 | staticcheck (`honnef.co/go/tools`, from `tools/lint`), deadcode (`golang.org/x/tools/cmd/deadcode`), shellcheck (CI) | v0.7.0, v0.48.0, unpinned | Open |
