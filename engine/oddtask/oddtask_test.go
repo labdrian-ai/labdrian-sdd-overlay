@@ -13,25 +13,25 @@ func TestParseCitationReadsTheSpecLine(t *testing.T) {
 		prompt string
 		want   oddtask.Citation
 	}{
-		"the form of the ODD protocol": {
-			"Spec: odd/tasks/own-rdd.md, T2, S3-S4",
-			oddtask.Citation{Path: "odd/tasks/own-rdd.md", Tasks: []string{"T2"}},
+		"the form of a work": {
+			"Spec: docs/playbook/works/own-rdd/spec.md, U2",
+			oddtask.Citation{Path: "docs/playbook/works/own-rdd/spec.md", Units: []string{"U2"}},
 		},
-		"an absolute path, several tasks and specs": {
-			"Do it.\nSpec: /home/u/repo/odd/tasks/f.md, T11a, T11b, S14, S1-S3\nMore text.",
-			oddtask.Citation{Path: "/home/u/repo/odd/tasks/f.md", Tasks: []string{"T11a", "T11b"}},
+		"an absolute path and several units": {
+			"Do it.\nSpec: /home/u/repo/docs/playbook/works/f/spec.md, U11a, U11b\nMore text.",
+			oddtask.Citation{Path: "/home/u/repo/docs/playbook/works/f/spec.md", Units: []string{"U11a", "U11b"}},
 		},
 		"leading white space and a trailing carriage return": {
-			"\t  Spec: odd/tasks/a.b_c-1.md, T7\r\nrest",
-			oddtask.Citation{Path: "odd/tasks/a.b_c-1.md", Tasks: []string{"T7"}},
+			"\t  Spec: docs/playbook/works/a.b_c-1/spec.md, U7\r\nrest",
+			oddtask.Citation{Path: "docs/playbook/works/a.b_c-1/spec.md", Units: []string{"U7"}},
 		},
-		"a task id with letters and digits after the number": {
-			"Spec: odd/tasks/f.md, T6b1, T11a, T11, T1ab, S6",
-			oddtask.Citation{Path: "odd/tasks/f.md", Tasks: []string{"T6b1", "T11a", "T11", "T1ab"}},
+		"a unit id with letters and digits after the number": {
+			"Spec: docs/playbook/works/f/spec.md, U3c1a, U3c2, U7",
+			oddtask.Citation{Path: "docs/playbook/works/f/spec.md", Units: []string{"U3c1a", "U3c2", "U7"}},
 		},
 		"a path that is cleaned": {
-			"Spec: /r/odd/x/../tasks/./f.md, T1",
-			oddtask.Citation{Path: "/r/odd/tasks/f.md", Tasks: []string{"T1"}},
+			"Spec: /r/docs/x/../playbook/works/./f/spec.md, U1",
+			oddtask.Citation{Path: "/r/docs/playbook/works/f/spec.md", Units: []string{"U1"}},
 		},
 	}
 	for name, c := range cases {
@@ -48,40 +48,37 @@ func TestParseCitationReadsTheSpecLine(t *testing.T) {
 }
 
 func TestParseCitationRefusesWhatIsNotOneCitation(t *testing.T) {
-	const none = `the prompt cites no task (it has no line "Spec: odd/tasks/<feature>.md, T<n>")`
+	const none = `the prompt cites no unit (it has no line "Spec: docs/playbook/works/<work>/spec.md, U<n>")`
 	const many = `the prompt has more than one "Spec:" line`
-	const bad = `the "Spec:" line does not name a feature document odd/tasks/<feature>.md and at least one task T<n>`
+	const bad = `the "Spec:" line does not name a work spec docs/playbook/works/<work>/spec.md and at least one unit U<n>`
+	const w = "docs/playbook/works/f/spec.md"
 	cases := map[string]struct {
 		prompt string
 		want   oddtask.Reason
 	}{
 		"an empty prompt":                        {"", none},
-		"no Spec line":                           {"Implement T2 of odd/tasks/f.md", none},
-		"a Spec word that does not start a line": {"see Spec: odd/tasks/f.md, T1", none},
-		"no space after the colon":               {"Spec:odd/tasks/f.md, T1", none},
-		"two Spec lines":                         {"Spec: odd/tasks/f.md, T1\nSpec: odd/tasks/f.md, T2", many},
-		"no item":                                {"Spec: odd/tasks/f.md", bad},
-		"only specs":                             {"Spec: odd/tasks/f.md, S14", bad},
-		"an item that is neither":                {"Spec: odd/tasks/f.md, T1, fix", bad},
-		"a task in capitals":                     {"Spec: odd/tasks/f.md, T1A", bad},
-		"a capital after the digits":             {"Spec: odd/tasks/f.md, T6B1", bad},
-		"a hyphen after the digits":              {"Spec: odd/tasks/f.md, T6-b", bad},
-		"a lower case t":                         {"Spec: odd/tasks/f.md, t6", bad},
-		"a bare T":                               {"Spec: odd/tasks/f.md, T", bad},
-		"letters before the digits":              {"Spec: odd/tasks/f.md, Tb1", bad},
-		"a spec range without its second S":      {"Spec: odd/tasks/f.md, T1, S1-2", bad},
-		"an empty item":                          {"Spec: odd/tasks/f.md, T1, ", bad},
-		"not a feature document directory":       {"Spec: docs/f.md, T1", bad},
-		"a directory that is not tasks":          {"Spec: odd/plans/f.md, T1", bad},
-		"a path of two parts":                    {"Spec: tasks/f.md, T1", bad},
-		"a path that is only a name":             {"Spec: f.md, T1", bad},
-		"tasks outside odd":                      {"Spec: x/tasks/f.md, T1", bad},
-		"a document in a subdirectory":           {"Spec: odd/tasks/sub/f.md, T1", bad},
-		"a name that starts with a dot":          {"Spec: odd/tasks/.f.md, T1", bad},
-		"a name with another extension":          {"Spec: odd/tasks/f.txt, T1", bad},
-		"no name":                                {"Spec: odd/tasks/.md, T1", bad},
-		"a path that cleans out of the shape":    {"Spec: odd/tasks/x/../../f.md, T1", bad},
-		"an empty path":                          {"Spec: , T1", bad},
+		"no Spec line":                           {"Implement U2 of " + w, none},
+		"a Spec word that does not start a line": {"see Spec: " + w + ", U1", none},
+		"no space after the colon":               {"Spec:" + w + ", U1", none},
+		"two Spec lines":                         {"Spec: " + w + ", U1\nSpec: " + w + ", U2", many},
+		"no item":                                {"Spec: " + w, bad},
+		"an item that is not a unit":             {"Spec: " + w + ", U1, fix", bad},
+		"a task of the old documents":            {"Spec: " + w + ", T1", bad},
+		"a unit in capitals":                     {"Spec: " + w + ", U1A", bad},
+		"a hyphen after the digits":              {"Spec: " + w + ", U6-b", bad},
+		"a lower case u":                         {"Spec: " + w + ", u6", bad},
+		"a bare U":                               {"Spec: " + w + ", U", bad},
+		"letters before the digits":              {"Spec: " + w + ", Ub1", bad},
+		"an empty item":                          {"Spec: " + w + ", U1, ", bad},
+		"an ODD document":                        {"Spec: odd/tasks/f.md, U1", bad},
+		"a decisions file":                       {"Spec: docs/playbook/works/f/decisions.md, U1", bad},
+		"a spec outside works":                   {"Spec: docs/playbook/f/spec.md, U1", bad},
+		"a path of two parts":                    {"Spec: f/spec.md, U1", bad},
+		"a path that is only a name":             {"Spec: spec.md, U1", bad},
+		"a work with a dot name":                 {"Spec: docs/playbook/works/.f/spec.md, U1", bad},
+		"a spec in a subdirectory":               {"Spec: docs/playbook/works/f/sub/spec.md, U1", bad},
+		"a path that cleans out of the shape":    {"Spec: docs/playbook/works/x/../spec.md, U1", bad},
+		"an empty path":                          {"Spec: , U1", bad},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -92,181 +89,119 @@ func TestParseCitationRefusesWhatIsNotOneCitation(t *testing.T) {
 	}
 }
 
-// doc builds a feature document with the given task lines and Log lines.
-func doc(tasks []string, log []string) string {
-	return "# Feature\n\nheader\n\n## Specs\n\n- **S1** x\n\n## Tasks\n\n" + strings.Join(tasks, "\n") +
-		"\n\n## Log\n\n" + strings.Join(log, "\n") + "\n"
+func TestCitationNamesItsWork(t *testing.T) {
+	c, _ := oddtask.ParseCitation("Spec: /r/docs/playbook/works/my-work/spec.md, U1")
+	if got := c.Work(); got != "my-work" {
+		t.Fatalf("Work = %q, want my-work", got)
+	}
 }
 
-const shaperL38 = "- **L38** (2026-10-28, shaper): Design."
+// spec builds a work spec with the given rows of its Units table.
+func spec(rows ...string) string {
+	return "# Work\n\n## What and why\n\ntext\n\n## Units\n\n| # | Unit | Check | State |\n|---|---|---|---|\n" +
+		strings.Join(rows, "\n") + "\n\n## Done when\n\nall.\n"
+}
 
-func TestDecideAllowsATaskMarkedAndRecordedByTheShaper(t *testing.T) {
-	text := doc([]string{
-		"- [ ] T11 — S14 — delegated — big — shaped: L38 — commit: -",
-		"- [x] T11a — S14 (a) — delegated — domain — shaped: L38 — commit: -",
-	}, []string{"- **L37** (2026-10-28, owner): ask", shaperL38})
-	d := oddtask.ParseDocument(text)
-	for _, tasks := range [][]string{{"T11"}, {"T11a"}, {"T11a", "T11"}} {
-		if got := oddtask.Decide("/r/odd/tasks/f.md", d, tasks); got != "" {
-			t.Errorf("Decide(%v) = %q, want allowed", tasks, got)
+func TestDecideAllowsAUnitOfTheUnitsTable(t *testing.T) {
+	d := oddtask.ParseDocument(spec(
+		"| U1 | one | check | Done |",
+		"| U7a | two | check | Pending |",
+		"| U3c1a | three | check | Pending |",
+	))
+	for _, units := range [][]string{{"U1"}, {"U7a"}, {"U3c1a", "U1"}} {
+		if got := oddtask.Decide("/r/docs/playbook/works/f/spec.md", d, units); got != "" {
+			t.Errorf("Decide(%v) = %q, want allowed", units, got)
 		}
 	}
 }
 
-func TestDecideNamesTheFirstTaskThatFails(t *testing.T) {
-	const p = "/r/odd/tasks/f.md"
-	text := doc([]string{
-		"- [ ] T1 — S1 — delegated — ok — shaped: L38 — commit: -",
-		"- [ ] T2 — S1 — delegated — unmarked — commit: -",
-		"- [ ] T3 — S1 — delegated — orphan — shaped: L9 — commit: -",
-		"- [ ] T4 — S1 — delegated — dup — shaped: L38 — commit: -",
-		"- [x] T4 — S1 — delegated — dup — shaped: L38 — commit: -",
-		"- [ ] T5 — S1 — delegated — leading zero — shaped: L038 — commit: -",
-		"- [ ] T6 — S1 — delegated — zero — shaped: L0 — commit: -",
-		"- [ ] T7 — S1 — delegated — twice — shaped: L38 — shaped: L38 — commit: -",
-		"- [ ] T8 — S1 — delegated — prose shaped: L38 — commit: -",
-		"- [ ] T9 — S1 — delegated — shaped: L38 extra — commit: -",
-		"- [ ] T10 — S1 — delegated — shaped: L38\r",
-		"- [ ] T12 — S1 — delegated — shaped: l38 — commit: -",
-		"- [ ] T13 — S1 — delegated — shaped: L10 — commit: -",
-		"- [ ] T14 — S1 — delegated — shaped: L11 — commit: -",
-	}, []string{
-		"- **L10** (2026-10-28, parent): not the shaper",
-		"- **L11** (2026-10-28, shaper): once",
-		"- **L11** (2026-10-29, shaper): twice",
-		shaperL38,
-	})
-	d := oddtask.ParseDocument(text)
+func TestDecideNamesTheFirstUnitThatFails(t *testing.T) {
+	const p = "/r/docs/playbook/works/f/spec.md"
+	d := oddtask.ParseDocument(spec(
+		"| U1 | one | check | Pending |",
+		"| U2 | dup | check | Pending |",
+		"| U2 | dup | check | Done |",
+	))
 	cases := []struct {
-		tasks []string
+		units []string
 		want  oddtask.Reason
 	}{
-		{[]string{"T1", "T2", "T3"}, "task T2 of " + p + ` is not marked as designed by the shaper (its line has no "shaped: L<n>")`},
-		{[]string{"T3"}, "task T3 of " + p + ` is marked "shaped: L9", but the ## Log of the document has no entry L9 written by the shaper`},
-		{[]string{"T4"}, "task T4 appears more than once in the ## Tasks section of " + p},
-		{[]string{"T99"}, "task T99 is not in the ## Tasks section of " + p},
-		{[]string{"T5"}, "task T5 of " + p + ` is not marked as designed by the shaper (its line has no "shaped: L<n>")`},
-		{[]string{"T6"}, "task T6 of " + p + ` is not marked as designed by the shaper (its line has no "shaped: L<n>")`},
-		{[]string{"T7"}, "task T7 of " + p + ` is not marked as designed by the shaper (its line has no "shaped: L<n>")`},
-		{[]string{"T8"}, "task T8 of " + p + ` is not marked as designed by the shaper (its line has no "shaped: L<n>")`},
-		{[]string{"T9"}, "task T9 of " + p + ` is not marked as designed by the shaper (its line has no "shaped: L<n>")`},
-		{[]string{"T10"}, ""},
-		{[]string{"T12"}, "task T12 of " + p + ` is not marked as designed by the shaper (its line has no "shaped: L<n>")`},
-		{[]string{"T13"}, "task T13 of " + p + ` is marked "shaped: L10", but the ## Log of the document has no entry L10 written by the shaper`},
-		{[]string{"T14"}, "task T14 of " + p + ` is marked "shaped: L11", but the ## Log of the document has no entry L11 written by the shaper`},
+		{[]string{"U1", "U9", "U2"}, "unit U9 is not a row of the ## Units table of " + p},
+		{[]string{"U2"}, "unit U2 appears more than once in the ## Units table of " + p},
+		{[]string{"U3"}, "unit U3 is not a row of the ## Units table of " + p},
 	}
 	for _, c := range cases {
-		if got := oddtask.Decide(p, d, c.tasks); got != c.want {
-			t.Errorf("Decide(%v) = %q, want %q", c.tasks, got, c.want)
+		if got := oddtask.Decide(p, d, c.units); got != c.want {
+			t.Errorf("Decide(%v) = %q, want %q", c.units, got, c.want)
 		}
 	}
 }
 
-func TestDecideLooksOnlyInTheTasksSectionForTasksAndInTheLogSectionForEntries(t *testing.T) {
-	const p = "/r/odd/tasks/f.md"
-	text := "# F\n\n## Specs\n\n- [ ] T1 — S1 — in specs — shaped: L5 — commit: -\n- **L5** (2026-10-28, shaper): in specs\n\n" +
-		"## Tasks\n\n- [ ] T2 — S1 — real — shaped: L5 — commit: -\n\n### Sub\n\n- [ ] T3 — S1 — under a subheading — shaped: L5 — commit: -\n\n" +
-		"## Notes\n\n- [ ] T4 — S1 — in notes — shaped: L5 — commit: -\n\n## Log\n\n- **L1** (2026-10-28, owner): x\n\n## Later\n\n- **L5** (2026-10-28, shaper): after the log\n"
+func TestDecideLooksOnlyInTheUnitsSection(t *testing.T) {
+	const p = "/r/docs/playbook/works/f/spec.md"
+	text := "# F\n\n## Notes\n\n| U1 | in notes |\n\n## Units\n\n| # | Unit |\n|---|---|\n| U2 | real |\n\n### Sub\n\n| U3 | under a subheading |\n\n" +
+		"## Done when\n\n| U4 | after |\n"
 	d := oddtask.ParseDocument(text)
 	cases := []struct {
-		task string
+		unit string
 		want oddtask.Reason
 	}{
-		{"T1", "task T1 is not in the ## Tasks section of " + p},
-		{"T4", "task T4 is not in the ## Tasks section of " + p},
-		// "### " does not start "## ", so a task under a subheading is still in the section.
-		{"T3", "task T3 of " + p + ` is marked "shaped: L5", but the ## Log of the document has no entry L5 written by the shaper`},
-		{"T2", "task T2 of " + p + ` is marked "shaped: L5", but the ## Log of the document has no entry L5 written by the shaper`},
+		{"U1", "unit U1 is not a row of the ## Units table of " + p},
+		{"U4", "unit U4 is not a row of the ## Units table of " + p},
+		// "### " does not start "## ", so a row under a subheading is still in the section.
+		{"U3", ""},
+		{"U2", ""},
 	}
 	for _, c := range cases {
-		if got := oddtask.Decide(p, d, []string{c.task}); got != c.want {
-			t.Errorf("Decide(%s) = %q, want %q", c.task, got, c.want)
+		if got := oddtask.Decide(p, d, []string{c.unit}); got != c.want {
+			t.Errorf("Decide(%s) = %q, want %q", c.unit, got, c.want)
 		}
 	}
 }
 
-// A "## " line inside a fenced code block of the Log is quoted text, not a heading, so it does not end the
-// section: the shaper entries after the fence are still read, whatever the fence's character, length or indent.
-func TestParseDocumentKeepsTheLogOpenAcrossAHeadingQuotedInAFence(t *testing.T) {
-	const p = "/r/odd/tasks/f.md"
-	for _, fence := range []struct{ open, close string }{
-		{"```", "```"},
-		{"````markdown", "````"},
-		{"~~~", "~~~~"},
-		{"    ```", "    ```"},
-	} {
-		text := doc([]string{"- [ ] T1 — S1 — delegated — x — shaped: L5 — commit: -"}, []string{
-			"- **L4** (2026-10-28, owner): quotes a file",
-			fence.open,
-			"## Principle",
-			"```js", // a fence line with an info string never closes a fence
-			"## Language",
-			fence.close,
-			"- **L5** (2026-10-28, shaper): after the fence",
-		})
-		if got := oddtask.Decide(p, oddtask.ParseDocument(text), []string{"T1"}); got != "" {
-			t.Errorf("fence %q: Decide(T1) = %q, want allowed", fence.open, got)
+// A "## " line inside a fenced code block is quoted text, not a heading, so it does not end the Units section.
+func TestParseDocumentKeepsTheSectionOpenAcrossAHeadingQuotedInAFence(t *testing.T) {
+	const p = "/r/docs/playbook/works/f/spec.md"
+	for _, fence := range []struct{ open, close string }{{"```", "```"}, {"````markdown", "````"}, {"~~~", "~~~~"}, {"    ```", "    ```"}} {
+		text := "## Units\n\n| U1 | one |\n" + fence.open + "\n## Quoted\n```js\n## Language\n" + fence.close + "\n| U2 | after the fence |\n"
+		d := oddtask.ParseDocument(text)
+		if got := oddtask.Decide(p, d, []string{"U2"}); got != "" {
+			t.Errorf("fence %q: Decide(U2) = %q, want allowed", fence.open, got)
 		}
 	}
 }
 
-// A fence left open to the end of the document, or a line that only starts like one (inline code such as
-// "```x``` text"), does not hide the headings after it: the document parses as it did before fences counted.
+// A fence left open to the end of the document, or a line that only starts like one, does not hide the rows after it.
 func TestParseDocumentIgnoresAFenceThatNeverCloses(t *testing.T) {
-	const p = "/r/odd/tasks/f.md"
+	const p = "/r/docs/playbook/works/f/spec.md"
 	for _, stray := range []string{"```go", "```x``` text", "~~~"} {
-		text := doc([]string{"- [ ] T1 — S1 — delegated — x — shaped: L5 — commit: -", stray},
-			[]string{"- **L5** (2026-10-28, shaper): design"})
-		if got := oddtask.Decide(p, oddtask.ParseDocument(text), []string{"T1"}); got != "" {
-			t.Errorf("stray %q in Tasks: Decide(T1) = %q, want allowed", stray, got)
+		text := "## Units\n\n| U1 | one |\n" + stray + "\n| U2 | two |\n"
+		if got := oddtask.Decide(p, oddtask.ParseDocument(text), []string{"U2"}); got != "" {
+			t.Errorf("stray %q: Decide(U2) = %q, want allowed", stray, got)
 		}
 	}
 }
 
-// After a fence closes, a "## " line is a heading again and ends the Log.
-func TestParseDocumentEndsTheLogAtAHeadingAfterAClosedFence(t *testing.T) {
-	const p = "/r/odd/tasks/f.md"
-	text := doc([]string{"- [ ] T1 — S1 — delegated — x — shaped: L5 — commit: -"}, []string{
-		"- **L4** (2026-10-28, owner): x", "```", "## Quoted", "```", "## Later", "- **L5** (2026-10-28, shaper): after",
-	})
-	want := oddtask.Reason("task T1 of " + p + ` is marked "shaped: L5", but the ## Log of the document has no entry L5 written by the shaper`)
-	if got := oddtask.Decide(p, oddtask.ParseDocument(text), []string{"T1"}); got != want {
-		t.Errorf("Decide(T1) = %q, want %q", got, want)
-	}
-}
-
-func TestDecideDoesNotTakeATaskForItsPrefix(t *testing.T) {
-	const p = "/r/odd/tasks/f.md"
-	d := oddtask.ParseDocument(doc([]string{"- [ ] T11a — S1 — x — shaped: L38 — commit: -"}, []string{shaperL38}))
-	if got, want := oddtask.Decide(p, d, []string{"T11"}), oddtask.Reason("task T11 is not in the ## Tasks section of "+p); got != want {
-		t.Fatalf("Decide(T11) = %q, want %q", got, want)
-	}
-}
-
-func TestDecideMatchesATaskByItsWholeIdInBothDirections(t *testing.T) {
-	const p = "/r/odd/tasks/f.md"
-	only6b1 := oddtask.ParseDocument(doc([]string{"- [ ] T6b1 — S1 — x — shaped: L38 — commit: -"}, []string{shaperL38}))
-	only6b := oddtask.ParseDocument(doc([]string{"- [x] T6b — S1 — x — shaped: L38 — commit: -"}, []string{shaperL38}))
+func TestDecideMatchesAUnitByItsWholeId(t *testing.T) {
+	const p = "/r/docs/playbook/works/f/spec.md"
+	only7a := oddtask.ParseDocument(spec("| U7a | x | c | Pending |"))
 	cases := []struct {
 		name string
-		d    oddtask.Document
-		task string
+		unit string
 		want oddtask.Reason
 	}{
-		{"T6b1 is found by its id", only6b1, "T6b1", ""},
-		{"T6b does not find the line T6b1", only6b1, "T6b", "task T6b is not in the ## Tasks section of " + p},
-		{"T6b1 does not find the line T6b", only6b, "T6b1", "task T6b1 is not in the ## Tasks section of " + p},
-		{"T6b is found by its id", only6b, "T6b", ""},
+		{"U7a is found by its id", "U7a", ""},
+		{"U7 does not find the row U7a", "U7", "unit U7 is not a row of the ## Units table of " + p},
 	}
 	for _, c := range cases {
-		if got := oddtask.Decide(p, c.d, []string{c.task}); got != c.want {
-			t.Errorf("%s: Decide(%s) = %q, want %q", c.name, c.task, got, c.want)
+		if got := oddtask.Decide(p, only7a, []string{c.unit}); got != c.want {
+			t.Errorf("%s: Decide(%s) = %q, want %q", c.name, c.unit, got, c.want)
 		}
 	}
 }
 
 func TestMessageIsTheWholeDenial(t *testing.T) {
-	want := `labdrian builder guard: why. The builder never designs: launch the shaper first to design the task and mark its line "shaped: L<n>", then launch the builder with the line "Spec: odd/tasks/<feature>.md, T<n>" in its prompt. This guard reads text only, so it is a speed bump, not a security boundary.`
+	want := `labdrian builder guard: why. The builder never designs: define the work and its units first (/playbook:define), then launch the builder with the line "Spec: docs/playbook/works/<work>/spec.md, U<n>" in its prompt. This guard reads text only, so it is a speed bump, not a security boundary.`
 	if got := oddtask.Message("why"); got != want {
 		t.Fatalf("Message = %q, want %q", got, want)
 	}
@@ -274,13 +209,13 @@ func TestMessageIsTheWholeDenial(t *testing.T) {
 
 func TestReasonsWordedByTheSpec(t *testing.T) {
 	cases := map[string]struct{ got, want string }{
-		"no citation":   {string(oddtask.ReasonNoCitation), `the prompt cites no task (it has no line "Spec: odd/tasks/<feature>.md, T<n>")`},
+		"no citation":   {string(oddtask.ReasonNoCitation), `the prompt cites no unit (it has no line "Spec: docs/playbook/works/<work>/spec.md, U<n>")`},
 		"many":          {string(oddtask.ReasonManyCitations), `the prompt has more than one "Spec:" line`},
-		"bad":           {string(oddtask.ReasonBadCitation), `the "Spec:" line does not name a feature document odd/tasks/<feature>.md and at least one task T<n>`},
+		"bad":           {string(oddtask.ReasonBadCitation), `the "Spec:" line does not name a work spec docs/playbook/works/<work>/spec.md and at least one unit U<n>`},
 		"internal":      {string(oddtask.ReasonInternal), "the guard hit an internal error and could not check this launch"},
 		"too large":     {string(oddtask.TooLargeReason(4194304)), "the Agent call is larger than 4194304 bytes and could not be checked"},
-		"unreadable":    {string(oddtask.UnreadableReason("/r/odd/tasks/f.md", oddtask.CauseNotFound)), "the feature document /r/odd/tasks/f.md cannot be read (not found)"},
-		"read error":    {(&oddtask.ReadError{Path: "/p", Cause: oddtask.CauseLink}).Error(), "the feature document /p cannot be read (" + oddtask.CauseLink + ")"},
+		"unreadable":    {string(oddtask.UnreadableReason("/r/docs/playbook/works/f/spec.md", oddtask.CauseNotFound)), "the work spec /r/docs/playbook/works/f/spec.md cannot be read (not found)"},
+		"read error":    {(&oddtask.ReadError{Path: "/p", Cause: oddtask.CauseLink}).Error(), "the work spec /p cannot be read (" + oddtask.CauseLink + ")"},
 		"cause link":    {oddtask.CauseLink, "a symbolic link"},
 		"cause regular": {oddtask.CauseNotRegular, "not a regular file"},
 		"cause large":   {oddtask.CauseTooLarge, "larger than 8 MiB"},

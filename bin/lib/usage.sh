@@ -73,8 +73,8 @@ Commands:
                                    stop-hook (on Stop: asks the agent for each thing
                                    the first commit with unfinished review steps
                                    misses, once for each session and commit), and the builder guard (on the Agent
-                                   tool: denies launching the builder on a task the
-                                   shaper did not design) into
+                                   tool: denies launching the builder on a unit that is
+                                   no row of a work spec) into
                                    ~/.claude/settings.json, and replaces a bare
                                    "codegraph prompt-hook" UserPromptSubmit command with a
                                    wrapper that skips task notifications (a codegraph
@@ -241,10 +241,8 @@ Commands:
                                              and review-exemption evidence; the exemption must still hold)
                                    builder-guard                              not run by a person: the Claude Code hook on the Agent tool
                                              that install-hooks wires (the builder guard); it denies launching
-                                             the builder on a prompt that cites no task the shaper designed,
-                                             or outside the running workflow of the cited feature whose
-                                             role chain hands the work to the builder (run workflow open,
-                                             or append the hop the chain waits for)
+                                             the builder on a prompt that cites no unit of a work spec
+                                             (Spec: docs/playbook/works/<work>/spec.md, U<n>)
                                              (exit 0 always, 1 usage error)
   review <verb>                    Forward review binding and storage verbs to the engine unchanged.
                                    bind --base REV --head REV [--cwd REPO]
@@ -434,13 +432,6 @@ Commands:
                                    unbind    remove this repository's binding; idempotent
                                    binding   read-only: show this repository's binding and the bound
                                              workflow's status
-                                   open   --feature F --task T [--goal PATH]
-                                             open the workflow of a task the shaper marked: create the
-                                             workflow F-t over the empty role chain F-t, start it,
-                                             record the five pre-work stages and bind the workflow
-                                             (goal odd/goals/F.json unless --goal); refuses
-                                             before writing an invalid goal, an unmarked task, a chain with
-                                             records or an existing workflow (exit 2)
                                    exit 0 success, 2 refused/invalid (illegal transition, verify failure,
                                    non-owned state; for the binding verbs also: no git repository, a
                                    workflow that cannot be bound, a binding file that is not ours or cannot be used

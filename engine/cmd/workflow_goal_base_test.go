@@ -15,7 +15,6 @@ import (
 	"testing"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
 
@@ -23,7 +22,7 @@ import (
 // the test follows the profile and spells no source.
 func oddProfileDirective(t *testing.T) string {
 	t.Helper()
-	profile, err := workflowprofile.Resolve(app.Profile)
+	profile, err := workflowprofile.Resolve(goalBaseProfile)
 	if err != nil {
 		t.Fatal(err)
 	}

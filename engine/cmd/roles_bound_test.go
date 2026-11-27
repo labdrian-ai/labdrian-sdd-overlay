@@ -55,7 +55,7 @@ func boundFirstRecord(project, goal, chain string) string {
 	).Replace(rolesHandoffJSON(1, "", "builder", "reviewer", "completed", ""))
 }
 
-// boundBuilderHop is the next record of chain f-t1 of bgRepo, which 'workflow open' leaves with no record: builder to
+// boundBuilderHop is the next record of chain f-t1 of bgRepo, which bgRepo leaves with no record: builder to
 // reviewer, chained to the last stored record, or the first record of the chain when there is none.
 func boundBuilderHop(t *testing.T) string {
 	t.Helper()
@@ -369,19 +369,6 @@ func TestRolesAppendOutsideAnyRepositoryReadsNoBinding(t *testing.T) {
 	}
 	if base := runRolesTest(args, record); base != got {
 		t.Errorf("with the working directory %+v, without it %+v, want the same answer", got, base)
-	}
-}
-
-// The builder guard shares the binding reader and keeps its own answer where no repository holds the directory
-// and the state home is not absolute: the binding store's error, quoted as its denial.
-func TestBuilderGuardKeepsItsAnswerOutsideARepositoryWithARelativeStateHome(t *testing.T) {
-	root := bgBareRepo(t)
-	outside := t.TempDir()
-	t.Setenv("XDG_STATE_HOME", "relstate")
-	got := decodeGuardDenial(t, bgRun(bgCall(t, outside, "builder", "Spec: "+filepath.Join(root, "odd", "tasks", "f.md")+", T1")))
-	want := wantWorkflowDenial("the workflow of the repository cannot be read (projection store: XDG_STATE_HOME \"relstate\" is not absolute)", "f", "T1")
-	if got != want {
-		t.Errorf("reason = %q, want %q", got, want)
 	}
 }
 

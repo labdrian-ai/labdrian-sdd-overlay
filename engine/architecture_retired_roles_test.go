@@ -27,16 +27,9 @@ const (
 
 // exemptFromRetiredRoles maps a path under engine/ to the reason it may still name a retired role.
 var exemptFromRetiredRoles = map[string]string{
-	"cmd/roles_builder_guard.go":                  exemptGuardU7,
 	"cmd/roles_builder_guard_test.go":             exemptGuardU7,
 	"cmd/roles_builder_guard_docs_test.go":        exemptGuardU7,
 	"cmd/usage.go":                                exemptGuardU7 + "; and the foreman key install prunes",
-	"cmd/workflow_open_test.go":                   exemptGuardU7,
-	"oddtask/oddtask.go":                          exemptGuardU7,
-	"oddtask/oddtask_test.go":                     exemptGuardU7,
-	"oddtask/reason.go":                           exemptGuardU7,
-	"oddtask/app/guard.go":                        exemptGuardU7,
-	"oddtask/app/guard_test.go":                   exemptGuardU7,
 	"settings/builder_guard.go":                   exemptGuardU7,
 	"settings/settingsfile/builder_guard_test.go": exemptGuardU7,
 	"capability/declarations.go":                  exemptGuardCommit,
@@ -44,9 +37,7 @@ var exemptFromRetiredRoles = map[string]string{
 	"status/status.go":                            exemptGuardCommit,
 	"status/status_test.go":                       exemptGuardCommit,
 	"runtime/claude_test.go":                      exemptGuardCommit,
-	"workflow/app/open_test.go":                   exemptGuardU7,
 	"architecture_edges_test.go":                  exemptGuardCommit,
-	"architecture_test.go":                        exemptGuardCommit,
 	"skills/foreman_restored_duties_test.go":      exemptOddDocU7,
 	"skills/foreman_skills_test.go":               exemptOddDocU7,
 	"skills/odd_role_skills_artifact_test.go":     exemptOddDocU7,

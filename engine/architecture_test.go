@@ -140,16 +140,13 @@ import (
 //   - review/analyzers is the adapter of the Analyzers port of review/app (own-rdd T6b3): it runs deadcode,
 //     staticcheck and shellcheck on a copy of a tree and returns the finding lines they print.
 //   - oddtask is a domain package (own-rdd T11): what the builder guard decides from, the Spec: line a builder
-//     prompt cites and the task lines, shaped marks and shaper Log entries of a feature document, and the pure
-//     rule that says whether the builder may be launched. It reads no file and runs no command.
+//     prompt cites and the unit rows of a work spec, and the pure rule that says whether the builder may be launched. It reads no file and runs no command.
 //   - oddtask/app is the use case of the builder guard (own-rdd T11): it joins the citation of a prompt, the
-//     feature document it names (the Documents port) and the decision of oddtask.
-//   - oddtask/fsdoc is the adapter of the Documents port of oddtask/app: it reads the feature document from the
+//     work spec it names (the Documents port) and the decision of oddtask.
+//   - oddtask/fsdoc is the adapter of the Documents port of oddtask/app: it reads the work spec from the
 //     file system, as a regular file that is not a link and is at most 8 MiB.
 //   - skillid is a leaf domain package (labdrian-orchestrator-opencode T60): the form of a skill id and the
 //     characters of a word that holds one, which gate and roles share. It imports nothing of the module.
-//   - workflow/app is the application layer of the workflow (own-rdd S19 b): the use case 'workflow open'
-//     composes the role chain log, workflow.Lifecycle and the binding use case, and writes none of their rules.
 //   - repotest is test support: the hand-made repositories the tests of gitfs and cmd share.
 //   - testhome is test support: the home directory a test binary runs in, which the TestMain of a
 //     package that can reach a path derived from HOME enters, so nothing a test forgets to name is
@@ -240,7 +237,6 @@ var rings = map[string]archguard.Ring{
 	"synctrigger/osproc":        archguard.Adapter,
 	"testhome":                  archguard.Support,
 	"workflow":                  archguard.Domain,
-	"workflow/app":              archguard.Application,
 	"workflow/filelog":          archguard.Adapter,
 	"workflowprofile":           archguard.Domain,
 }

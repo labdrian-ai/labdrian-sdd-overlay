@@ -1,18 +1,17 @@
-// Package oddtask is the vocabulary of the builder guard (own-rdd S14): what a prompt cites as the
-// task to build, what a feature document says about that task, and the pure rule that decides whether
-// the builder may be launched on it. The shaper marks a task line it designed with the segment
-// "shaped: L<n>", where L<n> is the Log entry (<date>, shaper) that records the design; the guard
-// refuses a builder launch whose prompt does not cite such a task.
+// Package oddtask is the vocabulary of the builder guard: what a prompt cites as the unit to build, what a
+// work spec says about that unit, and the pure rule that decides whether the builder may be launched on it.
+// A work is planned in docs/playbook/works/<work>/spec.md, whose "## Units" table has one row per unit
+// ("| U<n> | ..."); the guard refuses a builder launch whose prompt does not cite a unit of such a table
+// (playbook-v5-convergence-27).
 //
 // The package reads no file and runs no command: the caller hands it the prompt and the text of the
-// document. It is a speed bump against forgetting the shaper, not a boundary against forging the mark.
+// spec. It is a speed bump against building what nobody defined, not a boundary against forging a citation.
 package oddtask
 
 import (
 	"fmt"
 	"path"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -20,29 +19,34 @@ import (
 // Reason means the launch is allowed.
 type Reason string
 
-// MaxDocumentBytes is the largest feature document the guard reads.
+// MaxDocumentBytes is the largest work spec the guard reads.
 const MaxDocumentBytes = 8 << 20
 
-// Citation is the task a prompt cites: the path as the prompt wrote it, cleaned, and the task ids in
+// Citation is the unit a prompt cites: the path as the prompt wrote it, cleaned, and the unit ids in
 // the order they were written.
 type Citation struct {
 	Path  string
-	Tasks []string
+	Units []string
+}
+
+// Work is the name of the work the citation names: the directory of its spec.
+func (c Citation) Work() string {
+	parts := strings.Split(c.Path, "/")
+	return parts[len(parts)-2]
 }
 
 const specPrefix = "Spec: "
 
 var (
-	taskID      = regexp.MustCompile(`^T[0-9]+[a-z0-9]*$`)
-	specRef     = regexp.MustCompile(`^S[0-9]+(-S[0-9]+)?$`)
+	unitID      = regexp.MustCompile(`^U[0-9]+[a-z0-9]*$`)
 	featureName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 )
 
 // ParseCitation reads the "Spec:" line of a prompt: exactly one line that, after its leading white
 // space and a trailing carriage return are dropped, starts "Spec: " and reads
-// "Spec: <path>, <item>[, <item>...]". The path, cleaned, ends in odd/tasks/<feature>.md; an item is a
-// task id (T<digits> followed by lowercase letters and digits) or a spec reference (S<digits> or S<digits>-S<digits>), and at least one is
-// a task id. The Reason is empty when the prompt cites tasks.
+// "Spec: <path>, <unit>[, <unit>...]". The path, cleaned, ends in docs/playbook/works/<work>/spec.md; a unit
+// is U<digits> followed by lowercase letters and digits, and at least one is cited. The Reason is empty when
+// the prompt cites units.
 func ParseCitation(prompt string) (Citation, Reason) {
 	var line string
 	found := 0
@@ -69,47 +73,38 @@ func ParseCitation(prompt string) (Citation, Reason) {
 	}
 	c := Citation{Path: cleaned}
 	for _, item := range fields[1:] {
-		switch {
-		case taskID.MatchString(item):
-			c.Tasks = append(c.Tasks, item)
-		case specRef.MatchString(item):
-		default:
+		if !unitID.MatchString(item) {
 			return Citation{}, ReasonBadCitation
 		}
+		c.Units = append(c.Units, item)
 	}
-	if len(c.Tasks) == 0 {
+	if len(c.Units) == 0 {
 		return Citation{}, ReasonBadCitation
 	}
 	return c, ""
 }
 
-// documentShape is whether p, cleaned, ends in odd/tasks/<feature>.md.
+// documentShape is whether p, cleaned, ends in docs/playbook/works/<work>/spec.md.
 func documentShape(p string) bool {
 	parts := strings.Split(p, "/")
-	if len(parts) < 3 {
+	n := len(parts)
+	if n < 5 {
 		return false
 	}
-	n := len(parts)
-	name, ok := strings.CutSuffix(parts[n-1], ".md")
-	return ok && parts[n-2] == "tasks" && parts[n-3] == "odd" && featureName.MatchString(name)
+	return parts[n-1] == "spec.md" && featureName.MatchString(parts[n-2]) &&
+		parts[n-3] == "works" && parts[n-4] == "playbook" && parts[n-5] == "docs"
 }
 
-// Document is what the guard keeps of a feature document: the lines of its ## Tasks section by task id,
-// and how many ## Log entries each number has that start "- **L<n>** (<date>, shaper)".
+// Document is what the guard keeps of a work spec: the rows of its ## Units table by unit id.
 type Document struct {
-	tasks   map[string][]string
-	shapers map[int]int
+	units map[string][]string
 }
 
-var (
-	taskLine   = regexp.MustCompile(`^- \[[ x]\] (T[0-9]+[a-z0-9]*) — `)
-	shapedMark = regexp.MustCompile(`^shaped: L([1-9][0-9]*)$`)
-	shaperLog  = regexp.MustCompile(`^- \*\*L([1-9][0-9]*)\*\* \([0-9]{4}-[0-9]{2}-[0-9]{2}, shaper\)`)
-)
+var unitRow = regexp.MustCompile(`^\| (U[0-9]+[a-z0-9]*) \|`)
 
-// ParseDocument reads the text of a feature document. The ## Tasks section runs from the line
-// "## Tasks" to the next line that starts "## "; the ## Log section likewise. A "## " line inside a
-// fenced code block (a Log entry that quotes a Markdown file) is quoted text, not a heading. A fence still
+// ParseDocument reads the text of a work spec. The ## Units section runs from the line "## Units" to the
+// next line that starts "## ". A "## " line inside a fenced code block (a quoted Markdown file) is quoted
+// text, not a heading. A fence still
 // open at the end of the document is taken for a stray line, and the document is read without fences, as
 // it was before they counted, so one stray fence never hides the headings after it.
 func ParseDocument(text string) Document {
@@ -123,7 +118,7 @@ func ParseDocument(text string) Document {
 // parseDocument reads text as ParseDocument says, honouring fences when fences is true; closed is false when
 // a fence is still open at the end.
 func parseDocument(text string, fences bool) (d Document, closed bool) {
-	d = Document{tasks: map[string][]string{}, shapers: map[int]int{}}
+	d = Document{units: map[string][]string{}}
 	section := ""
 	var fence string // the run of ` or ~ that opened the fenced block the line is in, "" outside one
 	for _, line := range strings.Split(text, "\n") {
@@ -139,15 +134,9 @@ func parseDocument(text string, fences bool) (d Document, closed bool) {
 			section = line
 			continue
 		}
-		switch section {
-		case "## Tasks":
-			if m := taskLine.FindStringSubmatch(line); m != nil {
-				d.tasks[m[1]] = append(d.tasks[m[1]], line)
-			}
-		case "## Log":
-			if m := shaperLog.FindStringSubmatch(line); m != nil {
-				n, _ := strconv.Atoi(m[1]) // a number too long to fit never matches a task line the same way.
-				d.shapers[n]++
+		if section == "## Units" {
+			if m := unitRow.FindStringSubmatch(line); m != nil {
+				d.units[m[1]] = append(d.units[m[1]], line)
 			}
 		}
 	}
@@ -170,61 +159,20 @@ func fenceRun(line string) (run, info string) {
 	return trimmed[:n], trimmed[n:]
 }
 
-// mark is the number n of the one segment "shaped: L<n>" of a task line, or 0 when the line has none or
-// more than one segment that begins "shaped:", or that one is not exactly "shaped: L<n>".
-func mark(line string) int {
-	n := 0
-	count := 0
-	for _, seg := range strings.Split(line, " — ") {
-		if !strings.HasPrefix(seg, "shaped:") {
-			continue
-		}
-		count++
-		if m := shapedMark.FindStringSubmatch(seg); m != nil {
-			n, _ = strconv.Atoi(m[1])
-		}
-	}
-	if count != 1 {
-		return 0
-	}
-	return n
-}
-
-// ValidFeature is whether name is a feature name as a citation spells it: the file name of
-// odd/tasks/<name>.md without its extension.
+// ValidFeature is whether name is a work name as a citation spells it: the directory of
+// docs/playbook/works/<name>/spec.md.
 func ValidFeature(name string) bool { return featureName.MatchString(name) }
 
-// ValidTask is whether id is a task id as a citation spells it (T<digits> then lowercase letters and digits).
-func ValidTask(id string) bool { return taskID.MatchString(id) }
-
-// ShapedBy is the number n of the Log entry L<n> that marks task as designed by the shaper, read as Decide
-// reads it: the Reason is empty exactly when Decide would allow the builder on task of the document at path.
-func ShapedBy(path string, doc Document, task string) (int, Reason) {
-	if reason := Decide(path, doc, []string{task}); reason != "" {
-		return 0, reason
-	}
-	return mark(doc.tasks[task][0]), ""
-}
-
-// Decide says whether the builder may be launched on tasks of the document at path, the resolved
-// absolute path that its reasons name. Each task must be the one line of the ## Tasks section that
-// begins with its id, carry the one mark "shaped: L<n>", and have exactly one ## Log entry L<n> written
-// by the shaper. The first task that fails is named. The Reason is empty when every task passes.
-func Decide(path string, doc Document, tasks []string) Reason {
-	for _, task := range tasks {
-		lines := doc.tasks[task]
-		switch {
-		case len(lines) == 0:
-			return Reason(fmt.Sprintf("task %s is not in the ## Tasks section of %s", task, path))
-		case len(lines) > 1:
-			return Reason(fmt.Sprintf("task %s appears more than once in the ## Tasks section of %s", task, path))
-		}
-		n := mark(lines[0])
-		if n == 0 {
-			return Reason(fmt.Sprintf(`task %s of %s is not marked as designed by the shaper (its line has no "shaped: L<n>")`, task, path))
-		}
-		if doc.shapers[n] != 1 {
-			return Reason(fmt.Sprintf(`task %s of %s is marked "shaped: L%d", but the ## Log of the document has no entry L%d written by the shaper`, task, path, n, n))
+// Decide says whether the builder may be launched on units of the work spec at path, the resolved
+// absolute path that its reasons name. Each unit must be exactly one row of the ## Units table. The first
+// unit that fails is named. The Reason is empty when every unit passes.
+func Decide(path string, doc Document, units []string) Reason {
+	for _, unit := range units {
+		switch rows := doc.units[unit]; {
+		case len(rows) == 0:
+			return Reason(fmt.Sprintf("unit %s is not a row of the ## Units table of %s", unit, path))
+		case len(rows) > 1:
+			return Reason(fmt.Sprintf("unit %s appears more than once in the ## Units table of %s", unit, path))
 		}
 	}
 	return ""

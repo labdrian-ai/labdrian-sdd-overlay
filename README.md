@@ -554,8 +554,7 @@ overlay roles <verb>
     builder-guard                                                                not run by a person: the Claude Code PreToolUse hook on the Agent tool that
                                                                                   `install-hooks` wires (the builder guard, described below as
                                                                                   `gentle-ai-overlay roles builder-guard`). It denies launching the builder
-                                                                                  when its prompt cites no task the shaper designed, or outside the running
-                                                                                  workflow of the cited feature (`workflow open`). Exit 0 always, 1 usage error
+                                                                                  when its prompt cites no unit of a work spec. Exit 0 always, 1 usage error
 
 overlay review <verb>
     Forward review binding, storage, exemption, delivery-check and launch verbs to the engine unchanged. `launch` is the one
@@ -919,22 +918,6 @@ overlay workflow <verb>
         unavailable) and, when it is owned, the binding plus the bound workflow's classification
         and status (absent when its log is gone). A workflow store that cannot be read is
         reported in that section as data, not as an error.
-    open --feature <f> --task <T> [--goal <path>]
-        Open the workflow of one task of an ODD feature, from the repository, so the builder guard
-        lets its builder run. The goal is odd/goals/<f>.json under the repository's root unless
-        --goal names another; the project is its project_id and its goal_id must be <f>. The task
-        line of <T> in odd/tasks/<f>.md must carry the shaper's segment `shaped: L<n>`, read as
-        the builder guard reads it. open creates the
-        workflow <f>-<t> (<t> the task id in lower case) with profile odd over the empty role chain
-        <f>-<t>, which starts at the builder, starts it, records the stages authorize,
-        explore, resolve-uncertainty, classify and track-if-substantial, and binds the repository
-        to it. It refuses, before anything is written, a goal that is missing, invalid or of another
-        goal id, a task that is not marked, a chain that already has records and a workflow that
-        already exists. A step that fails after an earlier one wrote leaves what was written, and
-        the error names the steps done and the step that failed (the stores share no transaction).
-        stdout is one JSON object {"workflow":"<f>-<t>","chain":"<f>-<t>","goal":"<f>",
-        "project":"<P>","status":"running","bound":true}; exit 0 opened, 2 refused, 1 a usage
-        error or a failure after a write.
     goal-base --feature <f> [--project <id>]
         Read-only: print the fields of the feature's Goal v3 that the engine knows, as one JSON line
         {"version":3,"project_id":"<P>","goal_id":"<f>","memory_directive":{...}}. The directive is
@@ -1341,17 +1324,15 @@ gentle-ai-overlay roles builder-guard
     Claude Code reads hooks only at start and `status-hooks` reports it as a warning, and `runtime status --target
     claude` as partial, until the entry is in place. `uninstall-hooks` removes that entry and no other on the Agent
     matcher: an entry of another program stays.
-    It denies launching the builder (subagent_type "builder") unless its prompt cites a task the shaper designed. The
-    prompt must hold exactly one line `Spec: odd/tasks/<feature>.md, T<n>[, T<n>...][, S<n>...]` (the path is absolute,
+    It denies launching the builder (subagent_type "builder") unless its prompt cites a unit of a work spec. The
+    prompt must hold exactly one line `Spec: docs/playbook/works/<work>/spec.md, U<n>[, U<n>...]` (the path is absolute,
     or relative to the root of the git worktree that holds the session cwd; a relative path that leaves the worktree,
-    or one with no git repository holding the cwd, is refused). Each cited task is the one line of the `## Tasks`
-    section of that document that
-    carries one segment `shaped: L<n>`, and the `## Log` of the document has exactly one entry
-    `- **L<n>** (<date>, shaper)`. The shaper writes both when it designs the task, and reopening a task removes the
-    mark; the builder and delivery never write it. Every builder launch needs a marked task, review fix rounds
-    included. A denial says why and to launch the shaper first, then the builder with the line
-    `Spec: odd/tasks/<feature>.md, T<n>`.
-    Once the call is decoded as a builder launch, every failure denies: a document that cannot be read (not found, not
+    or one with no git repository holding the cwd, is refused). Each cited unit is exactly one row of the `## Units`
+    table of that spec, a line that starts `| U<n> |`. Defining the work with `/playbook:define` writes the spec and its
+    units; the builder never writes them. Every builder launch needs a unit, review fix rounds included. A denial says
+    why and to define the work first, then to launch the builder with the line
+    `Spec: docs/playbook/works/<work>/spec.md, U<n>`. The launch is not held to a workflow.
+    Once the call is decoded as a builder launch, every failure denies: a spec that cannot be read (not found, not
     a regular file, a link, over 8 MiB), a prompt that cites nothing, an internal error. Input it cannot decode, or a
     failing stdin, is allowed with one line on stderr, because denying it would block every Agent call of the session.
     An Agent call over 4 MiB is denied whatever the agent. Every other agent is allowed untouched, with no output and no
@@ -1360,24 +1341,8 @@ gentle-ai-overlay roles builder-guard
     with exit 0 (the JSON decides; exit 2 is never used); an allow prints nothing and never permissionDecision "allow".
     The installed command never blocks by its exit code, and with the engine binary missing the hook does nothing and
     `status-hooks` reports it. Exit 0 always, except 1 on a command line it does not understand.
-    After every check above passes, it also denies the launch unless the git repository of the session's cwd is bound
-    (`workflow binding`) to a workflow that is owned and running, whose goal is the cited feature (the goal id is the
-    feature's name), which follows a role chain that has records, verifies, and hands the work to the builder (its last
-    record's `to_role`). The reason names which of these failed, and a failure to read the binding, the workflow or the
-    chain denies too. The denial is exactly `labdrian builder guard: <reason>. Every feature runs inside its workflow:
-    run labdrian workflow open --feature <f> --task <T> (it creates,
-    starts and binds the workflow of the task), then launch the builder again. This guard reads text and local state
-    only, so it is a speed bump, not a security boundary.`, `<T>` the first task the prompt cites. When the bound
-    workflow is the running one of the feature and its chain verifies but waits for a hop other than to the builder or
-    to the verifier, the denial says instead not to open another workflow and to append that hop: after a clear review, the
-    next subtask of the same task is handed back with a reviewer to builder hop that carries the review. That denial is
-    exactly `labdrian builder guard: <reason>. The repository is already inside the workflow <workflow> of this feature,
-    so do not open another: append the hop its role chain <chain> waits for, then launch the builder again; after a
-    clear review, the next subtask of the same task goes back to the builder with a reviewer to builder hop that carries
-    the review (skills/role-chain). This guard reads text and local state only, so it is a speed bump, not a security
-    boundary.` The checks of the shaper's mark run first and their denials are unchanged.
-    Limits: it is a speed bump against forgetting the shaper, not a security boundary. It reads text, so the writer of
-    the document can forge the mark together with a false shaper entry, and it guards Claude Code only.
+    Limits: it is a speed bump against building what nobody defined, not a security boundary. It reads text, so the
+    writer of the spec can add a row for a unit nobody defined, and it guards Claude Code only.
 
 overlay --help
     Show this help.

@@ -19,7 +19,6 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
 
@@ -87,6 +86,9 @@ func goalBaseProject(cwd, explicit string) (string, error) {
 	return project, nil
 }
 
+// goalBaseProfile is the workflow profile every goal follows.
+const goalBaseProfile = "odd"
+
 // runWorkflowGoalBase implements 'workflow goal-base --feature <f> [--project <id>]'.
 func runWorkflowGoalBase(d deps, args []string, cwd string, stdout, stderr io.Writer, exit func(int)) {
 	o, err := parseGoalBaseArgs(args)
@@ -111,7 +113,7 @@ func runWorkflowGoalBase(d deps, args []string, cwd string, stdout, stderr io.Wr
 
 // goalBaseLine is the compact JSON of the four fields for feature o.feature.
 func goalBaseLine(cwd string, o goalBaseOpts) (string, error) {
-	profile, err := workflowprofile.Resolve(app.Profile)
+	profile, err := workflowprofile.Resolve(goalBaseProfile)
 	if err != nil {
 		return "", err
 	}

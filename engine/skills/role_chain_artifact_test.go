@@ -125,16 +125,16 @@ func TestRoleChainSweeperTriggerNamesTheSweepAndTheRecords(t *testing.T) {
 	}
 }
 
-// The Appends section of the role-chain skill (own-rdd T17c, S19 d) names the command that opens the
-// task's workflow before the builder, since the builder guard refuses a builder outside it.
-func TestRoleChainAppendsNameWorkflowOpenBeforeTheBuilder(t *testing.T) {
+// The Appends section of the role-chain skill names the line a builder prompt holds, since the builder guard
+// refuses a launch that cites no unit of a work spec (playbook-v5-convergence-27).
+func TestRoleChainAppendsNameTheSpecLineBeforeTheBuilder(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const want = "- Before the builder: `labdrian workflow open --feature F --task T`; the builder guard refuses a builder outside it."
+	const want = "- Before the builder: its prompt holds one line `Spec: docs/playbook/works/<work>/spec.md, U<n>`; the builder guard refuses a launch that cites no unit of that spec's table."
 	if _, under := roleChainSections(body); !strings.Contains(under["Appends"], want+"\n") {
-		t.Errorf("the Appends section must carry the workflow open line, exactly:\n%s", want)
+		t.Errorf("the Appends section must carry the Spec line, exactly:\n%s", want)
 	}
-	if !strings.Contains(body, "labdrian workflow open --feature F --task T") {
-		t.Errorf("the role-chain skill must name %q", "labdrian workflow open --feature F --task T")
+	if strings.Contains(body, "workflow open") {
+		t.Error("the role-chain skill still names the retired verb workflow open")
 	}
 }
 
@@ -219,7 +219,7 @@ func roleChainDuties() []roleChainDuty {
 // only backward one.
 func TestRoleChainSkillTellsTheNextSubtaskHopFromRework(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const line = "- Clear review and a next subtask of the workflow's task: `reviewer → builder`, `payload_kind` `review-report` with that review's evidence, the subtask in the summary; never a second `workflow open`."
+	const line = "- Clear review and a next subtask of the workflow's task: `reviewer → builder`, `payload_kind` `review-report` with that review's evidence, the subtask in the summary."
 	if !strings.Contains(body, "\n"+line+"\n") {
 		t.Errorf("the body lacks the line of the next subtask hop: %q", line)
 	}

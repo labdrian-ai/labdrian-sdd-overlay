@@ -59,6 +59,9 @@ func boundWorkflowHere(workingDir func() (string, error)) (roles.BoundWorkflow, 
 	}, nil
 }
 
+// worktreeRoot is the root of the git worktree that holds dir, or "" when none does.
+func worktreeRoot(dir string) string { return newRepoLocator().Provenance(dir).WorktreeRoot }
+
 // hasFeatureDocument is whether goal names a feature of the checkout of the working directory: odd/tasks/<goal>.md
 // at the worktree root, read through the documents port the builder guard reads with. It is false only when the
 // goal is no feature name, or the read finds no file (oddtask.CauseNotFound) or no repository holds the working
