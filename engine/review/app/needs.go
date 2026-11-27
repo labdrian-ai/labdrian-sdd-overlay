@@ -14,7 +14,7 @@ import (
 //
 // A role record is held to git again as a reader holds a result (heldRole), and one that cannot be read, is not that
 // kind of record, binds another diff or is not for one commit is an error naming its path, never a record passed over.
-// A passive commit is read no further than its paths: it needs no record. While the trailer of a commit fails, a role
+// A passive commit (Risk: none) needs no record. While the trailer of a commit fails, a role
 // record that does not read back or hold counts as absent and its error is dropped (lenient): review.Needs lists the
 // failing trailer first and stops, so no pass follows, and the record's own refusal is met once the trailer holds.
 // Nothing is stored.
@@ -29,9 +29,8 @@ func (s Service) commitFacts(repo Repository, feature string, names []string, co
 	return facts, parent, nil
 }
 
-// gitFacts reads what git says of a commit and no record: its Risk trailer, whether it is passive (then Passive is set
-// and its paths are all that was read beyond the message), its first parent, "" when it has none, and its subject. A
-// commit that declares Risk: none and has no parent is refused, as what it changes cannot be told.
+// gitFacts reads what git says of a commit and no record: its Risk trailer, whether it is passive (Passive is set), its
+// first parent, "" when it has none, and its subject.
 func (s Service) gitFacts(repo Repository, commit string) (review.Facts, string, string, error) {
 	parent, err := s.git.Parent(repo, commit)
 	if err != nil {

@@ -1286,13 +1286,13 @@ gentle-ai-overlay review stop-hook
     each thing the commit misses with the command that answers it: the `Risk:` trailer (`git commit --amend --trailer`
     when the commit is HEAD), `labdrian review sweep --feature <feature> --base <base> --head <head>`, `labdrian review
     record --role sweeper` for a sweep that fired, and the review, `labdrian review bind --base <base> --head <head>`, then record and verify the reviewer's
-    reply (or, for a commit that declares `Risk: none`, `review exempt`). A passive commit (`Risk: none`) needs nothing, so a
+    reply. A passive commit (`Risk: none`) needs nothing, so a
     passive commit is never asked. A commit is reviewed when a stored result or an exemption that binds a commit, of any
     feature, reads back and holds to git as `review check` holds it, whatever its outcome: a result that blocks counts
     as a review of the commit, and `review check` is what judges how the reviews turned out. So the review is asked for
     the commit after the last one that an unbroken chain of reviews reaches, and a reviewed commit that misses a record
-    is asked again. It does not judge the work of a commit beyond that: a commit that is not passive but whose work
-    takes no review is asked for as any other, and `review exempt` is the answer for it.
+    is asked again. It does not judge the work of a commit beyond that: a commit whose `Risk:` names an item is asked for as any other,
+    and only a `Risk: none` commit, which is passive, is never asked (`review exempt` stays for a record that binds one).
     It asks for each thing a commit misses once for each session and commit (a repository that does not tell its
     default branch, once for each session), remembered under $XDG_STATE_HOME/labdrian/review-stop/ (default ~/.local/state), outside the
     working tree; a session with no session_id counts as one session. It never blocks the stop of an agent that a stop
