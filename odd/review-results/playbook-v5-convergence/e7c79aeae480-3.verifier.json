@@ -1,0 +1,39 @@
+{
+  "verdicts": [
+    {
+      "id": "F1",
+      "result": "reproduced",
+      "command": "cd engine && go test ./review -run TestFeaturesOfGivesNoFeatureForPathsThatAreNoWorkSpec -v -count=1",
+      "output": "--- PASS: TestFeaturesOfGivesNoFeatureForPathsThatAreNoWorkSpec (0.00s)\nPASS\nok  \tgithub.com/labdrian-ai/labdrian-sdd-overlay/engine/review\t0.002s\n\nBy construction a merge that changes no docs/playbook/works/<work>/spec.md has no feature and passes the anchor as no-feature. It is the same shape the anchor had over odd/tasks/<f>.md (a merge that changed no task document passed); the change is a design decision (playbook-v5-convergence-29), and the finding is a WARNING, not a severe defect.",
+      "base_result": "reproduced"
+    },
+    {
+      "id": "F2",
+      "result": "not-run",
+      "command": "grep -rn \"rm .*skills\\|prune.*skill\\|remove.*stale.*skill\" bin/lib/*.sh",
+      "output": "exit=0\n\nNo code in bin/lib prunes a skill that leaves the manifest, so an install that applied before keeps its copy of odd-feature-doc; this is how every earlier skill removal of the work behaved. I did not run labdrian apply, which writes to ~/.claude.",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F3",
+      "result": "reproduced",
+      "command": "grep -n \"Log entry\" skills/test-first/SKILL.md",
+      "output": "41:Put this table in the Log entry of the task and in the summary of your envelope:\n\nThe skill still says to put the table in the Log entry of the task, a document no role writes now.",
+      "base_result": "not-reproduced"
+    },
+    {
+      "id": "F4",
+      "result": "reproduced",
+      "command": "grep -n 'odd/tasks' engine/architecture_odd_tasks_test.go",
+      "output": "11:// Plans live in docs/playbook/works/<work>/ and odd/tasks/ is history (playbook-v5-convergence-5, -29). No Go file of 12:// the engine that is not a test names odd/tasks, so no code reads a task document, derives a feature from one or tells \n\nThe guard looks for the literal odd/tasks only, so path.Join(\"odd\", \"tasks\", ...) passes it.",
+      "base_result": "not-reproduced"
+    },
+    {
+      "id": "F5",
+      "result": "not-reproduced",
+      "command": "grep -o '.\\{30\\}foreman.\\{30\\}' engine/capability/declarations.go",
+      "output": " installs wrote (\"agent\": \"foreman\", \"outputStyle\": \"labdria\n\nThe only retired word of capability/declarations.go is the key an older install wrote (\"agent\": \"foreman\"), which install removes: a migration value, not builder-guard text.",
+      "base_result": "not-reproduced"
+    }
+  ]
+}
