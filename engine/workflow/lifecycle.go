@@ -433,7 +433,7 @@ func chainRecordDigest(record roles.ChainRecord) string {
 // current head, reused here as the stable digest this package's own
 // Checked.role_chain_digest records and WorkflowEvent.RoleChainHead binds
 // at creation. The head of a chain with no record yet (a chain starts at the
-// builder, and 'workflow open' creates the workflow before any hop) is
+// builder, and a workflow is created before any hop) is
 // roles.EmptyChainDigest, the digest the first record chains to.
 func roleChainDigest(records []roles.ChainRecord) string {
 	if len(records) == 0 {

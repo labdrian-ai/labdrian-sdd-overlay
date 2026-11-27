@@ -412,7 +412,7 @@ func checkRegistryRefreshHook(s loadedSettings, binaryPath string) Check {
 // binary check of this report says so (own-rdd S14, L39 D2).
 func checkBuilderGuard(s loadedSettings, binaryPath string) Check {
 	label := `hook: PreToolUse matcher="Agent" (builder guard)`
-	const cost = "a builder launch is not checked for a task the shaper designed"
+	const cost = "a builder launch is not checked for a unit of a work spec"
 	if c, done := s.beforeEntries(label, Warn, "; "+cost+" ("+speedBump+"); "+remediation+"; "+restartNote); done {
 		return c
 	}

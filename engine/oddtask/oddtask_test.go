@@ -89,13 +89,6 @@ func TestParseCitationRefusesWhatIsNotOneCitation(t *testing.T) {
 	}
 }
 
-func TestCitationNamesItsWork(t *testing.T) {
-	c, _ := oddtask.ParseCitation("Spec: /r/docs/playbook/works/my-work/spec.md, U1")
-	if got := c.Work(); got != "my-work" {
-		t.Fatalf("Work = %q, want my-work", got)
-	}
-}
-
 // spec builds a work spec with the given rows of its Units table.
 func spec(rows ...string) string {
 	return "# Work\n\n## What and why\n\ntext\n\n## Units\n\n| # | Unit | Check | State |\n|---|---|---|---|\n" +
@@ -134,6 +127,18 @@ func TestDecideNamesTheFirstUnitThatFails(t *testing.T) {
 		if got := oddtask.Decide(p, d, c.units); got != c.want {
 			t.Errorf("Decide(%v) = %q, want %q", c.units, got, c.want)
 		}
+	}
+}
+
+// A row quoted inside a fenced code block is no row of the table.
+func TestDecideDoesNotReadARowQuotedInAFence(t *testing.T) {
+	const p = "/r/docs/playbook/works/f/spec.md"
+	d := oddtask.ParseDocument("## Units\n\n| U1 | real |\n```md\n| U9 | example |\n```\n")
+	if got := oddtask.Decide(p, d, []string{"U9"}); got == "" {
+		t.Error("Decide(U9) allowed a row quoted in a fence")
+	}
+	if got := oddtask.Decide(p, d, []string{"U1"}); got != "" {
+		t.Errorf("Decide(U1) = %q, want allowed", got)
 	}
 }
 

@@ -315,7 +315,7 @@ func runRolesAppend(workingDir func() (string, error), args []string, stdin io.R
 		fail("%s", refusal)
 		return
 	}
-	// The hops of a feature go under the chain of the workflow 'workflow open' creates (S16 B5, T57); the
+	// The hops of a feature go under the chain of a bound workflow (S16 B5, T57); the
 	// document is read only for a record the rule can refuse.
 	hasDocument := false
 	if !bound.Holds() && h.ChainID == h.GoalID {

@@ -29,12 +29,6 @@ type Citation struct {
 	Units []string
 }
 
-// Work is the name of the work the citation names: the directory of its spec.
-func (c Citation) Work() string {
-	parts := strings.Split(c.Path, "/")
-	return parts[len(parts)-2]
-}
-
 const specPrefix = "Spec: "
 
 var (
@@ -134,7 +128,7 @@ func parseDocument(text string, fences bool) (d Document, closed bool) {
 			section = line
 			continue
 		}
-		if section == "## Units" {
+		if section == "## Units" && fence == "" {
 			if m := unitRow.FindStringSubmatch(line); m != nil {
 				d.units[m[1]] = append(d.units[m[1]], line)
 			}

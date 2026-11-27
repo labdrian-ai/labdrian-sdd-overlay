@@ -18,7 +18,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
 
-// oddProfileDirective is the memory default of the profile 'workflow open' creates, as the JSON the verb must print, so
+// oddProfileDirective is the memory default of the profile of a goal, as the JSON the verb must print, so
 // the test follows the profile and spells no source.
 func oddProfileDirective(t *testing.T) string {
 	t.Helper()

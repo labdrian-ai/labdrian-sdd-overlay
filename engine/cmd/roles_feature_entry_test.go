@@ -1,8 +1,8 @@
 package main
 
 // Tests for the hops of a feature's own chain (labdrian-orchestrator-opencode S16 B5, T57): 'roles append' refuses,
-// before 'workflow open', any record of chain <goal> while odd/tasks/<goal>.md is at the worktree root, because the
-// chain of a feature is the one 'workflow open' opens. A goal with no document and every record under an open bound
+// before a workflow is bound, any record of chain <goal> while odd/tasks/<goal>.md is at the worktree root, because the
+// chain of a feature is the one of a bound workflow. A goal with no document and every record under an open bound
 // workflow are not its concern.
 
 import (
@@ -16,9 +16,8 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 )
 
-const featureEntryRefusal = "error: roles append: odd/tasks/f.md is a feature document: its role chain is the one " +
-	"labdrian workflow open --feature f --task <T> opens; run it, then append the hops " +
-	"with the --chain it prints (chain f takes no hop of a feature)\n"
+const featureEntryRefusal = "error: roles append: odd/tasks/f.md is a feature document: chain f takes no hop of a feature: " +
+	"append the hops under the role chain of a workflow bound to this checkout\n"
 
 func requireStored(t *testing.T, got rolesRun) {
 	t.Helper()

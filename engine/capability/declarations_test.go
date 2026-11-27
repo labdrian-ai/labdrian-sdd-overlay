@@ -264,7 +264,7 @@ func TestClaudeInstallationClaimNamesTheBuilderGuard(t *testing.T) {
 	if claim.Capability != capability.Installation {
 		t.Fatalf("first claim is %s, want installation", claim.Capability)
 	}
-	for _, phrase := range []string{"the builder guard", "the Agent tool", "task the shaper designed", "speed bump", "restart_required"} {
+	for _, phrase := range []string{"the builder guard", "the Agent tool", "unit of a work spec", "speed bump", "restart_required"} {
 		if !strings.Contains(claim.Detail, phrase) {
 			t.Errorf("installation detail %q does not state %q", claim.Detail, phrase)
 		}

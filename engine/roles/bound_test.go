@@ -29,9 +29,8 @@ func TestBoundAppendRefusal(t *testing.T) {
 }
 
 func TestFeatureChainRefusal(t *testing.T) {
-	const refusal = "odd/tasks/f.md is a feature document: its role chain is the one " +
-		"labdrian workflow open --feature f --task <T> opens; run it, then append the hops " +
-		"with the --chain it prints (chain f takes no hop of a feature)"
+	const refusal = "odd/tasks/f.md is a feature document: chain f takes no hop of a feature: " +
+		"append the hops under the role chain of a workflow bound to this checkout"
 	closed := withStatus(boundSample, "closed")
 	for _, c := range []struct {
 		name        string

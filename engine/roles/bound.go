@@ -39,9 +39,8 @@ func FeatureChainRefusal(b BoundWorkflow, goal, chain string, hasDocument bool) 
 	if b.Holds() || chain != goal || !hasDocument {
 		return ""
 	}
-	return fmt.Sprintf("odd/tasks/%s.md is a feature document: its role chain is the one "+
-		"labdrian workflow open --feature %s --task <T> opens; run it, then append the hops "+
-		"with the --chain it prints (chain %s takes no hop of a feature)", goal, goal, goal)
+	return fmt.Sprintf("odd/tasks/%s.md is a feature document: chain %s takes no hop of a feature: "+
+		"append the hops under the role chain of a workflow bound to this checkout", goal, goal)
 }
 
 // BoundReadRefusal is the sentence that refuses a read (resume or next) of the bound workflow's goal

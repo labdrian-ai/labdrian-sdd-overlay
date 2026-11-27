@@ -1,7 +1,7 @@
 package settingsfile_test
 
 // Tests for the builder guard family: the one PreToolUse entry on the Agent tool that runs 'roles builder-guard', which
-// denies launching the builder agent when its prompt cites no task the shaper designed (own-rdd T11d, S14 g). It is owned,
+// denies launching the builder agent when its prompt cites no unit of a work spec (own-rdd T11d, S14 g). It is owned,
 // repaired and removed the way the approve guard family is, and it shares the Agent matcher with the entries of gate-task
 // (the minimalism and design families) without ever reading past their identity. Everything runs against temp files; the
 // real ~/.claude/settings.json is never touched.

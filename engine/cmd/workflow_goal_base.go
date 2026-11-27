@@ -3,9 +3,9 @@ package main
 // workflow subcommand verb 'goal-base': 'workflow goal-base --feature <f> [--project <id>]' prints the four fields of a
 // Goal v3 that the engine knows (labdrian-orchestrator-opencode T55, S3, L152), so the author of a Goal copies them and writes only
 // the judgment fields. It is read-only: it resolves a project identity and a profile's memory default, and writes
-// nothing. The directive is the memory default of the profile 'workflow open' creates (memoryscope.DefaultFor), the
+// nothing. The directive is the memory default of the profile of a goal (memoryscope.DefaultFor), the
 // ceiling a goal may only narrow; the project id is --project or the last '/'-separated part of the shared project
-// identity 'workflow create' and 'workflow open' record for the memory gate (workflowProjectIdentity's resolver).
+// identity 'workflow create' records for the memory gate (workflowProjectIdentity's resolver).
 //
 // Exit codes: 0 printed, 2 refused (not a feature name, a project id outside [A-Za-z0-9._-], an identity that cannot be
 // read), 1 a usage error.

@@ -36,7 +36,7 @@ const (
 	wantRefreshCost = "the table of skills of the project's registry is not refreshed when a prompt is sent"
 	wantStopAdvice  = "the agent is not asked to review its commits when it stops"
 	labelBuilder    = `hook: PreToolUse matcher="Agent" (builder guard)`
-	wantBuilderCost = "a builder launch is not checked for a task the shaper designed"
+	wantBuilderCost = "a builder launch is not checked for a unit of a work spec"
 	labelContract   = "contract: " + contractPath
 	labelRegistry   = "registry: " + registryPath
 	bothBlocksText  = "# R\n" + minimalismBegin + "\n" + minimalismEnd + "\n" + designBegin + "\n" + designEnd + "\n"
