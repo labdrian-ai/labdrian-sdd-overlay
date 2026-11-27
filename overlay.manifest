@@ -90,10 +90,6 @@ _shared/entry-contract.schema.json custom
 _shared/actuals-record.schema.json custom
 _shared/procedural-candidate-detection.md custom
 _shared/ingested-observation-contract.md custom
-_shared/evidence/evidence.sh custom claude-skill
-_shared/evidence/evidence-rules.md custom claude-skill
-_shared/evidence/LICENSE custom claude-skill
-_shared/evidence/PROVENANCE.md custom claude-skill
 skills.registry.yaml custom
 builder.md               custom   agent
 sweeper.md               custom   agent

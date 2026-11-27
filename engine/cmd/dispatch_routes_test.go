@@ -34,7 +34,7 @@ func TestRunRoutesEachSubcommandThroughTheProcessItWasHanded(t *testing.T) {
 		{"sync-trigger", "stderr", "sync-trigger: error:usage event=\"\" cwd=\"\"\n", []int{0}},
 		{"review-receipt", "stderr", "error: review-receipt requires a verb: capture, hook\n", []int{1}},
 		{"roles", "stderr", "error: roles requires a verb: validate, next, resume, append\n", []int{1}},
-		{"review", "stderr", "error: review requires a verb: bind, record, verify, check, exempt, sweep, anchor, launch, frozen-context, proposals, ci, findings\n", []int{1}},
+		{"review", "stderr", "error: review requires a verb: bind, record, verify, check, exempt, sweep, anchor, launch, frozen-context, proposals, ci\n", []int{1}},
 		{"memory", "stderr", "error: memory requires a verb: plan\n", []int{1}},
 		{"workflow", "stderr", "error: workflow requires a verb: create, start, ", []int{1}},
 		{"projection", "stderr", "error: projection requires an action: hook\n", []int{1}},
