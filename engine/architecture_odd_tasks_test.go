@@ -25,7 +25,7 @@ func TestNoCodeOfTheEngineNamesOddTasks(t *testing.T) {
 			return err
 		}
 		for i, line := range strings.Split(string(data), "\n") {
-			if strings.Contains(line, "odd/tasks") {
+			if strings.Contains(line, "odd/tasks") || strings.Contains(strings.ReplaceAll(line, " ", ""), `"odd","tasks"`) {
 				t.Errorf("%s:%d names odd/tasks, which is history: %s", slash, i+1, strings.TrimSpace(line))
 			}
 		}

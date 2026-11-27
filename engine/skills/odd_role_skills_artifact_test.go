@@ -224,8 +224,7 @@ func TestOddRoleSkillsAreDeployedByTheSkillRoutesToClaude(t *testing.T) {
 
 // test-first asks for one table of evidence (C15, S2): a row for each task and a cell for the safety net,
 // RED, GREEN and REFACTOR, each the command that was run and its exact result. The table goes in the
-// Log entry of the task, and a task done without a
-// failing test first fails.
+// summary of the envelope, and a task done without a failing test first fails.
 func TestTestFirstSkillReportsItsEvidenceInATable(t *testing.T) {
 	_, _, body := oddRoleSkillFile(t, "test-first")
 	_, under := roleChainSections(body)
@@ -234,7 +233,7 @@ func TestTestFirstSkillReportsItsEvidenceInATable(t *testing.T) {
 		t.Errorf("the columns of the evidence table = %v, want %v", header, want)
 	}
 	assertRules(t, "test-first", "Output Contract", under["Output Contract"], []oddRule{
-		{"puts the table in the Log entry of the task and in the summary of the envelope", []string{"Put this table in the Log entry of the task and in the summary of your envelope"}},
+		{"puts the table in the summary of the envelope", []string{"Put this table in the summary of your envelope"}},
 		{"fills each cell with a command and its exact result", []string{"Each cell is the command you ran and its exact result, or `not run`."}},
 		{"fails a task done without a failing test first", []string{"A task finished without a failing test first is FAILED, unless the last row applies."}},
 	})

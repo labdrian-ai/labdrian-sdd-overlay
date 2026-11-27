@@ -38,7 +38,7 @@ Load when you implement a task. The prompt names the test runner; without one, t
 
 ## Output Contract
 
-Put this table in the Log entry of the task and in the summary of your envelope:
+Put this table in the summary of your envelope:
 
 | Task | Test | Safety net | RED | GREEN | REFACTOR |
 |---|---|---|---|---|---|
