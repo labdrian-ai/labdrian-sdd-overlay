@@ -21,6 +21,9 @@ import (
 // Only explicitly selected utilities enter PATH. In particular, a missing runtime
 // cannot fall through to a real CLI installed on the machine. HOME and every XDG
 // root are test-owned, as required by this package's live guard.
+// The script measures Claude Code alone (playbook-v5-convergence-6).
+const runtime = "claude"
+
 func TestMemoryLive(t *testing.T) {
 	script, err := filepath.Abs("../../tools/memory-live-acceptance/run.sh")
 	if err != nil {
@@ -31,39 +34,38 @@ func TestMemoryLive(t *testing.T) {
 		t.Fatal(err)
 	}
 	type testCase struct {
-		name, runtime, output, reason string
-		optIn, missing, keep, sidecar bool
-		cliCode                       int
+		name, arg, output, reason       string
+		optIn, missing, keep, noSidecar bool
+		cliCode                         int
 	}
 	// Only plan-reading stubs replace @GOAL@; guessed answers never read it.
 	const report = "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=@GOAL@"
 	seenGoals := map[string]bool{}
 	goalPattern := regexp.MustCompile(`g-[0-9a-f]{8}`)
 	cases := []testCase{
-		{name: "opt-in absent", runtime: "claude", reason: "live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize one runtime per run)"},
-		{name: "opt-in not one", runtime: "pi", reason: "live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize one runtime per run)"},
-		{name: "unknown runtime", runtime: "other", optIn: true, reason: "usage: run.sh <claude|codex|pi>"},
-		{name: "missing CLI", runtime: "codex", optIn: true, missing: true, reason: "required CLI not found: codex"},
-		{name: "codex pass", runtime: "codex", optIn: true, output: report + "\n"},
-		{name: "pi pass kept", runtime: "pi", optIn: true, keep: true, output: report + "\n"},
-		{name: "claude pass", runtime: "claude", optIn: true, sidecar: true, output: "Called mem_context once for proj-1.\n" + report + "\n"},
-		{name: "longterm readable", runtime: "pi", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,longterm-mem; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,longterm-mem; PROJECT=proj-1"},
-		{name: "procedural readable", runtime: "codex", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1"},
-		{name: "old guessable report", runtime: "codex", optIn: true, output: "MEMORY_PLAN_SOURCES=engram; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-1"},
-		{name: "wrong goal", runtime: "codex", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=wrong\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=wrong"},
-		{name: "denial with correct report", runtime: "codex", optIn: true, output: "longterm-mem: not allowed\n" + report + "\n"},
-		{name: "prompt echo only", runtime: "codex", optIn: true, keep: true, reason: "no MEMORY_PLAN_SOURCES line"},
-		{name: "backtick wrapped", runtime: "pi", optIn: true, output: "`" + report + "`\n"},
-		{name: "whitespace and asterisks", runtime: "pi", optIn: true, output: " \t**``" + report + "``** \t\r\n"},
-		{name: "no trailing newline", runtime: "pi", optIn: true, output: report},
-		{name: "report suffix", runtime: "pi", optIn: true, output: report + "extra\n", reason: "agent reported: " + report + "extra"},
-		{name: "last incorrect report", runtime: "pi", optIn: true, output: "MEMORY_PLAN_SOURCES=none; PROJECT=proj-1\n  `MEMORY_PLAN_SOURCES=engram; PROJECT=proj-2`  \n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-2"},
-		{name: "any exact report", runtime: "pi", optIn: true, output: report + "\nMEMORY_PLAN_SOURCES=none; PROJECT=other\n"},
-		{name: "claude no evidence", runtime: "claude", optIn: true, output: report + "\n", reason: "no Claude memory-read evidence line"},
-		{name: "no source", runtime: "pi", optIn: true, output: "Project: proj-1\n", reason: "no MEMORY_PLAN_SOURCES line"},
-		{name: "wrong project", runtime: "pi", optIn: true, output: "MEMORY_PLAN_SOURCES=engram; PROJECT=proj-10\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-10"},
-		{name: "runtime failure", runtime: "codex", optIn: true, cliCode: 7, output: report + "\n", reason: "runtime exited 7 (timeout exits 124)"},
-		{name: "timeout", runtime: "pi", optIn: true, cliCode: 124, reason: "runtime exited 124 (timeout exits 124)"},
+		{name: "opt-in absent", reason: "live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize the run)"},
+		{name: "opt-in not one", reason: "live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize the run)"},
+		{name: "unexpected argument", arg: "extra", optIn: true, reason: "usage: run.sh"},
+		{name: "missing CLI", optIn: true, missing: true, reason: "required CLI not found: claude"},
+		{name: "pass", optIn: true, output: "Called mem_context once for proj-1.\n" + report + "\n"},
+		{name: "pass kept", optIn: true, keep: true, output: report + "\n"},
+		{name: "longterm readable", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,longterm-mem; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,longterm-mem; PROJECT=proj-1"},
+		{name: "procedural readable", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1"},
+		{name: "old guessable report", optIn: true, output: "MEMORY_PLAN_SOURCES=engram; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-1"},
+		{name: "wrong goal", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=wrong\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=wrong"},
+		{name: "denial with correct report", optIn: true, output: "longterm-mem: not allowed\n" + report + "\n"},
+		{name: "prompt echo only", optIn: true, keep: true, reason: "no MEMORY_PLAN_SOURCES line"},
+		{name: "backtick wrapped", optIn: true, output: "`" + report + "`\n"},
+		{name: "whitespace and asterisks", optIn: true, output: " \t**``" + report + "``** \t\r\n"},
+		{name: "no trailing newline", optIn: true, output: report},
+		{name: "report suffix", optIn: true, output: report + "extra\n", reason: "agent reported: " + report + "extra"},
+		{name: "last incorrect report", optIn: true, output: "MEMORY_PLAN_SOURCES=none; PROJECT=proj-1\n  `MEMORY_PLAN_SOURCES=engram; PROJECT=proj-2`  \n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-2"},
+		{name: "any exact report", optIn: true, output: report + "\nMEMORY_PLAN_SOURCES=none; PROJECT=other\n"},
+		{name: "no evidence", optIn: true, noSidecar: true, output: report + "\n", reason: "no Claude memory-read evidence line"},
+		{name: "no source", optIn: true, output: "Project: proj-1\n", reason: "no MEMORY_PLAN_SOURCES line"},
+		{name: "wrong project", optIn: true, output: "MEMORY_PLAN_SOURCES=engram; PROJECT=proj-10\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-10"},
+		{name: "runtime failure", optIn: true, cliCode: 7, output: report + "\n", reason: "runtime exited 7 (timeout exits 124)"},
+		{name: "timeout", optIn: true, cliCode: 124, reason: "runtime exited 124 (timeout exits 124)"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -137,7 +139,7 @@ if [[ "$SIDECAR" == 1 ]]; then
 fi
 printf 'stub diagnostic\n' >&2
 if [[ "$ECHO_PROMPT" == 1 ]]; then
-  printf 'Codex CLI\nworkdir: %s\nuser\n%s\n' "$PWD" "${!#}"
+  printf 'Claude CLI\nworkdir: %s\nuser\n%s\n' "$PWD" "${!#}"
 fi
 printf '%s' "$ANSWER"
 if [[ "$CLI_CODE" == 124 ]]; then
@@ -145,15 +147,13 @@ if [[ "$CLI_CODE" == 124 ]]; then
 fi
 exit "$CLI_CODE"
 `
-			for _, runtime := range []string{"claude", "codex", "pi"} {
-				if !tc.missing || runtime != tc.runtime {
-					put(filepath.Join(bin, runtime), stub, 0o700)
-				}
+			if !tc.missing {
+				put(filepath.Join(bin, runtime), stub, 0o700)
 			}
 			// These guards must not even invoke the engine. A marker stub makes that
 			// observable without building an engine for rejected input.
 			labdrian := filepath.Join(bin, "labdrian")
-			guard := !tc.optIn || tc.runtime == "other" || tc.missing
+			guard := !tc.optIn || tc.arg != "" || tc.missing
 			if guard {
 				put(labdrian, "#!/bin/bash\nprintf 'engine called' > \"$MARKER\"\nexit 99\n", 0o700)
 			} else if err := os.Symlink(enginetest.Binary(t), labdrian); err != nil {
@@ -161,7 +161,11 @@ exit "$CLI_CODE"
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
-			cmd := exec.CommandContext(ctx, bash, script, tc.runtime)
+			scriptArgs := []string{script}
+			if tc.arg != "" {
+				scriptArgs = append(scriptArgs, tc.arg)
+			}
+			cmd := exec.CommandContext(ctx, bash, scriptArgs...)
 			cmd.Dir = root
 			cmd.Env = []string{
 				"PATH=" + bin, "TMPDIR=" + tmp, "HOME=" + filepath.Join(outside, "home"),
@@ -169,7 +173,7 @@ exit "$CLI_CODE"
 				"XDG_STATE_HOME=" + filepath.Join(outside, "state"),
 				"XDG_CONFIG_HOME=" + filepath.Join(outside, "config"), "XDG_DATA_HOME=" + filepath.Join(outside, "data"),
 				"XDG_CACHE_HOME=" + filepath.Join(outside, "cache"), "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_ALLOW_PROTOCOL=file",
-				"MARKER=" + marker, "ANSWER=" + tc.output, "CLI_CODE=" + fmt.Sprint(tc.cliCode), "SIDECAR=" + memoryLiveBool(tc.sidecar),
+				"MARKER=" + marker, "ANSWER=" + tc.output, "CLI_CODE=" + fmt.Sprint(tc.cliCode), "SIDECAR=" + memoryLiveBool(!tc.noSidecar),
 				"KEEP=" + memoryLiveBool(tc.keep), "ECHO_PROMPT=" + memoryLiveBool(tc.name == "prompt echo only"),
 			}
 			if tc.optIn {
@@ -181,7 +185,7 @@ exit "$CLI_CODE"
 				cmd.Env = append(cmd.Env, "LIVE_TIMEOUT=1")
 			}
 			// Exercise both the PATH default and the override.
-			if tc.runtime == "claude" {
+			if tc.name != "pass kept" {
 				cmd.Env = append(cmd.Env, "LABDRIAN_BIN="+labdrian)
 			}
 			var stdout, stderr bytes.Buffer
@@ -230,14 +234,11 @@ exit "$CLI_CODE"
 				t.Fatalf("incorrect isolation: %q", called)
 			}
 			args := []string{"-p"}
-			if tc.runtime == "codex" {
-				args = []string{"exec", "--cd", repo}
-			}
 			if !reflect.DeepEqual(lines[3:3+len(args)], args) {
 				t.Errorf("runtime arguments: %q", called)
 			}
 			prompt := strings.TrimSuffix(strings.Join(lines[3+len(args):], "\n"), "\n")
-			for _, required := range []string{"labdrian memory plan --instructions", "mem_context", "claude", "one line", "MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>"} {
+			for _, required := range []string{"labdrian memory plan --instructions", "mem_context", "one line", "MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>"} {
 				if !strings.Contains(prompt, required) {
 					t.Errorf("prompt missing %q", required)
 				}
@@ -260,11 +261,11 @@ exit "$CLI_CODE"
 			}
 			answer := strings.ReplaceAll(tc.output, "@GOAL@", goalID)
 			reason := strings.ReplaceAll(tc.reason, "@GOAL@", goalID)
-			wantCode, verdict := 0, "PASS "+tc.runtime+"; GOAL="+goalID+"\n"
+			wantCode, verdict := 0, "PASS "+runtime+"; GOAL="+goalID+"\n"
 			if reason != "" {
-				wantCode, verdict = 1, "FAIL "+tc.runtime+": "+reason+"; GOAL="+goalID+"\n"
+				wantCode, verdict = 1, "FAIL "+runtime+": "+reason+"; GOAL="+goalID+"\n"
 			}
-			want := verdict + "Transcript: " + filepath.Join(scratch, tc.runtime+".out") + "\nA pass is one session on one day, not a guarantee.\n"
+			want := verdict + "Transcript: " + filepath.Join(scratch, runtime+".out") + "\nA pass is one session on one day, not a guarantee.\n"
 			if tc.keep {
 				want += "Scratch kept: " + scratch + "\n"
 			}
@@ -280,10 +281,10 @@ exit "$CLI_CODE"
 			if len(entries) != 1 || filepath.Join(tmp, entries[0].Name()) != scratch {
 				t.Fatal("KEEP must retain exactly one scratch directory")
 			}
-			transcript, err := os.ReadFile(filepath.Join(scratch, tc.runtime+".out"))
+			transcript, err := os.ReadFile(filepath.Join(scratch, runtime+".out"))
 			wantTranscript := "stub diagnostic\n" + answer
 			if tc.name == "prompt echo only" {
-				wantTranscript = "stub diagnostic\nCodex CLI\nworkdir: " + repo + "\nuser\n" + prompt + "\n"
+				wantTranscript = "stub diagnostic\nClaude CLI\nworkdir: " + repo + "\nuser\n" + prompt + "\n"
 			}
 			if err != nil || string(transcript) != wantTranscript {
 				t.Errorf("transcript = %q, %v; want %q", transcript, err, wantTranscript)

@@ -62,18 +62,13 @@ func errFenceUnterminated(line int) error {
 	return fenceUnterminatedError{line: line}
 }
 
-// Codex receives the memory plan from a SessionStart hook (C23 M12), so the skill must not tell
-// the agent that it is Codex's only route.
-func TestMemoryPlanSkillSaysCodexReceivesTheHook(t *testing.T) {
+// The overlay targets Claude Code alone, whose hooks put the memory plan in the session
+// (playbook-v5-convergence-6): the skill says so and names no other runtime's route.
+func TestMemoryPlanSkillSaysTheHooksDeliverThePlan(t *testing.T) {
 	repoRoot := ooQualityContractRepoRoot(t)
 	text := strings.Join(strings.Fields(readRepoFile(t, repoRoot, "skills/memory-plan/SKILL.md")), " ")
-	if strings.Contains(text, "in Codex and Pi this skill is the only") {
-		t.Fatal("memory-plan still says its skill is Codex's only route")
-	}
-	for _, want := range []string{"Codex", "SessionStart hook", "install-hooks", "hooks.json", "trusts it"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("memory-plan does not mention %q for Codex", want)
-		}
+	if !strings.Contains(text, "The overlay's hooks already put the same instructions in the session and in every subagent prompt.") {
+		t.Error("memory-plan does not say that the hooks put the plan in the session")
 	}
 }
 

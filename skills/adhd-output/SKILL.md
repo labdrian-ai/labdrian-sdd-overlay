@@ -11,7 +11,7 @@ metadata:
 
 ## Activation Contract
 
-On at the start of every session, on Claude, OpenCode, Codex, and Pi. The owner says nothing to turn it on. Follow it from the first user-facing reply. Not a hook and not a phase contract. A machine-read reply keeps its shape.
+On at the start of every session. The owner says nothing to turn it on. Follow it from the first user-facing reply. Not a hook and not a phase contract. A machine-read reply keeps its shape.
 
 A pause lasts this session only. The next session starts on. If unsure, the rules are on, unless this session was paused. Do not announce that it is on.
 

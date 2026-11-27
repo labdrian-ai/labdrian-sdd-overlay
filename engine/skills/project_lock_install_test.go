@@ -24,7 +24,7 @@ func installLockJSON(installs string) []byte {
 
 func procedural(id string) string {
 	return `{"id":"` + id + `","provenance":"procedural","candidate":"procedural/candidates/repeated-success/` + id +
-		`","sha256":"` + digestA + `","revision":1,"targets":[".claude/skills/` + id + `/SKILL.md",".agents/skills/` + id + `/SKILL.md"]}`
+		`","sha256":"` + digestA + `","revision":1,"targets":[".claude/skills/` + id + `/SKILL.md"]}`
 }
 
 func oneInstall(id, files string) string {

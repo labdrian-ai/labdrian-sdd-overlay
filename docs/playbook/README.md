@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. Next unit: U3c3, Claude Code only, the rest (README, CHANGELOG, tools, skills, openspec, lock fixtures).
+- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. U3c3 is built and waits for three skill approvals by the owner; next unit: U4.
 - Efficiency work for trysm, inspired by github.com/morluto/rea and github.com/andresfrei/playbook: to be defined with `/playbook:define` after U8 of playbook-v5-convergence (playbook-v5-convergence-12).
 - Skills approval gate redesign, so an agent can approve some skills: to be defined with `/playbook:define` (playbook-v5-convergence-13). Until then an agent never runs `skills approve`.
 

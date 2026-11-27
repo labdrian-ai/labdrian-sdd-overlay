@@ -48,8 +48,7 @@ func roleChainSections(body string) (headings []string, under map[string]string)
 	return headings, under
 }
 
-// The role-chain skill and the sweeper skill are each named for their directory (the Pi package build
-// refuses a name that differs) and the model cannot invoke them by itself: the orchestrator runs them
+// The role-chain skill and the sweeper skill are each named for their directory and the model cannot invoke them by itself: the orchestrator runs them
 // (v3 section 3; the sweeper skill since own-rdd T17c, L91).
 func TestRoleChainSkillIsNamedForItsDirectoryAndNotInvokableByTheModel(t *testing.T) {
 	for name, read := range map[string]func(*testing.T) (string, string, string){"role-chain": roleChainSkill, "sweeper": sweeperSkill} {
@@ -250,7 +249,7 @@ func TestRoleChainDutiesCarryWhatTheDesignGivesEachOne(t *testing.T) {
 }
 
 // The Worktrees rules left the body for skills/role-chain/references/worktrees.md (own-rdd T8c, L123: the
-// Codex launch line did not fit the body budget); the body keeps one pointer line under its heading.
+// rules did not fit the body budget); the body keeps one pointer line under its heading.
 const roleChainWorktreesPointer = "- Worktrees: read `references/worktrees.md` before creating or removing one."
 
 // roleChainWorktrees reads that reference file.
@@ -498,58 +497,5 @@ func TestVerifierDeltaObjectIsTheOneTheEngineParses(t *testing.T) {
 			t.Errorf("the verifier delta says %q, and reviewverdict.Parse of a verdict with an empty %s returns %v, want %v", rule.says, rule.member, err, reviewverdict.ErrMissingEvidence)
 		}
 		legal[rule.member] = saved
-	}
-}
-
-// The per-runtime launch lines left the body for skills/role-chain/references/launch.md
-// (labdrian-orchestrator-opencode T41: the OpenCode line did not fit the body budget, as in L123); the
-// Binding section keeps one pointer line right after the review record line, and that line still names how
-// each runtime differs, so a parent that skips the reference keeps the rule.
-const roleChainLaunchPointer = "- On Codex (`review launch`, never a native reviewer sub-agent) or OpenCode (the brief without the diff), read `references/launch.md` before launching the reviewer."
-
-// roleChainLaunch reads that reference file.
-func roleChainLaunch(t *testing.T) string {
-	t.Helper()
-	return readRepoFile(t, skillsRepoRoot(t), "skills/role-chain/references/launch.md")
-}
-
-// own-rdd S9 (d): on Codex the parent pipes the brief to review launch, never to a native reviewer sub-agent.
-func TestRoleChainSkillTellsCodexToLaunchTheReviewerThroughTheEngine(t *testing.T) {
-	const codex = "- On Codex: pipe that brief to `labdrian review launch --runtime codex --feature F --base B --head H --rows R --model M`; it binds, runs the reviewer read-only and records it as `review record` does; never a native reviewer sub-agent."
-	reference := roleChainLaunch(t)
-	if !strings.HasPrefix(reference, "# Launch\n") {
-		t.Errorf("the reference file must start with its own heading, got %q", reference)
-	}
-	if !strings.Contains(reference, "\n"+codex+"\n") {
-		t.Errorf("the launch reference lacks the line, verbatim: %s", codex)
-	}
-	_, _, body := roleChainSkill(t)
-	const line = roleChainLaunchPointer
-	_, under := roleChainSections(body)
-	binding := under["Binding"]
-	record := strings.Index(binding, "\n- `labdrian review record --feature F")
-	if record < 0 {
-		t.Fatal("the Binding section lacks the review record line")
-	}
-	next := strings.Index(binding[record+1:], "\n")
-	rest := binding[record+1+next:]
-	if !strings.HasPrefix(rest, "\n"+line+"\n") {
-		t.Errorf("the line after the review record line of Binding is not %q", line)
-	}
-}
-
-// labdrian-orchestrator-opencode T41 (S8, B4): on OpenCode the reviewer has no shell, so the parent sends the brief
-// without the diff and the parity plugin appends the frozen context. The line follows the Codex line of the launch
-// reference.
-func TestRoleChainSkillTellsOpenCodeToSendTheBriefWithoutTheDiff(t *testing.T) {
-	const codex = "- On Codex: pipe that brief to `labdrian review launch --runtime codex --feature F --base B --head H --rows R --model M`; it binds, runs the reviewer read-only and records it as `review record` does; never a native reviewer sub-agent."
-	const line = "- On OpenCode: send the brief without the diff; the plugin appends the frozen context (`labdrian review frozen-context`) and refuses a launch it cannot give one."
-	reference := roleChainLaunch(t)
-	at := strings.Index(reference, codex)
-	if at < 0 {
-		t.Fatal("the launch reference lacks the Codex line")
-	}
-	if rest := reference[at+len(codex):]; !strings.HasPrefix(rest, "\n"+line+"\n") {
-		t.Errorf("the line after the Codex line of the launch reference is not %q", line)
 	}
 }

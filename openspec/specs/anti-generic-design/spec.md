@@ -122,7 +122,7 @@ Neither `skills.registry.yaml` nor the `*/SKILL.md` row in `overlay.manifest` ma
 #### Scenario: Skill is registered for deployment
 - **GIVEN** `skills/anti-generic-design/SKILL.md` exists
 - **WHEN** `labdrian skills add anti-generic-design` is run, followed by `labdrian skills sync-manifest`
-- **THEN** `skills.registry.yaml` contains an entry for `anti-generic-design` targeting claude, opencode and codex
+- **THEN** `skills.registry.yaml` contains an entry for `anti-generic-design` targeting claude
 - **AND** `overlay.manifest` contains an `anti-generic-design/SKILL.md` row inside the registry-ordered skill block
 - **AND** every file under `skills/anti-generic-design/`, `references/` included, has a deploying `overlay.manifest` row
 - **AND** neither file was hand-edited to produce the `SKILL.md` row

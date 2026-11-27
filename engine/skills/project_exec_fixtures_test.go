@@ -13,7 +13,7 @@ import (
 
 // executablePlan produces a real, validated plan over a real (empty) t.TempDir
 // project root and returns it with that root. Nothing here touches $HOME, the
-// live .claude/skills, .agents/skills or skills-lock.json.
+// live .claude/skills or skills-lock.json.
 func executablePlan(t *testing.T, id string) (ProjectPlan, string) {
 	t.Helper()
 	in := registerInput(t, id)

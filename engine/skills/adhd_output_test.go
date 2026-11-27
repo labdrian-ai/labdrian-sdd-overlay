@@ -34,7 +34,7 @@ func adhdOutputRules() []adhdOutputRule {
 		{"put paths and commands in code spans", "Put each path, command, and identifier in a code span."},
 		{"add headers to a long explanation", "add headers so it can be skimmed"},
 		{"avoid idioms and unmarked lookalikes", "say digit zero or letter O"},
-		{"start on every session", "On at the start of every session,"},
+		{"start on every session", "On at the start of every session."},
 		{"start on again next session", "The next session starts on."},
 		{"turn off in one line", "ADHD output is off."},
 		{"let safety beat brevity", "Safety beats brevity."},

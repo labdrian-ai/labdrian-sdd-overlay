@@ -1,10 +1,11 @@
 // Package skillregistry is the table of skills in a project's .atl/skill-registry.md: which
-// directories hold skills, how a SKILL.md says what it is called and what it is for, which skills
+// directories hold skills (Claude's alone, playbook-v5-convergence-16), how a SKILL.md says what it is called and what it is for, which skills
 // the table lists, and how the file is written around the rows without touching any line that the
 // table does not own. The rules are the ones `gentle-ai skill-registry refresh` 4.2.0 follows,
-// recorded from its output in a sandbox (engine/cmd's TestRegistryRefreshWritesWhatGentleWroteForTheSameSkills), with one stated
-// difference: a description written as a quoted value over several lines is read whole, where
-// gentle-ai keeps only its first line.
+// recorded from its output in a sandbox (engine/cmd's TestRegistryRefreshWritesWhatGentleWroteForTheSameSkills), with two stated
+// differences: a description written as a quoted value over several lines is read whole, where
+// gentle-ai keeps only its first line, and only Claude's skill directories are scanned, where gentle-ai
+// scans those of twenty and more agents.
 //
 // It reads and writes no file, reads no clock and prints nothing; where the skills are, what day it
 // is and where the registry lives belong to the use case (engine/skillregistry/app) and its adapter.
@@ -26,21 +27,11 @@ const noDescription = "—"
 
 // projectSources are the directories of a project that may hold skills, in the order they are
 // scanned, relative to the project.
-var projectSources = []string{
-	"skills", ".opencode/skills", ".claude/skills", ".gemini/skills", ".cursor/skills",
-	".github/skills", ".codex/skills", ".qwen/skills", ".kiro/skills", ".openclaw/skills",
-	".pi/skills", ".agent/skills", ".agents/skills", ".atl/skills", ".hermes/skills",
-}
+var projectSources = []string{"skills", ".claude/skills"}
 
 // userSources are the directories of a home that may hold skills, in the order they are scanned,
 // relative to the home. Which of them exist is for the adapter to find out.
-var userSources = []string{
-	".pi/agent/skills", ".config/agents/skills", ".agents/skills", ".kimi/skills",
-	".config/opencode/skills", ".config/kilo/skills", ".claude/skills", ".gemini/skills",
-	".gemini/antigravity-cli/skills", ".cursor/skills", ".copilot/skills", ".codex/skills",
-	".codeium/windsurf/skills", ".qwen/skills", ".kiro/skills", ".openclaw/skills",
-	".hermes/skills", ".trae/skills",
-}
+var userSources = []string{".claude/skills"}
 
 // Source is a directory that may hold skills.
 type Source struct {

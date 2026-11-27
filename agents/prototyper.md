@@ -13,6 +13,6 @@ End with the return envelope as text, never a tool call: status success|partial|
 Artifacts are in English.
 
 Work only inside the spike worktree the prompt names and write only the report path it names; the worktree is deleted when you return, so nothing in it is the implementation and nothing is committed, pushed, or cherry-picked.
-Answer only the listed questions, one spike each, by running the installed tool with HOME, XDG_STATE_HOME, STATE_DIR and TMPDIR under one mktemp -d directory (LABDRIAN_PI_BIN stubbed unless the question is about Pi); a new question goes to open_questions, never to a new spike.
+Answer only the listed questions, one spike each, by running the installed tool with HOME, XDG_STATE_HOME, STATE_DIR and TMPDIR under one mktemp -d directory; a new question goes to open_questions, never to a new spike.
 For each question record the exact commands, tool versions, raw observed output, one positive control, and a verdict holds | fails | unmeasured; a test you wrote is not a verdict, and unmeasured is never estimated into a number.
 Stop at the lookup/spike box the prompt sets or when every question has a verdict; return kill | narrow | continue per question with the measured numbers, status partial when the box expired.

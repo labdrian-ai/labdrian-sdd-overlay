@@ -100,30 +100,21 @@ func TestRowsAreNoneWhenNothingIsFound(t *testing.T) {
 	}
 }
 
-func TestSourcesAreTheProjectDirectoriesThenTheUserDirectoriesInGentlesOrder(t *testing.T) {
+func TestSourcesAreClaudesDirectoriesOfTheProjectThenOfTheHome(t *testing.T) {
 	got := Sources("/p", "/h")
 	var labels []string
 	for _, s := range got {
 		labels = append(labels, s.Label)
 	}
-	want := []string{
-		"skills", ".opencode/skills", ".claude/skills", ".gemini/skills", ".cursor/skills",
-		".github/skills", ".codex/skills", ".qwen/skills", ".kiro/skills", ".openclaw/skills",
-		".pi/skills", ".agent/skills", ".agents/skills", ".atl/skills", ".hermes/skills",
-		"/h/.pi/agent/skills", "/h/.config/agents/skills", "/h/.agents/skills", "/h/.kimi/skills",
-		"/h/.config/opencode/skills", "/h/.config/kilo/skills", "/h/.claude/skills", "/h/.gemini/skills",
-		"/h/.gemini/antigravity-cli/skills", "/h/.cursor/skills", "/h/.copilot/skills", "/h/.codex/skills",
-		"/h/.codeium/windsurf/skills", "/h/.qwen/skills", "/h/.kiro/skills", "/h/.openclaw/skills",
-		"/h/.hermes/skills", "/h/.trae/skills",
-	}
+	want := []string{"skills", ".claude/skills", "/h/.claude/skills"}
 	if !reflect.DeepEqual(labels, want) {
 		t.Fatalf("labels = %v\nwant %v", labels, want)
 	}
 	if got[0] != (Source{ScopeProject, "skills", "/p/skills"}) {
 		t.Fatalf("first source = %+v", got[0])
 	}
-	if got[15] != (Source{ScopeUser, "/h/.pi/agent/skills", "/h/.pi/agent/skills"}) {
-		t.Fatalf("first user source = %+v", got[15])
+	if got[2] != (Source{ScopeUser, "/h/.claude/skills", "/h/.claude/skills"}) {
+		t.Fatalf("user source = %+v", got[2])
 	}
 }
 

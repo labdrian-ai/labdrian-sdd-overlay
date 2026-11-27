@@ -23,6 +23,10 @@ import (
 //
 // A third thing differs: gentle-ai leaves the sdd-* skills out of the table and `registry refresh` lists
 // them like any other (T29), so the rows of the two sdd-* skills of the tree are added to the record.
+//
+// A fourth thing differs: gentle-ai scans the skill directories of twenty and more agents and
+// `registry refresh` only Claude's (playbook-v5-convergence-16), so the sources and the rows of the
+// other agents' directories are taken out of the record, and their directories out of the tree.
 
 const parityDir = "testdata/registry_refresh_parity"
 

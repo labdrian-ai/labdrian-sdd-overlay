@@ -120,8 +120,8 @@ Commands:
                                              (requires --source-root); every global skill
                                              needs a valid approval record of all its files
                                              (see approve below); none is excused
-                                   install   install project-scoped skills into <cwd>/.claude/skills and
-                                             <cwd>/.agents/skills, replacing only what it installed and left
+                                   install   install project-scoped skills into <cwd>/.claude/skills,
+                                             replacing only what it installed and left
                                              unmodified. It records each file it writes (with its SHA-256) in the
                                              project lock, refuses, naming the path, a hand-edited file or a
                                              directory it did not install, reports every refusal and then writes
@@ -193,7 +193,7 @@ Commands:
                                              table, or print the table; exit 1 on any hard finding
                                    project-register --project-root <abs> --candidate <key> [--dry-run] <draft-file>
                                              register an agent-owned, project-tier procedural skill:
-                                             write <root>/.claude/skills and <root>/.agents/skills and
+                                             write <root>/.claude/skills and
                                              the project lock; --dry-run prints the plan, writes nothing
                                    project-revise   --project-root <abs> --candidate <key> [--dry-run] <draft-file>
                                              revise an agent-owned project skill (same outputs)

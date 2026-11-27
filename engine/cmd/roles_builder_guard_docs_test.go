@@ -3,8 +3,7 @@ package main
 // The documentation of the builder guard (own-rdd T11f, S14 h and i): the usage text of the engine, the README, the
 // wrapper's install-hooks and uninstall-hooks summaries and help, the table of verbs, the shaper's role files and the
 // CHANGELOG. Like the documentation tests of the approve guard and the review stop-hook, they pin what a user must be
-// told: what the guard denies and why, what it cites, that it is a speed bump and not a boundary, that Codex and Pi are
-// not guarded, that install-hooks must be re-run and Claude Code restarted, and that no hook family is left out of the
+// told: what the guard denies and why, what it cites, that it is a speed bump and not a boundary, that install-hooks must be re-run and Claude Code restarted, and that no hook family is left out of the
 // summaries of the verbs that manage them.
 
 import (
@@ -122,7 +121,6 @@ func TestDocsDescribeTheBuilderGuard(t *testing.T) {
 		"launch the shaper first",
 		"speed bump",
 		"not a security boundary",
-		"Codex and Pi",
 		"4 MiB",
 		"never blocks by its exit code",
 		"re-run install-hooks",
@@ -303,7 +301,6 @@ func TestChangelogRecordsTheBuilderGuard(t *testing.T) {
 		"status-hooks",
 		"restart Claude Code",
 		"speed bump",
-		"Codex and Pi",
 	} {
 		if !strings.Contains(entry, want) {
 			t.Errorf("the CHANGELOG entry of the builder guard does not say %q", want)

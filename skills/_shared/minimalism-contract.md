@@ -9,8 +9,7 @@ injection_point: "## Skills to load before work"
 > that took over from the removed `sdd-tasks` and `sdd-apply` agents. The frontmatter above is
 > load-bearing: `engine gate-task` (the PreToolUse `Agent` hook) parses it on every sub-agent
 > launch to inject or strip the contract path, `engine propagate` renders the scoped Trigger
-> row of `.atl/skill-registry.md` from it, and the Pi gate and the OpenCode prompt config read
-> the same lists.
+> row of `.atl/skill-registry.md` from it.
 
 ## Preference ladder
 

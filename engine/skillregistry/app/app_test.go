@@ -136,12 +136,12 @@ func TestRefreshWritesTheRegistryOfAProjectThatHasNoneUnderTheLock(t *testing.T)
 func TestRefreshListsOnlyTheSourcesThatExist(t *testing.T) {
 	w := newWorld()
 	w.sources["/p/.claude/skills"] = nil
-	w.sources["/h/.codex/skills"] = nil
+	w.sources["/h/.claude/skills"] = nil
 
 	if _, err := w.service().Refresh(Request{Cwd: "/p", Home: "/h"}); err != nil {
 		t.Fatalf("Refresh: %v", err)
 	}
-	if text := w.files[registryPath]; !strings.Contains(text, "## Sources scanned\n\n- .claude/skills\n- /h/.codex/skills\n\n## Contract") {
+	if text := w.files[registryPath]; !strings.Contains(text, "## Sources scanned\n\n- .claude/skills\n- /h/.claude/skills\n\n## Contract") {
 		t.Fatalf("sources scanned wrong:\n%s", text)
 	}
 }

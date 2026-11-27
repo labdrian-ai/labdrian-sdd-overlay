@@ -4,12 +4,11 @@ An end-to-end harness for solo software engineering and product development with
 
 **What it gives you:**
 
-- **Role agents with one job each.** Eight roles (prototyper, shaper, builder, sweeper, polisher, reviewer, verifier, delivery) come from one source, `roles/<role>/body.md`, and are generated for Claude Code, Codex and Pi. The shaper designs; the builder only implements a task the shaper designed; the reviewer and the verifier check. See [How work flows](#how-work-flows).
+- **Role agents with one job each.** Eight roles (prototyper, shaper, builder, sweeper, polisher, reviewer, verifier, delivery) come from one source, `roles/<role>/body.md`, and are generated for Claude Code. The shaper designs; the builder only implements a task the shaper designed; the reviewer and the verifier check. See [How work flows](#how-work-flows).
 - **ODD feature documents.** Every substantial goal lives in `odd/tasks/<feature>.md`: Specs that quote the owner's words, Tasks with their commits, and an append-only Log of decisions and evidence (skill `odd-feature-doc`).
 - **Its own review lifecycle.** `labdrian review bind`, `record`, `exempt` and `check` review each commit on its own, store every result under `odd/review-results/`, and a Stop hook asks for the next commit no review covers. A commit's `Risk:` line decides whether a second, blind reviewer and an independent verifier run.
 - **Mechanical guards in hooks.** The builder guard denies a builder launch that cites no shaped task; gate-task injects the minimalism, OO-quality and anti-generic-design contracts into the agents that write code; the approve guard keeps skill approvals a human act.
-- **Skills reach the roles on opencode.** The opencode roles cannot load a skill by name, so the adapter writes into the plugin config one `skills/<id>/SKILL.md` entry per role and per skill its body names as `` `<id>` skill`` (the one reading is `roles.SkillsNamed`), and the plugin lists those absolute paths under `## Skills to load before work` on that role's launch; `gadu-generate` refuses a body that names a skill with no `skills/<id>/SKILL.md`.
-- **One deploy to four runtimes.** `labdrian apply` deploys skills, agents and contracts to Claude Code, Codex, opencode (native agents; it reads the skills deployed to Claude Code) and Pi (as a package), with per-target backups, named releases and rollback.
+- **One deploy to Claude Code.** `labdrian apply` deploys skills, agents and contracts to Claude Code, with per-target backups, named releases and rollback.
 - **gentle-ai is a vendor source, on its way to optional.** Its skills are consumed through the `upstream`/`main` overlay, so a `gentle-ai sync` never clobbers local changes. The own review lifecycle (`odd/tasks/own-rdd.md`) is replacing its native review, the last part this project still leans on.
 
 ## Quick start — clone, then `labdrian tui` from anywhere
@@ -79,35 +78,20 @@ Every finding is resolved: a warning is fixed before delivery, a suggestion is c
 | Target | Path |
 |--------|------|
 | `claude` | `~/.claude/skills` |
-| `opencode` | no skill copy: OpenCode reads `~/.claude/skills`, and a copy in its own directory would shadow it; its native agents go to `~/.config/opencode/agents` |
-| `codex` | `~/.codex/skills` |
-| `pi` | a built package, see [Pi](#pi-via-gentle-pi) |
 
-Use `--target <name>` on `apply`, `status`, `capture`, and `sync-check`. Default for `apply`/`status`/`sync-check` is `all` (the three copy targets, plus `pi` when it is genuinely installed). Default for `capture` is `claude`.
+Use `--target <name>` on `apply`, `status`, `capture`, and `sync-check`. Default for `apply`/`status`/`sync-check` is `all`, which expands to the targets `labdrian targets` prints (Claude Code alone today). Default for `capture` is `claude`.
 
-The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) additionally deploys to `~/.claude/agents` (claude target only), the `codex-agent` route deploys `codex/agents/<role>.toml` to `~/.codex/agents` (codex target only), and the `opencode-agent` route deploys `opencode/agents/<name>.md` (the eight roles and the foreman, written by `gadu-generate` with the model and `#variant` of the `opencode` column of `skills/role-chain/references/models.md`) to `~/.config/opencode/agents` (opencode target only). Each file's `permissions` list is ordered, and the last rule that matches a tool wins: first a deny on every built-in tool the agent's Claude list has no tool for, then, for each MCP server (`memorycard`, `longterm-mem`, `codegraph`), a deny on `<server>_*` followed by an allow of each `<server>_<tool>` the Claude list names as `mcp__<server>__<tool>`; `execute` is denied exactly when the list names no MCP tool. `--target opencode` or `--target codex` on an `agent` row, and any other target on a `codex-agent` or `opencode-agent` row, is a no-op — zero applicable targets. A `skill` row has no destination for `--target opencode`.
-
-### Pi (via gentle-pi)
-
-Pi is a **package target**, not a per-file copy target: `--target pi` on `apply`/`status`/`sync-check` builds a `labdrian-pi` package (`package.json`, `skills/`, `agents/`, `extensions/`, `mcp.json`) into `$STATE_DIR/pi/labdrian-pi` from the same `skills.registry.yaml` every other target reads and the Pi agent files of `pi/agents/`, instead of copying files into a runtime-owned directory.
-
-- `apply --target pi` builds the package, then — when a `pi` CLI is on `PATH` — runs `pi install <path>` so the change is picked up on the next Pi session. Without `pi` on `PATH` it prints the install hint instead.
-- `status --target pi` reports honest per-entry proof: built, in sync with the current manifest, and listed in `~/.pi/agent/settings.json`'s `packages` array (read-only — this overlay never writes that file itself). It always discloses that `pi --no-extensions` bypasses the contract-gate extension and `pi --no-skills` bypasses skill discovery for that session, since neither flag's use can be detected at runtime (short aliases `-ne` and `-ns`).
-- Uninstalling runs `pi remove <path>` (not `pi uninstall`, which does not exist) and removes the built package directory — it never edits `~/.pi/agent/settings.json` or `~/.pi/agent/mcp.json` directly, and never touches any gentle-pi- or pi-engram-owned entry.
-- A `before_agent_start` package extension injects the same bare contract-path line Claude/OpenCode/Codex receive into the `shaper`/`builder` system prompt, composing with (not overwriting) gentle-pi's own handler output.
-- `longterm-mem register --target pi` writes its MCP entry into the package's own `mcp.json`; `--target all` only attempts Pi when the package is both built and genuinely installed.
-- **The role agents as real Pi subagents.** `apply --target pi`, right after `pi install`, ensures the role agents have a working `subagent_*` dispatch runner: when `~/.pi/agent/settings.json` already lists `npm:gentle-pi` at version 2.6.0 or later, its **native** `subagent_*` tools are used and the third-party [Pi Subagents extension](https://www.npmjs.com/package/pi-subagents-j0k3r) is never installed — installing it while native support is present leaves gentle-pi's own tools unregistered, so if that obsolete extension is already present the output discloses the conflict and names the exact removal command (`pi remove npm:pi-subagents-j0k3r`) without removing it (it is not overlay-owned). Only when gentle-pi's native subagents are unavailable (older gentle-pi, or none installed) does it fall back to installing `npm:pi-subagents-j0k3r` via a fixed `pi install` argv — unless `pi-subagents` (the alternate package name) is already installed, or `LABDRIAN_PI_SKIP_SUBAGENTS=1` opts out. Either way it then links every agent of the package — the [role agents](#role-agents--one-source-three-runtimes) `agents/<role>.md` — at `~/.pi/agent/agents/<name>.md`, so each is dispatchable through whichever runner is active instead of only being a relayed persona. Each link is overlay-owned: ownership is proven by `readlink` equality with the stable package path (only the inode changes across a `swap` rebuild), a pre-existing foreign file or symlink is left untouched and reported as a conflict (the other agents are still linked), and `status --target pi` reports the subagent runner's state (native/legacy/conflict/absent) and the state of each link (missing/current/stale/conflict) as separate, honest entries. The package build, the first step of `apply --target pi` (and of `pipkg build`), also removes the overlay-owned link of an agent the package no longer ships (the `GADU.md` link that every deploy before the role agents' PR 5 made), by the same `readlink` proof, whether or not a `pi` is installed and whether or not `pi install` succeeds, and says so in its output (`GADU.md link removed (the package no longer ships it).`); a file or link that is not the overlay's is never removed or rewritten, and `status --target pi` names such a link while it is still there. `runtime uninstall --target pi` removes only those symlinks — never the extension package, never gentle-pi's own package, and never any gentle-pi- or pi-engram-owned file.
-- **Pi-specific agent files.** The package's `agents/` holds every `pi/agents/*.md` of the overlay (the role agents), each copied as it is: never the Claude file of the same name in the overlay's `agents/`, and an overlay with no `pi/agents` builds a package with no agent. Each declares a `model: pi-claude-cli/<model>` ref and carries a compact body. Both choices trace to findings verified live 2026-09-13 against Pi 0.85.1 / gentle-pi 2.6.0 / `@saccolabs/pi-claude-cli` 0.8.1: gentle-pi's native `subagent_run` only completes a child whose agent file names a `pi-claude-cli/<model>` id (an `anthropic/*` or `openai-codex/*` model, or an absent `model:`, ends the child with an error), and the `pi-claude-cli` bridge — which relays the agent's system prompt to a fresh Claude Code process via `--append-system-prompt-file` — hangs indefinitely on a ~7 KB prompt while a compact one completes normally.
+The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) additionally deploys to `~/.claude/agents` (claude target only).
 
 ## Tracked files (overlay.manifest)
 
-`overlay.manifest` lists every tracked file, one per row: 167 rows today, 94 `managed` and 73 `custom`. They cover skills, the shared contracts, the role agents of Claude Code (`agent` route, 8 rows) and Codex (`codex-agent` route, 8 rows), the `longterm-mem` MCP entry (`mcp` route) and engine source files. Read the file itself for the current list; the engine's `manifest routes` verb (see the CLI reference) decides the route of each row.
+`overlay.manifest` lists every tracked file, one per row: 148 rows today, 47 `managed` and 101 `custom`. They cover skills, the shared contracts, the agents of Claude Code (`agent` route, 10 rows: the eight roles, the classifier and the foreman), the `longterm-mem` MCP entry (`mcp` route) and engine source files. Read the file itself for the current list; the engine's `manifest routes` verb (see the CLI reference) decides the route of each row.
 
 **managed**: tracked on both `upstream` and `main`. Gets merged when upstream updates.
 **custom**: only on `main`. Never on upstream. Added as a customization with no vendor counterpart.
 **external**: `source.type: external` — records provenance metadata only (`repo` = origin URL, `ref` = vendored commit/ref). The overlay **never fetches, clones, or executes any remote resource**. Vendoring is a human responsibility; `--repo`/`--ref` are inert labels for a file you have already reviewed and committed locally.
 
-**`route` column (optional third column):** each manifest row may end with `skill` or `agent` (default: `skill` when omitted). Bare two-column rows are unchanged. The `agent` route tells the installer to source from `agents/<path>` and deploy to `~/.claude/agents` instead of any skills directory; the `codex-agent` route sources from the path itself (`codex/agents/<role>.toml`) and deploys to `~/.codex/agents`. The `output-style` route sources from `output-styles/<path>` and deploys to `~/.claude/output-styles` (claude target only; it is the directory beside `~/.claude/agents`, derived from it), so `output-styles/labdrian.md` is the row `labdrian.md`. Non-deployable rows (engine source files, root-level files) are recognized by the installer and skipped silently. The route of every row is decided by the engine, not by the script: `apply`, `status`, `sync-check`, `capture`, `restore` and `bootstrap` ask `gentle-ai-overlay manifest routes` (see the CLI reference) for it, and the script builds the engine binary on first use when it is missing or older than its source (Go is already a prerequisite). A manifest with a `longterm-mem/` row that has no route, or one outside `skill`, `agent`, `opencode-agent`, `codex-agent` and `mcp`, is refused whole before any row is copied, said or restored.
+**`route` column (optional third column):** each manifest row may end with `skill` or `agent` (default: `skill` when omitted). Bare two-column rows are unchanged. The `agent` route tells the installer to source from `agents/<path>` and deploy to `~/.claude/agents` instead of any skills directory. The `output-style` route sources from `output-styles/<path>` and deploys to `~/.claude/output-styles` (claude target only; it is the directory beside `~/.claude/agents`, derived from it), so `output-styles/labdrian.md` is the row `labdrian.md`. Non-deployable rows (engine source files, root-level files) are recognized by the installer and skipped silently. The route of every row is decided by the engine, not by the script: `apply`, `status`, `sync-check`, `capture`, `restore` and `bootstrap` ask `gentle-ai-overlay manifest routes` (see the CLI reference) for it, and the script builds the engine binary on first use when it is missing or older than its source (Go is already a prerequisite). A manifest with a `longterm-mem/` row that has no route, or one outside `skill`, `agent` and `mcp`, is refused whole before any row is copied, said or restored.
 
 ## Usage
 
@@ -134,10 +118,10 @@ same confirm→run→result pattern as apply/self-update.
 
 The target list on the first screen is not kept by the TUI: it is read from
 `labdrian targets` at launch, so it is always what `--target all` acts on (today that
-includes `pi`). The TUI sends `--target all` only when you leave every listed target
+is `claude` alone). The TUI sends `--target all` only when you leave every listed target
 selected, and re-checks the list with the backend right before it does; with any target
 unticked it runs the action once per ticked target instead. Capture and restore are
-per-file operations that the backend refuses for a package target such as `pi`, so they
+per-file operations that the backend refuses for a `package` target, so they
 run on the selected `copy` targets only. If the list cannot be read the screen says so and
 offers no target action. Likewise the backup that "Restaurar respaldo" offers is read with
 `restore --target <t> --list`, so it follows the backend's `STATE_DIR`; a target whose
@@ -149,16 +133,16 @@ backups the backend cannot confirm is not offered a restore.
 |---------|------|--------------|
 | `status` | read-only | Per-file drift between repo and each live target |
 | `sync-check` | read-only | **The compass** — tells you exactly what to do (see verdicts below); VERDICT lines also carry release version and digest-match per target |
-| `apply [--target claude\|opencode\|codex\|pi\|all]` | **modifies** | Merge upstream→main, then deploy overlay to target(s). Shows confirmation before mutating. Backs up each target's currently-deployed managed files first. |
-| `capture [--target claude\|opencode\|codex]` | **modifies** | Pull a gentle-ai update into the `upstream` branch. Single target only. |
+| `apply [--target claude\|all]` | **modifies** | Merge upstream→main, then deploy overlay to target(s). Shows confirmation before mutating. Backs up each target's currently-deployed managed files first. |
+| `capture [--target claude]` | **modifies** | Pull a gentle-ai update into the `upstream` branch. Single target only. |
 | `self-update` | **modifies** | Fast-forward local `main` (never the current branch) to the latest published release tag — never past it, even if `origin/main` carries untagged commits beyond it. Falls back to raw `origin/main` HEAD convergence before any release tag exists. Refuses on a dirty tracked tree, local-ahead main, or no `origin` remote. |
 | `update` | read-only | Report the latest published release version and each target's recorded version (up-to-date / behind / never deployed). Never mutates anything. |
-| `restore --target claude\|opencode\|codex [--list] [--backup TIMESTAMP]` | **modifies** | Roll a single target back to one of its retained backups (up to 3, auto-pruned; default: most recent). Refuses `--target all`. `--list` shows retained backups without changing anything. |
+| `restore --target claude [--list] [--backup TIMESTAMP]` | **modifies** | Roll a single target back to one of its retained backups (up to 3, auto-pruned; default: most recent). Refuses `--target all`. `--list` shows retained backups without changing anything. |
 | `targets` | read-only | Print the target catalog, one target per line as `<name><TAB><kind>` (`copy` or `package`), in the order `--target all` expands to. The TUI reads it instead of keeping its own list. |
 | `version` (also: `--version`) | read-only | Print this clone's current release version and each target's recorded deployed version. |
-| `install-hooks` | **modifies** | Build the Go engine binary + wire `UserPromptSubmit`/`PreToolUse`/`Agent` hooks, including the workflow projection family, the skills approve guard, the review stop-hook on `Stop`, the builder guard on the `Agent` tool, the registry refresh on `UserPromptSubmit` (runs `registry refresh` so the skills table of the project's registry is current when a prompt is sent; its exit is forced to 0 and it skips a registry whose lock is taken) into `~/.claude/settings.json` (backs up to `.bak` first). It writes neither the `"agent"` nor the `"outputStyle"` key: the playbook plugin owns the main-session behaviour and the output style. A `UserPromptSubmit` hook whose command is exactly `codegraph prompt-hook` (written by the codegraph installer) is replaced, in place, by a wrapper that skips task notifications and runs codegraph unchanged for every other prompt (a bare entry beside a wrapper is removed, the other fields of the entry are kept, and the install prints a notice on stderr); a codegraph reinstall writes the bare command back, so re-run `install-hooks`. Run once to activate scoping; re-run it after an upgrade that adds a hook family, then restart Claude Code to load the hooks. If `$CODEX_HOME` (default `~/.codex`) already exists, also merge three Codex memory hooks (`SessionStart`, `PreToolUse`, `PostToolUse`) into `hooks.json`, with a `.bak` backup. Trust each new handler once in the Codex TUI (`/hooks`, key `t`); upgrading from SessionStart alone needs two more trusts, without changing the existing SessionStart trust. Never edits trust state or `config.toml`. |
-| `uninstall-hooks` | **modifies** | Remove the overlay hook entries (the minimalism and design pairs, the SessionEnd sync-trigger, the review-receipt and shaper guard entries, the workflow projection hooks, the approve guard entries, the review stop-hook, the builder guard, and the registry refresh, and the `"agent"` and `"outputStyle"` keys an older install wrote, only while they hold exactly `foreman` and `labdrian`) from `~/.claude/settings.json`, including entries left by contracts retired in earlier versions, and remove our three Codex memory entries from `$CODEX_HOME/hooks.json` (default `~/.codex`).  The wrapped codegraph prompt hook is written back as the bare `codegraph prompt-hook` command, in place. Foreign entries and keys are preserved. |
-| `status-hooks` | read-only | Check engine binary, hooks wired, contracts readable; when Codex's home exists, check all three memory entries and name missing or drifted events with the `install-hooks` remedy. Present never means trusted (`/hooks`, key `t`). No Codex home means no extra line. A missing or drifted review stop-hook, builder guard or registry refresh is a warning, and so is a codegraph prompt hook that is back to the bare `codegraph prompt-hook` command (wrapped, or no such entry, is ok) until `install-hooks` is re-run or the key is fixed. Exit 0 healthy, 1 failed, 2 warnings alone. |
+| `install-hooks` | **modifies** | Build the Go engine binary + wire `UserPromptSubmit`/`PreToolUse`/`Agent` hooks, including the workflow projection family, the skills approve guard, the review stop-hook on `Stop`, the builder guard on the `Agent` tool, the registry refresh on `UserPromptSubmit` (runs `registry refresh` so the skills table of the project's registry is current when a prompt is sent; its exit is forced to 0 and it skips a registry whose lock is taken) into `~/.claude/settings.json` (backs up to `.bak` first). It writes neither the `"agent"` nor the `"outputStyle"` key: the playbook plugin owns the main-session behaviour and the output style. A `UserPromptSubmit` hook whose command is exactly `codegraph prompt-hook` (written by the codegraph installer) is replaced, in place, by a wrapper that skips task notifications and runs codegraph unchanged for every other prompt (a bare entry beside a wrapper is removed, the other fields of the entry are kept, and the install prints a notice on stderr); a codegraph reinstall writes the bare command back, so re-run `install-hooks`. Run once to activate scoping; re-run it after an upgrade that adds a hook family, then restart Claude Code to load the hooks. |
+| `uninstall-hooks` | **modifies** | Remove the overlay hook entries (the minimalism and design pairs, the SessionEnd sync-trigger, the review-receipt and shaper guard entries, the workflow projection hooks, the approve guard entries, the review stop-hook, the builder guard, and the registry refresh, and the `"agent"` and `"outputStyle"` keys an older install wrote, only while they hold exactly `foreman` and `labdrian`) from `~/.claude/settings.json`, including entries left by contracts retired in earlier versions. The wrapped codegraph prompt hook is written back as the bare `codegraph prompt-hook` command, in place. Foreign entries and keys are preserved. |
+| `status-hooks` | read-only | Check engine binary, hooks wired, contracts readable. A missing or drifted review stop-hook, builder guard or registry refresh is a warning, and so is a codegraph prompt hook that is back to the bare `codegraph prompt-hook` command (wrapped, or no such entry, is ok) until `install-hooks` is re-run or the key is fixed. Exit 0 healthy, 1 failed, 2 warnings alone. |
 | `doctor [--fix]` | read-only | Host-toolchain preflight: go, gentle-ai, discovery tools (bat/rg/fd/sd/eza), engine binary, the skill registry of the project (judged by the engine, with the check `status` makes: absent is fine, empty or unreadable fails, one without a scoped block warns) — plus a per-target version/digest consistency row (WARN only, never fails the exit code). `--fix` best-effort installs missing discovery tools via Homebrew. |
 | `validate-entry-contract --schema PATH --instance PATH` | read-only | Validate a pre-SDD entry candidate against the version-matched schema and deterministic cross-field rules. |
 | `install-alias [name]` | **modifies** | Symlink `labdrian` (or a custom name) into `~/.local/bin`. Run once per machine. |
@@ -186,7 +170,7 @@ labdrian sync-check                         # confirm in-sync
 
 The pre-SDD bundle is tracked as four assets: `inception-pipeline/SKILL.md`, `_shared/pre-sdd-contracts.md`, `_shared/entry-contract.schema.json`, and `_shared/actuals-record.schema.json`. The skill left the bundle's version: `inception-pipeline` `3.0.0` enters the labdrian role chain (`skills/role-chain/SKILL.md`) and no longer writes the entry contract, so version `2.1.0` now covers the contract assets only, and the isolated validator in `tools/entry-contract-validator` (its dependency is intentionally not added to `engine/go.mod`) checks the archived contracts. The version is a compatibility set, not an exact-match lock: `2.1.0` still validates contracts written by the `2.0.0` bundle.
 
-`labdrian apply` propagates all four tracked assets to Claude, OpenCode, and Codex. Restart any already-running client after deployment so it reloads the updated skill and shared contracts. Validate a candidate without deploying anything:
+`labdrian apply` propagates all four tracked assets to Claude Code. Restart any already-running client after deployment so it reloads the updated skill and shared contracts. Validate a candidate without deploying anything:
 
 ```bash
 labdrian validate-entry-contract \
@@ -229,7 +213,7 @@ The upstream/main model above is what makes your customizations survive a `gentl
 | `overlay update` | Read-only: the latest **published** release vs. each target's recorded status (up-to-date / behind / never deployed) |
 | `overlay self-update` | Converges local `main` to the latest **published release tag** — not raw `origin/main` HEAD |
 
-Every `overlay apply` automatically backs up each target's currently-deployed managed files before overwriting them (retains the last 3 per target, auto-pruning older ones). `overlay restore --target claude|opencode|codex [--list] [--backup TIMESTAMP]` rolls that target back to one of them.
+Every `overlay apply` automatically backs up each target's currently-deployed managed files before overwriting them (retains the last 3 per target, auto-pruning older ones). `overlay restore --target claude [--list] [--backup TIMESTAMP]` rolls that target back to one of them.
 
 ## Normal update cycle (per target)
 
@@ -248,7 +232,7 @@ overlay skills validate
 
 # 4. Check drift at any time
 overlay status
-overlay status --target opencode
+overlay status --target claude
 ```
 
 If there are merge conflicts, `overlay apply` exits 1 and tells you exactly which files to resolve.
@@ -310,19 +294,15 @@ Bootstrap will:
 
 **To add an agent instead**: place the file under `agents/`, add a manifest row `agents/<NAME>.md  custom  agent`, and run `overlay apply`. The agent deploys to `~/.claude/agents` only (Claude Code); no skill path is touched.
 
-## Role agents — one source, three runtimes
+## Role agents — one source, Claude Code
 
-Each of the eight roles (builder, shaper, polisher, prototyper, sweeper, reviewer, verifier, delivery) has one source, `roles/<role>/body.md`: the core prefix every role starts with and a delta of a few lines. `engine/agentgen` holds one table of what differs between the runtimes (the tools, the model, the thinking level and the description of each role) and writes the file of each runtime from the source and the table. `overlay gadu-generate [--check]` runs it, forwarding to the engine with `OVERLAY_DIR` set to the repository root (the verb keeps the name it had when the same run also wrote the GADU operator, which these agents replaced). It writes:
+Each of the eight roles (builder, shaper, polisher, prototyper, sweeper, reviewer, verifier, delivery) has one source, `roles/<role>/body.md`: the core prefix every role starts with and a delta of a few lines. `engine/agentgen` holds one table of what differs between the roles (the tools, the model tier and the description of each role) and writes the file of each role from the source and the table. `overlay gadu-generate [--check]` runs it, forwarding to the engine with `OVERLAY_DIR` set to the repository root (the verb keeps the name it had when the same run also wrote the GADU operator, which these agents replaced). It writes `agents/<role>.md` (deployed to `~/.claude/agents`): `name`, `description`, `model`, `tools`.
 
-- `agents/<role>.md` — Claude Code (deployed to `~/.claude/agents`): `name`, `description`, `model`, `tools`.
-- `pi/agents/<role>.md` — Pi (copied into the built package): a `pi-claude-cli/<model>` ref, `thinking`, and the Pi names of the same tools (`read`, `grep`, `find`, `bash`, `edit`, `write`, `codegraph` and the Engram tools by their bare names).
-- `codex/agents/<role>.toml` — Codex: `name`, `description`, `developer_instructions` and `model_reasoning_effort`; no `model` (the parent passes it when it spawns the agent) and no tool list.
+The model of a role comes from one of three tiers. Frontier + medium is comprehension and high-complexity work: shaper, reviewer and verifier (Claude alias `opus`). Mid + medium is development, polishing, exploration and sweeps: builder, polisher, prototyper and sweeper (Claude `sonnet`). Light + low is delivery (Claude `haiku`). The parent that launches the roles is frontier at medium effort and is not one of these files (`skills/role-chain`). Pass medium for the parent only when that spawn already accepts an effort flag; `review launch` passes `--model` and no effort flag.
 
-The same three tiers apply on every provider. Frontier + medium is comprehension and high-complexity work: shaper, reviewer and verifier (Claude alias `opus`, Pi `pi-claude-cli/claude-opus-5`). Mid + medium is development, polishing, exploration and sweeps: builder, polisher, prototyper and sweeper (Claude `sonnet`, Pi `pi-claude-cli/claude-sonnet-5`). Light + low is delivery (Claude `haiku`, Pi `pi-claude-cli/claude-haiku-4-5`). The parent that launches the roles is frontier at medium effort and is not one of these files (`skills/role-chain`). On Codex the aliases mean nothing: the parent passes the provider's frontier model (Sol; not Astra or Fable) for itself and for a frontier role, and this repo maps no OpenAI id, so none is invented. Child effort is the toml field. Pass medium for the parent only when that spawn already accepts an effort flag; `review launch` passes `--model` and no effort flag.
+`apply` deploys them through the `agent` rows of `overlay.manifest` to `~/.claude/agents` (tagged `custom`, like every agent file this overlay writes itself, so a `capture` never reads them back from a deployed copy).
 
-`apply` deploys them: Claude's through the `agent` rows as before, Codex's through `codex-agent` rows of `overlay.manifest` to `~/.codex/agents` (tagged `custom`, like every agent file this overlay writes itself, so a `capture` never reads them back from a deployed copy), and Pi's through the package build, which copies every `pi/agents/*.md` into the package and links each one at `~/.pi/agent/agents` (see [Pi](#pi-via-gentle-pi)).
-
-A role with no Engram tool in its Claude list (today the reviewer) loses, in all three files, the one line of the core prefix that sends a role to Engram topics. The role file never carries a generated header: its edit surface is the source, and `gadu-generate --check` fails (locally and in the engine job of CI) when a committed file differs from what the generator writes, or a role source is missing or cannot be projected. Edit `roles/<role>/body.md` or the table in `engine/agentgen/roles.go`, then regenerate.
+A role with no memorycard tool in its Claude list (today the reviewer) loses the one line of the core prefix that sends a role to memorycard topics. The role file never carries a generated header: its edit surface is the source, and `gadu-generate --check` fails (locally and in the engine job of CI) when a committed file differs from what the generator writes, or a role source is missing or cannot be projected. Edit `roles/<role>/body.md` or the table in `engine/agentgen/roles.go`, then regenerate.
 
 ## CLI reference
 
@@ -330,11 +310,11 @@ A role with no Engram tool in its Claude list (today the reviewer) loses, in all
 overlay bootstrap
     One-time setup: init repo, seed upstream, create main
 
-overlay capture [--target claude|opencode|codex] [--from-backup <tarball>]
+overlay capture [--target claude] [--from-backup <tarball>]
     Refresh upstream from target (default: claude).
     --from-backup reads from a specific backup tarball instead of live files.
 
-overlay apply [--target claude|opencode|codex|all]
+overlay apply [--target claude|all]
     Merge upstream into main and deploy to target(s) (default: all). Backs up each
     target's currently-deployed managed files first (retains last 3, auto-pruned),
     then records the deployed release version + content digest per target.
@@ -352,7 +332,7 @@ overlay update
     version (up-to-date/behind/never deployed). Refreshes only cached tags/remote
     refs -- never a branch head, the working tree, target files, or state.
 
-overlay restore --target claude|opencode|codex [--list] [--backup TIMESTAMP]
+overlay restore --target claude [--list] [--backup TIMESTAMP]
     DESTRUCTIVE: rolls a single target back from one of its retained backups (up to
     3, auto-pruned; default: most recent). Refuses --target all. --list shows
     retained backups (timestamp, version) without changing anything. --backup
@@ -370,10 +350,10 @@ overlay version (also: --version)
     each target's recorded deployed version, naming any that are behind.
     Never-deployed targets are reported honestly, never fabricated.
 
-overlay status [--target claude|opencode|codex|all]
+overlay status [--target claude|all]
     Show branch, diff stat upstream..main, and per-file drift per target (default: all).
 
-overlay sync-check [--target claude|opencode|codex|all] [--check-origin|--fetch]
+overlay sync-check [--target claude|all] [--check-origin|--fetch]
     Validate gentle-ai sync state: UPSTREAM_CHANGED and OVERLAY_NOT_DEPLOYED per
     target (default: all). Also reports REPO_BEHIND_ORIGIN, REPO_BEHIND_RELEASE,
     RECORDED_VERSION, and DIGEST_MATCH on each VERDICT line. Default is a
@@ -396,13 +376,6 @@ overlay install-hooks
     runs codegraph unchanged for every other prompt; a bare entry beside a wrapper is removed, every other
     field of the entry is kept, and the install prints a notice on stderr when it replaced one. A codegraph
     reinstall writes the bare command back: run install-hooks again.
-    If CODEX_HOME (default ~/.codex) already exists, also merge three memory hooks into
-    hooks.json by ownership: SessionStart for instructions, PreToolUse and PostToolUse for
-    memory reads (the tool commands pass --source codex). Foreign values keep their bytes;
-    edited array layout may change. Writes atomically with a .bak backup; an identical merge
-    writes nothing. Trust each new handler once in the Codex TUI (/hooks, key t). Upgrading
-    from SessionStart alone needs two more trusts; its existing command bytes and trust stay
-    unchanged. No trust state or config.toml is changed. Never creates a Codex home.
 
 overlay uninstall-hooks
     Remove every overlay hook entry (each family install-hooks wires, projection, approve
@@ -410,18 +383,13 @@ overlay uninstall-hooks
     an older install wrote, only while they hold exactly "foreman" and "labdrian") from
     ~/.claude/settings.json, including entries left
     by contracts retired in earlier versions, leaving all other keys and hooks intact (on Stop,
-    only the review stop-hook entry is removed). Also removes only our Codex
-    SessionStart, PreToolUse and PostToolUse entries from CODEX_HOME/hooks.json (default
-    ~/.codex), if that home exists. The wrapped codegraph prompt hook is written back as the bare
+    only the review stop-hook entry is removed). The wrapped codegraph prompt hook is written back as the bare
     "codegraph prompt-hook" command, in place.
 
 overlay status-hooks
     Check overlay installation health: binary present, hooks wired, contracts readable.
     If the engine binary is missing, exits non-zero and directs users to run `overlay install-hooks`.
     Exits 0 if all OK, 1 if any check fails, 2 for warnings alone. Safe to run at any time.
-    Checks all three Codex memory entries only when CODEX_HOME (default ~/.codex) exists;
-    names missing or drifted events with the install-hooks remedy. Present does not mean
-    trusted: each new handler needs human trust in the Codex TUI (/hooks, key t).
     The review stop-hook is checked like the families added after the first two: a missing or
     drifted entry is a warning, with the install-hooks remedy and a note to restart Claude Code.
     The builder guard is checked the same way, and even installed it is a speed bump.
@@ -450,8 +418,6 @@ overlay gadu-generate [--check]
     Forward to the engine `gadu-generate` command with OVERLAY_DIR set to this repo root.
     Regenerates (or checks), for each of the eight roles
     - agents/<role>.md
-    - pi/agents/<role>.md
-    - codex/agents/<role>.toml
     from roles/<role>/body.md and the table of engine/agentgen/roles.go.
     The verb keeps the name it had when the same run also wrote the GADU operator.
 
@@ -471,7 +437,7 @@ overlay skills <verb>
     candidates   [--project-root <abs>] [--status <status>]... [--kind <kind>] [--drafts] [--json]
                  read-only Engram candidate and draft listing with reconciliation anomalies; source failures exit 2
     validate     [--registry <path>] [--manifest <path>] --source-root <path>      cross-check registry vs manifest and skills/ on disk vs manifest, and that every global skill has a valid approval record of all its files (see "What the approval digest covers"); none is excused, and the summary line counts the skills approved; exit 1 on any divergence
-    install      [--registry <path>] [--source-root <path>] [--project-id <id>]   install the project-scoped skills admitted for the project into <cwd>/.claude/skills/ and <cwd>/.agents/skills/, replacing only what it installed and left unmodified (see below)
+    install      [--registry <path>] [--source-root <path>] [--project-id <id>]   install the project-scoped skills admitted for the project into <cwd>/.claude/skills/, replacing only what it installed and left unmodified (see below)
     adopt        [--registry <path>] [--source-root <path>] [--project-id <id>]   record skill directories already in the project as installed by `skills install`, only when they are exactly the current source
     uninstall    [--dry-run] <id>                                                  remove from <cwd> a skill `skills install` put there, and its install record (see below); --dry-run prints the removal plan
     add          <id> [--registry <path>] [--manifest <path>] [--source-root <path>] [--repo <url>] [--ref <sha>]  register a skill (custom or external); refused, with nothing written, unless skills/<id>/.approval.json approves every file of the skill as it is (see approve)
@@ -489,7 +455,7 @@ overlay skills <verb>
                  `skills guard-hook` below). It is a speed bump, not a security boundary; a person runs approve in a terminal.
     lint         <path> | --rules                                                  lint a SKILL.md file against the authoritative rule table, or print the table; exit 1 on any hard finding (warnings never block)
     project-register --project-root <abs> --candidate <key> [--dry-run] [--registry <path>] <draft-file>
-                 register an agent-owned, project-tier procedural skill: write <root>/.claude/skills and <root>/.agents/skills and the project lock; --dry-run prints the plan and writes nothing
+                 register an agent-owned, project-tier procedural skill: write <root>/.claude/skills and the project lock; --dry-run prints the plan and writes nothing
     project-revise   --project-root <abs> --candidate <key> [--dry-run] [--registry <path>] <draft-file>
                  revise an agent-owned project skill the same way
     project-status   --project-root <abs> [--registry <path>] [<id>]
@@ -539,16 +505,13 @@ overlay skills <verb>
     still match their record: what the source changed, added, or dropped, and what a person deleted. It never overwrites
     anything else, and it refuses, naming the path, in these cases: a hand-edited file of a skill it installed; a skill
     directory it did not install, including every install made before it kept records (a foreign directory); a file the
-    source now wants to write where an unrecorded file already is; and a destination that leaves the project or makes
-    .claude/skills and .agents/skills the same directory. A file you keep beside an installed skill is left alone. Every
+    source now wants to write where an unrecorded file already is; and a destination that leaves the project. A file you keep beside an installed skill is left alone. Every
     refusal is reported and then nothing is written, for any skill: all or nothing per invocation. A second install with
     no source change writes nothing and prints "unchanged: <id>" (otherwise "installed: <id>" or "updated: <id>").
     Nothing is adopted silently: a foreign directory stays foreign until `skills adopt` records it, and adopt does so only
     when the directory is exactly the current source (same files, same bytes, nothing else), naming each file that
-    differs when it is not. adopt only records; it writes no skill file, and one runtime directory is enough (install
-    adds the other). The approval record and a writer's temporary file are never copied, by install or by the Pi package
-    build (engine/pipkg), which share one rule for it.
-    What uninstall removes. `skills uninstall <id>` removes, in both runtime directories, every file the install record of
+    differs when it is not. adopt only records; it writes no skill file. The approval record and a writer's temporary file are never copied by install.
+    What uninstall removes. `skills uninstall <id>` removes every file the install record of
     <id> lists, then the record; the lock file stays, even with no record left, so a revert can restore it. It is
     install's rule the other way, all or nothing: a hand-edited recorded file (named), an id with no install record, or a
     procedural skill (project-retire removes those) refuses it, and nothing is removed. A recorded file already gone is
@@ -577,10 +540,9 @@ overlay skills <verb>
 overlay shaper <verb>
     Forward Shaper handoff verbs to the engine unchanged. Exit codes: 0 ready, 3 draft, 2 invalid, 1 error.
     assess           --root <worktree> --handoff <path> --goal <path> [--view]     read-only readiness assessment; --view prints the exact presented view
-    clearance record --root <worktree> --handoff <path> --goal <path> --stdin      store a human clearance decision read only from stdin (normally driven by
-                                                                                   the Pi /shaper-clear dialog; deny guards block model-run invocations)
-    A ready result is not a signature: any process running as the same OS user, including any installed
-    Pi extension, can forge a clearance record. Readiness grants no execution authority.
+    clearance record --root <worktree> --handoff <path> --goal <path> --stdin      store a human clearance decision read only from stdin (deny guards
+                                                                                   block model-run invocations)
+    A ready result is not a signature: any process running as the same OS user can forge a clearance record. Readiness grants no execution authority.
     Handoff versions 2 to 4 can reach ready: each acceptance item is {"criterion": ..., "verification":
     {"check": ...} or {"adjudication": ...}}, and the presented view shows every criterion with its planned
     check or adjudication. Checks are planned verification only; nothing runs them, and their results are
@@ -621,17 +583,6 @@ overlay roles <verb>
                                                                                   whose exemption no longer holds)
     match-shaper --root <worktree> --handoff <path>                              report which of a Shaper handoff v3's free-form roles equal a
                                                                                   member of the reusable-role vocabulary, without changing v3 semantics
-    skill-paths --skills-root <dir>                                              not run by a person: the OpenCode runtime-parity plugin calls it on the prompt
-                                                                                  of a `subagent` launch. Reads the prompt on stdin and prints it with each bare
-                                                                                  skill id under the first exact `## Skills to load before work` line (up to the
-                                                                                  next line that starts with `#`) made the absolute path of `<dir>/<id>/SKILL.md`;
-                                                                                  an absolute path to an existing file and a blank line stay. A prompt with no such
-                                                                                  header is printed as it came. Exit 2 with one stderr line
-                                                                                  (`error: roles skill-paths: <what to write>`) and nothing on stdout for a line
-                                                                                  that starts with the header text but is not the header alone, an id with no
-                                                                                  SKILL.md under `<dir>`, an absolute path to no file or any other text. Exit 0
-                                                                                  printed, 2 prompt refused, 1 usage error (`--skills-root` missing, relative or
-                                                                                  not a directory) or any other failure
     builder-guard                                                                not run by a person: the Claude Code PreToolUse hook on the Agent tool that
                                                                                   `install-hooks` wires (the builder guard, described below as
                                                                                   `gentle-ai-overlay roles builder-guard`). It denies launching the builder
@@ -828,8 +779,7 @@ overlay review <verb>
         repeated, a value outside its enumeration, a severe finding with no proof, a location that is not `path:line` or `path:start-end`) is asked for again once, the brief
         followed by `## Your previous reply was refused` and the refusal (its first 1024 bytes) in a fenced block, unless that is over the
         reply limit; a refusal of the second reply, or of the binding or the inspection, is not asked again, and a
-        re-ask the reviewer does not answer leaves the first refusal, with the re-ask's failure said after it. Whether
-        the installed Codex enforces `--sandbox read-only` is shown only by a live run. Exit 0 stored,
+        re-ask the reviewer does not answer leaves the first refusal, with the re-ask's failure said after it. Exit 0 stored,
         2 reply refused, 1 usage error or any other failure.
     frozen-context [--cwd <repo>]
         Reads the brief of the parent on stdin and prints the brief followed by the frozen context of its candidate: the
@@ -945,7 +895,7 @@ overlay workflow <verb>
     $XDG_STATE_HOME/labdrian/workflows/<project_id>/<workflow_id>.jsonl (or
     $HOME/.local/state/... when XDG_STATE_HOME is unset), keyed by project_id so every git
     worktree of a project observes the same workflow. Lifecycle operations never need Gentle AI,
-    gentle-pi, a runtime, memory, or auth to be present: a declared dependency that is
+    a runtime, memory, or auth to be present: a declared dependency that is
     unavailable is recorded as an "unavailable" observation on the event, never hidden; a
     dependency is recorded "available" only when its file or binary is seen by stat (the Engram
     database, the longterm-mem registration record, gentle-ai on PATH), never opened, run, or
@@ -1065,39 +1015,36 @@ gentle-ai-overlay manifest routes --overlay-root <dir> --target <name> --skills-
     Engine verb (Phase 9, B1): there is no `overlay manifest` wrapper, so run it on the installed engine binary,
     ~/.claude/bin/gentle-ai-overlay. It decides where each row of overlay.manifest goes, and is what `apply`, `status`,
     `sync-check`, `capture`, `restore` and `bootstrap` ask. Read-only: it prints one line per
-    row, in the order of the manifest, in five columns separated by a tab: the row's path; its route (`skill`, `claude-skill` (Claude Code only), `agent`, `output-style`, `opencode-agent`, `codex-agent`, `mcp`,
+    row, in the order of the manifest, in five columns separated by a tab: the row's path; its route (`skill`, `claude-skill` (Claude Code only), `agent`, `output-style`, `mcp`,
     `non-deployable`, or the third column when it is none of these, which takes the skill route under its own name);
     where its file is in the overlay repository (`skills/<path>` for a skill, `agents/<path>`, the path itself for the
     others); the absolute path the overlay copies it from (empty for a row that is never deployed); and the absolute
-    path it is copied to for --target (empty when the row goes nowhere for it: an agent for a runtime other than Claude
-    Code, a native agent for one other than OpenCode, a Codex agent for one other than Codex, an mcp row, a row that is
+    path it is copied to for --target (empty when the row goes nowhere for it: an mcp row, a row that is
     never deployed). A column with nothing to
     say is empty, and an empty column is never followed by one that is not. --managed keeps the rows whose second column
     is `managed`. The script owns the directories of its targets and hands them over: --skills-root is where --target
-    keeps its skills, --agents-root where it keeps its native agents (needed when the manifest routes an agent to claude,
-    a native agent to opencode or a Codex agent to codex); --manifest defaults to <overlay-root>/overlay.manifest. A manifest is read as the script
+    keeps its skills, --agents-root where it keeps its native agents (needed when the manifest routes an agent or an output style to claude; an output style
+    goes to the output-styles directory beside it); --manifest defaults to <overlay-root>/overlay.manifest. A manifest is read as the script
     always read it: a line is blank or a comment when only white space comes before its end or a `#`, and columns are
     separated by spaces and tabs alone. A path named twice takes the route of the first row that names it. A row under
-    longterm-mem/ with no route, or one outside skill, agent, opencode-agent, codex-agent and mcp, is refused ("route_resolve:
+    longterm-mem/ with no route, or one outside skill, agent and mcp, is refused ("route_resolve:
     longterm-mem row '<path>' declares ..." on stderr), so are an unknown --target and a manifest that is there and
     cannot be read; a manifest that is not there has no row, and a warning on stderr says so (as the script always
     read it). Exit 0 on success; 1 on a usage error (including an unknown flag) or a refusal, with nothing on stdout,
     so a caller never acts on part of a manifest.
 
 gentle-ai-overlay registry refresh --cwd <dir> [--force] [--quiet] [--skip-if-busy]
-    Engine verb (labdrian-orchestrator-opencode T30, S17): there is no `overlay registry` wrapper, so run it on the installed
+    Engine verb (T30, S17): there is no `overlay registry` wrapper, so run it on the installed
     engine binary, ~/.claude/bin/gentle-ai-overlay. It writes the table of skills that `gentle-ai skill-registry refresh` used
     to write into `<dir>/.atl/skill-registry.md`, so that labdrian does not need the gentle-ai binary to keep it current. The
-    skills are listed in this order of sources: the directories of the project (`skills`, `.opencode/skills`, `.claude/skills`,
-    `.gemini/skills`, `.cursor/skills`, `.github/skills`, `.codex/skills`, `.qwen/skills`, `.kiro/skills`, `.openclaw/skills`,
-    `.pi/skills`, `.agent/skills`, `.agents/skills`, `.atl/skills`, `.hermes/skills`), then those of the home that exist (the
-    18 directories gentle-ai 4.2.0 scans, from `~/.pi/agent/skills` to `~/.trae/skills`), and the registry names each source it
+    skills are listed in this order of sources: the directories of the project (`skills` and `.claude/skills`), then the
+    directory of the home that exists (`~/.claude/skills`), and the registry names each source it
     found under `## Sources scanned`. A skill is keyed by the `name:` of the frontmatter of its `SKILL.md` (its directory when
     there is none); the first one found wins, the skills named `_shared` or `skill-registry` are left out (an `sdd-*` skill is listed like any other), and the rows
     are sorted by name in byte order. A description is the value of `description:` with the white space and the quotes at its ends
-    dropped, a `>`, `|`, `>-` or `|-` block folded with single spaces, every `|` escaped, and a dash when there is none. The one
-    difference from gentle-ai, which kept the first line of a value of several lines: a quoted description written over several
-    lines is read whole. The rows were checked against what gentle-ai 4.2.0 wrote in a sandbox. Every line of the registry that
+    dropped, a `>`, `|`, `>-` or `|-` block folded with single spaces, every `|` escaped, and a dash when there is none. Two
+    differences from gentle-ai: it kept the first line of a value of several lines, where a quoted description written over several
+    lines is read whole here; and it scanned the skill directories of twenty and more agents, where only Claude's are scanned here. The rows were checked against what gentle-ai 4.2.0 wrote in a sandbox. Every line of the registry that
     is not the generated head (title, the comment that names this command, `Last updated:`, `## Sources scanned`, `## Contract`)
     or a row stays as it was, byte for byte: a Hermes section, the loading
     protocol and the blocks `propagate` writes. The executor repair is gone, so a refresh drops what it wrote: every row with the
@@ -1148,20 +1095,6 @@ gentle-ai-overlay installed-targets retire --state-dir <dir> --binary <path> [--
     1 on a usage error (including an unknown flag), a lock that stays taken, or a file that cannot be read or written, with the
     record as it was; and 3 from `assess` when the registration record and the binary are kept.
 
-gentle-ai-overlay merge-codex-hooks --hooks <path> --hook-command <binary-path>
-gentle-ai-overlay uninstall-codex-hooks --hooks <path> --hook-command <binary-path>
-    Merge/remove three owned Codex entries: SessionStart, matcher startup|resume|clear|compact,
-    and PreToolUse and PostToolUse, with an anchored matcher for only the four Engram reads
-    (including plugin prefixes) and longterm_mem query/get. Each runs projection hook --event
-    <event>, with --source codex on the tool entries only and shell quoting from the Claude
-    command builder. Ownership requires the binary path and projection hook in the same
-    command. Foreign values keep their bytes; edited array layout may change.
-    Writes atomically with <path>.bak; identical merge or absent uninstall writes nothing.
-    Malformed hooks.json is refused unchanged. Exit 0 success, 1 usage error, 2 invalid or
-    unwritable file. The parent directory must exist. Neither verb edits config.toml, trusts a
-    hook, or starts Codex. Trust each new handler once in the Codex TUI (/hooks, key t): two
-    more trusts on a SessionStart-only install, whose original entry and trust stay unchanged.
-
 gentle-ai-overlay status [--only registry] [--cwd <dir>]
     Engine verb: `overlay status-hooks` runs it on the installed engine binary, ~/.claude/bin/gentle-ai-overlay. It is the doctor
     of an installation: one line per check -- the binary, the hook families and guards in Claude Code's settings.json, the
@@ -1193,94 +1126,19 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     and a symbolic link to a missing file is refused. `status` is partial when the block is missing or stale, and says
     which verb fixes it. With no overlay checkout the result is the hooks-only one, with a note; with a checkout whose
     rules cannot be read, or markers that are not one open line followed by one close line (the message names their
-    lines), the action is partial and CLAUDE.md is left as it is. The OpenCode adapter keeps its AGENTS.md block with the same writer (`runtime.MarkedBlock`), described next.
+    lines), the action is partial and CLAUDE.md is left as it is.
     It also keeps the top-level `"outputStyle": "labdrian"` key of `settings.json`, the style `output-styles/labdrian.md`
     deploys to `~/.claude/output-styles` (route `output-style`): `install` and `update` write it when it is absent; any other
     value (`"Gentleman"`, `null`, a number) belongs to the owner, is kept, and the message carries a notice saying the labdrian
     style was not enabled; `uninstall` removes the key only while it holds exactly `"labdrian"`; `status` is partial when the
     key is missing or foreign, after the `"agent"` key and before the rules block.
-
-gentle-ai-overlay runtime install|update|uninstall|status --target codex
-    Besides its manifest (`labdrian-runtime-lifecycle.json` in the Codex root: `$CODEX_HOME`, else ~/.codex, or
-    `--config-root`), the Codex adapter keeps the owner's rules (`instructions/owner-rules.md`, the same text and the same
-    block as Claude's) in three files: `~/AGENTS.md`, `<codex root>/AGENTS.md` and `<codex root>/agents.md`. The
-    writer is `runtime.MarkedBlock`, so each file is handled as CLAUDE.md is: `install` and `update` append the
-    `<!-- labdrian:owner-rules -->` block after one blank line when it is absent (a missing file is created with the
-    block alone) and replace it in place when it is there; every byte outside the two lines stays as it was, the
-    `gentle-ai:` blocks, `user:memorycard-store` and unmarked text included; a second `install` writes nothing;
-    `uninstall` removes only the block (and a file `install` created) and the manifest. Two of the paths that are the
-    same file (`CODEX_HOME` that is the home, a symbolic link, a case-insensitive file system) are one file: written,
-    checked, removed and reported once. The rules are read from the
-    overlay checkout in `LABDRIAN_OVERLAY_DIR`, else the nearest one above the working directory; with no checkout the
-    manifest is written alone and the message says so. A file whose markers are not one open line followed by one close
-    line is left as it is and makes the action partial, naming its lines; the other files are still written. `status`
-    is partial, as it always was for Codex (activation cannot be proven), and its reasons say for each of the three
-    files whether the block is current, stale or missing and which verb fixes it. Which of the three files Codex reads
-    (read from the installed codex 0.167.0 binary and the owner's config.toml, not from a run): `<codex root>/AGENTS.md`
-    is the global instruction file (`AGENTS.override.md` first, else `AGENTS.md`); `~/AGENTS.md` is read as a project
-    document, only in a session whose walk from its working directory up to its project root reaches the home
-    directory; nothing reads `agents.md` in lower case (no fallback filename is configured), so that file is written
-    and the message and status say that no Codex path reads it. `labdrian apply --target codex` (and `--target all`)
-    runs `engine runtime install --target codex` after the copy, with the checkout of the apply as the source of the
-    rules; it does nothing for a checkout that has no `instructions/owner-rules.md`, prints a note and does not fail
-    when the engine binary is not installed yet (`labdrian install-hooks` installs it), and exits non-zero when the
-    install ran and was not successful. `labdrian apply --target opencode` (and `--target all`) runs
-    `engine runtime install --target opencode` the same way, through the same step: right after the copy of the agents
-    and before the longterm-mem step, so the plugins, `opencode.json` (the `foreman` default agent and the MCP servers)
-    and the AGENTS.md block exist when `longterm-mem register --target opencode` reads `opencode.json`; a failed install
-    is shown on stderr, no state row is recorded for the target (status keeps saying it was never deployed, and the
-    next apply runs the install again), the longterm-mem step leaves opencode alone so the failure is shown once, and
-    apply exits non-zero after every target is deployed. For codex the install still runs after the state row; `pi` is unchanged. `labdrian apply --target claude` (and `--target all`) runs
-    `engine runtime install --target claude --component owner-rules` after the state row, through the same step: it writes
+    `labdrian apply --target claude` (and `--target all`) runs
+    `engine runtime install --target claude --component owner-rules` after the state row: it writes
     the owner rules block of `~/.claude/CLAUDE.md` and nothing else of the Claude adapter, so `settings.json` (the hooks,
     `permissions.deny`, `agent`, `outputStyle`) stays `labdrian install-hooks`' alone; a checkout without
     `instructions/owner-rules.md` is silent, a missing engine binary prints the note, and a failed install is shown on
     stderr and makes apply exit non-zero. The `gentle-ai:` blocks leave the live files only through the owner-approved
     removal of the gentle-ai detach (S17), never through this adapter.
-
-gentle-ai-overlay runtime install|update|uninstall|status --target opencode
-    Besides the runtime-parity plugin (`projection hook`, below), the OpenCode adapter keeps three entries of
-    `<opencode root>/opencode.json` (~/.config/opencode, or --config-root) and one block of AGENTS.md beside it.
-    opencode.json: `"default_agent": "foreman"`, and `mcp.servers.memorycard` and `mcp.servers.codegraph`
-    (`"type": "local"`, `"codemode": true`). Only these members are spliced into the owner's bytes: key order,
-    indentation and every other byte stay, and `uninstall` after `install` gives the file back byte for byte (a
-    container `install` had to create stays, empty; a file `install` created is removed). The command of each server
-    is the absolute path of `memorycard` and `codegraph` found on the PATH of the engine when `install` runs, since
-    OpenCode may start from a launcher whose PATH is not the shell's; a program not found is written by its bare
-    name and the message says which. Our server entry is ours in either form. A key or entry that holds another
-    value (another default agent, a server of another program under that name) is the owner's: it is kept, the
-    message names it, and `status` is partial. The first change leaves `opencode.json.labdrian.bak`, which is kept
-    after `uninstall`. A file that is not one JSON object, has content after it, or writes a key twice in the root,
-    `mcp` or `mcp.servers` is refused and left as it is. The provider is not written: the ChatGPT subscription is the
-    built-in openai provider, logged in with `opencode auth login`.
-    AGENTS.md: between `<!-- labdrian:opencode-instructions -->` and `<!-- /labdrian:opencode-instructions -->`, the
-    owner's rules (`instructions/owner-rules.md`), the body of the labdrian output style (`output-styles/labdrian.md`,
-    its frontmatter dropped) and the memorycard block, read from the overlay checkout as Claude's are; the block is
-    written and removed as CLAUDE.md's is. With no checkout the result is the base one, with a note.
-    memorycard plugin: a second OpenCode v2 plugin, `<opencode root>/plugins/memorycard/index.js` (record
-    `memorycard-opencode.json`, active marker `memorycard-opencode.active.json`), separate from the runtime-parity
-    plugin. On the first model call of a session its `context` hook runs `memorycard context` in the project directory
-    OpenCode reports and pushes the output onto the system prompt, before every model call of that session; its
-    `execute.after` hook pipes the final text of each completed `subagent` call to `memorycard capture` on stdin. No
-    Engram call. The context is asked for once per main session (child sessions are not asked: roles query memorycard
-    themselves) and is the same bytes on every model call, so the cached prefix of the conversation holds; a failed
-    ask is not repeated, so the block is never inserted mid-session. `capture` is started without waiting for it
-    (detached, input capped at 256 KiB, truncation logged) and a failed one pauses the next ones for 60 seconds. A
-    memorycard that is absent, exits non-zero or does not answer within 20 seconds (`LABDRIAN_MEMORYCARD_TIMEOUT_MS`)
-    is logged on stderr and the session goes on. The event shapes (`context`: `{sessionID, system}`; `execute.after`:
-    `{tool, status, result: {output, content}}`) were read from the OpenCode 2.2.7 binary and are not verified with a
-    model until T17; a shape that is not these is logged once per process. The record names the program: the absolute path of `memorycard`
-    found on the PATH of the engine when `install` runs, else its bare name. A file at the plugin path that does not
-    carry the plugin's mark (`labdrian-memorycard-plugin`) was not written by this adapter: `install` leaves it and is
-    partial, `uninstall` leaves it too. `uninstall` removes the plugin it wrote, its record and an empty plugin
-    directory, and names the active marker that stays until OpenCode restarts. `status` is partial when the plugin is
-    missing, foreign, or its record is missing or stale, and a restart is owed until the plugin has written its marker.
-    Skills: none is copied. `labdrian apply` copies no skill for OpenCode, which reads ~/.claude/skills, and a copy in
-    its own directory would shadow it; the adapter writes or removes none either. `install`, `update` and `status`
-    report, on every result, the labdrian skills found in `<opencode root>/skills` or ~/.agents/skills, where OpenCode
-    reads first, so that the owner removes them by hand.
-    The parts do not stop each other: a refused opencode.json still writes AGENTS.md and the report, and the result is
-    partial naming the reason; when both cleanups of `uninstall` fail, its message names both.
 
 gentle-ai-overlay runtime capabilities [--target claude|all]
     Engine verb (Phase 7): there is no `overlay runtime` wrapper, so run it on the installed engine
@@ -1291,39 +1149,31 @@ gentle-ai-overlay runtime capabilities [--target claude|all]
     partial, or unsupported. A supported or partial claim names the tests that prove it as
     <directory under engine/>:<TestName>, and a guard test verifies every named test exists; a
     partial or unsupported claim states its limit in "detail". "untested" appears only on a runtime
-    whose model sessions no test drives (opencode: its adapter, plugins and engine source are tested
-    at file level, under node and, when the binary exists, in the real opencode; what needs a model
-    session, such as context reaching a session or a captured Key Learnings item, is declared
-    untested until the T17 live run). OpenCode has claims of its own, not the declared-only list
-    Codex and Pi share; each partial one names the tests that back it. The output states what the engine's own
+    whose model sessions no test drives (the Claude Code declaration has none). The output states what the engine's own
     tests prove, never what a runtime happened to do: a capability no test proves is declared
     unsupported, with the limit written. It reads no configuration, HOME, or file and starts no
     session. Exit 0 on success, 2 on an unknown --target value, 1 on a usage error (including an unknown flag).
-    Codex memory-enforcement is partial: trusted MCP read hooks check plan sources, query/search project,
-    and goal-scoped query goal. Codex fails open on hook failure; procedural skills, Bash and apply_patch
-    are not enforced, reads by id have no project validation, and agent_id is ignored. The M11 acceptance
-    table separately proves evidence supported for successful MCP reads only and availability partial.
-    These are isolated engine hook process proofs, not live Codex validation (C23 M12b).
+    Claude Code memory-enforcement is partial: the PreToolUse gate denies a memory read of a source the plan
+    excludes (Engram reads, longterm-mem query and get, a procedural skill of the project lock), and every read
+    with no project; queries and Engram searches must name the plan's project, goal-scoped queries its goal. Not
+    enforced: a skill file read through Bash, and the project of a read by id. Writes are never blocked.
     The skills claim (Phase 8) says what carrying the overlay's governed skills into a runtime's skill
-    directories is proven to do, and it is partial for all four runtimes. The project tier -- skills install
-    and skills adopt (.claude/skills and .agents/skills), and project-register, project-revise, and
+    directories is proven to do, and it is partial. The project tier -- skills install
+    and skills adopt (.claude/skills), and project-register, project-revise, and
     project-retire -- is proven by engine tests: ownership by hash, foreign files kept, locks, the approval
     record that skills add needs for a global skill. The global tier is deployed by `labdrian apply` (the
     overlay script), not by the engine, and there is no standalone global installer: its tests run the script
     on a fixture overlay and a sandbox home, never the real skills tree. Unused-skill detection is report-only
     and exists for the project tier only (longterm-mem's skillstale check); a global skill is retired by hand.
-    No test observes a runtime loading a skill. Codex reading a project skill at .agents/skills was observed
-    once live (2026-09-28, Codex 0.148.0) and is recorded in odd/tasks/phase5-closeout.md, not tested. A live
-    OpenCode 1.18.31 session discovered project skills placed under .agents/skills and .claude/skills (2026-09-30;
-    recorded in the Phase 8 ledger, odd/tasks/skill-lifecycle.md, not tested). OpenCode gets no copy of the global skills: it reads ~/.claude/skills (see `--target opencode` above). A bound Claude Code
+    No test observes a runtime loading a skill. A bound Claude Code
     session's projected context lists every capability that is not supported, so it now lists skills=partial
     with the others.
 
 gentle-ai-overlay runtime probe [--target claude|all]
     Engine verb (Phase 7), run on the installed engine binary like runtime capabilities. Read-only: it
     prints, as JSON ({"version":1,"observations":[...]}), one observation per signal, from the
-    real HOME and PATH: whether each selected runtime's credentials file is present (credentials:claude-code,
-    credentials:codex, credentials:pi; default --target all) and, on every run, whether the Engram database
+    real HOME and PATH: whether each selected runtime's credentials file is present (credentials:claude-code;
+    default --target all) and, on every run, whether the Engram database
     (memory:engram), the longterm-mem registration record (memory:longterm-mem), and the gentle-ai binary on
     PATH (gentle-ai-review) are present, stat only; and whether the project's procedural skills lock can be read
     (memory:procedural-skills), the one file it reads, through the same reader session start uses, so a lock that
@@ -1336,35 +1186,7 @@ gentle-ai-overlay runtime probe [--target claude|all]
     at the default state directory only (~/.labdrian-overlay), not under a custom --state-dir. Exit 0 on success,
     2 on an unknown --target value, 1 on a usage error (including an unknown flag).
 
-gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostToolUse [--source claude|codex|opencode]
-    --source (default: claude) names the runtime that sent the hook; codex maps the tool names Codex sends
-    for longterm-mem reads (mcp__longterm_mem__query, mcp__longterm_mem__get) to the ones the gate knows, before
-    the gate or the evidence sees the call; opencode maps OpenCode v2's names (shell to Bash, patch to Edit, read to Read, skill to Skill,
-    <server>_<tool> to mcp__<server>__<tool>; the Code Mode wrapper execute and every other name pass unchanged).
-    Nothing else changes; another value is a usage error (exit 1).
-    OpenCode runs it through the runtime-parity plugin (`engine runtime install --target opencode`): the plugin
-    asks the engine for PreToolUse before each tool call and throws the engine's denial as a Tool.Error (the call
-    does not run and the model reads the reason), and for PostToolUse after each completed call, adding the line the
-    engine answers to the result the model reads. The plugin runs the engine named by `LABDRIAN_ENGINE_BINARY`, else
-    ~/.claude/bin/gentle-ai-overlay; when it cannot run (missing, too old, prints anything that is not a JSON object
-    or more than 2 MiB, no answer in 30 seconds, `LABDRIAN_ENGINE_TIMEOUT_MS` sets it) the call goes through, as a
-    hook that fails does in Claude Code, and the next result or model call says once that the hooks are not running.
-    Two launches are rewritten. First, every `subagent` launch with a prompt, when `labdrian-runtime-parity.json` names a
-    `skills_root` (the overlay's `skills` directory, written by `engine runtime install --target opencode`; an older install has none and
-    its prompts are left as they are): after the gate, the plugin replaces the prompt with the output of
-    `roles skill-paths --skills-root <skills_root>`, which turns each bare skill id under `## Skills to load before work` into the
-    absolute path of its SKILL.md, and denies the launch, with the verb's stderr line or a sentence saying the skill list could not
-    be checked, when the verb refuses (the colon form, an unknown id), fails, times out or prints nothing. Second, a `subagent` launch
-    of the agent `reviewer`, after that: after the gate, the plugin replaces its prompt with the
-    output of `review frozen-context` (the brief, then the frozen context of its candidate) and denies the launch, with the
-    verb's stderr line or a sentence naming the frozen context, when the verb refuses, fails, times out or prints nothing.
-    After a timeout the plugin does not ask the engine again for twice the timeout, and ends it with SIGTERM, then
-    SIGKILL. The read and skill tools of OpenCode v2 name their argument path and id; the plugin also sends them as
-    file_path and skill, the names the policies read.
-    The session events go the same way: `prompt` asks UserPromptSubmit, `context` (which runs before each model call)
-    asks SessionStart once for each session and pushes its block, and the last prompt's answer, onto the system prompt
-    as text parts, and `experimental.idle` asks `review stop-hook` (projection hook has no Stop) and, when the engine
-    blocks the stop, sends its reason to the session as a synthetic message so that the agent takes another turn.
+gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostToolUse
     Internal hook command (Phase 7): Claude Code is meant to run it before each prompt (UserPromptSubmit),
     before each tool call (PreToolUse), when a session starts (SessionStart) and after a memory read has run (PostToolUse); a person does
     not. There is no `overlay projection` wrapper, so it runs on the installed engine binary,
@@ -1376,15 +1198,6 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
     on an existing install, re-run `install-hooks` and restart Claude Code to load it, because Claude Code reads
     hooks only at start and `status-hooks` reports degraded until the entries are in place. Its tests feed it hook JSON.
     UserPromptSubmit, PreToolUse, SessionStart and PostToolUse are the events supported.
-    Codex uses this same SessionStart command and renderer, with cwd from its hook stdin;
-    no bound workflow or unusable input prints nothing and exits 0. Its two tool entries pass
-    --source codex and match only MCP memory reads, not procedural skills, Bash or apply_patch.
-    Each new handler must first be trusted by the human in the Codex TUI (/hooks, key t).
-    Codex fails open on hook failure; reads by id have no project validation and agent_id is ignored.
-    Its PostToolUse receives successful MCP results only: the shared sidecar stores their SHA-256 and
-    byte length, never response content. Failed MCP calls have no PostToolUse record. Availability stays
-    partial; the gate and evidence are proven by isolated engine processes, not a live Codex session.
-    See docs/architecture/adr-c23-m12b-codex-memory-gate.md.
     PostToolUse (C23 M7, docs/architecture/adr-c23-m7-read-evidence.md): after a memory read the PreToolUse
     gate checks has run (an Engram mem_search, mem_context, mem_get_observation or mem_timeline; a longterm-mem
     query or get; the Skill tool for a procedural skill of the lock, or a Read of its SKILL.md), while an open
@@ -1428,8 +1241,6 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
     `<state home>/labdrian/projection-prompt/<sha256 of the source and the session>/last` (0700 directories, 0600 file, no
     cleanup), after the block was written to stdout; the same id sent under two `--source` values is two sessions. A prompt with no session id, a store that cannot be read or written, a warning, and the note of a
     closed workflow (which repeats until the binding is removed) are printed as they always were.
-    OpenCode has no SessionStart on compaction, so after it compacts the block returns only when it changes (to be
-    checked in T17).
     Output: nothing, or exactly one JSON object,
     {"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"..."},"systemMessage":"..."},
     with either part left out when it is empty. additionalContext (at most 16 KiB, the same bytes for
@@ -1637,8 +1448,7 @@ gentle-ai-overlay roles builder-guard
     the review (skills/role-chain). This guard reads text and local state only, so it is a speed bump, not a security
     boundary.` The checks of the shaper's mark run first and their denials are unchanged.
     Limits: it is a speed bump against forgetting the shaper, not a security boundary. It reads text, so the writer of
-    the document can forge the mark together with a false shaper entry, and it guards Claude Code only: launches of the
-    builder from Codex and Pi are not guarded.
+    the document can forge the mark together with a false shaper entry, and it guards Claude Code only.
 
 overlay --help
     Show this help.

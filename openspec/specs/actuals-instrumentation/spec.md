@@ -117,7 +117,7 @@ Identification MUST NOT fall back to scanning which commits touched the change's
 
 WHEN a change is delivered as chained slices, the recorded anchor MUST be the last slice to land. A tree hash MUST be used to **verify** a commit, never to **discover** one, because trees are not unique across commits — a content-preserving merge reproduces its parent's tree. WHEN a tree hash is all that is available and more than one commit on the default branch carries it, the anchor is ambiguous: t1 MUST be omitted and the ambiguity disclosed, never resolved by position.
 
-closure-feedback (no new actor) MUST derive both anchors from Engram and git alone — no hooks, portable to Claude Code, OpenCode and Codex — and MUST record both in `variance_vs_plan` AND in an archive-report "Cycle timestamps" section (t0: observation id, topic key, `created_at`, and whether it is the primary or fallback source; t1: commit SHA, timestamp, and resolution path, including whether an owner override was recorded). WHEN neither t0 nor t1 resolves, `total_wall_clock_hours` MUST be omitted, never estimated.
+closure-feedback (no new actor) MUST derive both anchors from Engram and git alone — no hooks, usable from Claude Code — and MUST record both in `variance_vs_plan` AND in an archive-report "Cycle timestamps" section (t0: observation id, topic key, `created_at`, and whether it is the primary or fallback source; t1: commit SHA, timestamp, and resolution path, including whether an owner override was recorded). WHEN neither t0 nor t1 resolves, `total_wall_clock_hours` MUST be omitted, never estimated.
 
 #### Scenario: Anchors resolve and are legible in both stores
 

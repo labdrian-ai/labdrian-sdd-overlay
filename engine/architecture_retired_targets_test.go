@@ -32,11 +32,6 @@ const citedWork = "labdrian-orchestrator-opencode"
 // exemptFromRetiredTargets maps a path under engine/, or a directory with a trailing slash, to the reason
 // it may still name a retired target.
 var exemptFromRetiredTargets = map[string]string{
-	// The skill registry lists the skill directories of the agents it scans, one of the twenty and more
-	// agents of the machine among them. They are directory names read from the machine, not targets the
-	// overlay deploys to.
-	"skillregistry/": "the scan list of the skill registry names the skill directories of other agents",
-
 	// The shaper's clearance is a record the Pi dialog wrote ("channel.runtime must be pi"), and its
 	// guards, readiness text and commands say so. The role is retired with the shaper by U4.
 	"shaper/":               "retired with the shaper role by U4 of playbook-v5-convergence",
@@ -47,13 +42,6 @@ var exemptFromRetiredTargets = map[string]string{
 	"cmd/usage.go":          "the usage of the shaper verbs names the Pi dialog; retired with the shaper by U4",
 	"cmd/deps.go":           "the shaper refuses to run inside a gentle-pi agent child; retired with the shaper by U4",
 	"cmd/deps_test.go":      "the shaper refuses to run inside a gentle-pi agent child; retired with the shaper by U4",
-
-	// These tests pin the text of files outside engine/ that U3c and U4 rewrite; each is edited with
-	// the file it pins.
-	"cmd/roles_builder_guard_docs_test.go":         "pins README and CHANGELOG text; U3c",
-	"shelltest/memory_live_acceptance_test.go":     "pins tools/memory-live-acceptance/run.sh, which names Codex and Pi; U3c",
-	"skills/procedural_candidate_contract_test.go": "pins skills/_shared/procedural-candidate-detection.md; U3c",
-	"skills/role_chain_artifact_test.go":           "pins skills/role-chain references; U4",
 }
 
 func TestNoGoFileOfTheEngineNamesARetiredTarget(t *testing.T) {

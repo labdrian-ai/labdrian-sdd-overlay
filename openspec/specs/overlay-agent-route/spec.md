@@ -14,33 +14,30 @@ ID: R-006
 Traces to: longterm-mem R-013
 
 (Resolves F3, F4) `bin/labdrian-overlay` SHALL route each tracked file based
-on an OPTIONAL third column `route` ∈ {`skill`, `agent`, `opencode-agent`,
-`mcp`} in `overlay.manifest`; when the third column is absent the route
+on an OPTIONAL third column `route` ∈ {`skill`, `agent`, `mcp`} in
+`overlay.manifest`; when the third column is absent the route
 defaults to `skill`; `agent`-routed entries SHALL be deployed exclusively to
-`~/.claude/agents`; `opencode-agent`-routed entries SHALL keep their existing
-deployment behavior unchanged; `skill`-routed entries SHALL be deployed to
-the three skills destinations; `mcp`-routed entries SHALL be dispatched to
+`~/.claude/agents`; `skill`-routed entries SHALL be deployed to
+`~/.claude/skills`; `mcp`-routed entries SHALL be dispatched to
 the longterm-mem install path (build, copy, and register) rather than to any
 skills or agents destination; existing two-column manifest rows SHALL
 resolve correctly as route=skill without modification (backward-compatible
 default); both the bash dispatch in `bin/labdrian-overlay` and the Go route
-handling SHALL recognize the same four-value route domain.
-(Previously: domain was {`skill`, `agent`, `opencode-agent`}; this delta adds
-`mcp` only.)
+handling SHALL recognize the same three-value route domain.
+(Previously: domain was {`skill`, `agent`}; this delta adds `mcp` only.)
 
 #### Scenario: Agent-routed file deployed to claude agents only
 
 - GIVEN the manifest contains row `agents/GADU.md  custom  agent`
 - WHEN `cmd_apply` runs
 - THEN the file is deployed to `~/.claude/agents/GADU.md` and NOT to any
-  skills destination (`~/.claude/skills`, `~/.config/opencode/skills`,
-  `~/.codex/skills`)
+  skills destination (`~/.claude/skills`)
 
-#### Scenario: Skill-routed file deployed to three skills destinations
+#### Scenario: Skill-routed file deployed to the skills destination
 
 - GIVEN the manifest contains row `skills/gadu-operator/SKILL.md  custom  skill`
 - WHEN `cmd_apply` runs
-- THEN the file is deployed to all three skills destinations identically to
+- THEN the file is deployed to `~/.claude/skills` identically to
   pre-change behavior, with no regression
 
 #### Scenario: Existing two-column rows default to skill route
@@ -61,13 +58,6 @@ handling SHALL recognize the same four-value route domain.
 - GIVEN the same row
 - WHEN the Go route handling in `engine/skills`/`engine/installer` parses it
 - THEN it recognizes the `mcp` route rather than erroring as unrecognized
-
-#### Scenario: opencode-agent route is unaffected
-
-- GIVEN an existing manifest row routed `opencode-agent`
-- WHEN the updated bash dispatch and Go route handling parse it
-- THEN it resolves and deploys exactly as before this change, with no
-  regression
 
 ### Requirement: All Five Commands Honor Agent Route
 
@@ -123,7 +113,7 @@ SHALL be the minimum necessary to achieve re-deployability, sized after experime
   overlay-managed
 - WHEN `cmd_apply` runs
 - THEN `agents/GADU.md` is installed at `~/.claude/agents/GADU.md` and
-  `skills/gadu-operator/SKILL.md` is installed to all three skills destinations
+  `skills/gadu-operator/SKILL.md` is installed to `~/.claude/skills`
 
 #### Scenario: Sync-check detects drift in the deployed agent file
 
@@ -133,27 +123,11 @@ SHALL be the minimum necessary to achieve re-deployability, sized after experime
 - THEN it reports `IN_SYNC` while the file is present and `OVERLAY_NOT_DEPLOYED` after
   removal
 
-### Requirement: No Auto-Spawn or Runtime Agent Definitions
+### Requirement: No Auto-Spawn
 
 ID: R-009
 
-The overlay SHALL NOT wire GADU into the SDD orchestrator's auto-spawn flow and SHALL NOT
-emit native Codex agent-definition files (`~/.codex/agents/*.toml`).
-
-> Note: an OpenCode agent artifact (`opencode/agents/GADU.md`, deployed to
-> `~/.config/opencode/agents/GADU.md`) IS emitted deliberately. It was added after this
-> change merged by PRs #62/#64 (`feat/gadu-opencode-agent`, commits `9408f02` "feat(gadu):
-> add OpenCode agent artifact" and `fcdd84a` "config(gadu): use OpenAI model for OpenCode
-> agent", 2026-07-02), and is registered at `overlay.manifest:80`
-> (`opencode/agents/GADU.md custom opencode-agent`). This requirement originally forbade
-> both opencode and Codex agent-definition files; it is narrowed here to match the system
-> as it now stands.
-
-#### Scenario: No GADU files in Codex agent directory
-
-- GIVEN the generator has run and `cmd_apply` has executed
-- WHEN `~/.codex/agents/` is inspected
-- THEN no GADU-related agent-definition files are present in that directory
+The overlay SHALL NOT wire GADU into the SDD orchestrator's auto-spawn flow.
 
 #### Scenario: SDD orchestrator has no GADU auto-spawn entry
 
@@ -167,7 +141,7 @@ ID: R-011
 
 (Resolves F6) WHEN `cmd_bootstrap` runs on a fresh machine, the system SHALL apply
 route resolution to all manifest entries and SHALL install both `skill`-routed files to
-the three skills destinations AND `agent`-routed files to `~/.claude/agents`;
+`~/.claude/skills` AND `agent`-routed files to `~/.claude/agents`;
 `cmd_bootstrap` is the fifth function (alongside `cmd_apply`, `cmd_capture`,
 `cmd_status`, `cmd_sync_check`) that honors route awareness.
 
@@ -176,7 +150,7 @@ the three skills destinations AND `agent`-routed files to `~/.claude/agents`;
 - GIVEN a fresh machine and a manifest containing both `skill`-routed and `agent`-routed
   entries
 - WHEN `cmd_bootstrap` runs
-- THEN overlay skills are installed to all three skills destinations AND
+- THEN overlay skills are installed to `~/.claude/skills` AND
   `~/.claude/agents/GADU.md` is present
 
 #### Scenario: Bootstrap route logic is consistent with cmd_apply

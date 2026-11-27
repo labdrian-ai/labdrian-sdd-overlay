@@ -37,25 +37,25 @@ The `status-hooks` command SHALL NOT build, deploy, install, or otherwise mutate
 
 ### Requirement: Runtime-neutral GADU generated artifacts
 
-The canonical GADU body SHALL avoid runtime-specific claims, including wording equivalent to `You run on Claude`. Regeneration SHALL keep all generated GADU artifacts in sync and SHALL include `agents/GADU.md`, `opencode/agents/GADU.md`, and `skills/gadu-operator/SKILL.md`.
+The canonical GADU body SHALL avoid runtime-specific claims, including wording equivalent to `You run on Claude`. Regeneration SHALL keep all generated GADU artifacts in sync and SHALL include `agents/GADU.md` and `skills/gadu-operator/SKILL.md`.
 
 #### Scenario: Canonical body is portable
 
 - GIVEN the canonical GADU body is regenerated into runtime artifacts
 - WHEN generated artifacts are checked
 - THEN none SHALL contain runtime-specific claims from the canonical body
-- AND all three generated artifacts SHALL be present and in sync with the canonical source
+- AND both generated artifacts SHALL be present and in sync with the canonical source
 
 ### Requirement: Direct documentation coherence
 
-README and directly related OpenSpec documentation SHALL describe the wrapper `gadu-generate` behavior and SHALL identify the three generated GADU artifacts.
+README and directly related OpenSpec documentation SHALL describe the wrapper `gadu-generate` behavior and SHALL identify the two generated GADU artifacts.
 
 #### Scenario: Reader sees accurate command and artifact count
 
 - GIVEN a reader consults README or directly related OpenSpec docs
 - WHEN they look for GADU generation behavior
 - THEN the docs SHALL describe the wrapper command path
-- AND they SHALL list all three generated artifacts
+- AND they SHALL list both generated artifacts
 
 ### Requirement: Module-scoped verification
 

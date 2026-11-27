@@ -36,7 +36,7 @@ func validDraft(name string) []byte {
 // registerInput builds a RegisterInput whose every field is valid, over a
 // real (empty) project root created with t.TempDir. The draft lives OUTSIDE
 // that root, as step 2 requires. Nothing here touches $HOME, the live
-// .claude/skills, .agents/skills or skills-lock.json.
+// .claude/skills or skills-lock.json.
 func registerInput(t *testing.T, id string) RegisterInput {
 	t.Helper()
 	base := t.TempDir()

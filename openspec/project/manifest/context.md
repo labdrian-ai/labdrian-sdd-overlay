@@ -10,7 +10,7 @@ The project covers:
 - A Go control-plane engine (`engine/`) for deterministic scoping, hook mediation, skill and manifest operations.
 - A BubbleTea terminal interface (`tui/`) that exposes the overlay status/apply/sync workflow.
 - Managed and custom skill artifacts under `skills/`, tracked through `overlay.manifest`.
-- Deployment and synchronization tooling (`bin/overlay`, `bin/labdrian-overlay`) to apply overlays to `~/.claude/skills`, `~/.config/opencode/skills`, and `~/.codex/skills`.
+- Deployment and synchronization tooling (`bin/overlay`, `bin/labdrian-overlay`) to apply overlays to `~/.claude/skills`.
 
 ### Conceptual core
 The architecture is built around a two-branch model and deterministic projection:
@@ -32,7 +32,7 @@ The project assumes that deterministic control surfaces are preferable to free-f
 Without explicit boundaries and sequencing, overlay work tends to regress into ad-hoc skill edits, brittle manual merges, and hidden drift against upstream updates.
 
 ### Design constraints
-- Must preserve the overlay workflow in a way that is reproducible across Claude Code, opencode, and codex runtimes.
+- Must preserve the overlay workflow in a way that is reproducible on Claude Code.
 - Must keep skill deployment and manifest synchronization deterministic.
 - Must keep governance rules for SDD phases (`sdd-tasks`/`sdd-apply`) scoped, not global.
 

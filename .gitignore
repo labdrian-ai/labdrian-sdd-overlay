@@ -30,7 +30,6 @@ coverage.html
 # They are the installer's output, not overlay content.
 /.agents/
 /.claude/skills/
-/.pi/
 /skills-lock.json
 
 # Local link to the archify skill that the installer put under .agents/. It is in
