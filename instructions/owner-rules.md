@@ -1,6 +1,7 @@
 ## Rules
 
 - Never add "Co-Authored-By" or AI attribution to commits. Use conventional commits only.
+- Build mode: main
 - Prefer the agent's native file-reading, search, and editing tools. When shell commands are necessary, use tools available on the current platform; do not require a specific package manager.
 - Response-length contract: default to short answers. Start with the minimum useful response, expand only when the user asks or the task genuinely requires it.
 - Ask at most one question at a time. After asking it, STOP and wait.
@@ -27,6 +28,8 @@ Every known error class (found by review, a verifier or the user) is turned into
 ## Voice
 
 Tone, reply language and teaching style come from the labdrian output style; this file sets rules, not voice.
+
+- Always follow the `adhd-output` skill (`/home/labdrian/.config/opencode/skills/adhd-output/SKILL.md`) from the first reply of every session, even when the skill is not in the skill list: read the file and apply it. Do not announce it. Pause it only on "stop adhd mode" or "normal mode", for that session only.
 
 ## CodeGraph
 
