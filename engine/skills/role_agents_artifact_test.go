@@ -79,8 +79,8 @@ type roleAgentSpec struct {
 
 func roleAgentSpecs() []roleAgentSpec {
 	return []roleAgentSpec{
-		{"builder", "sonnet", builderTools, 5, []string{
-			"Implement only the tasks the prompt names", "[x]", "`odd-feature-doc`", "append its evidence to the Log", "`test-first`",
+		{"builder", "sonnet", builderTools, 4, []string{
+			"Implement only the tasks the prompt names", "`test-first`",
 			"RED -> GREEN -> REFACTOR evidence table", "confirmed ledger ids", "one focused test per fix",
 		}},
 		{"sweeper", "sonnet", sweeperTools(), 4, []string{
@@ -595,7 +595,7 @@ func TestShaperBuilderAndDeliveryFollowTheOddSkillsAndNotTheSDDArtifacts(t *test
 		role   string
 		skills []string
 	}{
-		{"builder", []string{"odd-feature-doc", "test-first"}},
+		{"builder", []string{"test-first"}},
 	} {
 		t.Run(check.role, func(t *testing.T) {
 			delta := strings.Join(roleDelta(t, root, check.role), "\n")

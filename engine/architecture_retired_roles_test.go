@@ -19,31 +19,19 @@ import (
 var retiredRole = regexp.MustCompile(`(?i)(?:^|[^\w-])(foreman|shaper|estimator|prototyper|polisher|classifier)(?:$|[^\w-])`)
 
 const (
-	exemptGuardU7     = "the builder guard reads the `shaped: L<n>` marks and the shaper Log entries of odd/tasks until U7 rewrites it over docs/playbook/works (playbook-v5-convergence-24)"
-	exemptOddDocU7    = "pins the text of the skill odd-feature-doc, which names the foreman, the shaper and delivery until U7 retires it"
-	exemptMigration   = "an older install wrote a foreman agent key or the shaper clearance guard: install prunes it, so the code and its fixtures must name the old value"
-	exemptGuardCommit = "describes or pins the text of the builder guard, which names the shaper until U7"
+	exemptMigration = "an older install wrote a foreman agent key or the shaper clearance guard: install prunes it, so the code and its fixtures must name the old value"
 )
 
 // exemptFromRetiredRoles maps a path under engine/ to the reason it may still name a retired role.
 var exemptFromRetiredRoles = map[string]string{
-	"cmd/roles_builder_guard_test.go":             exemptGuardU7,
-	"cmd/roles_builder_guard_docs_test.go":        exemptGuardU7,
-	"cmd/usage.go":                                exemptGuardU7 + "; and the foreman key install prunes",
-	"capability/declarations.go":                  exemptGuardCommit,
-	"status/status.go":                            exemptGuardCommit,
-	"runtime/claude_test.go":                      exemptGuardCommit,
-	"architecture_edges_test.go":                  exemptGuardCommit,
-	"skills/foreman_restored_duties_test.go":      exemptOddDocU7,
-	"skills/foreman_skills_test.go":               exemptOddDocU7,
-	"skills/odd_role_skills_artifact_test.go":     exemptOddDocU7,
-	"skills/odd_role_skills_registry_test.go":     exemptOddDocU7,
 	"settings/identity.go":                        exemptMigration,
 	"settings/main_agent.go":                      exemptMigration,
 	"settings/main_agent_test.go":                 exemptMigration,
 	"settings/settingsfile/approve_guard_test.go": exemptMigration,
 	"settings/settingsfile/golden_unix_test.go":   exemptMigration,
 	"settings/settingsfile/settings_test.go":      exemptMigration,
+	"capability/declarations.go":                  exemptMigration,
+	"cmd/usage.go":                                exemptMigration,
 	"cmd/main_agent_files_test.go":                exemptMigration,
 	"cmd/main_agent_notice_test.go":               exemptMigration,
 	"cmd/hook_golden_guards_test.go":              exemptMigration,

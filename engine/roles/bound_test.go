@@ -28,30 +28,6 @@ func TestBoundAppendRefusal(t *testing.T) {
 	}
 }
 
-func TestFeatureChainRefusal(t *testing.T) {
-	const refusal = "odd/tasks/f.md is a feature document: chain f takes no hop of a feature: " +
-		"append the hops under the role chain of a workflow bound to this checkout"
-	closed := withStatus(boundSample, "closed")
-	for _, c := range []struct {
-		name        string
-		bound       BoundWorkflow
-		goal, chain string
-		hasDocument bool
-		want        string
-	}{
-		{"a record of the feature chain, no workflow", BoundWorkflow{}, "f", "f", true, refusal},
-		{"a record of the feature chain, a closed workflow", closed, "f", "f", true, refusal},
-		{"another chain of the feature", BoundWorkflow{}, "f", "f-t1", true, ""},
-		{"no document", BoundWorkflow{}, "f", "f", false, ""},
-		{"an open workflow, chain of the feature", boundSample, "f", "f", true, ""},
-		{"an open workflow, another chain", boundSample, "f", "f-t1", true, ""},
-	} {
-		if got := FeatureChainRefusal(c.bound, c.goal, c.chain, c.hasDocument); got != c.want {
-			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
-		}
-	}
-}
-
 func TestBoundReadRefusal(t *testing.T) {
 	const refusal = "this checkout is bound to workflow f-t1, whose role chain for goal f is f-t1: use --chain f-t1"
 	for _, c := range []struct {

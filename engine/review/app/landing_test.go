@@ -23,7 +23,7 @@ func landed() (*fakeGit, *fakeResults) {
 	g.allParents = map[string][]string{mergeSHA: {baseSHA, headSHA}}
 	g.mergeBases = map[string][]string{baseSHA + " " + headSHA: {baseSHA}}
 	g.trees = map[string]string{mergeSHA: "tree-of-head", headSHA: "tree-of-head"}
-	g.paths = []string{"odd/tasks/f.md"}
+	g.paths = []string{"docs/playbook/works/f/spec.md"}
 	return g, store
 }
 
@@ -43,7 +43,7 @@ func reviewedFor(t *testing.T, g *fakeGit, store *fakeResults, feature string) {
 }
 
 // codePaths are the paths of a branch that is not passive and changes the documents of the features a and b.
-var codePaths = []string{"engine/guard.go", "odd/tasks/a.md", "odd/tasks/b.md"}
+var codePaths = []string{"engine/guard.go", "docs/playbook/works/a/spec.md", "docs/playbook/works/b/spec.md"}
 
 func TestCheckLandingVerifiesAMergeWhoseFeatureChainClearsAndWhoseTreeIsTheHeadsTree(t *testing.T) {
 	g, store := landed()
@@ -191,7 +191,7 @@ func TestCheckLandingRefusesARevisionGitMustNotBeGiven(t *testing.T) {
 // before, with the calls it made.
 func TestCheckStillClearsAPassiveHeadWithoutAskingForParentsMergeBasesOrTrees(t *testing.T) {
 	g, store := newFakeGitNone(), newFakeResults()
-	g.paths = []string{"odd/tasks/own-rdd.md"}
+	g.paths = []string{"docs/playbook/works/own-rdd/spec.md"}
 
 	got, err := app.New(g, store).Check(evidenceDir, "own-rdd", "HEAD")
 

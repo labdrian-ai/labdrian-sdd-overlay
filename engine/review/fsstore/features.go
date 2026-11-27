@@ -11,9 +11,9 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/app"
 )
 
-// Features says whether the working tree under root keeps features, which it does when odd/tasks or
-// odd/review-results is a directory in it, and lists the features that have a results directory, sorted (own-rdd T6a,
-// S6). It makes nothing and follows no link: a link or a file where odd, odd/tasks or odd/review-results should be a
+// Features says whether the working tree under root keeps features, which it does when odd/review-results is a
+// directory in it (docs/playbook/works is no mark: every project with the playbook has it), and lists the features that have a results directory, sorted (own-rdd T6a,
+// S6). It makes nothing and follows no link: a link or a file where odd or odd/review-results should be a
 // directory is ErrNotADirectory, and a link, a file or a name that is not a feature (review.CheckFeature) inside
 // odd/review-results is not a feature. It works by path on every platform: it only reads names, and whatever is done
 // with a name afterwards goes through Names, which walks to the directory as it always does.
@@ -22,16 +22,12 @@ func (s Store) Features(root string) (app.Features, error) {
 	if err != nil || !odd {
 		return app.Features{}, err
 	}
-	tasks, err := plainDirectory(filepath.Join(root, "odd", "tasks"))
-	if err != nil {
-		return app.Features{}, err
-	}
 	results := filepath.Join(root, review.ResultsDir)
 	kept, err := plainDirectory(results)
 	if err != nil {
 		return app.Features{}, err
 	}
-	features := app.Features{Tracked: tasks || kept}
+	features := app.Features{Tracked: kept}
 	if !kept {
 		return features, nil
 	}

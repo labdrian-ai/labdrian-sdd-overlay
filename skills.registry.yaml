@@ -202,16 +202,6 @@ skills:
         - claude
     lifecycle:
       updateStrategy: overlay-only
-  - id: odd-feature-doc
-    path: odd-feature-doc
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
   - id: test-first
     path: test-first
     source:

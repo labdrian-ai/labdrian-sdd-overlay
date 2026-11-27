@@ -15,7 +15,7 @@ import (
 var _ reviewreceipt.FeatureCatalog = Store{}
 
 // A feature's receipts are in odd/review-receipts/<feature>/ under the root openspec/ is found
-// under, beside the feature's task document odd/tasks/<feature>.md: Location says so, Write
+// under, beside the feature's work docs/playbook/works/<feature>/: Location says so, Write
 // puts the exact bytes there privately, and Read gives them back or says none are persisted.
 func TestAFeaturesReceiptsAreUnderOddReviewReceipts(t *testing.T) {
 	root := t.TempDir()

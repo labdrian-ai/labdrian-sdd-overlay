@@ -19,16 +19,11 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
 )
 
-const bgDoc = "## Tasks\n\n- [ ] T1 — S14 — delegated — designed — shaped: L5 — commit: -\n- [ ] T2 — S14 — delegated — not designed — commit: -\n" +
-	"- [ ] T6b1 — S14 — delegated — lettered and numbered — shaped: L5 — commit: -\n- [ ] T6b — S14 — delegated — prefix, not designed — commit: -\n" +
-	"- [ ] T1b — S20 — delegated — second subtask of the shaper entry of T1 — shaped: L5 — commit: -\n\n" +
-	"## Log\n\n- **L5** (2026-10-28, shaper): design\n"
-
 // bgSpec is the spec of the work f: U1 and U6b1 are units of its table, and U1b a later one; U2 is not one.
 const bgSpec = "# f\n\n## Units\n\n| # | Unit | Check | State |\n|---|---|---|---|\n| U1 | one | check | Pending |\n" +
 	"| U6b1 | lettered and numbered | check | Pending |\n| U1b | second part of U1 | check | Pending |\n\n## Done when\n\nall.\n"
 
-// bgBareRepo is a git repository whose docs/playbook/works/f/spec.md is bgSpec, whose odd/tasks/f.md is bgDoc and odd/goals/f.json is a goal of the feature f,
+// bgBareRepo is a git repository whose docs/playbook/works/f/spec.md is bgSpec, whose odd/goals/f.json is a goal of the feature f,
 // in a world of its own: HOME, XDG_STATE_HOME and XDG_CONFIG_HOME are under a temporary directory, so no
 // workflow, binding or chain outside it is read or written. Nothing is bound in it. It returns its root.
 func bgBareRepo(t *testing.T) string {
@@ -41,7 +36,7 @@ func bgBareRepo(t *testing.T) string {
 		t.Setenv(env, filepath.Join(base, dir))
 	}
 	root := fixtureRepo(t, "repo")
-	for rel, content := range map[string]string{"docs/playbook/works/f/spec.md": bgSpec, "odd/tasks/f.md": bgDoc, "odd/goals/f.json": memoryTestGoalJSON("proj-1", "f")} {
+	for rel, content := range map[string]string{"docs/playbook/works/f/spec.md": bgSpec, "odd/goals/f.json": memoryTestGoalJSON("proj-1", "f")} {
 		path := filepath.Join(root, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)

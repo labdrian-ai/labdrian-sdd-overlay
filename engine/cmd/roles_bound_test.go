@@ -83,6 +83,13 @@ func boundBuilderHop(t *testing.T) string {
 	return string(raw)
 }
 
+func requireStored(t *testing.T, got rolesRun) {
+	t.Helper()
+	if got.code != 0 || got.stderr != "" || !strings.Contains(got.stdout, "roles append: stored record at ") {
+		t.Fatalf("code=%d stdout=%q stderr=%q, want a stored record", got.code, got.stdout, got.stderr)
+	}
+}
+
 // bgRepoWithHop is bgRepo with the builder's first hop stored in the bound chain, so that 'roles resume' and 'roles next'
 // have a record to read.
 func bgRepoWithHop(t *testing.T) string {

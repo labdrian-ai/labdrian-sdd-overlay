@@ -6,8 +6,8 @@ import (
 )
 
 func TestSkillsNamedReturnsTheIdsABodyNamesInTheFormIdSkillInOrderOnce(t *testing.T) {
-	body := "Follow the `test-first` skill.\nRead the `odd-feature-doc` skill, then the `test-first` skill again.\n"
-	want := []string{"test-first", "odd-feature-doc"}
+	body := "Follow the `test-first` skill.\nRead the `go-testing` skill, then the `test-first` skill again.\n"
+	want := []string{"test-first", "go-testing"}
 	if got := SkillsNamed(body); !reflect.DeepEqual(got, want) {
 		t.Errorf("SkillsNamed = %v, want %v", got, want)
 	}

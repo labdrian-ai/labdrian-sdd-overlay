@@ -36,7 +36,7 @@
 //
 // ODD features: a review of ODD work belongs to no SDD change, so CaptureFeature
 // persists the same receipts, by the same rules, into the feature's folder,
-// odd/review-receipts/<feature>/ beside odd/tasks/<feature>.md (the sink's
+// odd/review-receipts/<feature>/ beside docs/playbook/works/<feature>/ (the sink's
 // Destination names which folder). With more than one active change, the hook
 // lets an acknowledgement through once every surviving approved receipt is
 // persisted byte-for-byte under one of those changes or in any feature folder

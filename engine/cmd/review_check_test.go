@@ -412,7 +412,7 @@ func TestCheckAsksForWhatTheCommitNeedsInTheOrderOfTheDesign(t *testing.T) {
 // commit (own-rdd T6b5, S6 d).
 func (w *reviewWorld) commitPassive(file string) string {
 	w.t.Helper()
-	overlaytest.WriteFile(w.t, w.root, "odd/tasks/"+file, "a task\n")
+	overlaytest.WriteFile(w.t, w.root, "docs/"+file, "a task\n")
 	w.git("add", "-A")
 	w.git("commit", "-q", "-m", "docs: "+file, "-m", "Risk: none")
 	return w.name("HEAD")

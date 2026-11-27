@@ -30,19 +30,6 @@ func BoundAppendRefusal(b BoundWorkflow, project, goal, chain string) string {
 		b.ID, b.Project, b.Goal, b.Chain)
 }
 
-// FeatureChainRefusal is the sentence that refuses a record of the chain named after its goal, when the goal is a
-// feature of the checkout (its document odd/tasks/<goal>.md exists) and no open workflow with a role chain binds
-// the checkout: 'workflow open' creates the workflow whose chain carries the hops of the feature. "" when b holds
-// the parent to a chain, when chain is not goal and when there is no document. The caller reads the disk and
-// passes hasDocument; the rule does no I/O.
-func FeatureChainRefusal(b BoundWorkflow, goal, chain string, hasDocument bool) string {
-	if b.Holds() || chain != goal || !hasDocument {
-		return ""
-	}
-	return fmt.Sprintf("odd/tasks/%s.md is a feature document: chain %s takes no hop of a feature: "+
-		"append the hops under the role chain of a workflow bound to this checkout", goal, goal)
-}
-
 // BoundReadRefusal is the sentence that refuses a read (resume or next) of the bound workflow's goal
 // under a chain that is not its role chain; "" for any other goal, the workflow's own chain, or a
 // workflow that does not hold the parent to a chain.

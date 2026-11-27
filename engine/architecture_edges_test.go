@@ -92,7 +92,7 @@ func TestModuleReachFollowsImportsThroughOtherPackages(t *testing.T) {
 }
 
 // The package that holds the hook entries the overlay writes into settings.json holds nothing that
-// decides about a tool call. It once reached the retired shaper for two strings (H27), and through it
+// decides about a tool call. It once reached a retired package for two strings (H27), and through it
 // the goal and strict-JSON packages; this keeps it from reaching the git adapter, which the plan of
 // H27 counted too. The ring guard cannot say it: an adapter may import a domain package.
 func TestSettingsDoesNotReachGit(t *testing.T) {

@@ -19,7 +19,6 @@ func TestReadmeStatesWhatReviewCheckAsksOfACommit(t *testing.T) {
 		"the first thing it lacks refuses it",
 		"a sweeper record that answers it",
 		"A passive commit",
-		"odd/tasks/, odd/review-results/ or odd/review-receipts/",
 	} {
 		if !strings.Contains(section, want) {
 			t.Errorf("the README entry of review check does not say %q", want)

@@ -24,7 +24,7 @@ func branchWorld() (*fakeGit, *fakeResults) {
 	g.standing = app.Standing{Branch: "feat/x", Default: "main", Commits: []string{headSHA, otherSHA}}
 	g.parents = map[string]string{headSHA: baseSHA, otherSHA: headSHA}
 	g.declares(otherSHA, "3")
-	store.tasks = true
+	store.kept = true
 	return g, store
 }
 
@@ -194,7 +194,7 @@ func TestNextUnreviewedNeverAsksForAPassiveCommit(t *testing.T) {
 		g.parents = map[string]string{headSHA: baseSHA, otherSHA: headSHA, thirdSHA: otherSHA}
 		g.declares(otherSHA, "none")
 		g.declares(thirdSHA, "3")
-		store.tasks = true
+		store.kept = true
 		sweptFor(t, store, "own-rdd", baseSHA, headSHA, 1)
 		sweptFor(t, store, "own-rdd", otherSHA, thirdSHA, 1)
 		reviewed(t, store, baseSHA, headSHA, 1)
@@ -301,7 +301,7 @@ func TestNextUnreviewedHasNothingToAskWhenThereIsNothingToReview(t *testing.T) {
 		setup func(t *testing.T, g *fakeGit, store *fakeResults)
 		git   []string // the calls of git: the ones that decide it and no more
 	}{
-		{"the tree keeps no features", func(t *testing.T, g *fakeGit, store *fakeResults) { store.tasks = false }, []string{"Locate " + evidenceDir}},
+		{"the tree keeps no features", func(t *testing.T, g *fakeGit, store *fakeResults) { store.kept = false }, []string{"Locate " + evidenceDir}},
 		{"HEAD is detached", func(t *testing.T, g *fakeGit, store *fakeResults) { g.standing = app.Standing{} }, []string{"Locate " + evidenceDir, "Standing"}},
 		{"HEAD is on the default branch", func(t *testing.T, g *fakeGit, store *fakeResults) {
 			g.standing = app.Standing{Branch: "main", Default: "main"}

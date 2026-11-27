@@ -112,12 +112,12 @@ func TestCheckDoesNotTreatAsPassiveACommitWhoseTrailerIsNotRiskNone(t *testing.T
 		want  error
 	}{
 		{"a trailer that names an item", func(g *fakeGit) {
-			g.paths = []string{"odd/tasks/own-rdd.md"}
+			g.paths = []string{"docs/playbook/works/own-rdd/spec.md"}
 			g.declares(headSHA, "3")
 		}, review.ErrNoSweep},
 		{"a trailer that names two items", func(g *fakeGit) { g.declares(headSHA, "2,4") }, review.ErrNoSweep},
 		{"a trailer that is missing", func(g *fakeGit) {
-			g.paths = []string{"odd/tasks/own-rdd.md"}
+			g.paths = []string{"docs/playbook/works/own-rdd/spec.md"}
 			g.messages, g.trailers = map[string]string{}, map[string][]review.Trailer{}
 		}, review.ErrRiskTrailer},
 	} {
@@ -141,7 +141,7 @@ func TestCheckStillHoldsTheStoredReviewOfAPassiveHead(t *testing.T) {
 	// The results the helpers store bind the paths of changedPaths, so the commit is made passive by making those paths the
 	// ones of the commit.
 	saved := changedPaths
-	changedPaths = []string{"odd/tasks/own-rdd.md"}
+	changedPaths = []string{"docs/playbook/works/own-rdd/spec.md"}
 	t.Cleanup(func() { changedPaths = saved })
 	passive := func(g *fakeGit) {
 		g.declares(headSHA, "none")

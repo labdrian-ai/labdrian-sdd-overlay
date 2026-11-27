@@ -1,21 +1,19 @@
 package skills
 
-// Checks of the two overlay skills that the shaper, the builder and delivery follow in place of
-// gentle's SDD skills (C15, S1 and S2), read from the repository the way role_chain_artifact_test.go
-// reads the role-chain skill: odd-feature-doc, the format of odd/tasks/<feature>.md and the part each
-// role plays in it, and test-first, the RED -> GREEN -> REFACTOR rule of the builder. Their registry
+// Checks of the overlay skill that the builder follows in place of gentle's SDD skills (C15, S2), read from the
+// repository the way role_chain_artifact_test.go reads the role-chain skill: test-first, the RED -> GREEN -> REFACTOR
+// rule of the builder. Their registry
 // entries are checked in odd_role_skills_registry_test.go, and the role bodies that cite them in
 // role_agents_artifact_test.go.
 
 import (
-	"fmt"
 	"reflect"
 	"strings"
 	"testing"
 )
 
 // oddRoleSkills are the two skills, by the name of their directory.
-var oddRoleSkills = []string{"odd-feature-doc", "test-first"}
+var oddRoleSkills = []string{"test-first"}
 
 // oddRoleSkillFile reads skills/<name>/SKILL.md: the whole file, its frontmatter and its body.
 func oddRoleSkillFile(t *testing.T, name string) (whole, frontmatter, body string) {
@@ -89,34 +87,8 @@ func TestOddRoleSkillsAreNamedForTheirDirectoryAndOpenTheirDescriptionWithTheTri
 	}
 }
 
-// oddFeatureDocBodyBound is the body bound of odd-feature-doc alone, in estimated tokens. The body is
-// all duties and formats: every reword that saved bytes lost a rule (L49/L50 rounds of odd/tasks/
-// labdrian-orchestrator-opencode.md), so it cannot stay at the 700 the linter recommends. 700 is the
-// linter's recommended warning (`body-recommended`) and 1000 its hard error (engine/skills/lint.go:42-44);
-// this skill takes 750, still under the hard error. The warning alone blocks nothing outside the tests
-// (skills/app/lint.go:23-31: warnings are advisory), so `skills lint` still exits 0 above 700.
-const oddFeatureDocBodyBound = 750
-
-// oddRoleSkillBodyBound is the body bound of an odd role skill: the linter's recommended 700, except
-// odd-feature-doc's.
-func oddRoleSkillBodyBound(name string) int {
-	if name == "odd-feature-doc" {
-		return oddFeatureDocBodyBound
-	}
-	return BodyRecommendedTokens
-}
-
-// isRecommendedTokenWarning reports whether w is the `body-recommended` finding about the token count
-// of the body, and no other finding of that rule.
-func isRecommendedTokenWarning(w Warning) bool {
-	return w.Rule == "body-recommended" &&
-		strings.HasPrefix(w.Msg, "body is an estimated ") &&
-		strings.HasSuffix(w.Msg, fmt.Sprintf(" tokens, exceeds the recommended budget of %d", BodyRecommendedTokens))
-}
-
-// Each skill is within its lint budget: no hard error, no warning other than the body-recommended one
-// of the skill whose bound is raised, and a body within oddRoleSkillBodyBound, so that a role agent
-// loads a short file.
+// Each skill is within its lint budget: no hard error, no warning and a body within the linter's recommended
+// bound, so that a role agent loads a short file.
 func TestOddRoleSkillsAreWithinTheLintBudget(t *testing.T) {
 	for _, name := range oddRoleSkills {
 		t.Run(name, func(t *testing.T) {
@@ -126,12 +98,9 @@ func TestOddRoleSkillsAreWithinTheLintBudget(t *testing.T) {
 				t.Errorf("hard lint error: %v", err)
 			}
 			for _, w := range warnings {
-				if isRecommendedTokenWarning(w) && oddRoleSkillBodyBound(name) > BodyRecommendedTokens {
-					continue
-				}
 				t.Errorf("lint warning [%s]: %s", w.Rule, w.Msg)
 			}
-			if tokens, bound := EstimateBodyTokens(body), oddRoleSkillBodyBound(name); tokens > bound {
+			if tokens, bound := EstimateBodyTokens(body), BodyRecommendedTokens; tokens > bound {
 				t.Errorf("the body is an estimated %d tokens, want at most %d", tokens, bound)
 			}
 		})
@@ -150,84 +119,6 @@ func TestOddRoleSkillsCarryNoGentleMarkerAndNameNoSDDArtifact(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-// odd-feature-doc gives the format of odd/tasks/<feature>.md (C15, S1): the four parts in their order,
-// the header, the specs that quote the user, the one line of a task, and the Log that only grows.
-func TestOddFeatureDocSkillGivesTheFormatOfTheDocument(t *testing.T) {
-	_, _, body := oddRoleSkillFile(t, "odd-feature-doc")
-	headings, under := roleChainSections(body)
-	if want := []string{"Activation Contract", "Hard Rules", "Decision Gates", "Output Contract"}; !reflect.DeepEqual(headings, want) {
-		t.Errorf("the sections of the skill = %v, want %v", headings, want)
-	}
-	if !strings.Contains(under["Activation Contract"], "`odd/tasks/<feature>.md`") {
-		t.Error("the Activation Contract must name `odd/tasks/<feature>.md`")
-	}
-	assertRules(t, "odd-feature-doc", "Hard Rules", under["Hard Rules"], []oddRule{
-		{"reads the document up to the Log before acting", []string{"Read the document up to `## Log` before acting", "report which `S#` you covered"}},
-		{"has four parts in order and no other", []string{"Four parts, in this order and no other: a header, `## Specs`, `## Tasks`, `## Log`."}},
-		{"has a header of the objective, the branch, the strategy and the runner", []string{"Header, two or three lines (contents: `references/format.md`)."}},
-		{"quotes the user in each spec", []string{"quoted verbatim, in the user's language", "Never summarize a quote", "never add a requirement the user did not ask for", "mark an assumption as an assumption"}},
-		{"has one line per task with its S#, route and commit", []string{"One line per task", "commit `-` until the task is committed", "`references/format.md`"}},
-		{"marks a task the shaper designed with one segment before the commit (own-rdd S14)", []string{"`shaped: L<n>`", "only while the Log has exactly one such entry", "only the shaper writes it", "a task nobody designed has none"}},
-		{"removes the mark when a task is reopened (own-rdd S14, D4)", []string{"Reopening a task removes its `shaped: L<n>` segment", "only the shaper puts it back"}},
-		{"keeps the Log append-only with L1 the request", []string{"The Log is append-only", "`L1` is the user's request, verbatim", "`- **L<n>** (<date>, <who>): ...`", "Never edit, reorder or delete an entry"}},
-		{"treats a requirement change as a new entry, one spec and one task", []string{"A requirement change: append the user's words to the Log, rewrite only the affected `S#`, reopen only its task."}},
-		{"checks a task off only after observing it", []string{"Check a task off only after you observed its outcome and its checks."}},
-	})
-}
-
-// odd-feature-doc says what each role writes in the document and what it never touches (C15, S1): the
-// shaper writes the specs and the tasks, the builder checks off its tasks and appends its evidence to the
-// Log, delivery closes the document in place with a last entry. No other role has a part.
-func TestOddFeatureDocSkillGivesEachRoleItsPart(t *testing.T) {
-	_, _, body := oddRoleSkillFile(t, "odd-feature-doc")
-	_, under := roleChainSections(body)
-	gates := under["Decision Gates"]
-	if !strings.Contains(gates, "Write only the part of your role.") {
-		t.Error("the Decision Gates must tell a role to write only its own part")
-	}
-	header, rows := oddSkillTable(gates)
-	if want := []string{"Role", "Writes", "Never"}; !reflect.DeepEqual(header, want) {
-		t.Fatalf("the columns of the table = %v, want %v", header, want)
-	}
-	var roles []string
-	byRole := map[string][]string{}
-	for _, row := range rows {
-		if len(row) != 3 {
-			t.Fatalf("the row %v has %d cells, want 3", row, len(row))
-		}
-		roles = append(roles, row[0])
-		byRole[row[0]] = row
-	}
-	if want := []string{"shaper", "builder", "delivery", "foreman"}; !reflect.DeepEqual(roles, want) {
-		t.Fatalf("the roles of the table = %v, want %v", roles, want)
-	}
-	for _, part := range []struct {
-		role          string
-		writes, never []string
-	}{
-		{"shaper",
-			[]string{"the header", "`## Specs`", "`## Tasks` with every box open", "`L1`, the request exactly as the prompt quotes it", "`shaped: L<n>` on each task it designed", "the Log entry `(<date>, shaper)` holding its design"},
-			[]string{"check a box", "write code", "mark a task it did not design"}},
-		{"builder",
-			[]string{"unless its brief keeps it off the document", "`[x]` and the commit on each finished task", "one Log entry", "the `S#` covered", "the commands run with their exact results", "the `test-first` table"},
-			[]string{"edit a spec", "an earlier entry", "write or change a `shaped:` segment"}},
-		{"delivery",
-			[]string{"one final Log entry with the state at close", "unfinished tasks and missing artifacts named as unfinished"},
-			[]string{"copy, move or rewrite the document", "write or change a `shaped:` segment"}},
-	} {
-		for _, fragment := range part.writes {
-			if !strings.Contains(byRole[part.role][1], fragment) {
-				t.Errorf("what the %s writes must say %q; got %q", part.role, fragment, byRole[part.role][1])
-			}
-		}
-		for _, fragment := range part.never {
-			if !strings.Contains(byRole[part.role][2], fragment) {
-				t.Errorf("what the %s never does must say %q; got %q", part.role, fragment, byRole[part.role][2])
-			}
-		}
 	}
 }
 
@@ -306,10 +197,6 @@ func TestOddRoleSkillsAreDeployedByTheSkillRoutesToClaude(t *testing.T) {
 			}
 		}
 		want := []ManifestRow{{Path: path, Tag: "custom"}}
-		if name == "odd-feature-doc" {
-			// the worked examples moved out of the body live in references/format.md (T18, review of b2575e8d)
-			want = append(want, ManifestRow{Path: name + "/references/format.md", Tag: "custom"})
-		}
 		if !reflect.DeepEqual(found, want) {
 			t.Errorf("rows of %s/ = %+v, want exactly %+v", name, found, want)
 			continue
@@ -337,7 +224,7 @@ func TestOddRoleSkillsAreDeployedByTheSkillRoutesToClaude(t *testing.T) {
 
 // test-first asks for one table of evidence (C15, S2): a row for each task and a cell for the safety net,
 // RED, GREEN and REFACTOR, each the command that was run and its exact result. The table goes in the
-// Log entry of the task, where odd-feature-doc has the builder put it, and a task done without a
+// Log entry of the task, and a task done without a
 // failing test first fails.
 func TestTestFirstSkillReportsItsEvidenceInATable(t *testing.T) {
 	_, _, body := oddRoleSkillFile(t, "test-first")

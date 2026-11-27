@@ -418,8 +418,8 @@ func (c *fakeCopies) Reset(repo app.Repository, side string) (string, error) {
 // moment before: the fake stores that writer's file under the name, so the next listing shows it.
 type fakeResults struct {
 	files map[string]map[string][]byte // feature -> name -> content
-	// tasks says that the tree has odd/tasks, which makes it one that keeps features even with no result stored.
-	tasks bool
+	// kept says that the tree has odd/review-results, which makes it one that keeps features even with no result stored.
+	kept  bool
 	fail  map[string]error
 	calls []string
 	races int
@@ -477,7 +477,7 @@ func (r *fakeResults) Features(root string) (app.Features, error) {
 	if err := r.fail["Features"]; err != nil {
 		return app.Features{}, err
 	}
-	features := app.Features{Tracked: r.tasks || len(r.files) > 0}
+	features := app.Features{Tracked: r.kept || len(r.files) > 0}
 	for name := range r.files {
 		features.Names = append(features.Names, name)
 	}

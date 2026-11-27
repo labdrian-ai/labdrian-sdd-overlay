@@ -1,7 +1,7 @@
 package skills_test
 
-// The registry entries of the two overlay skills that the shaper, the builder and delivery follow
-// (C15, S5): odd-feature-doc and test-first. They need the YAML registry the program reads, which package
+// The registry entry of the overlay skill that the builder follows
+// (C15, S5): test-first. They need the YAML registry the program reads, which package
 // skills cannot import; the text of the skills and their manifest rows are checked in
 // odd_role_skills_artifact_test.go.
 
@@ -27,7 +27,7 @@ func TestOddRoleSkillsAreRegisteredAsGlobalOverlaySkillsForClaude(t *testing.T) 
 	if err != nil {
 		t.Fatalf("parsing the registry of the repository: %v", err)
 	}
-	for _, id := range []string{"odd-feature-doc", "test-first"} {
+	for _, id := range []string{"test-first"} {
 		t.Run(id, func(t *testing.T) {
 			var found []skills.Entry
 			for _, entry := range reg.Skills {

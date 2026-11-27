@@ -176,7 +176,7 @@ const (
 
 // Check makes every check, in the order a report lists them: the binary; the two base hooks,
 // whose absence is a failure; the families added later (the sync-trigger, the review receipt, the
-// shaper clearance guard, the projection hooks, the approve guard, the review stop-hook, and the builder guard), whose
+// projection hooks, the approve guard, the review stop-hook, and the builder guard), whose
 // absence is a warning; the contract; and, when the request names a directory, the registry of the
 // project there.
 //
@@ -408,7 +408,7 @@ func checkRegistryRefreshHook(s loadedSettings, binaryPath string) Check {
 // is missing or drifted warns with the remediation, settings that cannot be read fail, the note asks
 // for a restart because Claude Code loads its hooks when it starts, and even installed it is a speed
 // bump, which the note says. What a missing guard costs is said in the note: a builder can be launched
-// on a task the shaper did not design. A missing engine binary also lets the launch through, and the
+// on a unit that no work spec holds. A missing engine binary also lets the launch through, and the
 // binary check of this report says so (own-rdd S14, L39 D2).
 func checkBuilderGuard(s loadedSettings, binaryPath string) Check {
 	label := `hook: PreToolUse matcher="Agent" (builder guard)`

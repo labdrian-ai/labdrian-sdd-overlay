@@ -153,10 +153,6 @@ func fenceRun(line string) (run, info string) {
 	return trimmed[:n], trimmed[n:]
 }
 
-// ValidFeature is whether name is a work name as a citation spells it: the directory of
-// docs/playbook/works/<name>/spec.md.
-func ValidFeature(name string) bool { return featureName.MatchString(name) }
-
 // Decide says whether the builder may be launched on units of the work spec at path, the resolved
 // absolute path that its reasons name. Each unit must be exactly one row of the ## Units table. The first
 // unit that fails is named. The Reason is empty when every unit passes.

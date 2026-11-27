@@ -2,7 +2,7 @@ package fsstore_test
 
 // What the stop hook reads of a working tree before it asks git anything (own-rdd T6a, S6): whether the tree keeps
 // features at all, because the hook is installed for every repository of the machine and must say nothing in one that
-// has no odd/tasks or odd/review-results, and which features have a results directory, because every one of those
+// has no odd/review-results, and which features have a results directory, because every one of those
 // directories holds reviews of the branch.
 
 import (
@@ -26,7 +26,8 @@ func TestFeaturesSaysWhetherTheTreeKeepsFeaturesAndListsTheOnesWithResults(t *te
 	}{
 		{name: "a tree with no odd directory keeps no features", dirs: []string{"engine"}, want: app.Features{}},
 		{name: "odd without tasks or results keeps none either", dirs: []string{"odd"}, want: app.Features{}},
-		{name: "odd/tasks alone is a tree that keeps features, with no results yet", dirs: []string{"odd/tasks"}, want: app.Features{Tracked: true}},
+		{name: "docs/playbook/works alone is no mark of a tree that keeps features", dirs: []string{"docs/playbook/works"}, want: app.Features{}},
+		{name: "odd/tasks alone is history and keeps none", dirs: []string{"odd/tasks"}, want: app.Features{}},
 		{
 			name: "every directory of odd/review-results is a feature, by name",
 			dirs: []string{"odd/review-results/own-rdd", "odd/review-results/another"}, files: map[string]string{"odd/review-results/README.md": "x"},
@@ -74,7 +75,7 @@ func TestFeaturesRefusesALinkOrAFileWhereADirectoryBelongs(t *testing.T) {
 		setup func(t *testing.T, root string)
 	}{
 		{"odd is a link", func(t *testing.T, root string) {
-			if err := os.MkdirAll(filepath.Join(root, "elsewhere", "tasks"), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Join(root, "elsewhere", "results"), 0o755); err != nil {
 				t.Fatalf("setup: %v", err)
 			}
 			if err := os.Symlink("elsewhere", filepath.Join(root, "odd")); err != nil {

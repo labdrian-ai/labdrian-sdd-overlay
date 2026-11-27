@@ -17,7 +17,7 @@ const maxFeatureBytes = 100
 
 // CheckFeature refuses a feature that is not a single safe path segment, and returns nil for one that is:
 // 1 to 100 characters, each a letter or digit of ASCII, '.', '_' or '-', starting with a letter or a digit,
-// and holding no "..". That is every name the feature documents of odd/tasks/ have, and nothing that is a
+// and holding no "..". That is every name the works of docs/playbook/works/ have, and nothing that is a
 // separator, a way up, an absolute path, a hidden or option-like name, or a character a shell or a
 // terminal reads as something other than itself. A name it refuses is named in the error, which wraps
 // ErrInvalidFeature.

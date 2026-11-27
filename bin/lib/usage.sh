@@ -322,8 +322,8 @@ Commands:
                                              (CI runs it as review anchor --merge HEAD on every pull request and
                                              every push to main): the merge must have exactly two parents, the first
                                              the base and the second the head of the pull request, and they exactly
-                                             one merge base, or it is refused; the features are the feature documents
-                                             odd/tasks/NAME.md that the commits the pull request adds change, and a
+                                             one merge base, or it is refused; the features are the work specs
+                                             docs/playbook/works/NAME/spec.md that the commits the pull request adds change, and a
                                              merge that changes none passes as no-feature; the merge is reviewed when
                                              one feature's chain clears (checked as review check --base does), and
                                              then the tree of the merge must equal the tree of the head, or it is

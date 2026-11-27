@@ -472,7 +472,7 @@ func TestClaudeUninstallRemovesTheReviewStopHookAndKeepsForeignStopEntries(t *te
 }
 
 // The builder guard (own-rdd T11d, S14 g) is the PreToolUse entry on the Agent tool that denies a builder launch whose
-// task the shaper did not design. The adapter owns it as it owns every family: install writes it, status is partial
+// unit that no work spec holds. The adapter owns it as it owns every family: install writes it, status is partial
 // until install-hooks is run again on a machine that installed before it, update repairs a drift, and uninstall takes it
 // off and leaves the entries of other programs on the same matcher.
 

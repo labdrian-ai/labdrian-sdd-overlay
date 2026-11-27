@@ -5,11 +5,11 @@ An end-to-end harness for solo software engineering and product development with
 **What it gives you:**
 
 - **Role agents with one job each.** Four execution roles (builder, sweeper, reviewer, verifier) come from one source, `roles/<role>/body.md`, and are generated for Claude Code. The main session defines the work; the builder implements one unit of an accepted spec; the reviewer and the verifier check. See [How work flows](#how-work-flows).
-- **ODD feature documents.** Every substantial goal lives in `odd/tasks/<feature>.md`: Specs that quote the owner's words, Tasks with their commits, and an append-only Log of decisions and evidence (skill `odd-feature-doc`).
+- **Plans in works.** Every substantial change lives in `docs/playbook/works/<work>/`: a `spec.md` with its units and a `decisions.md` with the owner's words; `odd/tasks/` is history (playbook-v5-convergence-5).
 - **Its own review lifecycle.** `labdrian review bind`, `record`, `exempt` and `check` review each commit on its own, store every result under `odd/review-results/`, and a Stop hook asks for the next commit no review covers. A commit's `Risk:` line decides whether a second, blind reviewer and an independent verifier run.
-- **Mechanical guards in hooks.** The builder guard denies a builder launch that cites no shaped task; gate-task injects the minimalism, OO-quality and anti-generic-design contracts into the agents that write code; the approve guard keeps skill approvals a human act.
+- **Mechanical guards in hooks.** The builder guard denies a builder launch that cites no unit of a work spec; gate-task injects the minimalism, OO-quality and anti-generic-design contracts into the agents that write code; the approve guard keeps skill approvals a human act.
 - **One deploy to Claude Code.** `labdrian apply` deploys skills, agents and contracts to Claude Code, with per-target backups, named releases and rollback.
-- **gentle-ai is a vendor source, on its way to optional.** Its skills are consumed through the `upstream`/`main` overlay, so a `gentle-ai sync` never clobbers local changes. The own review lifecycle (`odd/tasks/own-rdd.md`) is replacing its native review, the last part this project still leans on.
+- **gentle-ai is a vendor source, on its way to optional.** Its skills are consumed through the `upstream`/`main` overlay, so a `gentle-ai sync` never clobbers local changes. The own review lifecycle is replacing its native review, the last part this project still leans on.
 
 ## Quick start — clone, then `labdrian tui` from anywhere
 
@@ -625,8 +625,7 @@ overlay review <verb>
         sweep fired; the first thing it lacks refuses it
         (exit 1, the reason on stderr, nothing on stdout), and a commit that lacks only its review is refused
         as it always was. A record that cannot be read or does not hold is refused with its path. A passive commit
-        (`Risk: none`, every changed path under `odd/tasks/, odd/review-results/ or odd/review-receipts/`,
-        nothing deleted or renamed) needs no record and is a link of the chain from its first parent; a result
+        (`Risk: none`) needs no record and is a link of the chain from its first parent; a result
         or an exemption that binds it is still held as above.
         stdout is one JSON object (head, outcome, results, and exemptions when one of them cleared the head).
         Nothing is stored. The verifier runs it before it closes the feature. With --base <rev>, the
@@ -709,11 +708,11 @@ overlay review <verb>
         GitHub prepares of the pull request into its base, and on every push to `main`. M must have exactly two
         parents, the first P (the base) and the second H (the head of the pull request), and P and H exactly one
         merge base B; a squash or rebase landing, or a direct push, is refused, never passed. The features are the
-        `<f>` of the paths `odd/tasks/<f>.md` (directly under `odd/tasks/`) among the paths of B..H, each once; a
+        `<f>` of the paths `docs/playbook/works/<f>/spec.md` among the paths of B..H, each once; a
         merge that changes none has no feature and passes with the outcome `no-feature`. Each feature is checked as
         `review check --feature <f> --base B --head H` checks it, every one also after one clears, and the merge is
         reviewed when at least one feature's chain clears: a chain that clears covers every commit of B..H. When none
-        clears it is refused with `no feature document the merge changes clears <B>..<H>: <f>: <reason>`, each
+        clears it is refused with `no work the merge changes clears <B>..<H>: <f>: <reason>`, each
         further feature joined with `; `. Once a chain clears, the tree of the merge must equal the tree of the head:
         equal is the outcome `verified`; a different tree is refused, because the branch did not hold P when it was
         merged (bringing the branch up to date adds commits that need their own records). stdout is one JSON object:
@@ -918,15 +917,6 @@ overlay workflow <verb>
         unavailable) and, when it is owned, the binding plus the bound workflow's classification
         and status (absent when its log is gone). A workflow store that cannot be read is
         reported in that section as data, not as an error.
-    goal-base --feature <f> [--project <id>]
-        Read-only: print the fields of the feature's Goal v3 that the engine knows, as one JSON line
-        {"version":3,"project_id":"<P>","goal_id":"<f>","memory_directive":{...}}. The directive is
-        the odd profile's memory default, the ceiling a goal may only narrow. <P> is --project, else the
-        last /-separated part of the project's shared identity, the one workflow create records for the
-        memory gate (the .longterm-mem-project file, the origin remote, the main checkout's directory
-        name). Whoever defines the feature copies these four fields into odd/goals/<f>.json and writes objective, scope,
-        constraints, non_goals, acceptance_criteria, runtime_scope and delivery_boundary. exit 0 printed, 2 refused (not a feature name, a project id
-        outside [A-Za-z0-9._-], an identity that cannot be read), 1 usage error.
     The lifecycle verbs print the resulting classification and state (or, for status, the
     current one) as JSON on stdout and report errors on stderr. Exit 0 on success, 2 on a
     refused or invalid operation (an illegal transition, a failed verify, non-owned on-disk
@@ -1282,7 +1272,7 @@ gentle-ai-overlay review stop-hook
     load it, because Claude Code reads hooks only at start and `status-hooks` reports degraded until the entry is in
     place. `uninstall-hooks` removes that entry and, on Stop, no other: an entry of another program stays.
     It asks for what the first commit with unfinished review steps misses, one commit and not the whole branch. In a
-    working tree that keeps features (odd/tasks or odd/review-results) with HEAD on a branch other than the default one
+    working tree that keeps features (odd/review-results) with HEAD on a branch other than the default one
     (origin/HEAD, else main, else master), it walks the first-parent line of the branch, from the commit the branch was
     made on, and blocks the stop for the first commit that misses anything `review check` asks of it. The commits are
     those of the branch that the default branch lacks and, when the branch tracks a local branch of another name (its
@@ -1296,8 +1286,7 @@ gentle-ai-overlay review stop-hook
     each thing the commit misses with the command that answers it: the `Risk:` trailer (`git commit --amend --trailer`
     when the commit is HEAD), `labdrian review sweep --feature <feature> --base <base> --head <head>`, `labdrian review
     record --role sweeper` for a sweep that fired, and the review, `labdrian review bind --base <base> --head <head>`, then record and verify the reviewer's
-    reply (or, for a commit that declares `Risk: none`, `review exempt`). A passive commit (`Risk: none`, every changed
-    path under odd/tasks/, odd/review-results/ or odd/review-receipts/, nothing deleted or renamed) needs nothing, so a
+    reply (or, for a commit that declares `Risk: none`, `review exempt`). A passive commit (`Risk: none`) needs nothing, so a
     passive commit is never asked. A commit is reviewed when a stored result or an exemption that binds a commit, of any
     feature, reads back and holds to git as `review check` holds it, whatever its outcome: a result that blocks counts
     as a review of the commit, and `review check` is what judges how the reviews turned out. So the review is asked for

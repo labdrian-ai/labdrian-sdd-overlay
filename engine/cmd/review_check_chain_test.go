@@ -410,7 +410,7 @@ func TestCheckClearsABranchMadeOnAMainMergeThatMergedMainIn(t *testing.T) {
 func TestReviewAnchorClearsAMergeOfABranchMadeOnAMainMerge(t *testing.T) {
 	w := newCheckedWorld(t)
 	w.topicMadeOnAMainMerge("f")
-	overlaytest.WriteFile(t, w.root, "odd/tasks/f.md", "a feature\n")
+	overlaytest.WriteFile(t, w.root, "docs/playbook/works/f/spec.md", "a feature\n")
 	w.git("add", "-A")
 	w.git("commit", "-q", "-m", "docs: f", "-m", "Risk: none")
 	w.git("checkout", "-q", "main")

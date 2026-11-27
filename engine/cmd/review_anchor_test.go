@@ -25,7 +25,7 @@ func (w *reviewWorld) recordFeature(feature, base, head string) {
 
 // reviewedBranch makes the branch of a pull request on the commit the world is at, A: a code commit C, and, when
 // unreviewed is set, a second code commit E that no record covers; then the review of A..C and the sweeps under the
-// feature f, and last a passive commit D that adds odd/tasks/f.md and the records. It returns A and D and leaves the
+// feature f, and last a passive commit D that adds docs/playbook/works/f/spec.md and the records. It returns A and D and leaves the
 // world on main, still at A.
 func (w *reviewWorld) reviewedBranch(unreviewed bool) (a, d string) {
 	w.t.Helper()
@@ -37,7 +37,7 @@ func (w *reviewWorld) reviewedBranch(unreviewed bool) (a, d string) {
 	}
 	w.recordFeature("f", a, c)
 	w.sweepAll("f")
-	overlaytest.WriteFile(w.t, w.root, "odd/tasks/f.md", "a feature\n")
+	overlaytest.WriteFile(w.t, w.root, "docs/playbook/works/f/spec.md", "a feature\n")
 	w.git("add", "-A")
 	w.git("commit", "-q", "-m", "docs: f", "-m", "Risk: none")
 	d = w.name("HEAD")
@@ -87,7 +87,7 @@ func TestReviewAnchorVerifiesTheMergeOfABranchOfRiskNoneCommitsWithNoRecord(t *t
 	a := w.head
 	w.git("checkout", "-q", "-b", "feature")
 	w.commitMore("engine-change.txt") // a code commit that declares Risk: none
-	overlaytest.WriteFile(w.t, w.root, "odd/tasks/f.md", "a feature\n")
+	overlaytest.WriteFile(w.t, w.root, "docs/playbook/works/f/spec.md", "a feature\n")
 	w.git("add", "-A")
 	w.git("commit", "-q", "-m", "docs: f", "-m", "Risk: none")
 	d := w.name("HEAD")
@@ -149,7 +149,7 @@ func TestReviewAnchorNamesWhyTheChainIsRefused(t *testing.T) {
 
 	stdout, stderr, exits := w.run("", "anchor", "--merge", "HEAD")
 
-	want := "error: review anchor: no feature document the merge changes clears " + a + ".." + d + ": f: " + reason
+	want := "error: review anchor: no work the merge changes clears " + a + ".." + d + ": f: " + reason
 	if stdout != "" || stderr != want || !equalInts(exits, []int{1}) {
 		t.Errorf("stdout = %q, stderr = %q, exits = %v; want nothing, %q, [1]", stdout, stderr, exits, want)
 	}
