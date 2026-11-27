@@ -102,7 +102,7 @@ func TestBuildFileAndDirectoryGiveTheSameSession(t *testing.T) {
 
 func TestRunTableAndJSON(t *testing.T) {
 	var out, errb bytes.Buffer
-	if code := run([]string{fixture}, &out, &errb); code != 0 {
+	if code := run([]string{"sessions", fixture}, &out, &errb); code != 0 {
 		t.Fatalf("code %d: %s", code, errb.String())
 	}
 	for _, want := range []string{"session s1", "agent abc123 Explore", "TOTAL", "2m30s"} {
@@ -111,7 +111,7 @@ func TestRunTableAndJSON(t *testing.T) {
 		}
 	}
 	out.Reset()
-	if code := run([]string{"-json", fixture}, &out, &errb); code != 0 {
+	if code := run([]string{"sessions", "-json", fixture}, &out, &errb); code != 0 {
 		t.Fatalf("code %d: %s", code, errb.String())
 	}
 	var rep Report
@@ -129,7 +129,11 @@ func TestRunErrors(t *testing.T) {
 		t.Fatalf("no args: code %d, %q", code, errb.String())
 	}
 	errb.Reset()
-	if code := run([]string{"testdata/missing.jsonl"}, &out, &errb); code != 1 || errb.Len() == 0 {
+	if code := run([]string{"sessions"}, &out, &errb); code != 2 {
+		t.Fatalf("sessions without paths: code %d", code)
+	}
+	errb.Reset()
+	if code := run([]string{"sessions", "testdata/missing.jsonl"}, &out, &errb); code != 1 || errb.Len() == 0 {
 		t.Fatalf("missing: code %d, %q", code, errb.String())
 	}
 }
@@ -137,7 +141,7 @@ func TestRunErrors(t *testing.T) {
 func TestEmptyDirectoryPrintsEmptyReport(t *testing.T) {
 	dir := t.TempDir()
 	var out, errb bytes.Buffer
-	if code := run([]string{"-json", dir}, &out, &errb); code != 0 {
+	if code := run([]string{"sessions", "-json", dir}, &out, &errb); code != 0 {
 		t.Fatalf("code %d: %s", code, errb.String())
 	}
 	if !strings.Contains(out.String(), `"sessions": []`) {

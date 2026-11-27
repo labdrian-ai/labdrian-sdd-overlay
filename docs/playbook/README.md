@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [trysm-efficiency](works/trysm-efficiency/spec.md): measure first, then cut: a baseline of tokens, time, hook latency and context size, then only the cuts it justifies; U1 is done, the `tools/session-baseline` module; next unit is U2, the latency and size of hooks and verbs (trysm-efficiency-5).
+- [trysm-efficiency](works/trysm-efficiency/spec.md): measure first, then cut: a baseline of tokens, time, hook latency and context size, then only the cuts it justifies; U1 and U2 are done, the `tools/session-baseline` module (`sessions` and `hooks`); next unit is U3, run both and write `baseline.md` (trysm-efficiency-5).
 - Skills approval gate redesign, so an agent can approve some skills: to be defined with `/playbook:define` (playbook-v5-convergence-13). Until then an agent never runs `skills approve`.
 
 ## Closed works
