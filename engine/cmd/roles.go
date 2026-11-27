@@ -2,8 +2,7 @@ package main
 
 // roles subcommand: 'roles validate --file <path>', 'roles next --project
 // --goal --chain', 'roles resume --project --goal --chain', 'roles append
-// --project --goal --chain --stdin', and 'roles match-shaper --root
-// --handoff'. The internal hook verb 'roles builder-guard' (roles_builder_guard.go) is not one a person runs. Every other verb is read-only except append, which appends one
+// --project --goal --chain --stdin'. The internal hook verb 'roles builder-guard' (roles_builder_guard.go) is not one a person runs. Every other verb is read-only except append, which appends one
 // caller-supplied record to the role chain store. No verb launches an agent,
 // dispatches work, or grants execution authority; runtime-specific agent
 // adapters belong outside this package.
@@ -13,13 +12,11 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask/fsdoc"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/shaper"
 )
 
 // rolesAuthorityNote is printed on every roles command's successful output.
@@ -41,7 +38,7 @@ func runRolesCore(args []string, stdin io.Reader, stdout, stderr io.Writer, exit
 // is followed by a return, because tests inject a non-terminating exit.
 func runRolesIn(workingDir func() (string, error), args []string, stdin io.Reader, stdout, stderr io.Writer, exit func(int), evidence evidenceCheck) {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "error: roles requires a verb: validate, next, resume, append, match-shaper")
+		fmt.Fprintln(stderr, "error: roles requires a verb: validate, next, resume, append")
 		exit(1)
 		return
 	}
@@ -54,12 +51,10 @@ func runRolesIn(workingDir func() (string, error), args []string, stdin io.Reade
 		runRolesResume(workingDir, args[1:], stdout, stderr, exit)
 	case "append":
 		runRolesAppend(workingDir, args[1:], stdin, stdout, stderr, exit, evidence)
-	case "match-shaper":
-		runRolesMatchShaper(args[1:], stdout, stderr, exit)
 	case rolesBuilderGuardVerb:
 		runRolesBuilderGuard(args[1:], stdin, stdout, stderr, exit, fsdoc.Reader{Root: worktreeRoot})
 	default:
-		fmt.Fprintf(stderr, "error: roles: unknown verb %q (expected validate, next, resume, append, or match-shaper)\n", args[0])
+		fmt.Fprintf(stderr, "error: roles: unknown verb %q (expected validate, next, resume, or append)\n", args[0])
 		exit(1)
 	}
 }
@@ -265,8 +260,7 @@ func runRolesResume(workingDir func() (string, error), args []string, stdout, st
 }
 
 // runRolesAppend implements 'roles append --project --goal --chain --stdin'.
-// The record is accepted only from stdin, mirroring the shaper clearance
-// record command, so content never arrives through argv.
+// The record is accepted only from stdin, so content never arrives through argv.
 func runRolesAppend(workingDir func() (string, error), args []string, stdin io.Reader, stdout, stderr io.Writer, exit func(int), evidence evidenceCheck) {
 	fail := func(format string, a ...any) {
 		fmt.Fprintf(stderr, "error: roles append: "+format+"\n", a...)
@@ -356,57 +350,6 @@ func loadRolesChain(o rolesOpts) ([]roles.ChainRecord, error) {
 		return nil, err
 	}
 	return store.LoadChain(o.project, o.goal, o.chain)
-}
-
-// runRolesMatchShaper implements 'roles match-shaper --root --handoff'. It
-// loads a Shaper handoff strictly inside root using shaper's existing
-// contained-read helpers, then reports which of its version 3 roles (if any)
-// equal a member of the reusable-role vocabulary. It does not modify Shaper
-// handoff v3 semantics: the free-form roles list is left exactly as
-// authored.
-func runRolesMatchShaper(args []string, stdout, stderr io.Writer, exit func(int)) {
-	o, err := parseRolesArgs(args, false, []string{"--root", "--handoff"})
-	if err != nil {
-		fmt.Fprintf(stderr, "error: roles match-shaper: %v\n", err)
-		exit(1)
-		return
-	}
-	if !filepath.IsAbs(o.root) {
-		fmt.Fprintf(stderr, "error: roles match-shaper: --root must be an absolute path, got %q\n", o.root)
-		exit(1)
-		return
-	}
-	resolved, err := filepath.EvalSymlinks(o.root)
-	if err != nil {
-		fmt.Fprintf(stderr, "error: roles match-shaper: resolve --root: %v\n", err)
-		exit(1)
-		return
-	}
-	src, err := shaper.LoadHandoff(newContainedSource(), filepath.Clean(resolved), o.handoff)
-	if err != nil {
-		fmt.Fprintf(stderr, "error: roles match-shaper: %v\n", err)
-		exit(1)
-		return
-	}
-	type matchJSON struct {
-		Role              string `json:"role"`
-		Responsibility    string `json:"responsibility"`
-		MatchesVocabulary bool   `json:"matches_vocabulary"`
-	}
-	matches := []matchJSON{}
-	for _, r := range src.Handoff.Roles {
-		matches = append(matches, matchJSON{
-			Role:              r.Role,
-			Responsibility:    r.Responsibility,
-			MatchesVocabulary: roles.IsKnownRole(roles.Role(r.Role)),
-		})
-	}
-	out := struct {
-		HandoffVersion int         `json:"handoff_version"`
-		Matches        []matchJSON `json:"matches"`
-		Authority      string      `json:"authority"`
-	}{HandoffVersion: src.Handoff.Version, Matches: matches, Authority: rolesAuthorityNote}
-	writeRolesJSON(stdout, stderr, out, exit)
 }
 
 func rolesToStrings(rs []roles.Role) []string {

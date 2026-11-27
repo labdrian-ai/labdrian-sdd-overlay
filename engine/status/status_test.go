@@ -29,7 +29,6 @@ const (
 	labelAgent      = `hook: PreToolUse matcher="Agent" (gate-task)`
 	labelSession    = "hook: SessionEnd (sync-trigger)"
 	labelReceipt    = `hook: PreToolUse matcher="Bash" (review-receipt)`
-	labelShaper     = "guard: shaper clearance record (PreToolUse + permissions.deny)"
 	labelProj       = "hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence)"
 	labelApprove    = "guard: skills approve (PreToolUse Bash + file tools)"
 	labelStop       = "hook: Stop (review stop-hook)"
@@ -241,7 +240,7 @@ func commandsOf(entry interface{}) string {
 
 func TestACompleteInstallIsHealthyAndReportsEveryCheckInOrder(t *testing.T) {
 	report := complete(t).check()
-	want := []string{labelBinary, labelPrompt, labelAgent, labelSession, labelReceipt, labelShaper, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh, labelCodegraphPrompt, labelContract, labelRegistry}
+	want := []string{labelBinary, labelPrompt, labelAgent, labelSession, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh, labelCodegraphPrompt, labelContract, labelRegistry}
 	if got := report.labels(); strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("checks\n got: %q\nwant: %q", got, want)
 	}
@@ -250,7 +249,6 @@ func TestACompleteInstallIsHealthyAndReportsEveryCheckInOrder(t *testing.T) {
 			t.Errorf("%s: %v %q, want OK", c.Label, c.Level, c.Note)
 		}
 	}
-	wantCheck(t, report.named(t, labelShaper), OK, "installed; "+wantSpeedBump)
 	wantCheck(t, report.named(t, labelProj), OK, "installed; "+restart+" if this session started earlier")
 	wantCheck(t, report.named(t, labelApprove), OK, "installed; "+wantSpeedBump+"; "+restart+" if this session started earlier")
 	wantCheck(t, report.named(t, labelStop), OK, "installed; "+restart+" if this session started earlier")
@@ -371,7 +369,7 @@ func TestSettingsThatCannotBeReadFailEveryCheckThatLooksAtThem(t *testing.T) {
 	w.settings.errs[settingsPath] = errors.New("invalid JSON: boom")
 	report := w.check()
 	note := "cannot read " + settingsPath + ": invalid JSON: boom"
-	for _, label := range []string{labelPrompt, labelAgent, labelSession, labelReceipt, labelShaper, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh} {
+	for _, label := range []string{labelPrompt, labelAgent, labelSession, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh} {
 		wantCheck(t, report.named(t, label), Fail, note)
 	}
 	wantCheck(t, report.named(t, labelBinary), OK, "")
@@ -389,7 +387,6 @@ func TestSettingsWithNothingInThemFailTheTwoBaseHooksAndWarnOfTheOthers(t *testi
 	wantCheck(t, report.named(t, labelAgent), Fail, absent)
 	wantCheck(t, report.named(t, labelSession), Warn, absent+"; "+wantRemediation)
 	wantCheck(t, report.named(t, labelReceipt), Warn, absent+"; "+wantRemediation)
-	wantCheck(t, report.named(t, labelShaper), Warn, absent+"; clearance recording is unguarded ("+wantSpeedBump+"); "+wantRemediation)
 	wantCheck(t, report.named(t, labelProj), Warn, absent+"; "+wantRemediation+"; "+restart)
 	wantCheck(t, report.named(t, labelApprove), Warn, absent+"; the agent can run skills approve unguarded ("+wantSpeedBump+"); "+wantRemediation+"; "+restart)
 	wantCheck(t, report.named(t, labelStop), Warn, absent+"; "+wantStopAdvice+"; "+wantRemediation+"; "+restart)
@@ -550,36 +547,6 @@ func TestAMissingFamilyIsOnlyWarnedOfWhileAMissingBaseHookFails(t *testing.T) {
 	w.editSettings(t, func(root map[string]interface{}) { dropHooks(root, "PreToolUse", "gate-task") })
 	if got := w.check().Outcome(); got != Failed {
 		t.Errorf("Outcome without the Agent hook = %v, want Failed", got)
-	}
-}
-
-func TestTheShaperGuardNamesWhatIsMissingAndIsOnlyWarnedOf(t *testing.T) {
-	cases := []struct {
-		name  string
-		strip func(root map[string]interface{})
-	}{
-		{"the guard hooks", func(root map[string]interface{}) { dropHooks(root, "PreToolUse", settings.LabdrianShaperGuardIdentity) }},
-		{"guard hooks of another binary are not ours", func(root map[string]interface{}) {
-			for _, e := range root["hooks"].(map[string]interface{})["PreToolUse"].([]interface{}) {
-				if strings.Contains(commandsOf(e), settings.LabdrianShaperGuardIdentity) {
-					e.(map[string]interface{})["hooks"].([]interface{})[0].(map[string]interface{})["command"] = "/usr/bin/other " + settings.LabdrianShaperGuardIdentity
-				}
-			}
-		}},
-		{"the deny rule", func(root map[string]interface{}) { delete(root, "permissions") }},
-		{"hooks disabled", func(root map[string]interface{}) { root["disableAllHooks"] = true }},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			w := complete(t)
-			w.editSettings(t, c.strip)
-			parts := settings.MissingShaperClearanceGuardParts(w.settings.docs[settingsPath].Root(), binaryPath)
-			if len(parts) == 0 {
-				t.Fatal("the settings are missing nothing; the case proves nothing")
-			}
-			wantCheck(t, w.check().named(t, labelShaper), Warn,
-				"missing "+strings.Join(parts, ", ")+"; clearance recording is unguarded against the model ("+wantSpeedBump+"); "+wantRemediation)
-		})
 	}
 }
 
@@ -765,7 +732,7 @@ func TestEveryHookIsMatchedByTheInstalledPathAndNotByTheIdentityAlone(t *testing
 	w.settings.docs["/other/.claude/settings.json"] = w.settings.docs[settingsPath]
 	report := Service{Files: w.files, Settings: w.settings, Blocks: testBlocks()}.Check(Request{Home: "/other", Cwd: project})
 	// The entries name /h/.claude/bin/gentle-ai-overlay; under another home that is not the binary.
-	for label, want := range map[string]Level{labelPrompt: Fail, labelAgent: Fail, labelSession: Warn, labelReceipt: Warn, labelShaper: Warn} {
+	for label, want := range map[string]Level{labelPrompt: Fail, labelAgent: Fail, labelSession: Warn, labelReceipt: Warn} {
 		if got := report.named(t, label).Level; got != want {
 			t.Errorf("%s of another binary = %v, want %v", label, got, want)
 		}

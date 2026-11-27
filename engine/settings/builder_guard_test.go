@@ -31,7 +31,7 @@ func TestBuilderGuardFamilyWritesOneAgentEntryThatNeverBlocks(t *testing.T) {
 func TestBuilderGuardIdentityIsItsOwn(t *testing.T) {
 	ids := []string{
 		LabdrianBuilderGuardIdentity, LabdrianReviewStopIdentity, LabdrianApproveGuardIdentity, LabdrianProjectionIdentity,
-		LabdrianShaperGuardIdentity, LabdrianReviewReceiptIdentity, LabdrianSyncTriggerIdentity, LabdrianMinimalismIdentity,
+		retiredClearanceGuardIdentity, LabdrianReviewReceiptIdentity, LabdrianSyncTriggerIdentity, LabdrianMinimalismIdentity,
 		LabdrianDesignIdentity,
 	}
 	for i, a := range ids {

@@ -8,7 +8,6 @@ var installedFamilies = []hookFamily{
 	designFamily,
 	syncTriggerFamily,
 	reviewReceiptFamily,
-	shaperGuardFamily,
 	projectionFamily,
 	approveGuardFamily,
 	reviewStopFamily,
@@ -32,11 +31,18 @@ var retiredFamilies = []hookFamily{
 	{identity: "--embedded-contract review-projection-contract"},
 }
 
+// prunedFamilies are the retired families whose entries Merge removes, because each runs a verb the
+// binary no longer has: an entry left in place fails on every call it matches. A family that still
+// runs something stays in retiredFamilies alone.
+var prunedFamilies = []hookFamily{
+	{identity: retiredClearanceGuardIdentity},
+}
+
 // ownedByAFamily reports whether a hook entry belongs to any family, installed or retired, for the
 // binary at hookCommand. Identity is the family's shape, the binary path together with its token,
 // not merely any entry that references the same binary path.
 func ownedByAFamily(e interface{}, hookCommand string) bool {
-	for _, families := range [][]hookFamily{installedFamilies, retiredFamilies} {
+	for _, families := range [][]hookFamily{installedFamilies, retiredFamilies, prunedFamilies} {
 		for _, family := range families {
 			if family.owns(e, hookCommand) {
 				return true
@@ -48,8 +54,8 @@ func ownedByAFamily(e interface{}, hookCommand string) bool {
 
 // mergeHooks inserts our hook entries if not already present. Returns true if any change was made.
 // Each family is put in place as its upkeep says, so a family that keeps what is installed adds
-// only what is missing and one that repairs makes itself exact; the permissions.deny backstop of
-// the shaper clearance guard is added beside them.
+// only what is missing and one that repairs makes itself exact; the entries and the permissions.deny
+// rule of the retired clearance guard are pruned.
 //
 // Identity matching is entirely by family (hookFamily.owns): dropping a family's support means
 // moving it from installedFamilies to retiredFamilies, and Merge simply stops writing it while
@@ -62,8 +68,7 @@ func mergeHooks(root map[string]interface{}, hookCommand string) bool {
 			changed = true
 		}
 	}
-	// A speed bump, not a security boundary.
-	if addClearanceDenyRule(root) {
+	if pruneRetiredClearanceGuard(root, hooks, hookCommand) {
 		changed = true
 	}
 	if wrapCodegraphPrompt(hooks, hookCommand) {
@@ -73,20 +78,65 @@ func mergeHooks(root map[string]interface{}, hookCommand string) bool {
 	return changed
 }
 
-// addClearanceDenyRule puts ShaperClearanceDenyRule in permissions.deny, creating the permissions
-// object and the list if they are not there (a permissions value that is not an object is replaced).
-// Returns true if the rule was added.
-func addClearanceDenyRule(root map[string]interface{}) bool {
-	if hasDenyRule(root, ShaperClearanceDenyRule) {
-		return false
+// pruneRetiredClearanceGuard removes the entries of prunedFamilies and the retired clearance deny rule
+// from an older install. Returns true if anything was removed.
+func pruneRetiredClearanceGuard(root, hooks map[string]interface{}, hookCommand string) bool {
+	changed := false
+	if entries, ok := hooks["PreToolUse"].([]interface{}); ok {
+		kept := make([]interface{}, 0, len(entries))
+		for _, e := range entries {
+			if !ownedByPrunedFamily(e, hookCommand) {
+				kept = append(kept, e)
+			}
+		}
+		if len(kept) != len(entries) {
+			hooks["PreToolUse"] = kept
+			changed = true
+		}
 	}
+	if removeDenyRule(root, retiredClearanceDenyRule) {
+		changed = true
+	}
+	return changed
+}
+
+func ownedByPrunedFamily(e interface{}, hookCommand string) bool {
+	for _, family := range prunedFamilies {
+		if family.owns(e, hookCommand) {
+			return true
+		}
+	}
+	return false
+}
+
+// removeDenyRule takes rule out of permissions.deny, dropping the list and the permissions object when
+// that leaves them empty. Returns true if the rule was there.
+func removeDenyRule(root map[string]interface{}, rule string) bool {
 	perms, ok := root["permissions"].(map[string]interface{})
 	if !ok {
-		perms = map[string]interface{}{}
-		root["permissions"] = perms
+		return false
 	}
-	deny, _ := perms["deny"].([]interface{})
-	perms["deny"] = append(deny, ShaperClearanceDenyRule)
+	deny, ok := perms["deny"].([]interface{})
+	if !ok {
+		return false
+	}
+	var kept []interface{}
+	for _, r := range deny {
+		if r != rule {
+			kept = append(kept, r)
+		}
+	}
+	if len(kept) == len(deny) {
+		return false
+	}
+	if len(kept) == 0 {
+		delete(perms, "deny")
+	} else {
+		perms["deny"] = kept
+	}
+	if len(perms) == 0 {
+		delete(root, "permissions")
+	}
 	return true
 }
 
@@ -134,25 +184,8 @@ func removeHooks(root map[string]interface{}, hookCommand string) bool {
 		}
 	}
 
-	if perms, ok := root["permissions"].(map[string]interface{}); ok {
-		if deny, ok := perms["deny"].([]interface{}); ok {
-			var kept []interface{}
-			for _, r := range deny {
-				if r == ShaperClearanceDenyRule {
-					changed = true
-					continue
-				}
-				kept = append(kept, r)
-			}
-			if len(kept) == 0 {
-				delete(perms, "deny")
-			} else {
-				perms["deny"] = kept
-			}
-			if len(perms) == 0 {
-				delete(root, "permissions")
-			}
-		}
+	if removeDenyRule(root, retiredClearanceDenyRule) {
+		changed = true
 	}
 
 	root["hooks"] = hooks

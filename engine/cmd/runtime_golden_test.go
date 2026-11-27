@@ -137,9 +137,7 @@ func runtimeGoldenCases() []registryGoldenCase {
 			w.runtime("the complete install", "status", "--target", "claude")
 			variant("no SessionEnd entry", func(r map[string]any) { delete(r["hooks"].(map[string]any), "SessionEnd") })
 			variant("no review-receipt entry", func(r map[string]any) { dropHooks(r, "PreToolUse", "review-receipt") })
-			variant("no deny rule", func(r map[string]any) { delete(r, "permissions") })
 			variant("hooks disabled", func(r map[string]any) { r["disableAllHooks"] = true })
-			variant("no shaper guard entries", func(r map[string]any) { dropHooks(r, "PreToolUse", "shaper guard-hook") })
 			variant("no projection entries", func(r map[string]any) {
 				dropHooks(r, "PreToolUse", "projection hook")
 				dropHooks(r, "UserPromptSubmit", "projection hook")

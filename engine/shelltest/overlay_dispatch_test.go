@@ -10,7 +10,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
-// The overlay forwards the verbs of memory, roles, review, shaper and workflow to the engine binary
+// The overlay forwards the verbs of memory, roles, review and workflow to the engine binary
 // verbatim: `labdrian <command> <verb> ...` runs `gentle-ai-overlay <command> <verb> ...`. Each
 // command is a row of the table, and every row is held to the same four things, each run through the
 // real entrypoint under a throwaway HOME whose engine binary is a fake that records its argv, so
@@ -73,7 +73,7 @@ var dispatchRows = []dispatchRow{
 		wantStatus:   1,
 		noEngine:     []string{"roles", "validate", "--file", "/tmp/nonexistent.json"},
 		helpLine:     "data only",
-		otherCommand: "shaper",
+		otherCommand: "skills",
 	},
 	{
 		command:      "review",
@@ -90,15 +90,6 @@ var dispatchRows = []dispatchRow{
 				wants: []string{"record --feature NAME --base REV --head REV --rows ID,ID [--result FILE|-] [--cwd REPO]", "(exit 0 stored, 2 reply refused, 1 error)"},
 			},
 		},
-	},
-	{
-		command:      "shaper",
-		forwarded:    []string{"shaper", "clearance", "record", "--root", "/w t", "--stdin"},
-		failing:      []string{"shaper", "assess", "--root", "/w"},
-		wantStatus:   3, // the exit status of a draft
-		noEngine:     []string{"shaper", "assess"},
-		helpLine:     "assess",
-		otherCommand: "skills",
 	},
 	{
 		command:      "workflow",

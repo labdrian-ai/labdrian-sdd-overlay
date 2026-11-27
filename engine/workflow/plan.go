@@ -11,7 +11,7 @@ import (
 // The names PlanOf gives the narrowers in what it says.
 const (
 	goalNarrowerName    = "goal"
-	handoffNarrowerName = "shaper handoff"
+	handoffNarrowerName = "handoff"
 	roleNarrowerName    = "role handoff"
 )
 
@@ -23,7 +23,7 @@ type namedDirective struct {
 
 // PlanOf is the memory plan of the workflow in state, computed from its log alone (C23 M3): the
 // ceiling of profile (memoryscope.DefaultFor; profile is the workflow's, see ProfileOf), narrowed
-// first by the Goal's directive and then by the shaper handoff's, which make the base, and then by
+// first by the Goal's directive and then by the handoff's an older version recorded, which make the base, and then by
 // the role handoff's directive in force (State.RoleDirectiveInForce: the latest narrowed event's, or
 // before any the created event's), applied over the base, so a later role can get back to the base
 // and never past it. A narrower that is absent narrows nothing; a log of version 1 or 2 has none, and

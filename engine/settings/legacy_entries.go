@@ -1,16 +1,11 @@
 package settings
 
-import (
-	"fmt"
+import "fmt"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/guardmarkers"
-)
-
-// The builders below write the entries of the five hook families the overlay installs besides the
+// The builders below write the entries of the four hook families the overlay installs besides the
 // projection and approve guard families (those two build theirs next to their identity, in
 // projection.go and approve_guard.go): the minimalism pair, the anti-generic-design pair, the
-// SessionEnd sync-trigger entry, the PreToolUse/Bash review-receipt entry, and the shaper clearance
-// guard. Each entry is the exact JSON shape Claude Code reads, and the command inside it is the
+// SessionEnd sync-trigger entry, and the PreToolUse/Bash review-receipt entry. Each entry is the exact JSON shape Claude Code reads, and the command inside it is the
 // text an installed settings.json holds, so a change here is a change to every machine's file.
 
 // minimalismFamily is the minimalism-contract pair: the UserPromptSubmit entry that propagates
@@ -234,45 +229,6 @@ func buildReviewReceiptPreToolUseEntry(hookCommand string, _ hookSpec) map[strin
 	)
 	return map[string]interface{}{
 		"matcher": "Bash",
-		"hooks": []interface{}{map[string]interface{}{
-			"type":    "command",
-			"command": cmd,
-		}},
-	}
-}
-
-// shaperGuardFamily is the shaper clearance deny guard: one PreToolUse entry for Bash and one for the
-// file tools. Each is told apart by its matcher, because both run the same binary with
-// the same verb and differ only by the tools they watch. The permissions.deny rule that backs them
-// up is not an entry of the hooks and is merged and removed beside the family (see denyRule).
-var shaperGuardFamily = hookFamily{
-	identity: LabdrianShaperGuardIdentity,
-	specs: []hookSpec{
-		{event: "PreToolUse", matcher: "Bash"},
-		{event: "PreToolUse", matcher: ShaperGuardFileToolMatcher},
-	},
-	build: buildShaperGuardPreToolUseEntry,
-}
-
-// buildShaperGuardPreToolUseEntry returns one PreToolUse entry of the shaper
-// clearance deny guard. Once the binary is found, its own exit code, 0
-// (allow) or 2 (deny) from the shaper guard hook (shaper.DecideGuard), is the command's exit code.
-//
-// FAIL-CLOSED FOR THE GUARDED MARKERS: unlike the review-receipt entry, a
-// missing binary does not simply exit 0. The command falls back to a POSIX
-// case match over the raw hook input and still denies (exit 2) when it names
-// the record entry point or the store path, and allows everything else, so a
-// removed binary neither disables the guard nor blocks every tool call. The
-// fallback does not collapse whitespace. Both paths match text only: this
-// guard is a speed bump, not a security boundary.
-func buildShaperGuardPreToolUseEntry(hookCommand string, s hookSpec) map[string]interface{} {
-	bin := shellQuote(hookCommand)
-	cmd := fmt.Sprintf(
-		`command -v %s >/dev/null 2>&1 || { case "$(cat)" in *'%s'*|*'%s'*) echo 'labdrian shaper clearance guard: gentle-ai-overlay is missing; denying a clearance record or store access (a speed bump, not a security boundary)' >&2; exit 2;; esac; exit 0; }; %s %s`,
-		bin, guardmarkers.Command, guardmarkers.Store, bin, LabdrianShaperGuardIdentity,
-	)
-	return map[string]interface{}{
-		"matcher": s.matcher,
 		"hooks": []interface{}{map[string]interface{}{
 			"type":    "command",
 			"command": cmd,

@@ -1,7 +1,5 @@
 package settings
 
-import "github.com/labdrian-ai/labdrian-sdd-overlay/engine/guardmarkers"
-
 const (
 	// Minimalism, design, and sync-trigger identity tokens are exposed to
 	// status checks so caller code can assert provable Labdrian ownership
@@ -17,18 +15,6 @@ const (
 	// the dedup/uninstall identity token for the PreToolUse/Bash review-receipt
 	// hook entry, mirroring LabdrianSyncTriggerIdentity's role for its family.
 	LabdrianReviewReceiptIdentity = "review-receipt"
-	// LabdrianShaperGuardIdentity is the shaper clearance guard verb and the
-	// dedup/uninstall identity token for its PreToolUse entries.
-	LabdrianShaperGuardIdentity = "shaper guard-hook"
-	// ShaperGuardFileToolMatcher is the PreToolUse matcher of the guard entry
-	// that refuses file tools writing into the clearance store.
-	ShaperGuardFileToolMatcher = "Write|Edit|MultiEdit|NotebookEdit"
-	// ShaperClearanceDenyRule is the permissions.deny backstop for the
-	// clearance record entry point. Claude Code documents deny rules as
-	// holding in every permission mode, including bypassPermissions. Like
-	// the hook, it matches command text only: it is a speed bump, not a
-	// security boundary.
-	ShaperClearanceDenyRule = "Bash(*" + guardmarkers.Command + "*)"
 )
 
 // embeddedDesignName is the engine-owned managed contract that propagates the
@@ -36,3 +22,12 @@ const (
 // look" design bias). It rides the same propagate/gate-task machinery as the
 // minimalism contract but writes a DISTINCT registry block.
 const embeddedDesignName = "anti-generic-design"
+
+// The clearance guard was a family of hook entries and a permissions.deny rule of the retired shaper
+// role. No version writes either now, but a settings.json written by an older one may still hold them,
+// and each names a verb that no longer exists: an entry runs it on every Bash and file-tool call. Merge
+// prunes them and Remove finds them, by these two texts.
+const (
+	retiredClearanceGuardIdentity = "shaper guard-hook"
+	retiredClearanceDenyRule      = "Bash(*shaper clearance record*)"
+)

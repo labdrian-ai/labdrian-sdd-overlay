@@ -44,8 +44,7 @@ package skills
 //     Bash and file-edit call, and a guard that blocked what it could not
 //     decode would block the session; but the agent controls the length of its
 //     own command, and a guard that padding could switch off would guard
-//     nothing, so what is too large to be judged is denied, as the shaper
-//     clearance guard denies every call it cannot read. What the guard decides
+//     nothing, so what is too large to be judged is denied. What the guard decides
 //     on is a call (ApproveGuardCall); reading the hook input into one, and
 //     answering for what cannot be read, is the hook adapter's
 //     (engine/hookwire, engine/cmd).

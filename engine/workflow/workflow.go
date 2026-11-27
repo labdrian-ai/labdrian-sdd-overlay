@@ -39,7 +39,8 @@ const (
 	EventVersionSnapshot = 2
 	// EventVersionNarrowers is version 2 (the profile snapshot is required) plus the memory
 	// narrowers (C23 M3): the created event may record the Goal's directive (goal_directive), the
-	// shaper handoff's digest and directive (handoff_digest, handoff_directive) and the directive of
+	// digest and directive of a handoff (handoff_digest, handoff_directive: no version writes them now,
+	// and a log that holds them is still read) and the directive of
 	// the bound role chain's head record (role_directive), and the narrowed kind records each later
 	// role handoff. None of them exists in versions 1 and 2, whose plan stays the profile's ceiling.
 	EventVersionNarrowers = 3
@@ -192,7 +193,7 @@ type Checked struct {
 
 // Narrowed is the narrowed-kind payload: the digest of the bound role chain's head record when the
 // event was produced, and the memory directive that record carries (nil when it carries none, which
-// means the base plan: the profile's ceiling narrowed by the Goal and the shaper handoff).
+// means the base plan: the profile's ceiling narrowed by the Goal and the handoff a log may record).
 type Narrowed struct {
 	RoleChainHead   string                 `json:"role_chain_head"`
 	MemoryDirective *memoryscope.Directive `json:"memory_directive,omitempty"`
@@ -239,8 +240,8 @@ type WorkflowEvent struct {
 	// same id currently verifies.
 	RoleChainHead string `json:"role_chain_head,omitempty"`
 	// The memory narrowers, version 3 only (EventVersionNarrowers), each optional. GoalDirective is
-	// the Goal v3's memory_directive. HandoffDigest is the SHA-256 of the bytes of the shaper handoff
-	// v4 given at create and HandoffDirective its memory_directive: both or neither. RoleDirective is
+	// the Goal v3's memory_directive. HandoffDigest is the SHA-256 of the bytes of the handoff given
+	// at create and HandoffDirective its memory_directive: both or neither, written by an earlier version. RoleDirective is
 	// the memory_directive of the role chain's head record at create, and needs RoleChainID. The plan
 	// is the profile's ceiling narrowed by them, in that order (see PlanOf).
 	GoalDirective    *memoryscope.Directive `json:"goal_directive,omitempty"`
@@ -644,7 +645,7 @@ func (e WorkflowEvent) validateCreatedPayload() error {
 }
 
 // validateCreatedNarrowers checks the memory narrowers of a created event: none before version 3;
-// in version 3 each is optional and a valid directive, the shaper handoff's digest and directive come
+// in version 3 each is optional and a valid directive, the handoff's digest and directive come
 // together, and a role directive needs a role chain. Whether they narrow the profile's ceiling is
 // PlanOf's question, which the lifecycle asks before writing them.
 func (e WorkflowEvent) validateCreatedNarrowers() error {

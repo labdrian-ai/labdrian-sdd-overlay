@@ -103,7 +103,7 @@ func TestApproveGuardIdentityIsItsOwn(t *testing.T) {
 	// Each family is told apart by binary path plus its own token, so no token
 	// may be a piece of another.
 	ids := []string{
-		settings.LabdrianApproveGuardIdentity, settings.LabdrianProjectionIdentity, settings.LabdrianShaperGuardIdentity,
+		settings.LabdrianApproveGuardIdentity, settings.LabdrianProjectionIdentity, retiredClearanceGuardIdentity,
 		settings.LabdrianReviewReceiptIdentity, settings.LabdrianSyncTriggerIdentity, settings.LabdrianMinimalismIdentity,
 		settings.LabdrianDesignIdentity,
 	}
@@ -302,11 +302,11 @@ func TestUninstall_RemovesTheApproveGuardFamilyAndOnlyIt(t *testing.T) {
 	if len(kept) != len(hooks["PreToolUse"].([]interface{}))-2 {
 		t.Fatalf("test bug: expected to drop exactly the two approve guard entries")
 	}
-	if !settings.HasProjectionHooks(root, testHookCommand) || !settings.HasShaperClearanceGuard(root, testHookCommand) {
+	if !settings.HasProjectionHooks(root, testHookCommand) || !settings.HasBuilderGuard(root, testHookCommand) {
 		t.Fatalf("test bug: the sibling families must be in place before the check")
 	}
 	hooks["PreToolUse"] = kept
-	if !settings.HasProjectionHooks(root, testHookCommand) || !settings.HasShaperClearanceGuard(root, testHookCommand) {
+	if !settings.HasProjectionHooks(root, testHookCommand) || !settings.HasBuilderGuard(root, testHookCommand) {
 		t.Errorf("dropping the approve guard entries disturbed a sibling family")
 	}
 	if settings.HasApproveGuard(root, testHookCommand) {
@@ -528,4 +528,21 @@ func withApproveGuardFamily(root map[string]interface{}, hookCommand string) map
 	existing, _ := hooks["PreToolUse"].([]interface{})
 	hooks["PreToolUse"] = append(existing, settings.ApproveGuardHookEntries(hookCommand)["PreToolUse"]...)
 	return root
+}
+
+// runGuardCommand runs the installed guard command string under sh with
+// hookInput on stdin and returns its exit code and output.
+func runGuardCommand(t *testing.T, command, hookInput string) (int, string) {
+	t.Helper()
+	cmd := exec.Command("sh", "-c", command)
+	cmd.Stdin = strings.NewReader(hookInput)
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		return 0, string(out)
+	}
+	if ee, ok := err.(*exec.ExitError); ok {
+		return ee.ExitCode(), string(out)
+	}
+	t.Fatalf("run guard command: %v", err)
+	return -1, ""
 }

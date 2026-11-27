@@ -364,7 +364,7 @@ overlay install-hooks
     Build the Go engine binary and wire the overlay's hook families into
     ~/.claude/settings.json: the deterministic-scoping pairs (minimalism-contract and
     anti-generic-design), a SessionEnd entry that fires a non-blocking longterm-mem
-    sync at session close, the review-receipt and shaper clearance guards, the workflow
+    sync at session close, the review-receipt guard, the workflow
     projection hooks, the skills approve guard, the review stop-hook on Stop, and the
     builder guard on the Agent tool (each described below). It writes neither the
     "agent" nor the "outputStyle" key: the playbook plugin owns them. Backs up settings.json to
@@ -537,33 +537,6 @@ overlay skills <verb>
     reverse, so install and adopt can wait up to twice the lock bound (2 seconds each) when both are busy. project-status
     takes a shared lock on the project, so it never reports a project between a writer's renames.
 
-overlay shaper <verb>
-    Forward Shaper handoff verbs to the engine unchanged. Exit codes: 0 ready, 3 draft, 2 invalid, 1 error.
-    assess           --root <worktree> --handoff <path> --goal <path> [--view]     read-only readiness assessment; --view prints the exact presented view
-    clearance record --root <worktree> --handoff <path> --goal <path> --stdin      store a human clearance decision read only from stdin (deny guards
-                                                                                   block model-run invocations)
-    A ready result is not a signature: any process running as the same OS user can forge a clearance record. Readiness grants no execution authority.
-    Handoff versions 2 to 4 can reach ready: each acceptance item is {"criterion": ..., "verification":
-    {"check": ...} or {"adjudication": ...}}, and the presented view shows every criterion with its planned
-    check or adjudication. Checks are planned verification only; nothing runs them, and their results are
-    downstream fulfillment evidence, not a readiness prerequisite. Handoff version 1 stays draft
-    (acceptance_verification_unrepresentable).
-    Version 3 adds the full bounded plan: roles [{role, responsibility}], tests, risks [{risk, mitigation}],
-    estimates [{stage, low_minutes, high_minutes}] (agent effort to execute each stage), memory_scope, and
-    delivery_limit. Parsing rejects contradictions deterministically: duplicate roles, and estimates that are
-    missing, duplicated, name an unknown stage, are not positive, or have low_minutes above high_minutes;
-    such a handoff is invalid and never ready. Any item byte-identical to a Goal non_goal is refused. The presented view shows
-    memory_scope and delivery_limit beside the Goal's memory_scope and delivery_boundary for human judgment.
-    A version 2 ready output states that those plan fields are absent; a version 3 one states they are present.
-    Version 4 is version 3 with memory_scope replaced by memory_directive, a strict MemoryDirective v1 object
-    ({"version": 1, "scope": "none"|"goal"|"project", "sources": [...], "write": "none"}, the same object
-    `memory plan` reads); an unknown or case-variant key inside it is refused. A version 4 handoff pairs with a
-    Goal version 3, which likewise replaces memory_scope with memory_directive; handoff versions 1 to 3 pair
-    with a Goal version 2, and any other pairing is refused (goal_invalid). Goals versions 1 and 2, and handoff
-    versions 1 to 3, still parse and narrow nothing. The version 4 view (headed view 4) shows each directive on
-    one line, for example memory_directive "version=1 scope=goal sources=[engram,longterm-mem] write=none"
-    beside goal_memory_directive.
-
 overlay roles <verb>
     Forward reusable-role handoff verbs to the engine unchanged. Roles are data only: a closed
     vocabulary (prototyper, shaper, estimator, builder, sweeper, polisher, reviewer, delivery,
@@ -581,8 +554,6 @@ overlay roles <verb>
                                                                                   or a completed review-exemption whose review-diff or review-exemption
                                                                                   evidence is missing or differs from the file `review exempt` stored (or
                                                                                   whose exemption no longer holds)
-    match-shaper --root <worktree> --handoff <path>                              report which of a Shaper handoff v3's free-form roles equal a
-                                                                                  member of the reusable-role vocabulary, without changing v3 semantics
     builder-guard                                                                not run by a person: the Claude Code PreToolUse hook on the Agent tool that
                                                                                   `install-hooks` wires (the builder guard, described below as
                                                                                   `gentle-ai-overlay roles builder-guard`). It denies launching the builder
@@ -864,7 +835,7 @@ overlay memory <verb>
     plan --project <id> --workflow <id>
         Print the plan the memory gate applies to the workflow, computed from its log alone, in
         the same JSON: the profile's ceiling (from the profile snapshot the log carries) narrowed
-        by the Goal's directive, then the shaper handoff's, then the role handoff directive in
+        by the Goal's directive, then the handoff's a log of an older version recorded, then the role handoff directive in
         force (the latest narrowed event's, or the one recorded at create; a role handoff with no
         directive means the base). The project filter is the identity the workflow recorded, or
         its slug when it recorded none. A workflow created before narrowers (a log of version 1
@@ -901,16 +872,13 @@ overlay workflow <verb>
     database, the longterm-mem registration record, gentle-ai on PATH), never opened, run, or
     trusted, and the detail says what presence does not prove. No verb here executes a workflow step or check; that is a runtime adapter's
     responsibility outside this overlay (Phase 7).
-    create --project <id> --workflow <id> --goal <path> --profile <name> [--role-chain <id>] [--handoff <path>]
+    create --project <id> --workflow <id> --goal <path> --profile <name> [--role-chain <id>]
         Create a workflow: binds the Goal's SHA-256 digest, the named Workflow Profile, and,
         when --role-chain is given, that role chain's current head digest (the chain may grow
         afterward, but verify requires this exact record to still be present). A new workflow
         is a log of version 3, which also records the memory narrowers there are: the
         memory_directive of a Goal v3, the directive of the role chain's head record (a role
-        handoff v2 that carries one), and, with --handoff, the SHA-256 of the shaper handoff
-        file's bytes and its memory_directive. --handoff is read like --goal and must be a
-        shaper handoff v4 (the only version with a directive) of the Goal's project_id and
-        goal_id, paired with a Goal v3; any other is refused. A directive that widens the plan
+        handoff v2 that carries one). A directive that widens the plan
         (a scope above the running one, or a source not in it) is refused with its name, for
         example "the role handoff memory directive widens the plan: adds source longterm-mem not
         present in the current scope", and nothing is written.
@@ -920,7 +888,7 @@ overlay workflow <verb>
         Record the role handoff the bound role chain received since the log last recorded its
         head: one narrowed event with the chain's new head digest and the directive that record
         carries (none when it carries none, which means the base: the ceiling narrowed by the Goal
-        and the shaper handoff). Only the latest role directive applies, over the base, so a later
+        and the handoff a log of an older version recorded). Only the latest role directive applies, over the base, so a later
         role can get back to the base and never past it. Legal while created, running, or paused;
         it changes no status, and a completed close still needs a verify right before it. Refused,
         writing nothing, for a workflow with no role chain, a chain that no longer verifies or no
@@ -1343,8 +1311,7 @@ gentle-ai-overlay skills guard-hook
     {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"..."}},
     with exit 0 (the JSON decides; exit 2 is never used). An allow prints nothing and never permissionDecision "allow".
     It never blocks on an error: input it cannot decode, a failing stdin or stdout, and a recovered internal error all
-    allow the call (unlike the shaper clearance guard, which fails closed for its narrower markers, because this hook runs
-    on every Bash and file-edit call). A recovered internal error also shows one short sanitized `systemMessage` naming
+    allow the call (this hook runs on every Bash and file-edit call). A recovered internal error also shows one short sanitized `systemMessage` naming
     the approve guard and saying the tool call was not checked and was not denied, so a guard that stopped guarding does
     not look like one that allowed; the full error goes to stderr. It is never a permission decision. With the engine binary missing the hook does nothing, and `status-hooks` reports it.
     Exit 0 always, except 1 on a command line it does not understand.

@@ -1,6 +1,6 @@
 // Package hookwire is the Claude Code hook protocol: the JSON a hook is handed on stdin and the
 // JSON, or the exit status, it answers with. It is an adapter. The policies that decide what a
-// hook says (engine/projection, engine/gate, engine/skills, engine/shaper, engine/reviewreceipt)
+// hook says (engine/projection, engine/gate, engine/skills, engine/reviewreceipt)
 // take and return plain values and know nothing of this format; engine/cmd reads stdin, asks
 // hookwire to decode it, hands the policy its own values, and asks hookwire to encode the
 // answer. A runtime with another hook format needs another adapter and no change to a policy.

@@ -1,7 +1,6 @@
 // Package fieldrule holds the rules for the shape of one field of a versioned
-// document that more than one record shares, so that a Goal and a Shaper
-// handoff say the same thing in the same words when they refuse the same
-// shape. It checks one decoded field and knows nothing of the document it
+// document that more than one record shares, so that every record that shares
+// one says the same thing in the same words when it refuses the same shape. It checks one decoded field and knows nothing of the document it
 // came from: the name of the field is the caller's, and so is what to do with
 // the error.
 //

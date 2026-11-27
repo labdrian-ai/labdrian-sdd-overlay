@@ -286,7 +286,12 @@ func checkGoldenFile(t *testing.T, doc goldenDocument, root, label, path string,
 		return
 	}
 	text = withoutEntriesAddedSinceTheRecording(t, label, text, merged)
-	if wantText := strings.ReplaceAll(doc.Blobs[want.Blob], "$W", root); text != wantText {
+	wantText := withoutTheRetiredClearanceGuard(t, label, strings.ReplaceAll(doc.Blobs[want.Blob], "$W", root))
+	if strings.HasSuffix(path, ".bak") {
+		// A backup holds the file as it was before the step, which may still hold the guard.
+		text = withoutTheRetiredClearanceGuard(t, label, text)
+	}
+	if text != wantText {
 		t.Errorf("%s differs from what the program wrote:\n got: %q\nwant: %q", label, text, wantText)
 	}
 	if wantMode := modeOf(t, want.Mode); mode != wantMode {
@@ -472,6 +477,59 @@ func withoutEntriesAddedSinceTheRecording(t *testing.T, label, text string, merg
 	return text
 }
 
+// The clearance guard of the shaper role (two PreToolUse entries and a permissions.deny rule) is in the
+// recording and the program no longer writes it: a merge prunes it from an older file and an uninstall
+// finds it. This file says so in code and leaves the recorded data as it was:
+// withoutTheRetiredClearanceGuard takes the guard out of a recorded text, in the program's formatting, and
+// the settings.json the program wrote is compared with that.
+
+// retiredDenyRuleLine is the deny rule of the guard as the program's output holds it: one line of a list
+// at an indent of six spaces.
+const retiredDenyRuleLine = `      "` + retiredClearanceDenyRule + `"`
+
+// withoutTheRetiredClearanceGuard is text, a recorded settings.json, without the entries of the retired
+// clearance guard and its deny rule. The deny list goes with it when that leaves the list empty, and the
+// permissions object when that leaves it empty, as a merge or an uninstall leaves them.
+func withoutTheRetiredClearanceGuard(t *testing.T, label, text string) string {
+	t.Helper()
+	text, _ = withoutTheEventEntries(t, label, "PreToolUse", retiredClearanceGuardIdentity, text)
+	lines := strings.Split(text, "\n")
+	for i := 0; i < len(lines); i++ {
+		if strings.TrimSuffix(lines[i], ",") != retiredDenyRuleLine {
+			continue
+		}
+		lines = cutLines(lines, i, i)
+		i--
+		for _, empty := range [][2]string{{`    "deny": [`, `    ]`}, {`  "permissions": {`, `  }`}} {
+			at := indexOfLine(lines, empty[0])
+			if at >= 0 && at+1 < len(lines) && strings.TrimSuffix(lines[at+1], ",") == empty[1] {
+				lines = cutLines(lines, at, at+1)
+			}
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
+func indexOfLine(lines []string, line string) int {
+	for i, l := range lines {
+		if l == line {
+			return i
+		}
+	}
+	return -1
+}
+
+// cutLines is lines without lines[from..to], and without the comma of the line before the cut when the cut
+// ended its list: the last one of a list has none.
+func cutLines(lines []string, from, to int) []string {
+	endedTheList := !strings.HasSuffix(lines[to], ",")
+	out := append(append([]string{}, lines[:from]...), lines[to+1:]...)
+	if endedTheList && from > 0 && strings.HasSuffix(out[from-1], ",") {
+		out[from-1] = strings.TrimSuffix(out[from-1], ",")
+	}
+	return out
+}
+
 func dirFiles(t *testing.T, dir string) []string {
 	t.Helper()
 	entries, err := os.ReadDir(dir)
@@ -517,6 +575,9 @@ func TestSettingsJSONIsWhatTheProgramWroteBeforeH27(t *testing.T) {
 		t.Run(c.Name, func(t *testing.T) {
 			if reason, ok := casesRepairedSinceM9[c.Name]; ok {
 				t.Skip("recorded: " + reason + "; since C23 M9 every family repairs an owned entry that differs from what this version writes (TestEveryFamilyReplacesAnInstalledEntryWithAnOlderCommand)")
+			}
+			if reason, ok := casesChangedByTheRetiredClearanceGuard[c.Name]; ok {
+				t.Skip("recorded: " + reason + "; the retired clearance guard is pruned now (TestInstallPrunesTheRetiredClearanceGuardOfAnOlderInstall)")
 			}
 			if rootDefeatsBackupProtection(os.Geteuid(), c) {
 				t.Skip("root writes through a read-only backup, so the refusal the case records cannot happen")
@@ -586,6 +647,21 @@ var casesRepairedSinceM9 = map[string]string{
 	"old-unquoted-entry-edited-command.merge":  "a merge kept an owned entry whose command was edited",
 	"shaper-guard-edited-matcher.merge":        "a merge kept an owned shaper entry whose matcher was edited",
 	"shaper-guard-without-matcher.merge":       "a merge kept an owned shaper entry that had no matcher",
+}
+
+// casesChangedByTheRetiredClearanceGuard names the recorded cases whose result rests on the guard of the
+// shaper role, which a merge no longer writes: withoutTheRetiredClearanceGuard cannot take it out of them
+// because what the merge did to the file around it (replace a deny value that is not a list, or a
+// permissions value that is not an object, with the guard's own; start from a file that holds nothing
+// else) is the guard.
+var casesChangedByTheRetiredClearanceGuard = map[string]string{
+	"deny-not-a-list.merge":                                        "a merge replaced a permissions.deny that was not a list with the list that held the guard's rule",
+	"deny-not-a-list.uninstall-first":                              "a merge replaced a permissions.deny that was not a list with the list that held the guard's rule",
+	"permissions-not-an-object.merge":                              "a merge replaced a permissions value that was not an object with the one that held the guard's rule",
+	"permissions-not-an-object.uninstall-first":                    "a merge replaced a permissions value that was not an object with the one that held the guard's rule",
+	"only-shaper-guard.merge":                                      "a file that held nothing but the guard was completed around it",
+	"only-shaper-guard.uninstall-first":                            "a file that held nothing but the guard was completed around it",
+	"deny-rule-only-uninstall-empties-permissions.uninstall-first": "a file that held nothing but the guard's rule kept it through an uninstall and a merge",
 }
 
 // The files are the ones that were recorded, all of them read: the cases and steps add up, and none
@@ -962,7 +1038,7 @@ func TestBackupAfterFollowsTheModeOfTheFileItKept(t *testing.T) {
 func TestTheGoldenRootCarriesNoIdentityToken(t *testing.T) {
 	for _, token := range []string{
 		settings.LabdrianMinimalismIdentity, settings.LabdrianDesignIdentity, settings.LabdrianSyncTriggerIdentity,
-		settings.LabdrianReviewReceiptIdentity, settings.LabdrianShaperGuardIdentity,
+		settings.LabdrianReviewReceiptIdentity, retiredClearanceGuardIdentity,
 		settings.LabdrianProjectionIdentity, settings.LabdrianApproveGuardIdentity,
 		"skill-discovery-safety", "review-projection-contract",
 	} {

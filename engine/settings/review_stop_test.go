@@ -29,7 +29,7 @@ func TestReviewStopFamilyWritesOneStopEntryThatNeverBlocks(t *testing.T) {
 // No identity is a piece of another, because the entries are told apart by the binary and the identity alone.
 func TestReviewStopIdentityIsItsOwn(t *testing.T) {
 	ids := []string{
-		LabdrianReviewStopIdentity, LabdrianApproveGuardIdentity, LabdrianProjectionIdentity, LabdrianShaperGuardIdentity,
+		LabdrianReviewStopIdentity, LabdrianApproveGuardIdentity, LabdrianProjectionIdentity, retiredClearanceGuardIdentity,
 		LabdrianReviewReceiptIdentity, LabdrianSyncTriggerIdentity, LabdrianMinimalismIdentity, LabdrianDesignIdentity,
 	}
 	for i, a := range ids {

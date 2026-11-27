@@ -44,8 +44,6 @@ func run(p process, d deps, args []string) {
 		runSyncTrigger(p, d, rest)
 	case "review-receipt":
 		runReviewReceipt(p, d, rest)
-	case "shaper":
-		runShaper(p, d, rest)
 	case "roles":
 		runRoles(p, d, rest)
 	case "review":

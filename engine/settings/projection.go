@@ -11,7 +11,7 @@ const (
 	LabdrianProjectionIdentity = "projection hook"
 	// ProjectionEditToolMatcher is the PreToolUse matcher of the entry that
 	// runs the paused-workflow edit gate. It lists the same file-edit tools the
-	// shaper guard lists.
+	// approve guard lists.
 	ProjectionEditToolMatcher = "Write|Edit|MultiEdit|NotebookEdit"
 	// ProjectionMemoryQueryMatcher is the PreToolUse matcher of the entry that
 	// runs the longterm-mem project gate. Claude Code reads a matcher holding

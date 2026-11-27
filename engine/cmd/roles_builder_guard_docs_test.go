@@ -23,7 +23,7 @@ func TestUsageDocumentsTheBuilderGuardAsInstalled(t *testing.T) {
 	var out bytes.Buffer
 	usage(&out)
 	text := strings.Join(strings.Fields(out.String()), " ")
-	block := docSection(t, text, "engine roles builder-guard", "engine shaper assess")
+	block := docSection(t, text, "engine roles builder-guard", "engine memory plan --profile")
 
 	for _, want := range []string{
 		"internal Claude Code PreToolUse hook command for the Agent tool (install-hooks installs it",
@@ -56,7 +56,7 @@ func TestDocsDescribeTheWorkflowTheBuilderGuardRequires(t *testing.T) {
 		name, text string
 		wants      []string
 	}{
-		{"the engine usage of the builder guard", docSection(t, engine, "engine roles builder-guard", "engine shaper assess"), []string{
+		{"the engine usage of the builder guard", docSection(t, engine, "engine roles builder-guard", "engine memory plan --profile"), []string{
 			"bound to the running workflow of the cited feature", "hands the work to the builder",
 			"labdrian workflow open --feature <feature> --task <T>",
 		}},
@@ -95,7 +95,7 @@ func TestDocsDescribeTheHopRemedyOfTheBuilderGuard(t *testing.T) {
 	wrapper := strings.Join(strings.Fields(readRepositoryFile(t, "bin/lib/usage.sh")), " ")
 	const hop = "the denial says instead not to open another workflow and to append that hop"
 	for _, doc := range []struct{ name, text, want string }{
-		{"the engine usage of the builder guard", docSection(t, engine, "engine roles builder-guard", "engine shaper assess"), hop},
+		{"the engine usage of the builder guard", docSection(t, engine, "engine roles builder-guard", "engine memory plan --profile"), hop},
 		{"the README section of the builder guard", docSection(t, readme, "gentle-ai-overlay roles builder-guard", "overlay --help"), hop},
 		{"the wrapper help", wrapper, "or append the hop the chain waits for"},
 	} {

@@ -13,7 +13,6 @@ func namedFamilies() map[string]hookFamily {
 		"design":          designFamily,
 		"sync":            syncTriggerFamily,
 		"receipt":         reviewReceiptFamily,
-		"shaper":          shaperGuardFamily,
 		"projection":      projectionFamily,
 		"approve":         approveGuardFamily,
 		"reviewstop":      reviewStopFamily,

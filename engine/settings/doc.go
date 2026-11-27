@@ -10,8 +10,7 @@
 // Every entry is told from anyone else's by the installed binary path together with one identity
 // token inside hooks[].command, never by position or by an outer key. The families are the
 // minimalism pair, the anti-generic-design pair, the SessionEnd sync-trigger entry, the
-// PreToolUse/Bash review-receipt entry, the shaper clearance guard (with its permissions.deny
-// rule), the workflow projection family, the skills approve guard, the Stop entry of the review stop-hook and the PreToolUse/Agent
+// PreToolUse/Bash review-receipt entry, the workflow projection family, the skills approve guard, the Stop entry of the review stop-hook and the PreToolUse/Agent
 // entry of the builder guard.
 //
 // VERIFIED HOOK ENTRY SHAPE (Claude Code 2.1.185 / docs):
@@ -29,6 +28,6 @@
 // settings.json and bin/gentle-ai-overlay under it) are the Claude adapter's, in runtime
 // (ClaudeAdapter.configPaths), the only code that has a root.
 //
-// The package imports nothing outside the pure standard library and guardmarkers, so it can be
+// The package imports nothing outside the pure standard library, so it can be
 // tested, and reasoned about, without a file system.
 package settings

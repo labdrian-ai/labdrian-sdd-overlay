@@ -138,7 +138,7 @@ func builtInWorkflowProfile(state workflow.State) (workflowprofile.WorkflowProfi
 // resolvePlan is the one place the projection computes the memory plan of a
 // workflow: workflow.PlanOf over the workflow's profile, that is the profile's
 // ceiling narrowed by the directives its log stored (C23 M3: the Goal's, the
-// shaper handoff's, then the role directive in force), resolved for the project
+// handoff's a log recorded, then the role directive in force), resolved for the project
 // and goal. The context states this plan and the PreToolUse gate enforces it, so
 // both call this function, and can never disagree about which project is
 // permitted.

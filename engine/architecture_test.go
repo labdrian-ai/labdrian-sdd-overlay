@@ -25,8 +25,6 @@ import (
 //     adapters: infrastructure the domain reaches only through a port.
 //   - capability/presence is the adapter of the workflow's DependencyProber port:
 //     it stats files and the PATH, and capability itself stays pure.
-//   - shaper/fsadapter is the adapter of the shaper's file-facing ports: the
-//     ClearanceStore and the ContainedSource (H10).
 //   - reviewreceipt/fsstore is the adapter of the four ports of the review receipt
 //     capture (H12): the transaction stores found through gitprov, the receipts, the
 //     persisted receipts and the changes, all of them files.
@@ -54,7 +52,7 @@ import (
 //     with a fixed argument vector and a deadline.
 //   - settings is a domain package (H27): the Document that merges and removes the hook entries of
 //     Claude Code's settings.json over bytes, and the helpers that say which families a decoded
-//     settings object holds. It imports guardmarkers and the pure standard library, no file.
+//     settings object holds. It imports the pure standard library, no file.
 //   - settings/settingsfile is the adapter of that model (H27): it reads and writes the file on
 //     atomicfile, and answers the HookInstaller port the Claude runtime adapter owns.
 //   - propagator/app holds the use case of `engine propagate` (H28): the pass that reads the
@@ -117,8 +115,7 @@ import (
 //     worktree by the git binary (gitprov) and the reader of a repository's files (gitfs) share, and
 //     its short form, the first 12 characters (Short), which review and the stop hook write. Pure standard library.
 //   - fieldrule is a domain package (H34): the rules for the shape of one field of a versioned
-//     document that more than one record shares (today the string array of a Goal and of a Shaper
-//     handoff). Pure standard library.
+//     document that more than one record shares (today the string array of a Goal). Pure standard library.
 //   - reviewresult is a domain package (own-rdd T1): the contract of what the reviewer role returns, and
 //     the rules that refuse a reply (the candidate it echoes, its inspection, the paths it read, the enums,
 //     the ids and the proofs of its findings). It reads and writes no file and runs no git: the caller hands
@@ -166,8 +163,7 @@ import (
 //     script and the checkout are, the environment of a run, the fixture repository with the branches the
 //     script merges and compares, programs of the test's own, and a run that keeps the two streams and the
 //     exit code apart), which the tests of installer and shelltest share.
-//   - installer, shelltest, capabilitytest, shaper/shapertest (the documents the shaper's
-//     tests share), reviewreceipt/receipttest (the review documents the receipt capture's
+//   - installer, shelltest, capabilitytest, reviewreceipt/receipttest (the review documents the receipt capture's
 //     tests share) and this guard (the module root) are test-only.
 var rings = map[string]archguard.Ring{
 	".":                         archguard.Support,
@@ -190,7 +186,6 @@ var rings = map[string]archguard.Ring{
 	"goal":                      archguard.Domain,
 	"hookwire":                  archguard.Adapter,
 	"installer":                 archguard.Support,
-	"guardmarkers":              archguard.Domain,
 	"jsonstrict":                archguard.Domain,
 	"memoryscope":               archguard.Domain,
 	"oddtask":                   archguard.Domain,
@@ -229,9 +224,6 @@ var rings = map[string]archguard.Ring{
 	"settings":                  archguard.Domain,
 	"settings/settingsfile":     archguard.Adapter,
 	"sha256hex":                 archguard.Domain,
-	"shaper":                    archguard.Domain,
-	"shaper/fsadapter":          archguard.Adapter,
-	"shaper/shapertest":         archguard.Support,
 	"shelltest":                 archguard.Support,
 	"skillid":                   archguard.Domain,
 	"skills":                    archguard.Domain,

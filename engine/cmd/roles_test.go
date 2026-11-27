@@ -322,20 +322,6 @@ func TestRolesAppendRejectsInvalidTransition(t *testing.T) {
 	}
 }
 
-func TestRolesMatchShaperReportsVocabularyMatches(t *testing.T) {
-	root, _ := shaperWorktree(t, shaperTestHandoffV3, shaperTestGoal("standalone-shaper-handoff", `[]`))
-	r := runRolesTest([]string{"match-shaper", "--root", root, "--handoff", "handoff.json"}, "")
-	if r.code != 0 {
-		t.Fatalf("code=%d stdout=%q stderr=%q, want 0", r.code, r.stdout, r.stderr)
-	}
-	if !strings.Contains(r.stdout, `"role": "reviewer"`) || !strings.Contains(r.stdout, `"matches_vocabulary": true`) {
-		t.Fatalf("stdout = %q, want reviewer reported as a vocabulary match", r.stdout)
-	}
-	if !strings.Contains(r.stdout, `"role": "implementer"`) || !strings.Contains(r.stdout, `"matches_vocabulary": false`) {
-		t.Fatalf("stdout = %q, want implementer reported as not matching the vocabulary", r.stdout)
-	}
-}
-
 func withPrevSHA(data, digest string) string {
 	return strings.Replace(data, `"prev_sha256": "`+strings.Repeat("0", 64)+`"`, `"prev_sha256": "`+digest+`"`, 1)
 }

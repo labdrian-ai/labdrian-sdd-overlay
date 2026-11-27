@@ -223,9 +223,6 @@ Commands:
                                    so install and adopt can wait up to twice the lock bound (2 seconds each) when both
                                    are busy. project-status takes a shared lock on the project. A writer refuses, with
                                    nothing locked, when the registry it would lock does not exist.
-  shaper <verb>                    Forward Shaper handoff verbs to the engine unchanged
-                                   assess    read-only readiness (exit 0 ready, 3 draft, 2 invalid)
-                                   clearance record --stdin  store a human decision
   roles <verb>                     Forward reusable-role handoff verbs to the engine unchanged.
                                    Roles are data only; no verb launches an agent or grants authority.
                                    validate --file PATH                       read-only: parse and validate one record
@@ -242,7 +239,6 @@ Commands:
                                              exit 1, and nothing is stored; a completed review-exemption record is
                                              held in the same way to the exemption review exempt stored (review-diff
                                              and review-exemption evidence; the exemption must still hold)
-                                   match-shaper --root PATH --handoff PATH    report which Shaper v3 roles match the vocabulary
                                    builder-guard                              not run by a person: the Claude Code hook on the Agent tool
                                              that install-hooks wires (the builder guard); it denies launching
                                              the builder on a prompt that cites no task the shaper designed,

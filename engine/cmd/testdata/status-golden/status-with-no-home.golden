@@ -7,7 +7,6 @@ exit: 1
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — .claude/settings.json absent or empty
 [WARN] hook: SessionEnd (sync-trigger) — .claude/settings.json absent or empty; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
 [WARN] hook: PreToolUse matcher="Bash" (review-receipt) — .claude/settings.json absent or empty; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
-[WARN] guard: shaper clearance record (PreToolUse + permissions.deny) — .claude/settings.json absent or empty; clearance recording is unguarded (the guard is a speed bump, not a security boundary); run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
 [WARN] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — .claude/settings.json absent or empty; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'; restart Claude Code to load hook changes
 [WARN] guard: skills approve (PreToolUse Bash + file tools) — .claude/settings.json absent or empty; the agent can run skills approve unguarded (the guard is a speed bump, not a security boundary); run 'labdrian uninstall-hooks' then 'labdrian install-hooks'; restart Claude Code to load hook changes
 [WARN] hook: Stop (review stop-hook) — .claude/settings.json absent or empty; the agent is not asked to review its commits when it stops; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'; restart Claude Code to load hook changes
@@ -27,7 +26,6 @@ exit: 0
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
-[OK  ] guard: shaper clearance record (PreToolUse + permissions.deny) — installed; the guard is a speed bump, not a security boundary
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
 [OK  ] hook: Stop (review stop-hook) — installed; restart Claude Code to load hook changes if this session started earlier
@@ -47,7 +45,6 @@ exit: 0
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
-[OK  ] guard: shaper clearance record (PreToolUse + permissions.deny) — installed; the guard is a speed bump, not a security boundary
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
 [OK  ] hook: Stop (review stop-hook) — installed; restart Claude Code to load hook changes if this session started earlier

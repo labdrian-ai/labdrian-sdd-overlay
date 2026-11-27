@@ -382,7 +382,7 @@ func TestPlanOfAppliesTheStoredNarrowersInOrderAndTheLatestRoleOverTheBase(t *te
 		{"the goal narrows", func(t *testing.T) State {
 			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, nil)
 		}, memoryscope.ScopeProject, []memoryscope.Source{eng, ltm}, ""},
-		{"the shaper handoff narrows the goal", func(t *testing.T) State {
+		{"the handoff narrows the goal", func(t *testing.T) State {
 			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), directiveOf(memoryscope.ScopeGoal, eng), nil)
 		}, memoryscope.ScopeGoal, []memoryscope.Source{eng}, "goal-1"},
 		{"the created role directive narrows the base", func(t *testing.T) State {
@@ -432,9 +432,9 @@ func TestPlanOfNamesTheDirectiveThatWidens(t *testing.T) {
 		{"the goal", func(t *testing.T) State {
 			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, nil)
 		}, "the goal memory directive widens the plan: adds source longterm-mem not present in the current scope"},
-		{"the shaper handoff", func(t *testing.T) State {
+		{"the handoff", func(t *testing.T) State {
 			return planState(t, directiveOf(memoryscope.ScopeGoal, eng), directiveOf(memoryscope.ScopeProject, eng), nil)
-		}, "the shaper handoff memory directive widens the plan: widens scope from goal to project"},
+		}, "the handoff memory directive widens the plan: widens scope from goal to project"},
 		{"the created role handoff", func(t *testing.T) State {
 			return planState(t, nil, nil, directiveOf(memoryscope.ScopeProject, eng, proc))
 		}, "the role handoff memory directive widens the plan: adds source procedural-skills not present in the current scope"},

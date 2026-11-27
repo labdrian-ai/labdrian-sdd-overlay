@@ -91,7 +91,6 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     tui)             cmd_tui "$@" ;;
     install-alias)   cmd_install_alias "$@" ;;
     skills)          cmd_skills "$@" ;;
-    shaper)          cmd_shaper "$@" ;;
     roles)           cmd_roles "$@" ;;
     review)          cmd_review "$@" ;;
     memory)          cmd_memory "$@" ;;

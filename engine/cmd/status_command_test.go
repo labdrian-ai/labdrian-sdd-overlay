@@ -83,7 +83,6 @@ func TestStatusCoreWritesTheWholeReportOfTheServiceAndAnswersItsOutcome(t *testi
 		`hook: PreToolUse matcher="Agent" (gate-task)`,
 		"hook: SessionEnd (sync-trigger)",
 		`hook: PreToolUse matcher="Bash" (review-receipt)`,
-		"guard: shaper clearance record (PreToolUse + permissions.deny)",
 		"hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence)",
 		"guard: skills approve (PreToolUse Bash + file tools)",
 		"hook: Stop (review stop-hook)",

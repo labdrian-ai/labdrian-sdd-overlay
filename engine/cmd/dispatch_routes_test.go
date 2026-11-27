@@ -33,8 +33,7 @@ func TestRunRoutesEachSubcommandThroughTheProcessItWasHanded(t *testing.T) {
 		{"installed-targets", "stderr", "error: installed-targets requires a verb: record, release, list, assess, retire\n", []int{1}},
 		{"sync-trigger", "stderr", "sync-trigger: error:usage event=\"\" cwd=\"\"\n", []int{0}},
 		{"review-receipt", "stderr", "error: review-receipt requires a verb: capture, hook\n", []int{1}},
-		{"shaper", "stderr", "error: shaper requires a verb: assess, clearance, guard-hook\n", []int{1}},
-		{"roles", "stderr", "error: roles requires a verb: validate, next, resume, append, match-shaper\n", []int{1}},
+		{"roles", "stderr", "error: roles requires a verb: validate, next, resume, append\n", []int{1}},
 		{"review", "stderr", "error: review requires a verb: bind, record, verify, check, exempt, sweep, anchor, launch, frozen-context, proposals, ci, findings\n", []int{1}},
 		{"memory", "stderr", "error: memory requires a verb: plan\n", []int{1}},
 		{"workflow", "stderr", "error: workflow requires a verb: create, start, ", []int{1}},
@@ -101,7 +100,7 @@ func TestRunHandsEachSubcommandTheArgumentsAfterItsName(t *testing.T) {
 
 	run(p.process, testDeps(), []string{"roles", "bogus", "x"})
 
-	if want := "error: roles: unknown verb \"bogus\" (expected validate, next, resume, append, or match-shaper)\n"; p.err.String() != want {
+	if want := "error: roles: unknown verb \"bogus\" (expected validate, next, resume, or append)\n"; p.err.String() != want {
 		t.Errorf("stderr = %q, want %q", p.err.String(), want)
 	}
 }

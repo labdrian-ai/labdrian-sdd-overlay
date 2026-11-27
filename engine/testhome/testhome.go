@@ -1,6 +1,6 @@
 // Package testhome is test support: it gives a test binary a home directory of its own.
 //
-// A program that is told nothing looks for its files where the environment points: the settings of Claude, the state of the overlay and the shaper's clearance store, the global configuration of git. They sit
+// A program that is told nothing looks for its files where the environment points: the settings of Claude, the state of the overlay, the global configuration of git. They sit
 // under HOME or under a variable derived from it, and a few have a variable of their own. A test that forgets to
 // name one of them would read, and in a few cases write, the machine of whoever runs the tests. Every test binary
 // that can reach such a path therefore starts with Run in its TestMain, and proves it did with Check:

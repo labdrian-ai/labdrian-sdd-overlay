@@ -9,7 +9,7 @@ import (
 )
 
 // The context line and the memory gate state and enforce the plan the log's narrowers make
-// (workflow.PlanOf, C23 M3): the Goal's and the shaper handoff's directives, then the role directive
+// (workflow.PlanOf, C23 M3): the Goal's and the handoff's directives, then the role directive
 // in force. A narrower that the plan cannot apply is a plan that cannot be computed, which the
 // context says and the gate allows with a warning, as before.
 
@@ -41,7 +41,7 @@ func TestTheContextStatesThePlanTheStoredNarrowersMake(t *testing.T) {
 	}{
 		{"no narrower", narrowedWorkflow(nil, nil, nil), "scope=project sources=engram,longterm-mem,procedural-skills project_id=proj-1 goal_id=none write=none"},
 		{"the goal", narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, ltm), nil, nil), "scope=project sources=engram,longterm-mem project_id=proj-1 goal_id=none write=none"},
-		{"the goal and the shaper handoff", narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, ltm), narrowerDirective(memoryscope.ScopeGoal, ltm), nil),
+		{"the goal and the handoff", narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, ltm), narrowerDirective(memoryscope.ScopeGoal, ltm), nil),
 			"scope=goal sources=longterm-mem project_id=proj-1 goal_id=goal-1 write=none"},
 		{"a narrowed role over the base", func() *workflow.Loaded {
 			w := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, ltm), nil, narrowerDirective(memoryscope.ScopeNone))
@@ -88,7 +88,7 @@ func TestTheGateEnforcesThePlanTheStoredNarrowersMake(t *testing.T) {
 	// A narrower the plan cannot apply: the gate allows, and says it could not check.
 	widening := narrowedWorkflow(narrowerDirective(memoryscope.ScopeGoal, memoryscope.SourceEngram), narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceEngram), nil)
 	got := gate(widening, queryTool, named("proj-2"))
-	if got.Deny || !strings.Contains(got.Warning, "the shaper handoff memory directive widens the plan") {
-		t.Errorf("a widening narrower: Gate() = %+v, want an allow warning that names the shaper handoff", got)
+	if got.Deny || !strings.Contains(got.Warning, "the handoff memory directive widens the plan") {
+		t.Errorf("a widening narrower: Gate() = %+v, want an allow warning that names the handoff", got)
 	}
 }

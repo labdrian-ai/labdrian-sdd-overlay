@@ -31,18 +31,7 @@ const citedWork = "labdrian-orchestrator-opencode"
 
 // exemptFromRetiredTargets maps a path under engine/, or a directory with a trailing slash, to the reason
 // it may still name a retired target.
-var exemptFromRetiredTargets = map[string]string{
-	// The shaper's clearance is a record the Pi dialog wrote ("channel.runtime must be pi"), and its
-	// guards, readiness text and commands say so. The role is retired with the shaper by U4.
-	"shaper/":               "retired with the shaper role by U4 of playbook-v5-convergence",
-	"cmd/shaper.go":         "retired with the shaper role by U4 of playbook-v5-convergence",
-	"cmd/shaper_test.go":    "retired with the shaper role by U4 of playbook-v5-convergence",
-	"cmd/shaper_v2_test.go": "retired with the shaper role by U4 of playbook-v5-convergence",
-	"cmd/shaper_v3_test.go": "retired with the shaper role by U4 of playbook-v5-convergence",
-	"cmd/usage.go":          "the usage of the shaper verbs names the Pi dialog; retired with the shaper by U4",
-	"cmd/deps.go":           "the shaper refuses to run inside a gentle-pi agent child; retired with the shaper by U4",
-	"cmd/deps_test.go":      "the shaper refuses to run inside a gentle-pi agent child; retired with the shaper by U4",
-}
+var exemptFromRetiredTargets = map[string]string{}
 
 func TestNoGoFileOfTheEngineNamesARetiredTarget(t *testing.T) {
 	covered := map[string]bool{}

@@ -203,7 +203,6 @@ func (s Service) Check(req Request) Report {
 		checkPreToolUseHook(loaded, binaryPath),
 		checkSessionEndHook(loaded, binaryPath),
 		checkReviewReceiptHook(loaded, binaryPath),
-		checkShaperClearanceGuard(loaded, binaryPath),
 		checkProjectionHooks(loaded, binaryPath),
 		checkApproveGuard(loaded, binaryPath),
 		checkReviewStopHook(loaded, binaryPath),
@@ -334,21 +333,6 @@ func checkReviewReceiptHook(s loadedSettings, binaryPath string) Check {
 		return Check{Label: label, Level: OK}
 	}
 	return Check{Label: label, Level: Warn, Note: `no PreToolUse entry with matcher="Bash" referencing ` + referencing(binaryPath, settings.LabdrianReviewReceiptIdentity) + "; " + remediation}
-}
-
-// checkShaperClearanceGuard reports whether the shaper clearance deny guard (both PreToolUse
-// entries and the permissions.deny backstop) is installed. A missing part warns with the same
-// remediation as the other families added later. Even installed, the guard is a speed bump.
-func checkShaperClearanceGuard(s loadedSettings, binaryPath string) Check {
-	label := "guard: shaper clearance record (PreToolUse + permissions.deny)"
-	if c, done := s.beforeEntries(label, Warn, "; clearance recording is unguarded ("+speedBump+"); "+remediation); done {
-		return c
-	}
-	if missing := settings.MissingShaperClearanceGuardParts(s.root, binaryPath); len(missing) > 0 {
-		return Check{Label: label, Level: Warn,
-			Note: "missing " + strings.Join(missing, ", ") + "; clearance recording is unguarded against the model (" + speedBump + "); " + remediation}
-	}
-	return Check{Label: label, Level: OK, Note: "installed; " + speedBump}
 }
 
 // checkProjectionHooks reports whether the projection hook family (the UserPromptSubmit context

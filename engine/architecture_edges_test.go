@@ -92,14 +92,12 @@ func TestModuleReachFollowsImportsThroughOtherPackages(t *testing.T) {
 }
 
 // The package that holds the hook entries the overlay writes into settings.json holds nothing that
-// decides about a tool call. It reached the shaper for two strings (H27), and through the shaper
-// the goal and strict-JSON packages; the strings are the constants of guardmarkers now, and this
-// keeps the edge from coming back. The ring guard cannot say it: an adapter may import a domain
-// package, and the shaper is one. The git adapter is named too, because the shaper once imported
-// it and the plan of H27 still counts it.
-func TestSettingsDoesNotReachTheShaperOrGit(t *testing.T) {
+// decides about a tool call. It once reached the retired shaper for two strings (H27), and through it
+// the goal and strict-JSON packages; this keeps it from reaching the git adapter, which the plan of
+// H27 counted too. The ring guard cannot say it: an adapter may import a domain package.
+func TestSettingsDoesNotReachGit(t *testing.T) {
 	const modulePath = "github.com/labdrian-ai/labdrian-sdd-overlay/engine"
-	forbidden := []string{"shaper", "gitprov"}
+	forbidden := []string{"gitprov"}
 	for _, name := range forbidden {
 		// A forbidden package that is renamed or moved would make the check pass for nothing: each
 		// name must still be a package of the module.
@@ -115,7 +113,7 @@ func TestSettingsDoesNotReachTheShaperOrGit(t *testing.T) {
 		for pkg := range reached {
 			for _, name := range forbidden {
 				if pkg == name || strings.HasPrefix(pkg, name+"/") {
-					t.Errorf("%s reaches %s: the words of the guard are guardmarkers', not the package that decides with them", start, pkg)
+					t.Errorf("%s reaches %s: the settings package holds entries, not what decides about a tool call", start, pkg)
 				}
 			}
 		}
