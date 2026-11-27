@@ -101,7 +101,7 @@ func withParentFields(t *testing.T, values map[string]any, skip string) []byte {
 // Once the parent fills the members it names, `roles validate` and `roles append` accept the record,
 // for either hop a review ends in.
 func TestHandoffIsAcceptedOnceTheParentFillsItsMembers(t *testing.T) {
-	for _, toRole := range []string{"delivery", "builder"} {
+	for _, toRole := range []string{"verifier", "builder"} {
 		t.Run(toRole, func(t *testing.T) {
 			record := withParentFields(t, parentValues(toRole), "")
 			h, err := roles.ParseRoleHandoff(record)
@@ -124,7 +124,7 @@ func TestHandoffIsRefusedWhileAnyMemberOfTheParentIsLeftEmpty(t *testing.T) {
 	}
 	for _, field := range fields {
 		t.Run(field, func(t *testing.T) {
-			record := withParentFields(t, parentValues("delivery"), field)
+			record := withParentFields(t, parentValues("verifier"), field)
 			_, err := roles.ParseRoleHandoff(record)
 			if err == nil {
 				t.Fatalf("ParseRoleHandoff() accepted a record with %s left empty:\n%s", field, record)

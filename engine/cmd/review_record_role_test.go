@@ -10,7 +10,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
-// The tests of `review record --role sweeper|polisher` (own-rdd T6b4, S6 c) and of the default role, which stays what
+// The tests of `review record --role sweeper` (own-rdd T6b4, S6 c) and of the default role, which stays what
 // `review record` always was.
 
 // recordedRole is what `review record --role` prints on stdout.
@@ -97,42 +97,6 @@ func TestRecordRoleSweeperIsRefusedWithExitTwoForACommitGitDoesNotHave(t *testin
 	}
 }
 
-func TestRecordRolePolisherStoresTheFindingsOfOneJudgeAndReadsAResultFile(t *testing.T) {
-	w := newReviewWorld(t)
-	findings := `{"findings":[{"severity":"nit","evidence":["read it"]}]}`
-	file := filepath.Join(t.TempDir(), "judge.json")
-	if err := os.WriteFile(file, []byte(findings), 0o644); err != nil {
-		t.Fatalf("setup: %v", err)
-	}
-
-	stdout, stderr, exits := w.run("", "record", "--role", "polisher", "--feature", "own-rdd", "--base", w.base, "--head", w.head, "--result", file)
-
-	if !equalInts(exits, []int{0}) {
-		t.Fatalf("exit calls = %v, stderr = %q; want [0]", exits, stderr)
-	}
-	stored, err := os.ReadFile(filepath.Join(w.results("own-rdd"), w.head[:12]+"-1.polisher.json"))
-	if err != nil {
-		t.Fatalf("the polisher record is not stored: %v", err)
-	}
-	var got recordedRole
-	if err := json.Unmarshal([]byte(stdout), &got); err != nil || got.SHA256 != sum(stored) || got.Path != "odd/review-results/own-rdd/"+w.head[:12]+"-1.polisher.json" {
-		t.Errorf("stdout = %s (%v), want the path of the record and the digest of the stored file", stdout, err)
-	}
-}
-
-func TestRecordRolePolisherIsRefusedWithExitTwoForFindingsThatAreNotTheObject(t *testing.T) {
-	w := newReviewWorld(t)
-
-	stdout, stderr, exits := w.run(`["not", "an", "object"]`, "record", "--role", "polisher", "--feature", "own-rdd", "--base", w.base, "--head", w.head)
-
-	if stdout != "" || !equalInts(exits, []int{2}) || !strings.HasPrefix(stderr, "error: review record: the reply is refused and nothing was stored: ") {
-		t.Errorf("stdout = %q, stderr = %q, exits = %v; want nothing, a refusal, [2]", stdout, stderr, exits)
-	}
-	if names := listNames(t, w.results("own-rdd")); len(names) != 0 {
-		t.Errorf("stored %v, want nothing", names)
-	}
-}
-
 func TestRecordRoleRefusesACommandLineItCannotReadWithExitOne(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -140,12 +104,11 @@ func TestRecordRoleRefusesACommandLineItCannotReadWithExitOne(t *testing.T) {
 		want string
 	}{
 		{"rows with the sweeper", []string{"record", "--role", "sweeper", "--feature", "f", "--base", "b", "--head", "h", "--rows", "default"}, "error: review record: --rows is only for --role reviewer\n"},
-		{"rows with the polisher", []string{"record", "--role", "polisher", "--feature", "f", "--base", "b", "--head", "h", "--rows", "default"}, "error: review record: --rows is only for --role reviewer\n"},
-		{"a role that does not exist", []string{"record", "--role", "judge", "--feature", "f", "--base", "b", "--head", "h"}, "error: review record: --role must be reviewer, sweeper or polisher, not \"judge\"\n"},
-		{"an empty role", []string{"record", "--role", "", "--feature", "f", "--base", "b", "--head", "h"}, "error: review record: --role must be reviewer, sweeper or polisher, not \"\"\n"},
-		{"the role twice", []string{"record", "--role", "sweeper", "--role", "polisher", "--feature", "f", "--base", "b", "--head", "h"}, "error: review record: --role given twice\n"},
+		{"a role that does not exist", []string{"record", "--role", "judge", "--feature", "f", "--base", "b", "--head", "h"}, "error: review record: --role must be reviewer or sweeper, not \"judge\"\n"},
+		{"an empty role", []string{"record", "--role", "", "--feature", "f", "--base", "b", "--head", "h"}, "error: review record: --role must be reviewer or sweeper, not \"\"\n"},
+		{"the role twice", []string{"record", "--role", "sweeper", "--role", "reviewer", "--feature", "f", "--base", "b", "--head", "h"}, "error: review record: --role given twice\n"},
 		{"no feature for a role", []string{"record", "--role", "sweeper", "--base", "b", "--head", "h"}, "error: review record: --feature is required\n"},
-		{"no head for a role", []string{"record", "--role", "polisher", "--feature", "f", "--base", "b"}, "error: review record: --head is required\n"},
+		{"no head for a role", []string{"record", "--role", "sweeper", "--feature", "f", "--base", "b"}, "error: review record: --head is required\n"},
 		{"rows still required for the reviewer", []string{"record", "--role", "reviewer", "--feature", "f", "--base", "b", "--head", "h"}, "error: review record: --rows is required\n"},
 		{"the role given to bind", []string{"bind", "--role", "sweeper", "--base", "b", "--head", "h"}, "error: review bind: unknown flag \"--role\"\n"},
 		{"the role given to check", []string{"check", "--role", "sweeper", "--feature", "f"}, "error: review check: unknown flag \"--role\"\n"},

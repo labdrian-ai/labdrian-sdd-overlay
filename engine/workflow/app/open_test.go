@@ -1,7 +1,7 @@
 package app_test
 
 // Tests for the use case 'workflow open' (own-rdd S19 b) at the seams the CLI tests cannot reach: a stage
-// that fails partway, and two opens racing for one chain. The rest of its behavior is pinned through the CLI
+// that fails partway, and a role chain that stays empty. The rest of its behavior is pinned through the CLI
 // (engine/cmd/workflow_open_test.go).
 
 import (
@@ -58,12 +58,6 @@ func (b *fakeBinder) Bind(projapp.BindRequest) (projection.Binding, error) {
 	return projection.Binding{}, nil
 }
 
-// racyChains hides the records of the chain from LoadChain, as a second open sees them in the window before
-// the first one appends, and appends through the real store.
-type racyChains struct{ roles.ChainLog }
-
-func (racyChains) LoadChain(string, string, string) ([]roles.ChainRecord, error) { return nil, nil }
-
 func newOpen(t *testing.T, chains roles.ChainLog, wf *fakeWorkflows, doc string) (app.Open, *fakeBinder) {
 	t.Helper()
 	binder := &fakeBinder{}
@@ -87,7 +81,7 @@ func TestOpenNamesTheStagesRecordedWhenOneFails(t *testing.T) {
 	if !errors.As(err, &step) || step.Step != app.StepStages {
 		t.Fatalf("Open error = %v, want a *StepError of step %q", err, app.StepStages)
 	}
-	want := "record the five stages failed (done: append the shaper record, append the estimator record, create, start): " +
+	want := "record the five stages failed (done: create, start): " +
 		"stage classify failed after recording authorize, explore, resolve-uncertainty: disk full"
 	if err.Error() != want {
 		t.Errorf("error = %q, want %q", err.Error(), want)
@@ -113,36 +107,49 @@ func filechainOf(t *testing.T) roles.ChainLog {
 	return store
 }
 
-// S19 (b): two opens racing for one chain. The role-chain store publishes a record by hard link, so a second
-// record at a seq that is taken is refused when its bytes differ and is a no-op when they are identical: the
-// loser of a race with a different document appends nothing and nothing after the append runs.
-func TestOpenLosesARaceForTheChainWhenTheFirstRecordIsTaken(t *testing.T) {
+// Open writes no hop: the role chain of the task starts empty, at the builder, and stays so after the open.
+func TestOpenLeavesTheRoleChainEmpty(t *testing.T) {
 	store := filechainOf(t)
-	first, _ := newOpen(t, store, &fakeWorkflows{}, openDoc)
-	if _, err := first.Open(app.OpenRequest{Feature: "f", Task: "T1", Dir: "/repo"}); err != nil {
-		t.Fatalf("first open: %v", err)
-	}
-
-	// The second open sees an empty chain (the window before the first appended) and a document that changed.
 	wf := &fakeWorkflows{}
-	second, binder := newOpen(t, racyChains{store}, wf, openDoc+"\nchanged\n")
-	_, err := second.Open(app.OpenRequest{Feature: "f", Task: "T1", Dir: "/repo"})
-	var step *app.StepError
-	if !errors.As(err, &step) || step.Step != app.StepShaperRecord || len(step.Done) != 0 {
-		t.Fatalf("second open error = %v, want a *StepError of the shaper record with no step done", err)
+	open, binder := newOpen(t, store, wf, openDoc)
+
+	opened, err := open.Open(app.OpenRequest{Feature: "f", Task: "T1", Dir: "/repo"})
+	if err != nil {
+		t.Fatalf("Open() = %v, want nil", err)
 	}
-	if len(wf.stages) != 0 || binder.binds != 0 {
-		t.Errorf("the loser went on: stages %v, binds %d", wf.stages, binder.binds)
+	if opened.Chain != "f-t1" || !opened.Bound {
+		t.Errorf("Open() = %+v, want chain f-t1, bound", opened)
 	}
 	records, err := store.LoadChain("p", "f", "f-t1")
-	if err != nil || len(records) != 2 {
-		t.Fatalf("chain f-t1 after the race: %d records, err=%v, want the winner's 2", len(records), err)
+	if err != nil || len(records) != 0 {
+		t.Fatalf("chain f-t1 after the open: %d records, err=%v, want an empty chain", len(records), err)
 	}
+	if strings.Join(wf.stages, ",") != strings.Join(app.PreWorkStages, ",") || binder.binds != 1 {
+		t.Errorf("stages %v, binds %d, want the five stages and one bind", wf.stages, binder.binds)
+	}
+}
 
-	// The same document again: the identical bytes are a no-op at both seqs, so a loser of that race runs on
-	// to its own create, which the workflow log (not the chain store) then refuses when the workflow exists.
-	third, _ := newOpen(t, racyChains{store}, &fakeWorkflows{}, openDoc)
-	if _, err := third.Open(app.OpenRequest{Feature: "f", Task: "T1", Dir: "/repo"}); err != nil {
-		t.Fatalf("an open of identical records: %v, want the store to accept identical bytes again", err)
+// A chain that already has records is refused before anything is written.
+func TestOpenRefusesAChainThatAlreadyHasRecords(t *testing.T) {
+	store := filechainOf(t)
+	record := `{
+  "version": 1, "project_id": "p", "goal_id": "f", "chain_id": "f-t1", "seq": 1,
+  "from_role": "builder", "to_role": "reviewer", "prev_sha256": "` + roles.EmptyChainDigest + `",
+  "payload_kind": "diff", "payload_sha256": "` + strings.Repeat("a", 64) + `", "evidence": [],
+  "context": {"summary": "s", "decisions": [], "open_questions": []}, "status": "completed"
+}`
+	if _, err := store.Append([]byte(record)); err != nil {
+		t.Fatalf("setup: Append() = %v", err)
+	}
+	wf := &fakeWorkflows{}
+	open, binder := newOpen(t, store, wf, openDoc)
+
+	_, err := open.Open(app.OpenRequest{Feature: "f", Task: "T1", Dir: "/repo"})
+	var refused *app.RefusedError
+	if !errors.As(err, &refused) || refused.Reason != "role chain f-t1 already has 1 records" {
+		t.Fatalf("Open() = %v, want a refusal: role chain f-t1 already has 1 records", err)
+	}
+	if len(wf.stages) != 0 || binder.binds != 0 {
+		t.Errorf("the refused open went on: stages %v, binds %d", wf.stages, binder.binds)
 	}
 }

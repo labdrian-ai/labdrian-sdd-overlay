@@ -1,8 +1,6 @@
 package app_test
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -13,7 +11,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/app"
 )
 
-// The tests of RecordSweeper and RecordPolisher (own-rdd T6b4, S6 c) run over the fakes of the other use cases. The
+// The tests of RecordSweeper (own-rdd T6b4, S6 c) run over the fakes of the other use cases. The
 // commit of a sweeper is sweepSHA, a child of the head with the subject of a sweep.
 const sweepSHA = "4444444444444444444444444444444444444444"
 
@@ -48,10 +46,6 @@ func (r *roleRig) fired(n int, lines ...string) string {
 
 func (r *roleRig) sweeper(report string) (app.RoleRecorded, error) {
 	return r.svc.RecordSweeper("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", []byte(report))
-}
-
-func (r *roleRig) polisher(findings string) (app.RoleRecorded, error) {
-	return r.svc.RecordPolisher("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", []byte(findings))
 }
 
 func answer(candidate, disposition string) string {
@@ -233,18 +227,15 @@ func TestRecordSweeperReturnsWhatGitCouldNotSayAboutTheCommit(t *testing.T) {
 	}
 }
 
-func TestRecordSweeperAndRecordPolisherNeedTheBaseToBeTheFirstParentOfTheHead(t *testing.T) {
+func TestRecordSweeperNeedsTheBaseToBeTheFirstParentOfTheHead(t *testing.T) {
 	r := newRoleRig(t)
 	r.fired(1, "?? a.txt")
 	r.git.parents[headSHA] = otherSHA
 
-	_, sweeperErr := r.sweeper(report("null", answer("T3: ?? a.txt", "live")))
-	_, polisherErr := r.polisher(`{"findings":[]}`)
+	_, err := r.sweeper(report("null", answer("T3: ?? a.txt", "live")))
 
-	for name, err := range map[string]error{"sweeper": sweeperErr, "polisher": polisherErr} {
-		if !errors.Is(err, review.ErrNotOneCommit) {
-			t.Errorf("%s error = %v, want it to wrap ErrNotOneCommit", name, err)
-		}
+	if !errors.Is(err, review.ErrNotOneCommit) {
+		t.Errorf("sweeper error = %v, want it to wrap ErrNotOneCommit", err)
 	}
 	if r.results.created() != 0 {
 		t.Errorf("a file was stored for a range of several commits: %v", r.results.calls)
@@ -263,83 +254,13 @@ func TestRecordSweeperRefusesAStoredSweepItCannotReadBack(t *testing.T) {
 	}
 }
 
-func TestRecordPolisherStoresTheFindingsVerbatimWithTheBinding(t *testing.T) {
-	r := newRoleRig(t)
-	r.results.put("own-rdd", review.ResultName(candidateOf(t, r.git), 1), []byte("{}"))
-	findings := `{"findings":[{"severity":"x","evidence":["read it"]}]}`
-
-	got, err := r.polisher(findings)
-
-	if err != nil {
-		t.Fatalf("RecordPolisher error = %v", err)
-	}
-	c := candidateOf(t, r.git)
-	name := review.PolisherName(c, 2)
-	file := r.results.files["own-rdd"][name]
-	if file == nil {
-		t.Fatalf("no file stored as %s, stored %v", name, r.results.calls)
-	}
-	if !reflect.DeepEqual(got.Candidate, c) || got.Number != 2 || got.Path != review.ResultPath("own-rdd", name) || got.SHA256 != sha256Of(file) {
-		t.Errorf("RoleRecorded = %+v, want candidate %v, number 2, path %s, sha %s", got, c, review.ResultPath("own-rdd", name), sha256Of(file))
-	}
-	stored, err := review.DecodePolisher(file)
-	var compact bytes.Buffer
-	if err != nil || review.CheckRecordBinding(stored.Binding, c) != nil || json.Compact(&compact, stored.Findings) != nil || compact.String() != findings {
-		t.Errorf("stored polisher = %s, error = %v; want it to read back with the binding of the candidate and the findings %s", stored.Findings, err, findings)
-	}
-}
-
-func TestRecordPolisherRefusesFindingsThatAreNotTheObjectOfTheJudge(t *testing.T) {
-	for _, tc := range []struct {
-		name     string
-		findings string
-		want     error
-	}{
-		{"not an object", `[]`, review.ErrInvalidPolisherFindings},
-		{"no findings member", `{}`, review.ErrInvalidPolisherFindings},
-		{"a finding with no evidence", `{"findings":[{"severity":"x"}]}`, review.ErrInvalidPolisherFindings},
-		{"input over the bound", `{"findings":[],"pad":"` + strings.Repeat("x", review.MaxReplyBytes) + `"}`, review.ErrReplyTooLarge},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			r := newRoleRig(t)
-
-			_, err := r.polisher(tc.findings)
-
-			refusedBy(t, err, tc.want)
-			if r.results.created() != 0 || r.git.called("Locate") != 0 {
-				t.Errorf("a refused input stored a file or asked git: %v %v", r.results.calls, r.git.calls)
-			}
-		})
-	}
-}
-
-func TestRecordPolisherRefusesFindingsWhoseStoredFileWouldBeOverTheStoredBound(t *testing.T) {
-	r := newRoleRig(t)
-	// Deep nesting indents to far more bytes than it takes as input.
-	deep := strings.Repeat(`[`, 5000) + strings.Repeat(`]`, 5000)
-	findings := `{"findings":[{"evidence":["e"],"deep":` + deep + `}]}`
-	if len(findings) > review.MaxReplyBytes {
-		t.Fatalf("setup: the input is %d bytes, over the input bound", len(findings))
-	}
-
-	_, err := r.polisher(findings)
-
-	refusedBy(t, err, review.ErrReplyTooLarge)
-	if r.results.created() != 0 {
-		t.Errorf("a file was stored: %v", r.results.calls)
-	}
-}
-
 func TestRecordRoleRefusesAnUnsafeFeatureBeforeAskingAnyone(t *testing.T) {
 	r := newRoleRig(t)
 
-	_, sweeperErr := r.svc.RecordSweeper("/work/wt/feature", "../x", "HEAD~1", "HEAD", []byte(report("null")))
-	_, polisherErr := r.svc.RecordPolisher("/work/wt/feature", "../x", "HEAD~1", "HEAD", []byte(`{"findings":[]}`))
+	_, err := r.svc.RecordSweeper("/work/wt/feature", "../x", "HEAD~1", "HEAD", []byte(report("null")))
 
-	for name, err := range map[string]error{"sweeper": sweeperErr, "polisher": polisherErr} {
-		if !errors.Is(err, review.ErrInvalidFeature) {
-			t.Errorf("%s error = %v, want ErrInvalidFeature", name, err)
-		}
+	if !errors.Is(err, review.ErrInvalidFeature) {
+		t.Errorf("sweeper error = %v, want ErrInvalidFeature", err)
 	}
 	if len(r.git.calls) != 0 || len(r.results.calls) != 0 {
 		t.Errorf("git calls %v and store calls %v, want none", r.git.calls, r.results.calls)
@@ -351,7 +272,7 @@ func TestRecordRoleReportsARecordWhoseDirectoryWasNotFlushedAsStored(t *testing.
 	r.fired(1, "?? a.txt")
 	r.results.unflushed = fmt.Errorf("%w: disk", app.ErrNotFlushed)
 
-	got, err := r.polisher(`{"findings":[]}`)
+	got, err := r.sweeper(report("null", answer("T3: ?? a.txt", "live")))
 
 	if err != nil || !errors.Is(got.NotFlushed, app.ErrNotFlushed) || got.Path == "" {
 		t.Errorf("RoleRecorded = %+v, error = %v, want the record reported as stored with NotFlushed set", got, err)

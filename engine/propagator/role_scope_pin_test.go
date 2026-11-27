@@ -2,7 +2,7 @@ package propagator_test
 
 // This file pins the registry row that Propagate writes for the minimalism contract the repository
 // really ships (Phase 9, per-role design v3, section 6, PR 1): the contract is scoped to the roles
-// that write (shaper and builder; sdd-tasks and sdd-apply left with their agents in PR 5) and
+// that write (builder; sdd-tasks and sdd-apply left with their agents in PR 5) and
 // kept out of the roles that judge and verify (reviewer and verifier). The other tests of this package give Propagate a contract written in the test; this one
 // reads skills/_shared/minimalism-contract.md, so the row a project's registry is refreshed to
 // follows the frontmatter of the file.

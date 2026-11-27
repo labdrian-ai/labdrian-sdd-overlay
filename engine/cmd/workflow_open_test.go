@@ -1,8 +1,6 @@
 package main
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -107,16 +105,6 @@ func replaceWithFIFO(t *testing.T, e openEnv, rel string) {
 	}
 }
 
-func sha256OfFile(t *testing.T, path string) string {
-	t.Helper()
-	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sum := sha256.Sum256(data)
-	return hex.EncodeToString(sum[:])
-}
-
 // S19 (b): one command opens the workflow of a task, and the stores say so.
 func TestWorkflowOpenOpensTheTaskWorkflow(t *testing.T) {
 	e := newOpenEnv(t)
@@ -144,38 +132,13 @@ func TestWorkflowOpenOpensTheTaskWorkflow(t *testing.T) {
 		t.Errorf("status = %+v, want running, profile odd, goal f, chain f-t1, stages %v", state, wantStages)
 	}
 
-	resume := runRolesTest([]string{"resume", "--project", "proj-1", "--goal", "f", "--chain", "f-t1"}, "")
-	if resume.code != 0 || !strings.Contains(resume.stdout, `"role": "builder"`) {
-		t.Errorf("roles resume: code=%d stdout=%q, want role builder", resume.code, resume.stdout)
-	}
-
 	store, err := newRoleChainStore()
 	if err != nil {
 		t.Fatal(err)
 	}
 	records, err := store.LoadChain("proj-1", "f", "f-t1")
-	if err != nil || len(records) != 2 {
-		t.Fatalf("chain f-t1: %d records, err=%v, want 2", len(records), err)
-	}
-	doc := sha256OfFile(t, filepath.Join(e.repo, "odd", "tasks", "f.md"))
-	first, second := records[0].Handoff, records[1].Handoff
-	if first.FromRole != "shaper" || first.ToRole != "estimator" || second.FromRole != "estimator" || second.ToRole != "builder" {
-		t.Errorf("hops = %s to %s, %s to %s, want shaper to estimator, estimator to builder", first.FromRole, first.ToRole, second.FromRole, second.ToRole)
-	}
-	for i, h := range []string{first.PayloadSHA256, second.PayloadSHA256} {
-		if h != doc {
-			t.Errorf("record %d payload_sha256 = %s, want the sha256 of odd/tasks/f.md, %s", i+1, h, doc)
-		}
-	}
-	for i, h := range []string{first.PayloadKind, second.PayloadKind} {
-		if h != "feature-doc" {
-			t.Errorf("record %d payload_kind = %q, want feature-doc", i+1, h)
-		}
-	}
-	for i, h := range []string{first.Context.Summary, second.Context.Summary} {
-		if !strings.Contains(h, "T1") || !strings.Contains(h, "shaped: L1") {
-			t.Errorf("record %d summary = %q, want it to name T1 and shaped: L1", i+1, h)
-		}
+	if err != nil || len(records) != 0 {
+		t.Fatalf("chain f-t1: %d records, err=%v, want none: the role chain starts empty, at the builder", len(records), err)
 	}
 }
 
@@ -235,13 +198,16 @@ func TestWorkflowOpenRefusesBeforeWritingAnything(t *testing.T) {
 			if r := e.open("--feature", "f", "--task", "T1"); r.code != 0 {
 				t.Fatalf("first open: code=%d stderr=%q", r.code, r.stderr)
 			}
-			// Only the workflow and its binding go, so the chain's two records remain.
+			// Only the workflow and its binding go; the hop appended meanwhile remains.
 			for _, dir := range []string{"workflows", "bindings"} {
 				if err := os.RemoveAll(filepath.Join(e.state, "labdrian", dir)); err != nil {
 					t.Fatal(err)
 				}
 			}
-		}, "role chain f-t1 already has 2 records"},
+			if r := runRolesTest(boundAppendArgs("proj-1", "f", "f-t1"), boundFirstRecord("proj-1", "f", "f-t1")); r.code != 0 {
+				t.Fatalf("append: code=%d stderr=%q", r.code, r.stderr)
+			}
+		}, "role chain f-t1 already has 1 records"},
 		{"a workflow that already exists", []string{"--feature", "f", "--task", "T1"}, func(t *testing.T, e openEnv) {
 			goal := filepath.Join(e.repo, "odd", "goals", "f.json")
 			phase6MustExitZeroWith(t, e.d, "create", []string{"create", "--project", "proj-1", "--workflow", "f-t1", "--goal", goal, "--profile", "odd"}, e.repo)
@@ -277,7 +243,7 @@ func TestWorkflowOpenNamesTheStepsDoneWhenALaterStepFails(t *testing.T) {
 	if r.code != 1 || r.stdout != "" {
 		t.Fatalf("open: code=%d stdout=%q stderr=%q, want exit 1 and no stdout", r.code, r.stdout, r.stderr)
 	}
-	for _, want := range []string{"error: workflow open: ", "bind failed", "done: append the shaper record, append the estimator record, create, start, record the five stages", "already bound"} {
+	for _, want := range []string{"error: workflow open: ", "bind failed", "done: create, start, record the five stages", "already bound"} {
 		if !strings.Contains(r.stderr, want) {
 			t.Errorf("stderr = %q, want it to contain %q", r.stderr, want)
 		}

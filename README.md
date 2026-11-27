@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 **What it gives you:**
 
-- **Role agents with one job each.** Eight roles (prototyper, shaper, builder, sweeper, polisher, reviewer, verifier, delivery) come from one source, `roles/<role>/body.md`, and are generated for Claude Code. The shaper designs; the builder only implements a task the shaper designed; the reviewer and the verifier check. See [How work flows](#how-work-flows).
+- **Role agents with one job each.** Four execution roles (builder, sweeper, reviewer, verifier) come from one source, `roles/<role>/body.md`, and are generated for Claude Code. The main session defines the work; the builder implements one unit of an accepted spec; the reviewer and the verifier check. See [How work flows](#how-work-flows).
 - **ODD feature documents.** Every substantial goal lives in `odd/tasks/<feature>.md`: Specs that quote the owner's words, Tasks with their commits, and an append-only Log of decisions and evidence (skill `odd-feature-doc`).
 - **Its own review lifecycle.** `labdrian review bind`, `record`, `exempt` and `check` review each commit on its own, store every result under `odd/review-results/`, and a Stop hook asks for the next commit no review covers. A commit's `Risk:` line decides whether a second, blind reviewer and an independent verifier run.
 - **Mechanical guards in hooks.** The builder guard denies a builder launch that cites no shaped task; gate-task injects the minimalism, OO-quality and anti-generic-design contracts into the agents that write code; the approve guard keeps skill approvals a human act.
@@ -51,20 +51,18 @@ The TUI shows whether each target is in sync with gentle-ai and lets you re-capt
 
 ## How work flows
 
-A goal runs through the role chain (`skills/role-chain/SKILL.md`):
+A risky unit of an accepted spec runs through the role chain (`skills/role-chain/SKILL.md`), the `builder` build mode:
 
 ```
-[prototyper] → shaper → estimator → builder → [sweeper] → [polisher] → reviewer → delivery
+builder → [sweeper] → reviewer → verifier
 ```
 
-1. **Prototyper** (only for a premise in doubt) answers feasibility questions with throwaway spikes: kill, narrow or continue.
-2. **Shaper** writes the Specs and Tasks of `odd/tasks/<feature>.md` and marks each task it designs `shaped: L<n>`, pointing at its Log entry. Open product decisions go back to the owner, one question at a time.
-3. **Builder** implements one shaped task test-first (RED, GREEN, refactor), commits it with a `Risk:` line, and records its evidence in the Log. It never designs: the builder guard denies a launch whose `Spec: odd/tasks/<feature>.md, T<n>` line names no shaped task, and a point the design left open goes back to the shaper.
-4. **Sweeper** removes what the commit left dead: removed names still mentioned, new analyzer findings, untracked files.
-5. **Reviewer** reads one commit in a detached worktree (`labdrian review bind`) and returns findings as JSON, which `labdrian review record` stores. A commit whose `Risk:` line names a high-risk item gets a second, blind reviewer on another model and an independent **verifier** that reproduces the checks in a scratch copy. Docs-only commits are exempted with `labdrian review exempt`, and `labdrian review check` says whether every commit of a branch is covered.
-6. **Delivery** closes the feature document; push, pull request and merge stay the owner's decisions.
+1. **Builder** implements one unit test-first (RED, GREEN, refactor) from a brief, commits it with a `Risk:` line, and records its evidence. The main session verifies it with the tests and the diff.
+2. **Sweeper** (optional) removes what the commit left dead: removed names still mentioned, new analyzer findings, untracked files.
+3. **Reviewer** reads one commit in a detached worktree (`labdrian review bind`) and returns findings as JSON, which `labdrian review record` stores. A commit whose `Risk:` line names a high-risk item gets a second, blind reviewer on another model and an independent **verifier** that reproduces the checks in a scratch copy. Docs-only commits are exempted with `labdrian review exempt`, and `labdrian review check` says whether every commit of a branch is covered. A reviewer may send the work back to the builder (rework).
+4. **Verifier** checks the approved change against its spec and ends the chain; push, pull request and merge stay the owner's decisions.
 
-Every finding is resolved: a warning is fixed before delivery, a suggestion is carried to the next batch, and a fix that needs design goes to the shaper first.
+Every finding is resolved: a warning is fixed before delivery, a suggestion is carried to the next batch, and a fix that needs design goes back to the owner.
 
 ### The vendor overlay
 
@@ -85,7 +83,7 @@ The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) addition
 
 ## Tracked files (overlay.manifest)
 
-`overlay.manifest` lists every tracked file, one per row: 148 rows today, 47 `managed` and 101 `custom`. They cover skills, the shared contracts, the agents of Claude Code (`agent` route, 10 rows: the eight roles, the classifier and the foreman), the `longterm-mem` MCP entry (`mcp` route) and engine source files. Read the file itself for the current list; the engine's `manifest routes` verb (see the CLI reference) decides the route of each row.
+`overlay.manifest` lists every tracked file, one per row: 123 rows today, 47 `managed` and 76 `custom`. They cover skills, the shared contracts, the agents of Claude Code (`agent` route, 4 rows: the four roles), the `longterm-mem` MCP entry (`mcp` route) and engine source files. Read the file itself for the current list; the engine's `manifest routes` verb (see the CLI reference) decides the route of each row.
 
 **managed**: tracked on both `upstream` and `main`. Gets merged when upstream updates.
 **custom**: only on `main`. Never on upstream. Added as a customization with no vendor counterpart.
@@ -296,9 +294,9 @@ Bootstrap will:
 
 ## Role agents — one source, Claude Code
 
-Each of the eight roles (builder, shaper, polisher, prototyper, sweeper, reviewer, verifier, delivery) has one source, `roles/<role>/body.md`: the core prefix every role starts with and a delta of a few lines. `engine/agentgen` holds one table of what differs between the roles (the tools, the model tier and the description of each role) and writes the file of each role from the source and the table. `overlay gadu-generate [--check]` runs it, forwarding to the engine with `OVERLAY_DIR` set to the repository root (the verb keeps the name it had when the same run also wrote the GADU operator, which these agents replaced). It writes `agents/<role>.md` (deployed to `~/.claude/agents`): `name`, `description`, `model`, `tools`.
+Each of the four roles (builder, sweeper, reviewer, verifier) has one source, `roles/<role>/body.md`: the core prefix every role starts with and a delta of a few lines. `engine/agentgen` holds one table of what differs between the roles (the tools, the model tier and the description of each role) and writes the file of each role from the source and the table. `overlay gadu-generate [--check]` runs it, forwarding to the engine with `OVERLAY_DIR` set to the repository root (the verb keeps the name it had when the same run also wrote the GADU operator, which these agents replaced). It writes `agents/<role>.md` (deployed to `~/.claude/agents`): `name`, `description`, `model`, `tools`.
 
-The model of a role comes from one of three tiers. Frontier + medium is comprehension and high-complexity work: shaper, reviewer and verifier (Claude alias `opus`). Mid + medium is development, polishing, exploration and sweeps: builder, polisher, prototyper and sweeper (Claude `sonnet`). Light + low is delivery (Claude `haiku`). The parent that launches the roles is frontier at medium effort and is not one of these files (`skills/role-chain`). Pass medium for the parent only when that spawn already accepts an effort flag; `review launch` passes `--model` and no effort flag.
+The model of a role comes from one of three tiers. Frontier + medium is comprehension and high-complexity work: reviewer and verifier (Claude alias `opus`). Mid + medium is development and sweeps: builder and sweeper (Claude `sonnet`). The parent that launches the roles is frontier at medium effort and is not one of these files (`skills/role-chain`). Pass medium for the parent only when that spawn already accepts an effort flag; `review launch` passes `--model` and no effort flag.
 
 `apply` deploys them through the `agent` rows of `overlay.manifest` to `~/.claude/agents` (tagged `custom`, like every agent file this overlay writes itself, so a `capture` never reads them back from a deployed copy).
 
@@ -539,8 +537,7 @@ overlay skills <verb>
 
 overlay roles <verb>
     Forward reusable-role handoff verbs to the engine unchanged. Roles are data only: a closed
-    vocabulary (prototyper, shaper, estimator, builder, sweeper, polisher, reviewer, delivery,
-    with sweeper and polisher optional) and a typed RoleHandoff record chained by SHA-256 to
+    vocabulary (builder, sweeper, reviewer, verifier, with the sweeper optional and the verifier terminal) and a typed RoleHandoff record chained by SHA-256 to
     the previous record. A v2 record may carry an optional `memory_directive` (a MemoryDirective
     v1 object) that narrows what the next role reads; a chain may move from v1 to v2, never
     back. No verb launches an agent, dispatches work, or grants execution authority.
@@ -607,7 +604,7 @@ overlay review <verb>
         store the reply beside the result as odd/review-results/<feature>/<head12>-<n>.verifier.json, never
         over an existing file. The candidate is the one stored with the result. stdout is the skeleton of
         `record` for the same result with the evidence verifier-report added and to_role filled (builder
-        when the review blocks, delivery when it is clear, none when a check did not run); stderr says
+        when the review blocks, verifier when it is clear, none when a check did not run); stderr says
         where the verdict is stored and what was decided. A candidate is corrected at most once: a verdict
         that blocks another head of a base whose review a stored verdict already blocked is refused and
         stores nothing. A reply that breaks a rule writes nothing and the error names the rule. Exit 0
@@ -626,14 +623,14 @@ overlay review <verb>
         a check that did not run never passes. A result or an exemption that no longer holds refuses the head.
         Before its review, every commit it checks must hold what the engine lists for it, in this order: a
         `Risk:` trailer that reads, a sweep record (`review sweep`), a sweeper record that answers it when the
-        sweep fired, and a polisher record when the trailer names an item; the first thing it lacks refuses it
+        sweep fired; the first thing it lacks refuses it
         (exit 1, the reason on stderr, nothing on stdout), and a commit that lacks only its review is refused
         as it always was. A record that cannot be read or does not hold is refused with its path. A passive commit
         (`Risk: none`, every changed path under `odd/tasks/, odd/review-results/ or odd/review-receipts/`,
         nothing deleted or renamed) needs no record and is a link of the chain from its first parent; a result
         or an exemption that binds it is still held as above.
         stdout is one JSON object (head, outcome, results, and exemptions when one of them cleared the head).
-        Nothing is stored. The delivery role runs it before it closes the feature. With --base <rev>, the
+        Nothing is stored. The verifier runs it before it closes the feature. With --base <rev>, the
         integration base of the delivery (main, a tracker or a dev branch), the check is by chain: reviews are
         per commit, so the head is cleared only when clear results or exemptions cover base..head as an
         unbroken chain, each range starting where the one before ended. It walks back from the head: each
@@ -668,8 +665,8 @@ overlay review <verb>
         git as `record` does and store the exemption as odd/review-results/<feature>/<head12>-<n>.exempt.json,
         numbered with the results and the verdicts of the head and never over an existing file; the file holds
         the binding, the declared risk and the report. stdout is the RoleHandoff skeleton for `roles append
-        --stdin` (from_role left to the parent, the role the chain is at: builder, sweeper or polisher, because
-        the exemption skips the reviewer; to_role delivery, payload_kind review-exemption, payload_sha256 of the
+        --stdin` (from_role left to the parent, the role the chain is at: builder or sweeper, because
+        the exemption skips the reviewer; to_role verifier, payload_kind review-exemption, payload_sha256 of the
         stored file, evidence review-diff and review-exemption); the parent of the chain fills from_role,
         project_id, goal_id, chain_id, seq, prev_sha256 and context.summary. A declaration or a report that does not hold
         writes nothing and the error names the rule. `check` clears an exempted head unless a stored result
@@ -695,16 +692,15 @@ overlay review <verb>
         something), the path and sha256 of the stored record, and the candidates the sweeper answers for (`T1 path: <path>`, `T1 name: <name>`, `T2 <tool> <module>: <line>`, `T3: <line>`,
         T4 leftover: <path>, T4 fixture: <path>). Exit 0
         stored (clean or fired), 2 refused or a check that did not run, 1 usage error.
-    record --role sweeper|polisher --feature <name> --base <rev> --head <rev> [--result <file>|-] [--cwd <repo>]
-        Store the report of the sweeper, or the findings of one polisher judge (read from --result, or from
+    record --role sweeper --feature <name> --base <rev> --head <rev> [--result <file>|-] [--cwd <repo>]
+        Store the report of the sweeper (read from --result, or from
         stdin), for the one commit from --base to --head, with the binding computed from git. The sweeper's
         report, {"commit": "<full sha>"|null, "candidates": [{"candidate": ..., "disposition": removed,
         corrected, live or finding, "evidence": ...}]}, must answer once for each candidate of the latest fired
         sweep of the head and for no other; a commit it names must have --head as its first parent and a subject
         that starts `chore(sweep)`, and it may not be null while a candidate is removed or corrected. It is
-        stored as <head12>-<n>.sweeper.json with the name of the sweep it answers for. A polisher judge's
-        findings are one JSON object with a `findings` array of objects, each with an `evidence` array of
-        non-empty strings, stored as <head12>-<n>.polisher.json; no finding blocks. stdout is the path and
+        stored as <head12>-<n>.sweeper.json with the name of the sweep it answers for.
+        stdout is the path and
         sha256 of the stored file, with no skeleton for `roles append`. `--rows` with another role is a usage
         error, and `--role reviewer` is the default and the `record` verb above. Exit 0 stored, 2 report
         refused, 1 usage error or any other failure.
@@ -946,10 +942,9 @@ overlay workflow <verb>
         lets its builder run. The goal is odd/goals/<f>.json under the repository's root unless
         --goal names another; the project is its project_id and its goal_id must be <f>. The task
         line of <T> in odd/tasks/<f>.md must carry the shaper's segment `shaped: L<n>`, read as
-        the builder guard reads it. open appends the `shaper → estimator` and `estimator → builder`
-        records of the role chain <f>-<t> (<t> the task id in lower case), each with the sha256 of
-        the feature document's bytes and a summary naming <T> and its mark; then it creates the
-        workflow <f>-<t> with profile odd and that chain, starts it, records the stages authorize,
+        the builder guard reads it. open creates the
+        workflow <f>-<t> (<t> the task id in lower case) with profile odd over the empty role chain
+        <f>-<t>, which starts at the builder, starts it, records the stages authorize,
         explore, resolve-uncertainty, classify and track-if-substantial, and binds the repository
         to it. It refuses, before anything is written, a goal that is missing, invalid or of another
         goal id, a task that is not marked, a chain that already has records and a workflow that
@@ -964,9 +959,8 @@ overlay workflow <verb>
         the odd profile's memory default, the ceiling a goal may only narrow. <P> is --project, else the
         last /-separated part of the project's shared identity, the one workflow create records for the
         memory gate (the .longterm-mem-project file, the origin remote, the main checkout's directory
-        name). The shaper copies these four fields into odd/goals/<f>.json and writes objective, scope,
-        constraints, non_goals, acceptance_criteria, runtime_scope and delivery_boundary; the foreman
-        runs the verb at its Shape stage. exit 0 printed, 2 refused (not a feature name, a project id
+        name). Whoever defines the feature copies these four fields into odd/goals/<f>.json and writes objective, scope,
+        constraints, non_goals, acceptance_criteria, runtime_scope and delivery_boundary. exit 0 printed, 2 refused (not a feature name, a project id
         outside [A-Za-z0-9._-], an identity that cannot be read), 1 usage error.
     The lifecycle verbs print the resulting classification and state (or, for status, the
     current one) as JSON on stdout and report errors on stderr. Exit 0 on success, 2 on a
@@ -1336,8 +1330,7 @@ gentle-ai-overlay review stop-hook
     holds. The reason lists
     each thing the commit misses with the command that answers it: the `Risk:` trailer (`git commit --amend --trailer`
     when the commit is HEAD), `labdrian review sweep --feature <feature> --base <base> --head <head>`, `labdrian review
-    record --role sweeper` for a sweep that fired, `labdrian review record --role polisher` for a trailer that names an
-    item, and the review, `labdrian review bind --base <base> --head <head>`, then record and verify the reviewer's
+    record --role sweeper` for a sweep that fired, and the review, `labdrian review bind --base <base> --head <head>`, then record and verify the reviewer's
     reply (or, for a commit that declares `Risk: none`, `review exempt`). A passive commit (`Risk: none`, every changed
     path under odd/tasks/, odd/review-results/ or odd/review-receipts/, nothing deleted or renamed) needs nothing, so a
     passive commit is never asked. A commit is reviewed when a stored result or an exemption that binds a commit, of any
@@ -1403,11 +1396,11 @@ gentle-ai-overlay roles builder-guard
     feature's name), which follows a role chain that has records, verifies, and hands the work to the builder (its last
     record's `to_role`). The reason names which of these failed, and a failure to read the binding, the workflow or the
     chain denies too. The denial is exactly `labdrian builder guard: <reason>. Every feature runs inside its workflow:
-    run labdrian workflow open --feature <f> --task <T> (it records the shaper and estimator hops, then creates,
+    run labdrian workflow open --feature <f> --task <T> (it creates,
     starts and binds the workflow of the task), then launch the builder again. This guard reads text and local state
     only, so it is a speed bump, not a security boundary.`, `<T>` the first task the prompt cites. When the bound
     workflow is the running one of the feature and its chain verifies but waits for a hop other than to the builder or
-    to delivery, the denial says instead not to open another workflow and to append that hop: after a clear review, the
+    to the verifier, the denial says instead not to open another workflow and to append that hop: after a clear review, the
     next subtask of the same task is handed back with a reviewer to builder hop that carries the review. That denial is
     exactly `labdrian builder guard: <reason>. The repository is already inside the workflow <workflow> of this feature,
     so do not open another: append the hop its role chain <chain> waits for, then launch the builder again; after a

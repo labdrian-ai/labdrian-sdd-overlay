@@ -15,14 +15,13 @@ type ChainRecord struct {
 }
 
 // VerifyChain checks one chain's records, in seq order starting at 1: seq 1
-// has prev_sha256 equal to EmptyChainDigest and from_role prototyper or
-// shaper; each later record's prev_sha256 equals the SHA-256 of the previous
+// has prev_sha256 equal to EmptyChainDigest and from_role builder; each later record's prev_sha256 equals the SHA-256 of the previous
 // record's raw bytes (so the digest covers every member, a memory_directive
 // included); no record has an older version than the one before it (a chain
 // may move from v1 to v2, never back); seq is contiguous; from_role equals the previous
 // record's to_role, except that a record following an interrupted record
 // must repeat that record's exact from_role and to_role; and nothing follows
-// a completed record whose to_role is delivery (terminal). It does not
+// a completed record whose to_role is verifier (terminal). It does not
 // re-check each record's own field shapes; ParseRoleHandoff already does
 // that. It is first-error-wins and performs no I/O.
 func VerifyChain(records []ChainRecord) error {
@@ -35,8 +34,8 @@ func VerifyChain(records []ChainRecord) error {
 			if h.PrevSHA256 != EmptyChainDigest {
 				return fmt.Errorf("role chain: seq 1 prev_sha256 must be the empty-chain digest, got %q", h.PrevSHA256)
 			}
-			if h.FromRole != RolePrototyper && h.FromRole != RoleShaper {
-				return fmt.Errorf("role chain: seq 1 from_role must be %q or %q, got %q", RolePrototyper, RoleShaper, h.FromRole)
+			if h.FromRole != RoleBuilder {
+				return fmt.Errorf("role chain: seq 1 from_role must be %q, got %q", RoleBuilder, h.FromRole)
 			}
 			continue
 		}
@@ -59,8 +58,8 @@ func VerifyChain(records []ChainRecord) error {
 		if h.FromRole != prev.Handoff.ToRole {
 			return fmt.Errorf("role chain: seq %d from_role %q must equal seq %d to_role %q", h.Seq, h.FromRole, prev.Handoff.Seq, prev.Handoff.ToRole)
 		}
-		if prev.Handoff.ToRole == RoleDelivery {
-			return fmt.Errorf("role chain: seq %d is terminal (delivery); seq %d must not follow", prev.Handoff.Seq, h.Seq)
+		if prev.Handoff.ToRole == RoleVerifier {
+			return fmt.Errorf("role chain: seq %d is terminal (verifier); seq %d must not follow", prev.Handoff.Seq, h.Seq)
 		}
 	}
 	return nil
@@ -74,7 +73,7 @@ type ResumeState struct {
 	Interrupted  bool
 	ResumeReason string
 	// Terminal is true when the chain's last record is a completed handoff
-	// to delivery; no further record may follow.
+	// to the verifier; no further record may follow.
 	Terminal bool
 }
 
@@ -92,7 +91,7 @@ func Resume(records []ChainRecord) (ResumeState, error) {
 		if last.ResumeReason != nil {
 			state.ResumeReason = *last.ResumeReason
 		}
-	} else if last.ToRole == RoleDelivery {
+	} else if last.ToRole == RoleVerifier {
 		state.Terminal = true
 	}
 	return state, nil

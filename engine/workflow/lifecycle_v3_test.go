@@ -23,11 +23,11 @@ func goalV3(projectID, goalID string, directive *memoryscope.Directive) goal.Goa
 }
 
 // roleChain is a valid chain of version 2 records for proj-1/goal-1/chain-1 whose record i carries
-// directives[i] (nil for none): prototyper hands off to shaper, then shaper to builder, then builder
-// to reviewer, and so on.
+// directives[i] (nil for none): builder hands off to sweeper, then sweeper to reviewer, then reviewer
+// back to builder (rework), and so on.
 func roleChain(t *testing.T, directives ...*memoryscope.Directive) []roles.ChainRecord {
 	t.Helper()
-	path := []roles.Role{roles.RolePrototyper, roles.RoleShaper, roles.RoleBuilder, roles.RoleReviewer, roles.RolePolisher}
+	path := []roles.Role{roles.RoleBuilder, roles.RoleSweeper, roles.RoleReviewer, roles.RoleBuilder, roles.RoleReviewer}
 	prev := roles.EmptyChainDigest
 	var records []roles.ChainRecord
 	for i, d := range directives {
@@ -255,7 +255,7 @@ func TestNarrowRefusesAndAppendsNothing(t *testing.T) {
 			w := createBound(t, records[:1])
 			w.chains.set("proj-1", "goal-1", "chain-1", nil)
 			return w
-		}, ErrRoleChainInvalid, "has no records"},
+		}, ErrRoleChainInvalid, "no longer contains the last head"},
 		{"a chain that lost the last recorded head", func(t *testing.T) narrowWorld {
 			w := createBound(t, records[:1])
 			w.chains.set("proj-1", "goal-1", "chain-1", roleChain(t, directiveOf(memoryscope.ScopeNone), nil))

@@ -48,20 +48,19 @@ func TestNeedsListsWhatTheFactsMissInTheOrderOfTheDesign(t *testing.T) {
 		{"no sweep record", func(f *review.Facts) { f.Sweep = "" }, []review.Missing{review.MissingSweep}},
 		{"a fired sweep that no sweeper answers", func(f *review.Facts) { f.SweepFired = true }, []review.Missing{review.MissingSweeper}},
 		{"a fired sweep that a sweeper answers", func(f *review.Facts) { f.SweepFired, f.Answered = true, true }, nil},
-		{"a declared item with no polisher", func(f *review.Facts) { f.Risk = []int{3, 5} }, []review.Missing{review.MissingPolisher}},
-		{"a declared item with a polisher", func(f *review.Facts) { f.Risk, f.Polished = []int{3}, true }, nil},
+		{"a declared item needs no step of its own", func(f *review.Facts) { f.Risk = []int{3, 5} }, nil},
 		{"no review covers it", func(f *review.Facts) { f.Coverage = review.ErrNoResult }, []review.Missing{review.MissingReview}},
 		{"the review is not asked for", func(f *review.Facts) { f.AskCoverage, f.Coverage = false, review.ErrNoResult }, nil},
 		{"everything is missing", func(f *review.Facts) {
 			f.Sweep, f.Risk, f.Coverage = "", []int{1}, review.ErrNoResult
-		}, []review.Missing{review.MissingSweep, review.MissingPolisher, review.MissingReview}},
-		{"a fired sweep with no sweeper, a polisher and a review missing", func(f *review.Facts) {
+		}, []review.Missing{review.MissingSweep, review.MissingReview}},
+		{"a fired sweep with no sweeper and a review missing", func(f *review.Facts) {
 			f.SweepFired, f.Risk, f.Coverage = true, []int{2}, review.ErrNoResult
-		}, []review.Missing{review.MissingSweeper, review.MissingPolisher, review.MissingReview}},
+		}, []review.Missing{review.MissingSweeper, review.MissingReview}},
 		{"a sweep commit needs no sweep of its own", func(f *review.Facts) { f.SweepCommit, f.Sweep = true, "" }, nil},
-		{"a sweep commit still needs its polisher and its review", func(f *review.Facts) {
+		{"a sweep commit still needs its review", func(f *review.Facts) {
 			f.SweepCommit, f.Sweep, f.Risk, f.Coverage = true, "", []int{3}, review.ErrNoResult
-		}, []review.Missing{review.MissingPolisher, review.MissingReview}},
+		}, []review.Missing{review.MissingReview}},
 		{"a passive commit needs nothing, not even a review", func(f *review.Facts) {
 			f.Passive, f.Sweep, f.Risk, f.Coverage = true, "", []int{1}, review.ErrNoResult
 		}, nil},
@@ -94,8 +93,6 @@ func TestNeedsCarryTheReasonEachWrapsOneSentinel(t *testing.T) {
 			"commit " + needsCommit + ": review: no sweep record binds the commit"},
 		{"the sweeper", func(f *review.Facts) { f.SweepFired = true }, review.ErrNoSweeper,
 			"commit " + needsCommit + ": review: no sweeper record answers the fired sweep record: " + sweepPath},
-		{"the polisher", func(f *review.Facts) { f.Risk = []int{3, 5} }, review.ErrNoPolisher,
-			"commit " + needsCommit + ": review: no polisher record binds a commit that declares a high-risk item: Risk: 3,5"},
 		{"the review", func(f *review.Facts) { f.Coverage = review.ErrNoResult }, review.ErrNoResult, review.ErrNoResult.Error()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -107,7 +104,7 @@ func TestNeedsCarryTheReasonEachWrapsOneSentinel(t *testing.T) {
 			if len(needs) != 1 || !errors.Is(needs[0].Err, tc.sentinel) || needs[0].Err.Error() != tc.text {
 				t.Fatalf("Needs() = %+v, want one need whose reason wraps %v and reads %q", needs, tc.sentinel, tc.text)
 			}
-			for _, other := range []error{review.ErrNoSweep, review.ErrNoSweeper, review.ErrNoPolisher} {
+			for _, other := range []error{review.ErrNoSweep, review.ErrNoSweeper} {
 				if other != tc.sentinel && errors.Is(needs[0].Err, other) {
 					t.Errorf("the reason %q also wraps %v, want exactly one sentinel", needs[0].Err, other)
 				}
@@ -145,12 +142,12 @@ func TestIsPassiveHoldsTheFourConditionsOfAPassiveCommit(t *testing.T) {
 }
 
 func TestTheSentinelsOfTheNeedsAreOneEachAndNamedLikeTheReasonsOfCheck(t *testing.T) {
-	for _, err := range []error{review.ErrNoSweep, review.ErrNoSweeper, review.ErrNoPolisher} {
+	for _, err := range []error{review.ErrNoSweep, review.ErrNoSweeper} {
 		if !strings.HasPrefix(err.Error(), "review: no ") {
 			t.Errorf("%q does not begin like the other reasons of review check", err)
 		}
 	}
-	if errors.Is(review.ErrNoSweep, review.ErrNoSweeper) || errors.Is(review.ErrNoSweeper, review.ErrNoPolisher) {
+	if errors.Is(review.ErrNoSweep, review.ErrNoSweeper) || errors.Is(review.ErrNoSweeper, review.ErrNoSweep) {
 		t.Error("the sentinels are not distinct")
 	}
 }

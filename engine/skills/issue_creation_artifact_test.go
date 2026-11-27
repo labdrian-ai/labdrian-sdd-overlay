@@ -5,7 +5,7 @@ package skills
 // open-and-closed duplicate search before a write, body files in a private temporary directory, the
 // privacy scan, one attempt with read-back and exactly one of confirmed | no_write | unknown, and a
 // write only on the owner's current direct instruction. It drops the protected-label gate and the
-// post-publication workflow actions, adds the foreman and inception-pipeline hop for an issue that
+// post-publication workflow actions, adds the hop for an issue that
 // turns into work, carries no gentle author and no Engram tool, and meets the whole skills lint: it
 // is not on lintBaselineSkills. Its ownership (a custom row with no upstream) is checked beside the
 // other adopted skills in gentle_detach_test.go.

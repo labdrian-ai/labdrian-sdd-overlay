@@ -295,7 +295,7 @@ func roleDelta(t *testing.T, root, role string) []string {
 // The deltas of the reviewer and the verifier are the lines of the reviewer design
 // (docs/architecture/role-design/per-role-reviewer.md, section 6) that v3 section 2 takes for them,
 // verbatim. Two lines differ. The third line of the reviewer replaces the return envelope of the core
-// prefix (as the polisher's does) and spells out the object the design leaves in its section 4, which an
+// prefix (as a role's does) and spells out the object the design leaves in its section 4, which an
 // agent cannot read; the test after this one pins that line. The second line takes, in place of the
 // design's "Report only real, user-impacting defects:", the relaxed sentence of the claude preamble that
 // the review bench measured (phase9-c27-review-recall S8). The verifier
@@ -354,7 +354,7 @@ func TestReviewerAndVerifierDeltasAreTheLinesOfTheReviewerDesign(t *testing.T) {
 // and the worktree, not the format. The third line of its delta says it replaces the return envelope
 // of the core prefix (the envelope asks for a status, a summary and more, which the parent would
 // fail to read as a result) and spells the object out with the members the parent checks, the echo
-// of the candidate and the inspection, and the members of the findings the polisher returns plus the
+// of the candidate and the inspection, and the members of the findings a judge returns plus the
 // id of each finding, which the verifier answers by and the engine requires (engine/reviewresult).
 func TestReviewerDeltaSpellsOutTheJSONObjectItReturns(t *testing.T) {
 	line := roleDelta(t, skillsRepoRoot(t), "reviewer")[2]

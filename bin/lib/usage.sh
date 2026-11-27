@@ -262,7 +262,7 @@ Commands:
                                              hold a verifier's reply to the stored result, decide whether the review
                                              blocks and store it beside the result as HEAD12-N.verifier.json, never
                                              over a file; print the record skeleton with evidence verifier-report and
-                                             to_role filled (builder when it blocks, delivery when it is clear); one
+                                             to_role filled (builder when it blocks, verifier when it is clear); one
                                              correction round per candidate (exit 0 stored, 2 reply refused, 1 error)
                                    check --feature NAME [--head REV] [--base REV | --onto REV] [--cwd REPO]
                                              recompute from git the candidate of each result stored for the head
@@ -312,10 +312,10 @@ Commands:
                                              while one runs is refused; print outcome (clean or fired), path, sha256 and the
                                              candidates the sweeper answers for as JSON
                                              (exit 0 stored, 2 refused or a check that did not run, 1 usage error)
-                                   record --role sweeper|polisher --feature NAME --base REV --head REV [--result FILE|-] [--cwd REPO]
+                                   record --role sweeper --feature NAME --base REV --head REV [--result FILE|-] [--cwd REPO]
                                              store the sweeper's report (it must answer once for each candidate of a
-                                             fired sweep of the head) as HEAD12-N.sweeper.json, or one polisher judge's
-                                             findings as HEAD12-N.polisher.json, for the one commit REV..head; print the
+                                             fired sweep of the head) as HEAD12-N.sweeper.json, for the one commit
+                                             REV..head; print the
                                              path and sha256 as JSON, with no skeleton for roles append; --rows with
                                              another role is a usage error; --role reviewer is the default and is the
                                              record verb above (exit 0 stored, 2 report refused, 1 error)
@@ -465,10 +465,10 @@ Commands:
                                    binding   read-only: show this repository's binding and the bound
                                              workflow's status
                                    open   --feature F --task T [--goal PATH]
-                                             open the workflow of a task the shaper marked: append the
-                                             shaper and estimator records of the role chain F-t, then
-                                             create, start, record the five pre-work stages and bind the
-                                             workflow F-t (goal odd/goals/F.json unless --goal); refuses
+                                             open the workflow of a task the shaper marked: create the
+                                             workflow F-t over the empty role chain F-t, start it,
+                                             record the five pre-work stages and bind the workflow
+                                             (goal odd/goals/F.json unless --goal); refuses
                                              before writing an invalid goal, an unmarked task, a chain with
                                              records or an existing workflow (exit 2)
                                    exit 0 success, 2 refused/invalid (illegal transition, verify failure,

@@ -1,7 +1,7 @@
 package evidencesh_test
 
 // Every refusal the adapter makes before a run is named by the README and the CHANGELOG (T4b-e, `c67f772ff05b-6` F1 and
-// F2, `-5.polisher`). The hand list of the docs tests missed twice (`c9440b24b20f-6` F6, then `c67f772ff05b-6` F2), so this
+// F2, `-5.retired`). The hand list of the docs tests missed twice (`c9440b24b20f-6` F6, then `c67f772ff05b-6` F2), so this
 // test ties the texts to the code: it reads the format string of every fmt.Errorf of Classified and checkScript, the errors
 // returned before a run (the errors after it come from refusal and answers, which it does not read), and holds each to one
 // fragment of a table, each fragment to some error, and each fragment to the one sentence of the README and of the CHANGELOG

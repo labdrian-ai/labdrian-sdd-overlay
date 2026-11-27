@@ -62,7 +62,7 @@ func chainDir(root string) string {
 
 func TestChainStoreAppendFirstRecord(t *testing.T) {
 	s, _ := newTestStore(t)
-	data := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	data := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	path, err := s.Append([]byte(data))
 	if err != nil {
 		t.Fatalf("Append() = %v, want nil", err)
@@ -81,19 +81,19 @@ func TestChainStoreAppendFirstRecord(t *testing.T) {
 
 func TestChainStoreRejectsFirstRecordWithWrongFromRole(t *testing.T) {
 	s, _ := newTestStore(t)
-	data := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
+	data := recordJSON(1, roles.EmptyChainDigest, "sweeper", "reviewer", "completed", "")
 	if _, err := s.Append([]byte(data)); err == nil {
-		t.Fatalf("Append() = nil, want error for a first record whose from_role is not prototyper or shaper")
+		t.Fatalf("Append() = nil, want error for a first record whose from_role is not builder")
 	}
 }
 
 func TestChainStoreAppendsChainedRecordsAndLoads(t *testing.T) {
 	s, _ := newTestStore(t)
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	if _, err := s.Append([]byte(r1)); err != nil {
 		t.Fatalf("Append(seq1) = %v, want nil", err)
 	}
-	r2 := recordJSON(2, sha256hex.Sum([]byte(r1)), "estimator", "builder", "completed", "")
+	r2 := recordJSON(2, sha256hex.Sum([]byte(r1)), "sweeper", "reviewer", "completed", "")
 	if _, err := s.Append([]byte(r2)); err != nil {
 		t.Fatalf("Append(seq2) = %v, want nil", err)
 	}
@@ -126,11 +126,11 @@ func TestChainStoreLoadChainOnMissingChainReturnsEmpty(t *testing.T) {
 
 func TestChainStoreAppendRejectsWrongPrevSHA(t *testing.T) {
 	s, _ := newTestStore(t)
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	if _, err := s.Append([]byte(r1)); err != nil {
 		t.Fatalf("Append(seq1) = %v, want nil", err)
 	}
-	r2 := recordJSON(2, otherDigest, "estimator", "builder", "completed", "")
+	r2 := recordJSON(2, otherDigest, "sweeper", "reviewer", "completed", "")
 	if _, err := s.Append([]byte(r2)); err == nil {
 		t.Fatalf("Append(seq2) = nil, want error for a wrong prev_sha256")
 	}
@@ -138,11 +138,11 @@ func TestChainStoreAppendRejectsWrongPrevSHA(t *testing.T) {
 
 func TestChainStoreAppendRejectsSeqGap(t *testing.T) {
 	s, _ := newTestStore(t)
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	if _, err := s.Append([]byte(r1)); err != nil {
 		t.Fatalf("Append(seq1) = %v, want nil", err)
 	}
-	r3 := recordJSON(3, sha256hex.Sum([]byte(r1)), "estimator", "builder", "completed", "")
+	r3 := recordJSON(3, sha256hex.Sum([]byte(r1)), "sweeper", "reviewer", "completed", "")
 	_, err := s.Append([]byte(r3))
 	want := "role chain store: append: seq 3 is neither the next seq (2) nor an existing one (chain has 1 records)"
 	if err == nil || err.Error() != want {
@@ -152,7 +152,7 @@ func TestChainStoreAppendRejectsSeqGap(t *testing.T) {
 
 func TestChainStoreAppendIdenticalBytesIsIdempotent(t *testing.T) {
 	s, _ := newTestStore(t)
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	path1, err := s.Append([]byte(r1))
 	if err != nil {
 		t.Fatalf("Append() first = %v, want nil", err)
@@ -168,11 +168,11 @@ func TestChainStoreAppendIdenticalBytesIsIdempotent(t *testing.T) {
 
 func TestChainStoreAppendDifferentBytesAtSameKeyRefused(t *testing.T) {
 	s, root := newTestStore(t)
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	if _, err := s.Append([]byte(r1)); err != nil {
 		t.Fatalf("Append() first = %v, want nil", err)
 	}
-	r1different := recordJSON(1, roles.EmptyChainDigest, "prototyper", "shaper", "completed", "")
+	r1different := recordJSON(1, roles.EmptyChainDigest, "builder", "reviewer", "completed", "")
 	_, err := s.Append([]byte(r1different))
 	want := fmt.Sprintf("role chain store: refusing to replace immutable record %q with different bytes", filepath.Join(chainDir(root), "000001.json"))
 	if err == nil || err.Error() != want {
@@ -183,27 +183,23 @@ func TestChainStoreAppendDifferentBytesAtSameKeyRefused(t *testing.T) {
 	}
 }
 
-func TestChainStoreAppendRejectsAfterTerminalDelivery(t *testing.T) {
+func TestChainStoreAppendRejectsAfterTerminalVerifier(t *testing.T) {
 	s, _ := newTestStore(t)
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	if _, err := s.Append([]byte(r1)); err != nil {
 		t.Fatalf("Append(seq1) = %v, want nil", err)
 	}
-	r2 := recordJSON(2, sha256hex.Sum([]byte(r1)), "estimator", "builder", "completed", "")
+	r2 := recordJSON(2, sha256hex.Sum([]byte(r1)), "sweeper", "reviewer", "completed", "")
 	if _, err := s.Append([]byte(r2)); err != nil {
 		t.Fatalf("Append(seq2) = %v, want nil", err)
 	}
-	r3 := recordJSON(3, sha256hex.Sum([]byte(r2)), "builder", "reviewer", "completed", "")
+	r3 := recordJSON(3, sha256hex.Sum([]byte(r2)), "reviewer", "verifier", "completed", "")
 	if _, err := s.Append([]byte(r3)); err != nil {
 		t.Fatalf("Append(seq3) = %v, want nil", err)
 	}
-	r4 := recordJSON(4, sha256hex.Sum([]byte(r3)), "reviewer", "delivery", "completed", "")
-	if _, err := s.Append([]byte(r4)); err != nil {
-		t.Fatalf("Append(seq4) = %v, want nil", err)
-	}
-	r5 := recordJSON(5, sha256hex.Sum([]byte(r4)), "reviewer", "builder", "completed", "")
-	if _, err := s.Append([]byte(r5)); err == nil {
-		t.Fatalf("Append(seq5) = nil, want error: chain is terminal at delivery")
+	r4 := recordJSON(4, sha256hex.Sum([]byte(r3)), "reviewer", "builder", "completed", "")
+	if _, err := s.Append([]byte(r4)); err == nil {
+		t.Fatalf("Append(seq4) = nil, want error: chain is terminal at verifier")
 	}
 }
 
@@ -220,7 +216,7 @@ func TestChainStoreRefusesSymlinkedChainDirectory(t *testing.T) {
 	if err := os.Symlink(realDir, dir); err != nil {
 		t.Fatalf("Symlink() = %v", err)
 	}
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	_, err := s.Append([]byte(r1))
 	want := fmt.Sprintf("role chain store: refusing symlinked store component %q", dir)
 	if err == nil || err.Error() != want {
@@ -273,7 +269,7 @@ func TestAppendNamesTheStoreOnceWhenItRefusesAnUnsafePathComponent(t *testing.T)
 				`"project_id": "proj-1"`, `"project_id": "`+tt.project+`"`,
 				`"goal_id": "goal-1"`, `"goal_id": "`+tt.goal+`"`,
 				`"chain_id": "chain-1"`, `"chain_id": "`+tt.chain+`"`,
-			).Replace(recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", ""))
+			).Replace(recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", ""))
 			_, err := s.Append([]byte(record))
 			if err == nil || err.Error() != tt.want {
 				t.Fatalf("Append() = %v, want %q", err, tt.want)
@@ -293,7 +289,7 @@ func TestZeroStoreIsRefused(t *testing.T) {
 	if err == nil || err.Error() != want {
 		t.Fatalf("LoadChain() = %v, want %q", err, want)
 	}
-	_, err = Store{}.Append([]byte(recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")))
+	_, err = Store{}.Append([]byte(recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")))
 	want = "role chain store: store is not initialized; use NewStore"
 	if err == nil || err.Error() != want {
 		t.Fatalf("Append() = %v, want %q", err, want)
@@ -333,7 +329,7 @@ func TestChainStoreFollowsASymlinkedStateHome(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewStore() = %v, want nil", err)
 	}
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	if _, err := s.Append([]byte(r1)); err != nil {
 		t.Fatalf("Append() = %v, want nil", err)
 	}
@@ -345,8 +341,8 @@ func TestChainStoreFollowsASymlinkedStateHome(t *testing.T) {
 // Every way a chain on disk can be unusable is reported in the words the store has
 // always used, and never repaired or rewritten.
 func TestChainStoreReportsAnUnusableChainOnDisk(t *testing.T) {
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
-	r2 := recordJSON(2, sha256hex.Sum([]byte(r1)), "estimator", "builder", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
+	r2 := recordJSON(2, sha256hex.Sum([]byte(r1)), "sweeper", "reviewer", "completed", "")
 
 	tests := []struct {
 		name  string
@@ -387,7 +383,7 @@ func TestChainStoreReportsAnUnusableChainOnDisk(t *testing.T) {
 			name: "a chain that does not verify",
 			setup: func(t *testing.T, root string) {
 				mustWrite(t, filepath.Join(chainDir(root), "000001.json"), r1)
-				mustWrite(t, filepath.Join(chainDir(root), "000002.json"), recordJSON(2, otherDigest, "estimator", "builder", "completed", ""))
+				mustWrite(t, filepath.Join(chainDir(root), "000002.json"), recordJSON(2, otherDigest, "sweeper", "reviewer", "completed", ""))
 			},
 			do:   func(s Store) error { _, err := s.LoadChain("proj-1", "goal-1", "chain-1"); return err },
 			want: func(root string) string { return `role chain store: role chain: seq 2 prev_sha256 ` },
@@ -455,8 +451,8 @@ func TestChainStoreReportsAnUnusableChainOnDisk(t *testing.T) {
 // record was stored, stored again, or refused.
 func TestChainStoreLeavesNoTemporaryFile(t *testing.T) {
 	s, root := newTestStore(t)
-	r1 := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
-	other := recordJSON(1, roles.EmptyChainDigest, "prototyper", "shaper", "completed", "")
+	r1 := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
+	other := recordJSON(1, roles.EmptyChainDigest, "builder", "reviewer", "completed", "")
 	for _, data := range []string{r1, r1, other} {
 		_, _ = s.Append([]byte(data))
 	}
@@ -477,8 +473,8 @@ func TestChainStoreLeavesNoTemporaryFile(t *testing.T) {
 // they all succeed and the record is whole; with different bytes exactly one wins,
 // every other is refused, and what is stored is the winner's, complete.
 func TestChainStoreRacingWritersNeverLoseARecord(t *testing.T) {
-	first := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
-	second := recordJSON(1, roles.EmptyChainDigest, "prototyper", "shaper", "completed", "")
+	first := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
+	second := recordJSON(1, roles.EmptyChainDigest, "builder", "reviewer", "completed", "")
 
 	t.Run("identical bytes", func(t *testing.T) {
 		s, root := newTestStore(t)
@@ -533,7 +529,7 @@ func race(n int, fn func(i int) error) []error {
 // paddedRecord is the first record of proj-1/goal-1/chain-1 grown to exactly size
 // bytes with blanks before the closing brace: still the same one valid document.
 func paddedRecord(size int) string {
-	record := recordJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+	record := recordJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 	return strings.Replace(record, "\n}", strings.Repeat(" ", size-len(record))+"\n}", 1)
 }
 
@@ -562,7 +558,7 @@ func TestAChainWithARecordAtTheBoundLoadsAndGrows(t *testing.T) {
 	if _, err := s.Append([]byte(first)); err != nil {
 		t.Fatalf("Append(a record of MaxRecordBytes) = %v, want nil", err)
 	}
-	second := recordJSON(2, sha256hex.Sum([]byte(first)), "estimator", "builder", "completed", "")
+	second := recordJSON(2, sha256hex.Sum([]byte(first)), "sweeper", "reviewer", "completed", "")
 	if _, err := s.Append([]byte(second)); err != nil {
 		t.Fatalf("Append(the record after one of MaxRecordBytes) = %v, want nil", err)
 	}

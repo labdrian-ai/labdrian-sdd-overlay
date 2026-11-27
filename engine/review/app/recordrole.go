@@ -9,7 +9,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
 )
 
-// RoleRecorded is what RecordSweeper and RecordPolisher stored: a record of a role that comes after the builder, which
+// RoleRecorded is what RecordSweeper stored: a record of the role that comes after the builder, which
 // has no skeleton for the role chain (own-rdd T6b4, S6 c).
 type RoleRecorded struct {
 	Candidate review.Candidate
@@ -137,38 +137,6 @@ func (s Service) sweepCommit(repo Repository, head, commit string) error {
 		return &ReplyRefusedError{Err: err}
 	}
 	return nil
-}
-
-// RecordPolisher holds the findings of one polisher judge to the object of review.ParsePolisherFindings, binds the one
-// commit from base to head as Exempt does, and stores them as the polisher record of the head (own-rdd T6b4, S6 c). The
-// rules are applied in this order and the first one broken is the refusal, with nothing stored: the feature
-// (review.ErrInvalidFeature); the findings, at most review.MaxReplyBytes and the object the contract describes, a
-// refused one being a *ReplyRefusedError with the named error inside it, before git is asked anything; the revisions bind
-// and base is the first parent of head (review.ErrNotOneCommit); and the stored file is at most review.MaxStoredBytes
-// (review.EncodePolisher), so a record that is stored always reads back. No finding blocks: the engine never judges what a
-// polisher found.
-func (s Service) RecordPolisher(dir, feature, base, head string, findings []byte) (RoleRecorded, error) {
-	if err := review.CheckFeature(feature); err != nil {
-		return RoleRecorded{}, err
-	}
-	if _, err := review.ParsePolisherFindings(findings); err != nil {
-		return RoleRecorded{}, &ReplyRefusedError{Err: err}
-	}
-	repo, candidate, err := s.candidate(dir, base, head)
-	if err != nil {
-		return RoleRecorded{}, err
-	}
-	if err := s.oneCommit(repo, candidate.Base, candidate.Head); err != nil {
-		return RoleRecorded{}, err
-	}
-	file, err := review.EncodePolisher(candidate, findings)
-	if err != nil {
-		if errors.Is(err, review.ErrReplyTooLarge) {
-			return RoleRecorded{}, &ReplyRefusedError{Err: err}
-		}
-		return RoleRecorded{}, err
-	}
-	return s.storeRole(repo.Root, feature, candidate, review.PolisherName, file)
 }
 
 // storeRole stores file as the record of a role in the next free number of the head and says what it stored.

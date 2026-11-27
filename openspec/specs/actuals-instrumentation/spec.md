@@ -6,7 +6,7 @@ Defines the actuals-record measurement contract for agent-orchestrated SDD deliv
 
 ## Retired Requirements
 
-R-009, R-010, R-011 and R-012 were retired on 2026-10-22 by owner decision OD2 (`docs/architecture/role-design/per-role-estimation-skill.md`, section 8), together with their gate subtests and the review-slice worked-example pin. Reason: the rewritten `sdd-time-estimation` no longer carries the compute-hour calibration, the delivery-window formula or the Actuals and Calibration output (the design marks them DROP, section 1), and R-019 froze the three compute-time fields, so there is no data to calibrate against. The ids are not reused. R-001/R-002 and R-013 stay in force; the R-001/R-002 gate now pins the rewritten Hard Rules, which also bind the shaper's `low_minutes`/`high_minutes` to agent-compute-time only.
+R-009, R-010, R-011 and R-012 were retired on 2026-10-22 by owner decision OD2 (`docs/architecture/role-design/per-role-estimation-skill.md`, section 8), together with their gate subtests and the review-slice worked-example pin. Reason: the rewritten `sdd-time-estimation` no longer carries the compute-hour calibration, the delivery-window formula or the Actuals and Calibration output (the design marks them DROP, section 1), and R-019 froze the three compute-time fields, so there is no data to calibrate against. The ids are not reused. R-001/R-002 and R-013 stay in force; the R-001/R-002 gate now pins the rewritten Hard Rules, which also bind the `low_minutes`/`high_minutes` to agent-compute-time only.
 
 ## Requirements
 

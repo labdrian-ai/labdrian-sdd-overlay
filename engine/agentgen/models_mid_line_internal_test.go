@@ -1,7 +1,7 @@
 package agentgen
 
 // The Mid line of models.md names every role of the mid tier (T4c of odd/tasks/merge-playbook-into-sdd-overlay.md, L90,
-// `7704d28b9678-2` F2, `-5` F4): the classifier is a Claude-only mid role, and the line a parent reads to pick a model must
+// `7704d28b9678-2` F2, `-5` F4): a Claude-only mid role, and the line a parent reads to pick a model must
 // list it. The roles come from the generator's own tables, so this test reads unexported rows and lives in package agentgen.
 
 import (

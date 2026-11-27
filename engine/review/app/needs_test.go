@@ -1,7 +1,7 @@
 package app_test
 
 // What a commit needs before `review check` clears it (own-rdd T6b5, S6 d and f, L63): a valid Risk trailer, a sweep
-// record, the sweeper's answer to a fired sweep, a polisher record for a declared item and the review that covers it,
+// record, the sweeper's answer to a fired sweep and the review that covers it,
 // except for a passive commit, which needs nothing, and a sweep commit, which needs no sweep of its own. The tests go
 // through Check and CheckChain over the fakes, with the records the other verbs store.
 
@@ -52,18 +52,6 @@ func answered(t *testing.T, store *fakeResults, base, head string, n int, sweep 
 	}
 	store.put("own-rdd", review.SweeperName(c, n), file)
 	return review.SweeperName(c, n)
-}
-
-// polished stores the polisher record number n of the commit from base to head.
-func polished(t *testing.T, store *fakeResults, base, head string, n int) string {
-	t.Helper()
-	c := candidateFor(t, base, head)
-	file, err := review.EncodePolisher(c, []byte(`{"findings":[]}`))
-	if err != nil {
-		t.Fatalf("setup: %v", err)
-	}
-	store.put("own-rdd", review.PolisherName(c, n), file)
-	return review.PolisherName(c, n)
 }
 
 func recordPath(name string) string { return review.ResultPath("own-rdd", name) }
@@ -229,9 +217,6 @@ func TestCheckRefusesWithTheFirstThingTheHeadLacks(t *testing.T) {
 			swept(t, store, baseSHA, headSHA, 9, "?? stray.txt")
 			answered(t, store, baseSHA, headSHA, 10, first, nil)
 		}, review.ErrNoSweeper, recordPath("222222222222-9.sweep.json")},
-		{"a declared item with no polisher", func(t *testing.T, g *fakeGit, _ *fakeResults) {
-			g.declares(headSHA, "3,5")
-		}, review.ErrNoPolisher, "commit " + headSHA + ": review: no polisher record binds a commit that declares a high-risk item: Risk: 3,5"},
 		{"only the review is missing", func(*testing.T, *fakeGit, *fakeResults) {}, review.ErrNoResult, "head " + headSHA + ": review: no stored result binds the head"},
 		{"a fired sweep is answered but the result blocks", func(t *testing.T, g *fakeGit, store *fakeResults) {
 			name := swept(t, store, baseSHA, headSHA, 8, "?? stray.txt")
@@ -249,7 +234,7 @@ func TestCheckRefusesWithTheFirstThingTheHeadLacks(t *testing.T) {
 			if err == nil || !errors.Is(err, tc.want) || !strings.Contains(err.Error(), tc.say) {
 				t.Fatalf("Check() = %+v, %v; want a refusal that wraps %v and says %q", got, err, tc.want, tc.say)
 			}
-			for _, other := range []error{review.ErrNoSweep, review.ErrNoSweeper, review.ErrNoPolisher, review.ErrNoResult} {
+			for _, other := range []error{review.ErrNoSweep, review.ErrNoSweeper, review.ErrNoResult} {
 				if other != tc.want && errors.Is(err, other) {
 					t.Errorf("the reason %q also wraps %v, want exactly one reason", err, other)
 				}
@@ -274,9 +259,8 @@ func TestCheckClearsAHeadWhoseRolesAllLeftTheirRecords(t *testing.T) {
 		{"a fired sweep and the sweeper that answers it", func(t *testing.T, _ *fakeGit, store *fakeResults) {
 			answered(t, store, baseSHA, headSHA, 9, swept(t, store, baseSHA, headSHA, 8, "?? stray.txt"), nil)
 		}},
-		{"a declared item and a polisher", func(t *testing.T, g *fakeGit, store *fakeResults) {
+		{"a declared item needs no step of its own", func(t *testing.T, g *fakeGit, store *fakeResults) {
 			g.declares(headSHA, "3,5")
-			polished(t, store, baseSHA, headSHA, 4)
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -366,11 +350,6 @@ func TestCheckRefusesARoleRecordThatDoesNotHold(t *testing.T) {
 			store.put("own-rdd", "222222222222-9.sweeper.json", []byte("{}"))
 			return nil
 		}, review.ErrInvalidStored, []string{recordPath("222222222222-9.sweeper.json")}},
-		{"the polisher record is no longer one", func(t *testing.T, g *fakeGit, store *fakeResults) func(app.Results) app.Results {
-			g.declares(headSHA, "2")
-			store.put("own-rdd", "222222222222-9.polisher.json", []byte("{}"))
-			return nil
-		}, review.ErrInvalidStored, []string{recordPath("222222222222-9.polisher.json")}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, store := checkable(t)
@@ -430,7 +409,6 @@ func TestCheckRefusesAnExemptionOfACommitWhoseTrailerNamesAnItem(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			g, store := checkable(t)
 			g.declares(headSHA, "3,5")
-			polished(t, store, baseSHA, headSHA, 4)
 			tc.setup(t, store)
 			exemption := wantFirstExemptionPath
 			if len(store.files["own-rdd"]) > 0 && store.files["own-rdd"]["222222222222-2.exempt.json"] != nil {
@@ -509,8 +487,8 @@ func TestCheckChainThatReachesTheBaseAsksNoAncestry(t *testing.T) {
 	}
 }
 
-// A commit that is inside a range a review covers needs everything but the review: its trailer, its sweep, the sweeper
-// and the polisher. The refusal names the commit.
+// A commit that is inside a range a review covers needs everything but the review: its trailer, its sweep and the sweeper.
+// The refusal names the commit.
 func TestCheckChainHoldsTheCommitsInsideAReviewedRangeToWhatTheyNeed(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -532,9 +510,6 @@ func TestCheckChainHoldsTheCommitsInsideAReviewedRangeToWhatTheyNeed(t *testing.
 		{"the commit inside has a fired sweep nobody answers", func(t *testing.T, _ *fakeGit, store *fakeResults) {
 			swept(t, store, baseSHA, headSHA, 8, "?? stray.txt")
 		}, review.ErrNoSweeper, "commit " + headSHA},
-		{"the commit inside declares an item and has no polisher", func(_ *testing.T, g *fakeGit, _ *fakeResults) {
-			g.declares(headSHA, "4")
-		}, review.ErrNoPolisher, "commit " + headSHA},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, store := chain(t)

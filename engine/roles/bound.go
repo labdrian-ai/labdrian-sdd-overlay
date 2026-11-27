@@ -32,17 +32,16 @@ func BoundAppendRefusal(b BoundWorkflow, project, goal, chain string) string {
 
 // FeatureChainRefusal is the sentence that refuses a record of the chain named after its goal, when the goal is a
 // feature of the checkout (its document odd/tasks/<goal>.md exists) and no open workflow with a role chain binds
-// the checkout: 'workflow open' writes the shaper's and the estimator's records under its own chain, so only the
-// prototyper's hops go under the feature's name. "" when b holds the parent to a chain, when chain is not goal,
-// when from is the prototyper and when there is no document. The caller reads the disk and passes hasDocument;
-// the rule does no I/O.
-func FeatureChainRefusal(b BoundWorkflow, goal, chain string, from Role, hasDocument bool) string {
-	if b.Holds() || chain != goal || from == RolePrototyper || !hasDocument {
+// the checkout: 'workflow open' creates the workflow whose chain carries the hops of the feature. "" when b holds
+// the parent to a chain, when chain is not goal and when there is no document. The caller reads the disk and
+// passes hasDocument; the rule does no I/O.
+func FeatureChainRefusal(b BoundWorkflow, goal, chain string, hasDocument bool) string {
+	if b.Holds() || chain != goal || !hasDocument {
 		return ""
 	}
-	return fmt.Sprintf("odd/tasks/%s.md is a feature document: from the shaper on, its role chain is the one "+
-		"labdrian workflow open --feature %s --task <T> writes, with the shaper's and the estimator's records; run it, then append the next hops "+
-		"with the --chain it prints (chain %s takes only the prototyper's hops)", goal, goal, goal)
+	return fmt.Sprintf("odd/tasks/%s.md is a feature document: its role chain is the one "+
+		"labdrian workflow open --feature %s --task <T> opens; run it, then append the hops "+
+		"with the --chain it prints (chain %s takes no hop of a feature)", goal, goal, goal)
 }
 
 // BoundReadRefusal is the sentence that refuses a read (resume or next) of the bound workflow's goal

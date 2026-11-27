@@ -1,7 +1,7 @@
 package main
 
 // `review ci --landing <rev> --head <rev> [--cwd <repo>]` (labdrian-orchestrator-opencode T46, S3 L123): the engine says whether a
-// repository has no CI, so that the foreman does not. Exit 0 with one line that starts `CI: none configured` only when the
+// repository has no CI, so that the parent does not. Exit 0 with one line that starts `CI: none configured` only when the
 // landing holds the head, `git remote` lists no remote and the tree of the landing commit holds no CI marker. Every other
 // case is a refusal or a failure: non-zero, one line on stderr, nothing on stdout. Nothing is written. The tests run the verb
 // over repositories they make in a temporary directory.

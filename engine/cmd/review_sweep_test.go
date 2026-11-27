@@ -274,8 +274,8 @@ func TestUsageDocumentsReviewSweepAndTheRolesOfReviewRecord(t *testing.T) {
 		"another review sweep of this repository is running",
 		"<head12>-<n>.sweep.json",
 		"exit 0 stored (clean or fired), 2 refused or a check that did not run, 1 usage error",
-		"engine review record --role sweeper|polisher --feature <name> --base <rev> --head <rev> [--result <file>|-] [--cwd <repo>]",
-		"<head12>-<n>.sweeper.json", "<head12>-<n>.polisher.json",
+		"engine review record --role sweeper --feature <name> --base <rev> --head <rev> [--result <file>|-] [--cwd <repo>]",
+		"<head12>-<n>.sweeper.json",
 		"--rows with another role is a usage error",
 	} {
 		if !strings.Contains(text, want) {

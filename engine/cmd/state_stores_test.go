@@ -79,7 +79,7 @@ func TestNewRoleChainStoreResolvesTheStateHomeFromTheEnvironment(t *testing.T) {
 		if err != nil {
 			t.Fatalf("newRoleChainStore() = %v, want nil", err)
 		}
-		record := rolesHandoffJSON(1, roles.EmptyChainDigest, "shaper", "estimator", "completed", "")
+		record := rolesHandoffJSON(1, roles.EmptyChainDigest, "builder", "sweeper", "completed", "")
 		path, err := store.Append([]byte(record))
 		if err != nil {
 			t.Fatalf("Append() = %v, want nil", err)

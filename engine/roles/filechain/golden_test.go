@@ -19,15 +19,15 @@ import (
 // written by one must be read, extended and rewritten by the next, byte for byte, and
 // the other way round. testdata/golden-v1 is a chain recorded from the version that
 // kept this store in the roles package (commit a355c64): a throwaway program built on
-// that version appended the five records below, one after the other, to a fresh state
+// that version appended the four records below, one after the other, to a fresh state
 // home, copied every record file, and listed the whole state home (each directory and
 // file with its permission bits, and each file with its SHA-256 and size) in
 // manifest.txt.
 //
-// The chain it records, proj-1/goal-1/chain-1, goes shaper -> estimator, then an
-// interrupted estimator -> builder, its repeat completed, builder -> reviewer, and
-// reviewer -> delivery, which closes it.
-const goldenRecords = 5
+// The chain it records, proj-1/goal-1/chain-1, goes builder -> sweeper, then an
+// interrupted sweeper -> reviewer, its repeat completed, and reviewer -> verifier,
+// which closes it.
+const goldenRecords = 4
 
 // goldenRecord returns the bytes of the n-th recorded record, from 1.
 func goldenRecord(t *testing.T, n int) []byte {
@@ -144,8 +144,8 @@ func TestARecordedChainIsReadWholeAndLeftAlone(t *testing.T) {
 		}
 	}
 	state, err := roles.Resume(records)
-	if err != nil || state.Role != roles.RoleDelivery || !state.Terminal {
-		t.Errorf("Resume() = %+v, %v, want the chain closed at delivery", state, err)
+	if err != nil || state.Role != roles.RoleVerifier || !state.Terminal {
+		t.Errorf("Resume() = %+v, %v, want the chain closed at verifier", state, err)
 	}
 	if records[1].Handoff.Status != roles.StatusInterrupted || records[2].Handoff.FromRole != records[1].Handoff.FromRole {
 		t.Errorf("the interrupted record and its repeat were not read as recorded")

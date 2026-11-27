@@ -83,7 +83,7 @@ func TestRoleChainPayloadKindsAreTheOnesOfTheFeatureDocumentAndTheEngineAcceptsE
 
 	zeros, digest := strings.Repeat("0", 64), strings.Repeat("a", 64)
 	for _, kind := range got {
-		record := fmt.Sprintf(`{"version":1,"project_id":"p","goal_id":"g","chain_id":"c","seq":1,"from_role":"shaper","to_role":"estimator",`+
+		record := fmt.Sprintf(`{"version":1,"project_id":"p","goal_id":"g","chain_id":"c","seq":1,"from_role":"builder","to_role":"reviewer",`+
 			`"prev_sha256":%q,"payload_kind":%q,"payload_sha256":%q,"evidence":[],`+
 			`"context":{"summary":"s","decisions":[],"open_questions":[]},"status":"completed"}`, zeros, kind, digest)
 		if _, err := roles.ParseRoleHandoff([]byte(record)); err != nil {

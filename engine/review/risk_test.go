@@ -120,7 +120,7 @@ func TestDeclaredRiskFailsFourWaysAndNamesTheCommit(t *testing.T) {
 			`its "Risk:" trailer "3 (why) more" is not "none"`},
 		{"only a reason", "feat: x\n\nRisk: (why)\n", []review.Trailer{{Key: "Risk", Value: "(why)"}},
 			`its "Risk:" trailer "(why)" is not "none"`},
-		// A reason never hides a second value: its parenthesis closes only at the end (T52 polisher P1).
+		// A reason never hides a second value: its parenthesis closes only at the end.
 		{"a second value after a reason", "feat: x\n\nRisk: none (x) 3 (y)\n", []review.Trailer{{Key: "Risk", Value: "none (x) 3 (y)"}},
 			`its "Risk:" trailer "none (x) 3 (y)" is not "none"`},
 		{"a second item after a reason", "feat: x\n\nRisk: 2 (x), 3 (y)\n", []review.Trailer{{Key: "Risk", Value: "2 (x), 3 (y)"}},

@@ -14,7 +14,7 @@ import (
 // What it fills: the version (1), the role that hands off (the reviewer), the kind of the payload
 // (PayloadKind) and its digest, which is the digest of the stored file; two pieces of evidence, the range
 // that was reviewed with the digest of its diff (EvidenceDiff) and the stored file with its digest
-// (EvidenceResult), which are what the delivery recomputes to trust the record only on equality; the status
+// (EvidenceResult), which are what the verifier recomputes to trust the record only on equality; the status
 // (completed: a result that was stored is a review that ran; a review that did not run stores nothing and
 // is recorded interrupted by the parent); and the arrays of the context as empty arrays. storedRef is the
 // path of the stored file relative to the repository, and storedSHA256 the SHA-256 of its bytes.
@@ -43,7 +43,7 @@ type FileRef struct {
 // VerifiedHandoff is the skeleton of the record that closes a review the verifier has run on, for the same
 // `labdrian roles append --stdin`. It is the one Handoff makes for the range b binds and the stored result,
 // with the stored verdict bound as one more piece of evidence (EvidenceVerifier), and with who is next filled
-// from the outcome of the verdict: the builder when a finding blocks, the delivery when the review is clear.
+// from the outcome of the verdict: the builder when a finding blocks, the verifier when the review is clear.
 // When a check did not run (reviewverdict.Unverified) it says nobody, and the parent fills to_role once the
 // check has run: the review is not clear, and not blocked.
 func VerifiedHandoff(b reviewresult.Binding, result, verdict FileRef, outcome reviewverdict.Outcome) roles.RoleHandoff {
@@ -53,26 +53,26 @@ func VerifiedHandoff(b reviewresult.Binding, result, verdict FileRef, outcome re
 	case reviewverdict.Blocks:
 		h.ToRole = roles.RoleBuilder
 	case reviewverdict.Clear:
-		h.ToRole = roles.RoleDelivery
+		h.ToRole = roles.RoleVerifier
 	}
 	return h
 }
 
 // ExemptionHandoff is the skeleton of the record that closes the exemption of a head from review, for the same
-// `labdrian roles append --stdin`. It fills what the command knows: the delivery as who is next, the kind of the
+// `labdrian roles append --stdin`. It fills what the command knows: the verifier as who is next, the kind of the
 // payload (PayloadExemption) and its digest, which is the digest of the stored file; two pieces of evidence, the
 // range that was exempted with the digest of its diff (EvidenceDiff) and the stored file with its digest
-// (EvidenceExemption), which are what the delivery recomputes to trust the record only on equality; the status
+// (EvidenceExemption), which are what the verifier recomputes to trust the record only on equality; the status
 // (completed: an exemption that was stored is a head that was checked); and the arrays of the context as empty
 // arrays. It leaves from_role empty: the exemption skips the reviewer (roles.SkipsReviewer), so the role the
-// chain is at (builder, sweeper or polisher) is the parent's to fill, and roles.VerifyChain holds it to the
+// chain is at (builder or sweeper) is the parent's to fill, and roles.VerifyChain holds it to the
 // to_role of the previous record. The members only the parent knows are from_role and the ones ParentFields names
 // but to_role, which is filled here. exemptionRef is the path of the stored file relative to the repository, and
 // exemptionSHA256 the SHA-256 of its bytes.
 func ExemptionHandoff(c Candidate, exemptionRef, exemptionSHA256 string) roles.RoleHandoff {
 	h := Handoff(c, exemptionRef, exemptionSHA256)
 	h.FromRole = ""
-	h.ToRole = roles.RoleDelivery
+	h.ToRole = roles.RoleVerifier
 	h.PayloadKind = PayloadExemption
 	h.Evidence[1].Kind = EvidenceExemption
 	return h
@@ -81,7 +81,7 @@ func ExemptionHandoff(c Candidate, exemptionRef, exemptionSHA256 string) roles.R
 // ParentFields are the members of the skeleton only the parent of the chain knows, by their names in the
 // record: the identity of the chain it appends to (project_id, goal_id, chain_id), the place of the record
 // in it (seq, prev_sha256), who gets the work next (to_role: builder when a severe finding blocks,
-// delivery otherwise, per skills/role-chain/SKILL.md, which VerifiedHandoff fills once the verifier has
+// verifier otherwise, per skills/role-chain/SKILL.md, which VerifiedHandoff fills once the verifier has
 // run) and the narrative (context.summary). Every other member the record needs, Handoff has filled. Each
 // call returns a new slice, which the caller owns and may change.
 func ParentFields() []string {

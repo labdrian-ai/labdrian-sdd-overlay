@@ -15,8 +15,6 @@ var (
 	ErrNoSweep = errors.New("review: no sweep record binds the commit")
 	// ErrNoSweeper is a commit whose latest sweep fired and that no sweeper record answers.
 	ErrNoSweeper = errors.New("review: no sweeper record answers the fired sweep record")
-	// ErrNoPolisher is a commit that declares a high-risk item and that no polisher record binds.
-	ErrNoPolisher = errors.New("review: no polisher record binds a commit that declares a high-risk item")
 )
 
 // passivePrefixes are the directories a passive commit may change: the task documents and the records the review
@@ -59,8 +57,6 @@ const (
 	MissingSweep
 	// MissingSweeper is a sweeper record that answers the fired sweep.
 	MissingSweeper
-	// MissingPolisher is a polisher record of a commit that declares an item.
-	MissingPolisher
 	// MissingReview is a stored result or exemption that covers the commit in the chain.
 	MissingReview
 )
@@ -69,7 +65,7 @@ const (
 type Need struct {
 	Missing Missing
 	// Err is the reason. Apart from the trailer's, which is the error of DeclaredRisk, and the review's, which is the
-	// error the coverage gave, it wraps exactly one of ErrNoSweep, ErrNoSweeper and ErrNoPolisher and names the commit.
+	// error the coverage gave, it wraps exactly one of ErrNoSweep and ErrNoSweeper and names the commit.
 	Err error
 }
 
@@ -91,8 +87,6 @@ type Facts struct {
 	SweepFired bool
 	// Answered says a sweeper record that holds for the commit names Sweep.
 	Answered bool
-	// Polished says a polisher record that holds binds the commit.
-	Polished bool
 	// AskCoverage says Needs asks for the review; Coverage is why no stored result or exemption covers the commit, and
 	// nil when one does. A commit inside a range a review covers does not ask.
 	AskCoverage bool
@@ -100,7 +94,7 @@ type Facts struct {
 }
 
 // Needs lists what the commit lacks, in the order of S6 (d): a valid trailer, a sweep record, the sweeper's answer to a
-// fired sweep, a polisher record for a declared item, and the review that covers it. A passive commit lacks nothing. A
+// fired sweep, and the review that covers it. A passive commit lacks nothing. A
 // commit whose trailer fails is unknown risk, so only its risk and its sweep are listed: what else it needs depends on
 // the risk it declares. A sweep commit lacks no sweep of its own, but one that has a sweep record is held to it.
 func Needs(f Facts) []Need {
@@ -120,9 +114,6 @@ func Needs(f Facts) []Need {
 		needs = append(needs, f.noSweep())
 	case f.Sweep != "" && f.SweepFired && !f.Answered:
 		needs = append(needs, Need{Missing: MissingSweeper, Err: fmt.Errorf("commit %s: %w: %s", f.Commit, ErrNoSweeper, f.Sweep)})
-	}
-	if len(f.Risk) > 0 && !f.Polished {
-		needs = append(needs, Need{Missing: MissingPolisher, Err: fmt.Errorf("commit %s: %w: Risk: %s", f.Commit, ErrNoPolisher, RiskValue(f.Risk))})
 	}
 	if f.AskCoverage && f.Coverage != nil {
 		needs = append(needs, Need{Missing: MissingReview, Err: f.Coverage})

@@ -46,16 +46,17 @@ func boundIn(t *testing.T, dir string, args []string, stdin string) rolesRun {
 	return rolesRun{code: code, stdout: out.String(), stderr: errBuf.String()}
 }
 
-// boundFirstRecord is the first record of a chain, shaper to estimator, of the given ids.
+// boundFirstRecord is the first record of a chain, builder to reviewer, of the given ids.
 func boundFirstRecord(project, goal, chain string) string {
 	return strings.NewReplacer(
 		`"project_id": "proj-1"`, `"project_id": "`+project+`"`,
 		`"goal_id": "goal-1"`, `"goal_id": "`+goal+`"`,
 		`"chain_id": "chain-1"`, `"chain_id": "`+chain+`"`,
-	).Replace(rolesHandoffJSON(1, "", "shaper", "estimator", "completed", ""))
+	).Replace(rolesHandoffJSON(1, "", "builder", "reviewer", "completed", ""))
 }
 
-// boundBuilderHop is the third record of chain f-t1 of bgRepo: builder to reviewer, chained to the stored second.
+// boundBuilderHop is the next record of chain f-t1 of bgRepo, which 'workflow open' leaves with no record: builder to
+// reviewer, chained to the last stored record, or the first record of the chain when there is none.
 func boundBuilderHop(t *testing.T) string {
 	t.Helper()
 	store, err := newRoleChainStore()
@@ -63,20 +64,32 @@ func boundBuilderHop(t *testing.T) string {
 		t.Fatal(err)
 	}
 	records, err := store.LoadChain("proj-1", "f", "f-t1")
-	if err != nil || len(records) != 2 {
-		t.Fatalf("chain f-t1: %d records, err=%v, want 2", len(records), err)
+	if err != nil {
+		t.Fatal(err)
 	}
-	last := records[1]
+	seq, prev, payload := 1, roles.EmptyChainDigest, strings.Repeat("a", 64)
+	if n := len(records); n > 0 {
+		seq, prev, payload = n+1, sha256hex.Sum(records[n-1].Raw), records[n-1].Handoff.PayloadSHA256
+	}
 	raw, err := json.Marshal(roles.RoleHandoff{
-		Version: roles.HandoffVersion, ProjectID: "proj-1", GoalID: "f", ChainID: "f-t1", Seq: 3,
-		FromRole: roles.RoleBuilder, ToRole: roles.RoleReviewer, PrevSHA256: sha256hex.Sum(last.Raw),
-		PayloadKind: "progress", PayloadSHA256: last.Handoff.PayloadSHA256, Evidence: []roles.Evidence{},
+		Version: roles.HandoffVersion, ProjectID: "proj-1", GoalID: "f", ChainID: "f-t1", Seq: seq,
+		FromRole: roles.RoleBuilder, ToRole: roles.RoleReviewer, PrevSHA256: prev,
+		PayloadKind: "progress", PayloadSHA256: payload, Evidence: []roles.Evidence{},
 		Context: roles.Context{Summary: "built", Decisions: []string{}, OpenQuestions: []string{}}, Status: roles.StatusCompleted,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return string(raw)
+}
+
+// bgRepoWithHop is bgRepo with the builder's first hop stored in the bound chain, so that 'roles resume' and 'roles next'
+// have a record to read.
+func bgRepoWithHop(t *testing.T) string {
+	t.Helper()
+	root := bgRepo(t)
+	requireStored(t, boundIn(t, root, boundAppendArgs("proj-1", "f", "f-t1"), boundBuilderHop(t)))
+	return root
 }
 
 // boundChainStore is the sha256 of every file under the role-chain store of the state home, by path.
@@ -114,8 +127,8 @@ func TestRolesAppendStoresAHopOfTheBoundWorkflowsOwnChain(t *testing.T) {
 	if got.code != 0 || got.stderr != "" || !strings.Contains(got.stdout, "roles append: stored record at ") {
 		t.Fatalf("code=%d stdout=%q stderr=%q, want a stored record", got.code, got.stdout, got.stderr)
 	}
-	if n := len(boundChainStore(t)); n != 3 {
-		t.Errorf("the chain holds %d files, want 3", n)
+	if n := len(boundChainStore(t)); n != 1 {
+		t.Errorf("the chain holds %d files, want 1", n)
 	}
 }
 
@@ -138,7 +151,7 @@ func TestRolesAppendRefusesARecordOfAnotherChainOfTheBoundWorkflow(t *testing.T)
 }
 
 func TestRolesAppendKeepsItsEarlierRefusalsBeforeTheBoundChainOne(t *testing.T) {
-	root := bgRepo(t)
+	root := bgRepoWithHop(t)
 	got := boundIn(t, root, boundAppendArgs("proj-1", "f", "f"), boundFirstRecord("proj-1", "f", "f-t1"))
 	want := "error: roles append: --chain \"f\" does not match the record's chain_id \"f-t1\"\n"
 	if got.code != 1 || got.stderr != want {
@@ -147,7 +160,7 @@ func TestRolesAppendKeepsItsEarlierRefusalsBeforeTheBoundChainOne(t *testing.T) 
 }
 
 func TestRolesResumeAndNextRefuseTheBoundWorkflowsGoalUnderAnotherChain(t *testing.T) {
-	root := bgRepo(t)
+	root := bgRepoWithHop(t)
 	for _, verb := range []string{"resume", "next"} {
 		want := "error: roles " + verb + ": " + boundWant + ", whose role chain for goal f is f-t1: use --chain f-t1\n"
 		got := boundIn(t, root, []string{verb, "--project", "proj-1", "--goal", "f", "--chain", "f"}, "")
@@ -276,7 +289,7 @@ func assertBoundUnreadableRefusal(t *testing.T, root, detail string, before map[
 }
 
 func TestRolesAppendRefusesWhenTheBindingFileIsUnavailable(t *testing.T) {
-	root := bgRepo(t)
+	root := bgRepoWithHop(t)
 	before := boundChainStore(t)
 	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "bindings", mustRepoKey(t, root)+".json")
 	symlinkedToACopy(t, path)
@@ -294,7 +307,7 @@ func TestRolesAppendRefusesWhenTheBindingFileIsUnavailable(t *testing.T) {
 }
 
 func TestRolesAppendRefusesWhenTheBoundWorkflowLogIsUnavailable(t *testing.T) {
-	root := bgRepo(t)
+	root := bgRepoWithHop(t)
 	before := boundChainStore(t)
 	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "workflows", "proj-1", "f-t1.jsonl")
 	symlinkedToACopy(t, path)
@@ -313,7 +326,7 @@ func TestRolesAppendRefusesWhenTheBoundWorkflowLogIsUnavailable(t *testing.T) {
 }
 
 func TestRolesAppendRefusesWhenTheWorkingDirectoryCannotBeDetermined(t *testing.T) {
-	bgRepo(t)
+	bgRepoWithHop(t)
 	before := boundChainStore(t)
 	run := func(args []string, stdin string) rolesRun {
 		var out, errBuf bytes.Buffer

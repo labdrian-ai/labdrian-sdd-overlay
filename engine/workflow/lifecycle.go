@@ -51,7 +51,7 @@ var (
 	// produces a digest different from the one recorded at creation.
 	ErrGoalDigestMismatch = errors.New("workflow lifecycle: verify: goal digest no longer matches the digest recorded at creation")
 	// ErrRoleChainInvalid is returned by Create and Verify when a
-	// referenced role chain has no records or fails roles.VerifyChain.
+	// referenced role chain fails roles.VerifyChain.
 	ErrRoleChainInvalid = errors.New("workflow lifecycle: referenced role chain does not verify")
 	// ErrNarrowersNeedVersion3 is returned by Narrow for a workflow whose log is of version 1 or 2,
 	// which holds no narrower: it must be created again to be narrowed.
@@ -432,9 +432,23 @@ func chainRecordDigest(record roles.ChainRecord) string {
 // roleChainDigest returns records' last record's chainRecordDigest: its
 // current head, reused here as the stable digest this package's own
 // Checked.role_chain_digest records and WorkflowEvent.RoleChainHead binds
-// at creation. records must be non-empty.
+// at creation. The head of a chain with no record yet (a chain starts at the
+// builder, and 'workflow open' creates the workflow before any hop) is
+// roles.EmptyChainDigest, the digest the first record chains to.
 func roleChainDigest(records []roles.ChainRecord) string {
+	if len(records) == 0 {
+		return roles.EmptyChainDigest
+	}
 	return chainRecordDigest(records[len(records)-1])
+}
+
+// roleChainDirective is the memory directive of records' last record, nil
+// for a chain with no record.
+func roleChainDirective(records []roles.ChainRecord) *memoryscope.Directive {
+	if len(records) == 0 {
+		return nil
+	}
+	return records[len(records)-1].Handoff.MemoryDirective
 }
 
 // roleChainContainsDigest reports whether any record in records has
@@ -444,7 +458,13 @@ func roleChainDigest(records []roles.ChainRecord) string {
 // verifies: an entirely different but internally self-consistent chain
 // placed at the same id would still pass roles.VerifyChain, but it would
 // not contain the recorded head.
+//
+// The empty head (roles.EmptyChainDigest) is contained in every chain, grown or not: it is the head
+// of a workflow created before the chain's first record.
 func roleChainContainsDigest(records []roles.ChainRecord, digest string) bool {
+	if digest == roles.EmptyChainDigest {
+		return true
+	}
 	for _, record := range records {
 		if chainRecordDigest(record) == digest {
 			return true
@@ -455,17 +475,14 @@ func roleChainContainsDigest(records []roles.ChainRecord, digest string) bool {
 
 // loadVerifiedRoleChain loads the role chain identified by projectID,
 // goalID, and roleChainID through l.chains and requires it to be
-// non-empty and pass roles.VerifyChain; both failure shapes are wrapped in
-// ErrRoleChainInvalid. Create and Verify share this helper so the two
-// operations' doc comments promising "has no records or fails
-// roles.VerifyChain" cannot silently drift apart.
+// pass roles.VerifyChain; the failure is wrapped in ErrRoleChainInvalid. A
+// chain with no record passes: it starts at the builder and has no hop yet.
+// Create, Narrow and Verify share this helper so their doc comments cannot
+// silently drift apart.
 func (l Lifecycle) loadVerifiedRoleChain(projectID, goalID, roleChainID string) ([]roles.ChainRecord, error) {
 	records, err := l.chains.LoadChain(projectID, goalID, roleChainID)
 	if err != nil {
 		return nil, fmt.Errorf("load role chain: %w", err)
-	}
-	if len(records) == 0 {
-		return nil, fmt.Errorf("%w: role chain %q has no records", ErrRoleChainInvalid, roleChainID)
 	}
 	if err := roles.VerifyChain(records); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrRoleChainInvalid, err)
@@ -484,7 +501,7 @@ func (l Lifecycle) loadVerifiedRoleChain(projectID, goalID, roleChainID string) 
 // not from the catalog. It fails, appending nothing, when g is invalid, g names
 // another project than projectID (ErrGoalProjectMismatch), projectIdentity is
 // present but blank or not one bounded line, profileName is unknown,
-// roleChainID is non-blank but the chain has no records or fails
+// roleChainID is non-blank but the chain fails
 // roles.VerifyChain, or on-disk state already exists for this workflow
 // (ErrCreateRefused).
 //
@@ -523,7 +540,7 @@ func (l Lifecycle) Create(projectID, workflowID, projectIdentity string, g goal.
 			return State{}, fmt.Errorf("workflow lifecycle: create: %w", err)
 		}
 		roleChainHead = roleChainDigest(records)
-		roleDirective = records[len(records)-1].Handoff.MemoryDirective
+		roleDirective = roleChainDirective(records)
 	}
 	digest, err := g.Digest()
 	if err != nil {
@@ -570,7 +587,7 @@ func (l Lifecycle) Create(projectID, workflowID, projectIdentity string, g goal.
 // role directive applies (see PlanOf), so a role chain that grew by several records is narrowed by
 // its last one. It fails, appending nothing, when the log is of version 1 or 2
 // (ErrNarrowersNeedVersion3), the workflow is closed (ErrClosed), it is bound to no role chain
-// (ErrNoRoleChain), the chain has no records, fails roles.VerifyChain or no longer contains the last
+// (ErrNoRoleChain), the chain fails roles.VerifyChain or no longer contains the last
 // head the log recorded (ErrRoleChainInvalid), its head is that last head (ErrNothingToNarrow), or
 // the head's directive widens the plan, named as PlanOf names it.
 func (l Lifecycle) Narrow(projectID, workflowID string) (State, error) {
@@ -600,7 +617,7 @@ func (l Lifecycle) Narrow(projectID, workflowID string) (State, error) {
 	if head == last {
 		return State{}, fmt.Errorf("%w: its head is %s", ErrNothingToNarrow, head)
 	}
-	payload := WorkflowEvent{Kind: KindNarrowed, Narrowed: &Narrowed{RoleChainHead: head, MemoryDirective: records[len(records)-1].Handoff.MemoryDirective}}
+	payload := WorkflowEvent{Kind: KindNarrowed, Narrowed: &Narrowed{RoleChainHead: head, MemoryDirective: roleChainDirective(records)}}
 
 	profile, err := l.catalogProfileOf(state)
 	if err != nil {

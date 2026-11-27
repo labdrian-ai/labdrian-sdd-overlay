@@ -36,8 +36,7 @@ func TestDecideWorkflowGivesEachReasonItsText(t *testing.T) {
 			"the workflow f-t1 bound to the repository follows no role chain"},
 		{"a chain that does not load", func(v *oddtask.WorkflowView) { v.ChainErr = "boom" },
 			"the role chain f-t1 of the workflow f-t1 does not verify (boom)"},
-		{"a chain with no records", func(v *oddtask.WorkflowView) { v.Records, v.Role = 0, "" },
-			"the role chain f-t1 of the workflow f-t1 does not verify (it has no records)"},
+		{"a chain with no records is at the builder", func(v *oddtask.WorkflowView) { v.Records, v.Role = 0, "builder" }, ""},
 		{"another role", func(v *oddtask.WorkflowView) { v.Role = "reviewer" },
 			"the role chain f-t1 of the workflow f-t1 hands the work to reviewer, not to the builder"},
 	}
@@ -62,7 +61,7 @@ func TestDecideWorkflowGivesTheFirstReasonOnly(t *testing.T) {
 // S19 (c): the message, and the unreadable reason it also frames.
 func TestWorkflowMessageIsTheExactTextOfS19(t *testing.T) {
 	want := "labdrian builder guard: the workflow of the repository cannot be read (disk). Every feature runs inside its workflow: " +
-		"run labdrian workflow open --feature f --task T1 (it records the shaper and estimator hops, then creates, starts and binds the workflow of the task), " +
+		"run labdrian workflow open --feature f --task T1 (it creates, starts and binds the workflow of the task), " +
 		"then launch the builder again. This guard reads text and local state only, so it is a speed bump, not a security boundary."
 	if got := oddtask.WorkflowMessage(oddtask.WorkflowUnreadableReason("disk"), "f", "T1"); got != want {
 		t.Fatalf("message = %q, want %q", got, want)
@@ -82,19 +81,19 @@ func TestHopMessageIsTheExactTextOfS20(t *testing.T) {
 	}
 }
 
-// S20 (b): the hop remedy holds only when the role is the one reason that fails and the chain is not at delivery.
+// S20 (b): the hop remedy holds only when the role is the one reason that fails and the chain is not at the verifier.
 func TestWaitsForHopOnlyWhenTheChainIsTheOnlyReason(t *testing.T) {
 	at := func(role string) oddtask.WorkflowView {
 		v := running()
 		v.Role = role
 		return v
 	}
-	for _, role := range []string{"reviewer", "sweeper", "polisher", "estimator"} {
+	for _, role := range []string{"reviewer", "sweeper"} {
 		if !oddtask.WaitsForHop("f", at(role)) {
 			t.Errorf("role %s: WaitsForHop = false, want true", role)
 		}
 	}
-	for _, role := range []string{"builder", "delivery", "", "bogus", "Reviewer"} {
+	for _, role := range []string{"builder", "verifier", "", "bogus", "Reviewer"} {
 		if oddtask.WaitsForHop("f", at(role)) {
 			t.Errorf("role %s: WaitsForHop = true, want false", role)
 		}
@@ -108,7 +107,6 @@ func TestWaitsForHopOnlyWhenTheChainIsTheOnlyReason(t *testing.T) {
 		{"another goal", func(v *oddtask.WorkflowView) { v.GoalID = "g" }},
 		{"no role chain", func(v *oddtask.WorkflowView) { v.ChainID = "" }},
 		{"a chain error", func(v *oddtask.WorkflowView) { v.ChainErr = "boom" }},
-		{"no records", func(v *oddtask.WorkflowView) { v.Records = 0 }},
 	}
 	for _, tc := range earlier {
 		v := at("reviewer")

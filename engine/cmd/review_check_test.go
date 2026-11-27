@@ -390,15 +390,11 @@ func TestCheckAsksForWhatTheCommitNeedsInTheOrderOfTheDesign(t *testing.T) {
 			t.Errorf("stdout = %q, stderr = %q, exits = %v; want the head cleared by result 3, nothing on stderr, [0]", stdout, stderr, exits)
 		}
 	})
-	t.Run("the polisher of a commit that declares an item", func(t *testing.T) {
+	t.Run("a commit that declares an item needs nothing beyond its sweep and its review", func(t *testing.T) {
 		w := newCheckedWorld(t)
 		w.declaresRisk("3")
 		w.sweepAll()
 
-		w.wantCheckRefused("commit "+w.head+": review: no polisher record binds a commit that declares a high-risk item: Risk: 3", false)
-		if _, stderr, exits := w.sweepRun(t.TempDir(), `{"findings":[]}`, "record", "--role", "polisher", "--feature", "own-rdd", "--base", w.base, "--head", w.head); !equalInts(exits, []int{0}) {
-			t.Fatalf("setup: review record --role polisher exit calls = %v, stderr = %q; want [0]", exits, stderr)
-		}
 		w.wantCheckRefused("head "+w.head+": review: no stored result binds the head", false)
 	})
 }

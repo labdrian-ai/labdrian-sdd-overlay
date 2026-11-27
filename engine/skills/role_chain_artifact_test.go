@@ -178,7 +178,7 @@ func TestRoleChainSkillHasTheFiveParentDutiesInOrder(t *testing.T) {
 	}
 }
 
-// roleChainDuty is what v3 section 3 and the designs it cites (the prototyper P section 3, the sweeper
+// roleChainDuty is what v3 section 3 and the designs it cites (the sweeper
 // S section 3, the estimation skill E section 5, the reviewer R sections 3 to 6) give one group of
 // duties: the commands, the names and the rules that the group must carry, as the text of the skill
 // has them.

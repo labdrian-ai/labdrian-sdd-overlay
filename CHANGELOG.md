@@ -4,6 +4,7 @@
 
 ### Removed
 
+- The foreman, shaper, estimator, prototyper, polisher, delivery and classifier roles are retired (playbook-v5-convergence-8, -22). `engine/roles` keeps builder, sweeper (optional), reviewer and verifier (terminal; the reviewer may send the work back to the builder), and a role chain starts at the builder. `labdrian workflow open` no longer appends the shaper and estimator hops: it creates the workflow over an empty chain. `labdrian review record --role polisher`, the polisher records and the polisher step of `review check` and the stop hook are gone. `engine/shaper` and its clearance guard are gone (a merge prunes the guard from an older `settings.json`). The older entries below name these roles because they describe what shipped then.
 - The SDD executor repair is gone (labdrian-orchestrator-opencode T29 commit a, S17): the engine verb `registry repair-sdd`, the command `labdrian repair-sdd-registry` and the repair step of `labdrian skill-registry refresh` (`--no-repair` does nothing; `--target` is validated and has no other effect). `registry` with no verb or an unknown one now says `expected refresh`. `registry refresh` lists a skill named `sdd-*` like any other (`sdd-time-estimation` is listed as an ordinary row) and drops every executor-scope row of the table block and the executor note with the blank line after it (never inside a Hermes section or below a heading), so nothing is listed twice and no dead path stays; a second refresh changes nothing.
 
 ### Fixed

@@ -1,16 +1,15 @@
 // Package app is the application layer of the workflow: the use cases that compose the stores and the
 // lifecycle of the workflow domain without writing their rules again.
 //
-// Open (own-rdd S19 b) opens the workflow of one task of a feature: it appends the two role handoff
-// records that hand the shaper's design to the builder, creates the workflow of the task over that chain,
-// starts it, records the five stages that come before the work, and binds the repository to it. Each step
-// is the operation its own store or lifecycle already has (roles.ChainLog.Append, workflow.Lifecycle's
-// Create, Start and RecordStage, projection/app's Bind); the stores have no transaction across them, so a
-// step that fails after an earlier one wrote leaves what was written and says so.
+// Open (own-rdd S19 b) opens the workflow of one task of a feature: it creates the workflow of the task over
+// a role chain that starts empty, at the builder, starts it, records the five stages that come before the
+// work, and binds the repository to it. Each step is the operation its own store or lifecycle already has
+// (workflow.Lifecycle's Create, Start and RecordStage, projection/app's Bind); the stores have no
+// transaction across them, so a step that fails after an earlier one wrote leaves what was written and says
+// so.
 package app
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -19,7 +18,6 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	projapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
 
@@ -27,17 +25,15 @@ import (
 const Profile = "odd"
 
 // PreWorkStages are the stages recorded, in order, before the work of a task starts: the profile's
-// stages that the shaping already did.
+// stages that the definition of the task already did.
 var PreWorkStages = []string{"authorize", "explore", "resolve-uncertainty", "classify", "track-if-substantial"}
 
 // The steps of Open, as an error names them.
 const (
-	StepShaperRecord    = "append the shaper record"
-	StepEstimatorRecord = "append the estimator record"
-	StepCreate          = "create"
-	StepStart           = "start"
-	StepStages          = "record the five stages"
-	StepBind            = "bind"
+	StepCreate = "create"
+	StepStart  = "start"
+	StepStages = "record the five stages"
+	StepBind   = "bind"
 )
 
 // Sources reads the two files Open starts from, in the repository of the session.
@@ -113,7 +109,7 @@ func refuse(format string, args ...any) error {
 }
 
 // Open opens the workflow of the task. It refuses, before writing anything, a goal that is missing,
-// invalid or of another goal id, a task that is not marked as the shaper's design, a chain that already
+// invalid or of another goal id, a task that is not marked as designed, a chain that already
 // has records and a workflow that already exists.
 func (o Open) Open(req OpenRequest) (Opened, error) {
 	if !oddtask.ValidFeature(req.Feature) {
@@ -131,7 +127,7 @@ func (o Open) Open(req OpenRequest) (Opened, error) {
 		return Opened{}, refuse("read feature document: %v", err)
 	}
 	docPath := "odd/tasks/" + req.Feature + ".md"
-	shaped, reason := oddtask.ShapedBy(docPath, oddtask.ParseDocument(string(docBytes)), req.Task)
+	_, reason := oddtask.ShapedBy(docPath, oddtask.ParseDocument(string(docBytes)), req.Task)
 	if reason != "" {
 		return Opened{}, refuse("%s", reason)
 	}
@@ -139,10 +135,6 @@ func (o Open) Open(req OpenRequest) (Opened, error) {
 	name := req.Feature + "-" + strings.ToLower(req.Task)
 	project := g.ProjectID
 	if err := o.checkFree(project, req.Feature, name); err != nil {
-		return Opened{}, err
-	}
-	first, second, err := handoffs(project, req.Feature, name, req.Task, docPath, shaped, sha256hex.Sum(docBytes))
-	if err != nil {
 		return Opened{}, err
 	}
 
@@ -153,12 +145,6 @@ func (o Open) Open(req OpenRequest) (Opened, error) {
 		}
 		done = append(done, name)
 		return nil
-	}
-	if err := step(StepShaperRecord, appendRecord(o.Chains, first)); err != nil {
-		return Opened{}, err
-	}
-	if err := step(StepEstimatorRecord, appendRecord(o.Chains, second)); err != nil {
-		return Opened{}, err
 	}
 	state, err := o.Workflows.Create(project, name, o.Identity(project), g, Profile, name)
 	if err := step(StepCreate, err); err != nil {
@@ -221,38 +207,4 @@ func (o Open) checkFree(project, feature, name string) error {
 		return refuse("workflow %s of project %s already exists (%s)", name, project, classification)
 	}
 	return nil
-}
-
-// handoffs builds the two records that hand the shaper's design to the builder, each parsed back by
-// roles.ParseRoleHandoff, so the chain store appends bytes it has already accepted once.
-func handoffs(project, feature, chain, task, docPath string, shaped int, payload string) (first, second []byte, err error) {
-	build := func(seq int, from, to roles.Role, prev, summary string) ([]byte, error) {
-		raw, err := json.Marshal(roles.RoleHandoff{
-			Version: roles.HandoffVersion, ProjectID: project, GoalID: feature, ChainID: chain, Seq: seq,
-			FromRole: from, ToRole: to, PrevSHA256: prev, PayloadKind: "feature-doc", PayloadSHA256: payload,
-			Evidence: []roles.Evidence{},
-			Context:  roles.Context{Summary: summary, Decisions: []string{}, OpenQuestions: []string{}},
-			Status:   roles.StatusCompleted,
-		})
-		if err != nil {
-			return nil, refuse("build the handoff record %d: %v", seq, err)
-		}
-		if _, err := roles.ParseRoleHandoff(raw); err != nil {
-			return nil, refuse("the handoff record %d is invalid: %v", seq, err)
-		}
-		return raw, nil
-	}
-	first, err = build(1, roles.RoleShaper, roles.RoleEstimator, roles.EmptyChainDigest,
-		fmt.Sprintf("The shaper designed %s of %s (shaped: L%d) and hands the design to the estimator.", task, docPath, shaped))
-	if err != nil {
-		return nil, nil, err
-	}
-	second, err = build(2, roles.RoleEstimator, roles.RoleBuilder, sha256hex.Sum(first),
-		fmt.Sprintf("The estimator hands %s of %s (shaped: L%d) to the builder.", task, docPath, shaped))
-	return first, second, err
-}
-
-func appendRecord(chains roles.ChainLog, raw []byte) error {
-	_, err := chains.Append(raw)
-	return err
 }

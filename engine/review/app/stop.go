@@ -91,7 +91,7 @@ func (s Service) stopReview(dir, session string) (Ruling, error) {
 	return s.once(session, keys, Ruling{Block: true, Question: question})
 }
 
-// needKey names a need in the key of the marker of the question that asks for it: risk, sweep, sweeper, polisher or
+// needKey names a need in the key of the marker of the question that asks for it: risk, sweep, sweeper or
 // review, and need<n> for a kind this version does not name, so naming never fails.
 func needKey(m review.Missing) string {
 	switch m {
@@ -101,8 +101,6 @@ func needKey(m review.Missing) string {
 		return "sweep"
 	case review.MissingSweeper:
 		return "sweeper"
-	case review.MissingPolisher:
-		return "polisher"
 	case review.MissingReview:
 		return "review"
 	}

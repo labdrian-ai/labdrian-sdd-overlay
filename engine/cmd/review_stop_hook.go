@@ -2,7 +2,7 @@ package main
 
 // review subcommand, verb 'stop-hook': the Claude Code Stop hook that blocks the stop of an agent, once for each session,
 // commit and need, when a commit of its branch misses anything 'review check' asks of it: a Risk trailer, a sweep record,
-// the sweeper's answer to a fired sweep, a polisher record for a declared item, a review (own-rdd T6a, T6b6, S6, L18). It is an internal hook command, not one
+// the sweeper's answer to a fired sweep, a review (own-rdd T6a, T6b6, S6, L18). It is an internal hook command, not one
 // a person runs: Claude Code starts it when the agent is about to stop, hands it the event as JSON on stdin, and reads what
 // it prints. `install-hooks` installs it (the settings review stop-hook family); Claude Code loads hook changes only when
 // it starts, so an existing install must re-run install-hooks and restart Claude Code. The tests feed it hook JSON
@@ -182,7 +182,7 @@ func stopHookAnswer(p process, d deps) ([]byte, error) {
 
 // stopReason words the question of a block for the agent that reads it (own-rdd T6b6c, S6 e): for the one commit asked,
 // one line for each thing it misses, in the order review.Needs lists them (a Risk trailer, a sweep, the sweeper's answer,
-// the polisher records, the review), each with the exact command that answers it, and what counts as a record. The
+// the review), each with the exact command that answers it, and what counts as a record. The
 // question of a repository that tells no default branch has its own reason. <feature> is left for the agent to fill, as
 // the hook reads the records of every feature of the tree.
 func stopReason(r reviewapp.Ruling) string {
@@ -213,9 +213,6 @@ func needLine(q reviewapp.Question, need review.Need) string {
 	case review.MissingSweeper:
 		return fmt.Sprintf("- Sweeper: the sweep record %s fired; launch the sweeper with its candidates, then: labdrian review record --role sweeper --feature <feature> --base %s --head %s",
 			q.Sweep, q.Base, q.Head)
-	case review.MissingPolisher:
-		return fmt.Sprintf("- Polisher: the commit declares Risk: %s; launch the polisher judges on the commit and record each: labdrian review record --role polisher --feature <feature> --base %s --head %s",
-			q.Risk, q.Base, q.Head)
 	case review.MissingReview:
 		line := fmt.Sprintf("- Review: labdrian review bind --base %s --head %s, then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it", q.Base, q.Head)
 		if q.Risk == review.NoRisk {

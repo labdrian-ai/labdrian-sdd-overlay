@@ -177,7 +177,7 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndAHeadThatWasNeverExempted(t 
 	}
 }
 
-// The help of the delivery check says what an exemption changes in it, and the wrapper says the same.
+// The help of review check says what an exemption changes in it, and the wrapper says the same.
 func TestUsageDocumentsWhatReviewCheckMakesOfAnExemption(t *testing.T) {
 	wrapper, err := os.ReadFile("../../bin/lib/usage.sh")
 	if err != nil {
@@ -203,7 +203,7 @@ func TestUsageDocumentsWhatReviewCheckMakesOfAnExemption(t *testing.T) {
 }
 
 // The built program: a head is refused until it is exempted, cleared by the exemption, and refused again once the
-// exemption is edited to name a high-risk item. The streams and the exit codes are the ones the delivery role reads.
+// exemption is edited to name a high-risk item. The streams and the exit codes are the ones the verifier reads.
 func TestReviewExemptOfTheBuiltProgramClearsAnExemptedHeadAndRefusesAnEditedOne(t *testing.T) {
 	w := newCheckedWorld(t)
 	bin := engineBinary(t)

@@ -30,7 +30,7 @@ func TestReadmeStatesWhatReviewCheckAsksOfACommit(t *testing.T) {
 // The README entry of `review sweep` says what stops the sweep and so the delivery: the tools it needs on the PATH, and
 // a tree it cannot copy (S6 h).
 func TestReadmeStatesTheLimitsOfReviewSweep(t *testing.T) {
-	section := docSection(t, readRepositoryFile(t, "README.md"), "    sweep  --feature", "    record --role sweeper|polisher")
+	section := docSection(t, readRepositoryFile(t, "README.md"), "    sweep  --feature", "    record --role sweeper")
 
 	for _, want := range []string{
 		"it needs deadcode, staticcheck, errcheck, nilerr and shellcheck on PATH",
@@ -56,10 +56,8 @@ func TestRecordsReadmeNamesTheRoleRecordsAndTheirVerbs(t *testing.T) {
 	for _, want := range []string{
 		"<head12>-<n>.sweep.json",
 		"<head12>-<n>.sweeper.json",
-		"<head12>-<n>.polisher.json",
 		"review sweep",
 		"review record --role sweeper",
-		"review record --role polisher",
 		"review check holds them",
 	} {
 		if !strings.Contains(text, want) {

@@ -98,8 +98,8 @@ func validRoleChain(projectID, goalID, chainID string) []roles.ChainRecord {
 		GoalID:        goalID,
 		ChainID:       chainID,
 		Seq:           1,
-		FromRole:      roles.RolePrototyper,
-		ToRole:        roles.RoleShaper,
+		FromRole:      roles.RoleBuilder,
+		ToRole:        roles.RoleSweeper,
 		PrevSHA256:    roles.EmptyChainDigest,
 		PayloadKind:   "plan",
 		PayloadSHA256: strings.Repeat("a", 64),
@@ -417,9 +417,11 @@ func TestLifecycleCreateRejectsBrokenRoleChain(t *testing.T) {
 
 	g := validGoal("proj-1", "goal-1")
 	goals.set("proj-1", "goal-1", g)
-	// No chain registered under this id: LoadChain returns an empty slice.
-	if _, err := lc.Create("proj-1", "wf-1", "github.com/acme/proj-1", g, "odd", "chain-1"); err == nil {
-		t.Fatalf("Create() = nil, want error for a missing role chain")
+	broken := validRoleChain("proj-1", "goal-1", "chain-1")
+	broken[0].Handoff.Seq = 2 // seq 2 with no seq 1
+	chains.set("proj-1", "goal-1", "chain-1", broken)
+	if _, err := lc.Create("proj-1", "wf-1", "github.com/acme/proj-1", g, "odd", "chain-1"); !errors.Is(err, ErrRoleChainInvalid) {
+		t.Fatalf("Create() err = %v, want ErrRoleChainInvalid", err)
 	}
 	loaded, err := store.Load("proj-1", "wf-1")
 	if err != nil {
@@ -427,6 +429,32 @@ func TestLifecycleCreateRejectsBrokenRoleChain(t *testing.T) {
 	}
 	if loaded.Classification != ClassificationAbsent {
 		t.Fatalf("Load() classification = %q, want %q", loaded.Classification, ClassificationAbsent)
+	}
+}
+
+// A chain starts at the builder and has no record until its first hop: a workflow is created over it, its head is
+// the empty-chain digest, and the head stays contained when the chain grows.
+func TestLifecycleCreateOverAnEmptyRoleChainThenTheChainGrows(t *testing.T) {
+	store := newMemEventLog()
+	goals := newFakeGoalReader()
+	chains := newFakeChainReader()
+	lc := newTestLifecycle(t, store, stepClock(), goals, chains, nil)
+
+	g := validGoal("proj-1", "goal-1")
+	goals.set("proj-1", "goal-1", g)
+	state, err := lc.Create("proj-1", "wf-1", "github.com/acme/proj-1", g, "odd", "chain-1")
+	if err != nil {
+		t.Fatalf("Create() over an empty chain = %v, want nil", err)
+	}
+	if state.RoleChainHead != roles.EmptyChainDigest {
+		t.Fatalf("RoleChainHead = %q, want the empty-chain digest", state.RoleChainHead)
+	}
+	if _, err := lc.Start("proj-1", "wf-1"); err != nil {
+		t.Fatalf("Start() = %v, want nil", err)
+	}
+	chains.set("proj-1", "goal-1", "chain-1", validRoleChain("proj-1", "goal-1", "chain-1"))
+	if _, err := lc.Verify("proj-1", "wf-1"); err != nil {
+		t.Fatalf("Verify() after the chain grew = %v, want nil", err)
 	}
 }
 
@@ -890,7 +918,7 @@ func TestLifecycleCreateBindsRoleChainHeadAndVerifyRequiresIt(t *testing.T) {
 
 	// The chain legitimately grows after Create: Verify must still succeed,
 	// since the record bound at creation is still present.
-	grown := growRoleChain(original, roles.RoleShaper, roles.RoleEstimator)
+	grown := growRoleChain(original, roles.RoleSweeper, roles.RoleReviewer)
 	chains.set("proj-1", "goal-1", "chain-1", grown)
 	if _, err := newLC().Verify("proj-1", "wf-1"); err != nil {
 		t.Fatalf("Verify() = %v, want nil when the chain has only grown", err)

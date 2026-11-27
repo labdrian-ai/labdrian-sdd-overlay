@@ -282,15 +282,15 @@ func TestNextUnreviewedDoesNotCountASweepRecordThatDoesNotDecode(t *testing.T) {
 	}
 }
 
-// A commit that declares an item lacks the polisher record, listed before the review.
-func TestNextUnreviewedAsksForThePolisherOfACommitThatDeclaresAnItem(t *testing.T) {
+// A commit that declares an item lacks nothing but the review.
+func TestNextUnreviewedAsksOnlyForTheReviewOfACommitThatDeclaresAnItem(t *testing.T) {
 	g, store := sweptWorld(t)
 	g.declares(headSHA, "3,5")
 
 	got, ask, err := app.New(g, store).NextUnreviewed(evidenceDir)
 
-	if err != nil || !ask || got.Head != headSHA || got.Risk != "3,5" || !reflect.DeepEqual(lacks(got), []review.Missing{review.MissingPolisher, review.MissingReview}) {
-		t.Errorf("NextUnreviewed() = %+v, %v, %v; want the commit asked for a polisher and a review, with Risk 3,5", got, ask, err)
+	if err != nil || !ask || got.Head != headSHA || got.Risk != "3,5" || !reflect.DeepEqual(lacks(got), []review.Missing{review.MissingReview}) {
+		t.Errorf("NextUnreviewed() = %+v, %v, %v; want the commit asked for a review only, with Risk 3,5", got, ask, err)
 	}
 }
 

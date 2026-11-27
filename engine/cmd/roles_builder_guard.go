@@ -163,6 +163,7 @@ func (boundWorkflows) Of(cwd string) (oddtask.WorkflowView, error) {
 		return view, nil
 	}
 	view.Records = len(records)
+	view.Role = string(roles.RoleBuilder)
 	if len(records) > 0 {
 		resume, err := roles.Resume(records)
 		if err != nil {

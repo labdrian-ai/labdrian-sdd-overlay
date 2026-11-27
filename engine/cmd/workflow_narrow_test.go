@@ -42,7 +42,7 @@ func directiveJSONOf(scope string, sources ...string) string {
 }
 
 // workflow create records the Goal's directive and prints it in the state, and takes no --handoff: the
-// flag belonged to the retired shaper, so it is an unknown flag now.
+// flag belonged to a retired role, so it is an unknown flag now.
 func TestWorkflowCreateRecordsTheGoalDirective(t *testing.T) {
 	workflowTestStateHome(t)
 	dir := t.TempDir()
@@ -92,7 +92,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 	workflowTestStateHome(t)
 	dir := t.TempDir()
 	goalPath := writeMemoryTestFile(t, dir, "goal.json", memoryTestGoalV3JSON("proj-1", "goal-1", `{"version": 1, "scope": "project", "sources": ["engram", "longterm-mem"], "write": "none"}`))
-	r1 := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	r1 := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	appendRole(t, r1)
 	flags := []string{"--project", "proj-1", "--workflow", "wf-1"}
 	if r := runWorkflowTest(append([]string{"create", "--goal", goalPath, "--profile", "odd", "--role-chain", "chain-1"}, flags...), dir); r.code != 0 {
@@ -119,7 +119,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 		t.Fatalf("the refused narrow changed the log")
 	}
 
-	r2 := rolesV2HandoffJSON(2, sha256hex.Sum([]byte(r1)), "estimator", "builder", rolesGoalEngramDirective)
+	r2 := rolesV2HandoffJSON(2, sha256hex.Sum([]byte(r1)), "sweeper", "reviewer", rolesGoalEngramDirective)
 	appendRole(t, r2)
 	n := runWorkflowTest(append([]string{"narrow"}, flags...), dir)
 	if n.code != 0 || n.stderr != "" {
@@ -138,7 +138,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 		t.Errorf("the plan after narrow is %s, want the role's goal [engram]", got)
 	}
 
-	r3 := rolesV2HandoffJSON(3, sha256hex.Sum([]byte(r2)), "builder", "reviewer", `{"version": 1, "scope": "project", "sources": ["procedural-skills"], "write": "none"}`)
+	r3 := rolesV2HandoffJSON(3, sha256hex.Sum([]byte(r2)), "reviewer", "builder", `{"version": 1, "scope": "project", "sources": ["procedural-skills"], "write": "none"}`)
 	appendRole(t, r3)
 	before, _ = workflowLog(t, "proj-1", "wf-1")
 	wide := runWorkflowTest(append([]string{"narrow"}, flags...), dir)

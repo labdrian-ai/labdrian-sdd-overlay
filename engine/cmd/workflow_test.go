@@ -83,7 +83,7 @@ func TestWorkflowCreateRejectsUnknownFlag(t *testing.T) {
 	}
 }
 
-// --handoff belonged to the retired shaper: no verb takes it now, and each refuses it as an unknown flag.
+// --handoff belonged to a retired role: no verb takes it now, and each refuses it as an unknown flag.
 func TestWorkflowTakesNoHandoffFlag(t *testing.T) {
 	workflowTestStateHome(t)
 	for _, args := range [][]string{

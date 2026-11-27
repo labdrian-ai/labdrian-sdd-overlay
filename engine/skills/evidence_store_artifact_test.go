@@ -510,9 +510,9 @@ func TestProseJoinsTheLinesOfACommentBlock(t *testing.T) {
 }
 
 // The bound of one environment string is stated in pages, since Linux's MAX_ARG_STRLEN is 32 pages and 128 KiB only
-// where a page is 4 KiB (reviews 88fb598e73d3-5 F1 and 88fb598e73d3-4.polisher, T4r). Both limits are named, and what
+// where a page is 4 KiB (reviews 88fb598e73d3-5 F1 and 88fb598e73d3-4, T4r). Both limits are named, and what
 // the caller sees past the second: ARG_MAX stops the exec of sh itself, so the script does not run (review
-// 5e745160b611-4.polisher F2, T4t). Every needle, wanted or refused, is searched in the text read as prose, so a phrase
+// 5e745160b611-4 F2, T4t). Every needle, wanted or refused, is searched in the text read as prose, so a phrase
 // is found or refused wherever its lines break (81a7200c14c2-7 F2, T4x).
 func TestEvidenceStore_NamesTheEnvironmentBoundInPages(t *testing.T) {
 	root := skillsRepoRoot(t)

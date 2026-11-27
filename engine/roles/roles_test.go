@@ -4,14 +4,10 @@ import "testing"
 
 func TestVocabularyCanonicalOrder(t *testing.T) {
 	want := []Role{
-		RolePrototyper,
-		RoleShaper,
-		RoleEstimator,
 		RoleBuilder,
 		RoleSweeper,
-		RolePolisher,
 		RoleReviewer,
-		RoleDelivery,
+		RoleVerifier,
 	}
 	if len(Vocabulary) != len(want) {
 		t.Fatalf("Vocabulary length = %d, want %d", len(Vocabulary), len(want))
@@ -53,8 +49,8 @@ func TestIsKnownRole(t *testing.T) {
 		role Role
 		want bool
 	}{
-		{"prototyper known", RolePrototyper, true},
-		{"delivery known", RoleDelivery, true},
+		{"builder known", RoleBuilder, true},
+		{"verifier known", RoleVerifier, true},
 		{"unknown role rejected", Role("astronaut"), false},
 		{"empty role rejected", Role(""), false},
 	}
@@ -74,26 +70,20 @@ func TestIsValidTransition(t *testing.T) {
 		to   Role
 		want bool
 	}{
-		{"prototyper to shaper", RolePrototyper, RoleShaper, true},
-		{"shaper to estimator", RoleShaper, RoleEstimator, true},
-		{"estimator to builder", RoleEstimator, RoleBuilder, true},
 		{"builder to sweeper", RoleBuilder, RoleSweeper, true},
-		{"builder skips sweeper to polisher", RoleBuilder, RolePolisher, true},
-		{"builder skips both to reviewer", RoleBuilder, RoleReviewer, true},
-		{"sweeper to polisher", RoleSweeper, RolePolisher, true},
-		{"sweeper skips polisher to reviewer", RoleSweeper, RoleReviewer, true},
-		{"polisher to reviewer", RolePolisher, RoleReviewer, true},
-		{"reviewer to delivery", RoleReviewer, RoleDelivery, true},
+		{"builder skips the sweeper to reviewer", RoleBuilder, RoleReviewer, true},
+		{"sweeper to reviewer", RoleSweeper, RoleReviewer, true},
+		{"reviewer to verifier", RoleReviewer, RoleVerifier, true},
 		{"reviewer back to builder is the only backward transition", RoleReviewer, RoleBuilder, true},
-		{"builder back to estimator is refused", RoleBuilder, RoleEstimator, false},
-		{"builder cannot skip the reviewer to delivery", RoleBuilder, RoleDelivery, false},
-		{"reviewer back to shaper is refused", RoleReviewer, RoleShaper, false},
-		{"prototyper cannot skip shaper to estimator", RolePrototyper, RoleEstimator, false},
-		{"delivery is terminal: nothing follows it", RoleDelivery, RoleReviewer, false},
-		{"delivery cannot restart the chain", RoleDelivery, RolePrototyper, false},
+		{"sweeper back to builder is refused", RoleSweeper, RoleBuilder, false},
+		{"reviewer back to sweeper is refused", RoleReviewer, RoleSweeper, false},
+		{"builder cannot skip the reviewer to verifier", RoleBuilder, RoleVerifier, false},
+		{"sweeper cannot skip the reviewer to verifier", RoleSweeper, RoleVerifier, false},
+		{"verifier is terminal: nothing follows it", RoleVerifier, RoleReviewer, false},
+		{"verifier cannot restart the chain", RoleVerifier, RoleBuilder, false},
 		{"self transition is refused", RoleBuilder, RoleBuilder, false},
-		{"unknown from role refused", Role("astronaut"), RoleShaper, false},
-		{"unknown to role refused", RoleShaper, Role("astronaut"), false},
+		{"unknown from role refused", Role("astronaut"), RoleBuilder, false},
+		{"unknown to role refused", RoleBuilder, Role("astronaut"), false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -110,9 +100,10 @@ func TestNextRoles(t *testing.T) {
 		from Role
 		want []Role
 	}{
-		{"builder allows sweeper, polisher, or reviewer", RoleBuilder, []Role{RoleSweeper, RolePolisher, RoleReviewer}},
-		{"reviewer allows delivery or rework to builder", RoleReviewer, []Role{RoleBuilder, RoleDelivery}},
-		{"delivery is terminal", RoleDelivery, nil},
+		{"builder allows sweeper or reviewer", RoleBuilder, []Role{RoleSweeper, RoleReviewer}},
+		{"sweeper allows reviewer", RoleSweeper, []Role{RoleReviewer}},
+		{"reviewer allows verifier or rework to builder", RoleReviewer, []Role{RoleBuilder, RoleVerifier}},
+		{"verifier is terminal", RoleVerifier, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

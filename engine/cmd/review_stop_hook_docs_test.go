@@ -39,7 +39,6 @@ func TestDocsDescribeTheReviewStopHook(t *testing.T) {
 		"a passive commit is never asked",
 		"labdrian review sweep --feature",
 		"labdrian review record --role sweeper",
-		"labdrian review record --role polisher",
 		"asks for each thing a commit misses once for each session and commit",
 		"not the whole branch",
 		"a stored result or an exemption that binds a commit",

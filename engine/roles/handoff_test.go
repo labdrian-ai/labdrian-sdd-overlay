@@ -61,7 +61,7 @@ func TestParseRoleHandoffRejectsUnknownField(t *testing.T) {
 }
 
 func TestParseRoleHandoffRejectsDuplicateKey(t *testing.T) {
-	data := `{"version":1,"version":1,"project_id":"p","goal_id":"g","chain_id":"c","seq":1,"from_role":"shaper","to_role":"estimator","prev_sha256":"` + EmptyChainDigest + `","payload_kind":"x","payload_sha256":"` + validDigest + `","evidence":[],"context":{"summary":"s","decisions":[],"open_questions":[]},"status":"completed"}`
+	data := `{"version":1,"version":1,"project_id":"p","goal_id":"g","chain_id":"c","seq":1,"from_role":"builder","to_role":"sweeper","prev_sha256":"` + EmptyChainDigest + `","payload_kind":"x","payload_sha256":"` + validDigest + `","evidence":[],"context":{"summary":"s","decisions":[],"open_questions":[]},"status":"completed"}`
 	if _, err := ParseRoleHandoff([]byte(data)); err == nil {
 		t.Fatalf("ParseRoleHandoff() = nil, want error for duplicate key")
 	}
@@ -132,8 +132,8 @@ func TestRoleHandoffValidate(t *testing.T) {
 
 	t.Run("invalid transition rejected", func(t *testing.T) {
 		h := base()
-		h.FromRole = RolePrototyper
-		h.ToRole = RoleEstimator
+		h.FromRole = RoleBuilder
+		h.ToRole = RoleVerifier
 		if err := h.Validate(); err == nil {
 			t.Fatalf("Validate() = nil, want error for invalid transition")
 		}
@@ -344,12 +344,12 @@ func exemptionRecord(t *testing.T, from, to Role, kind string, status Status) Ro
 	return h
 }
 
-// A completed review-exemption goes to the delivery from every role the reviewer may be skipped from: the head was
+// A completed review-exemption goes to the verifier from every role the reviewer may be skipped from: the head was
 // closed without a review that never ran.
 func TestRoleHandoffValidateAcceptsACompletedExemptionThatSkipsTheReviewer(t *testing.T) {
-	for _, from := range []Role{RoleBuilder, RoleSweeper, RolePolisher} {
+	for _, from := range []Role{RoleBuilder, RoleSweeper} {
 		t.Run(string(from), func(t *testing.T) {
-			h := exemptionRecord(t, from, RoleDelivery, PayloadExemption, StatusCompleted)
+			h := exemptionRecord(t, from, RoleVerifier, PayloadExemption, StatusCompleted)
 			if err := h.Validate(); err != nil {
 				t.Fatalf("Validate() = %v, want nil", err)
 			}
@@ -357,7 +357,7 @@ func TestRoleHandoffValidateAcceptsACompletedExemptionThatSkipsTheReviewer(t *te
 	}
 }
 
-// Every other skip of the reviewer keeps today's refusal, word for word; the reviewer's own handoff to the delivery
+// Every other skip of the reviewer keeps today's refusal, word for word; the reviewer's own handoff to the verifier
 // stays valid for every kind.
 func TestRoleHandoffValidateRefusesEveryOtherSkipOfTheReviewer(t *testing.T) {
 	for _, tc := range []struct {
@@ -370,20 +370,20 @@ func TestRoleHandoffValidateRefusesEveryOtherSkipOfTheReviewer(t *testing.T) {
 		{"builder with a progress payload", RoleBuilder, "progress", StatusCompleted, false},
 		{"builder with a review-report payload", RoleBuilder, "review-report", StatusCompleted, false},
 		{"builder with an interrupted exemption", RoleBuilder, PayloadExemption, StatusInterrupted, false},
-		{"estimator with a completed exemption", RoleEstimator, PayloadExemption, StatusCompleted, false},
-		{"shaper with a completed exemption", RoleShaper, PayloadExemption, StatusCompleted, false},
+		{"sweeper with a progress payload", RoleSweeper, "progress", StatusCompleted, false},
+		{"sweeper with an interrupted exemption", RoleSweeper, PayloadExemption, StatusInterrupted, false},
 		{"reviewer with an exemption", RoleReviewer, PayloadExemption, StatusCompleted, true},
 		{"reviewer with a review-report", RoleReviewer, "review-report", StatusCompleted, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			err := exemptionRecord(t, tc.from, RoleDelivery, tc.kind, tc.status).Validate()
+			err := exemptionRecord(t, tc.from, RoleVerifier, tc.kind, tc.status).Validate()
 			if tc.accepted {
 				if err != nil {
 					t.Fatalf("Validate() = %v, want nil", err)
 				}
 				return
 			}
-			want := fmt.Sprintf("transition from %q to \"delivery\" is not allowed", tc.from)
+			want := fmt.Sprintf("transition from %q to \"verifier\" is not allowed", tc.from)
 			if err == nil || err.Error() != want {
 				t.Fatalf("Validate() = %v, want %q", err, want)
 			}

@@ -1,7 +1,7 @@
 package main
 
 // The verb 'workflow goal-base' (labdrian-orchestrator-opencode T55, S3, L152): it prints the four fields of a Goal v3
-// the engine knows, so the shaper copies them and writes only the judgment fields. These tests go through the public
+// the engine knows, so the author of the goal copies them and writes only the judgment fields. These tests go through the public
 // entry point of the workflow subcommand.
 
 import (

@@ -84,12 +84,12 @@ func rolesRecordJSON(t *testing.T, h roles.RoleHandoff) string {
 	return string(data)
 }
 
-// reviewerChain stores the three records that put the work of the chain in the hands of the reviewer, through
+// reviewerChain stores the two records that put the work of the chain in the hands of the reviewer, through
 // check, and returns the digest the record that follows them chains to.
 func reviewerChain(t *testing.T, check evidenceCheck, chain string) string {
 	t.Helper()
 	prev := roles.EmptyChainDigest
-	for i, hop := range [][2]roles.Role{{roles.RoleShaper, roles.RoleEstimator}, {roles.RoleEstimator, roles.RoleBuilder}, {roles.RoleBuilder, roles.RoleReviewer}} {
+	for i, hop := range [][2]roles.Role{{roles.RoleBuilder, roles.RoleSweeper}, {roles.RoleSweeper, roles.RoleReviewer}} {
 		raw := rolesRecordJSON(t, roles.RoleHandoff{
 			Version: roles.HandoffVersion, ProjectID: rolesProject, GoalID: rolesGoal, ChainID: chain, Seq: i + 1,
 			FromRole: hop[0], ToRole: hop[1], PrevSHA256: prev, PayloadKind: "diff", PayloadSHA256: strings.Repeat("a", 64),
@@ -105,12 +105,17 @@ func reviewerChain(t *testing.T, check evidenceCheck, chain string) string {
 }
 
 // fillSkeleton is the skeleton with the members only the parent of the chain knows filled: the chain it follows
-// after the three records of reviewerChain, and the summary. Who is next stays as the skeleton says it, and is the
-// delivery when it says nobody.
+// after the two records of reviewerChain, and the summary. Who is next stays as the skeleton says it, and is the
+// verifier when it says nobody.
 func fillSkeleton(h roles.RoleHandoff, chain, prev string) roles.RoleHandoff {
-	h.ProjectID, h.GoalID, h.ChainID, h.Seq, h.PrevSHA256 = rolesProject, rolesGoal, chain, 4, prev
+	return fillSkeletonAt(h, chain, prev, 3)
+}
+
+// fillSkeletonAt is fillSkeleton for a chain whose next record has the sequence number seq.
+func fillSkeletonAt(h roles.RoleHandoff, chain, prev string, seq int) roles.RoleHandoff {
+	h.ProjectID, h.GoalID, h.ChainID, h.Seq, h.PrevSHA256 = rolesProject, rolesGoal, chain, seq, prev
 	if h.ToRole == "" {
-		h.ToRole = roles.RoleDelivery
+		h.ToRole = roles.RoleVerifier
 	}
 	h.Context.Summary = "reviewed"
 	return h
@@ -150,7 +155,7 @@ func rolesAt(t *testing.T, chain string) string {
 // not stored; one that the check accepts is stored; one that the flags do not match is refused without the check
 // being asked.
 func TestRolesAppendAsksTheEvidenceCheckBeforeItStoresTheRecord(t *testing.T) {
-	record := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	record := rolesHandoffJSON(1, "", "builder", "reviewer", "completed", "")
 	refusal := errors.New(`evidence review-result "odd/review-results/own-rdd/222222222222-1.json": differs from the stored file`)
 	for _, tc := range []struct {
 		name       string
@@ -179,7 +184,7 @@ func TestRolesAppendAsksTheEvidenceCheckBeforeItStoresTheRecord(t *testing.T) {
 			if r.code != tc.wantCode || (tc.wantStderr != "" && r.stderr != tc.wantStderr) || (tc.wantStderr == "" && r.stderr != "") {
 				t.Errorf("code = %d, stderr = %q; want %d and %q", r.code, r.stderr, tc.wantCode, tc.wantStderr)
 			}
-			if len(asked) != tc.wantAsked || (len(asked) == 1 && (asked[0].Seq != 1 || asked[0].FromRole != roles.RoleShaper)) {
+			if len(asked) != tc.wantAsked || (len(asked) == 1 && (asked[0].Seq != 1 || asked[0].FromRole != roles.RoleBuilder)) {
 				t.Errorf("the check was asked about %+v, want %d record(s), the one that was read", asked, tc.wantAsked)
 			}
 			stored := runRolesTest(rolesResumeArgs("chain-1"), "").code == 0
@@ -221,8 +226,8 @@ func TestRolesAppendStoresTheRecordsThatReviewRecordAndReviewVerifyPrint(t *test
 			if r.code != 0 || r.stderr != "" || !strings.Contains(r.stdout, "roles append: stored record at") {
 				t.Fatalf("code = %d, stdout = %q, stderr = %q; want the record stored", r.code, r.stdout, r.stderr)
 			}
-			if at := rolesAt(t, "chain-1"); at != string(roles.RoleDelivery) {
-				t.Errorf("the chain is at %q, want the delivery: the record is the last one", at)
+			if at := rolesAt(t, "chain-1"); at != string(roles.RoleVerifier) {
+				t.Errorf("the chain is at %q, want the verifier: the record is the last one", at)
 			}
 		})
 	}
@@ -315,7 +320,7 @@ func TestRolesAppendStoresAnInterruptedReviewReportWithoutAskingTheRepository(t 
 	prev := reviewerChain(t, check, "chain-1")
 	reason := "review not run: the inspection was incomplete"
 	record := roles.RoleHandoff{
-		Version: roles.HandoffVersion, ProjectID: rolesProject, GoalID: rolesGoal, ChainID: "chain-1", Seq: 4,
+		Version: roles.HandoffVersion, ProjectID: rolesProject, GoalID: rolesGoal, ChainID: "chain-1", Seq: 3,
 		FromRole: roles.RoleReviewer, ToRole: roles.RoleBuilder, PrevSHA256: prev, PayloadKind: review.PayloadKind, PayloadSHA256: strings.Repeat("a", 64),
 		Evidence: []roles.Evidence{}, Context: roles.Context{Summary: "s", Decisions: []string{}, OpenQuestions: []string{}},
 		Status: roles.StatusInterrupted, ResumeReason: &reason,
@@ -361,8 +366,8 @@ func TestRunHandsRolesAppendTheDepsItWasHanded(t *testing.T) {
 	if len(stored.exits) != 0 || stored.err.String() != "" || !strings.Contains(stored.out.String(), "roles append: stored record at") {
 		t.Errorf("from %s: exits = %v, stdout = %q, stderr = %q; want the record stored", w.root, stored.exits, stored.out.String(), stored.err.String())
 	}
-	if at := rolesAt(t, "chain-1"); at != string(roles.RoleDelivery) {
-		t.Errorf("the chain is at %q, want the delivery", at)
+	if at := rolesAt(t, "chain-1"); at != string(roles.RoleVerifier) {
+		t.Errorf("the chain is at %q, want the verifier", at)
 	}
 }
 
@@ -420,7 +425,7 @@ func TestRolesAppendOfTheBuiltProgramHoldsAReviewReportToTheFilesStoredInTheRepo
 	if code != 0 || stderr != "" || !strings.Contains(stdout, "roles append: stored record at") {
 		t.Errorf("the record with the stored files as evidence: exit %d, stdout %q, stderr %q; want 0 and the record stored", code, stdout, stderr)
 	}
-	if at := rolesAt(t, "chain-1"); at != string(roles.RoleDelivery) {
-		t.Errorf("the chain is at %q, want the delivery", at)
+	if at := rolesAt(t, "chain-1"); at != string(roles.RoleVerifier) {
+		t.Errorf("the chain is at %q, want the verifier", at)
 	}
 }

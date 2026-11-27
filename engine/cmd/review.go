@@ -13,7 +13,7 @@ package main
 // from git and refuses unless the results stored for it still hold and clear it, or an exemption stored for it still
 // holds and no result blocks it; with --base it asks that of every commit of the chain of reviews from the base to the
 // head, and with --onto the same from the merge base of the integration branch and the head. 'review
-// sweep' and 'review record --role sweeper|polisher' are the verbs of the roles that come after the builder
+// sweep' and 'review record --role sweeper' are the verbs of the role that comes after the builder
 // (review_sweep.go). 'review anchor --merge <rev> [--cwd <repo>]' decides whether a merge lands a tree that stored
 // reviews cleared (review_anchor.go). The rules are the use cases of review/app over the adapters review/gitexec (git) and review/fsstore
 // (the results directory); this file parses the command line, wires them and says what they did. 'review launch
@@ -288,9 +288,9 @@ func runReviewBind(p process, d deps, args []string) {
 	p.exit(0)
 }
 
-// runReviewRecord implements 'review record [--role reviewer|sweeper|polisher] --feature --base --head [--rows]
-// [--result] [--cwd]'. The reviewer, the default, takes --rows and is what the verb always was; the sweeper and the
-// polisher take none (recordRole, review_sweep.go). A reply that is refused is exit 2 and nothing is written; any
+// runReviewRecord implements 'review record [--role reviewer|sweeper] --feature --base --head [--rows]
+// [--result] [--cwd]'. The reviewer, the default, takes --rows and is what the verb always was; the sweeper
+// takes none (recordRole, review_sweep.go). A reply that is refused is exit 2 and nothing is written; any
 // other failure, rows that are not rows of the canonical file included, is exit 1.
 func runReviewRecord(p process, d deps, args []string) {
 	fail := func(err error) { reviewFailed(p, "record", err) }
@@ -380,7 +380,7 @@ func runReviewVerify(p process, d deps, args []string) {
 var decisionSays = map[reviewverdict.Outcome]string{
 	reviewverdict.Blocks:     "the review blocks: the record goes to the builder, and the fix is reviewed against the same base (one correction round)",
 	reviewverdict.Unverified: "the review is not clear: a check did not run, so nobody is next yet",
-	reviewverdict.Clear:      "the review is clear: the record goes to the delivery",
+	reviewverdict.Clear:      "the review is clear: the record goes to the verifier",
 }
 
 // reportVerified tells what verify stored and decided, and hands the skeleton of the record on stdout. A
@@ -474,8 +474,8 @@ func reportExempted(p process, e reviewapp.Exemption) {
 // reviewCheckJSON is what 'review check' prints for a head that is cleared for delivery: the head as a full
 // object name, the outcome, the stored results that bind it, by launch (an empty array for a head that is cleared
 // by an exemption alone), and the stored exemptions that bind it, by number, which are left out when there is none.
-// The delivery role is told to name the head, the results it prints and the exemptions when it prints any
-// (roles/delivery/body.md, and the three agent files made from it), so a member renamed in this type, or in
+// The verifier is told to name the head, the results it prints and the exemptions when it prints any
+// (roles/verifier/body.md, and the agent files made from it), so a member renamed in this type, or in
 // reviewRangeJSON, which prints them for each range of a chain, is a line to change there.
 type reviewCheckJSON struct {
 	Head       string               `json:"head"`

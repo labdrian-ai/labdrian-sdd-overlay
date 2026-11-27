@@ -641,7 +641,7 @@ func classifyClosedRecordFlag(raw json.RawMessage) error {
 
 // assertClosedRecordFlag is the thin t-taking wrapper around classifyClosedRecordFlag. It
 // reproduces exactly the four failure messages the D2_D5_closed_schema_invariant group has
-// always emitted, so extracting the classifier changed no observable gate behaviour.
+// always emitted, so extracting the helper changed no observable gate behaviour.
 func assertClosedRecordFlag(t *testing.T, raw json.RawMessage) {
 	t.Helper()
 	err := classifyClosedRecordFlag(raw)

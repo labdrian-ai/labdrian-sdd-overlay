@@ -307,14 +307,13 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 			"- Sweeper: the sweep record "+record+" fired; launch the sweeper with its candidates, then: labdrian review record --role sweeper --feature <feature> --base "+s.head+" --head "+s.c3,
 			reviewLine(s.head, s.c3, exemptClause)))
 	})
-	t.Run("a head declaring Risk: 3,5 with a clean sweep", func(t *testing.T) {
+	t.Run("a head declaring Risk: 3,5 with a clean sweep asks only for its review", func(t *testing.T) {
 		s := newStopWorldWith(t, func(s *stopWorld) {
 			s.recommit("Risk: 3,5")
 			s.sweepAll()
 		})
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head,
-			"- Polisher: the commit declares Risk: 3,5; launch the polisher judges on the commit and record each: labdrian review record --role polisher --feature <feature> --base "+s.head+" --head "+s.c3,
 			reviewLine(s.head, s.c3, "")))
 	})
 	t.Run("a head with everything but its review", func(t *testing.T) {

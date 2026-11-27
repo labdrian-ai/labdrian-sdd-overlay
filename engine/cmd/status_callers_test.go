@@ -14,7 +14,7 @@ package main
 //     arguments they mean to try (status_run_test.go, status_golden_test.go, dispatch_routes_test.go);
 //   - nothing else: the TUI runs the verbs of the overlay script (`status`, which is the script's own
 //     verb for the targets, and `status-hooks`), never the engine; the hooks that install-hooks writes
-//     into settings.json call propagate, gate-task, sync-trigger, review-receipt, shaper, projection and
+//     into settings.json call propagate, gate-task, sync-trigger, review-receipt, the old shaper clearance hook, projection and
 //     skills guard-hook, not status; tools/, .github/, skills/ and agents/ do not call it.
 
 import (

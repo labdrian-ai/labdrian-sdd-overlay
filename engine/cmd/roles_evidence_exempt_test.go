@@ -38,12 +38,12 @@ func (w *reviewWorld) exemptedSkeleton() roles.RoleHandoff {
 	return h
 }
 
-// chainAtSweeper stores the three records that put the work of the chain in the hands of the sweeper (the reviewer
+// chainAtSweeper stores the record that puts the work of the chain in the hands of the sweeper (the reviewer
 // never ran) and returns the digest the record that follows them chains to.
 func chainAtSweeper(t *testing.T, check evidenceCheck, chain string) string {
 	t.Helper()
 	prev := roles.EmptyChainDigest
-	for i, hop := range [][2]roles.Role{{roles.RoleShaper, roles.RoleEstimator}, {roles.RoleEstimator, roles.RoleBuilder}, {roles.RoleBuilder, roles.RoleSweeper}} {
+	for i, hop := range [][2]roles.Role{{roles.RoleBuilder, roles.RoleSweeper}} {
 		raw := rolesRecordJSON(t, roles.RoleHandoff{
 			Version: roles.HandoffVersion, ProjectID: rolesProject, GoalID: rolesGoal, ChainID: chain, Seq: i + 1,
 			FromRole: hop[0], ToRole: hop[1], PrevSHA256: prev, PayloadKind: "diff", PayloadSHA256: strings.Repeat("a", 64),
@@ -60,9 +60,9 @@ func chainAtSweeper(t *testing.T, check evidenceCheck, chain string) string {
 
 // An exemption closes a head the reviewer never saw: the skeleton `review exempt` prints leaves from_role to the
 // parent, and once the parent fills it with the role the chain is at (here the sweeper) `roles append` stores the
-// record and the chain ends at the delivery. The reviewer is not the role the chain is at, so the same record with
+// record and the chain ends at the verifier. The reviewer is not the role the chain is at, so the same record with
 // from_role reviewer is refused by the chain and nothing is stored.
-func TestRolesAppendStoresAnExemptionFromTheChainsRoleToTheDelivery(t *testing.T) {
+func TestRolesAppendStoresAnExemptionFromTheChainsRoleToTheVerifier(t *testing.T) {
 	rolesTestStateHome(t)
 	w := newCheckedWorld(t)
 	check := reviewEvidenceCheck(w.rolesDeps())
@@ -74,8 +74,8 @@ func TestRolesAppendStoresAnExemptionFromTheChainsRoleToTheDelivery(t *testing.T
 	refused := printed
 	refused.FromRole = roles.RoleReviewer
 	prev := chainAtSweeper(t, check, "chain-2")
-	r := runRolesChecked(check, rolesAppendArgs("chain-2"), rolesRecordJSON(t, fillSkeleton(refused, "chain-2", prev)))
-	if want := "from_role \"reviewer\" must equal seq 3 to_role \"sweeper\""; r.code != 1 || r.stdout != "" || !strings.Contains(r.stderr, want) {
+	r := runRolesChecked(check, rolesAppendArgs("chain-2"), rolesRecordJSON(t, fillSkeletonAt(refused, "chain-2", prev, 2)))
+	if want := "from_role \"reviewer\" must equal seq 1 to_role \"sweeper\""; r.code != 1 || r.stdout != "" || !strings.Contains(r.stderr, want) {
 		t.Errorf("code = %d, stdout = %q, stderr = %q; want exit 1, nothing on stdout, and %q", r.code, r.stdout, r.stderr, want)
 	}
 	if at := rolesAt(t, "chain-2"); at != string(roles.RoleSweeper) {
@@ -85,17 +85,17 @@ func TestRolesAppendStoresAnExemptionFromTheChainsRoleToTheDelivery(t *testing.T
 	stored := printed
 	stored.FromRole = roles.RoleSweeper
 	prev = chainAtSweeper(t, check, "chain-1")
-	r = runRolesChecked(check, rolesAppendArgs("chain-1"), rolesRecordJSON(t, fillSkeleton(stored, "chain-1", prev)))
+	r = runRolesChecked(check, rolesAppendArgs("chain-1"), rolesRecordJSON(t, fillSkeletonAt(stored, "chain-1", prev, 2)))
 	if r.code != 0 || r.stderr != "" || !strings.Contains(r.stdout, "roles append: stored record at") {
 		t.Fatalf("code = %d, stdout = %q, stderr = %q; want the exemption stored", r.code, r.stdout, r.stderr)
 	}
-	if at := rolesAt(t, "chain-1"); at != string(roles.RoleDelivery) {
-		t.Errorf("the chain is at %q, want the delivery: the exemption is the last record", at)
+	if at := rolesAt(t, "chain-1"); at != string(roles.RoleVerifier) {
+		t.Errorf("the chain is at %q, want the verifier: the exemption is the last record", at)
 	}
 }
 
 // The record `review exempt` prints is a record `roles append` stores: the evidence it carries is the exemption the
-// verb stored, and the record goes from the reviewer to the delivery.
+// verb stored, and the record goes from the reviewer to the verifier.
 func TestRolesAppendStoresTheRecordThatReviewExemptPrints(t *testing.T) {
 	rolesTestStateHome(t)
 	w := newCheckedWorld(t)
@@ -115,8 +115,8 @@ func TestRolesAppendStoresTheRecordThatReviewExemptPrints(t *testing.T) {
 	if r.code != 0 || r.stderr != "" || !strings.Contains(r.stdout, "roles append: stored record at") {
 		t.Fatalf("code = %d, stdout = %q, stderr = %q; want the record stored", r.code, r.stdout, r.stderr)
 	}
-	if at := rolesAt(t, "chain-1"); at != string(roles.RoleDelivery) {
-		t.Errorf("the chain is at %q, want the delivery: the record is the last one", at)
+	if at := rolesAt(t, "chain-1"); at != string(roles.RoleVerifier) {
+		t.Errorf("the chain is at %q, want the verifier: the record is the last one", at)
 	}
 }
 

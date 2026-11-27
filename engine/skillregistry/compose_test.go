@@ -247,7 +247,7 @@ func TestComposeKeepsTheLoadingProtocolAsItIs(t *testing.T) {
 
 func TestComposeKeepsThePropagateBlocksByteForByte(t *testing.T) {
 	const blocks = "\n<!-- BEGIN: minimalism-contract-scope (auto-generated) -->\n" +
-		"| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into shaper |\n" +
+		"| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into builder |\n" +
 		"<!-- END: minimalism-contract-scope -->\n" +
 		"\n<!-- BEGIN: anti-generic-design-scope (auto-generated) -->\n" +
 		"| anti-generic-design | skills/_shared/anti-generic-design.md | Inject ONLY into builder |\n" +

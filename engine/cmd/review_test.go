@@ -906,7 +906,7 @@ func TestReviewVerbsOfTheBuiltProgramBindStoreAndHandOffARecordTheChainAccepts(t
 	}
 	filled := skeleton
 	filled.ProjectID, filled.GoalID, filled.ChainID, filled.Seq = "p", "g", "c", 1
-	filled.PrevSHA256, filled.ToRole = strings.Repeat("0", 64), roles.RoleDelivery
+	filled.PrevSHA256, filled.ToRole = strings.Repeat("0", 64), roles.RoleVerifier
 	filled.Context.Summary = "reviewed, nothing found"
 	if out, errText, code := run("", "roles", "validate", "--file", write(filled)); code != 0 {
 		t.Errorf("roles validate refused the skeleton with only the members of the parent filled: exit %d\n%s%s", code, out, errText)
@@ -1095,7 +1095,7 @@ func TestVerifyReportsTheDecisionAndNamesWhatTheParentFills(t *testing.T) {
 		}, []string{"the review is not clear", "unverified: F1", "fills project_id, goal_id, chain_id, seq, prev_sha256, to_role, context.summary"}},
 		{"it is clear", reviewapp.Verified{
 			Decision: reviewverdict.Decision{Outcome: reviewverdict.Clear},
-			Handoff:  roles.RoleHandoff{ToRole: roles.RoleDelivery},
+			Handoff:  roles.RoleHandoff{ToRole: roles.RoleVerifier},
 		}, []string{"the review is clear"}},
 		{"its directory was not flushed", reviewapp.Verified{
 			Decision:   reviewverdict.Decision{Outcome: reviewverdict.Clear},
@@ -1217,7 +1217,7 @@ func TestWrapperUsageOfReviewVerifySaysWhatTheEngineUsageSays(t *testing.T) {
 		{"never over an existing file", "never over a file"},
 		{"verifier-report", "verifier-report"},
 		{"to_role filled (builder when", "to_role filled (builder when"},
-		{"delivery when it is clear", "delivery when it is clear"},
+		{"verifier when it is clear", "verifier when it is clear"},
 		{"one correction round per candidate", "one correction round per candidate"},
 		{"exit 0 stored, 2 reply refused, 1 usage error", "exit 0 stored, 2 reply refused, 1 error"},
 		{"engine review check --feature <name> [--head <rev>] [--base <rev> | --onto <rev>] [--cwd <repo>]", "check --feature NAME [--head REV] [--base REV | --onto REV] [--cwd REPO]"},

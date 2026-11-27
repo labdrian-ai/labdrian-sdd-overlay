@@ -1,9 +1,9 @@
 package main
 
 // Tests for the hops of a feature's own chain (labdrian-orchestrator-opencode S16 B5, T57): 'roles append' refuses,
-// before 'workflow open', a record of chain <goal> whose from_role is not the prototyper while odd/tasks/<goal>.md
-// is at the worktree root, because 'workflow open' writes the shaper's and the estimator's records. The
-// prototyper's hops, a goal with no document and every record under an open bound workflow are not its concern.
+// before 'workflow open', any record of chain <goal> while odd/tasks/<goal>.md is at the worktree root, because the
+// chain of a feature is the one 'workflow open' opens. A goal with no document and every record under an open bound
+// workflow are not its concern.
 
 import (
 	"os"
@@ -14,21 +14,11 @@ import (
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
 )
 
-const featureEntryRefusal = "error: roles append: odd/tasks/f.md is a feature document: from the shaper on, its role chain is the one " +
-	"labdrian workflow open --feature f --task <T> writes, with the shaper's and the estimator's records; run it, then append the next hops " +
-	"with the --chain it prints (chain f takes only the prototyper's hops)\n"
-
-// featureRecord is a record of project proj-1, goal and chain, with the given seq, previous digest and roles.
-func featureRecord(seq int, prev, from, to, goal, chain string) string {
-	return strings.NewReplacer(
-		`"project_id": "proj-1"`, `"project_id": "proj-1"`,
-		`"goal_id": "goal-1"`, `"goal_id": "`+goal+`"`,
-		`"chain_id": "chain-1"`, `"chain_id": "`+chain+`"`,
-	).Replace(rolesHandoffJSON(seq, prev, from, to, "completed", ""))
-}
+const featureEntryRefusal = "error: roles append: odd/tasks/f.md is a feature document: its role chain is the one " +
+	"labdrian workflow open --feature f --task <T> opens; run it, then append the hops " +
+	"with the --chain it prints (chain f takes no hop of a feature)\n"
 
 func requireStored(t *testing.T, got rolesRun) {
 	t.Helper()
@@ -48,40 +38,25 @@ func requireFeatureRefusal(t *testing.T, root string, before map[string]string, 
 	}
 }
 
-func TestRolesAppendRefusesTheShaperHopOfAFeatureBeforeWorkflowOpen(t *testing.T) {
+func TestRolesAppendRefusesAnyHopOfAFeatureBeforeWorkflowOpen(t *testing.T) {
 	root := bgBareRepo(t)
 	requireFeatureRefusal(t, root, boundChainStore(t), boundFirstRecord("proj-1", "f", "f"))
-}
-
-func TestRolesAppendStoresThePrototyperHopOfAFeatureWhateverTheDocumentHolds(t *testing.T) {
-	record := featureRecord(1, "", "prototyper", "shaper", "f", "f")
 	for name, doc := range map[string]string{
-		"a document with no shaped task (the verifier's dead end)": "## Tasks\n\n- [ ] T1 — S1 — delegated — not designed — commit: -\n\n## Log\n\n- **L1** (2026-11-20, user): ask\n",
-		"a shaped feature with an unshaped task to insert (bgDoc)": bgDoc,
+		"a document with no shaped task":  "## Tasks\n\n- [ ] T1 — S1 — delegated — not designed — commit: -\n\n## Log\n\n- **L1** (2026-11-20, user): ask\n",
+		"a feature with a task to insert": bgDoc,
 	} {
 		t.Run(name, func(t *testing.T) {
 			root := bgBareRepo(t)
 			if err := os.WriteFile(filepath.Join(root, "odd", "tasks", "f.md"), []byte(doc), 0o644); err != nil {
 				t.Fatal(err)
 			}
-			requireStored(t, boundIn(t, root, boundAppendArgs("proj-1", "f", "f"), record))
-			if n := len(boundChainStore(t)); n != 1 {
-				t.Errorf("the chain holds %d files, want 1", n)
-			}
+			requireFeatureRefusal(t, root, boundChainStore(t), boundFirstRecord("proj-1", "f", "f"))
 		})
 	}
 }
 
-func TestRolesAppendRefusesTheShaperHopAfterAStoredPrototyperHop(t *testing.T) {
-	root := bgBareRepo(t)
-	first := featureRecord(1, "", "prototyper", "shaper", "f", "f")
-	requireStored(t, boundIn(t, root, boundAppendArgs("proj-1", "f", "f"), first))
-	second := featureRecord(2, sha256hex.Sum([]byte(first)), "shaper", "estimator", "f", "f")
-	requireFeatureRefusal(t, root, boundChainStore(t), second)
-}
-
 func TestRolesAppendLeavesARepeatedFirstRecordOfTheBoundChainToTheChainStore(t *testing.T) {
-	root := bgRepo(t)
+	root := bgRepoWithHop(t)
 	before := boundChainStore(t)
 	got := boundIn(t, root, boundAppendArgs("proj-1", "f", "f-t1"), boundFirstRecord("proj-1", "f", "f-t1"))
 	if got.code != 1 || got.stdout != "" || !strings.HasPrefix(got.stderr, "error: roles append: ") || strings.Contains(got.stderr, "is a feature document") ||
@@ -172,25 +147,19 @@ func TestRolesAppendStoresALaterRecordOfAGoalThatHasADocument(t *testing.T) {
 	bgWorkflowCmd(t, root, "close", "--project", "proj-1", "--workflow", "f-t1", "--outcome", "abandoned", "--reason", "test")
 	got := boundIn(t, root, boundAppendArgs("proj-1", "f", "f-t1"), boundBuilderHop(t))
 	if got.code != 0 || got.stderr != "" || !strings.Contains(got.stdout, "roles append: stored record at ") {
-		t.Errorf("code=%d stdout=%q stderr=%q, want a stored record (seq 3, unbound)", got.code, got.stdout, got.stderr)
+		t.Errorf("code=%d stdout=%q stderr=%q, want a stored record (seq 1, unbound)", got.code, got.stdout, got.stderr)
 	}
 }
 
-func TestWorkflowOpenStillWritesTheFirstTwoRecordsOfAFeatureChain(t *testing.T) {
+func TestWorkflowOpenLeavesTheRoleChainOfAFeatureEmpty(t *testing.T) {
 	root := bgRepo(t)
 	store, err := newRoleChainStore()
 	if err != nil {
 		t.Fatal(err)
 	}
 	records, err := store.LoadChain("proj-1", "f", "f-t1")
-	if err != nil || len(records) != 2 {
-		t.Fatalf("chain f-t1: %d records, err=%v, want 2", len(records), err)
-	}
-	for i, want := range []struct{ from, to string }{{"shaper", "estimator"}, {"estimator", "builder"}} {
-		h := records[i].Handoff
-		if h.Seq != i+1 || string(h.FromRole) != want.from || string(h.ToRole) != want.to {
-			t.Errorf("record %d: seq %d %s -> %s, want seq %d %s -> %s", i, h.Seq, h.FromRole, h.ToRole, i+1, want.from, want.to)
-		}
+	if err != nil || len(records) != 0 {
+		t.Fatalf("chain f-t1: %d records, err=%v, want none: the chain starts at the builder", len(records), err)
 	}
 	described, err := describeBinding(root)
 	if err != nil || described.Binding.Classification != projection.ClassificationOwned || described.Binding.Binding.WorkflowID != "f-t1" {

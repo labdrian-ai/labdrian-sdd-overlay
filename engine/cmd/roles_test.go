@@ -103,7 +103,7 @@ func TestRunRolesCoreUnknownVerb(t *testing.T) {
 func TestRolesValidateAcceptsValidFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "handoff.json")
-	data := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	data := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestRolesValidateRejectsMissingFile(t *testing.T) {
 
 func TestRolesAppendNextResumeRoundTrip(t *testing.T) {
 	rolesTestStateHome(t)
-	r1 := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	r1 := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	appended := runRolesTest([]string{"append", "--project", "proj-1", "--goal", "goal-1", "--chain", "chain-1", "--stdin"}, r1)
 	if appended.code != 0 {
 		t.Fatalf("append code=%d stdout=%q stderr=%q, want 0", appended.code, appended.stdout, appended.stderr)
@@ -156,26 +156,26 @@ func TestRolesAppendNextResumeRoundTrip(t *testing.T) {
 	if resume.code != 0 {
 		t.Fatalf("resume code=%d stdout=%q stderr=%q, want 0", resume.code, resume.stdout, resume.stderr)
 	}
-	if !strings.Contains(resume.stdout, "\"role\": \"estimator\"") || !strings.Contains(resume.stdout, "\"interrupted\": false") {
-		t.Fatalf("resume stdout = %q, want role=estimator, interrupted=false", resume.stdout)
+	if !strings.Contains(resume.stdout, "\"role\": \"sweeper\"") || !strings.Contains(resume.stdout, "\"interrupted\": false") {
+		t.Fatalf("resume stdout = %q, want role=sweeper, interrupted=false", resume.stdout)
 	}
 
 	next := runRolesTest([]string{"next", "--project", "proj-1", "--goal", "goal-1", "--chain", "chain-1"}, "")
 	if next.code != 0 {
 		t.Fatalf("next code=%d stdout=%q stderr=%q, want 0", next.code, next.stdout, next.stderr)
 	}
-	if !strings.Contains(next.stdout, "\"builder\"") {
-		t.Fatalf("next stdout = %q, want builder listed as the next role from estimator", next.stdout)
+	if !strings.Contains(next.stdout, "\"reviewer\"") {
+		t.Fatalf("next stdout = %q, want reviewer listed as the next role from sweeper", next.stdout)
 	}
 }
 
 func TestRolesResumeReportsInterrupted(t *testing.T) {
 	rolesTestStateHome(t)
-	r1 := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	r1 := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	if a := runRolesTest([]string{"append", "--project", "proj-1", "--goal", "goal-1", "--chain", "chain-1", "--stdin"}, r1); a.code != 0 {
 		t.Fatalf("append seq1 code=%d stderr=%q", a.code, a.stderr)
 	}
-	r2 := rolesHandoffJSON(2, "", "estimator", "builder", "interrupted", "network down")
+	r2 := rolesHandoffJSON(2, "", "sweeper", "reviewer", "interrupted", "network down")
 	// prev_sha256 must be the real digest of r1's bytes; recompute via a
 	// second append attempt using the CLI's own validate path is overkill
 	// here, so compute it the same way the store does.
@@ -205,7 +205,7 @@ func TestRolesResumeAndNextErrorOnMissingChain(t *testing.T) {
 
 func TestRolesAppendRejectsIdentityMismatch(t *testing.T) {
 	rolesTestStateHome(t)
-	r1 := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	r1 := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	r := runRolesTest([]string{"append", "--project", "other-project", "--goal", "goal-1", "--chain", "chain-1", "--stdin"}, r1)
 	if r.code != 1 || !strings.Contains(r.stderr, "project") {
 		t.Fatalf("code=%d stderr=%q, want a refusal naming the project_id mismatch", r.code, r.stderr)
@@ -227,7 +227,7 @@ func TestRolesAppendBoundsStdinAtTheRecordBound(t *testing.T) {
 // rolesPaddedRecord is the first record of proj-1/goal-1/chain-1 grown to exactly size
 // bytes with blanks before the closing brace: still the same one valid document.
 func rolesPaddedRecord(size int) string {
-	record := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	record := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	return strings.Replace(record, "\n}", strings.Repeat(" ", size-len(record))+"\n}", 1)
 }
 
@@ -251,8 +251,8 @@ func TestRolesAppendAcceptsARecordOfExactlyTheBoundAndResumeLoadsItBack(t *testi
 		}
 	}
 	resume := runRolesTest([]string{"resume", "--project", "proj-1", "--goal", "goal-1", "--chain", "chain-1"}, "")
-	if !strings.Contains(resume.stdout, `"role": "estimator"`) {
-		t.Fatalf("resume stdout = %q, want the loaded record's role (estimator)", resume.stdout)
+	if !strings.Contains(resume.stdout, `"role": "sweeper"`) {
+		t.Fatalf("resume stdout = %q, want the loaded record's role (sweeper)", resume.stdout)
 	}
 }
 
@@ -315,10 +315,10 @@ func TestRolesValidateDoesNotReadAFileFarOverTheBound(t *testing.T) {
 
 func TestRolesAppendRejectsInvalidTransition(t *testing.T) {
 	rolesTestStateHome(t)
-	bad := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
+	bad := rolesHandoffJSON(1, "", "reviewer", "verifier", "completed", "")
 	r := runRolesTest([]string{"append", "--project", "p2", "--goal", "g2", "--chain", "c2", "--stdin"}, bad)
 	if r.code != 1 {
-		t.Fatalf("code = %d, want 1 for a first record whose from_role is not prototyper or shaper", r.code)
+		t.Fatalf("code = %d, want 1 for a first record whose from_role is not builder", r.code)
 	}
 }
 

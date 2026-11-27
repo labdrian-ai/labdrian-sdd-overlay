@@ -318,7 +318,7 @@ func TestRolesPreviousVerbsStillAnswerAsBefore(t *testing.T) {
 // code under test.
 func wantWorkflowDenial(reason, feature, task string) string {
 	return "labdrian builder guard: " + reason + ". Every feature runs inside its workflow: run labdrian workflow open --feature " +
-		feature + " --task " + task + " (it records the shaper and estimator hops, then creates, starts and binds the workflow of the task), " +
+		feature + " --task " + task + " (it creates, starts and binds the workflow of the task), " +
 		"then launch the builder again. This guard reads text and local state only, so it is a speed bump, not a security boundary."
 }
 
@@ -413,21 +413,7 @@ func TestBuilderGuardDeniesABuilderLaunchWhenTheChainHandsTheWorkToAnotherRole(t
 	if err != nil {
 		t.Fatal(err)
 	}
-	records, err := store.LoadChain("proj-1", "f", "f-t1")
-	if err != nil || len(records) != 2 {
-		t.Fatalf("chain f-t1: %d records, err=%v, want 2", len(records), err)
-	}
-	second := records[1].Handoff
-	raw, err := json.Marshal(roles.RoleHandoff{
-		Version: roles.HandoffVersion, ProjectID: "proj-1", GoalID: "f", ChainID: "f-t1", Seq: 3,
-		FromRole: roles.RoleBuilder, ToRole: roles.RoleReviewer, PrevSHA256: sha256hex.Sum(records[1].Raw),
-		PayloadKind: "progress", PayloadSHA256: second.PayloadSHA256, Evidence: []roles.Evidence{},
-		Context: roles.Context{Summary: "built", Decisions: []string{}, OpenQuestions: []string{}}, Status: roles.StatusCompleted,
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := store.Append(raw); err != nil {
+	if _, err := store.Append([]byte(boundBuilderHop(t))); err != nil {
 		t.Fatal(err)
 	}
 	want := wantHopDenial("the role chain f-t1 of the workflow f-t1 hands the work to reviewer, not to the builder", "f-t1", "f-t1")
@@ -454,14 +440,17 @@ func bgAppendHop(t *testing.T, from, to roles.Role) {
 		t.Fatal(err)
 	}
 	records, err := store.LoadChain("proj-1", "f", "f-t1")
-	if err != nil || len(records) == 0 {
-		t.Fatalf("chain f-t1: %d records, err=%v", len(records), err)
+	if err != nil {
+		t.Fatal(err)
 	}
-	last := records[len(records)-1]
+	seq, prev, payload := 1, roles.EmptyChainDigest, strings.Repeat("a", 64)
+	if n := len(records); n > 0 {
+		seq, prev, payload = n+1, sha256hex.Sum(records[n-1].Raw), records[n-1].Handoff.PayloadSHA256
+	}
 	raw, err := json.Marshal(roles.RoleHandoff{
-		Version: roles.HandoffVersion, ProjectID: "proj-1", GoalID: "f", ChainID: "f-t1", Seq: len(records) + 1,
-		FromRole: from, ToRole: to, PrevSHA256: sha256hex.Sum(last.Raw),
-		PayloadKind: "progress", PayloadSHA256: last.Handoff.PayloadSHA256, Evidence: []roles.Evidence{},
+		Version: roles.HandoffVersion, ProjectID: "proj-1", GoalID: "f", ChainID: "f-t1", Seq: seq,
+		FromRole: from, ToRole: to, PrevSHA256: prev,
+		PayloadKind: "progress", PayloadSHA256: payload, Evidence: []roles.Evidence{},
 		Context: roles.Context{Summary: "hop", Decisions: []string{}, OpenQuestions: []string{}}, Status: roles.StatusCompleted,
 	})
 	if err != nil {
@@ -486,20 +475,22 @@ func TestBuilderGuardAllowsTheNextSubtaskAfterAReviewerToBuilderHop(t *testing.T
 	assertGuardSilent(t, "T1b after a reviewer to builder hop", bgRun(call))
 }
 
-// S20 (b): a chain that was handed to delivery keeps the remedy of S19 (c) whole.
+// S20 (b): a chain that was handed to the verifier keeps the remedy of S19 (c) whole.
 func TestBuilderGuardKeepsTheOpenRemedyForADeliveredChain(t *testing.T) {
 	root := bgRepo(t)
 	bgAppendHop(t, roles.RoleBuilder, roles.RoleReviewer)
-	bgAppendHop(t, roles.RoleReviewer, roles.RoleDelivery)
-	want := wantWorkflowDenial("the role chain f-t1 of the workflow f-t1 hands the work to delivery, not to the builder", "f", "T1")
+	bgAppendHop(t, roles.RoleReviewer, roles.RoleVerifier)
+	want := wantWorkflowDenial("the role chain f-t1 of the workflow f-t1 hands the work to verifier, not to the builder", "f", "T1")
 	if got := bgDenied(t, root); got != want {
 		t.Fatalf("reason = %q, want %q", got, want)
 	}
 }
 
-// S19 (a): a chain that fails roles.VerifyChain, and one with no records.
+// S19 (a): a chain that fails roles.VerifyChain, and one with no records, which is at the builder.
 func TestBuilderGuardDeniesABuilderLaunchWhenTheChainDoesNotVerify(t *testing.T) {
 	root := bgRepo(t)
+	bgAppendHop(t, roles.RoleBuilder, roles.RoleReviewer)
+	bgAppendHop(t, roles.RoleReviewer, roles.RoleBuilder)
 	chainDir := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "role-chains", "proj-1", "f", "f-t1")
 	second := filepath.Join(chainDir, "000002.json")
 	original, err := os.ReadFile(second)
@@ -524,14 +515,11 @@ func TestBuilderGuardDeniesABuilderLaunchWhenTheChainDoesNotVerify(t *testing.T)
 		t.Fatalf("a wrong prev_sha256: reason = %q, want %q", got, want)
 	}
 
-	// No records at all: the chain directory is gone.
+	// No records at all: the chain directory is gone, and a chain with no record is at the builder.
 	if err := os.RemoveAll(chainDir); err != nil {
 		t.Fatal(err)
 	}
-	want = wantWorkflowDenial("the role chain f-t1 of the workflow f-t1 does not verify (it has no records)", "f", "T1")
-	if got := bgDenied(t, root); got != want {
-		t.Fatalf("no records: reason = %q, want %q", got, want)
-	}
+	assertGuardSilent(t, "a chain with no records", bgRun(bgCall(t, root, "builder", "Spec: odd/tasks/f.md, T1")))
 }
 
 // S19 (a): any failure to read the binding denies. Here the state home cannot be resolved at all.
@@ -541,7 +529,7 @@ func TestBuilderGuardDeniesABuilderLaunchWhenTheBindingCannotBeRead(t *testing.T
 	t.Setenv("HOME", "")
 	got := bgDenied(t, root)
 	if !strings.HasPrefix(got, "labdrian builder guard: the workflow of the repository cannot be read (") ||
-		!strings.HasSuffix(got, "). Every feature runs inside its workflow: run labdrian workflow open --feature f --task T1 (it records the shaper and estimator hops, then creates, starts and binds the workflow of the task), then launch the builder again. This guard reads text and local state only, so it is a speed bump, not a security boundary.") {
+		!strings.HasSuffix(got, "). Every feature runs inside its workflow: run labdrian workflow open --feature f --task T1 (it creates, starts and binds the workflow of the task), then launch the builder again. This guard reads text and local state only, so it is a speed bump, not a security boundary.") {
 		t.Fatalf("reason = %q, want the unreadable workflow reason in the message of S19 (c)", got)
 	}
 }

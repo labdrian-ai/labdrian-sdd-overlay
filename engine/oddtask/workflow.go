@@ -38,7 +38,8 @@ type WorkflowView struct {
 	GoalID  string
 	ChainID string
 	// ChainErr is why the chain could not be loaded and verified, "" when it was. Records is how many records
-	// the chain has, and Role the role of its latest handoff (roles.Resume), when it was loaded.
+	// the chain has, and Role the role of its latest handoff (roles.Resume), or the builder when the chain has
+	// no record yet (a chain starts at the builder), when it was loaded.
 	ChainErr string
 	Records  int
 	Role     string
@@ -74,26 +75,24 @@ func DecideWorkflow(cwd, feature string, v WorkflowView) Reason {
 		return Reason(fmt.Sprintf("the workflow %s bound to the repository follows no role chain", v.Workflow))
 	case v.ChainErr != "":
 		return Reason(fmt.Sprintf("the role chain %s of the workflow %s does not verify (%s)", v.ChainID, v.Workflow, v.ChainErr))
-	case v.Records == 0:
-		return Reason(fmt.Sprintf("the role chain %s of the workflow %s does not verify (it has no records)", v.ChainID, v.Workflow))
 	case v.Role != BuilderRole:
 		return Reason(fmt.Sprintf("the role chain %s of the workflow %s hands the work to %s, not to the builder", v.ChainID, v.Workflow, v.Role))
 	}
 	return ""
 }
 
-// DeliveryRole is the terminal role: a chain handed to it has ended, so no hop can follow.
-const DeliveryRole = "delivery"
+// VerifierRole is the terminal role: a chain handed to it has ended, so no hop can follow.
+const VerifierRole = "verifier"
 
 // WaitsForHop says whether the only reason DecideWorkflow gives is the role of S19 (a) and the chain's role is not
-// delivery (own-rdd S20 b): the repository is inside the right workflow and its chain waits for a hop, so the
+// the verifier (own-rdd S20 b): the repository is inside the right workflow and its chain waits for a hop, so the
 // remedy is to append that hop and not to open another workflow. A role the canonical role set does not know never
 // waits for a hop, so its denial keeps the plain reason.
 func WaitsForHop(feature string, v WorkflowView) bool {
 	if !roles.IsKnownRole(roles.Role(v.Role)) {
 		return false
 	}
-	if v.Role == BuilderRole || v.Role == DeliveryRole {
+	if v.Role == BuilderRole || v.Role == VerifierRole {
 		return false
 	}
 	atBuilder := v
@@ -116,7 +115,7 @@ func HopMessage(r Reason, workflow, chain string) string {
 // command that opens the workflow of the first task the prompt cites.
 func WorkflowMessage(r Reason, feature, task string) string {
 	return fmt.Sprintf("%s%s. Every feature runs inside its workflow: run labdrian workflow open --feature %s --task %s "+
-		"(it records the shaper and estimator hops, then creates, starts and binds the workflow of the task), "+
+		"(it creates, starts and binds the workflow of the task), "+
 		"then launch the builder again. This guard reads text and local state only, so it is a speed bump, not a security boundary.",
 		guardPrefix, string(r), feature, task)
 }
