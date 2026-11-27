@@ -4,6 +4,7 @@
 |---|---|---|
 | Go, 12 separate modules (engine, tui, longterm-mem, identity, telemetry, archguard, 6 under `tools/`) | `go 1.21` in most; `1.26.1` in tui and longterm-mem; `1.26.0` in tools/lint | Open |
 | Bubbletea, Bubbles, Lipgloss (TUI) | v1.3.10, v1.0.0, v1.1.0 | Open |
+| Claude Code with the plugin `playbook@playbook` (v5.x), installed with `/plugin install` and auto-updated, never copied | — | Open |
 | Bash CLI: `bin/labdrian-overlay`, `bin/overlay`, `bin/lib/*.sh` | — | Open |
 
 The architecture's reasons are in the ADRs under `docs/architecture/` and in [hexagonal-target.md](../architecture/hexagonal-target.md).
@@ -14,6 +15,6 @@ CI, [.github/workflows/ci.yml](../../.github/workflows/ci.yml), on each pull req
 
 ## Delivery
 
-Versioning: semver computed from conventional commits on every push to `main`; `.github/workflows/release.yml` tags `vX.Y.Z`. The version exists only as the tag; `CHANGELOG.md` is not cut per release (audit-2026-11-25-3).
+Versioning: never by hand. `.github/workflows/release.yml` is the single writer: it computes semver from conventional commits on every push to `main` and tags `vX.Y.Z`, and it fails a run whose HEAD carries a hand-made tag, so `close` recommends no version and `release` is not used. The version exists only as the tag; `CHANGELOG.md` is not cut per release (audit-2026-11-25-3).
 
 Delivery default: a `feat/*` branch, a pull request, a merge commit to `main` with CI green (audit-2026-11-25-3).

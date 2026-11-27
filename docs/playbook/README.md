@@ -1,10 +1,10 @@
 # labdrian-sdd-overlay
 
-An end-to-end harness for solo software engineering and product development with AI agents: one person drives a goal from the idea to a merged, reviewed change, role agents do the work, and hooks enforce the rules. It deploys skills, agents and contracts to Claude Code, Codex, opencode and Pi with `labdrian apply`; Hermes counts as a runtime once its branch closes (audit-2026-11-25-4). Owner: labdrian (audit-2026-11-25-2).
+An end-to-end harness for solo software engineering and product development with AI agents: one person drives a goal from the idea to a merged, reviewed change, role agents do the work, and hooks enforce the rules. It deploys skills, agents and contracts to Claude Code with `labdrian apply`, on top of the playbook plugin `playbook@playbook`; Codex, opencode, Pi and Hermes are retired (playbook-v5-convergence-6, playbook-v5-convergence-7). Owner: labdrian (audit-2026-11-25-2).
 
 ## Open work
 
-- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. Next unit: U8.
+- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converge the overlay with playbook v5.7.0. All units are Done; the work closes with `/playbook:close`.
 - Efficiency work for trysm, inspired by github.com/morluto/rea and github.com/andresfrei/playbook: to be defined with `/playbook:define` after U8 of playbook-v5-convergence (playbook-v5-convergence-12).
 - Skills approval gate redesign, so an agent can approve some skills: to be defined with `/playbook:define` (playbook-v5-convergence-13). Until then an agent never runs `skills approve`.
 

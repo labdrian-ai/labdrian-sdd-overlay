@@ -5,8 +5,9 @@ These are the skills and tools the agent uses to build this repository, not the 
 | Job | Tool |
 |---|---|
 | Structure, call flow, impact | CodeGraph (`codegraph_explore`), only where the Claude instance has it; the playbook instance (`~/.claude-instances/playbook`) does not (audit-2026-11-25-7) |
-| Memory across sessions | memorycard (MCP) for sessions and learnings; decisions stay in the wiki and `odd/tasks/` (audit-2026-11-25-6); Engram is frozen read-only |
+| Memory across sessions | memorycard (MCP) for sessions and learnings; decisions and open work stay in the wiki and its works (audit-2026-11-25-6); Engram is frozen read-only |
 | Define, close, audit, release | playbook skills `define`, `close`, `audit`, `release` |
-| Feature work in progress | the project's own feature documents in `odd/tasks/` |
+| Feature work in progress | `docs/playbook/works/<work>/spec.md` and `decisions.md`; `odd/tasks/` is history (playbook-v5-convergence-5) |
+| Build a risky unit | `Build mode: builder`: the agents `builder`, `sweeper`, `reviewer` and `verifier`, generated from `roles/` (playbook-v5-convergence-8) |
 
-Open: how jobs split between the playbook and the project's own method (`odd/`, `openspec/`); the tools part of the audit raises it.
+The playbook is installed as a plugin and never copied (playbook-v5-convergence-2). Open: how jobs split between the playbook and the project's own earlier method (`odd/`, `openspec/`); the tools part of the audit raises it.
