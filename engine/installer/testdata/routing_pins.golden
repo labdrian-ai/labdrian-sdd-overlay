@@ -4,9 +4,9 @@ exit 0
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
- skills/late/SKILL.md | 1 +
+=== Diff upstream..main ===
  1 file changed, 1 insertion(+)
+ skills/late/SKILL.md | 1 +
 
 === Status: claude ===
   MISSING in target: skill-a/SKILL.md
@@ -58,9 +58,9 @@ exit 0
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
- skills/late/SKILL.md | 1 +
+=== Diff upstream..main ===
  1 file changed, 1 insertion(+)
+ skills/late/SKILL.md | 1 +
 
 === Status: claude ===
   in sync  : skill-a/SKILL.md
@@ -107,10 +107,10 @@ exit 0
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
+=== Diff upstream..main ===
+ 2 files changed, 2 insertions(+), 1 deletion(-)
  skills/late/SKILL.md    | 1 +
  skills/skill-a/SKILL.md | 2 +-
- 2 files changed, 2 insertions(+), 1 deletion(-)
 
 === Status: claude ===
   DIFFERS  : skill-a/SKILL.md
@@ -348,7 +348,8 @@ exit 0
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
+=== Diff upstream..main ===
+(no diff)
 
 === Status: claude ===
   MISSING in target: tabbed/SKILL.md
@@ -413,7 +414,8 @@ exit 1
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
+=== Diff upstream..main ===
+(no diff)
 
 === Status: claude ===
 --- stderr
@@ -461,7 +463,8 @@ exit 1
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
+=== Diff upstream..main ===
+(no diff)
 
 === Status: claude ===
 --- stderr
@@ -519,7 +522,8 @@ exit 0
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
+=== Diff upstream..main ===
+(no diff)
 
 === Status: claude ===
   MISSING in target: skill-a/SKILL.md
@@ -559,7 +563,8 @@ exit 0
 === Branch ===
 main
 
-=== Diff stat upstream..main ===
+=== Diff upstream..main ===
+(no diff)
 
 === Status: claude ===
   version: never deployed

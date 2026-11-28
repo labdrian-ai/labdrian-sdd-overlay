@@ -333,31 +333,6 @@ jobs:
         working-directory: engine
         run: go run ./cmd/ review anchor --merge HEAD
 
-  test-session-baseline:
-    name: Session Baseline Tool
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: tools/session-baseline/go.mod
-
-      - name: Gofmt
-        working-directory: tools/session-baseline
-        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
-
-      - name: Vet
-        working-directory: tools/session-baseline
-        run: go vet ./...
-
-      - name: Test
-        working-directory: tools/session-baseline
-        run: go test ./... -cover
-
   test-archive-reconcile:
     name: Archive Reconcile Guard
     runs-on: ubuntu-latest
@@ -606,3 +581,28 @@ jobs:
       - name: Test
         working-directory: telemetry
         run: go test -count=1 ./... -cover
+
+  test-session-baseline:
+    name: Session Baseline Tool
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/session-baseline/go.mod
+
+      - name: Gofmt
+        working-directory: tools/session-baseline
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        working-directory: tools/session-baseline
+        run: go vet ./...
+
+      - name: Test
+        working-directory: tools/session-baseline
+        run: go test ./... -cover
