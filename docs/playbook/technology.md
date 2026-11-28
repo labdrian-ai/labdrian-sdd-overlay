@@ -13,7 +13,7 @@ The architecture's reasons are in the ADRs under `docs/architecture/` and in [he
 
 ## How a change is checked
 
-Locally, `go run ./tools/test-changed` (from `tools/test-changed`, or its built binary) runs `go test` on the modules and packages the working tree changes against `HEAD` reach, and `-all` runs the whole suite once per batch, before delivery (trysm-efficiency-8). A file outside every module runs the whole suite, except `docs/playbook/`, which runs `engine`.
+Locally, `test-changed` (build it with `cd tools/test-changed && go build -o /tmp/test-changed .`, then run it from the repository root) runs `go test` on the modules and packages the working tree changes against `HEAD` reach, and `-all` runs the whole suite once per batch, before delivery (trysm-efficiency-8). A file outside every module runs the whole suite, except `docs/playbook/`, which runs `engine`.
 
 CI, [.github/workflows/ci.yml](../../.github/workflows/ci.yml), on each pull request: `bash -n` on the CLI; `go test ./... -cover` on every Go module except `tools/lint`, which only builds the linters; gofmt and `go vet` on most modules; staticcheck on engine, tui, longterm-mem, archguard, identity and telemetry; deadcode on engine and tui; errcheck and nilerr are built but not run as a gate; `skills validate` against `skills.registry.yaml`; `gadu-generate --check` for drift of the agents generated from `roles/`; `review anchor --merge HEAD`; the contract and fixture validators. Shellcheck runs but does not fail the build (`|| true`).
 
