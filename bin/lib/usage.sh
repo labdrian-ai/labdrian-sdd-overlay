@@ -52,12 +52,16 @@ Commands:
                                    --target all expands to. Takes no arguments. Front-ends
                                    read this list instead of keeping their own, so they never
                                    act on a target they did not show.
-  version (also: --version)       Read-only: print this clone's current release version
+  version [--fetch] (also: --version)
+                                   Read-only: print this clone's current release version
                                    (from local main) and each target's recorded deployed
                                    version, naming any that are behind. Never-deployed
-                                   targets are reported honestly, never fabricated.
-  status [--target claude|all]
-                                   Show drift between repo and target(s) (default: all)
+                                   targets are reported honestly, never fabricated. Uses the
+                                   tags already in the clone; --fetch refreshes them first.
+  status [--target claude|all] [--full]
+                                   Show drift between repo and target(s) (default: all): a
+                                   summary of upstream..main, its file list cut to 50 lines
+                                   (--full: no cut), then the per-file drift.
   sync-check [--target claude|all] [--check-origin|--fetch]
                                    Validate gentle-ai sync state per target (default: all).
                                    Also reports REPO_BEHIND_ORIGIN=<count|NA> on each VERDICT
