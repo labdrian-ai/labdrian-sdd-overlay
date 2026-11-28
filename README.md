@@ -129,7 +129,7 @@ backups the backend cannot confirm is not offered a restore.
 
 | Command | Mode | What it does |
 |---------|------|--------------|
-| `status` | read-only | Per-file drift between repo and each live target |
+| `status [--target <name>\|all] [--full]` | read-only | A one-line summary of `upstream..main`, its file list cut to 50 lines (`--full` prints all), then per-file drift between repo and each live target |
 | `sync-check` | read-only | **The compass** — tells you exactly what to do (see verdicts below); VERDICT lines also carry release version and digest-match per target |
 | `apply [--target claude\|all]` | **modifies** | Merge upstream→main, then deploy overlay to target(s). Shows confirmation before mutating. Backs up each target's currently-deployed managed files first. |
 | `capture [--target claude]` | **modifies** | Pull a gentle-ai update into the `upstream` branch. Single target only. |
@@ -207,7 +207,7 @@ The upstream/main model above is what makes your customizations survive a `gentl
 
 | Command | What it tells you |
 |---------|--------------------|
-| `overlay version` (or `--version`) | This clone's release version — what `apply` would deploy right now — plus each target's recorded deployed version |
+| `overlay version [--fetch]` (or `--version`) | This clone's release version — what `apply` would deploy right now — plus each target's recorded deployed version. It reads the tags already in the clone and waits for no network; `--fetch` refreshes the release tags from origin first |
 | `overlay update` | Read-only: the latest **published** release vs. each target's recorded status (up-to-date / behind / never deployed) |
 | `overlay self-update` | Converges local `main` to the latest **published release tag** — not raw `origin/main` HEAD |
 
@@ -343,13 +343,17 @@ overlay targets
     arguments. Front-ends read this list instead of keeping their own, so they
     never act on a target they did not show.
 
-overlay version (also: --version)
+overlay version [--fetch] (also: --version)
     Read-only: print this clone's current release version (from local main) and
-    each target's recorded deployed version, naming any that are behind.
+    each target's recorded deployed version, naming any that are behind. It uses
+    the tags already in the clone and does not touch the network; --fetch
+    fetches the release tags from origin first.
     Never-deployed targets are reported honestly, never fabricated.
 
-overlay status [--target claude|all]
-    Show branch, diff stat upstream..main, and per-file drift per target (default: all).
+overlay status [--target claude|all] [--full]
+    Show branch, a summary of upstream..main with its file list cut to 50 lines
+    (--full: no cut), and per-file drift per target (default: all). Each error names
+    the usage or command that recovers from it.
 
 overlay sync-check [--target claude|all] [--check-origin|--fetch]
     Validate gentle-ai sync state: UPSTREAM_CHANGED and OVERLAY_NOT_DEPLOYED per

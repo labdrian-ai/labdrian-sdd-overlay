@@ -613,7 +613,9 @@ func TestRestoreBackend_Version_BehindTargetReportedByName(t *testing.T) {
 		t.Fatalf("state_write_target setup call failed")
 	}
 
-	out, code := runBackendSubcommandWithHome(t, clone, fakeHome, "version")
+	// The tag is on origin only: a plain `version` does not go to the network
+	// (trysm-efficiency-7), so it needs --fetch to learn it.
+	out, code := runBackendSubcommandWithHome(t, clone, fakeHome, "version", "--fetch")
 	if code != 0 {
 		t.Fatalf("version exit=%d, want 0\noutput:\n%s", code, out)
 	}
@@ -635,5 +637,32 @@ func TestRestoreBackend_VersionFlag_AliasesVersionCommand(t *testing.T) {
 	}
 	if !strings.Contains(out, "never deployed") {
 		t.Errorf("--version alias does not behave like the version command:\n%s", out)
+	}
+}
+
+// trysm-efficiency-7: `version` prints from the tags already in the clone and
+// waits for no network; `--fetch` refreshes them first.
+func TestRestoreBackend_Version_DoesNotFetchByDefault(t *testing.T) {
+	origin, clone := newScratchRepo(t)
+	pushUpstreamTag(t, origin, "v1.4.0", "release 1.4.0")
+
+	out, code := runBackendSubcommandWithHome(t, clone, t.TempDir(), "version")
+	if code != 0 {
+		t.Fatalf("version exit=%d, want 0\noutput:\n%s", code, out)
+	}
+	if strings.Contains(out, "v1.4.0") {
+		t.Errorf("version fetched a tag from origin without --fetch:\n%s", out)
+	}
+}
+
+func TestRestoreBackend_Version_UnknownOptionNamesTheUsage(t *testing.T) {
+	_, clone := newScratchRepo(t)
+
+	out, code := runBackendSubcommandWithHome(t, clone, t.TempDir(), "version", "--bogus")
+	if code == 0 {
+		t.Fatalf("version --bogus exit=0, want an error\noutput:\n%s", out)
+	}
+	if !strings.Contains(out, "Usage: labdrian version [--fetch]") {
+		t.Errorf("the error does not name the recovery action:\n%s", out)
 	}
 }

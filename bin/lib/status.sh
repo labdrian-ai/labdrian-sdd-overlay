@@ -7,20 +7,25 @@
 # Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
+# Lines of the file list of `git diff --stat upstream..main` that `status` prints before it cuts.
+STATUS_DIFF_LINES=50
+
 cmd_status() {
   # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
   local target_arg="all"
+  local full=false
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --target)
         shift
         target_arg="${1:-}"
-        [[ -n "$target_arg" ]] || die "--target requires an argument"
+        [[ -n "$target_arg" ]] || die "--target requires an argument. Run 'labdrian targets' to list them, or omit the flag for all."
         ;;
-      *) die "Unknown option: $1" ;;
+      --full) full=true ;;
+      *) die "Unknown option: $1. Usage: labdrian status [--target <name>|all] [--full]" ;;
     esac
     shift || true
   done
@@ -29,8 +34,27 @@ cmd_status() {
   git rev-parse --abbrev-ref HEAD
 
   echo ""
-  echo "=== Diff stat upstream..main ==="
-  git diff --stat upstream..main || echo "(no diff)"
+  echo "=== Diff upstream..main ==="
+  local diff_stat diff_summary diff_files diff_lines
+  if ! diff_stat="$(git diff --stat upstream..main 2>/dev/null)"; then
+    echo "(no diff: the branch 'upstream' is missing. Run 'labdrian bootstrap' in a new clone.)"
+  elif [[ -z "$diff_stat" ]]; then
+    echo "(no diff)"
+  else
+    # Summary first (the last line of --stat), then the file list capped at STATUS_DIFF_LINES
+    # lines: a long-lived overlay clone prints thousands of lines here (trysm-efficiency-7).
+    # --full prints all of them. One git call: the diff is the slow part.
+    diff_summary="${diff_stat##*$'\n'}"
+    diff_files="${diff_stat%$'\n'*}"
+    diff_lines="$(printf '%s\n' "$diff_files" | wc -l)"
+    echo "$diff_summary"
+    if [[ "$full" == true || "$diff_lines" -le "$STATUS_DIFF_LINES" ]]; then
+      printf '%s\n' "$diff_files"
+    else
+      printf '%s\n' "$diff_files" | sed -n "1,${STATUS_DIFF_LINES}p"
+      echo "... $((diff_lines - STATUS_DIFF_LINES)) more lines. Run 'labdrian status --full' or 'git diff --stat upstream..main' to see them all."
+    fi
+  fi
 
   for t in $(resolve_targets "$target_arg"); do
     echo ""

@@ -77,10 +77,19 @@ cmd_version() {
   # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
-  [[ $# -eq 0 ]] || die "Unknown option: $1"
+  # No network by default: a fetch made this verb wait 2 s to print one line (trysm-efficiency-7).
+  # --fetch refreshes the release tags from origin first.
+  local do_fetch=false
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --fetch) do_fetch=true ;;
+      *) die "Unknown option: $1. Usage: labdrian version [--fetch]" ;;
+    esac
+    shift
+  done
 
   local repo_version
-  repo_version="$(resolve_latest_release_tag main)"
+  repo_version="$(resolve_latest_release_tag main "$do_fetch")"
 
   if [[ "$repo_version" == "none" ]]; then
     echo "Repository version: (no releases published yet)"

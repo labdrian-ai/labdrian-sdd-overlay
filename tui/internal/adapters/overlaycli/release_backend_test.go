@@ -21,6 +21,7 @@ package overlaycli
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -946,5 +947,79 @@ func TestReleaseBackend_Update_ZeroMutationAcrossRepeatedRuns(t *testing.T) {
 	}
 	if string(stateBefore) != string(stateAfter) {
 		t.Errorf("state.json changed across two 'update' runs:\nbefore:\n%s\nafter:\n%s", stateBefore, stateAfter)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// trysm-efficiency-7: the output of `status` has a summary first and a cap
+// ---------------------------------------------------------------------------
+
+// upstreamAheadOfMain makes 'main' differ from 'upstream' by n new files, so
+// `git diff --stat upstream..main` has n file lines.
+func upstreamAheadOfMain(t *testing.T, clone string, n int) {
+	t.Helper()
+	runGit(t, clone, "checkout", "main")
+	if err := os.MkdirAll(filepath.Join(clone, "extra"), 0o755); err != nil {
+		t.Fatalf("mkdir extra: %v", err)
+	}
+	for i := 0; i < n; i++ {
+		writeFile(t, filepath.Join(clone, "extra", fmt.Sprintf("file-%03d.txt", i)), "x\n")
+	}
+	runGit(t, clone, "add", "extra")
+	runGit(t, clone, "commit", "-m", "diverge main from upstream")
+}
+
+func TestReleaseBackend_Status_SummaryFirstAndFileListCapped(t *testing.T) {
+	_, clone := newScratchRepoWithUpstream(t)
+	upstreamAheadOfMain(t, clone, 120)
+
+	out, code := runBackendSubcommandWithHome(t, clone, t.TempDir(), "status", "--target", "claude")
+	if code != 0 {
+		t.Fatalf("status exit=%d, want 0\noutput:\n%s", code, out)
+	}
+	lines := strings.Split(out, "\n")
+	summary := -1
+	for i, l := range lines {
+		if strings.Contains(l, "files changed") {
+			summary = i
+			break
+		}
+	}
+	if summary < 0 || !strings.Contains(lines[summary-1], "=== Diff upstream..main ===") {
+		t.Errorf("the summary does not come first under the diff header:\n%s", out)
+	}
+	if got := strings.Count(out, "extra/"); got != 50 {
+		t.Errorf("the file list has %d lines, want 50:\n%s", got, out)
+	}
+	if !strings.Contains(out, "more lines. Run 'labdrian status --full'") {
+		t.Errorf("the cut does not name how to see the rest:\n%s", out)
+	}
+}
+
+func TestReleaseBackend_Status_FullPrintsTheWholeFileList(t *testing.T) {
+	_, clone := newScratchRepoWithUpstream(t)
+	upstreamAheadOfMain(t, clone, 120)
+
+	out, code := runBackendSubcommandWithHome(t, clone, t.TempDir(), "status", "--full", "--target", "claude")
+	if code != 0 {
+		t.Fatalf("status --full exit=%d, want 0\noutput:\n%s", code, out)
+	}
+	if got := strings.Count(out, "extra/"); got != 120 {
+		t.Errorf("--full printed %d of 120 files:\n%s", got, out)
+	}
+	if strings.Contains(out, "more lines.") {
+		t.Errorf("--full still cuts the list:\n%s", out)
+	}
+}
+
+func TestReleaseBackend_Status_UnknownOptionNamesTheUsage(t *testing.T) {
+	_, clone := newScratchRepoWithUpstream(t)
+
+	out, code := runBackendSubcommandWithHome(t, clone, t.TempDir(), "status", "--bogus")
+	if code == 0 {
+		t.Fatalf("status --bogus exit=0, want an error\noutput:\n%s", out)
+	}
+	if !strings.Contains(out, "Usage: labdrian status [--target <name>|all] [--full]") {
+		t.Errorf("the error does not name the recovery action:\n%s", out)
 	}
 }
