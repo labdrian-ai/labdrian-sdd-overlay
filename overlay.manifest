@@ -93,6 +93,7 @@ builder.md               custom   agent
 sweeper.md               custom   agent
 reviewer.md              custom   agent
 verifier.md              custom   agent
+Explore.md               custom   agent
 labdrian.md              custom   output-style
 longterm-mem/go.mod custom mcp
 security-audit/SKILL.md custom
