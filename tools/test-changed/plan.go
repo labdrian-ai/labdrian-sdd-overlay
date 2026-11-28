@@ -33,6 +33,24 @@ var Zones = map[string][]string{
 	WikiZone: {"engine"},
 }
 
+// Build says that a test of package TestPkg in module Test runs `go build` on a
+// package it does not import, so a change that reaches that package must run
+// the test. BuiltPkg "" means any change in module Built. A build is only as
+// true as the test that pins it (TestBuildsMatchTheTestsOfTheRepository).
+type Build struct {
+	Test, TestPkg   string
+	Built, BuiltPkg string
+}
+
+// Builds lists the tests that build a package of the repository and run it.
+// The backend tests of tui build engine/cmd too, but they sit behind the
+// `backend` tag, which this tool does not pass, so they never run here.
+var Builds = []Build{
+	{Test: "engine", TestPkg: "skills", Built: "engine", BuiltPkg: "cmd"},
+	{Test: "engine", TestPkg: "installer", Built: "longterm-mem", BuiltPkg: ""},
+	{Test: "longterm-mem", TestPkg: "internal/mcpserver", Built: "longterm-mem", BuiltPkg: "cmd/longterm-mem"},
+}
+
 // WikiZone is the folder of the wiki and of the decisions of the works.
 const WikiZone = "docs/playbook/"
 
@@ -95,23 +113,22 @@ func BuildPlan(modules []Module, graphs map[string]Graph, changed []string) Plan
 		pkgs[mod][dir] = true
 	}
 
-	// Dependents inside each module.
-	for mod, set := range pkgs {
-		for p := range reverseClosure(graphs[mod], set) {
-			set[p] = true
-		}
-	}
-
-	// A changed module reaches every module that replaces it with a local path.
+	// Three kinds of reach feed one another, so they repeat until nothing grows:
+	// the importers of a package inside its module, the modules that replace a
+	// changed module, and the tests that build a package they do not import.
 	reached := map[string]string{}
 	for mod := range all {
 		reached[mod] = "changed"
 	}
-	for mod := range pkgs {
-		reached[mod] = "changed"
-	}
 	for grew := true; grew; {
 		grew = false
+		for mod, set := range pkgs {
+			reached[mod] = "changed"
+			for p := range reverseClosure(graphs[mod], set) {
+				set[p] = true
+				grew = true
+			}
+		}
 		for _, m := range modules {
 			if _, done := all[m.Dir]; done {
 				continue
@@ -123,6 +140,24 @@ func BuildPlan(modules []Module, graphs map[string]Graph, changed []string) Plan
 					grew = true
 					break
 				}
+			}
+		}
+		for _, b := range Builds {
+			if _, whole := all[b.Test]; whole {
+				continue
+			}
+			_, moduleHit := reached[b.Built]
+			_, builtAll := all[b.Built]
+			if !moduleHit || (!builtAll && b.BuiltPkg != "" && !pkgs[b.Built][b.BuiltPkg]) {
+				continue
+			}
+			if pkgs[b.Test] == nil {
+				pkgs[b.Test] = map[string]bool{}
+			}
+			if !pkgs[b.Test][b.TestPkg] {
+				pkgs[b.Test][b.TestPkg] = true
+				reached[b.Test] = "dependent"
+				grew = true
 			}
 		}
 	}

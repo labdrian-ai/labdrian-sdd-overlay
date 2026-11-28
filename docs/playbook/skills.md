@@ -9,5 +9,7 @@ These are the skills and tools the agent uses to build this repository, not the 
 | Define, close, audit | playbook skills `define`, `close`, `audit`; `release` is available but unused here, since `Versioning:` is never (audit-2026-11-27-1) |
 | Feature work in progress | `docs/playbook/works/<work>/spec.md` and `decisions.md`; `odd/tasks/` is history (playbook-v5-convergence-5) |
 | Build a risky unit | `Build mode: builder`: the agents `builder`, `sweeper`, `reviewer` and `verifier`, generated from `roles/` (playbook-v5-convergence-8) |
+| Measure tokens, time and hook latency | `tools/session-baseline` (`sessions`, `hooks`), run by hand and not deployed; numbers in [baseline.md](works/trysm-efficiency/baseline.md) (trysm-efficiency-2, trysm-efficiency-3) |
+| Search the code broadly | The agent `Explore`, installed by `labdrian apply` from `agents/Explore.md` on haiku, read-only (trysm-efficiency-9) |
 
 The playbook is installed as a plugin and never copied (playbook-v5-convergence-2). Open: how jobs split between the playbook and the project's own earlier method (`odd/`, `openspec/`); the tools part of the audit raises it.
