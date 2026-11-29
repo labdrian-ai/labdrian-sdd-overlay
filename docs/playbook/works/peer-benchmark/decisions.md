@@ -1,0 +1,12 @@
+# Decisions of peer-benchmark
+
+| ID | Date | Decision | Who decided | Their words |
+|---|---|---|---|---|
+| peer-benchmark-1 | 2026-11-29 | "Better at creating software" means quality: fewer defects reach `main`. Speed and cost are not the claim. | labdrian | "Calidad: menos defectos llegan a main (Recommended)" |
+| peer-benchmark-2 | 2026-11-29 | Quality is measured by running the same fixed tasks in each system, in a test repository, with one Claude Code configuration per system. | labdrian | "Mismas tareas en un repo de prueba (Recommended)" |
+| peer-benchmark-3 | 2026-11-29 | A defect is counted by hidden acceptance tests written before the runs (a failing test is a defect), plus a blind review by another model for what the tests do not cover. | labdrian | "Tests ocultos escritos antes, más una revisión ciega (Recommended)" |
+| peer-benchmark-4 | 2026-11-29 | The work measures first and builds improvements only where the numbers justify them; the owner chooses which become units, after the report. | labdrian | "Medir primero, arreglar solo lo que el número justifique (Recommended)" |
+| peer-benchmark-5 | 2026-11-29 | The test repository is in Go. The report states that the choice favours the overlay's Go skills. | labdrian | "Go (Recommended)" |
+| peer-benchmark-6 | 2026-11-29 | The systems compared are labdrian-overlay and the latest published version of playbook and of gentle-ai, with the versions pinned in the report. | labdrian | "La última publicada de cada uno, fijada en el informe (Recommended)" and, on gentle-ai, "la de gentle tambien la ultima" |
+| peer-benchmark-7 | 2026-11-29 | 6 tasks, 3 runs per task and system: 54 runs. | labdrian | "6 tareas, 3 corridas por sistema: 54 en total (Recommended)" |
+| peer-benchmark-8 | 2026-11-29 | The spec of peer-benchmark, units U1 to U5 defined and U6 defined after the report, is accepted. The first unit is U1. | labdrian | "Acepto (Recommended)" |
