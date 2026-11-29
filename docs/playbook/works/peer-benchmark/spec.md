@@ -15,7 +15,7 @@ So the work measures first (peer-benchmark-4): a repeatable benchmark that runs 
 
 ## Method
 
-- Test repository: a small Go module, kept outside this repository, with 6 tasks (a bug, a feature, a refactor and others fixed in U1). Each task has a prompt and acceptance tests the systems never see (peer-benchmark-2, -3, -5).
+- Test repository: the Go module `shelf` in `~/peer-benchmark/repo`, outside this repository, with 6 tasks (peer-benchmark-9): a bug (T1), a feature (T2), a refactor (T3), concurrency (T4), an import bug (T5) and an untrusted-input feature (T6). The prompts, fixed answers, hidden tests and reference solutions are in `~/peer-benchmark/hidden`. Each task has a prompt and acceptance tests the systems never see (peer-benchmark-2, -3, -5).
 - Three configurations of Claude Code, one per system: this overlay with its hooks installed, playbook and gentle-ai at the latest published version, pinned (peer-benchmark-6).
 - 6 tasks x 3 systems x 3 runs = 54 runs (peer-benchmark-7).
 - A defect is a hidden test that fails, or a finding of a blind review by a different model that does not know which system wrote the diff (peer-benchmark-3).
@@ -33,7 +33,7 @@ Each unit fits one short session and ends with its check passing.
 
 | # | Unit | Check | State |
 |---|---|---|---|
-| U1 | Test repository, 6 tasks, their prompts, the fixed answers to a system's questions, and the hidden acceptance tests. | For each task the hidden tests fail on the starting repository and pass on a reference solution; the repository does not contain them. | Pending |
+| U1 | Test repository, 6 tasks, their prompts, the fixed answers to a system's questions, and the hidden acceptance tests. | For each task the hidden tests fail on the starting repository and pass on a reference solution; the repository does not contain them. | Done: `~/peer-benchmark/hidden/check.sh` prints `ALL OK` (2026-11-29). |
 | U2 | The three configurations: each in its own Claude Code config directory, with the versions pinned and the model fixed. Needs the owner's authorization to install (R24). | Each configuration starts a session whose loaded rules and hooks are listed in a file and belong to its system only. | Pending |
 | U3 | The runner: one command runs a task in a fresh copy of the repository under a configuration and stores the diff and the session transcript. | One task in each system produces a diff and a transcript; a second run of the same command starts from a clean copy. | Pending |
 | U4 | The judge: runs the hidden tests on a result and sends the diff, with the system name removed, to a blind review by another model. | A diff with a known defect is counted as one defect, a correct diff as none, and the review output has no system name. | Pending |

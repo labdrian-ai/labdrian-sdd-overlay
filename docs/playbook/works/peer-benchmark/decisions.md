@@ -10,3 +10,4 @@
 | peer-benchmark-6 | 2026-11-29 | The systems compared are labdrian-overlay and the latest published version of playbook and of gentle-ai, with the versions pinned in the report. | labdrian | "La última publicada de cada uno, fijada en el informe (Recommended)" and, on gentle-ai, "la de gentle tambien la ultima" |
 | peer-benchmark-7 | 2026-11-29 | 6 tasks, 3 runs per task and system: 54 runs. | labdrian | "6 tareas, 3 corridas por sistema: 54 en total (Recommended)" |
 | peer-benchmark-8 | 2026-11-29 | The spec of peer-benchmark, units U1 to U5 defined and U6 defined after the report, is accepted. The first unit is U1. | labdrian | "Acepto (Recommended)" |
+| peer-benchmark-9 | 2026-11-29 | The test repository lives in `~/peer-benchmark/repo` and everything the systems must never see (prompts' acceptance tests, reference solutions, answers) in `~/peer-benchmark/hidden`, both outside this repository. | labdrian | "~/peer-benchmark/{repo,hidden} (Recommended)" |
