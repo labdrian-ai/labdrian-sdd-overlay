@@ -24,7 +24,8 @@ So the work measures first (peer-benchmark-4): a repeatable benchmark that runs 
 
 - The model and effort used by the three systems: the proposal is the same model for all, fixed in U2.
 - How the runs answer the questions a system asks the owner (playbook and gentle-ai interview before they build): the proposal is a fixed script of answers per task, written in U1. Decided in U3.
-- Installing playbook and gentle-ai from the network is a remote operation: the destination, the action and the credentials need the owner's explicit authorization in U2 (R24).
+- How the three configurations get the owner's Claude credentials, which are not in the isolated homes: decided in U3 (R24).
+- The overlay is pinned to playbook 5.7.0, the version it converged with, while playbook runs 5.8.3; whether the overlay also runs on 5.8.3 is proposed, not decided.
 - Whether the report also shows tokens and time as a side number.
 
 ## Units
@@ -34,7 +35,7 @@ Each unit fits one short session and ends with its check passing.
 | # | Unit | Check | State |
 |---|---|---|---|
 | U1 | Test repository, 6 tasks, their prompts, the fixed answers to a system's questions, and the hidden acceptance tests. | For each task the hidden tests fail on the starting repository and pass on a reference solution; the repository does not contain them. | Done: `~/peer-benchmark/hidden/check.sh` prints `ALL OK` (2026-11-29). |
-| U2 | The three configurations: each in its own Claude Code config directory, with the versions pinned and the model fixed. Needs the owner's authorization to install (R24). | Each configuration starts a session whose loaded rules and hooks are listed in a file and belong to its system only. | Pending |
+| U2 | The three configurations: each in its own Claude Code config directory, with the versions pinned and the model fixed. Installing is authorized for public downloads only (peer-benchmark-10). | Each configuration starts a session whose loaded rules and hooks are listed in a file and belong to its system only. | Built, check partly: `~/peer-benchmark/pins.md` holds the pins; `tools/check-config.sh` prints `ALL OK` (each listing names its own system only); a session start waits for credentials (peer-benchmark-10, 2026-11-30). |
 | U3 | The runner: one command runs a task in a fresh copy of the repository under a configuration and stores the diff and the session transcript. | One task in each system produces a diff and a transcript; a second run of the same command starts from a clean copy. | Pending |
 | U4 | The judge: runs the hidden tests on a result and sends the diff, with the system name removed, to a blind review by another model. | A diff with a known defect is counted as one defect, a correct diff as none, and the review output has no system name. | Pending |
 | U5 | Run the 54 runs and write `docs/playbook/works/peer-benchmark/report.md`: defects per task and system, the variation between runs, the pinned versions, the bias of the Go choice, and how to repeat it. | `report.md` exists and a rerun of one cell with the command written in it gives a result within the variation it states. | Pending |
