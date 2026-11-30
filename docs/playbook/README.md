@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [peer-benchmark](works/peer-benchmark/spec.md): a benchmark of 6 tasks x 3 systems x 3 models x 3 runs that counts defects of labdrian-overlay against playbook and gentle-ai, then improvements the report justifies. U1 to U4 done. Next: U5, the 162 runs and the report.
+- [peer-benchmark](works/peer-benchmark/spec.md): a benchmark of 6 tasks x 3 systems x 3 models x 3 runs that counts defects of labdrian-overlay against playbook and gentle-ai, then improvements the report justifies. U1 to U4 done; U5 has its batch driver and a pilot, the 162 runs wait for the owner's go.
 - Skills approval gate redesign, so an agent can approve some skills: to be defined with `/playbook:define` (playbook-v5-convergence-13). Until then an agent never runs `skills approve`.
 
 ## Closed works
