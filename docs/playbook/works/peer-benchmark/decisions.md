@@ -16,3 +16,4 @@
 | peer-benchmark-12 | 2026-11-30 | Every system runs on the three models `claude-opus-5-5`, `claude-sonnet-5-5` and `claude-haiku-5-5`: 6 tasks x 3 systems x 3 models x 3 runs = 162 runs. Replaces the count of peer-benchmark-7 and closes the model question. | labdrian | "todos en opus sonnet y haiku" |
 | peer-benchmark-13 | 2026-11-30 | The overlay runs alone, without the playbook plugin. | labdrian | "el overlay deberia ir solo" |
 | peer-benchmark-14 | 2026-11-30 | The script of answers to a system's questions is written by Claude, from the fixed answers of each task. | labdrian | "el script de respuestas lo tenes que elaborar vos" |
+| peer-benchmark-15 | 2026-11-30 | A run permits edits and a fixed list of shell commands (go, gofmt, git, grep, rg, sed, cat, ls and similar); permissions are never bypassed. A command outside the list that stops a system counts against that system. | labdrian | "Allowlist de comandos (Recommended)" |
