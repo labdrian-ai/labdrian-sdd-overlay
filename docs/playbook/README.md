@@ -4,11 +4,11 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [peer-benchmark](works/peer-benchmark/spec.md): a benchmark of 8 tasks x 3 systems x 3 models x 3 runs that counts defects of labdrian-overlay against playbook and gentle-ai, then improvements the [report](works/peer-benchmark/report.md) justifies. T1 to T7 show no difference between systems; T8 (requirements left out of the prompt) gave overlay 38, playbook 22, gentle-ai 38, decided by the cells that ask. U7a added one owner rule, the overlay asks before it writes about what neither the request nor the repository says; U7b measured it: the overlay asked before its first edit in the 9 cells of T8, which goes from 38 defects to 9, and T7 from 2 to 0 (peer-benchmark-35). Every unit is done; what follows the measurement is the owner's to define.
 - Skills approval gate redesign, so an agent can approve some skills: to be defined with `/playbook:define` (playbook-v5-convergence-13). Until then an agent never runs `skills approve`.
 
 ## Closed works
 
+- [peer-benchmark](works/peer-benchmark/spec.md): a benchmark of 8 tasks x 3 systems x 3 models x 3 runs that counts defects of the overlay against playbook and gentle-ai ([report](works/peer-benchmark/report.md)). T1 to T7 show no difference; T8, whose prompt leaves requirements out, gave 38, 22, 38. One owner rule followed, the overlay asks before it writes (peer-benchmark-32): it asked first in the 9 cells of T8, which goes from 38 defects to 9 (peer-benchmark-35). Built on `chore/on-demand-owner-rules`; delivery by pull request is the owner's.
 - [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut: `tools/session-baseline` and `baseline.md`, the output budget of `status` and `version`, the failing tests, `tools/test-changed`, `agents/Explore.md` on haiku; U8 closed without building (trysm-efficiency-10). U7 after: one Explore run on haiku, 0.11 M cache-read tokens against 0.48 M per run before (hand-copied agent; `apply` deploys it after the merge); delivery by pull request is the owner's (trysm-efficiency-6).
 - [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): the overlay converged with playbook v5.7.0, Claude Code only, plans in works, risk-based review gates; built on `feat/playbook-v5-convergence`, delivery by pull request is the owner's (playbook-v5-convergence-1).
 - Hermes runtime: closed without delivery, branch `feat/hermes-runtime-validated`, tag `archive/hermes-runtime` (playbook-v5-convergence-7).

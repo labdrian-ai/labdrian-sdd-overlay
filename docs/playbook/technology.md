@@ -17,6 +17,8 @@ Locally, `test-changed` (build it with `cd tools/test-changed && go build -o /tm
 
 CI, [.github/workflows/ci.yml](../../.github/workflows/ci.yml), on each pull request: `bash -n` on the CLI; `go test ./... -cover` on every Go module except `tools/lint`, which only builds the linters; gofmt and `go vet` on most modules; staticcheck on engine, tui, longterm-mem, archguard, identity and telemetry; deadcode on engine and tui; errcheck and nilerr are built but not run as a gate; `skills validate` against `skills.registry.yaml`; `gadu-generate --check` for drift of the agents generated from `roles/`; `review anchor --merge HEAD`; the contract and fixture validators. Shellcheck runs but does not fail the build (`|| true`).
 
+A change to how the overlay behaves in a session is measured with the benchmark in `~/peer-benchmark`, outside this repository (peer-benchmark-9): hidden acceptance tests plus a blind review by another model count the defects (peer-benchmark-3), and its `README.md` and the [report](works/peer-benchmark/report.md) say how to run one cell or a batch.
+
 ## Delivery
 
 Versioning: never by hand. `.github/workflows/release.yml` is the single writer: it computes semver from conventional commits on every push to `main` and tags `vX.Y.Z`, and it fails a run whose HEAD carries a hand-made tag, so `close` recommends no version and `release` is not used. The version exists only as the tag; `CHANGELOG.md` is not cut per release (audit-2026-11-25-3).
