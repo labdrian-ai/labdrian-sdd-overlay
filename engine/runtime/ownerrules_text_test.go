@@ -63,6 +63,18 @@ func TestOwnerRulesKeepTheElevenRulesAndTheExpertiseVerbatim(t *testing.T) {
 	})
 }
 
+// The rule of peer-benchmark U7a (peer-benchmark-31, -32): the overlay asks before it writes about
+// what neither the request nor the repository says. It sits with the rules about questions.
+func TestOwnerRulesAskBeforeWritingAboutWhatTheRequestLeavesOut(t *testing.T) {
+	inOrder(t, ownerRulesSourceText(t), []string{
+		"## Rules",
+		`- When asking a question, STOP and wait for response. Never continue or assume answers.`,
+		`- Before writing code, read the repository for what the request leaves out. When something that changes the result is still undefined, such as what happens on an error, a duplicate, a boundary value or a partial failure, ask about it and wait; never invent a missing definition.`,
+		`- Never agree with user claims without verification. First say you'll verify in the user's current language, then check code/docs.`,
+		"## Expertise",
+	})
+}
+
 func TestOwnerRulesKeepTheRemoteAuthorizationRulesVerbatim(t *testing.T) {
 	inOrder(t, ownerRulesSourceText(t), []string{
 		"## Remote operation authorization",
