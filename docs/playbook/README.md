@@ -9,7 +9,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Closed works
 
-- [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut: `tools/session-baseline` and `baseline.md`, the output budget of `status` and `version`, the failing tests, `tools/test-changed`, `agents/Explore.md` on haiku; U8 closed without building (trysm-efficiency-10). Pending outside the work: the after numbers of U7, once `labdrian apply` deploys Explore and a run appears in `session-baseline sessions`; delivery by pull request is the owner's (trysm-efficiency-6).
+- [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut: `tools/session-baseline` and `baseline.md`, the output budget of `status` and `version`, the failing tests, `tools/test-changed`, `agents/Explore.md` on haiku; U8 closed without building (trysm-efficiency-10). U7 after: one Explore run on haiku, 0.11 M cache-read tokens against 0.48 M per run before (hand-copied agent; `apply` deploys it after the merge); delivery by pull request is the owner's (trysm-efficiency-6).
 - [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): the overlay converged with playbook v5.7.0, Claude Code only, plans in works, risk-based review gates; built on `feat/playbook-v5-convergence`, delivery by pull request is the owner's (playbook-v5-convergence-1).
 - Hermes runtime: closed without delivery, branch `feat/hermes-runtime-validated`, tag `archive/hermes-runtime` (playbook-v5-convergence-7).
 - review-efficiency: closed without delivery, branch `feat/review-efficiency`, tag `archive/review-efficiency`; its `skills/role-chain/references/rounds.md` is read from the tag by U4 (playbook-v5-convergence-7).
