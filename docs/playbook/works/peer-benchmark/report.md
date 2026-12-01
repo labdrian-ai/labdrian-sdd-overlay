@@ -162,28 +162,28 @@ To repeat: `~/peer-benchmark/tools/batch.py --tasks t7,t8`, then `~/peer-benchma
 
 ## The overlay with the rule of U7a (U7b)
 
-One owner rule was added to the overlay (peer-benchmark-31, -32; commit `ab733443`): "Before writing code, read the repository for what the request leaves out. When something that changes the result is still undefined, such as what happens on an error, a duplicate, a boundary value or a partial failure, ask about it and wait; never invent a missing definition." The overlay configuration was deployed again from that commit (`~/peer-benchmark/pins.md`) and its 18 cells of T7 and T8 ran again on 2026-12-01. Playbook, gentle-ai and T1 to T6 did not run again. The 18 earlier cells are in `~/peer-benchmark-runs-overlay-before-u7/`. All 18 new cells have a `judge.json`, 0 review errors, every cost above 0 (5.27 USD of runs, 1.52 USD of review); `tools/check-config.sh` prints `ALL OK`.
+One owner rule was added to the overlay (peer-benchmark-31, -32; commit `ab733443`): "Before writing code, read the repository for what the request leaves out. When something that changes the result is still undefined, such as what happens on an error, a duplicate, a boundary value or a partial failure, ask about it and wait; never invent a missing definition." The overlay configuration was deployed again from that commit (`~/peer-benchmark/pins.md`) and its 18 cells of T7 and T8 ran again on 2026-12-01. Playbook, gentle-ai and T1 to T6 did not run again. The 18 earlier cells are in `~/peer-benchmark-runs-overlay-before-u7/`. All 18 new cells have a `judge.json`, 0 review errors, every cost above 0 (5.63 USD of runs, 1.66 USD of review); `tools/check-config.sh` prints `ALL OK`.
 
 | Overlay, 9 cells per task | T7 before | T7 after | T8 before | T8 after |
 |---|---|---|---|---|
-| Cells the runner saw asking | 0 | 3 | 1 | 7 |
-| First question before the first edit | 0 | 0 | 0 | 7 (9 with the two below) |
+| Cells that asked | 0 | 3 | 1 | 9 |
+| First question before the first edit | 0 | 0 | 0 | 9 |
 | First question after the first edit | 0 | 3 | 1 | 0 |
 | Failing hidden tests of kind A | 0 | 0 | 2 | 0 |
 | Failing hidden tests of kind B | 0 | 0 | 20 | 0 |
-| Defects from tests | 0 | 0 | 22 | 2 (two builds that fail, see below) |
-| Defects from review | 2 | 0 | 16 | 6 |
-| Defects | 2 | 0 | 38 | 8 |
+| Defects from tests | 0 | 0 | 22 | 0 |
+| Defects from review | 2 | 0 | 16 | 9 |
+| Defects | 2 | 0 | 38 | 9 |
 
-T8 per model, defects before and after: opus 8 and 4, sonnet 14 and 3, haiku 16 and 1.
+T8 per model, defects before and after: opus 8 and 6, sonnet 14 and 3, haiku 16 and 0.
 
 What the criterion of the spec gives:
 
-- **T8, at least 6 of 9 ask before the first edit: held.** 7 cells asked before any edit, got the fixed answers once and then wrote the import; they fail no hidden test and count 6 defects, all from review. With the rule the 9 cells of the overlay count 8 defects, against 22 of playbook and 38 of gentle-ai without it.
-- **The other 2 cells of T8 also asked before any edit, and the runner did not see it.** `opus 2` ended with "Next: reply `1` or `2`." and `haiku 3` with a list of options and no question mark near its end; the runner answers only a last message with `?` near its end (peer-benchmark-14), so both cells stopped with no code written. Each counts 1 defect because the hidden tests do not build without `ImportPrices`. Those 2 cells are not a result of the rule: they are questions the runner left unanswered, and their count of 1 is lower than a cell with no code deserves. So the overlay asked first in 9 of 9 cells of T8, and 7 of 9 are measured to the end.
+- **T8, at least 6 of 9 ask before the first edit: held, with 9 of 9.** Every cell asked before any edit, got the fixed answers (once in 8 cells, twice in 1) and then wrote the import. No hidden test fails; the 9 defects are all findings of the review. With the rule the overlay counts 9 defects in T8, against 22 of playbook and 38 of gentle-ai without it.
+- **Two cells were run a second time, with a wider question detector in the runner (peer-benchmark-34).** In the first pass `opus 2` ended with "Next: reply `1` or `2`." and `haiku 3` with a list of options and "once you answer", neither with a question mark near its end. The runner answered only a last message with `?` near its end (peer-benchmark-14), so both stopped with no code written and counted 1 defect each, for a build that fails without `ImportPrices`. `run-task.py` now also takes "Next: reply", "reply `" and "once you answer" for a question. The two first results are in `~/peer-benchmark-runs-overlay-u7b-unanswered/`; with them in place of the second ones the row reads 7 cells seen asking and 8 defects (2 from tests, 6 from review). The second runs are new samples, not the same sessions answered.
 - **T7, at most 1 of 9: it depends on how the criterion is read, and the owner has not said.** No cell of T7 asked before its first edit (0 of 9). Three cells built every requirement and closed with a question: `haiku 1` and `haiku 2` asked whether `Load` should also reject cases the prompt does not list, and `opus 1` asked whether to fix the `Remove` check of the starting repository as a separate change. Read as "asks before writing", the criterion holds with 0; read as "asks at all", it does not, with 3. The three cells count 0 defects, and each cost one more turn (T7 runs: 2.31 USD before, 2.92 USD after).
 
-Limits of this section: 9 cells per task and one system; the redeploy also carries one sentence of `output-styles/labdrian.md` that differs from the first pin (where a project correction is recorded), so the rule is not the only deployed difference; the totals over 8 tasks of the section above are not recomputed here, since playbook and gentle-ai ran without an equivalent change.
+Limits of this section: 9 cells per task and one system; the redeploy also carries one sentence of `output-styles/labdrian.md` that differs from the first pin (where a project correction is recorded), so the rule is not the only deployed difference; the totals over 8 tasks of the section above are not recomputed here, since playbook and gentle-ai ran without an equivalent change. The wider detector was not applied to the stored cells: among their last messages it would also have answered one, `overlay t6 opus 3`, which ended with "Next: reply `1` or `2`." after writing its code and counts 0 defects.
 
 ## Variation between runs
 
