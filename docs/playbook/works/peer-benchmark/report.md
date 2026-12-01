@@ -4,6 +4,8 @@ Run on 2026-12-01 (162 cells, about 1 hour, 54.72 USD). Method and decisions: [s
 
 ## Result
 
+Read this section with [Second judging](#second-judging-u6c): the same 162 diffs judged again on 2026-12-01 with one more hidden test and a judge that does not count code the diff leaves as it was. The totals become overlay 14, playbook 10, gentle-ai 11, and the conclusion stays.
+
 **The benchmark does not show that the overlay creates software with fewer defects than playbook or gentle-ai, and it does not show the opposite.** Total defects over 54 cells per system: overlay 12, playbook 11, gentle-ai 10. The gap is two defects, and one rerun of one cell alone moves a cell by one (see Variation).
 
 Two facts limit what the benchmark can say:
@@ -37,6 +39,45 @@ By task (defects, 9 cells per system and task):
 | T6 untrusted input | 2 | 2 | 1 |
 
 By model (18 cells per system and model): overlay 5, 5, 2 on opus, sonnet, haiku; playbook 5, 3, 3; gentle-ai 3, 4, 3. Haiku has the fewest defects overall (8 against 13 for opus and 12 for sonnet); the benchmark does not say why.
+
+## Second judging (U6c)
+
+On 2026-12-01 the 162 stored diffs were judged again; no system ran again (12.11 USD of review, 9 minutes, `tools/rejudge.py`). Two things changed (peer-benchmark-16, peer-benchmark-17): T3 has one more hidden test, `TestAcceptanceT3_OldFunctionsKeepOutputAfterAWriteError`, and the reviewer marks each finding `introduced` or `pre-existing`, and a pre-existing one is not a defect. The first verdict of each cell is kept as `judge-v1.json`.
+
+**Still no difference between the systems that the benchmark can show.** What changed is where the defects come from: 21 of 35 are now a hidden test that fails, against 0 of 33 before.
+
+Defects per system, first and second judging (tests + review):
+
+| System | First | Second | Second, without T3 |
+|---|---|---|---|
+| overlay | 12 = 0 + 12 | 14 = 7 + 7 | 7 |
+| playbook | 11 = 0 + 11 | 10 = 6 + 4 | 4 |
+| gentle-ai | 10 = 0 + 10 | 11 = 8 + 3 | 3 |
+
+By task, first judging then second (9 cells per system and task; no cell has more than one defect in either):
+
+| Task | overlay | playbook | gentle-ai |
+|---|---|---|---|
+| T1 bug | 0, 0 | 0, 0 | 0, 0 |
+| T2 feature | 2, 0 | 0, 0 | 0, 0 |
+| T3 refactor | 5, 7 | 6, 6 | 5, 8 |
+| T4 concurrency | 3, 0 | 3, 0 | 3, 0 |
+| T5 import bug | 0, 4 | 0, 3 | 1, 2 |
+| T6 untrusted input | 2, 3 | 2, 1 | 1, 1 |
+
+By model, second judging (18 cells per system and model): overlay 2, 8, 4 on opus, sonnet, haiku; playbook 1, 6, 3; gentle-ai 2, 4, 5.
+
+What the second judging shows:
+
+- **T3 is a difference between models, not between systems.** The new hidden test fails in 21 of 27 cells: every cell of sonnet and haiku in the three systems (18 of 18) and 3 of 9 cells of opus (overlay 1, playbook 0, gentle-ai 2). All 21 defects of T3 come from the test; the review adds none. The first review had flagged 16 of those 21 diffs and missed 5.
+- **T4 counts 0.** The `qty >= it.Qty` line of `Remove` in the starting repository is no longer counted: 27 findings of T4 are in `review.not_counted`. Over the 162 cells, 64 findings are not counted (overlay 17, playbook 23, gentle-ai 24; T2 14, T3 3, T4 27, T6 20).
+- **A second review of the same diff does not give the same verdict.** Outside T3 and T4, the review verdict of a cell changed in 14 of 108 cells (T2: 2 lost; T5: 9 gained, 1 lost; T6: 1 gained, 1 lost). In T5 the second review reports in 9 cells that the new `encoding/csv` reader is strict about quotes (`LazyQuotes` false) and rejects rows the old parser accepted; the first review reported it in 1. The review prompt changed between the two (the `origin` rule), so the benchmark cannot say how much of this is the prompt and how much is the reviewer; neither was measured apart.
+- The 2 defects of the overlay in T2 are gone: both diffs made `Remove` accept the whole stock, the first review counted that as changed behaviour and the second reports nothing on them.
+- The fourth run of `overlay t3 sonnet` (the check of U5, 0 defects in the first judging) fails the new hidden test: 1 defect, as runs 1 to 3.
+
+The gap that remains is in the review column: overlay 7, playbook 4, gentle-ai 3 outside T3, of which 5 of the overlay's 7 are on sonnet. It is 4 defects over 135 cells, with a review that changed its verdict in 14 cells between two readings, and 9 of the 54 groups (system, task, model) differ by one defect between their three runs. Read it as noise until a hidden test counts it: the strict quotes of T5 are the next finding that a test could count, as the write errors of T3 now are.
+
+Repeat: `~/peer-benchmark/tools/rejudge.py` (a cell with `judge-v1.json` and `judge.json` is skipped), then `~/peer-benchmark/tools/summary.py judge-v1.json` and `~/peer-benchmark/tools/summary.py` print the numbers of the two judgings.
 
 ## Variation between runs
 
@@ -91,7 +132,7 @@ Before a run, copy the owner's `.credentials.json` into each `home/<system>/.cla
 
 ## For U6 (to define with the owner)
 
-Not decided; options the result supports:
+Written before U6 was defined (peer-benchmark-16 to -19); options the first result supported:
 
 - Make the benchmark discriminate before improving anything: harder tasks, or hidden tests that cover the behaviour the reviewer flags (T3 write errors; T4 `Remove` at zero) so one finding is one test.
 - Look at the 2 overlay defects of T2 (store.go) before concluding anything about the overlay; they are the only gap that is not common to the three systems.
