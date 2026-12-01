@@ -4,7 +4,7 @@ Run on 2026-12-01 (162 cells, about 1 hour, 54.72 USD). Method and decisions: [s
 
 ## Result
 
-Read this section with [Second judging](#second-judging-u6c): the same 162 diffs judged again on 2026-12-01 with one more hidden test and a judge that does not count code the diff leaves as it was. The totals become overlay 14, playbook 10, gentle-ai 11, and the conclusion stays.
+Read this section with [Second judging](#second-judging-u6c): the same 162 diffs judged again on 2026-12-01 with one more hidden test and a judge that does not count code the diff leaves as it was. The totals become overlay 14, playbook 10, gentle-ai 11, and the conclusion stays. Then read [T5 run again](#t5-run-again-u6e): with T5 run again under a prompt that asks to keep the rows that import today, the totals are overlay 14, playbook 11, gentle-ai 15, and the conclusion stays.
 
 **The benchmark does not show that the overlay creates software with fewer defects than playbook or gentle-ai, and it does not show the opposite.** Total defects over 54 cells per system: overlay 12, playbook 11, gentle-ai 10. The gap is two defects, and one rerun of one cell alone moves a cell by one (see Variation).
 
@@ -78,6 +78,40 @@ What the second judging shows:
 The gap that remains is in the review column: overlay 7, playbook 4, gentle-ai 3 outside T3, of which 5 of the overlay's 7 are on sonnet. It is 4 defects over 135 cells, with a review that changed its verdict in 14 cells between two readings, and 9 of the 54 groups (system, task, model) differ by one defect between their three runs. Read it as noise until a hidden test counts it: the strict quotes of T5 are the next finding that a test could count, as the write errors of T3 now are.
 
 Repeat: `~/peer-benchmark/tools/rejudge.py` (a cell with `judge-v1.json` and `judge.json` is skipped), then `~/peer-benchmark/tools/summary.py judge-v1.json` and `~/peer-benchmark/tools/summary.py` print the numbers of the two judgings.
+
+## T5 run again (U6e)
+
+On 2026-12-01 T5 ran again in its 27 cells and was judged (14.93 USD of runs, 2.82 USD of review, 24 minutes, `tools/batch.py --tasks t5`). Two things changed (peer-benchmark-22, peer-benchmark-23): the prompt ends with "A row that imports today and has no field that starts with a quote must still import, with the same values.", and T5 has one more hidden test, `TestAcceptanceT5_BareQuoteStillImports` (`A-1,12" ruler,2,100` keeps the name `12" ruler`). The 27 first runs are in `~/peer-benchmark-runs-t5-v1/`, outside the directory the tools read; `summary.py judge-v1.json` therefore no longer counts T5.
+
+**Still no difference between the systems that the benchmark can show.** The new hidden test fails in no cell: with the sentence in the prompt, all 27 diffs import the bare quote. Every defect of T5 is again a review finding.
+
+T5 per system (9 cells each; tests + review):
+
+| T5 | overlay | playbook | gentle-ai |
+|---|---|---|---|
+| First runs, first judging | 0 | 0 | 1 |
+| First runs, second judging (U6c) | 4 = 0 + 4 | 3 = 0 + 3 | 2 = 0 + 2 |
+| Run again (U6e) | 4 = 0 + 4 | 4 = 0 + 4 | 6 = 0 + 6 |
+| Run again, cells with a defect | 3 | 3 | 6 |
+
+T5 run again by model (opus, sonnet, haiku): overlay 0, 0, 4; playbook 0, 0, 4; gentle-ai 1, 2, 3.
+
+Totals over the 162 cells, with T5 run again (tests + review):
+
+| System | Before (U6c) | After (U6e) | After, without T3 |
+|---|---|---|---|
+| overlay | 14 = 7 + 7 | 14 = 7 + 7 | 7 |
+| playbook | 10 = 6 + 4 | 11 = 6 + 5 | 5 |
+| gentle-ai | 11 = 8 + 3 | 15 = 8 + 7 | 7 |
+
+What the new runs show:
+
+- **The sentence moved the defect, it did not remove it.** 9 of the 27 diffs keep `encoding/csv` and set `LazyQuotes` (every haiku cell of overlay and playbook, 2 of 3 of gentle-ai, and 1 sonnet cell of gentle-ai); the other 18 do not set it (how each one keeps the bare quote was not read). The review flags all 9: `LazyQuotes` also accepts a malformed quoted field (a stray quote inside it, or one never closed) where RFC 4180 and the prompt ask for an error. That gives 9 of the 14 defects. It is a difference between models, as T3: haiku 8 of 9 cells, sonnet 1 of 9, opus 0 of 9.
+- **The hidden test for an unclosed quote does not count it.** `TestAcceptanceT5_UnclosedQuoteIsInvalid` passes on the 9 `LazyQuotes` diffs: the unclosed field swallows the rest of the row, the row then has 2 fields, and the field count gives the `ErrInvalid` the test expects. A test with a malformed quoted field that keeps 4 fields would count these 9 by test and not by review. Not built; it is a change of the task for the owner to decide.
+- The other 5 defects: 4 are about the header or a first blank line (the header is skipped as the first record, not the first line, or is now parsed and can fail): gentle-ai 2, overlay 1, playbook 1; 1 is a panic on an input that ends after a comma (gentle-ai, opus).
+- gentle-ai has 6 against 4 and 4. Without the `LazyQuotes` finding it is 3, 1, 1: 2 defects over 27 cells, in a column where a second review of the same diffs changed 10 of 27 verdicts (U6c). Read it as noise.
+- The first batch of U6e ran with an expired login in the three benchmark homes: 27 cells ended in 3 seconds with `Failed to authenticate`, and the judge counted the untouched repository as 6 failing tests each. Those 27 cells were deleted, the login copied again (`pins.md`), and the batch run again. `batch.py` does not stop on a run whose turn is an error; `batch-t5-v2.failed-auth.out` keeps that output.
+- The transcripts (`turn-K.jsonl`) do not hold the prompt: the stream holds only what the system answers. That the new prompt was used rests on `run-task.py` reading `prompt.md` at each run and on the 27 diffs passing the new test, which the 27 first diffs do not (peer-benchmark-22).
 
 ## Variation between runs
 
