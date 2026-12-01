@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [peer-benchmark](works/peer-benchmark/spec.md): a benchmark of 6 tasks x 3 systems x 3 models x 3 runs that counts defects of labdrian-overlay against playbook and gentle-ai, then improvements the report justifies. U1 to U5 done: the report finds no difference the benchmark can show (hidden tests failed in no run; T3 and T4 give 25 of 33 defects in every system alike). U6 is defined from `report.md`: U6a (hidden test of T3) is the next unit, then U6b (judge), U6c (re-judge the 162 diffs); harder tasks (U6d) only if the result stays flat (peer-benchmark-16 to -18).
+- [peer-benchmark](works/peer-benchmark/spec.md): a benchmark of 6 tasks x 3 systems x 3 models x 3 runs that counts defects of labdrian-overlay against playbook and gentle-ai, then improvements the report justifies. U1 to U5 done: the report finds no difference the benchmark can show (hidden tests failed in no run; T3 and T4 give 25 of 33 defects in every system alike). U6 is defined from `report.md`: U6a (hidden test of T3) is done; U6b (judge) is the next unit, then U6c (re-judge the 162 diffs); harder tasks (U6d) only if the result stays flat (peer-benchmark-16 to -18).
 - Skills approval gate redesign, so an agent can approve some skills: to be defined with `/playbook:define` (playbook-v5-convergence-13). Until then an agent never runs `skills approve`.
 
 ## Closed works
