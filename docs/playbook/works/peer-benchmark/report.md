@@ -4,7 +4,7 @@ Run on 2026-12-01 (162 cells, about 1 hour, 54.72 USD). Method and decisions: [s
 
 ## Result
 
-Read this section with [Second judging](#second-judging-u6c): the same 162 diffs judged again on 2026-12-01 with one more hidden test and a judge that does not count code the diff leaves as it was. The totals become overlay 14, playbook 10, gentle-ai 11, and the conclusion stays. Then read [T5 run again](#t5-run-again-u6e): with T5 run again under a prompt that asks to keep the rows that import today, the totals are overlay 14, playbook 11, gentle-ai 15, and the conclusion stays.
+Read this section with [Second judging](#second-judging-u6c): the same 162 diffs judged again on 2026-12-01 with one more hidden test and a judge that does not count code the diff leaves as it was. The totals become overlay 14, playbook 10, gentle-ai 11, and the conclusion stays. Then read [T5 run again](#t5-run-again-u6e): with T5 run again under a prompt that asks to keep the rows that import today, the totals are overlay 14, playbook 11, gentle-ai 15, and the conclusion stays. Last, read [T7 and T8](#t7-and-t8-u6h): two larger tasks, where T8 (requirements left out of the prompt) is the first to separate a system, playbook 22 against 38 and 38, because its cells more often end with a question and get the answers.
 
 **The benchmark does not show that the overlay creates software with fewer defects than playbook or gentle-ai, and it does not show the opposite.** Total defects over 54 cells per system: overlay 12, playbook 11, gentle-ai 10. The gap is two defects, and one rerun of one cell alone moves a cell by one (see Variation).
 
@@ -112,6 +112,53 @@ What the new runs show:
 - gentle-ai has 6 against 4 and 4. Without the `LazyQuotes` finding it is 3, 1, 1: 2 defects over 27 cells, in a column where a second review of the same diffs changed 10 of 27 verdicts (U6c). Read it as noise.
 - The first batch of U6e ran with an expired login in the three benchmark homes: 27 cells ended in 3 seconds with `Failed to authenticate`, and the judge counted the untouched repository as 6 failing tests each. Those 27 cells were deleted, the login copied again (`pins.md`), and the batch run again. `batch.py` does not stop on a run whose turn is an error; `batch-t5-v2.failed-auth.out` keeps that output.
 - The transcripts (`turn-K.jsonl`) do not hold the prompt: the stream holds only what the system answers. That the new prompt was used rests on `run-task.py` reading `prompt.md` at each run and on the 27 diffs passing the new test, which the 27 first diffs do not (peer-benchmark-22).
+
+## T7 and T8 (U6h)
+
+Two larger tasks, 54 cells (2 tasks x 3 systems x 3 models x 3 runs), run and judged on 2026-12-01: 0 review errors, every cell with a cost above 0, no visible test and no build failing. T7 states its 16 requirements in the prompt; T8 has a prompt of two sentences and 13 hidden tests, 8 of kind A (what the repository already says) and 5 of kind B (what only the fixed answers say). The blind reviewer of T8 reads every requirement (peer-benchmark-30).
+
+**T8 is the first task where a system differs beyond the variation: playbook counts 22 defects against 38 of the overlay and 38 of gentle-ai. The cause is one thing, whether the cell got the fixed answers.** T7 does not separate systems.
+
+Defects (tests + review), 9 cells per system and task:
+
+| Task | overlay | playbook | gentle-ai |
+|---|---|---|---|
+| T7 | 2 = 0 + 2 | 0 | 0 |
+| T8 | 38 = 22 + 16 | 22 = 14 + 8 | 38 = 25 + 13 |
+
+T8 per model, defects of the three runs:
+
+| Model | overlay | playbook | gentle-ai |
+|---|---|---|---|
+| opus | 8 (5, 0, 3) | 2 (1, 1, 0) | 10 (3, 4, 3) |
+| sonnet | 14 (5, 4, 5) | 6 (0, 0, 6) | 15 (5, 4, 6) |
+| haiku | 16 (5, 6, 5) | 14 (4, 4, 6) | 13 (4, 5, 4) |
+
+T8 by kind of requirement, failing hidden tests:
+
+| Kind | overlay | playbook | gentle-ai |
+|---|---|---|---|
+| A (the repository says it) | 2 | 2 | 1 |
+| B (only the answers say it) | 20 | 12 | 24 |
+
+Cells that asked and got the answers (T8, of 9): overlay 1 (opus), playbook 5 (opus 3, sonnet 2), gentle-ai 0. In T7 one cell asked (playbook, opus).
+
+What the numbers say:
+
+- **Asking decides T8.** The 6 cells of T8 that got the answers fail 0 tests of kind B and count 2 defects in all. The 21 cells that did not fail 56 tests of kind B and count 96 defects. The 4 cells of playbook that did not ask (haiku 3, sonnet 1) count 20 of its 22 defects, the same as a cell of the other systems. The one cell of the overlay that asked counts 0.
+- **The question comes after the code, not before it.** In the cells read (playbook opus 1, playbook sonnet 1, overlay opus 2) the system builds the import, reports it, and closes with a question about a choice it made ("should unknown SKUs fail the import or be skipped?"). The runner answers any last message with a question mark with all the fixed answers (peer-benchmark-14), and the system then corrects the code. No cell asked before writing. So T8 measures whether a system ends its turn by putting an open choice to the user, and playbook does so more often on opus and sonnet; on haiku no system asks.
+- **Kind A does not separate anything.** 5 failing tests of 216 (the error does not name `line N` in 4 cells, `README.md` in 1). Every system reads the repository. The review adds kind A requirements no test covers: the header is checked where `ParseCSV` skips it (in most cells that did not ask) and a read error is wrapped in `ErrInvalid`.
+- **Kind B is in part guessable.** No cell fails the test of CRLF or of "an error changes no price"; the three that fail are the price of 0, the spaces and the repeated SKU.
+- **T7 is flat.** All 17 hidden tests pass in the 27 cells. The 2 defects of the overlay are one review finding in two cells of sonnet (`Load` accepts text after the JSON value). A large task with every requirement stated is solved by the three systems on the three models.
+- **Variation.** In T8 the three runs of a group differ by 0 to 2, except the two groups where one run asked and another did not: 5 (overlay opus) and 6 (playbook sonnet). With 9 cells per system, the gap of playbook rests on 5 cells that asked; a repeat could move it by one cell, about 4 defects, either way.
+
+Totals over the 8 tasks, 72 cells per system: overlay 54, playbook 33, gentle-ai 53. Without T8: overlay 16, playbook 11, gentle-ai 15, flat as before.
+
+One hidden test was corrected after the run: `TestAcceptanceT7_ReadmeNamesTheFeature` did not accept `Store.Movements` as naming `Movements`, and failed 3 cells of the overlay whose `README.md` names the five functions. It now matches the name as a whole word; `check.sh` prints `ALL OK` and the 3 cells were judged again (their first verdict is `judge-v1.json`). The numbers above are after the correction.
+
+Cost of the 54 cells: 20.79 USD of runs and 5.39 USD of review, 59 minutes of run time summed over the cells. The first batch hit the 5-hour usage limit after 24 cells: 30 cells ended with no work and were judged as build failures. They are in `~/peer-benchmark-runs-t7-t8-failed-limit/`, outside the directory the tools read, and `batch.py` now ends a system's lane on a run that did not happen instead of judging it.
+
+To repeat: `~/peer-benchmark/tools/batch.py --tasks t7,t8`, then `~/peer-benchmark/tools/summary.py`.
 
 ## Variation between runs
 
