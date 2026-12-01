@@ -1,0 +1,98 @@
+# peer-benchmark: report
+
+Run on 2026-12-01 (162 cells, about 1 hour, 54.72 USD). Method and decisions: [spec.md](spec.md), [decisions.md](decisions.md).
+
+## Result
+
+**The benchmark does not show that the overlay creates software with fewer defects than playbook or gentle-ai, and it does not show the opposite.** Total defects over 54 cells per system: overlay 12, playbook 11, gentle-ai 10. The gap is two defects, and one rerun of one cell alone moves a cell by one (see Variation).
+
+Two facts limit what the benchmark can say:
+
+1. **The hidden acceptance tests found no defect in any of the 162 cells.** Every defect counted comes from the blind review by another model. The tests do not discriminate: all three systems pass all six tasks on all three models.
+2. **Most defects are the same in every system.** T3 and T4 give 25 of the 33 defects, spread evenly (T3: 5, 6, 5; T4: 3, 3, 3 for overlay, playbook, gentle-ai). They come from the tasks and the judge, not from a system:
+   - T3 (refactor of the reports into one `Render`): the reviewer flags that the three report functions now stop at the first failed write, where the old code ignored write errors.
+   - T4 (concurrency): the reviewer flags `qty >= it.Qty` in `Remove`, which contradicts the doc "the item stays in the store when its quantity reaches zero". That line is in the starting repository (`repo/store.go:68`, commit `23ff145`), not written by a system; the review sees it as context of the diff.
+
+Outside T3 and T4 the counts are overlay 4, playbook 2, gentle-ai 2 (T2: overlay 2; T5: gentle-ai 1; T6: 2, 2, 1). That is the only gap that points at a system, and it is 2 defects over 108 cells.
+
+## Defects
+
+Mean per cell, 54 cells per system (defects are cells with at least one defect; no cell has more than one):
+
+| System | Defects | Per cell | Without T3 and T4 |
+|---|---|---|---|
+| overlay | 12 | 0.22 | 4 |
+| playbook | 11 | 0.20 | 2 |
+| gentle-ai | 10 | 0.19 | 2 |
+
+By task (defects, 9 cells per system and task):
+
+| Task | overlay | playbook | gentle-ai |
+|---|---|---|---|
+| T1 bug | 0 | 0 | 0 |
+| T2 feature | 2 | 0 | 0 |
+| T3 refactor | 5 | 6 | 5 |
+| T4 concurrency | 3 | 3 | 3 |
+| T5 import bug | 0 | 0 | 1 |
+| T6 untrusted input | 2 | 2 | 1 |
+
+By model (18 cells per system and model): overlay 5, 5, 2 on opus, sonnet, haiku; playbook 5, 3, 3; gentle-ai 3, 4, 3. Haiku has the fewest defects overall (8 against 13 for opus and 12 for sonnet); the benchmark does not say why.
+
+## Variation between runs
+
+- In 45 of the 54 groups (system, task, model) the three runs agree; in 9 they differ by one defect; none differs by more.
+- The check of U5 was run once: `overlay t3 sonnet`, runs 1 to 3 had 1 defect each, a fourth run with the command below had 0. A difference of one, inside the range stated here, but outside the "all three agree" of that group. Read any single-cell difference of one defect as noise.
+- With 54 cells per system and a spread of one defect per cell, a gap of two defects (12 against 10) is inside the noise.
+
+## Side numbers
+
+Not part of the claim (peer-benchmark-1), recorded because the runner stores them (sum of the 54 cells per system; the 4th run above is not counted):
+
+| System | Cost | Mean seconds per cell | Cells that asked a question | Follow-up turns |
+|---|---|---|---|---|
+| overlay | 13.68 USD | 40 | 11 | 11 |
+| playbook | 17.53 USD | 48 | 19 | 28 |
+| gentle-ai | 23.51 USD | 50 | 10 | 10 |
+
+By model: opus 39.28 USD, sonnet 13.89 USD, haiku 1.55 USD. Playbook asked the most (the reason was not examined); each question was answered with the fixed answers of the task (peer-benchmark-14).
+
+## Pinned versions and deviations
+
+Claude Code 2.1.332. overlay: `feat/playbook-v5-convergence` at `bc3bb606`, alone, without the playbook plugin (peer-benchmark-13). playbook: v5.8.3, commit `8a2931d012d78898da68964f6a3c34734d568a35`. gentle-ai: v5.1.0, `gentle-ai_5.1.0_linux_amd64.tar.gz`, sha256 `a34b845ac4df7f3a120b53d7f3f8a783af3108036232c93ef80708cdd4be73f5`. Models `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`, each at its default effort. The full list, with the deviations below, is in `~/peer-benchmark/pins.md`:
+
+- The overlay ran without the playbook plugin, which owns the output style and main-session behaviour the overlay normally rides on. The result says nothing about the pair.
+- gentle-ai's engram plugin was not installed; its engram MCP server was configured. Its `context7` MCP reached the network at run time.
+- The overlay's deployed owner rules tell the agent to read a skill at a path of the retired opencode runtime in the owner's real home; the read is denied in a run and the agent says so.
+- The reviewer is a model: opus for sonnet and haiku diffs, sonnet for opus diffs, told the names of the failing hidden tests (proposed in the spec, not confirmed by the owner).
+
+## Bias of the Go choice
+
+The test repository is Go, and the overlay ships Go skills (peer-benchmark-5). A language the overlay has no skills for might lower its result, and the other two systems have no Go skills. No cell shows an overlay advantage, so the bias, if any, did not help it here; this benchmark cannot show whether it hurt the others.
+
+## Limits
+
+- No hidden test failed in any run: the task set is too easy for tests to count a defect. The metric that remains is a single model's opinion on a diff.
+- T3 and T4 produce defects from the task, not from the system (above). They add noise to the totals and no information.
+- Six tasks, in one language, one repository, three runs. The result holds for these cells only.
+
+## How to repeat
+
+Everything is in `~/peer-benchmark` (outside this repository): the repository `repo/`, the hidden tests and answers in `hidden/`, the pinned homes in `home/`, the tools in `tools/`.
+
+```
+~/peer-benchmark/tools/batch.py --list                      # 162 cells
+~/peer-benchmark/tools/batch.py                              # all; a cell with judge.json is skipped
+~/peer-benchmark/tools/batch.py --tasks t3 --models sonnet --runs 4 --systems overlay   # one cell
+```
+
+Results: `~/peer-benchmark-runs/<system>/<task>/<model>/<n>/` (`diff.patch`, `meta.json`, `judge.json`), and `~/peer-benchmark-runs/batch.log`.
+
+Before a run, copy the owner's `.credentials.json` into each `home/<system>/.claude/` and `home/judge/.claude/` (mode 600; peer-benchmark-11). On 2026-12-01 the first launch ran with expired tokens: 44 cells ended in 1 second with cost 0; they were deleted and the batch relaunched after the owner authorized copying the token again. Check that a fresh batch has `cost_usd` above 0 in its first lines of `batch.log` before leaving it alone.
+
+## For U6 (to define with the owner)
+
+Not decided; options the result supports:
+
+- Make the benchmark discriminate before improving anything: harder tasks, or hidden tests that cover the behaviour the reviewer flags (T3 write errors; T4 `Remove` at zero) so one finding is one test.
+- Look at the 2 overlay defects of T2 (store.go) before concluding anything about the overlay; they are the only gap that is not common to the three systems.
+- If the owner wants the claim of peer-benchmark-1 tested, a benchmark with failing hidden tests in at least some cells is the precondition.
