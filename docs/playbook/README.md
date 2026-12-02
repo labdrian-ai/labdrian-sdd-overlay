@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent may approve any skill when its approver label starts with `agent:` (skills-approval-gate-1, -2). Next: U1, the approve guard, on a new branch `feat/skills-approval-gate` from `chore/on-demand-owner-rules`. Until U1 lands an agent never runs `skills approve`.
+- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent may approve any skill when its approver label starts with `agent:` (skills-approval-gate-1, -2). U1 (the guard), U2 (`skills validate` counts) and U3 (wiki and rule) are built on `feat/skills-approval-gate`; `reviewer` reads the guard before delivery (R20), and delivery by pull request is the owner's.
 
 ## Closed works
 

@@ -6,3 +6,4 @@
 - Do not ask before copying the owner's `.credentials.json` (mode 600) into a home under `~/peer-benchmark/home/` when its login expired (peer-benchmark-11, -21).
 - A work that claims an improvement measures first: its first unit is a baseline or a benchmark, and later units build only what the numbers justify; do not ask (peer-benchmark-4, trysm-efficiency-1).
 - An owner rule is written in `instructions/owner-rules.md` and reaches `~/.claude/CLAUDE.md` through `labdrian apply`, never by hand inside the deployed block (audit-2026-11-27-6, audit-2026-12-01-4).
+- An agent approves a skill with `labdrian skills approve --id <id> --approver agent:<name>`, after reading every file of the skill; do not ask (skills-approval-gate-1, -2).
