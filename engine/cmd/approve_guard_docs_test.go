@@ -105,3 +105,17 @@ func TestInstallHooksSummariesNameEveryFamilyWithoutCounting(t *testing.T) {
 		t.Errorf("--help for install-hooks does not name the approve guard and the restart: %q", help)
 	}
 }
+
+// validate's summary line splits the approved skills by who approved them, and the README says so.
+func TestDocsSayValidateCountsAgentApprovalsApartFromHumanOnes(t *testing.T) {
+	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatalf("read README.md: %v", err)
+	}
+	text := normalizeDocText(string(readme))
+	for _, want := range []string{"how many of them an agent approved", "approver label starts with agent:", "how many a human"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("README does not say %q about the summary line of skills validate", want)
+		}
+	}
+}

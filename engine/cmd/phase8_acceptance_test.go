@@ -491,7 +491,7 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	w.overlayVerb("validate").expect(t, "validate before the manifest sync", 1, "MISSING_IN_MANIFEST", projSkill)
 	w.overlayVerb("sync-manifest").expect(t, "sync-manifest", 0, "1 added")
 	w.overlayVerb("validate").expect(t, "validate after the manifest sync", 0,
-		"registry and manifest aligned (3 skills)", "global skill approvals verified (2 skills: 2 approved)")
+		"registry and manifest aligned (3 skills)", "global skill approvals verified (2 skills: 2 approved, 0 by an agent, 2 by a human)")
 
 	// 6. install puts the project-scoped skill in the runtime directory, byte for
 	// byte, records it by hash, and a second run changes nothing.
@@ -874,7 +874,7 @@ func phase8NoGrandfathering(t *testing.T, binary string) {
 
 	w.approve(formerlyGrandfathered, "alice").must(t, "approve the skill that used to be excused")
 	w.approve("outsider", "alice").must(t, "approve outsider")
-	r = w.overlayVerb("validate").expect(t, "validate with both approved", 0, "(2 skills: 2 approved)")
+	r = w.overlayVerb("validate").expect(t, "validate with both approved", 0, "(2 skills: 2 approved, 0 by an agent, 2 by a human)")
 	if strings.Contains(r.stdout, "grandfathered") {
 		t.Errorf("the summary of validate still counts grandfathered skills: %q", r.stdout)
 	}
@@ -982,7 +982,7 @@ func phase8BaselineLintBudget(t *testing.T, binary string) {
 		if record.Version != 2 || record.Skill != baseID || record.SHA256 != phase8ApprovalDigest(md) || record.Approver != "alice" {
 			t.Errorf("approval record = %+v, want version 2, skill %s, the digest of its files, approver alice", record, baseID)
 		}
-		w.overlayVerb("validate").expect(t, "validate after approving", 0, "(1 skills: 1 approved)")
+		w.overlayVerb("validate").expect(t, "validate after approving", 0, "(1 skills: 1 approved, 0 by an agent, 1 by a human)")
 	})
 
 	// The same path with the real bytes of a skill of the lint baseline that fails the lint,
@@ -1005,7 +1005,7 @@ func phase8BaselineLintBudget(t *testing.T, binary string) {
 		if r.stderr != wantWarnings {
 			t.Errorf("approve of the skill printed %q on stderr, want %q", r.stderr, wantWarnings)
 		}
-		w.overlayVerb("validate").expect(t, "validate the approved skill", 0, "(1 skills: 1 approved)")
+		w.overlayVerb("validate").expect(t, "validate the approved skill", 0, "(1 skills: 1 approved, 0 by an agent, 1 by a human)")
 
 		changed := string(data) + "\n"
 		w.writeSkill(id, changed)
@@ -1014,7 +1014,7 @@ func phase8BaselineLintBudget(t *testing.T, binary string) {
 		if r.stderr != phase8BaselineWarnings(t, changed) {
 			t.Errorf("approve of the changed skill printed %q on stderr, want its findings as warnings", r.stderr)
 		}
-		w.overlayVerb("validate").expect(t, "validate after approving the change", 0, "(1 skills: 1 approved)")
+		w.overlayVerb("validate").expect(t, "validate after approving the change", 0, "(1 skills: 1 approved, 0 by an agent, 1 by a human)")
 	})
 }
 

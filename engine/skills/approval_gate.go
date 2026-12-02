@@ -3,6 +3,7 @@ package skills
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 )
 
 // Divergence classes for the approval check. They extend the registry/manifest
@@ -99,9 +100,14 @@ func EvaluateApproval(id, recordPath string, status ApprovalStatus) ApprovalVerd
 // CheckApprovals returned. Approved counts the entries satisfied by a valid
 // record; SkillFileMissing counts the entries set aside because their SKILL.md
 // does not exist, which the manifest and on-disk cross-checks report.
+// ByAgent and ByHuman split Approved by the approver label of the record: ByAgent
+// counts the labels that start with ApproverAgentPrefix, ByHuman every other one,
+// so ByAgent + ByHuman = Approved.
 type ApprovalSummary struct {
 	Global           int
 	Approved         int
+	ByAgent          int
+	ByHuman          int
 	SkillFileMissing int
 }
 
@@ -158,6 +164,11 @@ func CheckApprovals(reg Registry, sourceRoot string, records ApprovalRecordStore
 			divs = append(divs, Divergence{Class: verdict.Class, Path: e.Path, Detail: verdict.Detail})
 		} else {
 			sum.Approved++
+			if strings.HasPrefix(status.Record.Approver, ApproverAgentPrefix) {
+				sum.ByAgent++
+			} else {
+				sum.ByHuman++
+			}
 		}
 	}
 	return divs, sum

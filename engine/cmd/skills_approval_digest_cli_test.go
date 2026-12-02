@@ -375,7 +375,7 @@ func TestValidateCountsTheApprovedGlobalSkillsAndNothingElse(t *testing.T) {
 	w := newApprovalWorld(t)
 	w.approved()
 	got := w.validate()
-	const want = "global skill approvals verified (1 skills: 1 approved)\n"
+	const want = "global skill approvals verified (1 skills: 1 approved, 0 by an agent, 1 by a human)\n"
 	if got.code() != 0 || !strings.Contains(got.stdout, want) || strings.Contains(got.stdout, "grandfathered") {
 		t.Errorf("validate = exit %d, stdout %q, want a line that says %q and does not count a baseline", got.code(), got.stdout, want)
 	}

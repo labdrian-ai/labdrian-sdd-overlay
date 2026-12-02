@@ -16,6 +16,12 @@ import (
 // alone.
 func writeValidApproval(t *testing.T, root, id string) {
 	t.Helper()
+	writeValidApprovalBy(t, root, id, "fixture-reviewer")
+}
+
+// writeValidApprovalBy is writeValidApproval with the approver label of the record named.
+func writeValidApprovalBy(t *testing.T, root, id, approver string) {
+	t.Helper()
 	entries, err := ReadSkillTreeOfTheDouble(root, id)
 	if err != nil {
 		t.Fatalf("read the files of %q: %v", id, err)
@@ -28,7 +34,7 @@ func writeValidApproval(t *testing.T, root, id string) {
 		Skill:      id,
 		SHA256:     digest,
 		ApprovedAt: "2026-09-30T12:00:00Z",
-		Approver:   "fixture-reviewer",
+		Approver:   approver,
 	})
 	if err != nil {
 		t.Fatalf("serialize record for %q: %v", id, err)
@@ -343,6 +349,25 @@ func TestCheckApprovals_TheSummaryAccountsForEveryGlobalEntryExactlyOnce(t *test
 	}
 	if got := classesByPath(divs); got["unapproved"] != DivApprovalMissing || len(got) != 1 {
 		t.Errorf("divergences = %v, want only unapproved as APPROVAL_MISSING: a missing SKILL.md is not an approval finding", got)
+	}
+}
+
+// The summary splits the approved skills by the approver label of the record: a label that starts
+// with "agent:" is an agent's, every other one a human's, and the two counts add up to Approved.
+func TestCheckApprovals_TheSummaryCountsAgentApprovalsApartFromHumanOnes(t *testing.T) {
+	f := newGateFixture(t, []string{"by-agent", "by-other-agent", "by-human", "by-lookalike", "unapproved"}, nil)
+	writeValidApprovalBy(t, f.root, "by-agent", "agent:claude")
+	writeValidApprovalBy(t, f.root, "by-other-agent", "agent:codex")
+	writeValidApprovalBy(t, f.root, "by-human", "labdrian")
+	writeValidApprovalBy(t, f.root, "by-lookalike", "my-agent:claude")
+
+	_, sum := CheckApprovals(f.reg, f.root, fileApprovals(os.ReadFile))
+
+	if sum.Approved != 4 || sum.ByAgent != 2 || sum.ByHuman != 2 {
+		t.Errorf("summary = %+v, want 4 approved: 2 by an agent, 2 by a human", sum)
+	}
+	if sum.ByAgent+sum.ByHuman != sum.Approved {
+		t.Errorf("ByAgent + ByHuman = %d, want Approved = %d", sum.ByAgent+sum.ByHuman, sum.Approved)
 	}
 }
 
