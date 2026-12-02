@@ -1,5 +1,7 @@
 # trysm-efficiency
 
+Learned: 2026-12-02
+
 ## What and why
 
 The owner wants trysm, the next name of this overlay, to cost less time and fewer tokens per change. T4 of the earlier work took more than 9 hours of fix rounds and the owner judged the chain slower than gentle-ai (memorycard #6216). The convergence work (playbook-v5-convergence) already removed most of that chain, and the efficiency ideas taken from github.com/morluto/rea and github.com/andresfrei/playbook were deferred to this work (playbook-v5-convergence-12).

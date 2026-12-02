@@ -1,5 +1,7 @@
 # peer-benchmark
 
+Learned: 2026-12-02
+
 ## What and why
 
 The owner wants labdrian-overlay (trysm) to be verifiably better than playbook and gentle-ai at creating software (peer-benchmark-1). Today the claim rests on reading code, not on a measurement: the guards that block, the review by `Risk:`, and the memory with supersede exist, but nothing shows that fewer defects reach `main` with them than without. The procedural memory has produced no real candidate, and the overlay's hooks were not wired in `~/.claude` until 2026-11-29.
