@@ -357,7 +357,7 @@ func TestCheckApprovals_TheSummaryAccountsForEveryGlobalEntryExactlyOnce(t *test
 func TestCheckApprovals_TheSummaryCountsAgentApprovalsApartFromHumanOnes(t *testing.T) {
 	f := newGateFixture(t, []string{"by-agent", "by-other-agent", "by-human", "by-lookalike", "unapproved"}, nil)
 	writeValidApprovalBy(t, f.root, "by-agent", "agent:claude")
-	writeValidApprovalBy(t, f.root, "by-other-agent", "agent:codex")
+	writeValidApprovalBy(t, f.root, "by-other-agent", "agent:builder")
 	writeValidApprovalBy(t, f.root, "by-human", "labdrian")
 	writeValidApprovalBy(t, f.root, "by-lookalike", "my-agent:claude")
 
