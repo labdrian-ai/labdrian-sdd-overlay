@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- Skills approval gate redesign, so an agent can approve some skills: to be defined with `/playbook:define` (playbook-v5-convergence-13). Until then an agent never runs `skills approve`.
+- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent may approve any skill when its approver label starts with `agent:` (skills-approval-gate-1, -2). Next: U1, the approve guard, on a new branch `feat/skills-approval-gate` from `chore/on-demand-owner-rules`. Until U1 lands an agent never runs `skills approve`.
 
 ## Closed works
 
