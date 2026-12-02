@@ -257,6 +257,11 @@ func TestApproveGuardCommand_DeniesEveryLabelThatIsNotAnAgentOne(t *testing.T) {
 		"an agent label in the next cmd": "labdrian skills approve --id x; echo --approver agent:claude",
 		"two invocations, one human":     "labdrian skills approve --id a --approver agent:c && labdrian skills approve --id b --approver alice",
 		"a flag that only starts so":     "labdrian skills approve --id x --approvers agent:claude",
+		"a backslash before the prefix":  `labdrian skills approve --id x --approver '\agent:claude'`,
+		"a backslash in double quotes":   `labdrian skills approve --id x --approver "\agent:claude"`,
+		"a stray quote in the label":     `labdrian skills approve --id x --approver "'agent:claude"`,
+		"a split quoted flag, human":     `labdrian skills approve --id x --approver agent:c --appr''over alice`,
+		"a backslash in the equals form": `labdrian skills approve --id x --approver=\agent:claude`,
 		"the label before the verb":      "--approver agent:claude labdrian skills approve --id x",
 	} {
 		t.Run(name, func(t *testing.T) {

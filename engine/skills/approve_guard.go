@@ -14,7 +14,7 @@ package skills
 // written to a file and run, an encoded command, a Bash redirection into the
 // record) and it can deny text that only mentions the verb. What it does is
 // stop an agent from approving a skill in passing, and put in front of it, in
-// the tool result, that approval is a human step. The record's real guarantee
+// the tool result, which label an agent's approval must carry. The record's real guarantee
 // is unchanged and is tested elsewhere: it matches the exact bytes of the skill
 // it sits next to.
 //
@@ -31,7 +31,10 @@ package skills
 //     Every --approver of the invocation must, so a second flag cannot
 //     override the first; a missing label, a human label, and "agent:" in any
 //     other word are denied. The words read are those of the invocation's own
-//     segment that follow "approve".
+//     segment that follow "approve", so a command substitution before the flag
+//     (the guard cuts at its parentheses) hides the flag: put --approver first.
+//     The label is read as written, so '\agent:x' is not an agent label. The
+//     "=" spelling is tolerated, but the CLI itself accepts only "--approver value".
 //   - A command is cut into segments at ; & | ( ), a backtick, and a new
 //     line, without regard to quoting, and quotes and backslashes are dropped
 //     from each word, as the shell would when it glues 'sk''ills' together.
@@ -191,13 +194,13 @@ func ApproveGuardRecordPathMatches(p string) bool {
 func ApproveGuardCommandMatches(command string) bool {
 	text := strings.ReplaceAll(command, "\\\n", " ")
 	for _, segment := range strings.FieldsFunc(text, isApproveGuardSeparator) {
-		words := approveGuardWords(segment)
+		words, raw := approveGuardWords(segment)
 		if approveGuardIsReader(words) {
 			continue
 		}
 		for i := 0; i+2 < len(words); i++ {
 			if approveGuardEntryPoints[path.Base(words[i])] && words[i+1] == "skills" && words[i+2] == "approve" &&
-				!approveGuardAgentLabelled(words[i+3:]) {
+				!approveGuardAgentLabelled(words[i+3:], raw[i+3:]) {
 				return true
 			}
 		}
@@ -208,27 +211,48 @@ func ApproveGuardCommandMatches(command string) bool {
 // approveGuardAgentLabelled reports whether the words after "approve" name at
 // least one --approver and every one of them has a value that starts with
 // ApproverAgentPrefix, in the "--approver value" or the "--approver=value"
-// spelling. A flag with no value after it is not labelled.
-func approveGuardAgentLabelled(words []string) bool {
+// spelling. A flag with no value after it is not labelled. The flag is found in
+// the stripped words, as the shell would see it; the value is read as written,
+// with at most one pair of outer quotes removed, and a value that still holds a
+// quote or a backslash is not labelled, because the shell would pass the
+// character on to the label ('\agent:x' is the label \agent:x, not agent:x).
+func approveGuardAgentLabelled(words, raw []string) bool {
 	found := false
 	for i := 0; i < len(words); i++ {
-		name, value, hasValue := strings.Cut(words[i], "=")
+		name, _, hasValue := strings.Cut(words[i], "=")
 		if name != "--approver" {
 			continue
 		}
-		if !hasValue {
+		var value string
+		if hasValue {
+			_, v, _ := strings.Cut(approveGuardOuterUnquote(raw[i]), "=")
+			value = approveGuardOuterUnquote(v)
+		} else {
 			if i+1 >= len(words) {
 				return false
 			}
 			i++
-			value = words[i]
+			value = approveGuardOuterUnquote(raw[i])
 		}
-		if !strings.HasPrefix(value, ApproverAgentPrefix) {
+		if i == len(raw)-1 {
+			// The last word of a segment may carry the quote that closes an enclosing
+			// sh -c '...' or bash -lc "..." argument.
+			value = strings.TrimSuffix(strings.TrimSuffix(value, "'"), `"`)
+		}
+		if strings.ContainsAny(value, "'\"\\") || !strings.HasPrefix(value, ApproverAgentPrefix) {
 			return false
 		}
 		found = true
 	}
 	return found
+}
+
+// approveGuardOuterUnquote removes one pair of matching quotes around a word.
+func approveGuardOuterUnquote(w string) string {
+	if len(w) >= 2 && (w[0] == '"' || w[0] == '\'') && w[len(w)-1] == w[0] {
+		return w[1 : len(w)-1]
+	}
+	return w
 }
 
 // isApproveGuardSeparator reports the characters that end a command segment. It
@@ -243,23 +267,23 @@ func isApproveGuardSeparator(r rune) bool {
 }
 
 // approveGuardWords splits a segment into words the way the shell would before
-// it strips quotes: on white space, with quote and backslash characters removed
-// from each word.
-func approveGuardWords(segment string) []string {
-	words := strings.Fields(segment)
-	out := words[:0]
-	for _, w := range words {
-		w = strings.Map(func(r rune) rune {
+// it strips quotes: on white space. It returns each word twice, aligned: with
+// quote and backslash characters removed (what the shell would glue together),
+// and as written. A word that is empty once stripped is dropped from both.
+func approveGuardWords(segment string) (words, raw []string) {
+	for _, w := range strings.Fields(segment) {
+		stripped := strings.Map(func(r rune) rune {
 			if r == '\'' || r == '"' || r == '\\' {
 				return -1
 			}
 			return r
 		}, w)
-		if w != "" {
-			out = append(out, w)
+		if stripped != "" {
+			words = append(words, stripped)
+			raw = append(raw, w)
 		}
 	}
-	return out
+	return words, raw
 }
 
 // approveGuardIsReader reports whether a segment runs one of the search
