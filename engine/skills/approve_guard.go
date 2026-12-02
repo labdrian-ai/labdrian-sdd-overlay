@@ -28,8 +28,10 @@ package skills
 //     are not it.
 //   - An invocation is allowed when it names an approver label that starts with
 //     "agent:", as "--approver agent:x" or "--approver=agent:x", quoted or not.
-//     Every --approver of the invocation must, so a second flag cannot
-//     override the first; a missing label, a human label, and "agent:" in any
+//     Every --approver written in the command text must, so a second flag
+//     written there cannot override the first (one that a shell expansion
+//     adds, such as $(echo --approver alice), is not in the text and does:
+//     the CLI keeps the last, and the record then says that label); a missing label, a human label, and "agent:" in any
 //     other word are denied. The words read are those of the invocation's own
 //     segment that follow "approve", so a command substitution before the flag
 //     (the guard cuts at its parentheses) hides the flag: put --approver first.

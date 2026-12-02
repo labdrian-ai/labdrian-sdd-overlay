@@ -1243,7 +1243,7 @@ gentle-ai-overlay skills guard-hook
     on an existing install, re-run `install-hooks` and restart Claude Code to load it, because Claude Code reads
     hooks only at start and `status-hooks` reports degraded until the entries are in place.
     It denies the agent running `skills approve` unless the approver label starts with `agent:` (`--approver agent:claude` or
-    `--approver=agent:claude`, quoted or not; every `--approver` of the command must, and `agent:` in any other word does not
+    `--approver=agent:claude`, quoted or not; every `--approver` written in the command must, though one a shell expansion adds, such as `$(echo --approver alice)`, is not seen and the CLI keeps the last; and `agent:` in any other word does not
     count; the label is read as written, so `'\agent:x'` is not an agent label; the guard cuts a command at parentheses, so put `--approver` before any `$(...)`; the CLI itself accepts only `--approver <value>`, the `=` form is tolerated by the guard only), and writing a skill's `.approval.json` record with a file-edit tool. The reason names the verb, gives the agent the
     form it may run after reading every file of the skill, `labdrian skills approve --id <id> --approver agent:<name>`, and gives the
     human the command to run in their own terminal: `labdrian skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
