@@ -40,6 +40,7 @@ func TestDocsDescribeTheApproveGuard(t *testing.T) {
 		for _, want := range []string{
 			"skills guard-hook",
 			"denies the agent",
+			"agent:",
 			"speed bump",
 			"not a security boundary",
 			"re-run install-hooks",

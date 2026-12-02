@@ -41,6 +41,16 @@ func approveHint(id string) string {
 	return fmt.Sprintf("labdrian skills approve --id %s --approver <name>", id)
 }
 
+// ApproverAgentPrefix starts the approver label of an approval an agent made,
+// such as "agent:claude". It is the only mark: the record version is unchanged,
+// and a person may type any label, this prefix included (skills-approval-gate-2).
+const ApproverAgentPrefix = "agent:"
+
+// approveAgentHint is the command an agent runs to approve a skill it has read.
+func approveAgentHint(id string) string {
+	return fmt.Sprintf("labdrian skills approve --id %s --approver %s<name>", id, ApproverAgentPrefix)
+}
+
 // EvaluateApproval applies the approval requirement for a global skill: a valid
 // record satisfies it, and nothing else does. A skill is not exempt for what it
 // was or for who wrote it, and a record that is present but not valid is never

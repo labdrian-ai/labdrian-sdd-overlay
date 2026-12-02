@@ -7,7 +7,7 @@ An end-to-end harness for solo software engineering and product development with
 - **Role agents with one job each.** Four execution roles (builder, sweeper, reviewer, verifier) come from one source, `roles/<role>/body.md`, and are generated for Claude Code. The main session defines the work; the builder implements one unit of an accepted spec; the reviewer and the verifier check. See [How work flows](#how-work-flows).
 - **Plans in works.** Every substantial change lives in `docs/playbook/works/<work>/`: a `spec.md` with its units and a `decisions.md` with the owner's words; `odd/tasks/` is history (playbook-v5-convergence-5).
 - **Its own review lifecycle.** `labdrian review bind`, `record`, `exempt` and `check` review each commit on its own, store every result under `odd/review-results/`, and a Stop hook asks for the next commit no review covers. A commit's `Risk:` line decides whether a second, blind reviewer and an independent verifier run.
-- **Mechanical guards in hooks.** The builder guard denies a builder launch that cites no unit of a work spec; gate-task injects the minimalism, OO-quality and anti-generic-design contracts into the agents that write code; the approve guard keeps skill approvals a human act.
+- **Mechanical guards in hooks.** The builder guard denies a builder launch that cites no unit of a work spec; gate-task injects the minimalism, OO-quality and anti-generic-design contracts into the agents that write code; the approve guard lets an agent approve a skill only under an `agent:` approver label, so the record says who approved.
 - **One deploy to Claude Code.** `labdrian apply` deploys skills, agents and contracts to Claude Code, with per-target backups, named releases and rollback.
 - **gentle-ai is a vendor source, on its way to optional.** Its skills are consumed through the `upstream`/`main` overlay, so a `gentle-ai sync` never clobbers local changes. The own review lifecycle is replacing its native review, the last part this project still leans on.
 
@@ -241,7 +241,7 @@ If there are merge conflicts, `overlay apply` exits 1 and tells you exactly whic
 labdrian skills approve --id <id> --approver <name>
 ```
 
-An agent cannot do this for you: the approve guard denies it (a speed bump, not a security boundary). A lint-baseline skill (one of the 28 global skills that predate the lint budget) whose only hard-lint findings are its size or its description (`body-hard-budget`, `description-max`, `description-one-line`) is approved with `warning:` lines on stderr instead of being refused; any other hard finding, such as a missing front matter, refuses it like any skill. The lint baseline excuses a skill from that lint only: no skill is excused from approval. Run `skills validate` again until it exits 0. Until you do, the merged skills are deployed but not approved, and `skills validate` keeps exiting 1.
+An agent may do this for you, after reading every file of the skill, only with an approver label that starts with `agent:`, such as `labdrian skills approve --id <id> --approver agent:claude`; the approve guard denies any other label (a speed bump, not a security boundary: a person may type any label). A lint-baseline skill (one of the 28 global skills that predate the lint budget) whose only hard-lint findings are its size or its description (`body-hard-budget`, `description-max`, `description-one-line`) is approved with `warning:` lines on stderr instead of being refused; any other hard finding, such as a missing front matter, refuses it like any skill. The lint baseline excuses a skill from that lint only: no skill is excused from approval. Run `skills validate` again until it exits 0. Until you do, the merged skills are deployed but not approved, and `skills validate` keeps exiting 1.
 
 ## sync-check — validating gentle-ai sync state
 
@@ -445,16 +445,16 @@ overlay skills <verb>
     add          <id> [--registry <path>] [--manifest <path>] [--source-root <path>] [--repo <url>] [--ref <sha>]  register a skill (custom or external); refused, with nothing written, unless skills/<id>/.approval.json approves every file of the skill as it is (see approve)
     remove       <id> [--registry <path>] [--manifest <path>]                      unregister a skill from registry and manifest
     sync-manifest [--registry <path>] [--manifest <path>]                          regenerate */SKILL.md rows from registry; preserves all non-skill lines
-    approve      --id <id> --approver <label> --source-root <path>                 record a human approval of every file of skills/<id>/ in skills/<id>/.approval.json, bound to one digest of all of them
-                 The engine cannot prove a human ran approve: the record only proves it matches the files of the skill beside it. The digest, and how to recompute
+    approve      --id <id> --approver <label> --source-root <path>                 record an approval of every file of skills/<id>/ in skills/<id>/.approval.json, bound to one digest of all of them
+                 The engine cannot prove who ran approve (an approver label that starts with `agent:` marks an agent's approval; a person may type it too): the record only proves it matches the files of the skill beside it. The digest, and how to recompute
                  it with sha256sum, are described below ("What the approval digest covers").
                  A skill that fails the hard lint is refused, except a lint-baseline skill (one of the 28 global skills that predate the lint budget and will be
                  rewritten in a later feature): for those, approve prints each hard finding as a `warning: [lint:<rule>] ... (baseline skill: approved with lint findings)`
                  line on stderr, still records the approval, and exits 0, so an upstream merge that changes one of them can be approved. Only the
                  legacy rules warn (body-hard-budget, description-max, description-one-line); any other hard finding, such as a missing front matter, refuses a
                  baseline skill too. `add` is unchanged: it still refuses a hard lint finding for every skill. The list exempts a skill from that lint only, never from approval.
-                 Approval is a human step: a PreToolUse hook, installed by install-hooks, denies the agent running approve or writing the record by hand (see
-                 `skills guard-hook` below). It is a speed bump, not a security boundary; a person runs approve in a terminal.
+                 A PreToolUse hook, installed by install-hooks, denies the agent running approve with an approver label that does not start with `agent:`, and writing the record by hand (see
+                 `skills guard-hook` below). It is a speed bump, not a security boundary; a person runs approve in a terminal with any label.
     lint         <path> | --rules                                                  lint a SKILL.md file against the authoritative rule table, or print the table; exit 1 on any hard finding (warnings never block)
     project-register --project-root <abs> --candidate <key> [--dry-run] [--registry <path>] <draft-file>
                  register an agent-owned, project-tier procedural skill: write <root>/.claude/skills and the project lock; --dry-run prints the plan and writes nothing
@@ -1242,10 +1242,11 @@ gentle-ai-overlay skills guard-hook
     Code settings.json (two PreToolUse entries, one for Bash and one for Write, Edit, MultiEdit, and NotebookEdit);
     on an existing install, re-run `install-hooks` and restart Claude Code to load it, because Claude Code reads
     hooks only at start and `status-hooks` reports degraded until the entries are in place.
-    It denies the agent running `skills approve` (approval records that a human reviewed every file of the skill, as it was)
-    and writing a skill's `.approval.json` record with a file-edit tool. The reason names the verb, says approval is a
-    human step, and gives the human the command to run in their own terminal:
-    `labdrian skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
+    It denies the agent running `skills approve` unless the approver label starts with `agent:` (`--approver agent:claude` or
+    `--approver=agent:claude`, quoted or not; every `--approver` of the command must, and `agent:` in any other word does not
+    count), and writing a skill's `.approval.json` record with a file-edit tool. The reason names the verb, gives the agent the
+    form it may run after reading every file of the skill, `labdrian skills approve --id <id> --approver agent:<name>`, and gives the
+    human the command to run in their own terminal: `labdrian skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
     contents that merely mention the verb are never denied.
     It is a speed bump, not a security boundary. It matches text only: the entry point (labdrian, labdrian-overlay, or
     gentle-ai-overlay, with or without a path) followed by `skills approve` anywhere in a Bash command, including after

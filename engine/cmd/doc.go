@@ -51,12 +51,12 @@
 // sync-manifest: regenerate */SKILL.md rows from skills.registry.yaml.
 // lint: lint a SKILL.md file against the authoritative rule table, or print
 // that table with --rules; exit 1 on any hard error.
-// approve: record a human approval of every file of skills/<id>/, bound to one
+// approve: record an approval of every file of skills/<id>/, bound to one
 // digest of all of them (skills.SkillDigest: the SHA-256 of the sha256sum list of
 // the regular files of the directory, .approval.json aside, each line saying
 // whether the owner execute bit of the file is set), next to the skill
-// (--id, --approver, --source-root). The engine cannot prove a human ran it; the
-// record only proves the files match.
+// (--id, --approver, --source-root). The engine cannot prove who ran it (an approver
+// label that starts with "agent:" marks an agent); the record only proves the files match.
 // guard-hook: the internal Claude Code PreToolUse hook that denies the agent
 // running approve or writing the approval record (see cmd/skills_guard.go); a
 // speed bump, not a security boundary, installed by install-hooks.

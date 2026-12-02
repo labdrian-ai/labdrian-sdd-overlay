@@ -4,7 +4,8 @@ import "fmt"
 
 // The approve guard family: the two PreToolUse entries that run the engine's
 // 'skills guard-hook', which denies the AGENT running `skills approve` and
-// writing a skill's approval record by hand. Approval is a human step; the
+// writing a skill's approval record by hand, unless the approver label starts with
+// "agent:". The
 // guard is a speed bump, not a security boundary (see engine/skills/
 // approve_guard.go for what it matches and how it can be bypassed).
 //

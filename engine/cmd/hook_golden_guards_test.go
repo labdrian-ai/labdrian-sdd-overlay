@@ -107,6 +107,8 @@ func approveGuardGoldenCases() []hookGoldenCase {
 				"rg --pretty 'labdrian skills approve'",
 				"labdrian skills approved",
 				"labdrian skills approve-all",
+				"labdrian skills approve --id my-skill --approver agent:claude",
+				"labdrian skills approve --id my-skill --approver=agent:claude",
 				"labdrian skills list",
 				"echo labdrian skills",
 			} {

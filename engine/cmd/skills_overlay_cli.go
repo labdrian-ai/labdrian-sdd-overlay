@@ -184,7 +184,7 @@ func skillsSync(deps skills.Deps, args []string, stdout, stderr io.Writer, exit 
 }
 
 // skillsApprove is `skills approve --id <id> --approver <label> --source-root <dir>`: it records
-// a human approval of the exact bytes of every file of a skill. Output is on stdout, with forward
+// an approval of the exact bytes of every file of a skill. Output is on stdout, with forward
 // slashes in the path; every refusal exits 1 with the reason on stderr and nothing on stdout.
 //
 // The lock is the one of the registry the wrapper names, which approve does not read: a path

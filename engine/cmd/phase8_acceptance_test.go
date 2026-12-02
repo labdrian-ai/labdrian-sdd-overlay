@@ -1066,7 +1066,11 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 		{"the overlay wrapper", "labdrian-overlay skills approve --id tidy-notes --approver alice"},
 	} {
 		r := hook("Bash", map[string]any{"command": tc.command})
-		assertDenied(t, "Bash, "+tc.label, r.asHook(), "a human reviewed the exact SKILL.md bytes", "labdrian skills approve --id <id> --approver <name>")
+		assertDenied(t, "Bash, "+tc.label, r.asHook(), "an agent may run", "labdrian skills approve --id <id> --approver agent:<name>", "labdrian skills approve --id <id> --approver <name>")
+	}
+	// The same command with an agent label is not denied: the guard prints nothing.
+	if r := hook("Bash", map[string]any{"command": "labdrian skills approve --id tidy-notes --approver agent:claude"}); strings.TrimSpace(r.stdout) != "" {
+		t.Errorf("Bash, agent label: the guard answered %q, want nothing", r.stdout)
 	}
 	// Writing the record by hand is denied for every tool that can write a file.
 	for _, tc := range []struct{ tool, field string }{
