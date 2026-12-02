@@ -68,14 +68,14 @@ func EvaluateApproval(id, recordPath string, status ApprovalStatus) ApprovalVerd
 	case ApprovalAbsent:
 		return ApprovalVerdict{
 			Class: DivApprovalMissing,
-			Detail: fmt.Sprintf("skill %q: no approval record at %s; a human must review every file of the skill and run: %s",
+			Detail: fmt.Sprintf("skill %q: no approval record at %s; review every file of the skill, then run: %s",
 				id, filepath.ToSlash(recordPath), approveHint(id)),
 		}
 
 	case ApprovalStale:
 		return ApprovalVerdict{
 			Class: DivApprovalStale,
-			Detail: fmt.Sprintf("skill %q: approval record %s is stale (%s); a human must review every file of the skill and run: %s",
+			Detail: fmt.Sprintf("skill %q: approval record %s is stale (%s); review every file of the skill, then run: %s",
 				id, filepath.ToSlash(recordPath), status.Detail, approveHint(id)),
 		}
 

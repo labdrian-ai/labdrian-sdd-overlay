@@ -263,6 +263,9 @@ func TestApproveGuardCommand_DeniesEveryLabelThatIsNotAnAgentOne(t *testing.T) {
 		"a backslash in double quotes":   `labdrian skills approve --id x --approver "\agent:claude"`,
 		"a stray quote in the label":     `labdrian skills approve --id x --approver "'agent:claude"`,
 		"a split quoted flag, human":     `labdrian skills approve --id x --approver agent:c --appr''over alice`,
+		"a quoted semicolon hides one":   `labdrian skills approve --id x --approver agent:c --manifest "m;n" --approver alice`,
+		"a quoted paren hides one":       `labdrian skills approve --id x --approver agent:c --manifest "a(b" --approver=alice`,
+		"a quoted newline hides one":     "labdrian skills approve --id x --approver agent:c --manifest \"m\rn\" --approver alice",
 		"a backslash in the equals form": `labdrian skills approve --id x --approver=\agent:claude`,
 		"the label before the verb":      "--approver agent:claude labdrian skills approve --id x",
 	} {

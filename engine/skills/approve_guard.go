@@ -195,16 +195,48 @@ func ApproveGuardRecordPathMatches(p string) bool {
 // limits: it reads text, it is not a shell parser, and it can be bypassed.
 func ApproveGuardCommandMatches(command string) bool {
 	text := strings.ReplaceAll(command, "\\\n", " ")
+	invoked := false
+	var others [][2][]string // the segments with no invocation: words and raw words
 	for _, segment := range strings.FieldsFunc(text, isApproveGuardSeparator) {
 		words, raw := approveGuardWords(segment)
 		if approveGuardIsReader(words) {
 			continue
 		}
+		segmentInvokes := false
 		for i := 0; i+2 < len(words); i++ {
-			if approveGuardEntryPoints[path.Base(words[i])] && words[i+1] == "skills" && words[i+2] == "approve" &&
-				!approveGuardAgentLabelled(words[i+3:], raw[i+3:]) {
-				return true
+			if approveGuardEntryPoints[path.Base(words[i])] && words[i+1] == "skills" && words[i+2] == "approve" {
+				if !approveGuardAgentLabelled(words[i+3:], raw[i+3:]) {
+					return true
+				}
+				segmentInvokes = true
 			}
+		}
+		invoked = invoked || segmentInvokes
+		if !segmentInvokes {
+			others = append(others, [2][]string{words, raw})
+		}
+	}
+	if !invoked {
+		return false
+	}
+	// A separator inside quotes cuts a segment too, so a second --approver can land in a
+	// segment of its own, where the shell still passes it to the same invocation and the
+	// last one wins. With an invocation in the command, any other segment that names
+	// --approver must carry an agent label as well: this only adds denials.
+	for _, o := range others {
+		if approveGuardNamesApprover(o[0]) && !approveGuardAgentLabelled(o[0], o[1]) {
+			return true
+		}
+	}
+	return false
+}
+
+// approveGuardNamesApprover reports whether a word is the --approver flag, alone or
+// with a value attached by "=".
+func approveGuardNamesApprover(words []string) bool {
+	for _, w := range words {
+		if name, _, _ := strings.Cut(w, "="); name == "--approver" {
+			return true
 		}
 	}
 	return false
@@ -268,8 +300,9 @@ func approveGuardOuterUnquote(w string) string {
 }
 
 // isApproveGuardSeparator reports the characters that end a command segment. It
-// ignores quoting on purpose: a separator inside quotes splits the segment too,
-// which can only add a denial, never hide one.
+// ignores quoting on purpose: a separator inside quotes splits the segment too. A
+// part cut off that way is read on its own, so ApproveGuardCommandMatches also checks
+// the segments that hold no invocation for a stray --approver.
 func isApproveGuardSeparator(r rune) bool {
 	switch r {
 	case ';', '&', '|', '(', ')', '`', '\n', '\r':
