@@ -31,6 +31,7 @@ Every known error class (found by review, a verifier or the user) is turned into
 Tone, reply language and teaching style come from the labdrian output style; this file sets rules, not voice.
 
 - Always follow the `adhd-output` skill (`/home/labdrian/.config/opencode/skills/adhd-output/SKILL.md`) from the first reply of every session, even when the skill is not in the skill list: read the file and apply it. Do not announce it. Pause it only on "stop adhd mode" or "normal mode", for that session only.
+- When `adhd-output` and the labdrian output style disagree on the first line, the style leads with the outcome; the `Next:` line of `adhd-output` goes at the end.
 
 ## CodeGraph
 

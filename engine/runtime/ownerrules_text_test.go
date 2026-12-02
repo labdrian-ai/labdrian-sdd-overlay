@@ -95,6 +95,15 @@ func TestOwnerRulesCarryTheSkillLoadingRuleAndPointToTheVoiceInTheirOwnWords(t *
 	})
 }
 
+// The owner wrote this line by hand in the deployed block; the source carries it so apply keeps it (audit-2026-12-01-4).
+func TestOwnerRulesSayWhichLeadsWhenAdhdOutputAndTheStyleDisagree(t *testing.T) {
+	inOrder(t, ownerRulesSourceText(t), []string{
+		"## Voice",
+		"- When `adhd-output` and the labdrian output style disagree on the first line, the style leads with the outcome; the `Next:` line of `adhd-output` goes at the end.",
+		"## CodeGraph",
+	})
+}
+
 func TestOwnerRulesCarryTheShortenedCodeGraphGuidance(t *testing.T) {
 	inOrder(t, ownerRulesSourceText(t), []string{
 		"## CodeGraph",
