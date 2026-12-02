@@ -223,21 +223,31 @@ func approveGuardAgentLabelled(words, raw []string) bool {
 		if name != "--approver" {
 			continue
 		}
-		var value string
+		var rawValue string
 		if hasValue {
 			_, v, _ := strings.Cut(approveGuardOuterUnquote(raw[i]), "=")
-			value = approveGuardOuterUnquote(v)
+			rawValue = v
 		} else {
 			if i+1 >= len(words) {
 				return false
 			}
 			i++
-			value = approveGuardOuterUnquote(raw[i])
+			rawValue = raw[i]
 		}
-		if i == len(raw)-1 {
+		value := approveGuardOuterUnquote(rawValue)
+		if i == len(raw)-1 && strings.ContainsAny(value, "'\"") {
 			// The last word of a segment may carry the quote that closes an enclosing
-			// sh -c '...' or bash -lc "..." argument.
-			value = strings.TrimSuffix(strings.TrimSuffix(value, "'"), `"`)
+			// sh -c '...' or bash -lc "..." argument, around a label that has quotes of
+			// its own: drop one closing quote of the word, then the pair around the label.
+			closed := rawValue
+			if strings.HasSuffix(closed, "'") {
+				closed = strings.TrimSuffix(closed, "'")
+			} else {
+				closed = strings.TrimSuffix(closed, `"`)
+			}
+			if v := approveGuardOuterUnquote(closed); !strings.ContainsAny(v, "'\"") {
+				value = v
+			}
 		}
 		if strings.ContainsAny(value, "'\"\\") || !strings.HasPrefix(value, ApproverAgentPrefix) {
 			return false

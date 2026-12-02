@@ -221,6 +221,8 @@ func TestApproveGuardCommand_AllowsAnAgentLabel(t *testing.T) {
 		"quoted equals form":        `labdrian skills approve --id my-skill "--approver=agent:claude"`,
 		"after cd and &&":           "cd repo && labdrian skills approve --id my-skill --approver agent:claude",
 		"inside sh -c":              "sh -c 'labdrian skills approve --id my-skill --approver agent:claude'",
+		"double quoted in sh -c":    `sh -c 'labdrian skills approve --id my-skill --approver "agent:claude"'`,
+		"single quoted in bash -lc": `bash -lc "labdrian skills approve --id my-skill --approver 'agent:claude'"`,
 		"a path entry point":        "~/.claude/bin/gentle-ai-overlay skills approve --id x --approver agent:claude",
 		"more flags after":          "labdrian skills approve --id x --approver agent:claude --source-root skills",
 		"the bare prefix":           "labdrian skills approve --id x --approver agent:",
