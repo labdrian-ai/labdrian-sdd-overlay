@@ -1,6 +1,6 @@
 # labdrian-sdd-overlay
 
-An end-to-end harness for solo software engineering and product development with AI agents. One person drives a goal from the idea to a merged, reviewed change. Role agents do the work, a feature document holds the requirements, and hooks enforce the rules mechanically instead of trusting a prompt.
+An end-to-end harness for solo software engineering and product development with AI agents. One person drives a goal from the idea to a merged, reviewed change. Role agents do the work, a work's spec holds the requirements, and hooks enforce the rules mechanically instead of trusting a prompt.
 
 **What it gives you:**
 
