@@ -56,14 +56,3 @@ func HasSupportedClaudeLifecycleState(root map[string]interface{}, hookCommand s
 		HasBuilderGuard(root, hookCommand) &&
 		HasRegistryRefreshHook(root, hookCommand)
 }
-
-func hasDenyRule(root map[string]interface{}, rule string) bool {
-	perms, _ := root["permissions"].(map[string]interface{})
-	deny, _ := perms["deny"].([]interface{})
-	for _, r := range deny {
-		if r == rule {
-			return true
-		}
-	}
-	return false
-}

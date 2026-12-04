@@ -58,14 +58,6 @@ func using(registrar *fakeRegistrar, machine *fakeMachine) Runtimes {
 	return Runtimes{Registrar: registrar, Machine: machine}
 }
 
-func targetsOf(results []Result) []string {
-	var targets []string
-	for _, result := range results {
-		targets = append(targets, result.Target)
-	}
-	return targets
-}
-
 func outcomesOf(results []Result) []Outcome {
 	var outcomes []Outcome
 	for _, result := range results {

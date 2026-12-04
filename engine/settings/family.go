@@ -155,29 +155,6 @@ func (f hookFamily) merge(hooks map[string]interface{}, hookCommand string) bool
 	return changed
 }
 
-// holds reports whether an entry of the family under the list it is given answers a spec: an owned
-// entry with the spec's matcher, whatever else its command says. It is the lenient presence check
-// of the status helpers; missingParts is the strict one that also reports drift.
-func (f hookFamily) holds(entries []interface{}, hookCommand string, s hookSpec) bool {
-	for _, e := range entries {
-		if !f.carries(e, hookCommand) {
-			continue
-		}
-		if em, ok := e.(map[string]interface{}); ok && em["matcher"] == nilIfEmpty(s.matcher) {
-			return true
-		}
-	}
-	return false
-}
-
-// nilIfEmpty is the matcher value an entry without one carries.
-func nilIfEmpty(matcher string) interface{} {
-	if matcher == "" {
-		return nil
-	}
-	return matcher
-}
-
 // missingParts names every part of the family that is missing or has drifted in
 // root, in a fixed order. It returns nil when the family is exactly what merge
 // writes. An owned entry that differs from what this version writes, or a

@@ -8,7 +8,6 @@ import (
 
 	engineRuntime "github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings"
 )
 
 // fakeHooks is the HookInstaller the tests of the Claude adapter's own logic hand it: it records
@@ -19,12 +18,6 @@ type fakeHooks struct {
 	installErr, uninstallErr error
 	found, owned             bool
 	inspectErr               error
-	agent                    *settings.MainAgentState
-	agentValue               string
-	agentErr                 error
-	style                    *settings.OutputStyleState
-	styleValue               string
-	styleErr                 error
 }
 
 func (f *fakeHooks) Install(path, hookCommand string) error {

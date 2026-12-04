@@ -459,9 +459,3 @@ func TestSweeperRecordIsStoredWithItsBindingAndTheSweepItAnswers(t *testing.T) {
 		}
 	}
 }
-
-func jsonEqual(a, b any) bool {
-	x, _ := json.Marshal(a)
-	y, _ := json.Marshal(b)
-	return string(x) == string(y)
-}

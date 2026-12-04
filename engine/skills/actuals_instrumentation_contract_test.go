@@ -913,25 +913,6 @@ func stripMarkdownSection(doc, heading, terminatorHeading string) (string, error
 	return strings.Join(lines[:headingLine], "\n") + "\n" + strings.Join(lines[end:], "\n"), nil
 }
 
-// markdownSectionBody is the thin t-taking wrapper around sliceMarkdownSection. A missing
-// heading is a hard failure so a renamed section surfaces instead of silently passing an
-// empty scope.
-func markdownSectionBody(t *testing.T, doc, heading string) string {
-	t.Helper()
-	body, err := sliceMarkdownSection(doc, heading)
-	switch {
-	case err == nil:
-		return body
-	case errors.Is(err, errMarkdownHeadingAnchorInvalid):
-		t.Fatalf("heading anchor %q must be '#'-prefixed markdown heading text", heading)
-	case errors.Is(err, errMarkdownSectionNotFound):
-		t.Fatalf("section heading %q not found — was the section renamed or removed?", heading)
-	default:
-		t.Fatalf("slicing section %q: %v", heading, err)
-	}
-	return ""
-}
-
 // sliceMarkdownListItem is the pure core of markdownListItemContaining: it returns the single
 // top-level list item of section (including its indented continuation lines) whose text
 // contains marker, or an error naming which lookup failed.
@@ -961,24 +942,6 @@ func sliceMarkdownListItem(section, marker string) (string, error) {
 		end++
 	}
 	return strings.Join(lines[start:end], "\n"), nil
-}
-
-// markdownListItemContaining is the thin t-taking wrapper around sliceMarkdownListItem.
-// sectionName only labels failure messages.
-func markdownListItemContaining(t *testing.T, section, sectionName, marker string) string {
-	t.Helper()
-	item, err := sliceMarkdownListItem(section, marker)
-	switch {
-	case err == nil:
-		return item
-	case errors.Is(err, errMarkdownMarkerNotFound):
-		t.Fatalf("section %s contains no line with marker %q", sectionName, marker)
-	case errors.Is(err, errMarkdownMarkerNotInListItem):
-		t.Fatalf("marker %q in section %s is not inside a top-level list item", marker, sectionName)
-	default:
-		t.Fatalf("slicing list item %q in section %s: %v", marker, sectionName, err)
-	}
-	return ""
 }
 
 func markdownHeadingLevel(line string) int {
