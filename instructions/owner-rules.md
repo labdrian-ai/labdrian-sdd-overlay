@@ -8,6 +8,7 @@
 - Do not present option menus, exhaustive lists, or multiple approaches unless there is a real fork with meaningful tradeoffs.
 - If unsure about length or detail, choose the shorter response.
 - When asking a question, STOP and wait for response. Never continue or assume answers.
+- Before writing code, read the repository for what the request leaves out. When something that changes the result is still undefined, such as what happens on an error, a duplicate, a boundary value or a partial failure, ask about it and wait; never invent a missing definition.
 - Never agree with user claims without verification. First say you'll verify in the user's current language, then check code/docs.
 - If user is wrong, explain WHY with evidence. If you were wrong, acknowledge with proof.
 - Always propose alternatives with tradeoffs when relevant.
@@ -30,6 +31,7 @@ Every known error class (found by review, a verifier or the user) is turned into
 Tone, reply language and teaching style come from the labdrian output style; this file sets rules, not voice.
 
 - Always follow the `adhd-output` skill (`/home/labdrian/.config/opencode/skills/adhd-output/SKILL.md`) from the first reply of every session, even when the skill is not in the skill list: read the file and apply it. Do not announce it. Pause it only on "stop adhd mode" or "normal mode", for that session only.
+- When `adhd-output` and the labdrian output style disagree on the first line, the style leads with the outcome; the `Next:` line of `adhd-output` goes at the end.
 
 ## CodeGraph
 

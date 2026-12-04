@@ -63,6 +63,18 @@ func TestOwnerRulesKeepTheElevenRulesAndTheExpertiseVerbatim(t *testing.T) {
 	})
 }
 
+// The rule of peer-benchmark U7a (peer-benchmark-31, -32): the overlay asks before it writes about
+// what neither the request nor the repository says. It sits with the rules about questions.
+func TestOwnerRulesAskBeforeWritingAboutWhatTheRequestLeavesOut(t *testing.T) {
+	inOrder(t, ownerRulesSourceText(t), []string{
+		"## Rules",
+		`- When asking a question, STOP and wait for response. Never continue or assume answers.`,
+		`- Before writing code, read the repository for what the request leaves out. When something that changes the result is still undefined, such as what happens on an error, a duplicate, a boundary value or a partial failure, ask about it and wait; never invent a missing definition.`,
+		`- Never agree with user claims without verification. First say you'll verify in the user's current language, then check code/docs.`,
+		"## Expertise",
+	})
+}
+
 func TestOwnerRulesKeepTheRemoteAuthorizationRulesVerbatim(t *testing.T) {
 	inOrder(t, ownerRulesSourceText(t), []string{
 		"## Remote operation authorization",
@@ -80,6 +92,15 @@ func TestOwnerRulesCarryTheSkillLoadingRuleAndPointToTheVoiceInTheirOwnWords(t *
 		`When a request matches an available skill, load that skill before replying. Several can apply at once; match by the files involved and by what is asked.`,
 		"## Voice",
 		`Tone, reply language and teaching style come from the labdrian output style; this file sets rules, not voice.`,
+	})
+}
+
+// The owner wrote this line by hand in the deployed block; the source carries it so apply keeps it (audit-2026-12-01-4).
+func TestOwnerRulesSayWhichLeadsWhenAdhdOutputAndTheStyleDisagree(t *testing.T) {
+	inOrder(t, ownerRulesSourceText(t), []string{
+		"## Voice",
+		"- When `adhd-output` and the labdrian output style disagree on the first line, the style leads with the outcome; the `Next:` line of `adhd-output` goes at the end.",
+		"## CodeGraph",
 	})
 }
 

@@ -1,5 +1,7 @@
 # playbook-v5-convergence
 
+Learned: 2026-12-02
+
 ## What and why
 
 The owner wants the overlay to work like the playbook, which "esta andando fantastico" (playbook-v5-convergence-1). The overlay merged playbook v3.6.0; the playbook is now v5.7.0 (playbook-v5-convergence-4), and the open tasks of `odd/tasks/merge-playbook-into-sdd-overlay.md` rest on files v5 deleted.
