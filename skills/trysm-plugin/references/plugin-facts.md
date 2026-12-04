@@ -1,0 +1,74 @@
+# Claude Code plugin facts for trysm
+
+Read on 2026-12-04 from the pages below, with Claude Code 2.1.337. Check a fact against its page when the installed Claude Code is newer and the fact matters to the change.
+
+- Plugins: https://code.claude.com/docs/en/plugins
+- Reference: https://code.claude.com/docs/en/plugins-reference
+- Marketplaces: https://code.claude.com/docs/en/plugin-marketplaces
+- Dependencies: https://code.claude.com/docs/en/plugins/dependencies
+- Loading and versions: https://code.claude.com/docs/en/plugins/loading
+
+## Layout
+
+- The manifest is `.claude-plugin/plugin.json`; every other component sits at the plugin root, not inside `.claude-plugin/`.
+- Default folders: `skills/<name>/SKILL.md`, `agents/`, `commands/`, `hooks/hooks.json`, `output-styles/`, `bin/`, `.mcp.json`.
+- A `CLAUDE.md` at the plugin root is not loaded; `claude plugin validate` warns about it.
+- The manifest fields `agents`, `commands`, `outputStyles` replace the default scan; `skills` adds to it; `hooks` and `mcpServers` merge with the default files.
+
+## plugin.json
+
+- Required: `name`, kebab-case. Validation warns without `version`, `description`, or `author` (`author.name` required in the object).
+- Optional: `displayName`, `homepage`, `repository`, `license` (SPDX), `keywords`, `dependencies`, `userConfig`, `engines`, such as `{ "claude-code": ">=2.1.400" }`, read by Claude Code 2.1.323 and later.
+- A `version` pins users: they stay on the cached copy until the string changes. Without it, a `github` or `url` source uses the commit SHA shortened to 12 characters. The manifest `version` wins over the marketplace entry's.
+
+## Variables
+
+| Variable | Value |
+|---|---|
+| `${CLAUDE_PLUGIN_ROOT}` | `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`; changes on every update |
+| `${CLAUDE_PLUGIN_DATA}` | `~/.claude/plugins/data/<id>/` (`trysm@trysm` gives `trysm-trysm`); kept across updates, deleted on the last uninstall unless `--keep-data` |
+| `${CLAUDE_PROJECT_DIR}` | The project root |
+
+- They resolve in hook `command` and `args`, MCP and LSP `command`, `args`, `env`, and in skill, agent and command bodies; hook processes also get them in their environment.
+- They are not in the environment of commands Claude runs with the Bash tool.
+
+## Hooks
+
+- `hooks/hooks.json` wraps the event map in a top-level `"hooks"` key; a file with only the event map fails to load.
+- Shell-form commands quote the path: `"command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\""`. Exec form uses `args`.
+- The docs' SessionStart pattern installs into the data folder only when the shipped copy changed: `diff -q "${CLAUDE_PLUGIN_ROOT}/package.json" "${CLAUDE_PLUGIN_DATA}/package.json" || (... install ...)`. Use the same shape for the engine binary, keyed on the version.
+- Hooks, MCP and LSP servers keep the old path after an update until `/reload-plugins`.
+
+## bin/
+
+- Executables in `bin/` go on the Bash tool's PATH while the plugin is enabled, after the user's own entries. `chmod +x` them.
+- claude.ai and Cowork do not install a plugin with a top-level `bin/`.
+
+## Dependencies
+
+- In `plugin.json`: `"dependencies": ["playbook@playbook"]`, or `{ "name": "playbook", "marketplace": "playbook", "version": "^5.7.0" }`. A version range resolves against git tags named `<plugin>--v<version>`.
+- A dependency on another marketplace needs that marketplace's name in `allowCrossMarketplaceDependenciesOn` of the root `marketplace.json` of the marketplace that hosts the plugin. Without it, a dependency declared in `plugin.json` lets the install finish and the plugin then fails to load.
+
+## marketplace.json
+
+- Location: `.claude-plugin/marketplace.json` at the marketplace root; relative sources resolve from the root.
+- Required: `name`, `owner.name`, `plugins[]`, each with `name` and `source`. The entry name must equal the manifest name.
+- `source` for a plugin in the same repository: `"./plugins/trysm"` (starts with `./`, no `..`). Other forms: `github`, `url`, `git-subdir`, `npm`, `archive`.
+- `strict` (default `true`): entry fields add to `plugin.json`; with `strict: false`, a component field in both fails with `conflicting manifests`.
+
+## Commands
+
+| Command | Use |
+|---|---|
+| `claude plugin validate <path> [--strict] [--json]` | Exit 0 passed, 1 failed (or warnings under `--strict`), 2 error; runs on a plugin or a marketplace root |
+| `claude --plugin-dir <dir>` | Load a plugin for one session without installing; repeatable |
+| `claude plugin marketplace add <owner/repo or path>` | Add a marketplace |
+| `claude plugin install <name>@<marketplace>` | Install, user scope by default |
+| `claude plugin update <name>@<marketplace>` | Update; applies next session or after `/reload-plugins` |
+| `claude plugin uninstall <name> [--keep-data]` | Uninstall |
+
+## Gotchas
+
+- Marketplace plugins are copied into the cache; a script that reads `../` outside the plugin root finds nothing.
+- A symlink that leads outside the plugin is rejected, except between plugins of one marketplace.
+- Paths with a backslash are rejected on macOS and Linux.
