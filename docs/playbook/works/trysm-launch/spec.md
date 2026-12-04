@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). Next: U1, after #797–#799 are merged.
+Status: accepted (trysm-launch-16). Next: U2.
 
 ## What and why
 
@@ -36,7 +36,7 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 
 | Unit | What | Check | Status |
 |---|---|---|---|
-| U1 | The skill `trysm-plugin`, written with `skill-creator` from the plugin docs and the playbook plugin as a model, approved by `skills approve`. | `skills validate` passes and counts it approved. | Pending |
+| U1 | The skill `trysm-plugin`, written with `skill-creator` from the plugin docs and the playbook plugin as a model, approved by `skills approve`. | `skills validate` passes and counts it approved. | Done: `skills/trysm-plugin/`, approved by `agent:claude`; `skills validate` counts 23 skills approved, 1 by an agent |
 | U2 | Inventory: which of the 23 skills and the agents ship in the plugin, as a list the owner accepts; `LICENSE` (MIT, labdrian-ai) and `NOTICE` with each third-party skill and its license. | The owner accepts the list; every shipped skill with a `license:` other than the project's is in `NOTICE`. | Pending |
 | U3 | The brand in one place: the name, the env prefix and the data folder come from one constant in the engine and one in `bin/lib`, so the rename is mechanical; `LABDRIAN_*` read as aliases of `TRYSM_*`. | Tests: setting `LABDRIAN_X` or `TRYSM_X` gives the same value; a grep finds no brand literal outside the two constants in the code paths it covers. | Pending |
 | U4a | Rename, the engine and the shell: command `trysm` with `labdrian` as an alias, `~/.trysm` with the migration of `~/.labdrian-overlay`. | Tests: the migration moves the folder once and keeps its files; `labdrian <verb>` and `trysm <verb>` give the same output. | Pending |

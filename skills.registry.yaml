@@ -224,3 +224,13 @@ skills:
         - claude
     lifecycle:
       updateStrategy: overlay-only
+  - id: trysm-plugin
+    path: trysm-plugin
+    source:
+      type: custom
+    install:
+      defaultScope: global
+      targets:
+        - claude
+    lifecycle:
+      updateStrategy: overlay-only
