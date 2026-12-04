@@ -21,4 +21,4 @@ An end-to-end harness for solo software engineering and product development with
 - [skills.md](skills.md): what the agent uses to build this repository.
 - Decisions of the playbook: [works/](works/).
 
-Last audit: 2026-12-01, after work peer-benchmark. Contradictions: 3, 3.
+Last audit: 2026-12-04, after work peer-benchmark. Contradictions: 2, 2.
