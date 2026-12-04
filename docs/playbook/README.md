@@ -4,7 +4,8 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent may approve any skill when its approver label starts with `agent:` (skills-approval-gate-1, -2). U1 (the guard), U2 (`skills validate` counts) and U3 (wiki and rule) are built on `feat/skills-approval-gate`; `reviewer` read the guard (R20) and found a second `--approver` hidden behind a quoted separator, fixed in `bd32cd2b`; the spec's check ran on a binary built from the branch and passed; delivery by pull request is the owner's.
+- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany (trysm-launch-7, -16). Next: U1, after #797–#799 merge.
+- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent may approve any skill when its approver label starts with `agent:` (skills-approval-gate-1, -2). U1 (the guard), U2 (`skills validate` counts) and U3 (wiki and rule) are built on `feat/skills-approval-gate`; `reviewer` read the guard (R20) and found a second `--approver` hidden behind a quoted separator, fixed in `bd32cd2b`; the spec's check ran on a binary built from the branch and passed; in PR #799, the third of #797–#799.
 
 ## Closed works
 
