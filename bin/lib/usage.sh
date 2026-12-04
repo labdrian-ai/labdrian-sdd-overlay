@@ -25,8 +25,8 @@ Commands:
                                    block of ~/.claude/CLAUDE.md, never settings.json (install-hooks
                                    owns it); a failed install makes apply exit non-zero.
                                    After a merge, run 'skills validate': each global skill the
-                                   merge changed needs a human approval (see skills approve
-                                   below), which an agent cannot give.
+                                   merge changed needs an approval (see skills approve
+                                   below), which an agent may give under an agent: label.
   self-update                    Fast-forward ONLY local 'main' (never the current branch),
                                    then return to the branch you were on. Converges to the
                                    latest published release tag (never past it, even when
@@ -154,7 +154,7 @@ Commands:
                                    remove <id> unregister a skill from registry + manifest
                                    sync-manifest  regenerate */SKILL.md rows from skills.registry.yaml
                                    approve --id <id> --approver <label>
-                                             record a human approval of every file of skills/<id>/
+                                             record an approval of every file of skills/<id>/
                                              in skills/<id>/.approval.json, bound to one digest of
                                              all of them; the engine cannot prove a human ran it,
                                              so the record only proves the files match
@@ -190,8 +190,9 @@ Commands:
                                              exit is 0; any other hard finding, such as a missing
                                              front matter, refuses a baseline skill too
                                              A PreToolUse hook (install-hooks) denies the agent running
-                                             it or writing the record by hand: a speed bump, not a
-                                             security boundary. A person runs it in a terminal.
+                                             it unless the label starts with agent: (--approver
+                                             agent:claude), and denies writing the record by hand:
+                                             a speed bump, not a security boundary.
                                    lint <path> | --rules
                                              lint a SKILL.md file against the authoritative rule
                                              table, or print the table; exit 1 on any hard finding

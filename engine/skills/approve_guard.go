@@ -2,9 +2,10 @@ package skills
 
 // The approve guard: the pure decision of whether an agent's tool call may go
 // ahead, made for the Claude Code PreToolUse hook `skills guard-hook` (see
-// engine/cmd). `skills approve` records that a HUMAN reviewed the exact bytes of
-// a skill, so the guard denies the agent running it, and denies the agent
-// writing the record file by hand.
+// engine/cmd). `skills approve` records that someone reviewed the exact bytes of
+// a skill. An agent may run it only with an approver label that starts with
+// `agent:` (ApproverAgentPrefix), so the record says who approved; the guard
+// denies every other label, and denies the agent writing the record file by hand.
 //
 // THE GUARD IS A SPEED BUMP, NOT A SECURITY BOUNDARY. It matches the text of a
 // Bash command and the base name of a file tool's path. It is not a shell
@@ -13,7 +14,7 @@ package skills
 // written to a file and run, an encoded command, a Bash redirection into the
 // record) and it can deny text that only mentions the verb. What it does is
 // stop an agent from approving a skill in passing, and put in front of it, in
-// the tool result, that approval is a human step. The record's real guarantee
+// the tool result, which label an agent's approval must carry. The record's real guarantee
 // is unchanged and is tested elsewhere: it matches the exact bytes of the skill
 // it sits next to.
 //
@@ -25,6 +26,17 @@ package skills
 //     env, time, and a cd in front are all caught without modeling them. The
 //     verb must be exactly "approve": skills approved and skills approve-all
 //     are not it.
+//   - An invocation is allowed when it names an approver label that starts with
+//     "agent:", as "--approver agent:x" or "--approver=agent:x", quoted or not.
+//     Every --approver written in the command text must, so a second flag
+//     written there cannot override the first (one that a shell expansion
+//     adds, such as $(echo --approver alice), is not in the text and does:
+//     the CLI keeps the last, and the record then says that label); a missing label, a human label, and "agent:" in any
+//     other word are denied. The words read are those of the invocation's own
+//     segment that follow "approve", so a command substitution before the flag
+//     (the guard cuts at its parentheses) hides the flag: put --approver first.
+//     The label is read as written, so '\agent:x' is not an agent label. The
+//     "=" spelling is tolerated, but the CLI itself accepts only "--approver value".
 //   - A command is cut into segments at ; & | ( ), a backtick, and a new
 //     line, without regard to quoting, and quotes and backslashes are dropped
 //     from each word, as the shell would when it glues 'sk''ills' together.
@@ -95,17 +107,19 @@ type ApproveGuardVerdict struct {
 const approveGuardSpeedBump = "This guard matches text only, so it is a speed bump, not a security boundary"
 
 // approveGuardBashReason and approveGuardFileReason explain a denial to the
-// agent. They name the verb, say that approval is a human step, and give the
-// human the exact command to run themselves.
+// agent. They name the verb and give the agent the form it may run, after it
+// has read every file of the skill, and the human the command to run themselves.
 var (
-	approveGuardBashReason = "labdrian skills approve guard: \"skills approve\" records that a human reviewed the exact SKILL.md bytes, " +
-		"so the agent must not run it. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: " +
+	approveGuardBashReason = "labdrian skills approve guard: an agent may run \"skills approve\" only with an approver label that starts with \"" +
+		ApproverAgentPrefix + "\", after reading every file of the skill: " + approveAgentHint("<id>") + ". " +
+		"Any other label is a human's: ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: " +
 		approveHint("<id>") + ". " + approveGuardSpeedBump + ": it matches the command text, so it can be bypassed, " +
 		"and it also denies a command that only spells an entry point followed by \"skills approve\" (reword such a command)."
 
 	approveGuardFileReason = "labdrian skills approve guard: " + ApprovalRecordName + " is the approval record that \"skills approve\" writes " +
-		"for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review " +
-		"skills/<id>/SKILL.md and run this themselves in a terminal: " + approveHint("<id>") + ". " + approveGuardSpeedBump +
+		"for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, " +
+		"run " + approveAgentHint("<id>") + ", or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: " +
+		approveHint("<id>") + ". " + approveGuardSpeedBump +
 		": it matches the tool and the file name, so a shell command can still write the file."
 )
 
@@ -135,7 +149,7 @@ type ApproveGuardCall struct {
 }
 
 // DecideApproveGuard decides one tool call. It denies a Bash call whose command invokes
-// `skills approve` (ApproveGuardCommandMatches) and a file-tool call whose path is an approval
+// `skills approve` without an agent label (ApproveGuardCommandMatches) and a file-tool call whose path is an approval
 // record (ApproveGuardRecordPathMatches). Everything else is a silent allow. File contents are
 // never inspected, so writing documentation that mentions the verb is allowed, and reading the
 // record is not a file-edit call at all.
@@ -175,28 +189,120 @@ func ApproveGuardRecordPathMatches(p string) bool {
 }
 
 // ApproveGuardCommandMatches reports whether a Bash command invokes
-// `skills approve` through one of the approve guard's entry points. See the
-// package comment above for the rule, its exemption, and its limits: it reads
-// text, it is not a shell parser, and it can be bypassed.
+// `skills approve` through one of the approve guard's entry points without an
+// approver label that starts with ApproverAgentPrefix, which is what the guard
+// denies. See the package comment above for the rule, its exemption, and its
+// limits: it reads text, it is not a shell parser, and it can be bypassed.
 func ApproveGuardCommandMatches(command string) bool {
 	text := strings.ReplaceAll(command, "\\\n", " ")
+	invoked := false
+	var others [][2][]string // the segments with no invocation: words and raw words
 	for _, segment := range strings.FieldsFunc(text, isApproveGuardSeparator) {
-		words := approveGuardWords(segment)
+		words, raw := approveGuardWords(segment)
 		if approveGuardIsReader(words) {
 			continue
 		}
+		segmentInvokes := false
 		for i := 0; i+2 < len(words); i++ {
 			if approveGuardEntryPoints[path.Base(words[i])] && words[i+1] == "skills" && words[i+2] == "approve" {
-				return true
+				if !approveGuardAgentLabelled(words[i+3:], raw[i+3:]) {
+					return true
+				}
+				segmentInvokes = true
 			}
+		}
+		invoked = invoked || segmentInvokes
+		if !segmentInvokes {
+			others = append(others, [2][]string{words, raw})
+		}
+	}
+	if !invoked {
+		return false
+	}
+	// A separator inside quotes cuts a segment too, so a second --approver can land in a
+	// segment of its own, where the shell still passes it to the same invocation and the
+	// last one wins. With an invocation in the command, any other segment that names
+	// --approver must carry an agent label as well: this only adds denials.
+	for _, o := range others {
+		if approveGuardNamesApprover(o[0]) && !approveGuardAgentLabelled(o[0], o[1]) {
+			return true
 		}
 	}
 	return false
 }
 
+// approveGuardNamesApprover reports whether a word is the --approver flag, alone or
+// with a value attached by "=".
+func approveGuardNamesApprover(words []string) bool {
+	for _, w := range words {
+		if name, _, _ := strings.Cut(w, "="); name == "--approver" {
+			return true
+		}
+	}
+	return false
+}
+
+// approveGuardAgentLabelled reports whether the words after "approve" name at
+// least one --approver and every one of them has a value that starts with
+// ApproverAgentPrefix, in the "--approver value" or the "--approver=value"
+// spelling. A flag with no value after it is not labelled. The flag is found in
+// the stripped words, as the shell would see it; the value is read as written,
+// with at most one pair of outer quotes removed, and a value that still holds a
+// quote or a backslash is not labelled, because the shell would pass the
+// character on to the label ('\agent:x' is the label \agent:x, not agent:x).
+func approveGuardAgentLabelled(words, raw []string) bool {
+	found := false
+	for i := 0; i < len(words); i++ {
+		name, _, hasValue := strings.Cut(words[i], "=")
+		if name != "--approver" {
+			continue
+		}
+		var rawValue string
+		if hasValue {
+			_, v, _ := strings.Cut(approveGuardOuterUnquote(raw[i]), "=")
+			rawValue = v
+		} else {
+			if i+1 >= len(words) {
+				return false
+			}
+			i++
+			rawValue = raw[i]
+		}
+		value := approveGuardOuterUnquote(rawValue)
+		if i == len(raw)-1 && strings.ContainsAny(value, "'\"") {
+			// The last word of a segment may carry the quote that closes an enclosing
+			// sh -c '...' or bash -lc "..." argument, around a label that has quotes of
+			// its own: drop one closing quote of the word, then the pair around the label.
+			closed := rawValue
+			if strings.HasSuffix(closed, "'") {
+				closed = strings.TrimSuffix(closed, "'")
+			} else {
+				closed = strings.TrimSuffix(closed, `"`)
+			}
+			if v := approveGuardOuterUnquote(closed); !strings.ContainsAny(v, "'\"") {
+				value = v
+			}
+		}
+		if strings.ContainsAny(value, "'\"\\") || !strings.HasPrefix(value, ApproverAgentPrefix) {
+			return false
+		}
+		found = true
+	}
+	return found
+}
+
+// approveGuardOuterUnquote removes one pair of matching quotes around a word.
+func approveGuardOuterUnquote(w string) string {
+	if len(w) >= 2 && (w[0] == '"' || w[0] == '\'') && w[len(w)-1] == w[0] {
+		return w[1 : len(w)-1]
+	}
+	return w
+}
+
 // isApproveGuardSeparator reports the characters that end a command segment. It
-// ignores quoting on purpose: a separator inside quotes splits the segment too,
-// which can only add a denial, never hide one.
+// ignores quoting on purpose: a separator inside quotes splits the segment too. A
+// part cut off that way is read on its own, so ApproveGuardCommandMatches also checks
+// the segments that hold no invocation for a stray --approver.
 func isApproveGuardSeparator(r rune) bool {
 	switch r {
 	case ';', '&', '|', '(', ')', '`', '\n', '\r':
@@ -206,23 +312,23 @@ func isApproveGuardSeparator(r rune) bool {
 }
 
 // approveGuardWords splits a segment into words the way the shell would before
-// it strips quotes: on white space, with quote and backslash characters removed
-// from each word.
-func approveGuardWords(segment string) []string {
-	words := strings.Fields(segment)
-	out := words[:0]
-	for _, w := range words {
-		w = strings.Map(func(r rune) rune {
+// it strips quotes: on white space. It returns each word twice, aligned: with
+// quote and backslash characters removed (what the shell would glue together),
+// and as written. A word that is empty once stripped is dropped from both.
+func approveGuardWords(segment string) (words, raw []string) {
+	for _, w := range strings.Fields(segment) {
+		stripped := strings.Map(func(r rune) rune {
 			if r == '\'' || r == '"' || r == '\\' {
 				return -1
 			}
 			return r
 		}, w)
-		if w != "" {
-			out = append(out, w)
+		if stripped != "" {
+			words = append(words, stripped)
+			raw = append(raw, w)
 		}
 	}
-	return out
+	return words, raw
 }
 
 // approveGuardIsReader reports whether a segment runs one of the search

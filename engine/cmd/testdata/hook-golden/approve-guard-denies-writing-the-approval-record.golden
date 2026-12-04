@@ -5,7 +5,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, run labdrian skills approve --id <id> --approver agent:<name>, or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -15,7 +15,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, run labdrian skills approve --id <id> --approver agent:<name>, or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -25,7 +25,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, run labdrian skills approve --id <id> --approver agent:<name>, or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -35,7 +35,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, run labdrian skills approve --id <id> --approver agent:<name>, or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -45,7 +45,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, run labdrian skills approve --id <id> --approver agent:<name>, or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -55,7 +55,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, run labdrian skills approve --id <id> --approver agent:<name>, or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -65,6 +65,6 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for a human who reviewed the exact SKILL.md bytes, so the agent must not write it by hand. Ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: .approval.json is the approval record that \"skills approve\" writes for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, run labdrian skills approve --id <id> --approver agent:<name>, or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the tool and the file name, so a shell command can still write the file."}}
 --- stderr ---
 

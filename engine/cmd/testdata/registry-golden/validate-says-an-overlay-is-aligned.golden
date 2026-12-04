@@ -4,7 +4,7 @@ exit: 0
 --- stdout ---
 registry and manifest aligned (4 skills)
 skills/ on disk matches overlay.manifest (4 files)
-global skill approvals verified (3 skills: 3 approved)
+global skill approvals verified (3 skills: 3 approved, 0 by an agent, 3 by a human)
 --- stderr ---
 
 # the paths named
@@ -13,7 +13,7 @@ exit: 0
 --- stdout ---
 registry and manifest aligned (4 skills)
 skills/ on disk matches overlay.manifest (4 files)
-global skill approvals verified (3 skills: 3 approved)
+global skill approvals verified (3 skills: 3 approved, 0 by an agent, 3 by a human)
 --- stderr ---
 
 # the source root is required

@@ -63,7 +63,7 @@ var (
 	ErrApproveNoClock          = &ApproveRefusal{Reason: "no clock configured: the approval time cannot be recorded"}
 )
 
-// ApproveSkill records a human approval of every file of <SourceRoot>/<id>: a typed record bound
+// ApproveSkill records an approval of every file of <SourceRoot>/<id>: a typed record bound
 // to the digest of all of them (skills.SkillDigest), written next to the skill. `skills add`
 // requires such a record for a global skill.
 //

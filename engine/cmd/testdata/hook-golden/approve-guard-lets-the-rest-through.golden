@@ -53,6 +53,24 @@ $ skills guard-hook
 --- stderr ---
 
 $ skills guard-hook
+# Bash: labdrian skills approve --id my-skill --approver agent:claude
+--- stdin ---
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approve --id my-skill --approver agent:claude","description":"d"},"tool_use_id":"toolu_01"}
+--- exit ---
+0
+--- stdout ---
+--- stderr ---
+
+$ skills guard-hook
+# Bash: labdrian skills approve --id my-skill --approver=agent:claude
+--- stdin ---
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approve --id my-skill --approver=agent:claude","description":"d"},"tool_use_id":"toolu_01"}
+--- exit ---
+0
+--- stdout ---
+--- stderr ---
+
+$ skills guard-hook
 # Bash: labdrian skills list
 --- stdin ---
 {"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills list","description":"d"},"tool_use_id":"toolu_01"}

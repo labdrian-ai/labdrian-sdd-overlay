@@ -130,9 +130,14 @@ func (w *validateWorld) writeManifestOf(ids ...string) {
 }
 
 func (w *validateWorld) addSkill(id string) {
+	w.addSkillBy(id, "reviewer")
+}
+
+// addSkillBy is addSkill with the approver label of the record named.
+func (w *validateWorld) addSkillBy(id, approver string) {
 	content := skillFile(id)
 	w.put("skills/"+id+"/SKILL.md", content)
-	data, err := skills.SerializeApprovalRecord(skills.ApprovalRecord{Skill: id, SHA256: skillMDDigest(w.t, content), ApprovedAt: "2026-09-30T12:00:00Z", Approver: "reviewer"})
+	data, err := skills.SerializeApprovalRecord(skills.ApprovalRecord{Skill: id, SHA256: skillMDDigest(w.t, content), ApprovedAt: "2026-09-30T12:00:00Z", Approver: approver})
 	if err != nil {
 		w.t.Fatal(err)
 	}
@@ -423,8 +428,18 @@ func TestSkillsValidateSaysWhichGlobalSkillsAreNotApprovedAndPassesOnceTheyAre(t
 	}
 	w.addSkill("alpha")
 	got = runSkillsVerb(skillsValidate, w.deps(&recordingLocker{}), w.args...)
-	if got.code() != 0 || !strings.Contains(got.stdout, "global skill approvals verified (1 skills: 1 approved)") {
+	if got.code() != 0 || !strings.Contains(got.stdout, "global skill approvals verified (1 skills: 1 approved, 0 by an agent, 1 by a human)") {
 		t.Errorf("validate = %+v, want a pass that says the approval check", got)
+	}
+}
+
+// The summary line says how many approved skills carry an agent's approval and how many a human's.
+func TestSkillsValidateCountsAgentApprovalsApartFromHumanOnes(t *testing.T) {
+	w := newValidateWorld(t)
+	w.addSkillBy("alpha", "agent:claude")
+	got := runSkillsVerb(skillsValidate, w.deps(&recordingLocker{}), w.args...)
+	if got.code() != 0 || !strings.Contains(got.stdout, "(1 skills: 1 approved, 1 by an agent, 0 by a human)") {
+		t.Errorf("validate = %+v, want 1 approved, 1 by an agent, 0 by a human", got)
 	}
 }
 

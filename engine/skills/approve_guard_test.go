@@ -207,6 +207,96 @@ func TestApproveGuardCommand_KnownBypasses(t *testing.T) {
 	}
 }
 
+// ---- the agent label ---------------------------------------------------------------
+
+// An invocation whose approver label starts with "agent:" is allowed, in every
+// spelling of the flag and of the value (skills-approval-gate-1, -2).
+func TestApproveGuardCommand_AllowsAnAgentLabel(t *testing.T) {
+	for name, command := range map[string]string{
+		"separate value":            "labdrian skills approve --id my-skill --approver agent:claude",
+		"flag after the id":         "labdrian skills approve --approver agent:claude --id my-skill",
+		"equals form":               "labdrian skills approve --id my-skill --approver=agent:claude",
+		"double quoted value":       `labdrian skills approve --id my-skill --approver "agent:claude"`,
+		"single quoted value":       "labdrian skills approve --id my-skill --approver 'agent:claude'",
+		"quoted equals form":        `labdrian skills approve --id my-skill "--approver=agent:claude"`,
+		"after cd and &&":           "cd repo && labdrian skills approve --id my-skill --approver agent:claude",
+		"inside sh -c":              "sh -c 'labdrian skills approve --id my-skill --approver agent:claude'",
+		"double quoted in sh -c":    `sh -c 'labdrian skills approve --id my-skill --approver "agent:claude"'`,
+		"single quoted in bash -lc": `bash -lc "labdrian skills approve --id my-skill --approver 'agent:claude'"`,
+		"a path entry point":        "~/.claude/bin/gentle-ai-overlay skills approve --id x --approver agent:claude",
+		"more flags after":          "labdrian skills approve --id x --approver agent:claude --source-root skills",
+		"the bare prefix":           "labdrian skills approve --id x --approver agent:",
+		"two agent labels":          "labdrian skills approve --id x --approver agent:a --approver agent:b",
+		"followed by another verb":  "labdrian skills approve --id x --approver agent:claude && labdrian skills validate",
+		"in a loop over two skills": "for i in a b; do labdrian skills approve --id $i --approver agent:claude; done",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if ApproveGuardCommandMatches(command) {
+				t.Errorf("command %q was denied, want it allowed", command)
+			}
+		})
+	}
+}
+
+// Every other label, a missing one, and "agent:" outside the --approver value
+// stay denied.
+func TestApproveGuardCommand_DeniesEveryLabelThatIsNotAnAgentOne(t *testing.T) {
+	for name, command := range map[string]string{
+		"a human label":                  "labdrian skills approve --id x --approver labdrian",
+		"no approver":                    "labdrian skills approve --id x",
+		"approver without a value":       "labdrian skills approve --id x --approver",
+		"empty equals value":             "labdrian skills approve --id x --approver=",
+		"prefix not at the start":        "labdrian skills approve --id x --approver my-agent:claude",
+		"upper case prefix":              "labdrian skills approve --id x --approver Agent:claude",
+		"prefix without the colon":       "labdrian skills approve --id x --approver agent",
+		"agent in the id":                "labdrian skills approve --id agent:x --approver alice",
+		"agent in the source root":       "labdrian skills approve --id x --source-root agent:s --approver alice",
+		"agent as a lone word":           "labdrian skills approve --id x agent:claude --approver alice",
+		"agent in another flag":          "labdrian skills approve --id x --registry agent:r",
+		"a human label after an agent":   "labdrian skills approve --id x --approver agent:claude --approver alice",
+		"an agent label after a human":   "labdrian skills approve --id x --approver alice --approver agent:claude",
+		"a human equals after an agent":  "labdrian skills approve --id x --approver agent:claude --approver=alice",
+		"an agent label in the next cmd": "labdrian skills approve --id x; echo --approver agent:claude",
+		"two invocations, one human":     "labdrian skills approve --id a --approver agent:c && labdrian skills approve --id b --approver alice",
+		"a flag that only starts so":     "labdrian skills approve --id x --approvers agent:claude",
+		"a backslash before the prefix":  `labdrian skills approve --id x --approver '\agent:claude'`,
+		"a backslash in double quotes":   `labdrian skills approve --id x --approver "\agent:claude"`,
+		"a stray quote in the label":     `labdrian skills approve --id x --approver "'agent:claude"`,
+		"a split quoted flag, human":     `labdrian skills approve --id x --approver agent:c --appr''over alice`,
+		"a quoted semicolon hides one":   `labdrian skills approve --id x --approver agent:c --manifest "m;n" --approver alice`,
+		"a quoted paren hides one":       `labdrian skills approve --id x --approver agent:c --manifest "a(b" --approver=alice`,
+		"a quoted newline hides one":     "labdrian skills approve --id x --approver agent:c --manifest \"m\rn\" --approver alice",
+		"a backslash in the equals form": `labdrian skills approve --id x --approver=\agent:claude`,
+		"the label before the verb":      "--approver agent:claude labdrian skills approve --id x",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if !ApproveGuardCommandMatches(command) {
+				t.Errorf("command %q was allowed, want it denied", command)
+			}
+		})
+	}
+}
+
+// The denial gives the agent the form it may run and still gives the human their command.
+func TestDecideApproveGuard_TheBashReasonGivesTheAgentFormAndTheHumanCommand(t *testing.T) {
+	v := DecideApproveGuard(bashCall("labdrian skills approve --id my-skill --approver alice"))
+	if !v.Deny {
+		t.Fatalf("verdict = %+v, want a denial", v)
+	}
+	for _, want := range []string{
+		"labdrian skills approve --id <id> --approver agent:<name>",
+		"labdrian skills approve --id <id> --approver <name>",
+		"after reading every file of the skill",
+	} {
+		if !strings.Contains(v.Reason, want) {
+			t.Errorf("reason %q does not contain %q", v.Reason, want)
+		}
+	}
+	if allowed := DecideApproveGuard(bashCall("labdrian skills approve --id my-skill --approver agent:claude")); allowed.Deny {
+		t.Errorf("an agent label was denied: %+v", allowed)
+	}
+}
+
 // ---- the record path rule ------------------------------------------------------
 
 func TestApproveGuardRecordPath(t *testing.T) {

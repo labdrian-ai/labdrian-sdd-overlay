@@ -3,6 +3,7 @@ package skills
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 )
 
 // Divergence classes for the approval check. They extend the registry/manifest
@@ -41,6 +42,16 @@ func approveHint(id string) string {
 	return fmt.Sprintf("labdrian skills approve --id %s --approver <name>", id)
 }
 
+// ApproverAgentPrefix starts the approver label of an approval an agent made,
+// such as "agent:claude". It is the only mark: the record version is unchanged,
+// and a person may type any label, this prefix included (skills-approval-gate-2).
+const ApproverAgentPrefix = "agent:"
+
+// approveAgentHint is the command an agent runs to approve a skill it has read.
+func approveAgentHint(id string) string {
+	return fmt.Sprintf("labdrian skills approve --id %s --approver %s<name>", id, ApproverAgentPrefix)
+}
+
 // EvaluateApproval applies the approval requirement for a global skill: a valid
 // record satisfies it, and nothing else does. A skill is not exempt for what it
 // was or for who wrote it, and a record that is present but not valid is never
@@ -57,14 +68,14 @@ func EvaluateApproval(id, recordPath string, status ApprovalStatus) ApprovalVerd
 	case ApprovalAbsent:
 		return ApprovalVerdict{
 			Class: DivApprovalMissing,
-			Detail: fmt.Sprintf("skill %q: no approval record at %s; a human must review every file of the skill and run: %s",
+			Detail: fmt.Sprintf("skill %q: no approval record at %s; review every file of the skill, then run: %s",
 				id, filepath.ToSlash(recordPath), approveHint(id)),
 		}
 
 	case ApprovalStale:
 		return ApprovalVerdict{
 			Class: DivApprovalStale,
-			Detail: fmt.Sprintf("skill %q: approval record %s is stale (%s); a human must review every file of the skill and run: %s",
+			Detail: fmt.Sprintf("skill %q: approval record %s is stale (%s); review every file of the skill, then run: %s",
 				id, filepath.ToSlash(recordPath), status.Detail, approveHint(id)),
 		}
 
@@ -89,9 +100,14 @@ func EvaluateApproval(id, recordPath string, status ApprovalStatus) ApprovalVerd
 // CheckApprovals returned. Approved counts the entries satisfied by a valid
 // record; SkillFileMissing counts the entries set aside because their SKILL.md
 // does not exist, which the manifest and on-disk cross-checks report.
+// ByAgent and ByHuman split Approved by the approver label of the record: ByAgent
+// counts the labels that start with ApproverAgentPrefix, ByHuman every other one,
+// so ByAgent + ByHuman = Approved.
 type ApprovalSummary struct {
 	Global           int
 	Approved         int
+	ByAgent          int
+	ByHuman          int
 	SkillFileMissing int
 }
 
@@ -148,6 +164,11 @@ func CheckApprovals(reg Registry, sourceRoot string, records ApprovalRecordStore
 			divs = append(divs, Divergence{Class: verdict.Class, Path: e.Path, Detail: verdict.Detail})
 		} else {
 			sum.Approved++
+			if strings.HasPrefix(status.Record.Approver, ApproverAgentPrefix) {
+				sum.ByAgent++
+			} else {
+				sum.ByHuman++
+			}
 		}
 	}
 	return divs, sum

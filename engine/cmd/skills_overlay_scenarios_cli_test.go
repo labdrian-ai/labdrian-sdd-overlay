@@ -160,7 +160,7 @@ func TestABaselineSkillThatFailsTheHardLintIsAskedForAnApprovalByValidateAndAppr
 		t.Fatalf("approve: exit %d, stderr %q, want success with the finding as a warning", approved.code(), approved.stderr)
 	}
 	after := validate()
-	if after.code() != 0 || !strings.Contains(after.stdout, "global skill approvals verified (1 skills: 1 approved)") {
+	if after.code() != 0 || !strings.Contains(after.stdout, "global skill approvals verified (1 skills: 1 approved, 0 by an agent, 1 by a human)") {
 		t.Errorf("validate after approve: exit %d, stdout %q, stderr %q, want the skill approved by its record", after.code(), after.stdout, after.stderr)
 	}
 }
