@@ -176,7 +176,7 @@ func projectFile(w *installWorld, rel string) string {
 
 // ---- install -----------------------------------------------------------------------------
 
-func TestInstallCopiesTheSkillIntoBothRuntimesAndRecordsIt(t *testing.T) {
+func TestInstallCopiesTheSkillIntoTheProjectAndRecordsIt(t *testing.T) {
 	w := newInstallWorld(t, map[string]string{"SKILL.md": "# My Skill"})
 
 	res, err := w.install()
@@ -184,7 +184,7 @@ func TestInstallCopiesTheSkillIntoBothRuntimesAndRecordsIt(t *testing.T) {
 	if err != nil || outcomes(res) != "installed: my-skill" || res.ProjectID != "target-repo" || res.NoneAdmitted {
 		t.Fatalf("InstallProject = %+v, %v, want my-skill installed for target-repo", res, err)
 	}
-	for _, runtime := range []string{".claude", ".agents"} {
+	for _, runtime := range []string{".claude"} {
 		if got := projectFile(w, runtime+"/skills/my-skill/SKILL.md"); got != "# My Skill" {
 			t.Errorf("%s copy = %q", runtime, got)
 		}
@@ -218,7 +218,7 @@ func TestASourceThatMovedOnIsUpdated(t *testing.T) {
 
 	res, err := w.install()
 
-	if err != nil || outcomes(res) != "updated: my-skill" || projectFile(w, ".agents/skills/my-skill/SKILL.md") != "v2" {
+	if err != nil || outcomes(res) != "updated: my-skill" || projectFile(w, ".claude/skills/my-skill/SKILL.md") != "v2" {
 		t.Errorf("install = %+v, %v, want my-skill updated to v2", res, err)
 	}
 }
@@ -429,7 +429,7 @@ func (f *failingProject) Remove(name string) error {
 	return f.ProjectFS.Remove(name)
 }
 
-// install writes the skill into the two runtime directories and records it in the project lock,
+// install writes the skill into the runtime directory and records it in the project lock,
 // and into nothing else.
 func TestInstallWritesOnlyTheRuntimeDirectoriesAndTheLock(t *testing.T) {
 	w := newInstallWorld(t, map[string]string{"SKILL.md": "# My Skill", "references/guide.md": "g"})
@@ -440,8 +440,8 @@ func TestInstallWritesOnlyTheRuntimeDirectoriesAndTheLock(t *testing.T) {
 		if strings.HasSuffix(path, "/") {
 			continue
 		}
-		if !strings.HasPrefix(path, ".claude/skills/my-skill/") && !strings.HasPrefix(path, ".agents/skills/my-skill/") && path != skills.ProjectLockRelPath {
-			t.Errorf("install wrote %s, which is neither a runtime copy of the skill nor the lock", path)
+		if !strings.HasPrefix(path, ".claude/skills/my-skill/") && path != skills.ProjectLockRelPath {
+			t.Errorf("install wrote %s, which is neither a copy of the skill nor the lock", path)
 		}
 	}
 }
@@ -578,7 +578,7 @@ func TestAdoptAsksTheSameIdentityPortTheSameWay(t *testing.T) {
 	w := newInstallWorld(t, map[string]string{"SKILL.md": "S"})
 	port := &fakeIdentity{id: "target-repo", ok: true}
 	w.identity = port
-	for _, runtime := range []string{".claude", ".agents"} {
+	for _, runtime := range []string{".claude"} {
 		put(t, filepath.Join(w.root, runtime, "skills", "my-skill", "SKILL.md"), "S")
 	}
 
@@ -651,7 +651,7 @@ func TestInstallDoesNotProjectTheApprovalRecord(t *testing.T) {
 	if _, err := w.install(); err != nil {
 		t.Fatal(err)
 	}
-	for _, runtime := range []string{".claude", ".agents"} {
+	for _, runtime := range []string{".claude"} {
 		dir := filepath.Join(w.root, runtime, "skills", "my-skill")
 		if _, err := os.Stat(filepath.Join(dir, skills.ApprovalRecordName)); err == nil {
 			t.Errorf("%s: the approval record at the root of the skill was installed", runtime)
@@ -692,7 +692,7 @@ func (w *installWorld) handCopy(content string, runtimes ...string) {
 
 func TestAdoptTakesOwnershipOfAnExistingInstallAndThenInstallLeavesItBe(t *testing.T) {
 	w := newInstallWorld(t, map[string]string{"SKILL.md": "# my-skill\n"})
-	w.handCopy("# my-skill\n", ".claude", ".agents")
+	w.handCopy("# my-skill\n", ".claude")
 
 	_, err := w.install()
 	var refusal *PlanRefusal
@@ -712,22 +712,9 @@ func TestAdoptTakesOwnershipOfAnExistingInstallAndThenInstallLeavesItBe(t *testi
 	}
 }
 
-// A skill that is in one runtime only is adopted there, and the note says what is left for install.
-func TestAdoptNotesTheRuntimeThatDoesNotHaveTheSkill(t *testing.T) {
-	w := newInstallWorld(t, map[string]string{"SKILL.md": "# my-skill\n"})
-	w.handCopy("# my-skill\n", ".claude")
-
-	res, err := w.adopt()
-
-	want := []string{".agents/skills/my-skill is not installed; run `labdrian skills install --project-id target-repo` to add it"}
-	if err != nil || outcomes(res) != "adopted: my-skill" || strings.Join(res.Notes, "|") != want[0] {
-		t.Errorf("AdoptProject = %+v, %v, want my-skill adopted with the note %q", res, err, want)
-	}
-}
-
 func TestAdoptRefusesADifferingDirectoryNamingTheFileAndWritesNothing(t *testing.T) {
 	w := newInstallWorld(t, map[string]string{"SKILL.md": "# my-skill\n"})
-	w.handCopy("my own version\n", ".claude", ".agents")
+	w.handCopy("my own version\n", ".claude")
 	before := w.snapshot()
 
 	_, err := w.adopt()
@@ -746,7 +733,7 @@ func TestAdoptRefusesADifferingDirectoryNamingTheFileAndWritesNothing(t *testing
 
 func TestAdoptWritesTheLockAndNoSkillFile(t *testing.T) {
 	w := newInstallWorld(t, map[string]string{"SKILL.md": "# my-skill\n"})
-	w.handCopy("# my-skill\n", ".claude", ".agents")
+	w.handCopy("# my-skill\n", ".claude")
 	before := w.snapshot()
 
 	if _, err := w.adopt(); err != nil {

@@ -27,11 +27,9 @@ package main
 //     the JSON above with exit 0, and whatever goes wrong (input that cannot be
 //     read or decoded, a stdin that fails, an answer that cannot be written, a
 //     panic) the tool call goes through. This hook runs on every Bash and
-//     file-edit call, so it fails open, unlike the shaper clearance guard,
-//     which fails closed for its narrower markers. The one exception is input
+//     file-edit call, so it fails open. The one exception is input
 //     over the bound: the agent controls the length of its own command, so a
-//     call too large to be judged is denied (skills.ApproveGuardTooLarge),
-//     as the clearance guard denies it.
+//     call too large to be judged is denied (skills.ApproveGuardTooLarge).
 //
 // It reads no file, runs no subprocess, and makes no network call.
 

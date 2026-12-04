@@ -2,10 +2,10 @@
 $ skills list --registry <WORLD>/docs/01.yaml
 exit: 0
 --- stdout ---
-alpha	custom	overlay-only	claude,opencode
-beta	core	vendor-merge	claude,opencode,codex,pi
+alpha	custom	overlay-only	claude
+beta	core	vendor-merge	claude
 ext-one	external	overlay-only	claude
-tidy-notes	custom	overlay-only	claude,pi
+tidy-notes	custom	overlay-only	claude
 --- stderr ---
 warning: registry fields left unread: line 7: source.upstream has a value, which is left out
 
@@ -20,30 +20,30 @@ error: parsing registry: skills: entry "beta": source.upstream.owner must not be
 $ skills list --registry <WORLD>/docs/03.yaml
 exit: 0
 --- stdout ---
-alpha	custom	overlay-only	claude,opencode
-beta	core	vendor-merge	claude,opencode,codex,pi
+alpha	custom	overlay-only	claude
+beta	core	vendor-merge	claude
 ext-one	external	overlay-only	claude
-tidy-notes	custom	overlay-only	claude,pi
+tidy-notes	custom	overlay-only	claude
 --- stderr ---
-warning: registry fields left unread: line 34: source.ref is not a single value
+warning: registry fields left unread: line 30: source.ref is not a single value
 
 # source.repo with a block under it (an external source needs its repository)
 $ skills list --registry <WORLD>/docs/04.yaml
 exit: 1
 --- stdout ---
 --- stderr ---
-error: parsing registry: skills: entry "ext-one": source.repo is required when source.type is 'external' (line 31)
+error: parsing registry: skills: entry "ext-one": source.repo is required when source.type is 'external' (line 27)
 
 # lifecycle with a value (the value is left out, the block under it is read)
 $ skills list --registry <WORLD>/docs/05.yaml
 exit: 0
 --- stdout ---
-alpha	custom	overlay-only	claude,opencode
-beta	core	vendor-merge	claude,opencode,codex,pi
+alpha	custom	overlay-only	claude
+beta	core	vendor-merge	claude
 ext-one	external	overlay-only	claude
-tidy-notes	custom	overlay-only	claude,pi
+tidy-notes	custom	overlay-only	claude
 --- stderr ---
-warning: registry fields left unread: line 16: lifecycle has a value, which is left out
+warning: registry fields left unread: line 13: lifecycle has a value, which is left out
 
 # lifecycle.updateStrategy with a block under it (the domain refuses an entry with none)
 $ skills list --registry <WORLD>/docs/06.yaml

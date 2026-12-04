@@ -13,15 +13,11 @@ import (
 //
 // Where the document leaves a package open the choice is made here:
 //
-//   - runtime is an adapter: it holds the concrete runtime adapters (Claude, Codex,
-//     OpenCode, Pi, longterm-mem) and the registration of each, and reaches the
+//   - runtime is an adapter: it holds the concrete runtime adapters (Claude,
+//     longterm-mem) and the registration of each, and reaches the
 //     machine's files. runtime/core is its pure core, a domain package (H26): the
 //     Target vocabulary, the Adapter port, the Registry, the Config the composition
 //     root fills, and the prompt rules.
-//   - runtime/opencodeprompt is the pure half of the OpenCode adapter (H26): it derives
-//     the prompt config from the text of the contracts a ContractSource hands it,
-//     verifies a recorded one against the current one, and hashes it. The adapter reads
-//     the files; this package parses text.
 //   - pathguard, capability, projection, workflow and the like are domain
 //     packages because their pure half is the part that stays; the file system
 //     half is debt below.
@@ -29,8 +25,6 @@ import (
 //     adapters: infrastructure the domain reaches only through a port.
 //   - capability/presence is the adapter of the workflow's DependencyProber port:
 //     it stats files and the PATH, and capability itself stays pure.
-//   - shaper/fsadapter is the adapter of the shaper's file-facing ports: the
-//     ClearanceStore and the ContainedSource (H10).
 //   - reviewreceipt/fsstore is the adapter of the four ports of the review receipt
 //     capture (H12): the transaction stores found through gitprov, the receipts, the
 //     persisted receipts and the changes, all of them files.
@@ -54,16 +48,11 @@ import (
 //   - skills/memorycardcli adapts the read-only `memorycard list` verb to the CandidateSource port
 //     owned by skills and consumed by skills/app (C23 M10); it sorts rows into the two families
 //     through the domain and never writes memorycard.
-//   - execrunner is the adapter of the CommandRunner port the Pi adapter owns (H24): it looks a
-//     program up on the PATH and runs it with a fixed argument vector and a deadline. It is
-//     the one place in the module that starts the CLI of a runtime.
-//   - pipkg/gitsource is the adapter of the package builder's SourceRepo port (H25): it asks the
-//     git of the machine through a Runner (execrunner), under the environment and the deadline
-//     the composition root hands it. pipkg itself stays an adapter (it writes the package tree);
-//     the port is the part of it that is not the file system.
+//   - execrunner is the adapter of the command ports: it looks a program up on the PATH and runs it
+//     with a fixed argument vector and a deadline.
 //   - settings is a domain package (H27): the Document that merges and removes the hook entries of
 //     Claude Code's settings.json over bytes, and the helpers that say which families a decoded
-//     settings object holds. It imports guardmarkers and the pure standard library, no file.
+//     settings object holds. It imports the pure standard library, no file.
 //   - settings/settingsfile is the adapter of that model (H27): it reads and writes the file on
 //     atomicfile, and answers the HookInstaller port the Claude runtime adapter owns.
 //   - propagator/app holds the use case of `engine propagate` (H28): the pass that reads the
@@ -124,11 +113,9 @@ import (
 //   - gitobject is a domain package (H34): what a full git object name looks like (40 lowercase
 //     hex characters, or 64), which the workflow event that records a commit, the observation of a
 //     worktree by the git binary (gitprov) and the reader of a repository's files (gitfs) share, and
-//     its short form, the first 12 characters (Short), which review, the stop hook and the Pi package
-//     report (pipkg) write. Pure standard library.
+//     its short form, the first 12 characters (Short), which review and the stop hook write. Pure standard library.
 //   - fieldrule is a domain package (H34): the rules for the shape of one field of a versioned
-//     document that more than one record shares (today the string array of a Goal and of a Shaper
-//     handoff). Pure standard library.
+//     document that more than one record shares (today the string array of a Goal). Pure standard library.
 //   - reviewresult is a domain package (own-rdd T1): the contract of what the reviewer role returns, and
 //     the rules that refuse a reply (the candidate it echoes, its inspection, the paths it read, the enums,
 //     the ids and the proofs of its findings). It reads and writes no file and runs no git: the caller hands
@@ -147,29 +134,20 @@ import (
 //   - review/gitexec is the adapter of the Git port of review/app (own-rdd T2): it asks the git of the
 //     machine, through a Runner (execrunner), for the commits, the canonical diff, its paths and the
 //     worktree of a review, under an environment it scrubs of every GIT_* variable.
-//   - review/evidencesh is the adapter of the Classified port of review/app (S6, T4w): it runs the deployed
-//     evidence.sh reviewed-each through a Runner (execrunner) and reads one answer for each stored result.
 //   - review/fsstore is the adapter of the Results port of review/app (own-rdd T2): the directory
 //     odd/review-results/<feature>/ of a repository, walked without following a symlink and written on
 //     atomicfile, never over a file that is there.
 //   - review/analyzers is the adapter of the Analyzers port of review/app (own-rdd T6b3): it runs deadcode,
 //     staticcheck and shellcheck on a copy of a tree and returns the finding lines they print.
-//   - review/codexexec is the adapter of the Reviewer port of review/app (own-rdd T8b): it runs the reviewer
-//     through `codex exec --sandbox read-only` with the instructions of the deployed Codex agent file.
 //   - oddtask is a domain package (own-rdd T11): what the builder guard decides from, the Spec: line a builder
-//     prompt cites and the task lines, shaped marks and shaper Log entries of a feature document, and the pure
-//     rule that says whether the builder may be launched. It reads no file and runs no command.
+//     prompt cites and the unit rows of a work spec, and the pure rule that says whether the builder may be launched. It reads no file and runs no command.
 //   - oddtask/app is the use case of the builder guard (own-rdd T11): it joins the citation of a prompt, the
-//     feature document it names (the Documents port) and the decision of oddtask.
-//   - oddtask/fsdoc is the adapter of the Documents port of oddtask/app: it reads the feature document from the
+//     work spec it names (the Documents port) and the decision of oddtask.
+//   - oddtask/fsdoc is the adapter of the Documents port of oddtask/app: it reads the work spec from the
 //     file system, as a regular file that is not a link and is at most 8 MiB.
 //   - skillid is a leaf domain package (labdrian-orchestrator-opencode T60): the form of a skill id and the
 //     characters of a word that holds one, which gate and roles share. It imports nothing of the module.
-//   - workflow/app is the application layer of the workflow (own-rdd S19 b): the use case 'workflow open'
-//     composes the role chain log, workflow.Lifecycle and the binding use case, and writes none of their rules.
 //   - repotest is test support: the hand-made repositories the tests of gitfs and cmd share.
-//   - piguard is test support: the `pi` that refuses to run, put first on the PATH of a test
-//     run by a TestMain, so nothing started by accident reaches the real CLI.
 //   - testhome is test support: the home directory a test binary runs in, which the TestMain of a
 //     package that can reach a path derived from HOME enters, so nothing a test forgets to name is
 //     found in the machine of whoever runs it.
@@ -180,8 +158,7 @@ import (
 //     script and the checkout are, the environment of a run, the fixture repository with the branches the
 //     script merges and compares, programs of the test's own, and a run that keeps the two streams and the
 //     exit code apart), which the tests of installer and shelltest share.
-//   - installer, shelltest, capabilitytest, shaper/shapertest (the documents the shaper's
-//     tests share), reviewreceipt/receipttest (the review documents the receipt capture's
+//   - installer, shelltest, capabilitytest, reviewreceipt/receipttest (the review documents the receipt capture's
 //     tests share) and this guard (the module root) are test-only.
 var rings = map[string]archguard.Ring{
 	".":                         archguard.Support,
@@ -204,7 +181,6 @@ var rings = map[string]archguard.Ring{
 	"goal":                      archguard.Domain,
 	"hookwire":                  archguard.Adapter,
 	"installer":                 archguard.Support,
-	"guardmarkers":              archguard.Domain,
 	"jsonstrict":                archguard.Domain,
 	"memoryscope":               archguard.Domain,
 	"oddtask":                   archguard.Domain,
@@ -213,9 +189,6 @@ var rings = map[string]archguard.Ring{
 	"overlaytest":               archguard.Support,
 	"pathguard":                 archguard.Domain,
 	"pathguard/fsresolve":       archguard.Adapter,
-	"piguard":                   archguard.Support,
-	"pipkg":                     archguard.Adapter,
-	"pipkg/gitsource":           archguard.Adapter,
 	"projection":                archguard.Domain,
 	"projection/app":            archguard.Application,
 	"projection/fsstore":        archguard.Adapter,
@@ -228,9 +201,7 @@ var rings = map[string]archguard.Ring{
 	"review/analyzers":          archguard.Adapter,
 	"review/app":                archguard.Application,
 	"review/claudeprint":        archguard.Adapter,
-	"review/codexexec":          archguard.Adapter,
 	"review/fsstore":            archguard.Adapter,
-	"review/evidencesh":         archguard.Adapter,
 	"review/gitexec":            archguard.Adapter,
 	"reviewreceipt":             archguard.Domain,
 	"reviewreceipt/fsstore":     archguard.Adapter,
@@ -241,17 +212,12 @@ var rings = map[string]archguard.Ring{
 	"roles/filechain":           archguard.Adapter,
 	"runtime":                   archguard.Adapter,
 	"runtime/core":              archguard.Domain,
-	"runtime/opencodeprompt":    archguard.Domain,
 	"runtime/ownership":         archguard.Domain,
 	"runtime/ownership/app":     archguard.Application,
 	"runtime/ownership/fsstore": archguard.Adapter,
 	"settings":                  archguard.Domain,
 	"settings/settingsfile":     archguard.Adapter,
-	"settings/codexhooks":       archguard.Domain,
 	"sha256hex":                 archguard.Domain,
-	"shaper":                    archguard.Domain,
-	"shaper/fsadapter":          archguard.Adapter,
-	"shaper/shapertest":         archguard.Support,
 	"shelltest":                 archguard.Support,
 	"skillid":                   archguard.Domain,
 	"skills":                    archguard.Domain,
@@ -271,7 +237,6 @@ var rings = map[string]archguard.Ring{
 	"synctrigger/osproc":        archguard.Adapter,
 	"testhome":                  archguard.Support,
 	"workflow":                  archguard.Domain,
-	"workflow/app":              archguard.Application,
 	"workflow/filelog":          archguard.Adapter,
 	"workflowprofile":           archguard.Domain,
 }

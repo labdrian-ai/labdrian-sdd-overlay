@@ -26,7 +26,7 @@ const exemptReport = `{"checks":[{"command":"go test ./review/...","result":"pas
 // with the binding in the next free file of the feature. What it returns is what the command prints: where the file
 // is, its digest and the skeleton of the record of the chain.
 func TestExemptStoresTheExemptionWithTheBindingTheRiskAndTheReport(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	c := candidateOf(t, g)
 
 	got, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport))
@@ -69,11 +69,11 @@ func TestExemptStoresTheExemptionWithTheBindingTheRiskAndTheReport(t *testing.T)
 // no other way to get a diff. The questions more are the first parent of the head, because an exemption is for one
 // commit (own-rdd T4, L21), and then its message and trailers, because it declares its risk (own-rdd T6b5, S6 f).
 func TestExemptComputesTheBindingFromGitAsRecordDoes(t *testing.T) {
-	gExempt, storeExempt := newFakeGit(), newFakeResults()
+	gExempt, storeExempt := newFakeGitNone(), newFakeResults()
 	if _, err := app.New(gExempt, storeExempt).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport)); err != nil {
 		t.Fatalf("Exempt() error = %v, want nil", err)
 	}
-	gRecord, storeRecord := newFakeGit(), newFakeResults()
+	gRecord, storeRecord := newFakeGitNone(), newFakeResults()
 	if _, err := app.New(gRecord, storeRecord).Record("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "default", replyFor(t, candidateOf(t, gRecord))); err != nil {
 		t.Fatalf("setup: Record() error = %v", err)
 	}
@@ -102,7 +102,7 @@ func TestExemptRefusesAHeadWhoseTrailerFailsOrNamesAnItemAndStoresNothing(t *tes
 		{"trailers git cannot parse", func(g *fakeGit) { g.fail["Trailers"] = errors.New("boom") }, nil, "read the trailers of " + headSHA},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g, store := newFakeGit(), newFakeResults()
+			g, store := newFakeGitNone(), newFakeResults()
 			tc.setup(g)
 
 			_, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport))
@@ -118,7 +118,7 @@ func TestExemptRefusesAHeadWhoseTrailerFailsOrNamesAnItemAndStoresNothing(t *tes
 // The trailer is asked after the range is held to one commit and before anything is stored, so a range of several commits
 // is refused for that, whatever the trailer says.
 func TestExemptHoldsTheRangeToOneCommitBeforeAskingForTheTrailer(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	g.parents[headSHA] = otherSHA
 	g.declares(headSHA, "3")
 
@@ -134,7 +134,7 @@ func TestExemptHoldsTheRangeToOneCommitBeforeAskingForTheTrailer(t *testing.T) {
 func TestExemptAndCheckRefuseWhenGitCannotSayTheFirstParentOfTheHead(t *testing.T) {
 	broken := errors.New("git: not a repository")
 	t.Run("Exempt", func(t *testing.T) {
-		g, store := newFakeGit(), newFakeResults()
+		g, store := newFakeGitNone(), newFakeResults()
 		g.fail["Parent"] = broken
 
 		_, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport))
@@ -144,7 +144,7 @@ func TestExemptAndCheckRefuseWhenGitCannotSayTheFirstParentOfTheHead(t *testing.
 		}
 	})
 	t.Run("Check", func(t *testing.T) {
-		g, store := newFakeGit(), newFakeResults()
+		g, store := newFakeGitNone(), newFakeResults()
 		exempted(t, store, baseSHA, headSHA, 1)
 		g.fail["Parent"] = broken
 
@@ -159,7 +159,7 @@ func TestExemptAndCheckRefuseWhenGitCannotSayTheFirstParentOfTheHead(t *testing.
 // The three kinds of file of a head share one numbering: an exemption takes the next number after the results and
 // the verdicts the head already has, and nothing that is stored is changed.
 func TestExemptTakesTheNextFreeNumberAmongTheResultsTheVerdictsAndTheExemptionsOfTheHead(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	store.put("own-rdd", "222222222222-1.json", []byte("first launch"))
 	store.put("own-rdd", "222222222222-1.verifier.json", []byte("its verdict"))
 	store.put("own-rdd", "222222222222-2.exempt.json", []byte("an exemption"))
@@ -186,7 +186,7 @@ func TestExemptTakesTheNextFreeNumberAmongTheResultsTheVerdictsAndTheExemptionsO
 // Two writers racing for one number: the one that lost lists the directory again and takes the next, and the file
 // of the other writer is left as it is.
 func TestExemptTakesTheNextNumberWhenAnotherWriterTookItFirst(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	store.races = 1
 
 	got, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport))
@@ -205,7 +205,7 @@ func TestExemptTakesTheNextNumberWhenAnotherWriterTookItFirst(t *testing.T) {
 // A directory that never has a free number is an error, not a loop, and a file is never written over another:
 // sixteen tries, each one listing the directory again, and nothing stored.
 func TestExemptGivesUpWhenNoNumberStaysFreeAndWritesOverNothing(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	store.put("own-rdd", "222222222222-1.json", []byte("a result"))
 	store.fail["Create"] = app.ErrExists
 
@@ -237,7 +237,7 @@ func TestExemptRefusesADeclaredRiskThatIsNotNoneAndAsksNoOne(t *testing.T) {
 		{"7", review.ErrInvalidRisk}, {"1,1", review.ErrInvalidRisk}, {"1, 2", review.ErrInvalidRisk},
 	} {
 		t.Run(tc.risk, func(t *testing.T) {
-			g, store := newFakeGit(), newFakeResults()
+			g, store := newFakeGitNone(), newFakeResults()
 
 			_, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", tc.risk, []byte(exemptReport))
 
@@ -275,7 +275,7 @@ func TestExemptRefusesAReportThatIsMissingOrNotClearAndStoresNothing(t *testing.
 		{"a check that did not run", []byte(`{"checks":[{"command":"c","result":"not-run","output":"no toolchain"}]}`), reviewverdict.ErrNotClear},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g, store := newFakeGit(), newFakeResults()
+			g, store := newFakeGitNone(), newFakeResults()
 
 			_, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", tc.report)
 
@@ -300,7 +300,7 @@ func TestExemptRefusesAReportThatIsMissingOrNotClearAndStoresNothing(t *testing.
 // like any other (here a clear report with white space after it).
 func TestExemptBoundsTheReportLikeAReply(t *testing.T) {
 	over := []byte(strings.Repeat(" ", review.MaxReplyBytes+1))
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	_, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", over)
 	var refused *app.ReplyRefusedError
 	if !errors.As(err, &refused) || !errors.Is(err, review.ErrReplyTooLarge) {
@@ -314,7 +314,7 @@ func TestExemptBoundsTheReportLikeAReply(t *testing.T) {
 	if len(exact) != review.MaxReplyBytes {
 		t.Fatalf("setup: the report has %d bytes, want %d", len(exact), review.MaxReplyBytes)
 	}
-	g, store = newFakeGit(), newFakeResults()
+	g, store = newFakeGitNone(), newFakeResults()
 	got, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", exact)
 	if err != nil {
 		t.Fatalf("Exempt() error = %v, want nil for a report of exactly %d bytes", err, review.MaxReplyBytes)
@@ -338,7 +338,7 @@ func TestExemptRefusesAnUnsafeFeatureOrRevisionBeforeAskingAnyone(t *testing.T) 
 		{"an option as the head", "own-rdd", "HEAD~1", "--output=x", review.ErrInvalidRev},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g, store := newFakeGit(), newFakeResults()
+			g, store := newFakeGitNone(), newFakeResults()
 
 			_, err := app.New(g, store).Exempt("/work/wt/feature", tc.feature, tc.base, tc.head, "none", []byte(exemptReport))
 
@@ -369,7 +369,7 @@ func TestExemptReturnsWhatGitOrTheStoreCouldNotDo(t *testing.T) {
 		{"the store cannot create the file", "", "Create", 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g, store := newFakeGit(), newFakeResults()
+			g, store := newFakeGitNone(), newFakeResults()
 			if tc.failGit != "" {
 				g.fail[tc.failGit] = boom
 			}
@@ -392,7 +392,7 @@ func TestExemptReturnsWhatGitOrTheStoreCouldNotDo(t *testing.T) {
 // A store that published the exemption but could not flush its directory stored it all the same: Exempt answers
 // with what it stored and says the flush failed, instead of a failure a retry would answer with a second copy.
 func TestExemptReportsAnExemptionWhoseDirectoryWasNotFlushedAsStored(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	store.unflushed = fmt.Errorf("%w: sync: input/output error", app.ErrNotFlushed)
 
 	got, err := app.New(g, store).Exempt("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport))
@@ -414,7 +414,7 @@ func TestExemptReportsAnExemptionWhoseDirectoryWasNotFlushedAsStored(t *testing.
 // A result is still stored under its own name and in the next number of the head when the head already has an
 // exemption: the numbering is shared, and `review record` keeps writing <head12>-<n>.json.
 func TestRecordStillStoresAResultUnderItsOwnNameBesideAnExemption(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	store.put("own-rdd", "222222222222-1.exempt.json", []byte("an exemption"))
 
 	got, err := app.New(g, store).Record("/work/wt/feature", "own-rdd", "HEAD~1", "HEAD", "default", replyFor(t, candidateOf(t, g)))

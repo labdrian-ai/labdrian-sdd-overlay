@@ -34,11 +34,11 @@ cmd_capture() {
 
   # Validate single target (capture only supports one at a time)
   if [[ "$target_arg" == "all" ]]; then
-    die "capture does not support --target all. Specify a single target: claude, opencode, codex"
+    die "capture does not support --target all. Specify a single target: claude"
   fi
-  is_valid_target "$target_arg" || die "Unknown target: $target_arg. Valid: claude, opencode, codex, pi"
+  is_valid_target "$target_arg" || die "Unknown target: $target_arg. Valid: claude"
   is_copy_target "$target_arg" \
-    || die "capture does not support --target $target_arg (package target, no per-file copy source); capture only supports claude, opencode, codex"
+    || die "capture does not support --target $target_arg (no per-file copy source); capture only supports claude"
 
   local target_dir="${TARGET_PATHS[$target_arg]}"
 
@@ -119,7 +119,7 @@ cmd_capture() {
     local rel_path rr_src rr_dest src dest
     manifest_routes_load "$target_arg" managed
     while IFS=$'\t' read -r rel_path _ _ rr_src rr_dest; do
-      # Live path for the requested target; skip if not applicable (e.g. native agent + codex)
+      # Live path for the requested target; skip if not applicable (e.g. a native agent)
       [[ -z "$rr_dest" ]] && continue
 
       src="$rr_dest"
@@ -137,7 +137,6 @@ cmd_capture() {
 
   git add skills/
   test -d "$OVERLAY_DIR/agents" && git add agents/ || true
-  test -d "$OVERLAY_DIR/opencode" && git add opencode/ || true
   # Commit only if deployable tracked files have STAGED changes. `git diff --cached --quiet`
   # ignores unrelated untracked paths (.engram/, tui/) present on 'upstream'
   # that previously caused a doomed `git commit` (exit 1) stranding the tree.

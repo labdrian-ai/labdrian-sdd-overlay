@@ -15,15 +15,15 @@ func TestParseSyncCheckDashboard(t *testing.T) {
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0
 ACTION:claude: in sync with gentle-ai (healthy)
 
-=== sync-check: opencode ===
+=== sync-check: beta ===
   OVERLAY_NOT_DEPLOYED: skills/bar (live missing)
-VERDICT:opencode:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=NA
-ACTION:opencode: run 'labdrian apply --target opencode'
+VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=NA
+ACTION:beta: run 'labdrian apply --target beta'
 
-=== sync-check: codex ===
+=== sync-check: gamma ===
   UPSTREAM_CHANGED: skills/baz
-VERDICT:codex:UPSTREAM_CHANGED=3 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=5
-ACTION:codex: gentle-ai sync detected: run 'labdrian capture --target codex' then 'labdrian apply'
+VERDICT:gamma:UPSTREAM_CHANGED=3 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=5
+ACTION:gamma: gentle-ai sync detected: run 'labdrian capture --target gamma' then 'labdrian apply'
 `
 
 	verdicts := parseSyncCheck(sample)
@@ -37,8 +37,8 @@ ACTION:codex: gentle-ai sync detected: run 'labdrian capture --target codex' the
 		uc, ond, rbo int
 	}{
 		{"claude", domain.SyncHealthy, 0, 0, 0},
-		{"opencode", domain.SyncNeedsApply, 0, 2, domain.RepoBehindOriginNA},
-		{"codex", domain.SyncNeedsCapture, 3, 1, 5},
+		{"beta", domain.SyncNeedsApply, 0, 2, domain.RepoBehindOriginNA},
+		{"gamma", domain.SyncNeedsCapture, 3, 1, 5},
 	}
 
 	for i, w := range want {
@@ -72,10 +72,10 @@ func TestParseSyncCheckAgentFiles(t *testing.T) {
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1
 ACTION:claude: run 'labdrian apply --target claude'
 
-=== sync-check: opencode (/home/user/.config/opencode) ===
+=== sync-check: beta (/home/user/.config/beta) ===
   IN_SYNC: skills/bar
-VERDICT:opencode:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0
-ACTION:opencode: in sync with gentle-ai (healthy)
+VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0
+ACTION:beta: in sync with gentle-ai (healthy)
 `
 	verdicts := parseSyncCheck(sample)
 	if len(verdicts) != 2 {
@@ -98,9 +98,9 @@ ACTION:opencode: in sync with gentle-ai (healthy)
 	}
 
 	// skills/foo must NOT appear in AgentFiles (not an agents/ path).
-	opencodeV := verdicts[1]
-	if len(opencodeV.AgentFiles) != 0 {
-		t.Errorf("opencode: expected 0 agent file entries, got %d: %+v", len(opencodeV.AgentFiles), opencodeV.AgentFiles)
+	betaV := verdicts[1]
+	if len(betaV.AgentFiles) != 0 {
+		t.Errorf("beta: expected 0 agent file entries, got %d: %+v", len(betaV.AgentFiles), betaV.AgentFiles)
 	}
 }
 
@@ -146,13 +146,13 @@ func TestParseSyncCheck_ReleaseFields(t *testing.T) {
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=2 RECORDED_VERSION=v1.3.0 DIGEST_MATCH=no
 ACTION:claude: run 'labdrian apply --target claude' (release v1.4.0 available)
 
-=== sync-check: opencode ===
-VERDICT:opencode:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.4.0 DIGEST_MATCH=yes
-ACTION:opencode: in sync with gentle-ai at v1.4.0
+=== sync-check: beta ===
+VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.4.0 DIGEST_MATCH=yes
+ACTION:beta: in sync with gentle-ai at v1.4.0
 
-=== sync-check: codex ===
-VERDICT:codex:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=NA DIGEST_MATCH=NA
-ACTION:codex: run 'labdrian apply --target codex'
+=== sync-check: gamma ===
+VERDICT:gamma:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=NA DIGEST_MATCH=NA
+ACTION:gamma: run 'labdrian apply --target gamma'
 `
 	verdicts := parseSyncCheck(sample)
 	if len(verdicts) != 3 {
@@ -173,20 +173,20 @@ ACTION:codex: run 'labdrian apply --target codex'
 		t.Errorf("claude.Status = %d, want SyncNeedsApply (digest mismatch alone must classify as needs-apply, D2)", claude.Status)
 	}
 
-	opencode := verdicts[1]
-	if opencode.RepoBehindRelease != 0 {
-		t.Errorf("opencode.RepoBehindRelease = %d, want 0", opencode.RepoBehindRelease)
+	beta := verdicts[1]
+	if beta.RepoBehindRelease != 0 {
+		t.Errorf("beta.RepoBehindRelease = %d, want 0", beta.RepoBehindRelease)
 	}
-	if opencode.Status != domain.SyncHealthy {
-		t.Errorf("opencode.Status = %d, want SyncHealthy", opencode.Status)
+	if beta.Status != domain.SyncHealthy {
+		t.Errorf("beta.Status = %d, want SyncHealthy", beta.Status)
 	}
 
-	codex := verdicts[2]
-	if codex.RepoBehindRelease != domain.RepoBehindOriginNA {
-		t.Errorf("codex.RepoBehindRelease = %d, want RepoBehindOriginNA (NA parsing)", codex.RepoBehindRelease)
+	gamma := verdicts[2]
+	if gamma.RepoBehindRelease != domain.RepoBehindOriginNA {
+		t.Errorf("gamma.RepoBehindRelease = %d, want RepoBehindOriginNA (NA parsing)", gamma.RepoBehindRelease)
 	}
-	if codex.RecordedVersion != "NA" || codex.DigestMatch != "NA" {
-		t.Errorf("codex RecordedVersion/DigestMatch = %q/%q, want NA/NA (never deployed)", codex.RecordedVersion, codex.DigestMatch)
+	if gamma.RecordedVersion != "NA" || gamma.DigestMatch != "NA" {
+		t.Errorf("gamma RecordedVersion/DigestMatch = %q/%q, want NA/NA (never deployed)", gamma.RecordedVersion, gamma.DigestMatch)
 	}
 }
 

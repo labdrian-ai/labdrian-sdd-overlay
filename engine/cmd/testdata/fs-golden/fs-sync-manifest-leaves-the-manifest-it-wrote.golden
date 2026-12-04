@@ -8,7 +8,7 @@ sync-manifest: 3 added, 0 dropped, 0 retagged
 --- state of . ---
 .skills.registry.yaml.lock mask 0 e3b0c44298fc
 overlay.manifest 0600 117 2727dc2e4300
-skills.registry.yaml 0644 1016 6f05a223aa1f
+skills.registry.yaml 0644 936 fe0a123c4f08
 skills/
 skills/alpha/
 skills/alpha/.approval.json 0644 194 dfc68bfd3baf
@@ -32,7 +32,7 @@ overlay.manifest already in sync
 --- state of . ---
 .skills.registry.yaml.lock mask 0 e3b0c44298fc
 overlay.manifest 0600 117 2727dc2e4300
-skills.registry.yaml 0644 1016 6f05a223aa1f
+skills.registry.yaml 0644 936 fe0a123c4f08
 skills/
 skills/alpha/
 skills/alpha/.approval.json 0644 194 dfc68bfd3baf
@@ -57,7 +57,7 @@ sync-manifest: 0 added, 1 dropped, 0 retagged
 .skills.registry.yaml.lock mask 0 e3b0c44298fc
 overlay.manifest 0600 140 24c224b4c90e
 real.manifest 0644 161 30af90a42674
-skills.registry.yaml 0644 1016 6f05a223aa1f
+skills.registry.yaml 0644 936 fe0a123c4f08
 skills/
 skills/alpha/
 skills/alpha/.approval.json 0644 194 dfc68bfd3baf

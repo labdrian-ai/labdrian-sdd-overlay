@@ -1,8 +1,7 @@
 // Package register implements ownership-tagged, byte-preserving edits to
 // the MCP configuration files longterm-mem itself does not own: Claude
-// Code's and opencode's JSON configs (mcpServers/mcp), and codex's TOML
-// config (mcp_servers) (D9; R-016/R-017/R-018). Every writer here edits
-// only the exact byte span of the member/section it owns, rather than
+// Code's JSON config (mcpServers) (D9; R-016). The writer here edits
+// only the exact byte span of the member it owns, rather than
 // decoding and re-encoding the whole document: a decode-re-encode round
 // trip would silently reorder keys, reformat whitespace, and drop
 // anything the parser doesn't model (e.g. comments), rewriting a file a
@@ -27,7 +26,7 @@
 //   - entryOwned: is the entry currently on disk the one this call is
 //     about to write, compared through the canonical ownership
 //     fingerprint (ownership.go: key order and insignificant whitespace
-//     dropped for JSON, trailing newlines trimmed for TOML)? Only
+//     dropped)? Only
 //     longterm-mem produces that entry, so this re-derives ownership when
 //     the record is gone — and it answers exactly as engine/runtime's
 //     read-only adapter does about the same file, which is the point.
@@ -52,7 +51,7 @@
 //
 // This is the single source of truth for what "installed"/"stale"/
 // "conflict" mean everywhere those words are used across this package's
-// three writers (claude.go, opencode.go, codex.go) AND across
+// writer (claude.go) AND across
 // engine/runtime's independent, read-only `doctor`/`status` reporting
 // (LongtermMemAdapter, a separate Go module per D4 — it does not import
 // this package, but re-derives the same three-boolean state from its own

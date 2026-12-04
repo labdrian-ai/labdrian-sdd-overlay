@@ -7,10 +7,10 @@ type TargetKind string
 
 const (
 	// KindCopy targets receive individual files copied into a directory
-	// (claude, opencode, codex today). Actions that work file by file, such as
+	// (claude today). Actions that work file by file, such as
 	// capture and restore, only apply to these.
 	KindCopy TargetKind = "copy"
-	// KindPackage targets are built and installed as a whole package (pi
+	// KindPackage targets are built and installed as a whole package (none
 	// today); the backend refuses the file-by-file actions for them.
 	KindPackage TargetKind = "package"
 )

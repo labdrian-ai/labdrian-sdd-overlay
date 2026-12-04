@@ -53,7 +53,7 @@ func kinds(q app.Question) []review.Missing { return lacks(q) }
 // need alone in the store: the sweeper of a sweep that fired.
 func TestStopAsksANeedThatAppearsLaterForTheSameCommitInTheSameSession(t *testing.T) {
 	g, store := branchWorld()
-	g.declares(headSHA, "none")
+	g.declares(headSHA, "3")
 	asked := newFakeAsked()
 	service := app.New(g, store).WithAsked(asked)
 
@@ -99,7 +99,7 @@ func TestStopAsksANeedThatAppearsLaterForTheSameCommitInTheSameSession(t *testin
 // A need already asked is not asked again while the commit misses it, even when the other needs are gone.
 func TestStopDoesNotAskAgainANeedAlreadyAsked(t *testing.T) {
 	g, store := branchWorld()
-	g.declares(headSHA, "none")
+	g.declares(headSHA, "3")
 	asked := newFakeAsked()
 	service := app.New(g, store).WithAsked(asked)
 	if r, err := service.Stop(evidenceDir, "session-1", false); err != nil || !r.Block {

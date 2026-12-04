@@ -8,8 +8,6 @@ import (
 	"io"
 	"strings"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/execrunner"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/pipkg"
 	runtimepkg "github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime"
 	runtimecore "github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings/settingsfile"
@@ -18,7 +16,7 @@ import (
 // runRuntime implements the 'runtime <action>' subcommand.
 // Supported actions: status, install, update, uninstall.
 func runRuntime(p process, d deps, args []string) {
-	runRuntimeCore(d, execrunner.New(), newPipkgSource(d.environment()), args, p.stdout, p.stderr, p.exit)
+	runRuntimeCore(d, args, p.stdout, p.stderr, p.exit)
 }
 
 // componentRuntimeParity and componentLongtermMem are the two values
@@ -30,15 +28,12 @@ const (
 	componentOwnerRules    = "owner-rules"
 )
 
-// runRuntimeCore is the testable core for the 'runtime' subcommand. commands is how the Pi
-// adapter starts the `pi` CLI: the process adapter in the program, a fake in a test, so no test of
-// the command can reach a real `pi`. source is how the Pi package builder asks git about the
-// overlay: the git of the machine in the program, pipkg.NoRepository in a test.
-func runRuntimeCore(d deps, commands runtimepkg.CommandRunner, source pipkg.SourceRepo, args []string, stdout io.Writer, stderr io.Writer, exit func(int)) {
+// runRuntimeCore is the testable core for the 'runtime' subcommand.
+func runRuntimeCore(d deps, args []string, stdout io.Writer, stderr io.Writer, exit func(int)) {
 	// capabilities is declarative and read-only: it never constructs an
 	// adapter, resolves a config root, or reads HOME, so it is dispatched
 	// before the lifecycle flags are parsed and shares none of their
-	// defaults (its --target defaults to all, not opencode).
+	// defaults (its --target defaults to all).
 	if len(args) > 0 && args[0] == "capabilities" {
 		runRuntimeCapabilities(args[1:], stdout, stderr, exit)
 		return
@@ -50,7 +45,7 @@ func runRuntimeCore(d deps, commands runtimepkg.CommandRunner, source pipkg.Sour
 		return
 	}
 
-	registry, err := newRuntimeRegistry(newWarningRegistryRepository(stderr), settingsfile.Installer{}, commands, source, pipkgOptionsFromEnv(d.env))
+	registry, err := newRuntimeRegistry(settingsfile.Installer{})
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		exit(1)
@@ -89,10 +84,7 @@ func runRuntimeCore(d deps, commands runtimepkg.CommandRunner, source pipkg.Sour
 		return
 	}
 
-	// Each target acts and is reported before the next one acts. Pi has a real Status(), so it is
-	// reported and aggregated like every other target: an honestly unsupported Pi fails
-	// `status --target all` just as an honestly unsupported claude, opencode or codex would
-	// (W-03 -- there is no "Pi is exempt" status-only carve-out). What fails a run is
+	// Each target acts and is reported before the next one acts. What fails a run is
 	// runtimecore.AggregateStatus's.
 	results := make([]runtimecore.LifecycleResult, 0, len(adapters))
 	for _, adapter := range adapters {
@@ -109,7 +101,7 @@ func runRuntimeCore(d deps, commands runtimepkg.CommandRunner, source pipkg.Sour
 }
 
 // runLongtermMemComponent runs the action of 'runtime --component longterm-mem': one component
-// that spans claude, opencode and codex, acted on as a whole and not as a target of the registry.
+// that is acted on as a whole and not as a target of the registry.
 func runLongtermMemComponent(opts runtimeOptions, cfg runtimecore.Config, stdout, stderr io.Writer, exit func(int)) {
 	// D4 parse-time refusal: update is rejected here, BEFORE any
 	// LongtermMemAdapter is even constructed — never after running one
@@ -187,7 +179,7 @@ func parseRuntimeArgs(args []string, registry *runtimecore.Registry) (runtimeOpt
 		return runtimeOptions{}, fmt.Errorf("error: runtime requires an action: status | install | update | uninstall | capabilities")
 	}
 
-	opts := runtimeOptions{Target: runtimecore.TargetOpenCode, Component: componentRuntimeParity}
+	opts := runtimeOptions{Target: runtimecore.TargetClaude, Component: componentRuntimeParity}
 	for i := 1; i < len(args); i++ {
 		a := args[i]
 		switch a {

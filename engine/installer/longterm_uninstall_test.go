@@ -92,10 +92,10 @@ func TestStatusUninstall_SkipBuildStep(t *testing.T) {
 	t.Run("UninstallSingleTargetSkipsBuildAndLeavesBinaryInPlace", func(t *testing.T) {
 		stateDir := t.TempDir()
 		binPath, before := placeDummyBinary(t, stateDir)
-		// This is the dangerous case: opencode and codex are still tracked
+		// This is the dangerous case: zedit and vimrc are still tracked
 		// installed. Uninstalling only claude must never remove a binary
 		// those still-installed targets depend on.
-		trackFile := seedInstalledTargets(t, stateDir, "claude\nopencode\ncodex\n")
+		trackFile := seedInstalledTargets(t, stateDir, "claude\nzedit\nvimrc\n")
 
 		out, err := overlaytest.Combined(t, overlay, newEnv(t, stateDir), "", "longterm-mem", "uninstall", "--target", "claude")
 		if err != nil {
@@ -111,7 +111,7 @@ func TestStatusUninstall_SkipBuildStep(t *testing.T) {
 		if strings.Contains(string(remaining), "claude") {
 			t.Errorf("expected 'claude' removed from tracked installed targets, got: %q", remaining)
 		}
-		for _, want := range []string{"opencode", "codex"} {
+		for _, want := range []string{"zedit", "vimrc"} {
 			if !strings.Contains(string(remaining), want) {
 				t.Errorf("expected %q to remain tracked installed, got: %q", want, remaining)
 			}
@@ -121,13 +121,13 @@ func TestStatusUninstall_SkipBuildStep(t *testing.T) {
 	t.Run("UninstallLastTargetRemovesBinary", func(t *testing.T) {
 		stateDir := t.TempDir()
 		binPath, _ := placeDummyBinary(t, stateDir)
-		// Only codex remains tracked — uninstalling it leaves ZERO
+		// Only claude remains tracked — uninstalling it leaves ZERO
 		// install-state targets, which must remove the binary (D4/10b.5).
-		seedInstalledTargets(t, stateDir, "codex\n")
+		seedInstalledTargets(t, stateDir, "claude\n")
 
-		out, err := overlaytest.Combined(t, overlay, newEnv(t, stateDir), "", "longterm-mem", "uninstall", "--target", "codex")
+		out, err := overlaytest.Combined(t, overlay, newEnv(t, stateDir), "", "longterm-mem", "uninstall", "--target", "claude")
 		if err != nil {
-			t.Fatalf("longterm-mem uninstall --target codex failed: %v\noutput:\n%s", err, out)
+			t.Fatalf("longterm-mem uninstall --target claude failed: %v\noutput:\n%s", err, out)
 		}
 
 		if _, statErr := os.Stat(binPath); statErr == nil {
@@ -407,109 +407,6 @@ func TestUninstall_VersionSkewStillConverges(t *testing.T) {
 	}
 	if strings.Contains(string(tracked), "claude") {
 		t.Errorf("claude stayed tracked, so the run can never finish; got: %q", tracked)
-	}
-}
-
-// TestUninstall_PurgeForcesRemovalWithAnotherTargetStillTracked pins
-// SUGGESTION-4's first half: --purge is the documented rollback procedure
-// (design.md:60) and the one path that can orphan an MCP entry. Uninstalling
-// only claude with --purge must still force removal of the shared binary
-// and the engine-owned registration record even though opencode remains
-// installed and tracked — exactly the state in which --purge orphans an
-// entry on purpose. opencode's own MCP entry is left untouched (its target
-// was never named, so unregister never ran for it), but its bash-level
-// tracking is wiped along with claude's by the same rm -f, so a later
-// `uninstall --target opencode` would find nothing to do even though
-// opencode's runtime config still carries the entry.
-func TestUninstall_PurgeForcesRemovalWithAnotherTargetStillTracked(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping integration test in -short mode")
-	}
-
-	overlay := overlaytest.Script(t)
-	overlayDir := overlaytest.RepoRoot(t)
-	home := t.TempDir()
-	stateDir := t.TempDir()
-	env := buildEnv(t, home, overlayDir, stateDir)
-
-	claudeConfig := filepath.Join(home, ".claude.json")
-	if err := os.WriteFile(claudeConfig, []byte(`{"mcpServers":{}}`), 0o600); err != nil {
-		t.Fatalf("seed .claude.json: %v", err)
-	}
-	opencodeConfigDir := filepath.Join(home, ".config", "opencode")
-	if err := os.MkdirAll(opencodeConfigDir, 0o755); err != nil {
-		t.Fatalf("mkdir opencode config dir: %v", err)
-	}
-	opencodeConfig := filepath.Join(opencodeConfigDir, "opencode.json")
-	if err := os.WriteFile(opencodeConfig, []byte(`{"mcp":{}}`), 0o600); err != nil {
-		t.Fatalf("seed opencode.json: %v", err)
-	}
-
-	// Two real installs, both real registrations: register cannot create a
-	// runtime's config file from nothing (it only edits an existing one),
-	// so opencode.json above must exist before this call for opencode to
-	// end up with a real, ownership-tagged entry.
-	for _, target := range []string{"claude", "opencode"} {
-		out, err := overlaytest.Combined(t, overlay, env, "", "longterm-mem", "install", "--target", target)
-		if err != nil {
-			t.Fatalf("install --target %s failed: %v\noutput:\n%s", target, err, out)
-		}
-	}
-
-	opencodeBefore, err := os.ReadFile(opencodeConfig)
-	if err != nil {
-		t.Fatalf("read opencode.json after install: %v", err)
-	}
-	if !strings.Contains(string(opencodeBefore), `"longterm-mem"`) {
-		t.Fatalf("expected opencode.json to carry the longterm-mem entry after install, got: %q", opencodeBefore)
-	}
-
-	trackFile := filepath.Join(stateDir, "longterm-mem", "installed-targets")
-	trackedBefore, err := os.ReadFile(trackFile)
-	if err != nil {
-		t.Fatalf("read tracking file after install: %v", err)
-	}
-	for _, want := range []string{"claude", "opencode"} {
-		if !strings.Contains(string(trackedBefore), want) {
-			t.Fatalf("expected %q tracked as installed before uninstall, got: %q", want, trackedBefore)
-		}
-	}
-
-	binPath := filepath.Join(stateDir, "bin", "longterm-mem")
-	regPath := filepath.Join(stateDir, "longterm-mem-registration.json")
-	if _, statErr := os.Stat(regPath); statErr != nil {
-		t.Fatalf("expected engine registration record at %s after install: %v", regPath, statErr)
-	}
-
-	uninstallOut, err := overlaytest.Combined(t, overlay, env, "", "longterm-mem", "uninstall", "--target", "claude", "--purge")
-	if err != nil {
-		t.Fatalf("uninstall --target claude --purge failed: %v\noutput:\n%s", err, uninstallOut)
-	}
-
-	if _, statErr := os.Stat(binPath); !os.IsNotExist(statErr) {
-		t.Errorf("expected --purge to remove the shared binary even though opencode remains installed; stat err=%v", statErr)
-	}
-	if _, statErr := os.Stat(regPath); !os.IsNotExist(statErr) {
-		t.Errorf("expected --purge to remove the engine registration record even though opencode remains installed; stat err=%v", statErr)
-	}
-	if _, statErr := os.Stat(trackFile); !os.IsNotExist(statErr) {
-		t.Errorf("expected --purge to clear the bash-level tracking file entirely (rm -f), orphaning opencode's tracking too; stat err=%v", statErr)
-	}
-
-	opencodeAfter, err := os.ReadFile(opencodeConfig)
-	if err != nil {
-		t.Fatalf("read opencode.json after purge: %v", err)
-	}
-	if !strings.Contains(string(opencodeAfter), `"longterm-mem"`) {
-		t.Errorf("expected opencode's own MCP entry to be left behind (orphaned) by --target claude --purge, got: %q", opencodeAfter)
-	}
-
-	claudeAfter, err := os.ReadFile(claudeConfig)
-	if err != nil {
-		t.Fatalf("read .claude.json after purge: %v", err)
-	}
-	if strings.Contains(string(claudeAfter), `"longterm-mem"`) {
-		t.Errorf("expected claude's own entry actually unregistered by --target claude --purge, got: %q", claudeAfter)
 	}
 }
 

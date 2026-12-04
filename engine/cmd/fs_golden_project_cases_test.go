@@ -46,7 +46,6 @@ func fsProjectCases() []registryGoldenCase {
 					w.remove("demo/.claude/skills/tidy-notes/SKILL.md")
 					w.symlink("../../../../outside/real.md", "demo/.claude/skills/tidy-notes/SKILL.md")
 				}},
-				{".agents is a link to a directory inside the project", func() { w.mkdir("demo/elsewhere"); w.symlink("elsewhere", "demo/.agents") }},
 				{".claude is a dangling link", func() { w.symlink("nowhere", "demo/.claude") }},
 				{".claude is a link to itself", func() { w.symlink(".claude", "demo/.claude") }},
 			}
@@ -87,11 +86,6 @@ func fsProjectCases() []registryGoldenCase {
 			}{
 				{"the project directory cannot be written to", func() { w.chmod("demo", 0o555) }},
 				{".claude cannot be written to", func() { w.mkdir("demo/.claude"); w.chmod("demo/.claude", 0o555) }},
-				{".agents cannot be written to, after .claude was", func() { w.mkdir("demo/.agents"); w.chmod("demo/.agents", 0o555) }},
-				{"the skill directory of the second target cannot be written to", func() {
-					w.mkdir("demo/.agents/skills/tidy-notes")
-					w.chmod("demo/.agents/skills/tidy-notes", 0o555)
-				}},
 				{"the project lock cannot be read", func() {
 					w.putMode("demo/.labdrian/procedural-skills.lock.json", "{}\n", 0o000)
 				}},

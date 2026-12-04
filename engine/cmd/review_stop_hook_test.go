@@ -27,13 +27,11 @@ import (
 // that keeps its features: the repository an agent stops in after it worked on a branch.
 type stopWorld struct {
 	*reviewWorld
-	home string // the state home the hook keeps its questions in
-	// userHome is the HOME the hook finds the deployed evidence store under; empty leaves HOME unset (useHome).
-	userHome string
-	c3, c4   string // the two commits of the branch, oldest first; the branch was made on w.head
+	home   string // the state home the hook keeps its questions in
+	c3, c4 string // the two commits of the branch, oldest first; the branch was made on w.head
 }
 
-// newStopWorld is the world where each commit of the branch carries the trailer Risk: none and a clean sweep, so it lacks
+// newStopWorld is the world where each commit of the branch carries the trailer Risk: 3 and a clean sweep, so it lacks
 // only its review (T6b6b).
 func newStopWorld(t *testing.T) *stopWorld {
 	t.Helper()
@@ -53,7 +51,7 @@ func newStopWorldWith(t *testing.T, before func(s *stopWorld)) *stopWorld {
 	if before != nil {
 		before(s)
 	}
-	overlaytest.WriteFile(t, w.root, "odd/tasks/own-rdd.md", "# own-rdd\n")
+	overlaytest.WriteFile(t, w.root, "odd/review-results/README.md", "# own-rdd\n")
 	return s
 }
 
@@ -104,21 +102,20 @@ func (s *stopWorld) requireReason(session, reason string) {
 func blockReasonOf(head, base string, lines ...string) string {
 	return "Commit " + head + " of branch feature/stop has unfinished review steps. Before you stop, for that commit alone (base " + base + "):\n\n" +
 		strings.Join(lines, "\n") + "\n\n" +
-		"<feature> is the feature whose odd/tasks/<feature>.md holds the task of the commit. A record counts once it is stored and binds the commit, " +
+		"<feature> is the work whose docs/playbook/works/<feature>/spec.md holds the unit of the commit. A record counts once it is stored and binds the commit, " +
 		"whatever its outcome; 'labdrian review check' judges the outcome. The stop hook asks for each thing a commit misses once for each session and commit."
 }
 
 const (
 	riskLineNoTrailer = `- Risk: it has no "Risk:" trailer in the final trailer block of its message. End the commit message with a final trailer block that holds the one line "Risk: none" or "Risk: <items>" (for example "Risk: 3,5"); when the commit is HEAD: git commit --amend --trailer "Risk: <none|items>". The rest of what the commit needs is asked once it declares its risk.`
-	exemptClause      = `; or, since the commit declares Risk: none, 'labdrian review exempt --risk none' it`
 )
 
 func sweepLine(base, head string) string {
 	return "- Sweep: labdrian review sweep --feature <feature> --base " + base + " --head " + head
 }
 
-func reviewLine(base, head, clause string) string {
-	return "- Review: labdrian review bind --base " + base + " --head " + head + ", then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it" + clause
+func reviewLine(base, head string) string {
+	return "- Review: labdrian review bind --base " + base + " --head " + head + ", then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it"
 }
 
 // hookDeps is the deps the hook runs over: the working directory of the world, the environment of its git and the state
@@ -128,9 +125,6 @@ func (s *stopWorld) hookDeps() deps {
 	d.getwd = func() (string, error) { return s.cwd, nil }
 	d.environ = goldenEnvironment
 	vars := map[string]string{"XDG_STATE_HOME": s.home}
-	if s.userHome != "" {
-		vars["HOME"] = s.userHome
-	}
 	d.getenv = environmentOf(vars)
 	return d
 }
@@ -216,7 +210,7 @@ func TestReviewStopHookBlocksAStopWhoseNextCommitHasNoReview(t *testing.T) {
 	if strings.Contains(reason, s.c4) {
 		t.Errorf("the reason is %q, want it to ask for the next commit only, and not name the later %s", reason, s.c4)
 	}
-	for _, want := range []string{"feature/stop", "labdrian review record", "labdrian review verify", "labdrian review exempt", "once for each session and commit"} {
+	for _, want := range []string{"feature/stop", "labdrian review record", "labdrian review verify", "once for each session and commit"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("the reason is %q, want it to say %q", reason, want)
 		}
@@ -260,7 +254,8 @@ func TestReviewStopHookAsksTheSweeperOfACommitInTheSameSessionOnceItsSweepFires(
 		t.Fatalf("the first reason is %q, want it to ask for %s", reason, s.c3)
 	}
 
-	// The task document is untracked, so T3 fires.
+	// A note is untracked, so T3 fires.
+	overlaytest.WriteFile(t, s.root, "notes.txt", "a note\n")
 	stdout, stderr, exits := s.sweepRun(t.TempDir(), "", "sweep", "--feature", "own-rdd", "--base", s.head, "--head", s.c3)
 	if !equalInts(exits, []int{0}) || decodeSwept(t, stdout).Outcome != "fired" {
 		t.Fatalf("setup: review sweep exit calls = %v, stdout = %q, stderr = %q; want [0] and a fired sweep", exits, stdout, stderr)
@@ -285,10 +280,10 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head, riskLineNoTrailer, sweepLine(s.head, s.c3)))
 	})
-	t.Run("a head with Risk: none and no sweep", func(t *testing.T) {
+	t.Run("a head with a risk item and no sweep", func(t *testing.T) {
 		s := newStopWorldWith(t, nil)
 
-		s.requireReason("s1", blockReasonOf(s.c3, s.head, sweepLine(s.head, s.c3), reviewLine(s.head, s.c3, exemptClause)))
+		s.requireReason("s1", blockReasonOf(s.c3, s.head, sweepLine(s.head, s.c3), reviewLine(s.head, s.c3)))
 	})
 	t.Run("a head whose sweep fired and has no sweeper record", func(t *testing.T) {
 		s := newStopWorldWith(t, func(s *stopWorld) {
@@ -305,22 +300,21 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head,
 			"- Sweeper: the sweep record "+record+" fired; launch the sweeper with its candidates, then: labdrian review record --role sweeper --feature <feature> --base "+s.head+" --head "+s.c3,
-			reviewLine(s.head, s.c3, exemptClause)))
+			reviewLine(s.head, s.c3)))
 	})
-	t.Run("a head declaring Risk: 3,5 with a clean sweep", func(t *testing.T) {
+	t.Run("a head declaring Risk: 3,5 with a clean sweep asks only for its review", func(t *testing.T) {
 		s := newStopWorldWith(t, func(s *stopWorld) {
 			s.recommit("Risk: 3,5")
 			s.sweepAll()
 		})
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head,
-			"- Polisher: the commit declares Risk: 3,5; launch the polisher judges on the commit and record each: labdrian review record --role polisher --feature <feature> --base "+s.head+" --head "+s.c3,
-			reviewLine(s.head, s.c3, "")))
+			reviewLine(s.head, s.c3)))
 	})
 	t.Run("a head with everything but its review", func(t *testing.T) {
 		s := newStopWorld(t)
 
-		s.requireReason("s1", blockReasonOf(s.c3, s.head, reviewLine(s.head, s.c3, exemptClause)))
+		s.requireReason("s1", blockReasonOf(s.c3, s.head, reviewLine(s.head, s.c3)))
 	})
 }
 
@@ -329,7 +323,7 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 func TestReviewStopHookNeverAsksAPassiveCommit(t *testing.T) {
 	s := newStopWorld(t)
 	s.recordRange(s.head, s.c4)
-	s.git("add", "odd/tasks/own-rdd.md")
+	s.git("add", "odd/review-results/README.md")
 	s.git("commit", "-q", "-m", "docs", "-m", "Risk: none")
 
 	s.allowed("s1")
@@ -342,7 +336,7 @@ func TestReviewStopHookNeverAsksAPassiveCommit(t *testing.T) {
 func TestReviewStopHookNeverAsksAPassiveCommitBelowAnUnreviewedOne(t *testing.T) {
 	s := newStopWorldWith(t, func(s *stopWorld) {
 		s.git("reset", "-q", "--hard", s.head)
-		overlaytest.WriteFile(s.t, s.root, "odd/tasks/own-rdd.md", "# own-rdd\n")
+		overlaytest.WriteFile(s.t, s.root, "odd/review-results/README.md", "# own-rdd\n")
 		s.git("add", "-A")
 		s.git("commit", "-q", "-m", "docs", "-m", "Risk: none")
 		s.c3 = s.name("HEAD")
@@ -353,7 +347,7 @@ func TestReviewStopHookNeverAsksAPassiveCommitBelowAnUnreviewedOne(t *testing.T)
 		}
 	})
 
-	s.requireReason("s1", blockReasonOf(s.c4, s.c3, reviewLine(s.c3, s.c4, exemptClause)))
+	s.requireReason("s1", blockReasonOf(s.c4, s.c3, reviewLine(s.c3, s.c4)))
 
 	if got, want := s.asked("s1"), []string{s.c3[:12] + "-" + s.c4[:12] + "-review"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("the hook remembers %v, want %v", got, want)
@@ -376,7 +370,7 @@ func TestStopHookDoesNotAskAStackedBranchForItsParentsCommits(t *testing.T) {
 		w.git("commit", "-q", "-m", "p1")
 		parent := w.name("HEAD")
 		w.git(append([]string{"switch", "-q", "-c", "feature/stop"}, switchArgs...)...)
-		overlaytest.WriteFile(t, w.root, "odd/tasks/own-rdd.md", "# own-rdd\n")
+		overlaytest.WriteFile(t, w.root, "odd/review-results/README.md", "# own-rdd\n")
 		w.git("add", "-A")
 		w.git("commit", "-q", "-m", "docs", "-m", "Risk: none")
 		return &stopWorld{reviewWorld: w, home: t.TempDir()}, parent
@@ -475,7 +469,7 @@ func TestReviewStopHookAllowsAStopWhenAReviewReachesTheLastCommit(t *testing.T) 
 
 // A head cleared by an exemption counts as reviewed.
 func TestReviewStopHookCountsAnExemptionAsAReview(t *testing.T) {
-	s := newStopWorld(t)
+	s := newStopWorldWith(t, func(s *stopWorld) { s.recommit("Risk: none") }) // an exemption binds only a Risk: none commit
 	if _, stderr, exits := s.exemptRange(s.head, s.c3); !equalInts(exits, []int{0}) {
 		t.Fatalf("setup: review exempt exit calls = %v, stderr = %q; want [0]", exits, stderr)
 	}
@@ -485,10 +479,9 @@ func TestReviewStopHookCountsAnExemptionAsAReview(t *testing.T) {
 	if want := bindCommand(s.c3, s.c4); !strings.Contains(reason, want) {
 		t.Errorf("the reason is %q, want it to name %q: the exempted commit is reviewed", reason, want)
 	}
-	if _, stderr, exits := s.exemptRange(s.c3, s.c4); !equalInts(exits, []int{0}) {
-		t.Fatalf("setup: review exempt exit calls = %v, stderr = %q; want [0]", exits, stderr)
+	if _, stderr, exits := s.exemptRange(s.c3, s.c4); !equalInts(exits, []int{1}) {
+		t.Fatalf("review exempt of the risky %s exit calls = %v, stderr = %q; want [1]: only a Risk: none commit is exempt", s.c4, exits, stderr)
 	}
-	s.allowed("s2")
 }
 
 // A commit is reviewed when a stored result or exemption binds it, whatever its outcome: the hook asks whether it was
@@ -518,8 +511,10 @@ func TestReviewStopHookAllowsAStopWhenThereIsNothingToAsk(t *testing.T) {
 		{"on the default branch", func(s *stopWorld) { s.git("switch", "-q", "main") }},
 		{"on a detached HEAD", func(s *stopWorld) { s.git("checkout", "-q", "--detach") }},
 		{"in a tree that keeps no features", func(s *stopWorld) {
-			if err := os.RemoveAll(filepath.Join(s.root, "odd")); err != nil {
-				s.t.Fatal(err)
+			for _, dir := range []string{"odd", "docs/playbook/works"} {
+				if err := os.RemoveAll(filepath.Join(s.root, filepath.FromSlash(dir))); err != nil {
+					s.t.Fatal(err)
+				}
 			}
 		}},
 	} {

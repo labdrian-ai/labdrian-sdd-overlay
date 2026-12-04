@@ -14,7 +14,7 @@ import (
 // of the registry (it is no capability target): --target selects one of
 // the registered runtimes or all for the runtime-parity adapters, while
 // --component longterm-mem is an orthogonal CLI axis (D4) whose single
-// adapter call always spans all three runtimes internally.
+// adapter call acts on the one runtime the overlay supports, Claude Code.
 const TargetLongtermMem core.Target = "longterm-mem"
 
 // The status matrix this adapter feeds -- LongtermMemComponentState,
@@ -41,25 +41,23 @@ type longtermMemTargetRecord struct {
 
 // LongtermMemAdapter is the runtime lifecycle adapter for the longterm-mem
 // component (R-014). Unlike the per-runtime parity adapters, one Install/
-// Status/Uninstall call spans all three runtimes (claude, opencode, codex)
-// and reports one aggregate LifecycleResult whose Reasons carry the
-// per-runtime breakdown. Update/Rollback are refused outright (10a.4).
+// Status/Uninstall call reports one aggregate LifecycleResult whose Reasons
+// carry the per-runtime line (Claude Code only). Update/Rollback are refused
+// outright (10a.4).
 //
 // Fields are exported so tests can point every path at a temp fixture
 // without a wide constructor; production callers use
 // NewLongtermMemAdapter, which fills in the real defaults.
 type LongtermMemAdapter struct {
-	StateDir           string
-	BinaryPath         string
-	ClaudeConfigPath   string
-	OpenCodeConfigPath string
-	CodexConfigPath    string
+	StateDir         string
+	BinaryPath       string
+	ClaudeConfigPath string
 }
 
 // NewLongtermMemAdapter builds a LongtermMemAdapter. A stateDir or binaryPath left empty is the
 // default the Config implies (cfg.DefaultStateDir, and the binary under the state dir that results),
-// and the runtimes' config files are the ones under cfg.Home; cfg.ConfigRoot plays no part, the
-// component spans three runtimes and has no single root to give. A binaryPath left empty is the one
+// and the Claude MCP config file is the one under cfg.Home; cfg.ConfigRoot plays no part, the
+// component keeps no root of its own. A binaryPath left empty is the one
 // under the DEFAULT state dir even when a stateDir is given: a caller that overrides the state dir
 // derives the binary from it (LongtermMemBinaryPathForStateDir), as the command line does.
 func NewLongtermMemAdapter(cfg core.Config, stateDir, binaryPath string) LongtermMemAdapter {
@@ -70,11 +68,9 @@ func NewLongtermMemAdapter(cfg core.Config, stateDir, binaryPath string) Longter
 		binaryPath = LongtermMemBinaryPathForStateDir(cfg.DefaultStateDir())
 	}
 	return LongtermMemAdapter{
-		StateDir:           stateDir,
-		BinaryPath:         binaryPath,
-		ClaudeConfigPath:   cfg.DefaultClaudeMCPConfig(),
-		OpenCodeConfigPath: openCodeMCPConfigPath(cfg),
-		CodexConfigPath:    codexMCPConfigPath(cfg),
+		StateDir:         stateDir,
+		BinaryPath:       binaryPath,
+		ClaudeConfigPath: cfg.DefaultClaudeMCPConfig(),
 	}
 }
 
@@ -100,25 +96,6 @@ func LongtermMemBinaryPathForStateDir(stateDir string) string {
 		return ""
 	}
 	return filepath.Join(stateDir, "bin", "longterm-mem")
-}
-
-// openCodeMCPConfigPath reuses the root the OpenCodeAdapter works in (10a.9: genuinely shared,
-// since both need "where does opencode's global config live").
-func openCodeMCPConfigPath(cfg core.Config) string {
-	root := cfg.DefaultOpenCodeRoot()
-	if root == "" {
-		return ""
-	}
-	return filepath.Join(root, "opencode.json")
-}
-
-// codexMCPConfigPath reuses the root the CodexAdapter works in (10a.9).
-func codexMCPConfigPath(cfg core.Config) string {
-	root := cfg.DefaultCodexRoot()
-	if root == "" {
-		return ""
-	}
-	return filepath.Join(root, "config.toml")
 }
 
 func (a LongtermMemAdapter) Target() core.Target         { return TargetLongtermMem }
@@ -247,8 +224,8 @@ func (a LongtermMemAdapter) Uninstall() core.LifecycleResult {
 // about an uninstall that did exactly what it owns.
 func (a LongtermMemAdapter) remainingObservationLines() []string {
 	targets := a.observeAllTargets()
-	lines := make([]string, 0, 3)
-	for _, name := range []core.Target{core.TargetClaude, core.TargetOpenCode, core.TargetCodex} {
+	lines := make([]string, 0, 1)
+	for _, name := range []core.Target{core.TargetClaude} {
 		obs := targets[string(name)]
 		lines = append(lines, string(name)+": "+remainingObservation(obs))
 	}
@@ -288,7 +265,7 @@ func (a LongtermMemAdapter) Rollback() core.LifecycleResult {
 
 func (a LongtermMemAdapter) evaluateAll(targets map[string]longtermMemObservation, reg *longtermMemRegistration) map[string]core.LifecycleResult {
 	results := map[string]core.LifecycleResult{}
-	for _, name := range []core.Target{core.TargetClaude, core.TargetOpenCode, core.TargetCodex} {
+	for _, name := range []core.Target{core.TargetClaude} {
 		obs := targets[string(name)]
 		var record longtermMemTargetRecord
 		recordPresent := false
@@ -304,9 +281,6 @@ func (a LongtermMemAdapter) evaluateAll(targets map[string]longtermMemObservatio
 			EntryPresent:     obs.entryPresent,
 			FingerprintMatch: fingerprintMatch,
 		})
-		if obs.legacyOwned && obs.rootResolvable && obs.binaryPresent {
-			status, reason = core.CapabilityPartial, LongtermMemReasonOpenCode1xEntry
-		}
 		message := string(name) + ": " + string(status)
 		if reason != "" {
 			message += " — " + reason
@@ -316,9 +290,9 @@ func (a LongtermMemAdapter) evaluateAll(targets map[string]longtermMemObservatio
 	return results
 }
 
-// aggregateResult folds three per-runtime LifecycleResults into one, per
+// aggregateResult folds the per-runtime LifecycleResults into one, per
 // the Adapter interface's single-result contract: the overall status is the
-// worst of the three (unsupported > partial > supported), and every
+// worst of them (unsupported > partial > supported), and every
 // per-runtime line is preserved verbatim in Reasons so nothing is lost.
 func (a LongtermMemAdapter) aggregateResult(action core.Action, perTarget map[string]core.LifecycleResult, overrideMessage string) core.LifecycleResult {
 	if overrideMessage != "" {
@@ -327,7 +301,7 @@ func (a LongtermMemAdapter) aggregateResult(action core.Action, perTarget map[st
 
 	overall := core.CapabilitySupported
 	var reasons []string
-	for _, name := range []core.Target{core.TargetClaude, core.TargetOpenCode, core.TargetCodex} {
+	for _, name := range []core.Target{core.TargetClaude} {
 		result, ok := perTarget[string(name)]
 		if !ok {
 			continue
@@ -390,7 +364,7 @@ func (a LongtermMemAdapter) writeRegistration(reg longtermMemRegistration) error
 	if err != nil {
 		return err
 	}
-	tmp, err := writeFileAtomic(path, encoded)
+	tmp, err := stageRegistration(path, encoded)
 	if err != nil {
 		return err
 	}
@@ -399,4 +373,34 @@ func (a LongtermMemAdapter) writeRegistration(reg longtermMemRegistration) error
 		return fmt.Errorf("registration finalization failed: %w", err)
 	}
 	return nil
+}
+
+// stageRegistration writes data to a temporary file next to path, synced and closed, and returns its
+// name; the caller renames it over path.
+func stageRegistration(path string, data []byte) (string, error) {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".tmp-labdrian-runtime-*")
+	if err != nil {
+		return "", fmt.Errorf("registration temp creation failed: %w", err)
+	}
+	tmpPath := tmp.Name()
+	fail := func(step string, err error) (string, error) {
+		_ = tmp.Close()
+		_ = os.Remove(tmpPath)
+		return "", fmt.Errorf("registration temp %s failed: %w", step, err)
+	}
+	if _, err := tmp.Write(data); err != nil {
+		return fail("write", err)
+	}
+	if err := tmp.Sync(); err != nil {
+		return fail("sync", err)
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpPath)
+		return "", fmt.Errorf("registration temp close failed: %w", err)
+	}
+	if err := os.Chmod(tmpPath, 0o644); err != nil {
+		_ = os.Remove(tmpPath)
+		return "", fmt.Errorf("registration temp permission set failed: %w", err)
+	}
+	return tmpPath, nil
 }

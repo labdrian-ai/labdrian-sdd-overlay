@@ -45,8 +45,7 @@ type location struct {
 // package treats a zero-byte (or whitespace-only) config exactly as it
 // treats `{}`.
 //
-// This is the JSON half of a guarantee the TOML writer already made and
-// the spec already claimed for both: a config file with no content has no
+// This is a guarantee the spec claims: a config file with no content has no
 // entries, so `register` inserts into it and `unregister` finds nothing to
 // remove. Without it, encoding/json answered "unexpected end of JSON
 // input" and the whole install failed on the emptiest, most plausible
@@ -79,19 +78,14 @@ func emptyDocumentAsObject(raw []byte) []byte {
 //
 // A document whose root has no containerKey at all is not an error: locate
 // returns a createContainer location and apply synthesizes the container
-// object holding the one member, mirroring what the TOML writer has always
-// done with a missing table (tomlsplice.go's apply appends it at EOF).
+// object holding the one member.
 //
 // This used to be an error, on the reasoning that "every real runtime
 // config this package edits already declares its MCP-server container
 // object, even when empty". That was simply untrue, and untrue in the
-// worst direction: a fresh opencode install writes an opencode.json with
-// no "mcp" key, and Claude Code's ~/.claude.json has no "mcpServers" key
+// worst direction: Claude Code's ~/.claude.json has no "mcpServers" key
 // until something adds one — so the config on a brand-new machine, the
-// commonest one there is, was the single case the JSON writer hard-failed
-// on while the TOML writer succeeded. Two writers behind one `register
-// --target all` disagreeing about whether a missing container is fatal is
-// not a scope boundary; it is a defect with a rationale attached.
+// commonest one there is, was the case the writer hard-failed on.
 //
 // Synthesis stays inside D9's byte-identity contract: the container is
 // inserted as one span before the root object's closing brace, reusing the

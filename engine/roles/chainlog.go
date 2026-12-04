@@ -36,7 +36,7 @@ type ChainLog interface {
 // again or a different one claiming the seq is the store's immutability rule, which
 // compares the bytes where they are kept. Every other seq is refused, and so is a
 // record that breaks the chain (a wrong prev_sha256, a role that does not follow,
-// anything after delivery). It performs no I/O.
+// anything after the verifier). It performs no I/O.
 func AdmitRecord(chain []ChainRecord, candidate ChainRecord) error {
 	seq := candidate.Handoff.Seq
 	switch {

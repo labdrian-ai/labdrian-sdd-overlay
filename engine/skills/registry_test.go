@@ -13,9 +13,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io"
 	"io/fs"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -55,11 +53,11 @@ func TestAValidRegistryIsValid(t *testing.T) {
 	external := validEntry("ext-one")
 	external.Source = Source{Type: SourceExternal, Repo: "https://example.test/r", Ref: "v1"}
 	project := validEntry("proj-one")
-	project.Install = Install{DefaultScope: ScopeProject, Targets: []string{"claude", "opencode", "codex", "pi"}, AllowedProjects: []string{"demo"}}
+	project.Install = Install{DefaultScope: ScopeProject, Targets: []string{"claude"}, AllowedProjects: []string{"demo"}}
 	for name, reg := range map[string]Registry{
 		"no skills":                     {Version: "1"},
 		"one of each kind":              registryOfEntries(validEntry("a"), core, external, project),
-		"a project skill with none":     registryOfEntries(Entry{ID: "p", Path: "p", Source: Source{Type: SourceCustom}, Install: Install{DefaultScope: ScopeProject, Targets: []string{"pi"}}, Lifecycle: Lifecycle{UpdateStrategy: "overlay-only"}}),
+		"a project skill with none":     registryOfEntries(Entry{ID: "p", Path: "p", Source: Source{Type: SourceCustom}, Install: Install{DefaultScope: ScopeProject, Targets: []string{"claude"}}, Lifecycle: Lifecycle{UpdateStrategy: "overlay-only"}}),
 		"a core skill with no upstream": registryOfEntries(Entry{ID: "c", Path: "c", Source: Source{Type: SourceCore}, Install: Install{DefaultScope: ScopeGlobal, Targets: []string{"claude"}}, Lifecycle: Lifecycle{UpdateStrategy: "vendor-merge"}}),
 		"a path that is not the id":     registryOfEntries(func() Entry { e := validEntry("a"); e.Path = "group-dir"; return e }()),
 		"no scope: carried over, an entry without one is read as neither": registryOfEntries(func() Entry { e := validEntry("a"); e.Install.DefaultScope = ""; return e }()),
@@ -69,7 +67,7 @@ func TestAValidRegistryIsValid(t *testing.T) {
 		// that read today.
 		"the same path twice":     registryOfEntries(validEntry("a"), func() Entry { e := validEntry("b"); e.Path = "a"; return e }()),
 		"ids that differ in case": registryOfEntries(validEntry("a"), validEntry("A")),
-		"targets repeated":        registryOfEntries(func() Entry { e := validEntry("a"); e.Install.Targets = []string{"pi", "pi"}; return e }()),
+		"targets repeated":        registryOfEntries(func() Entry { e := validEntry("a"); e.Install.Targets = []string{"claude", "claude"}; return e }()),
 	} {
 		t.Run(name, func(t *testing.T) {
 			if err := reg.Validate(); err != nil {
@@ -108,8 +106,8 @@ func TestValidateRefusesWhatARegistryMayNotHold(t *testing.T) {
 		"a core upstream with no owner":          {with(func(e *Entry) { e.Source = Source{Type: SourceCore, Upstream: &Upstream{}} }), `skills: entry "alpha": source.upstream.owner must not be empty`},
 		"projects on a global skill":             {with(func(e *Entry) { e.Install.AllowedProjects = []string{"demo"} }), `skills: entry "alpha": allowedProjects is only valid for project-scoped entries`},
 		"no targets":                             {with(func(e *Entry) { e.Install.Targets = nil }), `skills: entry "alpha": install.targets must not be empty (R-007)`},
-		"a target that does not exist":           {with(func(e *Entry) { e.Install.Targets = []string{"claude", "vim"} }), `skills: entry "alpha": install.targets contains invalid value "vim"; must be one of: claude, codex, pi, opencode`},
-		"a target in capitals":                   {with(func(e *Entry) { e.Install.Targets = []string{"Claude"} }), `skills: entry "alpha": install.targets contains invalid value "Claude"; must be one of: claude, codex, pi, opencode`},
+		"a target that does not exist":           {with(func(e *Entry) { e.Install.Targets = []string{"claude", "vim"} }), `skills: entry "alpha": install.targets contains invalid value "vim"; must be one of: claude`},
+		"a target in capitals":                   {with(func(e *Entry) { e.Install.Targets = []string{"Claude"} }), `skills: entry "alpha": install.targets contains invalid value "Claude"; must be one of: claude`},
 		"no update strategy":                     {with(func(e *Entry) { e.Lifecycle.UpdateStrategy = "" }), `skills: entry "alpha": lifecycle.updateStrategy "" is not valid; must be 'vendor-merge' or 'overlay-only'`},
 		"an update strategy that does not exist": {with(func(e *Entry) { e.Lifecycle.UpdateStrategy = "rolling" }), `skills: entry "alpha": lifecycle.updateStrategy "rolling" is not valid; must be 'vendor-merge' or 'overlay-only'`},
 		// New in the domain: the adapter of a file words this with the line it is on, and refuses it
@@ -219,7 +217,7 @@ func TestRegistryValidateIsTheOnlyValidateOfThePackage(t *testing.T) {
 }
 
 // There is one answer to whether a registry could not be read at all, as against being read and
-// refused: the callers that word the two differently (the skills verbs, the Pi package) ask it
+// refused: the callers that word the two differently (the skills verbs) ask it
 // here, and it follows the error however it was wrapped on the way.
 func TestIsUnreadableRegistryTellsAStoreThatCouldNotBeReadFromARegistryThatIsUnusable(t *testing.T) {
 	unreadable := &RegistryReadError{Err: errors.New("open r.yaml: no such file or directory")}
@@ -229,7 +227,7 @@ func TestIsUnreadableRegistryTellsAStoreThatCouldNotBeReadFromARegistryThatIsUnu
 	}{
 		"nothing":                        {nil, false},
 		"a store that could not be read": {unreadable, true},
-		"the same, wrapped":              {fmt.Errorf("pipkg: opening registry: %w", unreadable), true},
+		"the same, wrapped":              {fmt.Errorf("opening registry: %w", unreadable), true},
 		"a registry the rule refuses":    {errors.New(`skills: duplicate id "a"`), false},
 		"a fault of the reading":         {errors.New("line 9: unexpected indentation"), false},
 		"no repository wired":            {errNoRegistryRepository, false},
@@ -422,90 +420,5 @@ func TestACheckForWritingSaysWhatTheReaderLeftOut(t *testing.T) {
 	const want = `skills: the registry has fields this program does not read, and rewriting it would drop them: line 3: unknown key "color" in skill entry (and 1 more)`
 	if err := reg.CheckWritable(); err == nil || err.Error() != want {
 		t.Errorf("CheckWritable() = %v, want %q", err, want)
-	}
-}
-
-// --- telling what the reader left out, for the callers that do not read a registry themselves ---
-
-// The Pi package and the Pi runtime adapter read the registry through the repository they are
-// given and judge it, as the verbs do, but they have no stderr of their own. A repository that
-// warns hands them the same words the verbs print, once for a registry that was read and judged
-// and left fields out, and nothing otherwise.
-func TestARepositoryThatWarnsTellsWhatWasLeftOutOnceAndOnlyOfARegistryThatIsUsable(t *testing.T) {
-	left := unreadRegistry(`line 3: unknown key "color" in skill entry`, "line 9: unknown key \"mirror\" in source")
-	invalid := left
-	invalid.Skills = []Entry{{ID: "alpha"}}
-	cause := errors.New("cannot be decoded")
-	for name, tc := range map[string]struct {
-		reg  Registry
-		err  error
-		want string
-	}{
-		"a registry that left fields out":                  {left, nil, `warning: registry fields left unread: line 3: unknown key "color" in skill entry (and 1 more)` + "\n"},
-		"a registry read whole":                            {unreadRegistry(), nil, ""},
-		"a registry that left fields out and is not valid": {invalid, nil, ""},
-		"a registry that could not be decoded":             {left, cause, ""},
-		"a store that could not be read":                   {Registry{}, &RegistryReadError{Err: cause}, ""},
-	} {
-		t.Run(name, func(t *testing.T) {
-			var stderr strings.Builder
-			repo := WarnOfUnread(stubRegistries{
-				load:   func(string) (Registry, error) { return tc.reg, tc.err },
-				decode: func([]byte) (Registry, error) { return tc.reg, tc.err },
-			}, &stderr)
-			for how, read := range map[string]func() (Registry, error){
-				"ReadRegistry":   func() (Registry, error) { return ReadRegistry(repo, "r.yaml") },
-				"DecodeRegistry": func() (Registry, error) { return DecodeRegistry(repo, []byte("x")) },
-			} {
-				stderr.Reset()
-				_, _ = read()
-				if stderr.String() != tc.want {
-					t.Errorf("%s: stderr = %q, want %q", how, stderr.String(), tc.want)
-				}
-			}
-		})
-	}
-}
-
-func TestARepositoryThatWarnsPassesEverythingElseThrough(t *testing.T) {
-	encoded := errors.New("encoded")
-	repo := WarnOfUnread(stubRegistries{encode: func(Registry) ([]byte, error) { return []byte("bytes"), encoded }}, io.Discard)
-	if out, err := repo.Encode(Registry{}); string(out) != "bytes" || err != encoded {
-		t.Errorf("Encode() = %q, %v, want the repository's own answer", out, err)
-	}
-	if WarnOfUnread(nil, io.Discard) != nil {
-		t.Error("WarnOfUnread(nil) is not nil: a verb that was given no repository must still refuse for want of one")
-	}
-}
-
-// What refuses a registry that was read in part says what was left out in the refusal, so it asks
-// for the repository without the warning: the same words once, and not before the error that
-// repeats them. A repository that does not warn is the repository it is, and nil stays nil.
-func TestARepositoryWithoutTheWarningDoesNotTellWhatWasLeftOut(t *testing.T) {
-	left := unreadRegistry(`line 3: unknown key "color" in skill entry`)
-	plain := stubRegistries{
-		load:   func(string) (Registry, error) { return left, nil },
-		decode: func([]byte) (Registry, error) { return left, nil },
-	}
-	var stderr strings.Builder
-	quiet := WithoutUnreadWarning(WarnOfUnread(plain, &stderr))
-	if _, err := ReadRegistry(quiet, "r.yaml"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := DecodeRegistry(quiet, []byte("x")); err != nil {
-		t.Fatal(err)
-	}
-	if stderr.Len() != 0 {
-		t.Errorf("stderr = %q, want nothing from a repository without the warning", stderr.String())
-	}
-	if got, err := ReadRegistry(quiet, "r.yaml"); err != nil || len(got.Unread) != 1 {
-		t.Errorf("ReadRegistry = %+v, %v, want the registry as the repository read it, with what it left out", got, err)
-	}
-
-	if got := WithoutUnreadWarning(plain); !reflect.DeepEqual(reflect.TypeOf(got), reflect.TypeOf(plain)) {
-		t.Errorf("WithoutUnreadWarning(a repository that does not warn) = %T, want it unchanged", got)
-	}
-	if WithoutUnreadWarning(nil) != nil {
-		t.Error("WithoutUnreadWarning(nil) is not nil: a verb that was given no repository must still refuse for want of one")
 	}
 }

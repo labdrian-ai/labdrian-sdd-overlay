@@ -16,7 +16,7 @@ const installStateSchemaVersion = 1
 
 // InstallState is the sidecar ownership record install-state.json holds:
 // one TargetRecord per runtime target, keyed by target name (e.g.
-// "claude", "opencode", "codex"). This is the ONLY place longterm-mem's
+// "claude"). This is the ONLY place longterm-mem's
 // ownership fingerprint lives — never inside a runtime's own config file,
 // so that runtime's schema never carries an unknown key it doesn't
 // recognize (R-016, R-017).
@@ -81,7 +81,7 @@ func (s *InstallState) Set(target string, rec TargetRecord) {
 // target with no record is a no-op, mirroring Get's own tolerant
 // "not found" contract -- unregistering a target install-state never owned
 // in the first place is exactly Decide's ActionRefuse/unmanaged path
-// (writer.go, jsonUninstall/tomlUninstall), which never reaches Delete at
+// (writer.go, jsonUninstall), which never reaches Delete at
 // all.
 func (s *InstallState) Delete(target string) {
 	if s.Targets == nil {

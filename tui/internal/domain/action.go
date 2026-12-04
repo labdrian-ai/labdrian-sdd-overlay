@@ -132,7 +132,7 @@ func Actions() []Action {
 			Hint:       "Compara overlay vs upstream"},
 		// Capture reads a target's deployed files back into the repo, so it
 		// only exists for per-file (copy) targets: the backend refuses a
-		// package target such as pi.
+		// package target.
 		{Name: "Capturar (actualizar upstream)", Command: "capture", Group: GroupSync, Mutating: true, SupportsAll: false,
 			CopyTargetsOnly: true,
 			Hint:            "Trae cambios de upstream al overlay"},
@@ -228,7 +228,7 @@ func Actions() []Action {
 			Mutating: true, SupportsAll: true,
 			ConfirmMessage: "Compila el binario de longterm-mem, lo despliega en el directorio de estado del overlay\n" +
 				"y escribe una entrada MCP con marca de propiedad en la configuración propia de cada\n" +
-				"runtime seleccionado (Claude Code, opencode, codex). Antes de modificar cualquier\n" +
+				"runtime seleccionado (Claude Code). Antes de modificar cualquier\n" +
 				"configuración se escribe un respaldo .bak junto al archivo.",
 			Hint: "Compila, despliega y registra el MCP en cada runtime"},
 		{Name: "Memoria: desinstalar", Command: "longterm-mem", Group: GroupMemory, Args: []string{"uninstall"},

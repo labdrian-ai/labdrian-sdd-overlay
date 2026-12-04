@@ -67,17 +67,15 @@ func (w *skillsStaleWorld) writeProjectFile(t *testing.T, rel, content string) {
 	w.writeFile(t, filepath.Join(w.root, filepath.FromSlash(rel)), content)
 }
 
-// skillFiles writes the skill file of a skill at both of the targets a lock records for it.
+// skillFiles writes the skill file of a skill at the target a lock records for it.
 func (w *skillsStaleWorld) skillFiles(t *testing.T, id, text string) {
 	t.Helper()
-	for _, dir := range []string{".claude", ".agents"} {
-		w.writeProjectFile(t, dir+"/skills/"+id+"/SKILL.md", text)
-	}
+	w.writeProjectFile(t, ".claude/skills/"+id+"/SKILL.md", text)
 }
 
 func lockEntry(id string) string {
-	return fmt.Sprintf(`{"id": %q, "provenance": "procedural", "candidate": "procedural/candidates/repeated-success/%s", "sha256": %q, "revision": 1, "targets": [".claude/skills/%s/SKILL.md", ".agents/skills/%s/SKILL.md"]}`,
-		id, id, strings.Repeat("a", 64), id, id)
+	return fmt.Sprintf(`{"id": %q, "provenance": "procedural", "candidate": "procedural/candidates/repeated-success/%s", "sha256": %q, "revision": 1, "targets": [".claude/skills/%s/SKILL.md"]}`,
+		id, id, strings.Repeat("a", 64), id)
 }
 
 // lockOf is a project lock that lists the skills, in the order given.

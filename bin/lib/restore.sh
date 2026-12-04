@@ -39,18 +39,18 @@ cmd_restore() {
         backup_ts="${1:-}"
         [[ -n "$backup_ts" ]] || die "--backup requires a timestamp argument"
         ;;
-      *) die "Unknown option: $1. Usage: labdrian restore --target claude|opencode|codex [--list] [--backup TIMESTAMP]" ;;
+      *) die "Unknown option: $1. Usage: labdrian restore --target claude [--list] [--backup TIMESTAMP]" ;;
     esac
     shift || true
   done
 
-  [[ -n "$target_arg" ]] || die "restore requires --target claude|opencode|codex"
+  [[ -n "$target_arg" ]] || die "restore requires --target claude"
   [[ "$target_arg" != "all" ]] \
-    || die "restore does not support --target all. Specify a single target: claude, opencode, codex"
+    || die "restore does not support --target all. Specify a single target: claude"
   is_valid_target "$target_arg" \
-    || die "Unknown target: $target_arg. Valid: claude, opencode, codex, pi"
+    || die "Unknown target: $target_arg. Valid: claude"
   is_copy_target "$target_arg" \
-    || die "restore does not support --target $target_arg (package target, no per-target backups); restore only supports claude, opencode, codex"
+    || die "restore does not support --target $target_arg (no per-target backups); restore only supports claude"
 
   local backups_dir="$STATE_DIR/backups/$target_arg"
 

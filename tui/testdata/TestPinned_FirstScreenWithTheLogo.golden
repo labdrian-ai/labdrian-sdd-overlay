@@ -17,9 +17,9 @@
        ? No se pudo verificar el estado del repo (sin red / sin fetch previo)                
        Seleccionar destinos                                                                  
        ▸ [✓] claude                                                                          
-         [✓] opencode                                                                        
-         [✓] codex                                                                           
-         [✓] pi                                                                              
+         [✓] beta                                                                            
+         [✓] gamma                                                                           
+         [✓] delta                                                                           
                                                                                              
                                                                                              
        ──────────────────────────────────────────────────────────────────────────────────────

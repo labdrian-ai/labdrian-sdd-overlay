@@ -26,16 +26,12 @@ import (
 // skill row. overlay.manifest holds no such value: TestOverlayManifest_EveryThirdColumnIsAKnownRoute
 // fails on one, so a misspelt route is caught before it is deployed.
 const (
-	// RouteSkill copies a row from skills/ to the skills directory of Claude Code and of Codex; OpenCode reads the skills of Claude Code, so no copy is made for it (see resolveRoute).
+	// RouteSkill copies a row from skills/ to the skills directory of Claude Code.
 	RouteSkill = "skill"
 	// RouteClaudeSkill copies a row from skills/ to the skills directory of Claude Code alone; no other target takes it.
 	RouteClaudeSkill = "claude-skill"
 	// RouteAgent copies a row from agents/ to the agents directory of Claude Code.
 	RouteAgent = "agent"
-	// RouteOpencodeAgent copies a row from opencode/agents/ to the agents directory of OpenCode.
-	RouteOpencodeAgent = "opencode-agent"
-	// RouteCodexAgent copies a row from codex/agents/ to the agents directory of Codex.
-	RouteCodexAgent = "codex-agent"
 	// RouteOutputStyle copies a row from output-styles/ to the output styles directory of Claude Code,
 	// the directory beside its agents directory. Like RouteAgent, the row is named by a bare file.
 	RouteOutputStyle = "output-style"
@@ -43,8 +39,7 @@ const (
 	// has a source in the overlay and is copied nowhere.
 	RouteMCP = "mcp"
 	// RouteNonDeployable names a row that no directory of the overlay holds: an engine source
-	// file, a file at the root, an opencode-agent or codex-agent row outside its runtime's agents
-	// directory of the overlay. The overlay tracks it for comparison and never copies it.
+	// file, a file at the root. The overlay tracks it for comparison and never copies it.
 	RouteNonDeployable = "non-deployable"
 )
 
@@ -109,7 +104,7 @@ type RouteDestinations struct {
 	// SkillsRoot and the row's path.
 	SkillsRoot string
 	// AgentsRoot is the directory that holds the native agents of Target, for a target that has
-	// them (Claude Code, OpenCode and Codex). A row is refused when it needs one and there is none.
+	// them (Claude Code). A row is refused when it needs one and there is none.
 	// The output styles of Claude Code are placed beside it, in <parent of AgentsRoot>/output-styles.
 	AgentsRoot string
 }
@@ -128,8 +123,7 @@ type ResolvedRoute struct {
 	// is never deployed.
 	RepoSource string
 	// Dest is the absolute path the file is copied to for the target; empty when the row goes
-	// nowhere for it: a native agent or an output style of another runtime, a skill row for OpenCode
-	// (it reads the skills of Claude Code), a row of a skills route scoped to another runtime
+	// nowhere for it: a row of a skills route scoped to another runtime
 	// (claude-skill for any target but Claude Code), an mcp row, a row never deployed.
 	Dest string
 }
@@ -145,7 +139,7 @@ type UnroutedRowError struct {
 }
 
 func (e *UnroutedRowError) Error() string {
-	const domain = "must be one of: skill, agent, opencode-agent, codex-agent, mcp"
+	const domain = "must be one of: skill, agent, mcp"
 	if e.Route == "" {
 		return fmt.Sprintf("route_resolve: longterm-mem row '%s' declares no route (missing third column); %s", e.Path, domain)
 	}
@@ -187,10 +181,8 @@ func (e *OutputStylesRootError) Error() string {
 // agentRouteTargets names the runtime that holds the native agents of a route, and the one an output
 // style is for.
 var agentRouteTargets = map[string]string{
-	RouteAgent:         capability.TargetClaude,
-	RouteOpencodeAgent: capability.TargetOpenCode,
-	RouteCodexAgent:    capability.TargetCodex,
-	RouteOutputStyle:   capability.TargetClaude,
+	RouteAgent:       capability.TargetClaude,
+	RouteOutputStyle: capability.TargetClaude,
 }
 
 // skillRouteTargets names the one runtime a skills-directory route is for.
@@ -262,41 +254,19 @@ func resolveRoute(path, declared, overlayRoot string, dest RouteDestinations) (R
 		placed.RepoRel = "output-styles/" + path
 		placed.RepoSource = overlayRoot + "/output-styles/" + path
 		return withOutputStyleDest(placed, path, dest)
-	case RouteOpencodeAgent:
-		name := strings.TrimPrefix(path, "opencode/agents/")
-		if name == path || name == "" {
-			return never, nil
-		}
-		placed.RepoRel = path
-		placed.RepoSource = overlayRoot + "/" + path
-		return withAgentDest(placed, name, dest)
-	case RouteCodexAgent:
-		name := strings.TrimPrefix(path, "codex/agents/")
-		if name == path || name == "" {
-			return never, nil
-		}
-		placed.RepoRel = path
-		placed.RepoSource = overlayRoot + "/" + path
-		return withAgentDest(placed, name, dest)
 	case RouteMCP:
 		placed.RepoRel = path
 		placed.RepoSource = overlayRoot + "/" + path
 		return placed, nil
 	}
 	// The skill route, claude-skill, and the route of any other third column: the skills directory of
-	// the target, but no copy for OpenCode (it reads the skills of Claude Code, below) and none for a
-	// target that a scoped route such as claude-skill is not for. Only skill and claude-skill name the
+	// the target, and no copy for a target that a scoped route such as claude-skill is not for. Only skill and claude-skill name the
 	// file by its place in skills/ on the branches.
 	placed.RepoRel = path
 	if route == RouteSkill || route == RouteClaudeSkill {
 		placed.RepoRel = "skills/" + path
 	}
 	placed.RepoSource = overlayRoot + "/skills/" + path
-	// OpenCode v2 reads the skills of ~/.claude/skills; a copy in its own directories would shadow them
-	// (S13, measured in L10 T5), so no skill row is copied for it. Its native agents are placed above.
-	if dest.Target == capability.TargetOpenCode {
-		return placed, nil
-	}
 	if runtime, scoped := skillRouteTargets[route]; scoped && runtime != dest.Target {
 		return placed, nil
 	}

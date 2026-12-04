@@ -16,20 +16,14 @@ indent_lines() {
   done
 }
 
-# runtime_install_and_report TARGET runs `engine runtime install --target TARGET` over this checkout, the
-# step `apply --target pi` has in pipkg_apply_and_report, for the three copy targets whose runtime adapter
-# writes more than a copy of the manifest rows reaches. claude: only the owner rules block of
-# ~/.claude/CLAUDE.md (the call carries --component owner-rules); settings.json stays install-hooks'
-# alone. codex: the adapter keeps the owner rules
-# (instructions/owner-rules.md) in one marked block of ~/AGENTS.md, $CODEX_HOME/AGENTS.md and
-# $CODEX_HOME/agents.md (CODEX_HOME defaults to ~/.codex). opencode: it writes the plugins, opencode.json
-# (the default agent and the MCP servers) and the AGENTS.md block, which longterm-mem register then
-# reads (opencode.json must exist). Two cases have nothing to run and do not fail the deploy: a
-# checkout without the source its adapter reads (instructions/owner-rules.md for claude and codex,
-# skills/_shared/minimalism-contract.md for opencode: an older main; silent, so its output is what it
-# was), and an engine binary that is not installed yet (the note names the recovery). `apply` never
-# reaches that note: manifest_routes_load calls ensure_engine_binary, which builds or rebuilds the binary
-# before this step; the note guards a direct call of this function.
+# runtime_install_and_report TARGET runs `engine runtime install --target TARGET` over this checkout, for
+# the one target whose runtime adapter writes more than a copy of the manifest rows reaches. claude: only the
+# owner rules block of ~/.claude/CLAUDE.md (the call carries --component owner-rules); settings.json stays
+# install-hooks' alone. A checkout without instructions/owner-rules.md (an older main) has nothing to run and
+# does not fail the deploy; silent, so its output is what it was. An engine binary that is not installed yet
+# says so (the note names the recovery). `apply` never reaches that note: manifest_routes_load calls
+# ensure_engine_binary, which builds or rebuilds the binary before this step; the note guards a direct call
+# of this function.
 # Non-zero when the engine ran and did not report an install that took effect.
 runtime_install_and_report() {
   local target="$1" what="runtime" source_file
@@ -40,11 +34,6 @@ runtime_install_and_report() {
       what="owner rules"
       component_args=(--component owner-rules)
       ;;
-    codex)
-      source_file="instructions/owner-rules.md"
-      what="owner rules"
-      ;;
-    opencode) source_file="skills/_shared/minimalism-contract.md" ;;
     *) return 1 ;;
   esac
   [[ -f "$OVERLAY_DIR/$source_file" ]] || return 0
@@ -122,36 +111,17 @@ cmd_apply() {
   # after the loop.
   local saw_mcp_row=""
 
-  # Set when the pi package target fails to build (R4-silent-package-skip):
-  # forces apply's own aggregate exit non-zero below, so unattended
-  # automation cannot read a run that failed to build pi (or skipped it via
-  # a future package-target stub) as a clean success. Reachable both for an
-  # explicit --target pi and for pi riding along inside --target all.
-  local pi_stub_included=""
-
-  # Set when `engine runtime install --target claude|codex|opencode` ran and failed: apply still deploys every
-  # target, then exits non-zero, so a block that was not written never reads as a clean apply.
+  # Set when `engine runtime install --target claude` ran and failed: apply still deploys, then exits
+  # non-zero, so a block that was not written never reads as a clean apply.
   local runtime_install_failed=""
-  # Targets the longterm-mem step leaves alone because their runtime install failed (see the deploy loop).
-  LONGTERM_MEM_SKIP_TARGETS=""
 
   for t in $(resolve_targets "$target_arg"); do
     echo ""
     echo "=== Deploying to: $t ==="
 
-    if ! is_copy_target "$t"; then
-      if [[ "$t" == "pi" ]]; then
-        pipkg_apply_and_report || pi_stub_included=1
-      else
-        package_target_stub_message "$t"
-        pi_stub_included=1
-      fi
-      continue
-    fi
-
     local tpath="${TARGET_PATHS[$t]}"
 
-    if copies_skills "$t" && [[ ! -d "$tpath" ]]; then
+    if [[ ! -d "$tpath" ]]; then
       mkdir -p "$tpath"
       echo "  (created target directory: $tpath)"
     fi
@@ -205,35 +175,15 @@ cmd_apply() {
     # overlay-release-state R-001: persist this target's deployed version
     # and content digest so a target with no entry can be reported honestly
     # as "never deployed" rather than staying silently unversioned forever.
-    # What the OpenCode runtime adapter writes (the plugins, opencode.json and the AGENTS.md block) is not
-    # a manifest row either, and without it the target is not deployed: it runs before the state row and
-    # before the once-per-apply longterm-mem step below, which reads opencode.json. A failure is shown
-    # once, leaves no state row (status keeps saying the target was never deployed; the step runs again
-    # on every apply), keeps longterm-mem from registering into the file the install could not write, and
-    # fails apply's own exit below.
-    if [[ "$t" == "opencode" ]] && ! runtime_install_and_report opencode; then
-      runtime_install_failed=1
-      LONGTERM_MEM_SKIP_TARGETS+=" opencode"
-      echo "  opencode: runtime install failed; target state not recorded (re-run apply once the cause is fixed)" >&2
-      # An entry an earlier apply recorded would still claim the old deploy.
-      state_forget_target opencode || warn "could not drop the opencode state row; status may still read the earlier deploy"
-      continue
-    fi
-
+    # overlay-release-state R-001 (continued): the state row is written after the copy.
     local target_digest
     target_digest="$(compute_target_digest "$t" live)"
     state_write_target "$t" "$release_version" "$target_digest"
 
-    # The owner rules block of ~/.claude/CLAUDE.md and of the three Codex AGENTS files is not a manifest row:
-    # the runtime adapter writes it, after the state row (claude: the owner-rules component alone, never
-    # settings.json). A failure is reported like pi's and fails apply's own exit
-    # below.
-    if [[ "$t" == "claude" ]]; then
-      runtime_install_and_report claude || runtime_install_failed=1
-    fi
-    if [[ "$t" == "codex" ]]; then
-      runtime_install_and_report codex || runtime_install_failed=1
-    fi
+    # The owner rules block of ~/.claude/CLAUDE.md is not a manifest row: the runtime adapter writes it,
+    # after the state row (the owner-rules component alone, never settings.json). A failure fails apply's
+    # own exit below.
+    runtime_install_and_report claude || runtime_install_failed=1
   done
 
   # D13: run the longterm-mem install path exactly once for this whole
@@ -270,10 +220,8 @@ cmd_apply() {
 
   push_main_to_origin
 
-  # Deploy itself succeeded, but a failed mcp install must not exit 0
-  # (R4-silent-package-skip): neither may a run that included pi and only
-  # printed its stub, with nothing actually deployed for it.
-  [[ -n "$mcp_install_failed" || -n "$pi_stub_included" || -n "$runtime_install_failed" ]] && return 1
+  # Deploy itself succeeded, but a failed mcp install must not exit 0.
+  [[ -n "$mcp_install_failed" || -n "$runtime_install_failed" ]] && return 1
   return 0
 }
 

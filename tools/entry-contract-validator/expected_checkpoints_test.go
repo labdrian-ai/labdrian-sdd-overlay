@@ -15,7 +15,7 @@ import (
 // That is not a thin cache; it is a cache that actively refuses the plan side of
 // a pair whose actual side (`checkpoint_count`) the actuals record already
 // carries. Without both sides recorded, the checkpoint variance the old
-// estimator was told to report has nowhere to come from.
+// estimation skill was told to report has nowhere to come from.
 
 func TestEstimateAcceptsExpectedCheckpoints(t *testing.T) {
 	err := validateMutation(t, func(contract map[string]any) {

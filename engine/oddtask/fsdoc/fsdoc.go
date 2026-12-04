@@ -1,4 +1,4 @@
-// Package fsdoc is the adapter of the Documents port of engine/oddtask/app: it reads a feature document
+// Package fsdoc is the adapter of the Documents port of engine/oddtask/app: it reads a work spec
 // from the file system.
 package fsdoc
 
@@ -12,7 +12,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
 )
 
-// Reader reads feature documents from the file system.
+// Reader reads work specs from the file system.
 type Reader struct {
 	// Root is the root of the git worktree that holds dir, or "" when no repository holds it. The adapter
 	// imports no git package: the caller hands the lookup in.

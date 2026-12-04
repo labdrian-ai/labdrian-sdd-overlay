@@ -1,42 +1,29 @@
-// Package runtimes registers longterm-mem's MCP server in the configuration of the coding runtimes of a machine, and
-// takes it out again: the use cases behind `longterm-mem register` and `longterm-mem unregister`.
+// Package runtimes registers longterm-mem's MCP server in the configuration of Claude Code, the only runtime the
+// overlay targets, and takes it out again: the use cases behind `longterm-mem register` and `longterm-mem
+// unregister`.
 //
-// It decides what a request means and what came of it, and touches nothing of the machine. Which runtimes a target
-// names (one, or every runtime that keeps a configuration file of its own), what is refused before any of them is
-// touched and in which order, where each is acted on when nobody said, what is skipped, and which of the outcomes
-// of several runtimes is the verdict of the run: that is this package. Writing a runtime's configuration is the
-// Registrar port, which internal/register answers; what the machine looks like (the home of each runtime, the state
-// directory, the binary, whether pi is installed) is the Machine port, which the composition root answers. What is
-// said of the outcome, in which words and with which exit code, is the command's.
+// It decides what a request means and what came of it, and touches nothing of the machine. Which runtime a target
+// names, what is refused before it is touched and in which order, where it is acted on when nobody said, and the
+// verdict of the run: that is this package. Writing the runtime's configuration is the Registrar port, which
+// internal/register answers; what the machine looks like (the home of the runtime, the state directory, the
+// binary) is the Machine port, which the composition root answers. What is said of the outcome, in which words and
+// with which exit code, is the command's.
 package runtimes
 
 import (
 	"errors"
-	"io/fs"
 )
 
-// The runtimes a target can name, and "all".
-const (
-	Claude   = "claude"
-	Opencode = "opencode"
-	Codex    = "codex"
-	Pi       = "pi"
-	// All names every runtime that keeps a configuration file of its own: not pi, which is a package that is built
-	// and installed, not a file that is there.
-	All = "all"
-)
+// Claude is the one runtime a target can name.
+const Claude = "claude"
 
-// Expand is the runtimes a target names, in the order they are attempted, and whether it names any: one runtime by
-// its name, or All for every runtime with a configuration file of its own.
+// Expand is the runtimes a target names, in the order they are attempted, and whether it names any: Claude, by its
+// name.
 func Expand(target string) ([]string, bool) {
-	switch target {
-	case Claude, Opencode, Codex, Pi:
-		return []string{target}, true
-	case All:
-		return []string{Claude, Opencode, Codex}, true
-	default:
-		return nil, false
+	if target == Claude {
+		return []string{Claude}, true
 	}
+	return nil, false
 }
 
 // ErrConflict is the refusal to write over an entry the runtime's configuration already has under longterm-mem's name
@@ -93,15 +80,12 @@ type Registrar interface {
 // Machine is what the use cases ask of the machine they run on. An empty answer is "cannot be told": there is no
 // guessing a path from a working directory.
 type Machine interface {
-	// ConfigRoot is where the runtime keeps its configuration (for pi, the package directory it is built into).
+	// ConfigRoot is where the runtime keeps its configuration.
 	ConfigRoot(target string) string
 	// StateDir is the directory install-state.json is kept in.
 	StateDir() string
 	// Binary is the path of the longterm-mem binary the entry names.
 	Binary() string
-	// PiInstalled says whether pi looks installed, and not merely built: the package is there and pi's settings list
-	// it.
-	PiInstalled(packageDir string) bool
 }
 
 // Runtimes are the use cases over a Registrar and a Machine.
@@ -112,9 +96,9 @@ type Runtimes struct {
 
 // Request is what a run of register or unregister was asked to do. An empty field was not given.
 type Request struct {
-	// Target names a runtime, or All.
+	// Target names the runtime.
 	Target string
-	// ConfigRoot is where to act, for a single runtime; else each runtime's default.
+	// ConfigRoot is where to act; else the runtime's default.
 	ConfigRoot string
 	// StateDir is where the record of what was installed is kept; else the machine's.
 	StateDir string
@@ -130,14 +114,10 @@ const (
 	TargetRequired RefusalKind = iota + 1
 	// UnknownTarget: the target names no runtime (Refusal.Target).
 	UnknownTarget
-	// ConfigRootNeedsOneTarget: a config root was given for All, which is more than one place.
-	ConfigRootNeedsOneTarget
 	// StateDirUnresolved: no state directory was given and the machine cannot tell one.
 	StateDirUnresolved
 	// BinaryUnresolved: no binary was given and the machine cannot tell one (register only).
 	BinaryUnresolved
-	// PiNotInstalled: pi was named, and the package at Refusal.Root is not installed (register only).
-	PiNotInstalled
 )
 
 // Refusal is a request refused before any runtime was touched.
@@ -145,8 +125,6 @@ type Refusal struct {
 	Kind RefusalKind
 	// Target is the name that named no runtime, for UnknownTarget.
 	Target string
-	// Root is the package directory pi was looked for in, for PiNotInstalled.
-	Root string
 }
 
 // Outcome is what came of one runtime.
@@ -155,9 +133,6 @@ type Outcome int
 const (
 	// Done: the entry was written, or taken out (Result.Removal says which).
 	Done Outcome = iota + 1
-	// Skipped: the runtime has no configuration here, in a run that asked for every runtime and so for those that
-	// exist. Register only.
-	Skipped
 	// NotOurs: the runtime's configuration holds an entry of the name that longterm-mem did not write, and it was left
 	// as it was (a conflict, for register; unmanaged, for unregister).
 	NotOurs
@@ -187,13 +162,13 @@ type Report struct {
 	Results []Result
 }
 
-// Failure is the verdict of a run, one among the outcomes of its runtimes. The harder outranks the softer: with
-// --target all any two can happen in the same run, and reporting the softer would hide the harder behind an exit
+// Failure is the verdict of a run, one among the outcomes of its runtimes. The harder outranks the softer: a run
+// can have more than one, and reporting the softer would hide the harder behind an exit
 // code that reads as "nothing much broke".
 type Failure int
 
 const (
-	// NoFailure: every runtime was done or skipped.
+	// NoFailure: the runtime was done.
 	NoFailure Failure = iota
 	// SomeEntryNotOurs: an expected, recoverable outcome the caller resolves by hand.
 	SomeEntryNotOurs
@@ -223,16 +198,9 @@ func (r Report) Failure() Failure {
 	return verdict
 }
 
-// Register writes the entry into the runtimes the request names. The request is refused, in this order, when no
-// target is named, when it names none that exists, when a config root is given for more than one runtime, when the
-// state directory or the binary cannot be told, and when pi is named and not installed; otherwise every runtime is
-// attempted whatever happened to the ones before it, so one runtime's failure never hides another's success or
-// failure.
-//
-// Pi is not part of All for the reason it is not a file that is there: All adds it, last, only when it looks
-// installed, and silently otherwise, the same "this machine does not have it" story the other runtimes get from a
-// missing configuration. Pi named explicitly gets the opposite: it fails loudly when the probe says no, rather
-// than let the writer discover the missing package on its own with a less specific error.
+// Register writes the entry into the runtime the request names. The request is refused, in this order, when no
+// target is named, when it names no runtime that exists, and when the state directory or the binary cannot be told;
+// otherwise the runtime is attempted.
 func (r Runtimes) Register(req Request) Report {
 	targets, refusal := r.targetsOf(req)
 	if refusal != nil {
@@ -251,14 +219,6 @@ func (r Runtimes) Register(req Request) Report {
 		return Report{Refusal: &Refusal{Kind: BinaryUnresolved}}
 	}
 
-	targets, refusal = r.withPi(req, targets)
-	if refusal != nil {
-		return Report{Refusal: refusal}
-	}
-
-	// expandedAll distinguishes "register everything this machine has" from "register this one runtime, which I am
-	// telling you is there". Only the first may skip a runtime whose config is absent.
-	expandedAll := len(targets) > 1
 	return Report{Results: r.each(req, targets, func(target, root string) Result {
 		err := r.Registrar.Register(target, root, stateDir, binary)
 		switch {
@@ -266,22 +226,15 @@ func (r Runtimes) Register(req Request) Report {
 			return Result{Target: target, Root: root, Outcome: Done}
 		case errors.Is(err, ErrConflict):
 			return Result{Target: target, Root: root, Outcome: NotOurs, Err: err}
-		case expandedAll && errors.Is(err, fs.ErrNotExist):
-			// --target all means "every runtime this machine has", not "every runtime that exists" -- few machines
-			// have all of them. A missing config is how a runtime that is not installed looks from here, and
-			// failing the whole run over it would report a failure for a run in which the runtimes that ARE
-			// installed were registered correctly. Asking for one runtime by name is a different statement, and
-			// still fails.
-			return Result{Target: target, Root: root, Outcome: Skipped}
 		default:
 			return Result{Target: target, Root: root, Outcome: Failed, Err: err}
 		}
 	})}
 }
 
-// Unregister takes the entry out of the runtimes the request names. It asks fewer questions than Register: it
+// Unregister takes the entry out of the runtime the request names. It asks fewer questions than Register: it
 // writes no entry, so it needs no binary, and a runtime whose configuration is not there is a no-op for the
-// Registrar to say, not something to skip, so All has nothing to skip around and pi is not part of it.
+// Registrar to say.
 func (r Runtimes) Unregister(req Request) Report {
 	targets, refusal := r.targetsOf(req)
 	if refusal != nil {
@@ -305,8 +258,7 @@ func (r Runtimes) Unregister(req Request) Report {
 	})}
 }
 
-// targetsOf is the runtimes a request names, or the refusal of a request that names none, or names them in a way
-// that cannot be done.
+// targetsOf is the runtimes a request names, or the refusal of a request that names none.
 func (r Runtimes) targetsOf(req Request) ([]string, *Refusal) {
 	if req.Target == "" {
 		return nil, &Refusal{Kind: TargetRequired}
@@ -315,28 +267,7 @@ func (r Runtimes) targetsOf(req Request) ([]string, *Refusal) {
 	if !known {
 		return nil, &Refusal{Kind: UnknownTarget, Target: req.Target}
 	}
-	if req.ConfigRoot != "" && len(targets) > 1 {
-		return nil, &Refusal{Kind: ConfigRootNeedsOneTarget}
-	}
 	return targets, nil
-}
-
-// withPi adds pi to the runtimes of All when it looks installed, and refuses a request that names pi where it does
-// not.
-func (r Runtimes) withPi(req Request, targets []string) ([]string, *Refusal) {
-	if req.Target != All && req.Target != Pi {
-		return targets, nil
-	}
-	root := orElse(req.ConfigRoot, r.Machine.ConfigRoot(Pi))
-	installed := r.Machine.PiInstalled(root)
-	switch {
-	case req.Target == Pi && !installed:
-		return nil, &Refusal{Kind: PiNotInstalled, Root: root}
-	case req.Target == All && installed:
-		return append(targets, Pi), nil
-	default:
-		return targets, nil
-	}
 }
 
 // each does act for every target, in order, whatever happened to the ones before it, at the root the request gave or

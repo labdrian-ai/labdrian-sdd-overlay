@@ -1,0 +1,20 @@
+{
+  "model": "x",
+  "hooks": {
+    "SessionStart": [
+      {"hooks": [
+        {"type": "command", "command": "printf hello"},
+        {"type": "command", "command": "printf err >&2; exit 3"}
+      ]}
+    ],
+    "PreToolUse": [
+      {"matcher": "Bash|Edit", "hooks": [{"type": "command", "command": "cat"}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "prompt", "prompt": "check"}]}
+    ],
+    "SubagentStop": [
+      {"hooks": [{"type": "command", "command": "sleep 5", "timeout": 1, "async": true}]}
+    ]
+  }
+}

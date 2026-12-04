@@ -8,8 +8,7 @@
       "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
       "revision": 2,
       "targets": [
-        ".claude/skills/alpha-skill/SKILL.md",
-        ".agents/skills/alpha-skill/SKILL.md"
+        ".claude/skills/alpha-skill/SKILL.md"
       ]
     },
     {
@@ -19,8 +18,7 @@
       "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
       "revision": 1,
       "targets": [
-        ".claude/skills/zeta-skill/SKILL.md",
-        ".agents/skills/zeta-skill/SKILL.md"
+        ".claude/skills/zeta-skill/SKILL.md"
       ]
     }
   ],

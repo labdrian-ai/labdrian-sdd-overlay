@@ -2,9 +2,9 @@
        ▲ Repo 2 release(s) detrás del último tag · u actualizar y desplegar · x ocultar      
        Seleccionar destinos                                                                  
        ▸ [✓] claude                                                                          
-         [✓] opencode                                                                        
-         [✓] codex                                                                           
-         [✓] pi                                                                              
+         [✓] beta                                                                            
+         [✓] gamma                                                                           
+         [✓] delta                                                                           
                                                                                              
                                                                                              
        ──────────────────────────────────────────────────────────────────────────────────────
@@ -14,7 +14,7 @@
 ### the confirmation, reached from the banner
 ▲ Repo 2 release(s) detrás del último tag · u actualizar y desplegar · x ocultar                    
 ╭───────────────────────────────────────────────────────────────────────────────────────────────────
-│ Ejecutar Actualizar repositorio en: claude, opencode, codex, pi                                   
+│ Ejecutar Actualizar repositorio en: claude, beta, gamma, delta                                    
 │                                                                                                   
 │ Atención: Actualiza main a origin/main (fast-forward) y despliega el resultado en los destinos sel
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────

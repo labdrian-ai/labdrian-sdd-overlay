@@ -170,11 +170,11 @@ func checkRecordedTargets(guard writeGuard, lock ProjectLock) error {
 
 // planRegisterTargets is steps 9 to 11: it builds each destination of the skill, refusing a
 // foreign directory and proving containment before anything is planned. It also returns, per
-// RESOLVED destination, the first planned path that reached it: the two fixed targets are distinct
-// strings, but `.agents` symlinked at `.claude` makes them one file on disk (ALIAS-1, review round
-// 2). The lock would then record two targets for a single file, and rollback could no longer
-// promise a byte-identical tree, because the second write silently overwrites the first and only
-// one of the two removals can succeed. Refusing is the only outcome that keeps both properties
+// RESOLVED destination, the first planned path that reached it: two planned paths are distinct
+// strings, but a symlink can make them one file on disk (ALIAS-1, review round 2). The lock
+// would then record two targets for a single file, and rollback could no longer promise a
+// byte-identical tree, because the second write silently overwrites the first and only one of the
+// two removals can succeed. Refusing is the only outcome that keeps both properties
 // unconditional.
 func planRegisterTargets(guard writeGuard, stat func(string) (fs.FileInfo, error), id string, stamped []byte) ([]ProjectWrite, map[string]string, error) {
 	writes := make([]ProjectWrite, 0, len(projectTargets))

@@ -130,8 +130,6 @@ type SettingsSource interface {
 type Request struct {
 	Home string
 	Cwd  string
-	// CodexHome overrides Home/.codex, matching Codex's CODEX_HOME convention.
-	CodexHome string
 }
 
 // ScopedBlock is a block that `engine propagate` scopes into the registry of a project, as the
@@ -178,7 +176,7 @@ const (
 
 // Check makes every check, in the order a report lists them: the binary; the two base hooks,
 // whose absence is a failure; the families added later (the sync-trigger, the review receipt, the
-// shaper clearance guard, the projection hooks, the approve guard, the review stop-hook, and the builder guard), whose
+// projection hooks, the approve guard, the review stop-hook, and the builder guard), whose
 // absence is a warning; the contract; and, when the request names a directory, the registry of the
 // project there.
 //
@@ -205,19 +203,13 @@ func (s Service) Check(req Request) Report {
 		checkPreToolUseHook(loaded, binaryPath),
 		checkSessionEndHook(loaded, binaryPath),
 		checkReviewReceiptHook(loaded, binaryPath),
-		checkShaperClearanceGuard(loaded, binaryPath),
 		checkProjectionHooks(loaded, binaryPath),
 		checkApproveGuard(loaded, binaryPath),
 		checkReviewStopHook(loaded, binaryPath),
 		checkBuilderGuard(loaded, binaryPath),
 		checkRegistryRefreshHook(loaded, binaryPath),
-		checkMainAgent(loaded, binaryPath),
-		checkOutputStyle(loaded, binaryPath),
 		checkCodegraphPromptHook(loaded, binaryPath),
 		CheckContract(contractPath, s.Files),
-	}
-	if check := s.codexHook(req, binaryPath); check != nil {
-		checks = append(checks, *check)
 	}
 	if req.Cwd != "" {
 		checks = append(checks, s.Registry(req.Cwd))
@@ -343,21 +335,6 @@ func checkReviewReceiptHook(s loadedSettings, binaryPath string) Check {
 	return Check{Label: label, Level: Warn, Note: `no PreToolUse entry with matcher="Bash" referencing ` + referencing(binaryPath, settings.LabdrianReviewReceiptIdentity) + "; " + remediation}
 }
 
-// checkShaperClearanceGuard reports whether the shaper clearance deny guard (both PreToolUse
-// entries and the permissions.deny backstop) is installed. A missing part warns with the same
-// remediation as the other families added later. Even installed, the guard is a speed bump.
-func checkShaperClearanceGuard(s loadedSettings, binaryPath string) Check {
-	label := "guard: shaper clearance record (PreToolUse + permissions.deny)"
-	if c, done := s.beforeEntries(label, Warn, "; clearance recording is unguarded ("+speedBump+"); "+remediation); done {
-		return c
-	}
-	if missing := settings.MissingShaperClearanceGuardParts(s.root, binaryPath); len(missing) > 0 {
-		return Check{Label: label, Level: Warn,
-			Note: "missing " + strings.Join(missing, ", ") + "; clearance recording is unguarded against the model (" + speedBump + "); " + remediation}
-	}
-	return Check{Label: label, Level: OK, Note: "installed; " + speedBump}
-}
-
 // checkProjectionHooks reports whether the projection hook family (the UserPromptSubmit context
 // projection and the two PreToolUse gates) is exactly in place. A missing or drifted part warns
 // with the same remediation, and an unreadable settings file fails. binaryPath is the installed
@@ -431,11 +408,11 @@ func checkRegistryRefreshHook(s loadedSettings, binaryPath string) Check {
 // is missing or drifted warns with the remediation, settings that cannot be read fail, the note asks
 // for a restart because Claude Code loads its hooks when it starts, and even installed it is a speed
 // bump, which the note says. What a missing guard costs is said in the note: a builder can be launched
-// on a task the shaper did not design. A missing engine binary also lets the launch through, and the
+// on a unit that no work spec holds. A missing engine binary also lets the launch through, and the
 // binary check of this report says so (own-rdd S14, L39 D2).
 func checkBuilderGuard(s loadedSettings, binaryPath string) Check {
 	label := `hook: PreToolUse matcher="Agent" (builder guard)`
-	const cost = "a builder launch is not checked for a task the shaper designed"
+	const cost = "a builder launch is not checked for a unit of a work spec"
 	if c, done := s.beforeEntries(label, Warn, "; "+cost+" ("+speedBump+"); "+remediation+"; "+restartNote); done {
 		return c
 	}
@@ -444,51 +421,6 @@ func checkBuilderGuard(s loadedSettings, binaryPath string) Check {
 			Note: "missing or drifted: " + strings.Join(missing, ", ") + "; " + cost + " (" + speedBump + "); " + remediation + "; " + restartNote}
 	}
 	return Check{Label: label, Level: OK, Note: "installed; " + speedBump + "; " + restartNote + " if this session started earlier"}
-}
-
-// checkMainAgent reports whether the settings key that makes the main Claude Code session run as the
-// foreman (S6) is set. A missing key warns with the install remedy alone (installing writes the key,
-// so uninstalling first is not needed) and the restart note; settings that cannot be read fail. A key
-// that holds another value is a conflict and warns too: the overlay never overwrites it, so the note
-// says what to do instead. A value that is not a string is printed as JSON.
-func checkMainAgent(s loadedSettings, binaryPath string) Check {
-	label := `settings: "agent" (main session runs as the foreman)`
-	const cost = "the main session does not run as the foreman"
-	const installRemedy = "run 'labdrian install-hooks'"
-	if c, done := s.beforeEntries(label, Warn, "; "+cost+"; "+installRemedy+"; "+restartNote); done {
-		return c
-	}
-	switch settings.MainAgent(s.root) {
-	case settings.MainAgentOwned:
-		return Check{Label: label, Level: OK, Note: "installed; " + restartNote + " if this session started earlier"}
-	case settings.MainAgentConflict:
-		return Check{Label: label, Level: Warn,
-			Note: fmt.Sprintf(`"agent" is %s, not %q; the overlay never overwrites it, so %s; set it to %q or remove the key, then run 'labdrian install-hooks'`,
-				settings.MainAgentValueJSON(s.root), settings.MainAgentName, cost, settings.MainAgentName)}
-	}
-	return Check{Label: label, Level: Warn, Note: `"agent" key missing in ` + s.path + "; " + cost + "; " + installRemedy + "; " + restartNote}
-}
-
-// checkOutputStyle reports whether the settings key that names the output style of a session is the
-// labdrian one (T27), as checkMainAgent does for the main-session agent: missing warns with the install
-// remedy, another value is a conflict the overlay never overwrites, and a value that is not a string
-// is printed as JSON.
-func checkOutputStyle(s loadedSettings, binaryPath string) Check {
-	label := `settings: "outputStyle" (labdrian output style)`
-	const cost = "the labdrian output style is not enabled"
-	const installRemedy = "run 'labdrian install-hooks'"
-	if c, done := s.beforeEntries(label, Warn, "; "+cost+"; "+installRemedy+"; "+restartNote); done {
-		return c
-	}
-	switch settings.OutputStyle(s.root) {
-	case settings.OutputStyleOwned:
-		return Check{Label: label, Level: OK, Note: "installed; " + restartNote + " if this session started earlier"}
-	case settings.OutputStyleConflict:
-		return Check{Label: label, Level: Warn,
-			Note: fmt.Sprintf(`"outputStyle" is %s, not %q; the overlay never overwrites it, so %s; set it to %q or remove the key, then run 'labdrian install-hooks'`,
-				settings.OutputStyleValueJSON(s.root), settings.OutputStyleName, cost, settings.OutputStyleName)}
-	}
-	return Check{Label: label, Level: Warn, Note: `"outputStyle" key missing in ` + s.path + "; " + cost + "; " + installRemedy + "; " + restartNote}
 }
 
 // checkCodegraphPromptHook reports whether the codegraph prompt hook runs through the labdrian wrapper that

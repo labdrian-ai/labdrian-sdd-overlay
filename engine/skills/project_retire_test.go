@@ -221,10 +221,14 @@ func TestExecuteProjectRetireRollbackRestoresPreRetirementTree(t *testing.T) {
 		t.Fatalf("plan retirement: %v", err)
 	}
 	before := snapshotTree(t, f.root)
-	failedDelete := plan.DeleteWrites[1].Abs
+	failedLock := plan.Lock.Abs
 
+	// The skill file is removed first and the lock is committed last: a lock that cannot be
+	// committed makes the retirement put the skill file back.
+	committed := false
 	fsys := newFakeProjectFS(func(f *fakeProjectFS, op, path string) error {
-		if op == "remove" && path == failedDelete {
+		if op == "rename" && path == failedLock && !committed {
+			committed = true
 			return errInjected
 		}
 		return nil
@@ -249,10 +253,12 @@ func TestExecuteProjectRetireRollbackFailureReportsRelativePath(t *testing.T) {
 		t.Fatalf("plan retirement: %v", err)
 	}
 	first := plan.DeleteWrites[0]
-	failedDelete := plan.DeleteWrites[1].Abs
+	failedLock := plan.Lock.Abs
 
+	committed := false
 	fsys := newFakeProjectFS(func(f *fakeProjectFS, op, path string) error {
-		if op == "remove" && path == failedDelete {
+		if op == "rename" && path == failedLock && !committed {
+			committed = true
 			return errInjected
 		}
 		if op == "writetemp" && path == filepath.Dir(first.Abs) {
@@ -275,8 +281,8 @@ func TestExecuteProjectRetireRollbackFailureReportsRelativePath(t *testing.T) {
 	}
 }
 
-// TestPlanProjectRetireRefusesTargetsThatResolveToOneFile: two targets of the skill, or a target and
-// the lock, that name one physical file cannot both be removed and restored. The retirement is
+// TestPlanProjectRetireRefusesTargetsThatResolveToOneFile: the target of the skill and the lock, if they
+// name one physical file, cannot both be removed and restored. The retirement is
 // refused, naming both.
 func TestPlanProjectRetireRefusesTargetsThatResolveToOneFile(t *testing.T) {
 	f := newProjectRetirementFixture(t, "tidy-worktree")
@@ -288,7 +294,6 @@ func TestPlanProjectRetireRefusesTargetsThatResolveToOneFile(t *testing.T) {
 		path, as string
 		want     []string
 	}{
-		{"two_targets", f.targets[1], f.targets[0], []string{projectTargets[0].Dir, projectTargets[1].Dir}},
 		{"target_and_lock", f.lockPath, f.targets[0], []string{projectTargets[0].Dir, ProjectLockRelPath}},
 	}
 	for _, tc := range cases {

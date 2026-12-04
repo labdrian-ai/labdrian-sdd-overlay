@@ -11,7 +11,7 @@ Criteria: correctness, edge cases, error handling, performance, security, and pr
 
 Run one exhaustive read-only sweep. Do not edit, delegate, refute, or inspect unrelated scope. If scoped re-judging, read ONLY the frozen ledger and immutable fix delta; record any fix-caused defect with proof.
 
-Return one JSON object and no prose: the object your agent file (polisher) spells out, which labdrian review record --role polisher stores. Return {"findings":[],"evidence":["what was inspected"]} when clean, then terminate.
+Return one JSON object and no prose: the object your agent file (reviewer) spells out. Return {"findings":[],"evidence":["what was inspected"]} when clean, then terminate.
 ```
 
 ## Fix Actor Prompt

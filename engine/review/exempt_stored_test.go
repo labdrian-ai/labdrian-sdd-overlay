@@ -199,16 +199,16 @@ func mustEncodeResult(t *testing.T) []byte {
 	return data
 }
 
-// The skeleton of the record that closes an exemption fills every member the command knows: the delivery as next,
+// The skeleton of the record that closes an exemption fills every member the command knows: the verifier as next,
 // the kind of the payload and its digest, the two pieces of evidence that bind the range and the stored file, and
-// that it ran. It leaves from_role empty: the exemption skips the reviewer, so the role the chain is at (builder,
-// sweeper or polisher) is the parent's to fill.
+// that it ran. It leaves from_role empty: the exemption skips the reviewer, so the role the chain is at (builder
+// or sweeper) is the parent's to fill.
 func TestExemptionHandoffFillsWhatTheCommandKnows(t *testing.T) {
 	got := review.ExemptionHandoff(candidate(t), exemptionRef, storedSHA)
 
-	if got.Version != roles.HandoffVersion || got.FromRole != "" || got.ToRole != roles.RoleDelivery || got.Status != roles.StatusCompleted {
+	if got.Version != roles.HandoffVersion || got.FromRole != "" || got.ToRole != roles.RoleVerifier || got.Status != roles.StatusCompleted {
 		t.Errorf("version %d, from_role %q, to_role %q, status %q; want %d, %q, %q, %q",
-			got.Version, got.FromRole, got.ToRole, got.Status, roles.HandoffVersion, "", roles.RoleDelivery, roles.StatusCompleted)
+			got.Version, got.FromRole, got.ToRole, got.Status, roles.HandoffVersion, "", roles.RoleVerifier, roles.StatusCompleted)
 	}
 	if got.PayloadKind != "review-exemption" || review.PayloadExemption != roles.PayloadExemption || roles.PayloadExemption != "review-exemption" {
 		t.Errorf("payload_kind = %q (PayloadExemption %q, roles.PayloadExemption %q), want review-exemption", got.PayloadKind, review.PayloadExemption, roles.PayloadExemption)
@@ -244,7 +244,7 @@ func completedExemption(t *testing.T, from roles.Role, skip string) []byte {
 	if err := json.Unmarshal(data, &record); err != nil {
 		t.Fatalf("setup: %v", err)
 	}
-	for name, value := range parentValues("delivery") {
+	for name, value := range parentValues("verifier") {
 		if name == skip || name == "to_role" {
 			continue
 		}
@@ -265,9 +265,9 @@ func completedExemption(t *testing.T, from roles.Role, skip string) []byte {
 }
 
 // Once the parent fills the members the exemption leaves to it, `roles validate` and `roles append` accept the
-// record: the engine has filled to_role, because an exemption always goes to the delivery.
+// record: the engine has filled to_role, because an exemption always goes to the verifier.
 func TestExemptionHandoffIsAcceptedOnceTheParentFillsItsMembers(t *testing.T) {
-	for _, from := range []roles.Role{roles.RoleBuilder, roles.RoleSweeper, roles.RolePolisher, roles.RoleReviewer} {
+	for _, from := range []roles.Role{roles.RoleBuilder, roles.RoleSweeper, roles.RoleReviewer} {
 		t.Run(string(from), func(t *testing.T) {
 			record := completedExemption(t, from, "")
 
@@ -276,8 +276,8 @@ func TestExemptionHandoffIsAcceptedOnceTheParentFillsItsMembers(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ParseRoleHandoff() error = %v for\n%s", err, record)
 			}
-			if h.FromRole != from || h.ToRole != roles.RoleDelivery || h.PayloadKind != "review-exemption" || len(h.Evidence) != 2 {
-				t.Errorf("parsed record: from_role %q, to_role %q, payload_kind %q, %d evidence; want %q, delivery, review-exemption, 2",
+			if h.FromRole != from || h.ToRole != roles.RoleVerifier || h.PayloadKind != "review-exemption" || len(h.Evidence) != 2 {
+				t.Errorf("parsed record: from_role %q, to_role %q, payload_kind %q, %d evidence; want %q, verifier, review-exemption, 2",
 					h.FromRole, h.ToRole, h.PayloadKind, len(h.Evidence), from)
 			}
 		})

@@ -1,19 +1,9 @@
 // Package agentgen is the generator of the agent files of the overlay: one source per agent, projected
 // to the runtimes that host it.
 //
-// The role agents of per-role design v3 (roles.go) have one source each, roles/<role>/body.md under
-// the root of the repository, and one table of the frontmatter of each runtime. Each becomes four
-// files:
-//   - agents/<role>.md        (Claude Code agent file)
-//   - pi/agents/<role>.md     (Pi native subagent file, read by gentle-pi)
-//   - codex/agents/<role>.toml (Codex agent file)
-//   - opencode/agents/<role>.md (OpenCode agent file, opencode.go)
-//
-// The foreman, the parent of the roles, has one source too, roles/foreman/body.md, and two files,
-// agents/foreman.md and opencode/agents/foreman.md (S2, S5 of odd/tasks/labdrian-orchestrator-opencode.md).
-//
-// The Claude-only roles (claudeOnlyRoles, the classifier) have one source each and one file, agents/<role>.md:
-// they are off the role chain and hosted by Claude Code alone (OD-7 of odd/tasks/merge-playbook-into-sdd-overlay.md).
+// The role agents of the builder mode (roles.go) have one source each, roles/<role>/body.md under
+// the root of the repository, and one table of the Claude Code frontmatter. Each becomes one file,
+// agents/<role>.md.
 //
 // None of these files is ever hand-edited. Use Generate to write them; use Check to assert they are
 // not stale.
@@ -38,31 +28,11 @@ type Artifact struct {
 }
 
 // sourceError is a role source that could not be turned into files: the path of the source, under
-// the root of the repository, what that file is (the subject, said by Check when the file is missing or
-// cannot be read), what was being done to it and why that failed.
+// the root of the repository, what was being done to it and why that failed.
 type sourceError struct {
-	path    string
-	subject string
-	verb    string
-	err     error
-}
-
-// The subjects of a file a role is made from.
-const (
-	subjectSource = "the source of the role"
-	subjectNotice = "the license notice of the role"
-)
-
-// errEmptyNotice is the error of a license notice file that has no text, or only blank space (T4s, L55).
-var errEmptyNotice = errors.New("the file has no text")
-
-// noticeFirstLineError is the error of a license notice file whose first line, the bytes before its first line
-// break with nothing dropped or trimmed, is not the license name of the role (T4g, L62 choice 3): the file would be
-// one that ClaudeInstructions refuses.
-type noticeFirstLineError struct{ want string }
-
-func (e noticeFirstLineError) Error() string {
-	return fmt.Sprintf("the first line is not %q", e.want)
+	path string
+	verb string
+	err  error
 }
 
 func (e *sourceError) Error() string { return e.verb + " " + e.path + ": " + e.err.Error() }
@@ -70,100 +40,31 @@ func (e *sourceError) Unwrap() error { return e.err }
 
 // build makes the whole table of what the generator emits for the repository at repoRoot, in the
 // order Generate writes it and Check reports it: for each role, in the order of its table, its
-// Claude, Pi and Codex files, then the Claude file of each Claude-only role, then the foreman's. The sources of the roles are read from repoRoot; a role whose source
+// Claude file. The sources of the roles are read from repoRoot; a role whose source
 // cannot be read or projected has no files in the table and is returned as a problem, so that the
 // caller can say all of them.
 func build(repoRoot string) (table []Artifact, problems []*sourceError) {
 	models, modelsErr := ReadModelTable(repoRoot)
-	// source is the text of the source of a role; a role whose source cannot be read is a problem.
-	source := func(r role) (string, bool) {
+	for _, r := range roles {
 		data, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(r.sourcePath())))
 		if err != nil {
-			problems = append(problems, &sourceError{path: r.sourcePath(), subject: subjectSource, verb: "reading", err: err})
-			return "", false
-		}
-		return string(data), true
-	}
-	// notice is the comment lines of the license text a Claude-only role carries in its file (empty for a role
-	// with none); a notice that cannot be read is a problem, named as the license notice of the role.
-	notice := func(r claudeOnlyRole) (string, bool) {
-		if r.notice == "" {
-			return "", true
-		}
-		data, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(r.noticePath())))
-		if err != nil {
-			problems = append(problems, &sourceError{path: r.noticePath(), subject: subjectNotice, verb: "reading", err: err})
-			return "", false
-		}
-		if strings.TrimSpace(strings.TrimPrefix(string(data), "\xef\xbb\xbf")) == "" {
-			problems = append(problems, &sourceError{path: r.noticePath(), subject: subjectNotice, verb: "reading", err: errEmptyNotice})
-			return "", false
-		}
-		if first, _, _ := strings.Cut(string(data), "\n"); first != r.licenseName {
-			problems = append(problems, &sourceError{path: r.noticePath(), subject: subjectNotice, verb: "reading", err: noticeFirstLineError{want: r.licenseName}})
-			return "", false
-		}
-		return r.noticeComments(string(data)), true
-	}
-	// The OpenCode files come last, after the Claude file of the foreman: the eight roles, then the foreman.
-	var openCode []Artifact
-	for _, r := range roles {
-		data, ok := source(r)
-		if !ok || modelsErr != nil {
+			problems = append(problems, &sourceError{path: r.sourcePath(), verb: "reading", err: err})
 			continue
 		}
-		if err := checkSkillsNamed(repoRoot, r, data); err != nil {
+		if modelsErr != nil {
+			continue
+		}
+		if err := checkSkillsNamed(repoRoot, r, string(data)); err != nil {
 			problems = append(problems, &sourceError{path: r.sourcePath(), verb: "projecting", err: err})
 			continue
 		}
-		files, err := r.project(data, models)
+		files, err := r.project(string(data), models)
 		if err != nil {
 			problems = append(problems, &sourceError{path: r.sourcePath(), verb: "projecting", err: err})
 			continue
 		}
 		table = append(table, files...)
-		file, err := r.projectOpenCode(data, models)
-		if err != nil {
-			problems = append(problems, &sourceError{path: r.sourcePath(), verb: "projecting", err: err})
-			continue
-		}
-		openCode = append(openCode, file)
 	}
-	// The Claude-only roles come after the eight roles and before the foreman, with their Claude file alone (OD-7).
-	for _, r := range claudeOnlyRoles {
-		data, ok := source(r.role)
-		comments, noticeOK := notice(r)
-		if !ok || !noticeOK || modelsErr != nil {
-			continue
-		}
-		file, err := r.projectClaude(data, comments, models)
-		if err == nil {
-			err = checkSkillsNamed(repoRoot, r.role, data)
-		}
-		if err != nil {
-			problems = append(problems, &sourceError{path: r.sourcePath(), verb: "projecting", err: err})
-			continue
-		}
-		table = append(table, file)
-	}
-	// The foreman comes after them, with its Claude file and its OpenCode file only (S5).
-	if data, ok := source(foreman); ok && modelsErr == nil {
-		file, err := foreman.projectClaude(data, "", models)
-		if err == nil {
-			err = checkSkillsNamed(repoRoot, foreman, data)
-		}
-		if err != nil {
-			problems = append(problems, &sourceError{path: foreman.sourcePath(), verb: "projecting", err: err})
-		} else {
-			table = append(table, file)
-			if file, err := foreman.projectOpenCode(data, models); err != nil {
-				problems = append(problems, &sourceError{path: foreman.sourcePath(), verb: "projecting", err: err})
-			} else {
-				openCode = append(openCode, file)
-			}
-		}
-	}
-	table = append(table, openCode...)
 	// The table is reported after the sources: without it no role can be projected, so nothing is returned
 	// for the roles whose sources were read.
 	if modelsErr != nil {
@@ -178,8 +79,7 @@ func build(repoRoot string) (table []Artifact, problems []*sourceError) {
 }
 
 // checkSkillsNamed fails when the body of the role names a skill, in the form "`<id>` skill", whose
-// SKILL.md is not in the repository. A role on OpenCode has no skill tool, so the adapter hands it
-// that file by path (roles.SkillsNamed); the body and the file have to agree before any file is written.
+// SKILL.md is not in the repository. The body and the file have to agree before any file is written.
 func checkSkillsNamed(repoRoot string, r role, body string) error {
 	for _, id := range vocabulary.SkillsNamed(body) {
 		path := "skills/" + id + "/SKILL.md"
@@ -191,8 +91,7 @@ func checkSkillsNamed(repoRoot string, r role, body string) error {
 }
 
 // Artifacts is the table of what the generator emits for the repository at repoRoot, in the order
-// Generate writes it and Check reports it: for each role, agents/<role>.md, pi/agents/<role>.md and
-// codex/agents/<role>.toml, then agents/<role>.md of each Claude-only role.
+// Generate writes it and Check reports it: for each role, agents/<role>.md.
 //
 // Each call builds the table afresh, so no caller can change what the next one sees. It fails when
 // the source of a role cannot be read or projected.
@@ -259,23 +158,18 @@ func Check(repoRoot string) error {
 	return nil
 }
 
-// problemLine words a problem for Check. The subject is said only for an error of reading: an error of
-// projecting is always a projection problem, even when it wraps fs.ErrNotExist (T4s, L55).
+// problemLine words a problem for Check. An error of projecting is always a projection problem, even when it
+// wraps fs.ErrNotExist.
 func problemLine(p *sourceError) string {
-	var firstLine noticeFirstLineError
 	switch {
 	case p.path == modelsPath && errors.Is(p.err, fs.ErrNotExist):
 		return fmt.Sprintf("%s: missing (the tier table of the models is not in the repository)", p.path)
 	case p.path == modelsPath:
 		return fmt.Sprintf("%s: cannot use the tier table of the models: %v", p.path, p.err)
-	case p.verb == "reading" && errors.Is(p.err, errEmptyNotice):
-		return fmt.Sprintf("%s: empty (%s has no text)", p.path, p.subject)
-	case p.verb == "reading" && errors.As(p.err, &firstLine):
-		return fmt.Sprintf("%s: wrong first line (the first line of %s must be %q)", p.path, p.subject, firstLine.want)
 	case p.verb == "reading" && errors.Is(p.err, fs.ErrNotExist):
-		return fmt.Sprintf("%s: missing (%s is not in the repository)", p.path, p.subject)
+		return fmt.Sprintf("%s: missing (the source of the role is not in the repository)", p.path)
 	case p.verb == "reading":
-		return fmt.Sprintf("%s: cannot read %s: %v", p.path, p.subject, p.err)
+		return fmt.Sprintf("%s: cannot read the source of the role: %v", p.path, p.err)
 	default:
 		return fmt.Sprintf("%s: cannot be projected: %v", p.path, p.err)
 	}

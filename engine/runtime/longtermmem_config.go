@@ -2,10 +2,7 @@ package runtime
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
-	"regexp"
-	"strings"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
@@ -34,23 +31,17 @@ type longtermMemObservation struct {
 	// reported as the unmanaged entry it is.
 	entryOwned       bool
 	entryFingerprint string
-	// legacyOwned is whether the entry is opencode 1.x's mcp.longterm-mem in the shape this overlay used to write:
-	// ours, but not registered the way opencode v2 reads it, so not healthy.
-	legacyOwned bool
 }
 
 func (a LongtermMemAdapter) observeAllTargets() map[string]longtermMemObservation {
 	binaryPresent := a.binaryExecutable()
 	return map[string]longtermMemObservation{
-		string(core.TargetClaude):   a.observeClaude(binaryPresent),
-		string(core.TargetOpenCode): a.observeOpenCode(binaryPresent),
-		string(core.TargetCodex):    a.observeCodex(binaryPresent),
+		string(core.TargetClaude): a.observeClaude(binaryPresent),
 	}
 }
 
-// EntryInAnyRuntime reports whether the config of at least one of the runtimes (Claude Code,
-// OpenCode, Codex) has a longterm-mem MCP entry, whoever wrote it (C23 M8 decision 3: the
-// session-time probe counts any runtime). It reads and never writes, and it does not say the entry
+// EntryInAnyRuntime reports whether the config of a runtime (Claude Code) has a longterm-mem MCP
+// entry, whoever wrote it (C23 M8 decision 3: the session-time probe counts any runtime). It reads and never writes, and it does not say the entry
 // works: a config that cannot be read counts as no entry.
 func (a LongtermMemAdapter) EntryInAnyRuntime() bool {
 	for _, obs := range a.observeAllTargets() {
@@ -89,59 +80,13 @@ func (a LongtermMemAdapter) observeClaude(binaryPresent bool) longtermMemObserva
 	return obs
 }
 
-func (a LongtermMemAdapter) observeOpenCode(binaryPresent bool) longtermMemObservation {
-	obs := longtermMemObservation{binaryPresent: binaryPresent}
-	if a.OpenCodeConfigPath == "" {
-		return obs
-	}
-	obs.rootResolvable = true
-	obs.runtimePresent = runtimeConfigFileExists(a.OpenCodeConfigPath)
-	// opencode v2 keeps servers under mcp.servers; the 1.x shape (mcp.longterm-mem)
-	// is still read so an entry register has not migrated yet is not reported absent.
-	present, fingerprint, err := jsonNestedMemberFingerprint(a.OpenCodeConfigPath, "mcp", "servers", "longterm-mem")
-	if err != nil {
-		return obs
-	}
-	owned := a.ownedOpenCodeFingerprint()
-	if !present {
-		present, fingerprint, err = jsonMemberFingerprint(a.OpenCodeConfigPath, "mcp", "longterm-mem")
-		if err != nil {
-			return obs
-		}
-		if present && fingerprint == a.ownedOpenCodeLegacyFingerprint() {
-			obs.legacyOwned = true
-		}
-	}
-	obs.entryPresent = present
-	obs.entryFingerprint = fingerprint
-	obs.entryOwned = present && fingerprint == owned && !obs.legacyOwned
-	return obs
-}
-
-func (a LongtermMemAdapter) observeCodex(binaryPresent bool) longtermMemObservation {
-	obs := longtermMemObservation{binaryPresent: binaryPresent}
-	if a.CodexConfigPath == "" {
-		return obs
-	}
-	obs.rootResolvable = true
-	obs.runtimePresent = runtimeConfigFileExists(a.CodexConfigPath)
-	present, fingerprint, err := tomlSectionFingerprint(a.CodexConfigPath, "longterm-mem")
-	if err != nil {
-		return obs
-	}
-	obs.entryPresent = present
-	obs.entryFingerprint = fingerprint
-	obs.entryOwned = present && fingerprint == a.ownedCodexFingerprint()
-	return obs
-}
-
 // runtimeConfigFileExists answers "is this runtime installed on this
 // machine" the only way that is actually evidence: by stat-ing its own
 // config file.
 //
 // Two things it deliberately does NOT do. It does not look at whether the
 // path STRING is empty — that only says HOME resolved, a machine-wide fact
-// shared by all three runtimes, and reading it as a per-runtime signal is
+// shared by every runtime, and reading it as a per-runtime signal is
 // what made an absent runtime indistinguishable from a present one. And it
 // does not care whether the file parses: an unreadable or malformed config
 // is emphatically not proof the runtime is missing.
@@ -191,47 +136,8 @@ type ownedClaudeEntry struct {
 	Args    []string `json:"args"`
 }
 
-// ownedOpenCodeEntry mirrors register.opencodeEntry (opencode v2) — opencode's own
-// single-argument-list command shape, unlike claude's command/args split.
-type ownedOpenCodeEntry struct {
-	Type     string   `json:"type"`
-	Command  []string `json:"command"`
-	Codemode bool     `json:"codemode"`
-}
-
-// ownedOpenCodeLegacyEntry mirrors register.opencodeLegacyEntry, the opencode
-// 1.x shape register migrates away from.
-type ownedOpenCodeLegacyEntry struct {
-	Type    string   `json:"type"`
-	Command []string `json:"command"`
-	Enabled bool     `json:"enabled"`
-}
-
-// ownedCodexSectionTemplate mirrors register.codexSectionTemplate.
-const ownedCodexSectionTemplate = "[mcp_servers.%s]\ncommand = %q\nargs = [\"mcp\"]\n"
-
 func (a LongtermMemAdapter) ownedClaudeFingerprint() string {
 	return a.ownedJSONFingerprint(ownedClaudeEntry{Type: "stdio", Command: a.BinaryPath, Args: []string{"mcp"}})
-}
-
-func (a LongtermMemAdapter) ownedOpenCodeFingerprint() string {
-	return a.ownedJSONFingerprint(ownedOpenCodeEntry{Type: "local", Command: []string{a.BinaryPath, "mcp"}, Codemode: true})
-}
-
-func (a LongtermMemAdapter) ownedOpenCodeLegacyFingerprint() string {
-	return a.ownedJSONFingerprint(ownedOpenCodeLegacyEntry{Type: "local", Command: []string{a.BinaryPath, "mcp"}, Enabled: true})
-}
-
-// ownedCodexFingerprint mirrors tomlSectionFingerprint's own hashed value:
-// the section text with trailing newlines trimmed. It matches only the
-// unquoted `[mcp_servers.longterm-mem]` header form, which is the one
-// register writes; a hand-quoted header is a config we did not write.
-func (a LongtermMemAdapter) ownedCodexFingerprint() string {
-	if a.BinaryPath == "" {
-		return ""
-	}
-	section := fmt.Sprintf(ownedCodexSectionTemplate, "longterm-mem", a.BinaryPath)
-	return sha256hex.Sum([]byte(strings.TrimRight(section, "\n")))
 }
 
 // ownedJSONFingerprint routes the expected entry through the SAME
@@ -262,7 +168,7 @@ func (a LongtermMemAdapter) ownedJSONFingerprint(entry interface{}) string {
 	return sha256hex.Sum(canonical)
 }
 
-// jsonMemberFingerprint reads a JSON config file (claude/opencode's own MCP
+// jsonMemberFingerprint reads a JSON config file (Claude Code's own MCP
 // registry) and looks for object[section][key]. Re-marshaling the decoded
 // value is deterministic — encoding/json always sorts map keys — so the
 // fingerprint is stable regardless of the original file's key order.
@@ -291,36 +197,10 @@ func jsonMemberFingerprint(path, section, key string) (present bool, fingerprint
 	return true, sha256hex.Sum(encoded), nil
 }
 
-// jsonNestedMemberFingerprint is jsonMemberFingerprint for
-// object[outer][inner][key] (opencode v2's mcp.servers.<name>).
-func jsonNestedMemberFingerprint(path, outer, inner, key string) (present bool, fingerprint string, err error) {
-	obj, err := readJSONObjectOrNil(path)
-	if err != nil || obj == nil {
-		return false, "", err
-	}
-	outerMap, ok := obj[outer].(map[string]interface{})
-	if !ok {
-		return false, "", nil
-	}
-	innerMap, ok := outerMap[inner].(map[string]interface{})
-	if !ok {
-		return false, "", nil
-	}
-	entry, ok := innerMap[key]
-	if !ok {
-		return false, "", nil
-	}
-	encoded, err := json.Marshal(entry)
-	if err != nil {
-		return false, "", err
-	}
-	return true, sha256hex.Sum(encoded), nil
-}
-
 // readJSONObjectOrNil reads a JSON file and decodes it as a generic object.
 // A not-exist file returns (nil, nil) rather than an error — shared by
 // ClaudeAdapter.status() (10a.9: the exact same "read file, tolerate
-// absence, decode to map" shape) and LongtermMemAdapter's claude/opencode
+// absence, decode to map" shape) and LongtermMemAdapter's Claude
 // inspection.
 func readJSONObjectOrNil(path string) (map[string]interface{}, error) {
 	data, err := os.ReadFile(path)
@@ -335,65 +215,4 @@ func readJSONObjectOrNil(path string) (map[string]interface{}, error) {
 		return nil, err
 	}
 	return obj, nil
-}
-
-// codexSectionHeader matches a codex config.toml table header for the
-// longterm-mem MCP server section, e.g. [mcp_servers.longterm-mem] or
-// [mcp_servers."longterm-mem"] (12a.1's header regex, restated here
-// read-only: engine never writes TOML, it only scans for its own status
-// reporting, per the hard "stdlib only, no TOML library" constraint).
-var codexSectionHeader = regexp.MustCompile(`^\s*\[mcp_servers\.(?:"longterm-mem"|longterm-mem)\]\s*$`)
-
-// codexHeaderPattern matches ANY table header, used to find where the
-// longterm-mem section ends.
-var codexHeaderPattern = regexp.MustCompile(`^\s*\[`)
-
-// codexCommandLine matches a `command = ` line inside the section, which
-// must be present for the section to count as a real entry rather than a
-// header with no body.
-var codexCommandLine = regexp.MustCompile(`^\s*command\s*=`)
-
-// tomlSectionFingerprint scans a codex config.toml for the longterm-mem
-// table via a header/`command =` line scan (10a.5) — no TOML library, per
-// the zero-dependency constraint. A missing file is not an error.
-func tomlSectionFingerprint(path, name string) (present bool, fingerprint string, err error) {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return false, "", nil
-		}
-		return false, "", err
-	}
-	lines := strings.Split(string(data), "\n")
-
-	headerIdx := -1
-	for i, line := range lines {
-		if codexSectionHeader.MatchString(line) {
-			headerIdx = i
-			break
-		}
-	}
-	if headerIdx == -1 {
-		return false, "", nil
-	}
-
-	end := len(lines)
-	hasCommand := false
-	for i := headerIdx + 1; i < len(lines); i++ {
-		if codexHeaderPattern.MatchString(lines[i]) {
-			end = i
-			break
-		}
-		if codexCommandLine.MatchString(lines[i]) {
-			hasCommand = true
-		}
-	}
-	if !hasCommand {
-		// A header with no command line is not a real entry — nothing a
-		// register step would have written.
-		return false, "", nil
-	}
-
-	section := strings.TrimRight(strings.Join(lines[headerIdx:end], "\n"), "\n")
-	return true, sha256hex.Sum([]byte(section)), nil
 }

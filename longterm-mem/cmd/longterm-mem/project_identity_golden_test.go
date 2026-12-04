@@ -158,9 +158,7 @@ func (w *identityWorld) commonDirOf(tc identityCase) string {
 func (w *identityWorld) aSkillIn(t *testing.T, root string) {
 	t.Helper()
 	w.writeFile(t, filepath.Join(root, ".labdrian", "procedural-skills.lock.json"), lockOf("a-skill"))
-	for _, dir := range []string{".claude", ".agents"} {
-		w.writeFile(t, filepath.Join(root, dir, "skills", "a-skill", "SKILL.md"), skillText("Nothing to run.\n"))
-	}
+	w.writeFile(t, filepath.Join(root, ".claude", "skills", "a-skill", "SKILL.md"), skillText("Nothing to run.\n"))
 }
 
 // worktreePath is where the linked worktree of a case is: beside the project, not in it.

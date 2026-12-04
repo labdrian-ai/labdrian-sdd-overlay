@@ -822,7 +822,7 @@ func receiptGoldenCases() []receiptGoldenCase {
 			w.tree("after", dir)
 		}},
 		// An ODD review belongs to no SDD change (C23 M5d): its receipts are captured into
-		// odd/review-receipts/<feature>/, beside odd/tasks/<feature>.md, with several active
+		// odd/review-receipts/<feature>/, beside docs/playbook/works/<feature>/, with several active
 		// changes or none, and a second capture of the same bytes changes nothing.
 		{"capture-into-a-feature-twice", func(w *receiptWorld) {
 			root := w.repo("<ROOT>", false)

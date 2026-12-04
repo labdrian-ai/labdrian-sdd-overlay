@@ -12,7 +12,7 @@ import (
 )
 
 // ReceiptConventionDate is the day the review-receipt-capture convention
-// shipped (openspec/changes/pi-package-hardening, receipt-anchor-gate
+// shipped (the archived package-hardening change, receipt-anchor-gate
 // slice). Reports archived on or after it may no longer source approved_tree
 // from prose alone: a persisted gentle-ai.review-receipt/v2 file is the sole
 // verified source, closing the gap that let three prior archives assert a
@@ -49,7 +49,7 @@ func requiresReceipt(date string) bool {
 //
 // Parsing both shapes is delegated to engine/reviewreceipt.Parse, which shares
 // its decoding with the Capture that persists these files -- CRIT-1
-// (verify-report, pi-package-hardening) found this gate maintaining its own,
+// (verify-report of the package-hardening change) found this gate maintaining its own,
 // wrong model of the gentle-ai.review-state-record/v2 wrapper shape
 // (`<lineage>.review-state.json`): it expected a flat top-level `state`
 // string, but the real file nests `lineage_id`, `state`,

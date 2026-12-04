@@ -1,7 +1,6 @@
 package register
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -30,8 +29,8 @@ const installStateFileName = "install-state.json"
 //
 // The de-duplication rule for the wrappers around it is stated once, for the
 // whole package: exactly ONE layer names the command, and it is
-// the per-target wrap in jsonInstall/tomlInstall ("register: <target>: ")
-// or jsonUninstall/tomlUninstall ("unregister: <target>: "), because only
+// the per-target wrap in jsonInstall ("register: <target>: ")
+// or jsonUninstall ("unregister: <target>: "), because only
 // those know which direction is running. Every helper underneath them
 // names the file and the failure and no command at all -- naming one
 // there is how `unregister` came to report its own failures as
@@ -41,7 +40,7 @@ const installStateFileName = "install-state.json"
 var ErrConflict = runtimes.ErrConflict
 
 // uninstallCannotDeriveOwnership is the entryOwned argument jsonUninstall
-// and tomlUninstall pass to Decide, named rather than spelled `false` at
+// passes to Decide, named rather than spelled `false` at
 // the call site because the reason is not obvious and matters.
 //
 // Deriving ownership from an entry's content (Decide's adopt row) requires
@@ -100,7 +99,7 @@ func (w Writer) adoptExistingEntry(target, stateDir string, state *InstallState,
 }
 
 // jsonInstall is the shared JSON-writer install flow every JSON-backed
-// runtime target (claude.go, opencode.go) drives through its own
+// runtime target (claude.go) drives through its own
 // containerKey/memberKey/entry shape (11b.8): read the current entry (if
 // any) from the runtime's own config, decide the action via the shared D9
 // semantics table (Decide), and act on it — insert or replace via
@@ -167,60 +166,6 @@ func (w Writer) jsonInstall(target, configPath, stateDir, containerKey, memberKe
 	}
 }
 
-// tomlInstall is jsonInstall's TOML counterpart (12a): read
-// whether tableKey.memberKey already exists in the runtime's own
-// config.toml, decide the action via the shared D9 semantics table
-// (Decide), and act on it — insert or replace via WriteTOMLSection plus
-// recording the new fingerprint in install-state.json, adopt a section
-// that is already exactly ours by recording it, refuse via ErrConflict, or
-// do nothing. It shares jsonInstall's own
-// installWithRollback helper rather than re-implementing the config-write/
-// install-state-write rollback window, so a TOML-specific writer can never
-// reopen the exact CRITICAL 11b-1 fixed for JSON (see installWithRollback's
-// doc comment).
-func (w Writer) tomlInstall(target, configPath, stateDir, tableKey, memberKey, binary string, newSection []byte) error {
-	if w.State == nil {
-		return fmt.Errorf("register: %s: %w", target, errNoInstallState)
-	}
-	state, err := w.State.Load(stateDir)
-	if err != nil {
-		return fmt.Errorf("register: %s: %w", target, err)
-	}
-	record, recordPresent := state.Get(target)
-
-	current, entryPresent, err := readTOMLSection(configPath, tableKey, memberKey)
-	if err != nil {
-		return fmt.Errorf("register: %s: %w", target, err)
-	}
-
-	// See jsonInstall's identical comments: fingerprintMatches compares
-	// against the section this call is ABOUT TO WRITE, not the bytes
-	// currently on disk, while entryOwned compares the section on disk
-	// through the canonical ownership derivation (ownership.go) — for
-	// TOML that means trailing newlines are trimmed on both sides, which
-	// is exactly what engine/runtime's read-only adapter does, so a config
-	// whose final line carries no newline is still recognized as ours.
-	fingerprintMatches := entryPresent && recordPresent && record.Fingerprint == Fingerprint(newSection)
-	ownedFingerprint := ownershipFingerprintTOML(newSection)
-	entryOwned := entryPresent && current != nil &&
-		ownershipFingerprintTOML(current) == ownedFingerprint
-
-	switch Decide(entryPresent, recordPresent, entryOwned, fingerprintMatches) {
-	case ActionNoop:
-		return nil
-	case ActionRefuse:
-		return fmt.Errorf("register: %s: %s: %w", target, configPath, ErrConflict)
-	case ActionAdopt:
-		return w.adoptExistingEntry(target, stateDir, state, Fingerprint(newSection))
-	case ActionInsert, ActionReplace:
-		return w.installWithRollback(target, configPath, memberKey, stateDir, state, Fingerprint(newSection), func() error {
-			return WriteTOMLSection(configPath, tableKey, memberKey, binary, newSection)
-		})
-	default:
-		return fmt.Errorf("register: %s: internal error: unreachable Decide outcome", target)
-	}
-}
-
 // jsonUninstall is jsonInstall's inverse (12b.4, R-019): decide via the
 // SAME shared D9 semantics table (Decide, 12b.7), then act on it in the
 // opposite direction — remove the config entry (when present) and clear
@@ -267,46 +212,6 @@ func (w Writer) jsonUninstall(target, configPath, stateDir, containerKey, member
 	case ActionNoop, ActionReplace:
 		if entryPresent {
 			if err := RemoveMember(configPath, containerKey, memberKey); err != nil {
-				return 0, fmt.Errorf("unregister: %s: %w", target, err)
-			}
-		}
-		state.Delete(target)
-		if err := w.State.Save(stateDir, state); err != nil {
-			return 0, fmt.Errorf("unregister: %s: %w", target, err)
-		}
-		return UnregisterRemoved, nil
-	default:
-		return 0, fmt.Errorf("unregister: %s: internal error: unreachable Decide outcome", target)
-	}
-}
-
-// tomlUninstall is jsonUninstall's TOML counterpart, exactly as tomlInstall
-// is jsonInstall's — see jsonUninstall's own doc comment for the shared
-// Decide-reinterpretation rule and why no rollback guard is needed.
-func (w Writer) tomlUninstall(target, configPath, stateDir, tableKey, memberKey string) (UnregisterOutcome, error) {
-	if w.State == nil {
-		return 0, fmt.Errorf("unregister: %s: %w", target, errNoInstallState)
-	}
-	state, err := w.State.Load(stateDir)
-	if err != nil {
-		return 0, fmt.Errorf("unregister: %s: %w", target, err)
-	}
-	record, recordPresent := state.Get(target)
-
-	current, entryPresent, err := readTOMLSection(configPath, tableKey, memberKey)
-	if err != nil {
-		return 0, fmt.Errorf("unregister: %s: %w", target, err)
-	}
-	fingerprintMatches := entryPresent && recordPresent && current != nil && record.Fingerprint == Fingerprint(current)
-
-	switch Decide(entryPresent, recordPresent, uninstallCannotDeriveOwnership, fingerprintMatches) {
-	case ActionInsert:
-		return UnregisterNoop, nil
-	case ActionRefuse, ActionAdopt:
-		return UnregisterUnmanaged, nil
-	case ActionNoop, ActionReplace:
-		if entryPresent {
-			if err := RemoveTOMLSection(configPath, tableKey, memberKey); err != nil {
 				return 0, fmt.Errorf("unregister: %s: %w", target, err)
 			}
 		}
@@ -368,9 +273,6 @@ func (w Writer) installWithRollback(target, configPath, label, stateDir string, 
 // config file that does not exist yet, or that has no containerKey or
 // memberKey, is not an error — it just means the entry is not present.
 func readMember(path, containerKey, memberKey string) (json.RawMessage, bool, error) {
-	if outer, inner, nested := splitContainer(containerKey); nested {
-		return readNestedMember(path, outer, inner, memberKey)
-	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -393,86 +295,4 @@ func readMember(path, containerKey, memberKey string) (json.RawMessage, bool, er
 	}
 	val, ok := container[memberKey]
 	return val, ok, nil
-}
-
-// readTOMLSection reads the raw bytes of the table located at
-// tableKey.memberKey inside the TOML document at path — the TOML analogue
-// of readMember's read-only scope, and the source of the "bytes currently
-// on disk" both tomlInstall (entryOwned) and tomlUninstall
-// (fingerprintMatches) compare against, exactly as jsonInstall/
-// jsonUninstall get those bytes from readMember for free.
-//
-// A narrower readTOMLPresence wrapper used to sit here, returning only the
-// found flag for tomlInstall, on the grounds that install "never needs the
-// section's actual content". Deriving ownership from an entry's own bytes
-// (Decide's adopt row) is exactly needing it, so the wrapper was deleted
-// rather than left as a second, weaker way to ask the same question.
-//
-// A config file that does not exist yet, or that has no matching table, is
-// not an error — it just means the section is not present.
-func readTOMLSection(path, tableKey, memberKey string) ([]byte, bool, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, false, nil
-		}
-		return nil, false, fmt.Errorf("read %s: %w", path, err)
-	}
-	loc := locateTOMLSection(raw, tableKey, memberKey)
-	if !loc.found {
-		return nil, false, nil
-	}
-	section := raw[loc.start:loc.end]
-	if !tomlSectionHasABody(section) {
-		// A header with NOTHING under it is not an entry: the stray
-		// bodyless `[mcp_servers.longterm-mem]` -- a half-finished hand
-		// edit, an interrupted writer, a merge that kept the header and
-		// dropped its lines -- read as absent to `doctor`/`status` and as
-		// a foreign entry to `register`, which refused it with exit 6 and
-		// left it. An installation that reports itself missing and refuses
-		// to install, forever, over a section holding nothing.
-		//
-		// The rule is emptiness, NOT "no `command =` line". Aligning with
-		// engine/runtime's tomlSectionFingerprint ("a header with no
-		// command line is not a real entry") is fine for that READ-ONLY
-		// adapter, where being wrong only makes doctor report absent; it
-		// does not license a destructive WRITE here. A codex entry can be
-		// url-based -- type/url/bearer_token and no command at all -- and
-		// overwriting one destroys a working third-party server and its
-		// secret, leaving them only in .bak. Of the two justifications
-		// once given for the wider rule, only "longterm-mem never writes a
-		// section without a command line" is true; "codex has nothing to
-		// launch without it" is false for a url-based server.
-		//
-		// So: any section with a body is present, and a foreign one is
-		// refused. Only the truly empty header is filled in place
-		// (tomlsplice.go locates and replaces the same span), after
-		// replaceConfig has backed the original file up to .bak.
-		//
-		// Uninstall correspondingly leaves such a header alone rather than
-		// deleting a section it does not consider ours, which is the same
-		// answer it gives for any other entry it did not write.
-		return nil, false, nil
-	}
-	return section, true, nil
-}
-
-// tomlSectionHasABody reports whether a located codex section carries any
-// content at all under its header line: one non-blank, non-comment line is
-// enough. It deliberately asks nothing about WHICH keys are there -- a
-// url/bearer_token entry with no `command =` is as real as a command one,
-// and the write path must refuse both when they are not ours. section is
-// the span locateTOMLSection returned, whose first line is the header.
-func tomlSectionHasABody(section []byte) bool {
-	for i, line := range bytes.Split(section, []byte("\n")) {
-		if i == 0 {
-			continue // the `[mcp_servers.<name>]` header itself
-		}
-		trimmed := bytes.TrimSpace(line)
-		if len(trimmed) == 0 || trimmed[0] == '#' {
-			continue
-		}
-		return true
-	}
-	return false
 }

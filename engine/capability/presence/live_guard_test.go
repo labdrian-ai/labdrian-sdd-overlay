@@ -10,8 +10,7 @@ import (
 // TestMain isolates every test in this package from the developer's live
 // machine. The prober reads none of HOME, XDG_STATE_HOME, or XDG_CONFIG_HOME (the
 // home and PATH it looks under are fields its caller hands it, and it only
-// stats), but the rule for every Phase 7 package is isolation regardless: an
-// earlier engine test ran a real `pi remove` during `go test ./...`, and a
+// stats), but the rule for every Phase 7 package is isolation regardless: a
 // new package does not inherit the guard that engine/runtime and engine/cmd
 // install for themselves. Individual tests may still override these with
 // t.Setenv.

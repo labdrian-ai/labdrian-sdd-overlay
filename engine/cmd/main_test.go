@@ -694,17 +694,16 @@ func TestRunMergeSettings_Idempotent(t *testing.T) {
 	}
 	// Two pairs install (minimalism + anti-generic-design) → 2 entries under
 	// UserPromptSubmit; PreToolUse additionally carries the review-receipt
-	// entry and the two shaper clearance guard entries → 5. The projection
-	// family adds one UserPromptSubmit entry and five PreToolUse entries →
-	// 3 and 10, the approve guard adds two more PreToolUse entries → 12, and the
-	// builder guard one more (matcher Agent) → 13. The registry refresh adds one more
-	// UserPromptSubmit entry → 4.
+	// entry → 3. The projection family adds one UserPromptSubmit entry and six
+	// PreToolUse entries → 3 and 9, the approve guard adds two more PreToolUse
+	// entries → 11, and the builder guard one more (matcher Agent) → 12. The
+	// registry refresh adds one more UserPromptSubmit entry → 4.
 	// merge-settings run twice stays at these counts (idempotent).
 	if n := countEntries("UserPromptSubmit"); n != 4 {
 		t.Errorf("UserPromptSubmit: expected 4 entries, got %d", n)
 	}
-	if n := countEntries("PreToolUse"); n != 14 {
-		t.Errorf("PreToolUse: expected 14 entries, got %d", n)
+	if n := countEntries("PreToolUse"); n != 12 {
+		t.Errorf("PreToolUse: expected 12 entries, got %d", n)
 	}
 }
 
@@ -2273,7 +2272,7 @@ func TestComponentFlag_LongtermMemRefusesUpdateRollback(t *testing.T) {
 	var outBuf, errBuf bytes.Buffer
 	exitCode := -1
 
-	runRuntimeCore(testDeps(), noPi(), noGit(),
+	runRuntimeCore(testDeps(),
 		[]string{"update", "--component", "longterm-mem", "--state-dir", stateDir},
 		&outBuf,
 		&errBuf,
@@ -2300,7 +2299,7 @@ func TestComponentFlag_LongtermMemRefusesUpdateRollback(t *testing.T) {
 	t.Run("rollback action does not exist at all", func(t *testing.T) {
 		var out2, err2 bytes.Buffer
 		exit2 := -1
-		runRuntimeCore(testDeps(), noPi(), noGit(),
+		runRuntimeCore(testDeps(),
 			[]string{"rollback", "--component", "longterm-mem", "--state-dir", stateDir},
 			&out2, &err2, func(code int) { exit2 = code },
 		)
@@ -2342,7 +2341,7 @@ func TestComponentFlag_LongtermMemLifecycleExitCodes(t *testing.T) {
 
 			var outBuf, errBuf bytes.Buffer
 			exitCode := -1
-			runRuntimeCore(testDeps(), noPi(), noGit(),
+			runRuntimeCore(testDeps(),
 				[]string{tc.action, "--component", "longterm-mem", "--state-dir", stateDir},
 				&outBuf, &errBuf, func(code int) { exitCode = code },
 			)
@@ -2395,7 +2394,7 @@ func TestComponentFlag_LongtermMemDefaultsStateDir(t *testing.T) {
 
 	var outBuf, errBuf bytes.Buffer
 	exitCode := -1
-	runRuntimeCore(testDeps(), noPi(), noGit(),
+	runRuntimeCore(testDeps(),
 		[]string{"status", "--component", "longterm-mem"},
 		&outBuf, &errBuf, func(code int) { exitCode = code },
 	)
@@ -2411,10 +2410,10 @@ func TestComponentFlag_LongtermMemDefaultsStateDir(t *testing.T) {
 // TestComponentFlag_DefaultIsRuntimeParity is 10a.7's regression guard: with
 // no --component flag, behaviour must be exactly what it was before this
 // slice — the same args used by the pre-existing
-// TestRunRuntimeCore_ReportsNonOpenCodeTargetAsLifecycleResult must still
+// TestRunRuntimeCore_ReportsTheClaudeTargetAsLifecycleResult must still
 // produce the identical exit code and stdout.
 func TestComponentFlag_DefaultIsRuntimeParity(t *testing.T) {
-	overlayRoot := writeMinimalismOverlayFixture(t)
+	overlayRoot := writeOwnerRulesOverlayFixture(t)
 	configRoot := t.TempDir()
 	t.Setenv("LABDRIAN_OVERLAY_DIR", overlayRoot)
 	home := t.TempDir()
@@ -2423,7 +2422,7 @@ func TestComponentFlag_DefaultIsRuntimeParity(t *testing.T) {
 	var outBuf, errBuf bytes.Buffer
 	exitCode := -1
 
-	runRuntimeCore(testDeps(), noPi(), noGit(),
+	runRuntimeCore(testDeps(),
 		[]string{"status", "--target", "claude", "--config-root", configRoot},
 		&outBuf,
 		&errBuf,
@@ -2542,7 +2541,7 @@ func TestRunReviewReceiptCapture_NoActiveChange_NoOp(t *testing.T) {
 
 // TestRunReviewReceiptCapture_ExplicitChange_Captures exercises the CLI
 // verb end to end against a real git-in-t.TempDir fixture (skipped under
-// -short, matching engine/pipkg's provenance suite): with an explicit
+// -short): with an explicit
 // --change, the approved receipt sitting in the fixture's git-dir
 // transaction store is captured into openspec/changes/<change>/review-receipts/.
 func TestRunReviewReceiptCapture_ExplicitChange_Captures(t *testing.T) {

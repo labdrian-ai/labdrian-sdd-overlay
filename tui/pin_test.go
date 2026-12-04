@@ -231,22 +231,22 @@ const syncCheckReport = `
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.2.0 DIGEST_MATCH=yes
 ACTION:claude: in sync with gentle-ai (healthy)
 
-=== sync-check: opencode (/stub/.config/opencode) ===
+=== sync-check: beta (/stub/.config/beta) ===
   OVERLAY_NOT_DEPLOYED: skills/bar (live missing)
   OVERLAY_NOT_DEPLOYED: agents/GADU.md (live missing)
   IN_SYNC: agents/SDD.md (same)
-VERDICT:opencode:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.1.0 DIGEST_MATCH=no
-ACTION:opencode: run 'labdrian apply --target opencode'
+VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.1.0 DIGEST_MATCH=no
+ACTION:beta: run 'labdrian apply --target beta'
 
-=== sync-check: codex (/stub/.codex) ===
+=== sync-check: gamma (/stub/.gamma) ===
   UPSTREAM_CHANGED: skills/baz
   UPSTREAM_CHANGED: agents/Orchestrator.md (differs)
-VERDICT:codex:UPSTREAM_CHANGED=3 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=5 REPO_BEHIND_RELEASE=2 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
-ACTION:codex: gentle-ai sync detected: run 'labdrian capture --target codex' then 'labdrian apply'
+VERDICT:gamma:UPSTREAM_CHANGED=3 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=5 REPO_BEHIND_RELEASE=2 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
+ACTION:gamma: gentle-ai sync detected: run 'labdrian capture --target gamma' then 'labdrian apply'
 
-=== sync-check: pi (/stub/pi) ===
-VERDICT:pi:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=2 RECORDED_VERSION=NA DIGEST_MATCH=NA
-ACTION:pi: self-update to catch up with the latest release
+=== sync-check: delta (/stub/delta) ===
+VERDICT:delta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=2 RECORDED_VERSION=NA DIGEST_MATCH=NA
+ACTION:delta: self-update to catch up with the latest release
 `
 
 // probeReport is the first verdict of a sync-check, which is all the launch probe reads.
@@ -325,13 +325,13 @@ var pinnedScreens = []pinnedScreen{
 	{"confirm_restore_names_the_latest_backup", func(t *testing.T) *session {
 		s := newSession(t).start().toActions().onRow(rowRestore)
 		s.stub.backups("claude", "20260228T101500Z (v1.4.0)", "20260301T093000Z (v1.5.0)")
-		s.stub.backups("opencode", "20260302T080000Z (unknown)")
-		s.stub.noBackups("codex")
+		s.stub.backups("beta", "20260302T080000Z (unknown)")
+		s.stub.noBackups("gamma")
 		return s.press("enter")
 	}},
 	{"restore_with_no_backup_stays_on_the_menu", func(t *testing.T) *session {
 		s := newSession(t).start().toActions().onRow(rowRestore)
-		for _, name := range []string{"claude", "opencode", "codex"} {
+		for _, name := range []string{"claude", "beta", "gamma"} {
 			s.stub.noBackups(name)
 		}
 		return s.press("enter")
@@ -341,7 +341,7 @@ var pinnedScreens = []pinnedScreen{
 	}},
 	{"result_success_status", func(t *testing.T) *session {
 		s := newSession(t)
-		s.stub.say("status", "claude: deployed\nopencode: deployed\ncodex: deployed\npi: deployed\n")
+		s.stub.say("status", "claude: deployed\nbeta: deployed\ngamma: deployed\ndelta: deployed\n")
 		s.stub.say("status-hooks", "hooks: installed\n")
 		s.stub.say("version", "claude v1.2.0\n")
 		return s.start().toActions().press("enter")
@@ -499,9 +499,9 @@ func TestPinned_Sessions(t *testing.T) {
 		}},
 		{"a_partial_selection_never_says_all", func(t *testing.T) *session {
 			s := newSession(t).start()
-			s.press("down", "down", "down", "space") // pi off
+			s.press("down", "down", "down", "space") // delta off
 			s.toActions().press("enter")
-			return s.snap("the result of Estado without pi")
+			return s.snap("the result of Estado without delta")
 		}},
 		{"sync_check_dashboard", func(t *testing.T) *session {
 			s := newSession(t)
@@ -526,10 +526,10 @@ func TestPinned_Sessions(t *testing.T) {
 		}},
 		{"restore_the_latest_backup_of_one_target", func(t *testing.T) *session {
 			s := newSession(t).start()
-			s.press("down", "down", "space", "down", "space") // codex and pi off; claude and opencode stay
+			s.press("down", "down", "space", "down", "space") // gamma and delta off; claude and beta stay
 			s.toActions().onRow(rowRestore)
 			s.stub.backups("claude", "20260301T093000Z (v1.5.0)")
-			s.stub.noBackups("opencode")
+			s.stub.noBackups("beta")
 			s.press("enter")
 			s.snap("the confirmation names the target that has a backup")
 			s.press("y")
@@ -537,7 +537,7 @@ func TestPinned_Sessions(t *testing.T) {
 		}},
 		{"restore_when_nothing_can_be_restored", func(t *testing.T) *session {
 			s := newSession(t).start().toActions().onRow(rowRestore)
-			for _, name := range []string{"claude", "opencode", "codex"} {
+			for _, name := range []string{"claude", "beta", "gamma"} {
 				s.stub.noBackups(name)
 			}
 			s.press("enter")
@@ -559,7 +559,7 @@ func TestPinned_Sessions(t *testing.T) {
 		}},
 		{"all_is_refused_when_the_catalog_changed", func(t *testing.T) *session {
 			s := newSession(t)
-			s.stub.say("targets", "claude\tcopy\nopencode\tcopy\ncodex\tcopy\n")
+			s.stub.say("targets", "claude\tcopy\nbeta\tcopy\ngamma\tcopy\n")
 			s.start().toActions().onRow(rowApply).press("enter")
 			// an update added a target while the confirmation was on the screen
 			s.stub.say("targets", defaultCatalog)

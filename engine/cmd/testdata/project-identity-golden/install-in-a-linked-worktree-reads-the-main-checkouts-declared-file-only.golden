@@ -6,10 +6,6 @@ installed: by-choice
 --- stderr ---
 
 --- tree of feature-x ---
-.agents/
-.agents/skills/
-.agents/skills/by-choice/
-.agents/skills/by-choice/SKILL.md
 .claude/
 .claude/skills/
 .claude/skills/by-choice/

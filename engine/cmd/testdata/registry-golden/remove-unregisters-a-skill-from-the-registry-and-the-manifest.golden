@@ -18,9 +18,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: vendor-merge
   - id: ext-one
@@ -43,7 +40,6 @@ skills:
       defaultScope: project
       targets:
         - claude
-        - pi
       allowedProjects:
         - demo
         - other

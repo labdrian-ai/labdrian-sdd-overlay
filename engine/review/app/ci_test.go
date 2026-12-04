@@ -1,6 +1,6 @@
 package app_test
 
-// CheckNoCI (labdrian-orchestrator-opencode T46, S3 L123): the engine, not the foreman, establishes that a repository has no
+// CheckNoCI (labdrian-orchestrator-opencode T46, S3 L123): the engine, not the orchestrator, establishes that a repository has no
 // CI. The landing holds the head, the repository has no remote, and the tree of the landing commit holds no CI marker.
 
 import (

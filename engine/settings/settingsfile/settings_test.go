@@ -288,8 +288,8 @@ func TestMerge_Idempotent(t *testing.T) {
 	if n := countOurHooks(root, "UserPromptSubmit", testHookCommand); n != 4 {
 		t.Errorf("UserPromptSubmit: expected exactly 4 entries (minimalism + design + projection + registry refresh), got %d", n)
 	}
-	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 14 {
-		t.Errorf("PreToolUse: expected exactly 14 entries (minimalism + design + review-receipt + 2 shaper guard + 6 projection + 2 approve guard + builder guard), got %d", n)
+	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 12 {
+		t.Errorf("PreToolUse: expected exactly 12 entries (minimalism + design + review-receipt + 6 projection + 2 approve guard + builder guard), got %d", n)
 	}
 	// Both pairs must be distinguishable: exactly one entry per identity per key.
 	if n := countOurHooks(root, "UserPromptSubmit", settings.LabdrianDesignIdentity); n != 1 {
@@ -781,8 +781,8 @@ func TestUninstall_CountIsZeroAfterInstall(t *testing.T) {
 	if n := countOurHooks(before, "UserPromptSubmit", testHookCommand); n != 4 {
 		t.Fatalf("precondition: expected 4 UserPromptSubmit entries after Install, got %d", n)
 	}
-	if n := countOurHooks(before, "PreToolUse", testHookCommand); n != 14 {
-		t.Fatalf("precondition: expected 14 PreToolUse entries after Install, got %d", n)
+	if n := countOurHooks(before, "PreToolUse", testHookCommand); n != 12 {
+		t.Fatalf("precondition: expected 12 PreToolUse entries after Install, got %d", n)
 	}
 
 	if err := m.Uninstall(); err != nil {
@@ -1029,8 +1029,8 @@ func TestSchema_InstallTwice_Idempotent(t *testing.T) {
 	if n := countOurHooks(root, "UserPromptSubmit", testHookCommand); n != 4 {
 		t.Errorf("Install×2: UserPromptSubmit should have exactly 4 entries; got %d", n)
 	}
-	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 14 {
-		t.Errorf("Install×2: PreToolUse should have exactly 14 entries (3 families + 2 shaper guard + 6 projection + 2 approve guard + builder guard); got %d", n)
+	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 12 {
+		t.Errorf("Install×2: PreToolUse should have exactly 12 entries (3 families + 6 projection + 2 approve guard + builder guard); got %d", n)
 	}
 	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 1 {
 		t.Errorf("Install×2: SessionEnd should have exactly 1 entry; got %d", n)
@@ -1190,30 +1190,44 @@ func withReviewReceiptFamily(root map[string]interface{}, hookCommand string) ma
 	return root
 }
 
-// withShaperGuardFamily adds the two PreToolUse shaper clearance guard
-// entries and the permissions.deny backstop to root and returns root.
-func withShaperGuardFamily(root map[string]interface{}, hookCommand string) map[string]interface{} {
+// The retired clearance guard of the shaper role, as an older install wrote it: two PreToolUse entries
+// that run a verb no version has now, and the permissions.deny rule that backed them up. The texts are
+// those of settings.retiredClearanceGuardIdentity and settings.retiredClearanceDenyRule.
+const (
+	retiredClearanceGuardIdentity = "shaper guard-hook"
+	retiredClearanceDenyRule      = "Bash(*shaper clearance record*)"
+)
+
+// withRetiredClearanceGuard adds the two PreToolUse entries and the deny rule an older install wrote to
+// root and returns root.
+func withRetiredClearanceGuard(root map[string]interface{}, hookCommand string) map[string]interface{} {
 	hooks := root["hooks"].(map[string]interface{})
 	existing, _ := hooks["PreToolUse"].([]interface{})
-	for _, matcher := range []string{"Bash", settings.ShaperGuardFileToolMatcher} {
+	for _, matcher := range []string{"Bash", "Write|Edit|MultiEdit|NotebookEdit"} {
 		existing = append(existing, map[string]interface{}{
 			"matcher": matcher,
 			"hooks": []interface{}{map[string]interface{}{
 				"type":    "command",
-				"command": hookCommand + " " + settings.LabdrianShaperGuardIdentity,
+				"command": hookCommand + " " + retiredClearanceGuardIdentity,
 			}},
 		})
 	}
 	hooks["PreToolUse"] = existing
-	root["permissions"] = map[string]interface{}{"deny": []interface{}{settings.ShaperClearanceDenyRule}}
+	perms, _ := root["permissions"].(map[string]interface{})
+	if perms == nil {
+		perms = map[string]interface{}{}
+		root["permissions"] = perms
+	}
+	deny, _ := perms["deny"].([]interface{})
+	perms["deny"] = append(deny, retiredClearanceDenyRule)
 	return root
 }
 
 // TestHasSupportedClaudeLifecycleState_RequiresEveryOwnedFamily asserts the
-// lifecycle-state check returns true only once all ten owned families
+// lifecycle-state check returns true only once all nine owned families
 // (minimalism pair, design pair, SessionEnd sync-trigger, PreToolUse/Bash
-// review-receipt, shaper clearance guard, projection, approve guard, Stop
-// review stop-hook, PreToolUse/Agent builder guard, UserPromptSubmit registry refresh) are present: it adds them
+// review-receipt, projection, approve guard, Stop review stop-hook, PreToolUse/Agent
+// builder guard, UserPromptSubmit registry refresh) are present: it adds them
 // one at a time and requires false until the last.
 func TestHasSupportedClaudeLifecycleState_RequiresEveryOwnedFamily(t *testing.T) {
 	twoFamilies := buildRootWithPairs(testHookCommand, true, true)
@@ -1228,37 +1242,89 @@ func TestHasSupportedClaudeLifecycleState_RequiresEveryOwnedFamily(t *testing.T)
 
 	allFour := withReviewReceiptFamily(threeFamilies, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allFour, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with four families (shaper clearance guard missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with four families (projection family missing)")
 	}
 
-	allFive := withShaperGuardFamily(allFour, testHookCommand)
+	allFive := withProjectionFamily(allFour, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allFive, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with five families (projection family missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with five families (approve guard missing)")
 	}
 
-	allSix := withProjectionFamily(allFive, testHookCommand)
+	allSix := withApproveGuardFamily(allFive, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allSix, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with six families (approve guard missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with six families (review stop-hook missing)")
 	}
 
-	allSeven := withApproveGuardFamily(allSix, testHookCommand)
+	allSeven := withReviewStopFamily(allSix, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allSeven, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with seven families (review stop-hook missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with seven families (builder guard missing)")
 	}
 
-	allEight := withReviewStopFamily(allSeven, testHookCommand)
+	allEight := withBuilderGuardFamily(allSeven, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allEight, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with eight families (builder guard missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with eight families (registry refresh missing)")
 	}
 
-	allNine := withBuilderGuardFamily(allEight, testHookCommand)
-	if settings.HasSupportedClaudeLifecycleState(allNine, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with nine families (registry refresh missing)")
+	allNine := withRegistryRefreshFamily(allEight, testHookCommand)
+	if !settings.HasSupportedClaudeLifecycleState(allNine, testHookCommand) {
+		t.Error("HasSupportedClaudeLifecycleState: expected true once all nine families exist")
+	}
+}
+
+// An older install left the clearance guard of the retired shaper role in settings.json. Install prunes
+// its two entries and its deny rule, keeps every other entry and rule, and a second install changes
+// nothing; Uninstall of such a file removes them as well.
+func TestInstallPrunesTheRetiredClearanceGuardOfAnOlderInstall(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if err := newSettingsInstaller(path, testHookCommand).Install(); err != nil {
+		t.Fatal(err)
+	}
+	root := parseJSON(t, path)
+	withRetiredClearanceGuard(root, testHookCommand)
+	root["permissions"].(map[string]interface{})["deny"] = append(root["permissions"].(map[string]interface{})["deny"].([]interface{}), "Bash(rm -rf /)")
+	data, err := json.Marshal(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
 	}
 
-	allTen := withRegistryRefreshFamily(allNine, testHookCommand)
-	if !settings.HasSupportedClaudeLifecycleState(allTen, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected true once all ten families exist")
+	for pass := 1; pass <= 2; pass++ {
+		if err := newSettingsInstaller(path, testHookCommand).Install(); err != nil {
+			t.Fatal(err)
+		}
+		got := parseJSON(t, path)
+		for _, e := range got["hooks"].(map[string]interface{})["PreToolUse"].([]interface{}) {
+			if entryContainsBinarySubstring(e, retiredClearanceGuardIdentity) {
+				t.Errorf("pass %d: an entry of the retired clearance guard is still there: %v", pass, e)
+			}
+		}
+		deny, _ := got["permissions"].(map[string]interface{})["deny"].([]interface{})
+		if len(deny) != 1 || deny[0] != "Bash(rm -rf /)" {
+			t.Errorf("pass %d: deny rules = %v, want only the one that is not the overlay's", pass, deny)
+		}
+		if !settings.HasSupportedClaudeLifecycleState(got, testHookCommand) {
+			t.Errorf("pass %d: the pruned file lost a family the overlay installs", pass)
+		}
+	}
+
+	stale := withRetiredClearanceGuard(parseJSON(t, path), testHookCommand)
+	data, _ = json.Marshal(stale)
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := newSettingsInstaller(path, testHookCommand).Uninstall(); err != nil {
+		t.Fatal(err)
+	}
+	left := parseJSON(t, path)
+	if hooks, _ := left["hooks"].(map[string]interface{}); len(hooks) != 0 {
+		t.Errorf("uninstall left hooks behind: %v", hooks)
+	}
+	if perms, ok := left["permissions"].(map[string]interface{}); ok {
+		if deny, _ := perms["deny"].([]interface{}); len(deny) != 1 || deny[0] != "Bash(rm -rf /)" {
+			t.Errorf("deny rules after uninstall = %v, want only the one that is not the overlay's", deny)
+		}
 	}
 }
 

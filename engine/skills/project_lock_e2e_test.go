@@ -100,7 +100,7 @@ func TestProjectLockE2E_ConcurrentRegistrationsAllLandInTheProjectLock(t *testin
 				if !registered[ids[i]] {
 					lost++
 				}
-				for _, dir := range []string{".claude", ".agents"} {
+				for _, dir := range []string{".claude"} {
 					if _, err := os.Stat(filepath.Join(root, dir, "skills", ids[i], "SKILL.md")); err != nil {
 						missingFiles++
 					}
@@ -185,7 +185,7 @@ func TestProjectLockE2E_InstallsAndRegistrationsShareOneProjectWithoutLosingAnyt
 			}
 		}
 		if installed > 0 {
-			for _, runtime := range []string{".claude", ".agents"} {
+			for _, runtime := range []string{".claude"} {
 				if _, err := os.Stat(filepath.Join(f.project, runtime, "skills", "proj", "SKILL.md")); err != nil {
 					t.Errorf("round %d: an install exited 0 but the skill is not in %s: %v", round, runtime, err)
 				}

@@ -79,30 +79,12 @@ func TestManifestRoutesKeepsTheManagedRowsWhenAsked(t *testing.T) {
 }
 
 func TestManifestRoutesAsksForTheDestinationsOfTheTarget(t *testing.T) {
-	args := []string{"routes", "--overlay-root", "/o", "--target", "opencode", "--skills-root", "/h/oc/skills", "--agents-root", "/h/oc/agents"}
-	run := runManifestWith(manifestPorts("a/SKILL.md managed\nGADU.md custom agent\nopencode/agents/G.md custom opencode-agent\n"), args...)
-	want := "a/SKILL.md\tskill\tskills/a/SKILL.md\t/o/skills/a/SKILL.md\t\n" +
-		"GADU.md\tagent\tagents/GADU.md\t/o/agents/GADU.md\t\n" +
-		"opencode/agents/G.md\topencode-agent\topencode/agents/G.md\t/o/opencode/agents/G.md\t/h/oc/agents/G.md\n"
+	args := []string{"routes", "--overlay-root", "/o", "--target", "claude", "--skills-root", "/h/cl/skills", "--agents-root", "/h/cl/agents"}
+	run := runManifestWith(manifestPorts("a/SKILL.md managed\nGADU.md custom agent\n"), args...)
+	want := "a/SKILL.md\tskill\tskills/a/SKILL.md\t/o/skills/a/SKILL.md\t/h/cl/skills/a/SKILL.md\n" +
+		"GADU.md\tagent\tagents/GADU.md\t/o/agents/GADU.md\t/h/cl/agents/GADU.md\n"
 	if run.stdout != want || run.exit != 0 {
 		t.Errorf("run = %+v, want %q", run, want)
-	}
-}
-
-// OpenCode reads ~/.claude/skills, so a skill row has no destination for it (S13); Claude and Codex
-// keep placing the same row under their skills roots.
-func TestManifestRoutesPlacesASkillRowForClaudeAndCodexAndNowhereForOpenCode(t *testing.T) {
-	manifest := "a/SKILL.md managed\n"
-	for target, want := range map[string]string{
-		"claude":   "a/SKILL.md\tskill\tskills/a/SKILL.md\t/o/skills/a/SKILL.md\t/h/cl/skills/a/SKILL.md\n",
-		"codex":    "a/SKILL.md\tskill\tskills/a/SKILL.md\t/o/skills/a/SKILL.md\t/h/cx/skills/a/SKILL.md\n",
-		"opencode": "a/SKILL.md\tskill\tskills/a/SKILL.md\t/o/skills/a/SKILL.md\t\n",
-	} {
-		root := map[string]string{"claude": "/h/cl", "codex": "/h/cx", "opencode": "/h/oc"}[target]
-		run := runManifestWith(manifestPorts(manifest), "routes", "--overlay-root", "/o", "--target", target, "--skills-root", root+"/skills", "--agents-root", root+"/agents")
-		if run.stdout != want || run.exit != 0 {
-			t.Errorf("%s: run = %+v, want %q", target, run, want)
-		}
 	}
 }
 
@@ -127,14 +109,14 @@ func TestManifestRoutesRefusesWhatItCannotPlaceAndTellsNothingOnStdout(t *testin
 		wantStderr string
 	}{
 		{"a longterm-mem row with no route", manifestPorts("a/SKILL.md managed\nlongterm-mem/internal/foo.go custom\n"), claudeArgs,
-			"route_resolve: longterm-mem row 'longterm-mem/internal/foo.go' declares no route (missing third column); must be one of: skill, agent, opencode-agent, codex-agent, mcp\n"},
+			"route_resolve: longterm-mem row 'longterm-mem/internal/foo.go' declares no route (missing third column); must be one of: skill, agent, mcp\n"},
 		{"a longterm-mem row with a route nobody knows", manifestPorts("a/SKILL.md managed\nlongterm-mem/internal/bar.go custom bogus\n"), claudeArgs,
-			"route_resolve: longterm-mem row 'longterm-mem/internal/bar.go' declares an unrecognized route 'bogus'; must be one of: skill, agent, opencode-agent, codex-agent, mcp\n"},
+			"route_resolve: longterm-mem row 'longterm-mem/internal/bar.go' declares an unrecognized route 'bogus'; must be one of: skill, agent, mcp\n"},
 		{"a manifest that is there and cannot be read", app.RoutesPorts{Manifest: func(name string) ([]byte, error) {
 			return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrPermission}
 		}}, claudeArgs, `error: manifest routes: reading manifest "/o/overlay.manifest": open /o/overlay.manifest: permission denied` + "\n"},
 		{"a target nobody knows", manifestPorts("a/SKILL.md managed\n"), []string{"routes", "--overlay-root", "/o", "--target", "windsurf", "--skills-root", "/s"},
-			"error: manifest routes: unknown target \"windsurf\"; must be one of: claude, codex, pi, opencode\n"},
+			"error: manifest routes: unknown target \"windsurf\"; must be one of: claude\n"},
 		{"an agent row and no agents directory", manifestPorts("GADU.md custom agent\n"), []string{"routes", "--overlay-root", "/o", "--target", "claude", "--skills-root", "/s"},
 			"error: manifest routes: manifest row 'GADU.md' is copied to the agents directory of claude, and none was given\n"},
 	} {
@@ -174,8 +156,8 @@ func TestManifestRoutesIsReachedThroughTheProgramOverTheFilesOfTheMachine(t *tes
 	overlay := t.TempDir()
 	writeTestFile(t, filepath.Join(overlay, "overlay.manifest"), "a/SKILL.md managed\n")
 	p := newCapturedProcess()
-	run(p.process, testDeps(), []string{"manifest", "routes", "--overlay-root", overlay, "--target", "codex", "--skills-root", "/h/.codex/skills"})
-	want := "a/SKILL.md\tskill\tskills/a/SKILL.md\t" + overlay + "/skills/a/SKILL.md\t/h/.codex/skills/a/SKILL.md\n"
+	run(p.process, testDeps(), []string{"manifest", "routes", "--overlay-root", overlay, "--target", "claude", "--skills-root", "/h/.claude/skills"})
+	want := "a/SKILL.md\tskill\tskills/a/SKILL.md\t" + overlay + "/skills/a/SKILL.md\t/h/.claude/skills/a/SKILL.md\n"
 	if p.out.String() != want || p.err.String() != "" || !equalInts(p.exits, []int{0}) {
 		t.Errorf("run printed %q on stdout, %q on stderr, exits %v, want %q, nothing, [0]", p.out.String(), p.err.String(), p.exits, want)
 	}
@@ -241,7 +223,7 @@ func TestTheScriptPassesManifestRoutesTheFlagsItTakes(t *testing.T) {
 func TestUsageNamesTheRoutesManifestRoutesTells(t *testing.T) {
 	// The routes the command tells are the domain's, and the usage text says each of them.
 	section := docSection(t, captureUsage(t), "  engine manifest routes", "  engine skills <verb>")
-	for _, route := range []string{skills.RouteSkill, skills.RouteAgent, skills.RouteOpencodeAgent, skills.RouteCodexAgent, skills.RouteMCP, skills.RouteNonDeployable} {
+	for _, route := range []string{skills.RouteSkill, skills.RouteAgent, skills.RouteMCP, skills.RouteNonDeployable} {
 		if !strings.Contains(section, route) {
 			t.Errorf("the usage text of 'manifest routes' does not name the route %q", route)
 		}

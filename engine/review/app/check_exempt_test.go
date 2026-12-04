@@ -41,7 +41,7 @@ func exempted(t *testing.T, store *fakeResults, base, head string, n int) string
 // exemption names, as it is for a result, and the stored binding must be equal to what git gave. The store is
 // listed and the exemption read: no result and no verdict is looked for, and nothing is stored.
 func TestCheckClearsTheHeadOfAStoredExemptionAndRecomputesTheCandidateFromGit(t *testing.T) {
-	g, store := checkable(t)
+	g, store := exemptable()
 	exempted(t, store, baseSHA, headSHA, 1)
 
 	got, err := app.New(g, store).Check(evidenceDir, "own-rdd", "HEAD")
@@ -50,20 +50,18 @@ func TestCheckClearsTheHeadOfAStoredExemptionAndRecomputesTheCandidateFromGit(t 
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("Check() = %+v, %v; want %+v and no error", got, err, want)
 	}
-	// The head is read first (its first parent, its message and trailers, its paths and what it deletes), then the
-	// sweep that binds it, and then the exemption, with the first parent of the head asked for each of the two.
-	bind := []string{"Commit " + baseSHA, "Commit " + headSHA, "Diff " + baseSHA + " " + headSHA, "Paths " + baseSHA + " " + headSHA, "Parent " + headSHA}
-	wantGit := append([]string{
+	// The head is read first (its first parent, its message and trailers: it declares Risk: none, so it is passive and no
+	// sweep is read), then the exemption, with the first parent of the head asked for it.
+	wantGit := []string{
 		"Locate " + evidenceDir, "Commit HEAD",
-		"Parent " + headSHA, "Message " + headSHA, "Trailers", "Paths " + baseSHA + " " + headSHA, "DeletedOrRenamed " + baseSHA + " " + headSHA,
-	}, bind...)
-	wantGit = append(wantGit, bind...)
+		"Parent " + headSHA, "Message " + headSHA, "Trailers",
+		"Commit " + baseSHA, "Commit " + headSHA, "Diff " + baseSHA + " " + headSHA, "Paths " + baseSHA + " " + headSHA, "Parent " + headSHA,
+	}
 	if !reflect.DeepEqual(g.calls, wantGit) {
 		t.Errorf("git calls = %q, want %q", g.calls, wantGit)
 	}
 	wantStore := []string{
 		"Names " + evidenceDir + " own-rdd",
-		"Read " + evidenceDir + " own-rdd 222222222222-7.sweep.json",
 		"Read " + evidenceDir + " own-rdd 222222222222-1.exempt.json",
 	}
 	if !reflect.DeepEqual(store.calls, wantStore) {
@@ -73,13 +71,13 @@ func TestCheckClearsTheHeadOfAStoredExemptionAndRecomputesTheCandidateFromGit(t 
 
 // What Exempt stores is what Check clears, end to end through the two use cases over the same store.
 func TestCheckClearsWhatExemptStored(t *testing.T) {
-	g, store := checkable(t)
+	g, store := exemptable()
 	exempt, err := app.New(g, store).Exempt(evidenceDir, "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport))
 	if err != nil {
 		t.Fatalf("setup: Exempt() error = %v", err)
 	}
 
-	got, err := app.New(newFakeGit(), store).Check(evidenceDir, "own-rdd", "HEAD")
+	got, err := app.New(newFakeGitNone(), store).Check(evidenceDir, "own-rdd", "HEAD")
 
 	if err != nil || len(got.Exemptions) != 1 || got.Exemptions[0].Exemption != exempt.Path || len(got.Results) != 0 {
 		t.Errorf("Check() = %+v, %v; want the head cleared by %s alone", got, err, exempt.Path)
@@ -89,7 +87,7 @@ func TestCheckClearsWhatExemptStored(t *testing.T) {
 // Every exemption that binds the head is answered, in the order of their numbers, whatever order the store lists
 // them in: the tenth after the ninth and not after the first.
 func TestCheckAnswersEveryExemptionOfTheHeadInTheOrderOfTheirNumbers(t *testing.T) {
-	g, store := checkable(t)
+	g, store := exemptable()
 	exempted(t, store, baseSHA, headSHA, 10)
 	exempted(t, store, baseSHA, headSHA, 2)
 
@@ -108,7 +106,7 @@ func TestCheckAnswersEveryExemptionOfTheHeadInTheOrderOfTheirNumbers(t *testing.
 // A head with a clear result and an exemption is cleared, and both are answered: the exemption is not what clears
 // it, and it is not hidden either.
 func TestCheckAnswersTheResultsAndTheExemptionsOfAHeadThatHasBoth(t *testing.T) {
-	g, store := checkable(t)
+	g, store := exemptable()
 	reviewed(t, store, baseSHA, headSHA, 1)
 	exempted(t, store, baseSHA, headSHA, 2)
 
@@ -152,7 +150,7 @@ func TestCheckLetsAStoredResultThatDoesNotClearTheHeadWinOverAnExemption(t *test
 		}, review.ErrNotClear, []string{wantFirstPath, wantVerdict, "F1"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g, store := checkable(t)
+			g, store := exemptable()
 			tc.setup(t, store)
 			created := store.created()
 
@@ -240,7 +238,7 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndStoresNothing(t *testing.T) 
 		{"git cannot give the diff of the range", func(t *testing.T, g *fakeGit, store *fakeResults) {
 			exempted(t, store, baseSHA, headSHA, 1)
 			g.fail["Diff"] = boom
-		}, []error{boom}, []string{recordPath("222222222222-7.sweep.json"), "diff"}}, // the sweep is read before the exemption
+		}, []error{boom}, []string{wantFirstExemptionPath, "diff"}}, // the head is passive: no sweep is read before the exemption
 		{"the store cannot read the exemption", func(t *testing.T, _ *fakeGit, store *fakeResults) {
 			exempted(t, store, baseSHA, headSHA, 1)
 			store.fail["Read 222222222222-1.exempt.json"] = boom
@@ -255,7 +253,7 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndStoresNothing(t *testing.T) 
 		}, []error{reviewverdict.ErrNotClear}, []string{wantSecondExemptionPath}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g, store := checkable(t)
+			g, store := exemptable()
 			tc.setup(t, g, store)
 			created := store.created()
 
@@ -283,7 +281,8 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndStoresNothing(t *testing.T) 
 
 // An exemption that is about another head never clears this one, whatever its name says: the file is about a commit by
 // its binding and not by its name. A name that does not begin with the head is not looked at, a name that does begin
-// with it and holds the binding of another commit is read and left out, and either way the head was never exempted.
+// with it and holds the binding of another commit is read and left out, and either way the head was never exempted. The
+// head declares a risk, as a head that declares Risk: none is passive and needs no exemption.
 func TestCheckNeverClearsAHeadByTheExemptionOfAnotherHead(t *testing.T) {
 	collision := "222222222222" + strings.Repeat("3", 28) // another commit whose name begins like the head's
 	for _, tc := range []struct {
@@ -322,7 +321,7 @@ func TestCheckNeverClearsAHeadByTheExemptionOfAnotherHead(t *testing.T) {
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g, store := checkable(t)
+			g, store := checkable(t) // a risky head: the exemption of another head must not stand in for its review
 			tc.setup(t, store)
 
 			got, err := app.New(g, store).Check(evidenceDir, "own-rdd", "HEAD")
@@ -338,7 +337,7 @@ func TestCheckNeverClearsAHeadByTheExemptionOfAnotherHead(t *testing.T) {
 // contract (a full object name) before it is used, as the binding of a stored result is, so the base is not passed
 // to git, and the file is refused.
 func TestCheckDoesNotPassTheForgedBaseOfAnExemptionToGit(t *testing.T) {
-	g, store := checkable(t)
+	g, store := exemptable()
 	name := exempted(t, store, baseSHA, headSHA, 1)
 	store.files["own-rdd"][name] = []byte(strings.Replace(string(store.files["own-rdd"][name]), baseSHA, "--output=forged", 1))
 

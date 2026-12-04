@@ -51,12 +51,12 @@ func TestActionRunner_AllStandsForTheSelectionOnlyWhenItIsTheWholeCatalog(t *tes
 
 	t.Run("the three targets the TUI used to call all no longer do", func(t *testing.T) {
 		// This is the bug: a four-target catalog, three of them selected,
-		// used to be sent as `--target all`, which also acts on pi.
+		// used to be sent as `--target all`, which also acts on delta.
 		shown := fourTargets()
 		catalog := &fakeCatalog{targets: shown}
 		backend := &fakeBackend{}
 		run(statusAction(), threeCopyTargets(), shown, catalog, backend)
-		want := "status --target claude|status --target opencode|status --target codex"
+		want := "status --target claude|status --target beta|status --target gamma"
 		if got := strings.Join(backend.ran, "|"); got != want {
 			t.Errorf("invocations = %q, want one explicit call per selected target %q", got, want)
 		}
@@ -247,7 +247,7 @@ func TestActionRunner_RoutesEveryInvocationOfAnAction(t *testing.T) {
 	}{
 		{"a target-agnostic action sends no target", domain.Action{Command: "install-hooks", TargetAgnostic: true}, shown, "install-hooks"},
 		{"positional arguments survive the target-using routes", domain.Action{Command: "longterm-mem", Args: []string{"status"}, SupportsAll: true}, shown[:2],
-			"longterm-mem status --target claude|longterm-mem status --target opencode"},
+			"longterm-mem status --target claude|longterm-mem status --target beta"},
 		{"the merged actions follow the primary one", domain.Action{Command: "status", SupportsAll: true,
 			Also: []domain.Action{{Command: "status-hooks", TargetAgnostic: true}, {Command: "version", TargetAgnostic: true}}},
 			shown[:1], "status --target claude|status-hooks|version"},
@@ -390,15 +390,15 @@ func TestActionRunner_OnlyAnActionThatDeclaresAReportShowsItsVerdicts(t *testing
 		// A partial selection is one sync-check per target, each reporting its own.
 		perTarget := &fakeBackend{script: map[string]domain.Execution{
 			"sync-check --target claude": {Report: []domain.SyncLine{section("claude"), verdict("claude", domain.VerdictFields{})}},
-			"sync-check --target codex":  {Report: []domain.SyncLine{section("codex"), verdict("codex", domain.VerdictFields{})}},
+			"sync-check --target gamma":  {Report: []domain.SyncLine{section("gamma"), verdict("gamma", domain.VerdictFields{})}},
 		}}
 		action := domain.Action{Command: "sync-check", SupportsAll: true, ResultKind: domain.ResultSyncDashboard}
 		selected := []domain.Target{shown[0], shown[2]}
 
 		res := run(action, selected, shown, catalog, perTarget)
 
-		if got := verdictTargets(res); got != "claude,codex" {
-			t.Errorf("verdicts of %v, want claude then codex, one per invocation", got)
+		if got := verdictTargets(res); got != "claude,gamma" {
+			t.Errorf("verdicts of %v, want claude then gamma, one per invocation", got)
 		}
 	})
 }
@@ -424,21 +424,21 @@ func TestActionRunner_ATargetNamedInTwoInvocationsIsOneVerdictWhereItWasFirstSee
 			section("claude"), agentFile("agents/GADU.md", "OVERLAY_NOT_DEPLOYED"),
 			verdict("claude", domain.VerdictFields{OverlayNotDeployed: intp(1), RecordedVersion: strptr("v1.0.0")}),
 			remedy("claude", "apply it"),
-			section("opencode"), verdict("opencode", domain.VerdictFields{}),
+			section("beta"), verdict("beta", domain.VerdictFields{}),
 		}},
-		"sync-check --target codex": {Report: []domain.SyncLine{
+		"sync-check --target gamma": {Report: []domain.SyncLine{
 			section("claude"), agentFile("agents/EXTRA.md", "UPSTREAM_CHANGED"),
 			// This line does not give the version: the one before it stands.
 			verdict("claude", domain.VerdictFields{UpstreamChanged: intp(2), OverlayNotDeployed: intp(0)}),
 			remedy("claude", "capture it"),
-			section("codex"), verdict("codex", domain.VerdictFields{}),
+			section("gamma"), verdict("gamma", domain.VerdictFields{}),
 		}},
 	}}
 
 	res := run(action, []domain.Target{shown[0], shown[2]}, shown, &fakeCatalog{targets: shown}, backend)
 
-	if got := verdictTargets(res); got != "claude,opencode,codex" {
-		t.Fatalf("verdicts of %v, want claude (once, where first seen), opencode, codex", got)
+	if got := verdictTargets(res); got != "claude,beta,gamma" {
+		t.Fatalf("verdicts of %v, want claude (once, where first seen), beta, gamma", got)
 	}
 	claude := res.Verdicts[0]
 	if claude.UpstreamChanged != 2 || claude.OverlayNotDeployed != 0 || claude.RecordedVersion != "v1.0.0" || claude.Action != "capture it" {
@@ -459,20 +459,20 @@ func TestActionRunner_AnAgentFileBelongsToTheSectionLastOpenedEvenInAnEarlierInv
 	action := domain.Action{Command: "sync-check", SupportsAll: true, ResultKind: domain.ResultSyncDashboard}
 	backend := &fakeBackend{script: map[string]domain.Execution{
 		"sync-check --target claude": {Report: []domain.SyncLine{section("claude"), verdict("claude", domain.VerdictFields{})}},
-		"sync-check --target codex": {Report: []domain.SyncLine{
-			agentFile("agents/CARRIED.md", "OVERLAY_NOT_DEPLOYED"), section("codex"), verdict("codex", domain.VerdictFields{}),
+		"sync-check --target gamma": {Report: []domain.SyncLine{
+			agentFile("agents/CARRIED.md", "OVERLAY_NOT_DEPLOYED"), section("gamma"), verdict("gamma", domain.VerdictFields{}),
 		}},
 	}}
 
 	res := run(action, []domain.Target{shown[0], shown[2]}, shown, &fakeCatalog{targets: shown}, backend)
 
-	if got := verdictTargets(res); got != "claude,codex" {
-		t.Fatalf("verdicts of %v, want claude and codex", got)
+	if got := verdictTargets(res); got != "claude,gamma" {
+		t.Fatalf("verdicts of %v, want claude and gamma", got)
 	}
 	if files := res.Verdicts[0].AgentFiles; len(files) != 1 || files[0].Path != "agents/CARRIED.md" {
 		t.Errorf("claude.AgentFiles = %+v, want the file whose section was opened by the invocation before", files)
 	}
 	if files := res.Verdicts[1].AgentFiles; len(files) != 0 {
-		t.Errorf("codex.AgentFiles = %+v, want none: the file came before its section", files)
+		t.Errorf("gamma.AgentFiles = %+v, want none: the file came before its section", files)
 	}
 }

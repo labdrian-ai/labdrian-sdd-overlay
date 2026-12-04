@@ -36,34 +36,15 @@ const (
 	UnregisterUnmanaged = runtimes.Unmanaged
 )
 
-// Unregister removes the ownership-tagged longterm-mem MCP entry from
-// target's own runtime configuration (claude, opencode, codex) and clears
-// its install-state.json record (R-019). Unlike Register*'s three separate
-// per-runtime entry points — which each need their own entry SHAPE
-// (claudeEntry, opencodeEntry, codex's section template) to write —
-// unregister has nothing runtime-specific to write, only somewhere to look
-// and a format to edit, so one function dispatches by target name here
-// rather than three thin per-runtime wrappers (Writer.Register dispatches by
-// target the same way, over the per-runtime methods that each carry the
-// entry SHAPE they write).
-//
-// jsonUninstall and tomlUninstall (writer.go) share Decide (decide.go) with
-// jsonInstall/tomlInstall — the exact call site, not a second copy of the
-// D9 semantics table — reinterpreted for the uninstall direction; see
-// UnregisterOutcome's own doc comments for how each Action maps (12b.7).
+// Unregister removes the ownership-tagged longterm-mem MCP entry from target's own runtime configuration (claude,
+// the only runtime) and clears its install-state.json record (R-019). jsonUninstall (writer.go) shares Decide
+// (decide.go) with jsonInstall, reinterpreted for the uninstall direction; see UnregisterOutcome's own doc comments
+// for how each Action maps (12b.7).
 func (w Writer) Unregister(target, configRoot, stateDir string) (UnregisterOutcome, error) {
 	switch target {
 	case claudeTarget:
 		configPath := filepath.Join(configRoot, claudeConfigFileName)
 		return w.jsonUninstall(claudeTarget, configPath, stateDir, claudeContainerKey, "longterm-mem")
-	case opencodeTarget:
-		return w.unregisterOpencode(configRoot, stateDir)
-	case codexTarget:
-		configPath := filepath.Join(configRoot, codexConfigFileName)
-		return w.tomlUninstall(codexTarget, configPath, stateDir, codexTableKey, "longterm-mem")
-	case piTarget:
-		configPath := filepath.Join(configRoot, piConfigFileName)
-		return w.jsonUninstall(piTarget, configPath, stateDir, piContainerKey, "longterm-mem")
 	default:
 		return 0, fmt.Errorf("unregister: %s: unknown target", target)
 	}

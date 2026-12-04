@@ -2,9 +2,8 @@ package main
 
 // 'review sweep --feature <name> --base <rev> --head <rev> [--cwd <repo>]' runs the checks T1 to T4 of the sweeper on
 // the one commit from base to head and stores their findings as <head12>-<n>.sweep.json, and 'review record --role
-// sweeper|polisher --feature <name> --base <rev> --head <rev> [--result <file>|-] [--cwd <repo>]' stores the report of
-// the sweeper or the findings of one polisher judge (own-rdd T6b4, S6 b and c). The rules are Service.Sweep,
-// Service.RecordSweeper and Service.RecordPolisher of review/app; this file parses the command line, wires the programs
+// sweeper --feature <name> --base <rev> --head <rev> [--result <file>|-] [--cwd <repo>]' stores the report of
+// the sweeper (own-rdd T6b4, S6 b and c). The rules are Service.Sweep and Service.RecordSweeper of review/app; this file parses the command line, wires the programs
 // of the sweep (review/analyzers) and the place of its copies and its lock (review/fsstore) at the composition root, and
 // says what they did. The default role of 'review record' is the reviewer, which review.go keeps as it always was.
 
@@ -22,7 +21,6 @@ import (
 const (
 	roleReviewer = "reviewer"
 	roleSweeper  = "sweeper"
-	rolePolisher = "polisher"
 )
 
 // newSweepService is the use cases of the review verbs with the programs of the sweep, which run on the PATH of the
@@ -102,14 +100,14 @@ func runReviewSweep(p process, d deps, args []string) {
 	p.exit(0)
 }
 
-// checkRecordRole holds the role and the flags of 'review record' to each other: the role is one of the three, and the
+// checkRecordRole holds the role and the flags of 'review record' to each other: the role is one of the two, and the
 // rows belong to the reviewer alone.
 func checkRecordRole(f reviewFlags) error {
 	switch f.role {
-	case roleReviewer, roleSweeper, rolePolisher:
+	case roleReviewer, roleSweeper:
 	default:
 		if f.has("--role") {
-			return fmt.Errorf("--role must be %s, %s or %s, not %q", roleReviewer, roleSweeper, rolePolisher, f.role)
+			return fmt.Errorf("--role must be %s or %s, not %q", roleReviewer, roleSweeper, f.role)
 		}
 	}
 	if !recordsAs(f, roleReviewer) && f.has("--rows") {
@@ -126,14 +124,14 @@ func recordsAs(f reviewFlags, role string) bool {
 	return f.role == role
 }
 
-// recordedRoleJSON is what 'review record --role sweeper|polisher' prints: where the record is stored and the digest of
+// recordedRoleJSON is what 'review record --role sweeper' prints: where the record is stored and the digest of
 // the stored file. There is no skeleton for the role chain, which has no payload kind for these records.
 type recordedRoleJSON struct {
 	Path   string `json:"path"`
 	SHA256 string `json:"sha256"`
 }
 
-// runReviewRecordRole implements 'review record' for the sweeper and the polisher, whose flags checkRecordRole and
+// runReviewRecordRole implements 'review record' for the sweeper, whose flags checkRecordRole and
 // runReviewRecord have already held. A report that is refused is exit 2 and nothing is written; any other failure is
 // exit 1.
 func runReviewRecordRole(p process, d deps, f reviewFlags) {
@@ -149,12 +147,7 @@ func runReviewRecordRole(p process, d deps, f reviewFlags) {
 		return
 	}
 	service := newReviewService(d)
-	var recorded reviewapp.RoleRecorded
-	if recordsAs(f, roleSweeper) {
-		recorded, err = service.RecordSweeper(dir, f.feature, f.base, f.head, reply)
-	} else {
-		recorded, err = service.RecordPolisher(dir, f.feature, f.base, f.head, reply)
-	}
+	recorded, err := service.RecordSweeper(dir, f.feature, f.base, f.head, reply)
 	if err != nil {
 		fail(err)
 		return

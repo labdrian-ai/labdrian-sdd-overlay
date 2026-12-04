@@ -7,17 +7,8 @@ Last updated: 2026-11-18
 ## Sources scanned
 
 - skills
-- .opencode/skills
 - .claude/skills
-- .pi/skills
-- .agents/skills
-- .hermes/skills
-- {{HOME}}/.pi/agent/skills
-- {{HOME}}/.agents/skills
 - {{HOME}}/.claude/skills
-- {{HOME}}/.gemini/antigravity-cli/skills
-- {{HOME}}/.codex/skills
-- {{HOME}}/.trae/skills
 
 ## Contract
 
@@ -30,13 +21,8 @@ Last updated: 2026-11-18
 | Skill | Trigger / description | Scope | Path |
 | --- | --- | --- | --- |
 | `Alpha` | cap | project | `{{PROJECT}}/skills/Alpha/SKILL.md` |
-| `Zed` | uppercase sort | user | `{{HOME}}/.codex/skills/Zed/SKILL.md` |
 | `_under` | under | project | `{{PROJECT}}/skills/_under/SKILL.md` |
 | `afterfm` | — | project | `{{PROJECT}}/skills/afterfm/SKILL.md` |
-| `agentsone` | user agents skill | user | `{{HOME}}/.agents/skills/agentsone/SKILL.md` |
-| `agentsproj` | project agents dir | project | `{{PROJECT}}/.agents/skills/agentsproj/SKILL.md` |
-| `alpha` | lowercase sort | user | `{{HOME}}/.codex/skills/alpha/SKILL.md` |
-| `antione` | antigravity dir | user | `{{HOME}}/.gemini/antigravity-cli/skills/antione/SKILL.md` |
 | `bars` | a \| b \|\| c | project | `{{PROJECT}}/skills/bars/SKILL.md` |
 | `baz` | dir sdd | project | `{{PROJECT}}/skills/sdd-baz/SKILL.md` |
 | `bodydesc` | — | project | `{{PROJECT}}/skills/bodydesc/SKILL.md` |
@@ -60,7 +46,6 @@ Last updated: 2026-11-18
 | `foldcomment` | > # c | project | `{{PROJECT}}/skills/foldcomment/SKILL.md` |
 | `foldplus` | >+ | project | `{{PROJECT}}/skills/foldplus/SKILL.md` |
 | `foldstrip` | a b | project | `{{PROJECT}}/skills/foldstrip/SKILL.md` |
-| `hermesproj` | project hermes dir | project | `{{PROJECT}}/.hermes/skills/hermesproj/SKILL.md` |
 | `hid` | hidden | project | `{{PROJECT}}/skills/.hidden/SKILL.md` |
 | `indentkey` | — | project | `{{PROJECT}}/skills/indentkey/SKILL.md` |
 | `lead` | a b indented more c | project | `{{PROJECT}}/skills/lead/SKILL.md` |
@@ -80,11 +65,8 @@ Last updated: 2026-11-18
 | `nodesc` | — | project | `{{PROJECT}}/skills/nodesc/SKILL.md` |
 | `nofm` | — | project | `{{PROJECT}}/skills/nofm/SKILL.md` |
 | `noname` | has no name | project | `{{PROJECT}}/skills/noname/SKILL.md` |
-| `ocone` | project opencode dir | project | `{{PROJECT}}/.opencode/skills/ocone/SKILL.md` |
 | `onlyquote` | — | project | `{{PROJECT}}/skills/onlyquote/SKILL.md` |
 | `padq` | padded | project | `{{PROJECT}}/skills/padq/SKILL.md` |
-| `piagent` | first user dir | user | `{{HOME}}/.pi/agent/skills/piagent/SKILL.md` |
-| `pione` | project pi dir | project | `{{PROJECT}}/.pi/skills/pione/SKILL.md` |
 | `pipe\|name` | p | project | `{{PROJECT}}/skills/pipeinname/SKILL.md` |
 | `plain` | A plain description. Trigger: x. | project | `{{PROJECT}}/skills/plain/SKILL.md` |
 | `plainmulti` | one | project | `{{PROJECT}}/skills/plainmulti/SKILL.md` |
@@ -101,7 +83,6 @@ Last updated: 2026-11-18
 | `sqmulti` | one | project | `{{PROJECT}}/skills/sqmulti/SKILL.md` |
 | `srd` | dir sr-ish | project | `{{PROJECT}}/skills/skill-registry-dir/SKILL.md` |
 | `tabs` | tabbed	value | project | `{{PROJECT}}/skills/tabs/SKILL.md` |
-| `traeone` | last user dir | user | `{{HOME}}/.trae/skills/traeone/SKILL.md` |
 | `upper` | — | project | `{{PROJECT}}/skills/upper/SKILL.md` |
 | `userone` | user claude skill | user | `{{HOME}}/.claude/skills/userone/SKILL.md` |
 | `zwide` | ünïcode — ok | project | `{{PROJECT}}/skills/zwide/SKILL.md` |

@@ -22,19 +22,19 @@ func restoreAction() domain.Action {
 // directory's layout; the text names the ones that have one.
 func TestRestorePlanner_AsksTheBackupQueryForEachCandidate(t *testing.T) {
 	backups := &fakeBackups{byTarget: map[string]domain.Backup{
-		"claude":   {Timestamp: "20260301T093000Z", Version: "v1.5.0"},
-		"opencode": {Timestamp: "20260302T101500Z", Version: "v1.6.0"},
+		"claude": {Timestamp: "20260301T093000Z", Version: "v1.5.0"},
+		"beta":   {Timestamp: "20260302T101500Z", Version: "v1.6.0"},
 	}}
 
 	message, targets, ok := NewRestorePlanner(backups).Confirmation(restoreAction(), threeCopyTargets())
 
-	if strings.Join(backups.asked, ",") != "claude,opencode,codex" {
+	if strings.Join(backups.asked, ",") != "claude,beta,gamma" {
 		t.Errorf("backup query asked about %q, want each candidate once, in order", backups.asked)
 	}
-	if !ok || targetNames(targets) != "claude, opencode" {
+	if !ok || targetNames(targets) != "claude, beta" {
 		t.Errorf("targets = %q (ok %t), want the targets that have a backup", targetNames(targets), ok)
 	}
-	want := restoreAction().ConfirmMessage + "\n\nRespaldo a restaurar:\n  claude: 20260301T093000Z (v1.5.0)\n  opencode: 20260302T101500Z (v1.6.0)"
+	want := restoreAction().ConfirmMessage + "\n\nRespaldo a restaurar:\n  claude: 20260301T093000Z (v1.5.0)\n  beta: 20260302T101500Z (v1.6.0)"
 	if message != want {
 		t.Errorf("message =\n%q\nwant\n%q", message, want)
 	}
@@ -64,19 +64,19 @@ func TestRestorePlanner_AnUnknownVersionIsLabelledInSpanish(t *testing.T) {
 func TestRestorePlanner_ATargetWhoseBackupsCannotBeReadIsNotOffered(t *testing.T) {
 	backups := &fakeBackups{
 		byTarget: map[string]domain.Backup{
-			"claude":   {Timestamp: "20260301T093000Z", Version: "v1.5.0"},
-			"opencode": {Timestamp: "20260302T101500Z", Version: "v1.6.0"},
+			"claude": {Timestamp: "20260301T093000Z", Version: "v1.5.0"},
+			"beta":   {Timestamp: "20260302T101500Z", Version: "v1.6.0"},
 		},
-		errs: map[string]error{"opencode": errors.New("backend unreachable")},
+		errs: map[string]error{"beta": errors.New("backend unreachable")},
 	}
 
 	message, targets, ok := NewRestorePlanner(backups).Confirmation(restoreAction(), threeCopyTargets())
 
 	if !ok || targetNames(targets) != "claude" {
-		t.Errorf("targets = %q (ok %t), want only claude: opencode's backup could not be confirmed", targetNames(targets), ok)
+		t.Errorf("targets = %q (ok %t), want only claude: beta's backup could not be confirmed", targetNames(targets), ok)
 	}
-	if strings.Contains(message, "opencode") {
-		t.Errorf("the text names opencode although its backup could not be confirmed:\n%s", message)
+	if strings.Contains(message, "beta") {
+		t.Errorf("the text names beta although its backup could not be confirmed:\n%s", message)
 	}
 }
 
@@ -87,7 +87,7 @@ func TestRestorePlanner_WhenNoBackupCanBeConfirmedNothingIsOffered(t *testing.T)
 	}{
 		{"none of the candidates has a backup", &fakeBackups{}},
 		{"none of the answers can be read", &fakeBackups{errs: map[string]error{
-			"claude": errors.New("backend unreachable"), "opencode": errors.New("backend unreachable"), "codex": errors.New("backend unreachable"),
+			"claude": errors.New("backend unreachable"), "beta": errors.New("backend unreachable"), "gamma": errors.New("backend unreachable"),
 		}}},
 	}
 	for _, tc := range tests {
@@ -114,7 +114,7 @@ func TestRestorePlanner_WithoutABackupQueryOffersNothing(t *testing.T) {
 func TestRestorePlanner_NeverAsksAboutATargetThatIsNotACandidate(t *testing.T) {
 	backups := &fakeBackups{byTarget: map[string]domain.Backup{
 		"claude": {Timestamp: "20260301T093000Z", Version: "v1.5.0"},
-		"pi":     {Timestamp: "20260301T093000Z", Version: "v1.5.0"},
+		"delta":  {Timestamp: "20260301T093000Z", Version: "v1.5.0"},
 	}}
 
 	_, targets, _ := NewRestorePlanner(backups).Confirmation(restoreAction(), []domain.Target{{Name: "claude", Kind: domain.KindCopy}})

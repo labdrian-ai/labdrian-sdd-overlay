@@ -34,7 +34,7 @@ refresh_skill_registry() {
 
 cmd_skill_registry() {
   local verb="${1:-}"
-  [[ "$verb" == "refresh" ]] || die "Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude|opencode|codex] [--no-repair] [--force] [--quiet] [--no-gitignore]"
+  [[ "$verb" == "refresh" ]] || die "Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]"
   shift || true
 
   local cwd="$CALLER_CWD"
@@ -51,8 +51,8 @@ cmd_skill_registry() {
       --target)
         shift
         [[ -n "${1:-}" ]] || die "--target requires an argument"
-        is_valid_target "$1" || die "Unknown target: $1. Valid: claude, opencode, codex, pi"
-        is_copy_target "$1" || die "--target $1 is a package target with no gentle-ai skill-registry.md; only claude, opencode, codex are supported here"
+        is_valid_target "$1" || die "Unknown target: $1. Valid: claude"
+        is_copy_target "$1" || die "--target $1 has no gentle-ai skill-registry.md; only claude is supported here"
         ;;
       --no-repair)
         # Does nothing: there is no repair step to turn off.
@@ -67,7 +67,7 @@ cmd_skill_registry() {
       --quiet)
         quiet=1
         ;;
-      *) die "Unknown option: $1. Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude|opencode|codex] [--no-repair] [--force] [--quiet] [--no-gitignore]" ;;
+      *) die "Unknown option: $1. Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]" ;;
     esac
     shift || true
   done

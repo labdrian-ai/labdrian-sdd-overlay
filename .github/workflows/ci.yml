@@ -581,3 +581,53 @@ jobs:
       - name: Test
         working-directory: telemetry
         run: go test -count=1 ./... -cover
+
+  test-session-baseline:
+    name: Session Baseline Tool
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/session-baseline/go.mod
+
+      - name: Gofmt
+        working-directory: tools/session-baseline
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        working-directory: tools/session-baseline
+        run: go vet ./...
+
+      - name: Test
+        working-directory: tools/session-baseline
+        run: go test ./... -cover
+
+  test-test-changed:
+    name: Test Changed Tool
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/test-changed/go.mod
+
+      - name: Gofmt
+        working-directory: tools/test-changed
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        working-directory: tools/test-changed
+        run: go vet ./...
+
+      - name: Test
+        working-directory: tools/test-changed
+        run: go test ./... -cover

@@ -1,7 +1,7 @@
 ### the confirmation names the target that has a backup
            ? No se pudo verificar el estado del repo (sin red / sin fetch previo)       
            ╭───────────────────────────────────────────────────────────────────────────╮
-           │ Ejecutar Restaurar respaldo en: claude, opencode                          │
+           │ Ejecutar Restaurar respaldo en: claude, beta                              │
            │                                                                           │
            │ Atención: Restaura el respaldo más reciente de cada destino seleccionado, │
            │ sobrescribiendo sus archivos actualmente desplegados.                     │
@@ -31,5 +31,5 @@ salida
 targets
 sync-check
 restore --target claude --list
-restore --target opencode --list
+restore --target beta --list
 restore --target claude

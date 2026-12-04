@@ -3,7 +3,7 @@
 ## Purpose
 
 Move a linted draft into the project tier, where the agent is autonomous:
-write the skill into each confirmed runtime target directory inside the
+write the skill into the project's `.claude/skills/` directory inside the
 project it is working in, stamp declared provenance, record ownership
 evidence in a project-owned lock file, and commit the result as one
 reviewable, revertable unit. Promotion of a project skill into the global
@@ -12,77 +12,22 @@ existing `engine skills add` path.
 
 ## Requirements
 
-### Requirement: Codex Discovery Is Confirmed Before Codex Support Is Claimed
+### Requirement: Project-Tier Registration Writes Only .claude/skills
 
-`.agents/skills/` is not a Codex-only target: it is written unconditionally
-because Pi reads it once the project is trusted, regardless of the Codex
-smoke-test outcome (decision (e)). The Codex smoke test therefore gates
-only whether Codex support is *claimed* for that target, not whether the
-target is written. The system MUST perform and record an explicit smoke
-test — placing a throwaway skill under a temporary repository's
-`.agents/skills/<id>/` and observing whether Codex 0.148.0 lists or loads
-it — with the exact command and its output recorded in the design record,
-before any registration code path claims Codex support for
-`.agents/skills/`. If the smoke test does not confirm discovery, the system
-MUST record Codex support as a known gap while still writing
-`.agents/skills/<id>/SKILL.md` for Pi, and MUST NOT block registration for
-Claude Code or Pi.
-
-#### Scenario: Confirmed Codex discovery claims Codex support
-
-- GIVEN the recorded smoke test shows Codex 0.148.0 lists or loads a skill
-  placed under a temp repo's `.agents/skills/<id>/`
-- WHEN the registration target list is built
-- THEN `.agents/skills/` is written, and Codex support is claimed for it,
-  subject to decision (e)'s trust-prompt tradeoff
-
-#### Scenario: Unconfirmed Codex discovery still writes the shared Pi target
-
-- GIVEN the recorded smoke test shows Codex 0.148.0 does not list or load a
-  skill placed under `.agents/skills/<id>/`
-- WHEN the registration target list is built
-- THEN `.agents/skills/` is still written, because Pi requires it
-  independently of the Codex result
-- AND registration still proceeds for `.claude/skills/`
-- AND Codex support is recorded as a known gap, not claimed
-
-#### Scenario: No registration code path claims Codex support before the test is recorded
-
-- GIVEN the repository state before the Codex smoke test has been run and
-  recorded
-- WHEN the registration code is inspected
-- THEN no code path claims Codex support for `.agents/skills/` on an
-  unverified assumption
-
-### Requirement: Multi-Target Project-Tier Registration
-
-The system MUST write a linted SKILL.md into exactly two configured
-project-local runtime target directories inside the project the agent is
-working in: `.claude/skills/<id>/SKILL.md` always, and
-`.agents/skills/<id>/SKILL.md` always — the latter unconditionally serving
-Pi (after project trust) and additionally serving Codex once the Codex
-discovery check has confirmed support, per revised decision (e). The system
-MUST NOT write `.pi/skills/<id>/SKILL.md` under any condition. The system
-MUST reuse the existing R-055 traversal guard and the existing
+The system MUST write a linted SKILL.md into exactly one project-local
+runtime target directory inside the project the agent is working in:
+`.claude/skills/<id>/SKILL.md`. The system MUST NOT write to any other
+runtime directory. The system MUST reuse the existing R-055 traversal guard and the existing
 validate-before-write discipline from `engine/skills/install.go` for every
 target write, and MUST leave `engine/skills/install.go`'s own behavior
 unchanged.
 
-#### Scenario: Registration writes to both project-tier targets
+#### Scenario: Registration writes to the project-tier target
 
 - GIVEN a linted draft ready for registration
 - WHEN registration runs
-- THEN the SKILL.md is written to `.claude/skills/<id>/SKILL.md` and
-  `.agents/skills/<id>/SKILL.md`
-- AND no file is written to `.pi/skills/<id>/SKILL.md`
-
-#### Scenario: Registration output discloses the Pi project-trust prompt
-
-- GIVEN a registration that writes `.agents/skills/<id>/SKILL.md` in a
-  project Pi has not yet trusted
-- WHEN registration completes
-- THEN the registration output discloses that Pi will ask for project
-  trust the next time it starts in that project
+- THEN the SKILL.md is written to `.claude/skills/<id>/SKILL.md`
+- AND no file is written to any other runtime directory
 
 #### Scenario: A path-traversal id is rejected
 
@@ -124,7 +69,7 @@ them anywhere.
 
 - GIVEN a draft with zero hard errors and at least one warning
 - WHEN registration is attempted
-- THEN the write proceeds to every configured target
+- THEN the write proceeds to `.claude/skills/<id>/SKILL.md`
 
 ### Requirement: Provenance Frontmatter Is Stamped on Every Registered Skill
 
@@ -211,7 +156,7 @@ record and in its `History`.
 
 The system MUST perform the registration write as exactly one git commit
 containing only the paths written by that registration (the target
-SKILL.md files and the project lock file), using an explicit pathspec, and
+SKILL.md file and the project lock file), using an explicit pathspec, and
 MUST refuse to commit — leaving the working tree exactly as it was found —
 when the consumer repository has unrelated staged changes at the time
 registration is invoked.
@@ -222,7 +167,7 @@ registration is invoked.
 - WHEN registration completes successfully
 - THEN exactly one new commit exists
 - AND that commit's changed paths are exactly the registered SKILL.md
-  files and the project lock file, and nothing else
+  file and the project lock file, and nothing else
 
 #### Scenario: Unrelated staged changes cause a refusal, not a commit
 
@@ -237,7 +182,7 @@ registration is invoked.
 
 - GIVEN a successful registration commit
 - WHEN `git revert <commit>` is run against it
-- THEN the target SKILL.md files and the project lock file entry return to
+- THEN the target SKILL.md file and the project lock file entry return to
   their pre-registration state
 
 ### Requirement: No File Is Written Under skills/ Except Through the Human add Path
@@ -251,8 +196,7 @@ procedure.
 
 - GIVEN the agent working inside the overlay repository (decision (f))
 - WHEN project-tier registration runs
-- THEN it writes only to `.claude/skills/` and `.agents/skills/`, never to
-  `.pi/skills/` and never to `skills/`
+- THEN it writes only to `.claude/skills/`, never to `skills/`
 
 #### Scenario: No test writes under skills/ as a side effect
 
@@ -293,13 +237,13 @@ approval gate.
 
 Every automated test for this capability MUST operate exclusively on
 `t.TempDir()`-rooted paths and MUST NOT read from or write to a live
-`.claude/skills/`, `.agents/skills/`, `.pi/`, `skills-lock.json`, `$HOME`,
-or invoke a live runtime binary.
+`.claude/skills/`, `skills-lock.json`, `$HOME`, or invoke a live runtime
+binary.
 
 #### Scenario: Test suite touches no live user directory
 
 - GIVEN the full registration test suite
-- WHEN it runs on a developer or CI machine with real `.claude/skills/`,
-  `.agents/skills/`, `.pi/`, and `skills-lock.json` present
+- WHEN it runs on a developer or CI machine with real `.claude/skills/`
+  and `skills-lock.json` present
 - THEN none of those live paths are modified, and none of their content
   influences a test's pass/fail outcome

@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 )
 
 // OwnerRulesSource is where an adapter gets the text of the owner's rules, which it writes into the
-// file its runtime reads them from (CLAUDE.md, the AGENTS.md files). The adapter owns the port;
+// file its runtime reads them from (CLAUDE.md). The adapter owns the port;
 // OverlayOwnerRules answers it from the overlay checkout, and a test hands it a fake.
 type OwnerRulesSource interface {
 	// OwnerRules is the text to write between the owner-rules markers. An error that wraps
@@ -29,7 +30,7 @@ const ownerRulesSourcePath = "instructions/owner-rules.md"
 
 // OverlayOwnerRules reads the owner rules from the overlay checkout: the one the composition root
 // was given ($LABDRIAN_OVERLAY_DIR, see core.Config.LabdrianOverlayDir), or, when it was given none,
-// the nearest one above the working directory, as the OpenCode adapter finds its contracts.
+// the nearest one above the working directory.
 type OverlayOwnerRules struct {
 	OverlayDir string
 }
@@ -49,4 +50,38 @@ func (o OverlayOwnerRules) OwnerRules() (string, error) {
 		return "", fmt.Errorf("read the owner rules: %w", err)
 	}
 	return string(data), nil
+}
+
+// locateOverlay is the overlay checkout the owner rules are read from: configured when the
+// composition root was given one, which must then be an absolute path; otherwise the nearest
+// directory from the working directory upward that has the owner rules file.
+func locateOverlay(configured string) (string, error) {
+	if root := strings.TrimSpace(configured); root != "" {
+		if filepath.IsAbs(root) {
+			return root, nil
+		}
+		return "", fmt.Errorf("%s must be absolute, got %q", core.LabdrianOverlayDirVariable, root)
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for dir := cwd; ; dir = filepath.Dir(dir) {
+		if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(ownerRulesSourcePath))); err == nil {
+			return dir, nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+	}
+	return "", overlayNotFoundError{}
+}
+
+// overlayNotFoundError is the answer of a search that ran and found no checkout above the working
+// directory, told apart from a search that could not run.
+type overlayNotFoundError struct{}
+
+func (overlayNotFoundError) Error() string {
+	return fmt.Sprintf("could not locate %s; set %s", ownerRulesSourcePath, core.LabdrianOverlayDirVariable)
 }

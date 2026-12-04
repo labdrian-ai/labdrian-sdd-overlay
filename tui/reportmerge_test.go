@@ -57,16 +57,16 @@ func dashboardOf(t *testing.T, view string) []string {
 	return nil
 }
 
-// checkedClaudeAndCodex is the session on the result of a sync-check over
-// claude and codex alone (two invocations), after the backend was told to
+// checkedClaudeAndGamma is the session on the result of a sync-check over
+// claude and gamma alone (two invocations), after the backend was told to
 // print the given outputs in turn.
-func checkedClaudeAndCodex(t *testing.T, first, second string) *session {
+func checkedClaudeAndGamma(t *testing.T, first, second string) *session {
 	t.Helper()
-	s := newSession(t).start().press("down", "down", "down", "space", "up", "up", "space") // pi and opencode off
+	s := newSession(t).start().press("down", "down", "down", "space", "up", "up", "space") // delta and beta off
 	s.toActions().onRow(rowSyncCheck)
 	s.stub.sayInTurn("sync-check", first, second)
 	s.press("enter")
-	if got, want := receivedAfterLaunch(s), "sync-check --target claude|sync-check --target codex"; got != want {
+	if got, want := receivedAfterLaunch(s), "sync-check --target claude|sync-check --target gamma"; got != want {
 		t.Fatalf("the backend received %q, want one sync-check per selected target: %q", got, want)
 	}
 	return s
@@ -78,24 +78,24 @@ func TestSyncCheckDashboard_ATargetNamedInTwoInvocationsIsOneVerdict(t *testing.
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
 ACTION:claude: run labdrian apply --target claude
 
-=== sync-check: opencode (/stub/.config/opencode) ===
-VERDICT:opencode:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
-ACTION:opencode: in sync with gentle-ai (healthy)
+=== sync-check: beta (/stub/.config/beta) ===
+VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
+ACTION:beta: in sync with gentle-ai (healthy)
 `
 	const second = `=== sync-check: claude (/stub/.claude) ===
   UPSTREAM_CHANGED: agents/EXTRA.md
 VERDICT:claude:UPSTREAM_CHANGED=2 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.1.0 DIGEST_MATCH=yes
 ACTION:claude: run labdrian capture --target claude
 
-=== sync-check: codex (/stub/.codex) ===
-VERDICT:codex:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
-ACTION:codex: in sync with gentle-ai (healthy)
+=== sync-check: gamma (/stub/.gamma) ===
+VERDICT:gamma:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
+ACTION:gamma: in sync with gentle-ai (healthy)
 `
-	s := checkedClaudeAndCodex(t, first, second)
+	s := checkedClaudeAndGamma(t, first, second)
 
 	// One claude, where it was first seen, as the later invocation left it: its
 	// counts, version and remedy replace the earlier ones, and the agent files
-	// of both are listed. opencode and codex follow in the order they appeared.
+	// of both are listed. beta and gamma follow in the order they appeared.
 	want := []string{
 		"Estado de sincronización",
 		"✗ claude     Requiere capture + apply",
@@ -105,11 +105,11 @@ ACTION:codex: in sync with gentle-ai (healthy)
 		"  Agents:",
 		"    ! agents/GADU.md",
 		"    ✗ agents/EXTRA.md",
-		"✓ opencode   Sincronizado",
+		"✓ beta       Sincronizado",
 		"  cambios upstream: 0  overlay sin desplegar: 0",
 		"  versión: v1.0.0",
 		"  → in sync with gentle-ai (healthy)",
-		"✓ codex      Sincronizado",
+		"✓ gamma      Sincronizado",
 		"  cambios upstream: 0  overlay sin desplegar: 0",
 		"  versión: v1.0.0",
 		"  → in sync with gentle-ai (healthy)",
@@ -127,11 +127,11 @@ ACTION:claude: run labdrian apply --target claude
 	// The second invocation begins with a file line before any section of its
 	// own: the section open is still claude's.
 	const second = `  OVERLAY_NOT_DEPLOYED: agents/CARRIED.md (live missing)
-=== sync-check: codex (/stub/.codex) ===
-VERDICT:codex:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
-ACTION:codex: in sync with gentle-ai (healthy)
+=== sync-check: gamma (/stub/.gamma) ===
+VERDICT:gamma:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
+ACTION:gamma: in sync with gentle-ai (healthy)
 `
-	s := checkedClaudeAndCodex(t, first, second)
+	s := checkedClaudeAndGamma(t, first, second)
 
 	want := []string{
 		"Estado de sincronización",
@@ -141,7 +141,7 @@ ACTION:codex: in sync with gentle-ai (healthy)
 		"  → run labdrian apply --target claude",
 		"  Agents:",
 		"    ! agents/CARRIED.md",
-		"✓ codex      Sincronizado",
+		"✓ gamma      Sincronizado",
 		"  cambios upstream: 0  overlay sin desplegar: 0",
 		"  versión: v1.0.0",
 		"  → in sync with gentle-ai (healthy)",

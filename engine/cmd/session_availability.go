@@ -41,7 +41,7 @@ type programRunner interface {
 //     the stat and memorycard's open. A missing or empty store is Uncreated: memorycard has not made
 //     it yet, which is not a broken store;
 //   - longterm-mem: its binary answers 'longterm-mem status' and an MCP entry for it is registered in
-//     the config of any runtime (Claude Code, OpenCode, Codex);
+//     the config of Claude Code;
 //   - procedural-skills: the procedural skills lock of the session's project exists and is valid.
 //
 // Every source is asked at the same time and has sessionProbeTimeout. It never fails: a source that
@@ -129,7 +129,7 @@ func (p sessionAvailability) probeOne(dir string, source memoryscope.Source) pro
 			return unavailableSource(source, reason)
 		}
 		if !p.entryRegistered() {
-			return unavailableSource(source, "no longterm-mem MCP entry is registered in Claude Code, OpenCode or Codex")
+			return unavailableSource(source, "no longterm-mem MCP entry is registered in Claude Code")
 		}
 		return projection.SourceAvailability{Source: source, Available: true}
 	case memoryscope.SourceProceduralSkills:

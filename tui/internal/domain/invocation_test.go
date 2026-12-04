@@ -192,7 +192,7 @@ func TestAllArgSetsSelfUpdateActionComposition(t *testing.T) {
 		t.Fatal("Actions() must contain a top-level self-update action")
 	}
 
-	targets := []Target{{Name: "claude"}, {Name: "opencode"}}
+	targets := []Target{{Name: "claude"}, {Name: "beta"}}
 
 	t.Run("all targets selected -> apply --target all", func(t *testing.T) {
 		sets := AllArgSets(selfUpdate, targets, true)
@@ -232,7 +232,7 @@ func TestAllArgSetsSelfUpdateActionComposition(t *testing.T) {
 // validates it before parsing any flag), --target must be passed, and
 // --target all must be used when every target is selected.
 func TestAllArgSetsLongtermMemComposition(t *testing.T) {
-	targets := []Target{{Name: "claude"}, {Name: "opencode"}}
+	targets := []Target{{Name: "claude"}, {Name: "beta"}}
 
 	for _, verb := range []string{"status", "install", "uninstall"} {
 		a := findActionByCommandArgs(t, "longterm-mem", verb)
@@ -249,7 +249,7 @@ func TestAllArgSetsLongtermMemComposition(t *testing.T) {
 			sets := AllArgSets(a, targets, false)
 			want := [][]string{
 				{"longterm-mem", verb, "--target", "claude"},
-				{"longterm-mem", verb, "--target", "opencode"},
+				{"longterm-mem", verb, "--target", "beta"},
 			}
 			if len(sets) != len(want) {
 				t.Fatalf("allArgSets = %v, want %v", sets, want)

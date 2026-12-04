@@ -191,7 +191,7 @@ func registryVerbCases() []registryGoldenCase {
 		{"add-writes-the-registry-in-its-own-form", func(w *registryWorld) {
 			// The registry is rewritten whole, in the one form the program writes: what the file
 			// held in another form (comments, quotes, the order of keys, targets) is gone.
-			w.put(worldRegistry, "# my registry\n---\nversion: '1'\nskills:\n  # the first\n  - lifecycle:\n      updateStrategy: 'overlay-only'\n    id: \"alpha\"\n    install:\n      targets:\n        - claude\n        - pi\n      defaultScope: project\n      allowedProjects:\n        - demo\n    path: alpha\n    source:\n      type: custom\n")
+			w.put(worldRegistry, "# my registry\n---\nversion: '1'\nskills:\n  # the first\n  - lifecycle:\n      updateStrategy: 'overlay-only'\n    id: \"alpha\"\n    install:\n      targets:\n        - claude\n      defaultScope: project\n      allowedProjects:\n        - demo\n    path: alpha\n    source:\n      type: custom\n")
 			w.put(worldManifest, "alpha/SKILL.md custom\n")
 			w.putSkill("alpha", false)
 			w.putSkill("gamma", true)

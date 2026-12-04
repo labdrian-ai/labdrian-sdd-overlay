@@ -6,10 +6,6 @@ installed: by-choice
 --- stderr ---
 
 --- tree of demo ---
-.agents/
-.agents/skills/
-.agents/skills/by-choice/
-.agents/skills/by-choice/SKILL.md (296 bytes)
 .claude/
 .claude/skills/
 .claude/skills/by-choice/
@@ -28,10 +24,6 @@ installed: by-origin
 --- stderr ---
 
 --- tree of elsewhere ---
-.agents/
-.agents/skills/
-.agents/skills/by-origin/
-.agents/skills/by-origin/SKILL.md (296 bytes)
 .claude/
 .claude/skills/
 .claude/skills/by-origin/

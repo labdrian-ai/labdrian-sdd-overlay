@@ -83,20 +83,17 @@ func TestWorkflowCreateRejectsUnknownFlag(t *testing.T) {
 	}
 }
 
-// --handoff takes a value on create alone; every other verb refuses it as an unknown flag.
-func TestWorkflowHandoffFlagIsCreateAlone(t *testing.T) {
+// --handoff belonged to a retired role: no verb takes it now, and each refuses it as an unknown flag.
+func TestWorkflowTakesNoHandoffFlag(t *testing.T) {
 	workflowTestStateHome(t)
-	for _, tt := range []struct {
-		args []string
-		want string
-	}{
-		{[]string{"create", "--project", "p", "--workflow", "w", "--goal", "g.json", "--profile", "odd", "--handoff"}, "--handoff requires a value"},
-		{[]string{"start", "--project", "p", "--workflow", "w", "--handoff", "h.json"}, `unknown flag "--handoff"`},
-		{[]string{"narrow", "--project", "p", "--workflow", "w", "--handoff", "h.json"}, `unknown flag "--handoff"`},
+	for _, args := range [][]string{
+		{"create", "--project", "p", "--workflow", "w", "--goal", "g.json", "--profile", "odd", "--handoff", "h.json"},
+		{"start", "--project", "p", "--workflow", "w", "--handoff", "h.json"},
+		{"narrow", "--project", "p", "--workflow", "w", "--handoff", "h.json"},
 	} {
-		r := runWorkflowTest(tt.args, t.TempDir())
-		if r.code != 1 || r.stdout != "" || !strings.Contains(r.stderr, tt.want) {
-			t.Errorf("args=%v: code=%d stdout=%q stderr=%q, want exit 1 containing %q", tt.args, r.code, r.stdout, r.stderr, tt.want)
+		r := runWorkflowTest(args, t.TempDir())
+		if want := `unknown flag "--handoff"`; r.code != 1 || r.stdout != "" || !strings.Contains(r.stderr, want) {
+			t.Errorf("args=%v: code=%d stdout=%q stderr=%q, want exit 1 containing %q", args, r.code, r.stdout, r.stderr, want)
 		}
 	}
 }

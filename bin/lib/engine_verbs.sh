@@ -2,7 +2,7 @@
 #
 # engine_verbs
 #
-# The commands that are a forward to a verb of the engine: skills, shaper, roles, review,
+# The commands that are a forward to a verb of the engine: skills, roles, review,
 # memory, workflow and gadu-generate.
 #
 # Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
@@ -32,15 +32,6 @@ cmd_skills() {
   # Verb-first: "$@" carries the verb (and any user flags); injected defaults go
   # AFTER it so the engine's positional verb extraction is not shadowed by a flag value.
   exec "$ENGINE_BINARY" skills "$@" "${defaults[@]}"
-}
-
-# cmd_shaper forwards `labdrian shaper <verb>` to the engine unchanged, so the
-# engine's exit codes (0 ready, 3 draft, 2 invalid, 1 error) reach the caller.
-cmd_shaper() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian install-hooks' first"
-  fi
-  exec "$ENGINE_BINARY" shaper "$@"
 }
 
 # cmd_roles forwards `labdrian roles <verb>` to the engine unchanged. Roles
@@ -77,7 +68,7 @@ cmd_memory() {
 
 # cmd_workflow forwards `labdrian workflow <verb>` to the engine unchanged.
 # The Phase 6 standalone workflow lifecycle is local bookkeeping under
-# $XDG_STATE_HOME/labdrian/workflows/; no verb requires Gentle AI, gentle-pi,
+# $XDG_STATE_HOME/labdrian/workflows/; no verb requires Gentle AI,
 # a runtime, memory, or auth, and no verb executes a workflow step or check
 # (that is Phase 7).
 cmd_workflow() {

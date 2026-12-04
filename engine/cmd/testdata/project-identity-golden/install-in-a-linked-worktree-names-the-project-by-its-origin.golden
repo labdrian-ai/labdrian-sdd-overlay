@@ -6,10 +6,6 @@ installed: by-origin
 --- stderr ---
 
 --- tree of feature-x ---
-.agents/
-.agents/skills/
-.agents/skills/by-origin/
-.agents/skills/by-origin/SKILL.md
 .claude/
 .claude/skills/
 .claude/skills/by-origin/
@@ -26,12 +22,6 @@ installed: by-directory
 --- stderr ---
 
 --- tree of feature-x ---
-.agents/
-.agents/skills/
-.agents/skills/by-directory/
-.agents/skills/by-directory/SKILL.md
-.agents/skills/by-origin/
-.agents/skills/by-origin/SKILL.md
 .claude/
 .claude/skills/
 .claude/skills/by-directory/

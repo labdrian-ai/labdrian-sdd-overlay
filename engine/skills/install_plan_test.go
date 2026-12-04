@@ -151,7 +151,7 @@ var pdfV1 = map[string]string{"SKILL.md": "# pdf v1\n", "references/guide.md": "
 
 // ---- absent: create and record ---------------------------------------------------------
 
-func TestInstall_AbsentTargetsAreCreatedInBothRuntimesAndRecorded(t *testing.T) {
+func TestInstall_AnAbsentTargetIsCreatedAndRecorded(t *testing.T) {
 	f := newOwnFixture(t)
 
 	plan := f.install(skill("pdf", pdfV1))
@@ -159,7 +159,7 @@ func TestInstall_AbsentTargetsAreCreatedInBothRuntimesAndRecorded(t *testing.T) 
 	if got := statusOf(plan, "pdf"); got != InstallCreated {
 		t.Errorf("status = %q, want %q", got, InstallCreated)
 	}
-	for _, dir := range []string{".claude/skills/pdf", ".agents/skills/pdf"} {
+	for _, dir := range []string{".claude/skills/pdf"} {
 		if got := f.read(dir + "/SKILL.md"); got != "# pdf v1\n" {
 			t.Errorf("%s/SKILL.md = %q", dir, got)
 		}
@@ -189,7 +189,7 @@ func TestInstall_AFileKeepsItsSourceModeAndNothingElseIsCreated(t *testing.T) {
 
 	for path, want := range map[string]fs.FileMode{
 		".claude/skills/pdf/scripts/run.sh": 0o755,
-		".agents/skills/pdf/SKILL.md":       0o600,
+		".claude/skills/pdf/SKILL.md":       0o600,
 	} {
 		info, err := os.Stat(filepath.Join(f.root, filepath.FromSlash(path)))
 		if err != nil || info.Mode().Perm() != want {
@@ -245,10 +245,10 @@ func TestInstall_ReplacesOnlyTheFilesTheSourceChangedAndRecordsThem(t *testing.T
 	if got := statusOf(plan, "pdf"); got != InstallUpdated {
 		t.Errorf("status = %q, want %q", got, InstallUpdated)
 	}
-	if len(plan.Writes) != 2 {
-		t.Errorf("planned %d writes, want SKILL.md in both targets only", len(plan.Writes))
+	if len(plan.Writes) != 1 {
+		t.Errorf("planned %d writes, want SKILL.md only", len(plan.Writes))
 	}
-	for _, dir := range []string{".claude/skills/pdf", ".agents/skills/pdf"} {
+	for _, dir := range []string{".claude/skills/pdf"} {
 		if got := f.read(dir + "/SKILL.md"); got != "# pdf v2\n" {
 			t.Errorf("%s/SKILL.md = %q, want v2", dir, got)
 		}
@@ -271,10 +271,10 @@ func TestInstall_RemovesAnOwnedFileTheSourceDroppedAndTheDirectoryItEmptied(t *t
 
 	plan := f.install(skill("pdf", map[string]string{"SKILL.md": "# pdf v1\n", "NOTES.md": "new\n"}))
 
-	if len(plan.Deletes) != 2 {
-		t.Errorf("planned %d deletes, want references/guide.md in both targets", len(plan.Deletes))
+	if len(plan.Deletes) != 1 {
+		t.Errorf("planned %d deletes, want references/guide.md only", len(plan.Deletes))
 	}
-	for _, dir := range []string{".claude/skills/pdf", ".agents/skills/pdf"} {
+	for _, dir := range []string{".claude/skills/pdf"} {
 		if f.exists(dir + "/references/guide.md") {
 			t.Errorf("%s/references/guide.md was not removed", dir)
 		}
@@ -316,7 +316,7 @@ func TestInstall_LeavesAnUnrecordedFileBesideTheSkillAlone(t *testing.T) {
 // ---- refusals ----------------------------------------------------------------------------
 
 func TestInstall_RefusesAHandEditedFileNamingItAndWritesNothing(t *testing.T) {
-	for _, target := range []string{".claude", ".agents"} {
+	for _, target := range []string{".claude"} {
 		t.Run(target, func(t *testing.T) {
 			f := newOwnFixture(t)
 			f.install(skill("pdf", pdfV1))
@@ -348,18 +348,18 @@ func TestInstall_RefusesADirectoryItDidNotInstallAndPointsAtAdopt(t *testing.T) 
 	assertSameTree(t, before, f.snapshot())
 }
 
-// One foreign target stops the whole install: the other runtime's directory is not
-// written either, so a refused install never leaves half of a skill.
-func TestInstall_AForeignDirectoryInOneRuntimeStopsBothAndEverySkill(t *testing.T) {
+// One foreign directory stops the whole install and every skill: a refused install never leaves
+// half of a set of skills.
+func TestInstall_AForeignDirectoryStopsEverySkill(t *testing.T) {
 	f := newOwnFixture(t)
-	f.write(".agents/skills/pdf/SKILL.md", "foreign\n")
+	f.write(".claude/skills/pdf/SKILL.md", "foreign\n")
 	before := f.snapshot()
 
 	_, refusals := f.plan(skill("other", map[string]string{"SKILL.md": "fine\n"}), skill("pdf", pdfV1))
 
-	refusedWith(t, refusals, ".agents/skills/pdf")
+	refusedWith(t, refusals, ".claude/skills/pdf")
 	assertSameTree(t, before, f.snapshot())
-	if f.exists(".claude/skills/other") || f.exists(".claude/skills/pdf") {
+	if f.exists(".claude/skills/other") {
 		t.Error("something was written although an install was refused")
 	}
 }
@@ -422,7 +422,6 @@ func TestInstall_RefusesAnIDThatTheProceduralVerbsOwn(t *testing.T) {
 	f := newOwnFixture(t)
 	f.write(ProjectLockRelPath, string(installLockProcedural(t, "pdf")))
 	f.write(".claude/skills/pdf/SKILL.md", "---\nname: pdf\n---\n")
-	f.write(".agents/skills/pdf/SKILL.md", "---\nname: pdf\n---\n")
 	before := f.snapshot()
 
 	_, refusals := f.plan(skill("pdf", pdfV1))
@@ -436,7 +435,7 @@ func installLockProcedural(t *testing.T, id string) []byte {
 	data, err := SerializeProjectLock(ProjectLock{Version: 1, Skills: []ProjectLockEntry{{
 		ID: id, Provenance: "procedural", Candidate: "procedural/candidates/repeated-success/" + id,
 		SHA256: HashSkill([]byte("---\nname: pdf\n---\n")), Revision: 1,
-		Targets: []string{".claude/skills/" + id + "/SKILL.md", ".agents/skills/" + id + "/SKILL.md"},
+		Targets: []string{".claude/skills/" + id + "/SKILL.md"},
 	}}})
 	if err != nil {
 		t.Fatal(err)
@@ -490,7 +489,7 @@ func TestPlanners_RefuseAnInputTheyCannotDecideFrom(t *testing.T) {
 				if len(p.Skills)+len(p.Writes)+len(p.Deletes) != 0 || p.Lock.Rel != "" {
 					t.Errorf("a refused input returned a plan: %+v", p)
 				}
-				if f.exists(".claude") || f.exists(".agents") || f.exists(".labdrian") {
+				if f.exists(".claude") || f.exists(".labdrian") {
 					t.Error("a refused input touched the project")
 				}
 			})
@@ -520,23 +519,6 @@ func TestInstall_RefusesASkillWithNothingToInstall(t *testing.T) {
 	refusedWith(t, refusals, "pdf", "no files to install")
 }
 
-func TestInstall_RefusesWhenTheTwoRuntimeDirectoriesAreTheSameDirectory(t *testing.T) {
-	f := newOwnFixture(t)
-	if err := os.MkdirAll(filepath.Join(f.root, ".claude", "skills"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(f.root, ".agents"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(filepath.Join(f.root, ".claude", "skills"), filepath.Join(f.root, ".agents", "skills")); err != nil {
-		t.Fatal(err)
-	}
-
-	_, refusals := f.plan(skill("pdf", pdfV1))
-
-	refusedWith(t, refusals, ".claude/skills/pdf", ".agents/skills/pdf", "same")
-}
-
 func TestInstall_RefusesADestinationThatLeavesTheProject(t *testing.T) {
 	f := newOwnFixture(t)
 	outside := t.TempDir()
@@ -559,19 +541,27 @@ func TestInstall_WritesAgainWhatWasRemovedByHand(t *testing.T) {
 	if err := os.Remove(filepath.Join(f.root, ".claude/skills/pdf/references/guide.md")); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.RemoveAll(filepath.Join(f.root, ".agents/skills/pdf")); err != nil {
-		t.Fatal(err)
-	}
 
 	plan := f.install(skill("pdf", pdfV1))
 
 	if got := statusOf(plan, "pdf"); got != InstallUpdated {
 		t.Errorf("status = %q, want %q", got, InstallUpdated)
 	}
-	for _, dir := range []string{".claude/skills/pdf", ".agents/skills/pdf"} {
-		if got := f.read(dir + "/references/guide.md"); got != "guide v1\n" {
-			t.Errorf("%s/references/guide.md = %q", dir, got)
-		}
+	if got := f.read(".claude/skills/pdf/references/guide.md"); got != "guide v1\n" {
+		t.Errorf("references/guide.md = %q", got)
+	}
+
+	if err := os.RemoveAll(filepath.Join(f.root, ".claude/skills/pdf")); err != nil {
+		t.Fatal(err)
+	}
+
+	plan = f.install(skill("pdf", pdfV1))
+
+	if got := statusOf(plan, "pdf"); got != InstallUpdated {
+		t.Errorf("status = %q, want %q", got, InstallUpdated)
+	}
+	if got := f.read(".claude/skills/pdf/SKILL.md"); got != "# pdf v1\n" {
+		t.Errorf("SKILL.md = %q", got)
 	}
 }
 

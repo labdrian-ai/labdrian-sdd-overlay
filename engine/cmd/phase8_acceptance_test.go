@@ -7,7 +7,7 @@ package main
 // manifest, skills/), a temporary project directory, realistic Claude Code hook JSON
 // on stdin, and an isolated HOME and XDG_STATE_HOME under t.TempDir(). The engine
 // never runs git, and nothing here does either. No test in this file can reach
-// ~/.claude, ~/.pi, ~/.codex, ~/.local/state/labdrian, Engram, or the repository's
+// ~/.claude, ~/.local/state/labdrian, Engram, or the repository's
 // own skills, registry, or manifest for writing: every child process gets an
 // explicit, minimal environment (HOME, XDG_STATE_HOME, and a PATH that is an empty
 // directory of the test's own), and the overlay and the project are directories the
@@ -37,7 +37,7 @@ package main
 //	                                                   TestProjectLockE2E_ABusyProjectIsReportedAsExit2AndNothingIsWritten;
 //	                                                   cmd: TestSkillsLock_TheProductionEntryPointCreatesAndHonoursTheRegistryLock
 //	                                                   (the real file locks, a busy lock is exit 2 and changes nothing)
-//	install ownership, both targets, idempotent,       /Install_OwnsByHashKeepsForeignFilesAndAdoptIsExplicit
+//	install ownership, idempotent,                     /Install_OwnsByHashKeepsForeignFilesAndAdoptIsExplicit
 //	  adopt explicit
 //	runtime capabilities: skills per runtime, the      /Capabilities_DeclareSkillsPerRuntimeWithTheApplyLimit
 //	  labdrian apply limit, and the projected context
@@ -493,10 +493,10 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	w.overlayVerb("validate").expect(t, "validate after the manifest sync", 0,
 		"registry and manifest aligned (3 skills)", "global skill approvals verified (2 skills: 2 approved)")
 
-	// 6. install puts the project-scoped skill in BOTH runtime directories, byte for
+	// 6. install puts the project-scoped skill in the runtime directory, byte for
 	// byte, records it by hash, and a second run changes nothing.
 	w.install(w.project, projectID).expect(t, "install", 0, "installed: "+projSkill)
-	for _, runtime := range []string{".claude", ".agents"} {
+	for _, runtime := range []string{".claude"} {
 		if got := phase8Read(t, filepath.Join(w.project, runtime, "skills", projSkill, "SKILL.md")); !bytes.Equal(got, projBytes) {
 			t.Errorf("%s/skills/%s/SKILL.md = %q, want the source bytes", runtime, projSkill, got)
 		}
@@ -510,13 +510,13 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	w.install(w.project, projectID).expect(t, "second install", 0, "unchanged: "+projSkill)
 	phase8Same(t, "a second install", afterInstall, snapshotContents(t, w.project))
 
-	// 7. The procedural tier: register, then revise. Both write both runtime
-	// directories and the same lock file install keeps its records in.
+	// 7. The procedural tier: register, then revise. Both write the runtime
+	// directory and the same lock file install keeps its records in.
 	v1 := filepath.Join(w.dir, "drafts", "tidy-worktree.md")
 	writeFixtureFile(t, v1, phase8ProceduralDraft("Use when a worktree must be handed over clean."))
 	w.skillsVerb(w.dir, "project-register", "--project-root", w.project, "--candidate", candidate, "--registry", reg, v1).
 		expect(t, "project-register", 0, "revision: 1")
-	for _, runtime := range []string{".claude", ".agents"} {
+	for _, runtime := range []string{".claude"} {
 		if _, err := os.Stat(filepath.Join(w.project, runtime, "skills", "tidy-worktree", "SKILL.md")); err != nil {
 			t.Errorf("project-register did not write %s: %v", runtime, err)
 		}
@@ -532,7 +532,7 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	writeFixtureFile(t, v2, phase8ProceduralDraft("Use when a worktree must be handed over clean, with no stray files."))
 	w.skillsVerb(w.dir, "project-revise", "--project-root", w.project, "--candidate", candidate, "--registry", reg, v2).
 		expect(t, "project-revise", 0, "revision: 2")
-	for _, runtime := range []string{".claude", ".agents"} {
+	for _, runtime := range []string{".claude"} {
 		if got := phase8Read(t, filepath.Join(w.project, runtime, "skills", "tidy-worktree", "SKILL.md")); !bytes.Contains(got, []byte("no stray files")) {
 			t.Errorf("project-revise did not update %s: %q", runtime, got)
 		}
@@ -544,13 +544,13 @@ func phase8Lifecycle(t *testing.T, binary string) {
 
 	// 8. Drift, installed side: a hand-edited installed file is named and protected,
 	// and nothing is written; restoring the bytes makes install quiet again.
-	agents := filepath.Join(w.project, ".agents", "skills", projSkill, "SKILL.md")
-	writeFixtureFile(t, agents, string(projBytes)+"\nEdited by hand.\n")
+	edited := filepath.Join(w.project, ".claude", "skills", projSkill, "SKILL.md")
+	writeFixtureFile(t, edited, string(projBytes)+"\nEdited by hand.\n")
 	frozen := snapshotContents(t, w.project)
 	w.install(w.project, projectID).expect(t, "install over a hand edit", 1,
-		".agents/skills/"+projSkill+"/SKILL.md", "edited", "nothing was installed")
+		".claude/skills/"+projSkill+"/SKILL.md", "edited", "nothing was installed")
 	phase8Same(t, "a refused install", frozen, snapshotContents(t, w.project))
-	writeFixtureFile(t, agents, string(projBytes))
+	writeFixtureFile(t, edited, string(projBytes))
 	w.install(w.project, projectID).expect(t, "install after restoring the bytes", 0, "unchanged: "+projSkill)
 
 	// 9. Drift, approved side: a change to the approved SKILL.md makes the record
@@ -568,11 +568,11 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	phase8AssertDetectorAcceptsLock(t, "after install, register, and revise", phase8ProjectLock(t, w.project))
 	frozen = snapshotContents(t, w.project)
 	w.skillsVerb(w.dir, "project-retire", "--project-root", w.project, "--dry-run", "--reason", "unused for a quarter", "--registry", reg, "tidy-worktree").
-		expect(t, "project-retire --dry-run", 0, "plan: .claude/skills/tidy-worktree/SKILL.md", "plan: .agents/skills/tidy-worktree/SKILL.md")
+		expect(t, "project-retire --dry-run", 0, "plan: .claude/skills/tidy-worktree/SKILL.md")
 	phase8Same(t, "a dry run of project-retire", frozen, snapshotContents(t, w.project))
 	w.skillsVerb(w.dir, "project-retire", "--project-root", w.project, "--reason", "unused for a quarter", "--registry", reg, "tidy-worktree").
-		expect(t, "project-retire", 0, "removed: .claude/skills/tidy-worktree/SKILL.md", "removed: .agents/skills/tidy-worktree/SKILL.md")
-	for _, runtime := range []string{".claude", ".agents"} {
+		expect(t, "project-retire", 0, "removed: .claude/skills/tidy-worktree/SKILL.md")
+	for _, runtime := range []string{".claude"} {
 		if _, err := os.Stat(filepath.Join(w.project, runtime, "skills", "tidy-worktree", "SKILL.md")); !os.IsNotExist(err) {
 			t.Errorf("%s/skills/tidy-worktree/SKILL.md survives project-retire (stat: %v)", runtime, err)
 		}
@@ -1286,7 +1286,7 @@ func phase8Install(t *testing.T, binary string) {
 	source("other-skill", "SKILL.md", phase8SkillMD("other-skill", "Follow the other procedure."))
 	source("proj-skill", "SKILL.md", phase8SkillMD("proj-skill", "Follow the project procedure."))
 	source("proj-skill", "refs/extra.md", "Extra reference.\n")
-	runtimes := []string{".claude", ".agents"}
+	runtimes := []string{".claude"}
 	inProject := func(project, runtime, id, rel string) string {
 		return filepath.Join(project, runtime, "skills", id, filepath.FromSlash(rel))
 	}
@@ -1297,7 +1297,7 @@ func phase8Install(t *testing.T, binary string) {
 		}
 	}
 
-	// Created in both runtime directories, nested files included, each recorded by hash.
+	// Created in the runtime directory, nested files included, each recorded by hash.
 	w.install(w.project, pid).expect(t, "first install", 0, "installed: other-skill", "installed: proj-skill")
 	for _, runtime := range runtimes {
 		requireBytes("first install", inProject(w.project, runtime, "proj-skill", "refs/extra.md"), "Extra reference.\n")
@@ -1359,13 +1359,13 @@ func phase8Install(t *testing.T, binary string) {
 	// A hand-edited file it owns is refused, naming the path, and NOTHING is written for
 	// any skill, even one that could have been updated: all or nothing per invocation.
 	revised := phase8SkillMD("proj-skill", "Follow the revised procedure.")
-	writeFixtureFile(t, inProject(w.project, ".agents", "proj-skill", "SKILL.md"), revised+"Edited by hand.\n")
+	writeFixtureFile(t, inProject(w.project, ".claude", "proj-skill", "SKILL.md"), revised+"Edited by hand.\n")
 	source("other-skill", "SKILL.md", phase8SkillMD("other-skill", "Follow the changed other procedure."))
 	frozen = snapshotContents(t, w.project)
 	w.install(w.project, pid).expect(t, "install over a hand edit", 1,
-		".agents/skills/proj-skill/SKILL.md", "edited", "nothing was installed")
+		".claude/skills/proj-skill/SKILL.md", "edited", "nothing was installed")
 	phase8Same(t, "a refused install", frozen, snapshotContents(t, w.project))
-	writeFixtureFile(t, inProject(w.project, ".agents", "proj-skill", "SKILL.md"), revised)
+	writeFixtureFile(t, inProject(w.project, ".claude", "proj-skill", "SKILL.md"), revised)
 	w.install(w.project, pid).expect(t, "install after restoring the file", 0, "updated: other-skill", "unchanged: proj-skill")
 
 	// A skill directory it did not install is foreign: refused, naming it and the way to
@@ -1380,7 +1380,7 @@ func phase8Install(t *testing.T, binary string) {
 	// adopt is the explicit step, and it takes every skill the project is admitted for:
 	// it refuses bytes that are not exactly the current skill, naming the file; it takes
 	// ownership of directories that are, writing only the lock; and only then does
-	// install treat them as its own (and add the other runtime).
+	// install treat them as its own.
 	otherBytes := phase8SkillMD("other-skill", "Follow the changed other procedure.")
 	writeFixtureFile(t, inProject(foreignProject, ".claude", "other-skill", "SKILL.md"), otherBytes)
 	frozen = snapshotContents(t, foreignProject)
@@ -1412,10 +1412,7 @@ func phase8Install(t *testing.T, binary string) {
 	if want := []string{".labdrian", filepath.Join(".labdrian", "procedural-skills.lock.json")}; !reflect.DeepEqual(added, want) {
 		t.Errorf("adopt added %v, want only the project lock %v", added, want)
 	}
-	w.install(adoptable, pid).expect(t, "install after adopt", 0, "updated: proj-skill", "updated: other-skill")
-	requireBytes("the other runtime", inProject(adoptable, ".agents", "proj-skill", "SKILL.md"), revised)
-	requireBytes("the other runtime", inProject(adoptable, ".agents", "other-skill", "SKILL.md"), otherBytes)
-	w.install(adoptable, pid).expect(t, "second install after adopt", 0, "unchanged: proj-skill", "unchanged: other-skill")
+	w.install(adoptable, pid).expect(t, "install after adopt", 0, "unchanged: proj-skill", "unchanged: other-skill")
 }
 
 // --- capabilities ---------------------------------------------------------------
@@ -1423,10 +1420,10 @@ func phase8Install(t *testing.T, binary string) {
 func phase8Capabilities(t *testing.T, binary string) {
 	w := newPhase8World(t, binary)
 	report := phase7DecodeReport(t, w.engine(w.dir, "", "runtime", "capabilities").must(t, "runtime capabilities").stdout)
-	if len(report.Declarations) != 4 {
+	if len(report.Declarations) != 1 {
 		t.Fatalf("%d declarations, want one per runtime", len(report.Declarations))
 	}
-	// Every runtime states a skills claim. All four are partial: no test observes a
+	// Every runtime states a skills claim. It is partial: no test observes a
 	// session loading a skill, and each claim says so and names the tests behind it.
 	for _, d := range report.Declarations {
 		var claim *capability.Claim
@@ -1451,17 +1448,9 @@ func phase8Capabilities(t *testing.T, binary string) {
 		if err := capability.CheckEvidence(capabilitytest.NewCatalog(os.DirFS("..")), d); err != nil {
 			t.Errorf("%s cites a test that does not exist: %v", d.Target, err)
 		}
-		// The global tier depends on labdrian apply, not on the engine, for the runtimes
-		// apply writes; Pi receives its skills as a package instead, and says so.
-		switch d.Target {
-		case capability.TargetClaude, capability.TargetCodex, capability.TargetOpenCode:
-			if !strings.Contains(claim.Detail, "labdrian apply") {
-				t.Errorf("%s skills detail does not state the dependency on labdrian apply: %q", d.Target, claim.Detail)
-			}
-		case capability.TargetPi:
-			if !strings.Contains(claim.Detail, "labdrian-pi package") {
-				t.Errorf("pi skills detail does not name the package it receives skills as: %q", claim.Detail)
-			}
+		// The global tier depends on labdrian apply, not on the engine.
+		if !strings.Contains(claim.Detail, "labdrian apply") {
+			t.Errorf("%s skills detail does not state the dependency on labdrian apply: %q", d.Target, claim.Detail)
 		}
 	}
 	// --target selects exactly the declaration `all` prints, skills claim included.
@@ -1492,9 +1481,7 @@ func phase8Capabilities(t *testing.T, binary string) {
 // phase8NoExecOrNetwork is the import check for the files Phase 8 added or changed in
 // the packages that have no allowlist of their own. engine/skills is held by
 // TestZeroFetchImportAllowlist and engine/filelock by
-// TestProductionFilesImportOnlyTheLockingStdlib, so neither is repeated. engine/pipkg,
-// also changed, runs the pi CLI as its adapter always did: its one process evidence
-// predates Phase 8 and is not new code.
+// TestProductionFilesImportOnlyTheLockingStdlib, so neither is repeated.
 func phase8NoExecOrNetwork(t *testing.T, _ string) {
 	files := []string{
 		"../status/status.go", "skills_guard.go", "skills_lock.go",

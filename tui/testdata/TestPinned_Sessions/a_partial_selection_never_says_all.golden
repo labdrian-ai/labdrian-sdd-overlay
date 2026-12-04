@@ -1,4 +1,4 @@
-### the result of Estado without pi
+### the result of Estado without delta
 ? No se pudo verificar el estado del repo (sin red / sin fetch previo)                              
 Resultado · Estado                                                                                  
 ✓ Completado                                                                                        
@@ -6,9 +6,9 @@ salida
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ $ bin/labdrian-overlay status --target claude                                                    │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status --target opencode                                                  │
+│ $ bin/labdrian-overlay status --target beta                                                      │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status --target codex                                                     │
+│ $ bin/labdrian-overlay status --target gamma                                                     │
 │                                                                                                  │
 │ $ bin/labdrian-overlay status-hooks                                                              │
 │                                                                                                  │
@@ -23,7 +23,7 @@ salida
 targets
 sync-check
 status --target claude
-status --target opencode
-status --target codex
+status --target beta
+status --target gamma
 status-hooks
 version

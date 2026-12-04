@@ -79,7 +79,7 @@ func TestAddEntryRoundTrip(t *testing.T) {
 				},
 				Install: skills.Install{
 					DefaultScope: "global",
-					Targets:      []string{"claude", "opencode"},
+					Targets:      []string{"claude"},
 				},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "vendor-merge"},
 			},
@@ -215,8 +215,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: vendor-merge
   - id: prespec-malandra
@@ -227,8 +225,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
 `))

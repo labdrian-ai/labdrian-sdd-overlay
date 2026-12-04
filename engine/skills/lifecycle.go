@@ -53,7 +53,7 @@ func AddEntry(reg Registry, id, repo, ref string) (Registry, error) {
 		Source: src,
 		Install: Install{
 			DefaultScope:    "global",
-			Targets:         []string{capability.TargetClaude, capability.TargetOpenCode, capability.TargetCodex},
+			Targets:         []string{capability.TargetClaude},
 			AllowedProjects: nil, // must be nil, not []string{} — ADR-8, ADR-7
 		},
 		Lifecycle: Lifecycle{

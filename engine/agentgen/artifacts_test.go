@@ -14,9 +14,9 @@ import (
 
 // Artifacts is the one table of what the generator emits: where each file goes under the
 // repository root and what it holds. Generate writes it and Check compares with it, and they are
-// the same files in the same order: the three of each role. The GADU persona is not in it: PR 5 of
+// the same files in the same order: the Claude file of each role. The GADU persona is not in it: PR 5 of
 // the design retired it, and with it the four files it projected.
-func TestArtifactsAreTheThreeFilesOfEachRoleAndNothingElseInTheOrderTheyAreWrittenAndReported(t *testing.T) {
+func TestArtifactsAreTheClaudeFileOfEachRoleAndNothingElseInTheOrderTheyAreWrittenAndReported(t *testing.T) {
 	got, err := agentgen.Artifacts(seededRoot(t))
 	if err != nil {
 		t.Fatalf("Artifacts: %v", err)
@@ -97,22 +97,8 @@ func TestEveryRoleSourceOfTheRepositoryIsProjected(t *testing.T) {
 		if !entry.IsDir() {
 			continue
 		}
-		paths := []string{"agents/" + entry.Name() + ".md", "pi/agents/" + entry.Name() + ".md", "codex/agents/" + entry.Name() + ".toml"}
-		if entry.Name() == "foreman" || entry.Name() == "classifier" {
-			// The parent of the chain has no Pi or Codex file (S5), and the classifier is for Claude Code
-			// alone (OD-7): the other two are asserted absent, and so is the OpenCode file of the classifier.
-			if projected[paths[1]] || projected[paths[2]] {
-				t.Errorf("roles/%s/ is projected to Pi or Codex, want no Pi or Codex file", entry.Name())
-			}
-			if entry.Name() == "classifier" && projected["opencode/agents/classifier.md"] {
-				t.Errorf("roles/classifier/ is projected to OpenCode, want no OpenCode file")
-			}
-			paths = paths[:1]
-		}
-		for _, path := range paths {
-			if !projected[path] {
-				t.Errorf("roles/%s/ has a source, and the generator emits no %s", entry.Name(), path)
-			}
+		if path := "agents/" + entry.Name() + ".md"; !projected[path] {
+			t.Errorf("roles/%s/ has a source, and the generator emits no %s", entry.Name(), path)
 		}
 	}
 }
@@ -182,8 +168,7 @@ func snapshot(t *testing.T, dir string) string {
 }
 
 // The files of the roles that are committed in the repository are what the generator writes from
-// their sources, byte for byte: the guarantee that retiring the GADU persona changed none of the
-// eight roles. (CI runs the same check through the command, gadu-generate --check.)
+// their sources, byte for byte. (CI runs the same check through the command, gadu-generate --check.)
 func TestTheCommittedFilesOfTheRolesAreWhatTheGeneratorWrites(t *testing.T) {
 	root := repoRoot(t)
 	table, err := agentgen.Artifacts(root)
@@ -191,7 +176,7 @@ func TestTheCommittedFilesOfTheRolesAreWhatTheGeneratorWrites(t *testing.T) {
 		t.Fatalf("Artifacts of the repository: %v", err)
 	}
 	if len(table) != len(allPaths()) {
-		t.Fatalf("the table of the repository holds %d files, want the %d of the eight roles, the classifier and the foreman", len(table), len(allPaths()))
+		t.Fatalf("the table of the repository holds %d files, want the %d of the roles", len(table), len(allPaths()))
 	}
 
 	if err := agentgen.Check(root); err != nil {
@@ -209,8 +194,7 @@ func repoRoot(t *testing.T) string {
 	return filepath.Join(wd, "..", "..")
 }
 
-// A role on OpenCode cannot load a skill by name (its skill tool is denied), so each skill a body names
-// as "`<id>` skill" must have a SKILL.md the adapter can hand the role by path. A body that names one
+// Each skill a body names as "`<id>` skill" must have a SKILL.md in the repository. A body that names one
 // that is not in the repository stops generation, with the body, the id and the file in one message.
 func TestABodyThatNamesASkillThatIsNotInTheRepositoryIsNamedAndNothingIsWritten(t *testing.T) {
 	root := seededRoot(t)

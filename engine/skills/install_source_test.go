@@ -1,8 +1,8 @@
 package skills
 
 // The one rule that decides what a whole-directory copy of a skill's source leaves out.
-// install and the Pi package builder (pipkg) both copy skill directories; they share
-// SkipWhenCopying so that neither can start shipping the approval record, which is
+// every copier of a skill directory shares
+// SkipWhenCopying so that none can start shipping the approval record, which is
 // repository governance state, or half of a write another verb is doing. How install
 // walks the tree is the file system adapter's, and its tests are in engine/skills/skillsfs.
 

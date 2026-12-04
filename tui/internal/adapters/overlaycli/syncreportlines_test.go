@@ -56,7 +56,7 @@ ACTION:claude: run 'labdrian apply --target claude'
 		{"no output at all", nil},
 		{"the same target in two outputs", []string{full, strings.ReplaceAll(full, "UPSTREAM_CHANGED=0", "UPSTREAM_CHANGED=3")}},
 		{"a target, another, and the first again", []string{
-			"=== sync-check: claude ===\nVERDICT:claude:UPSTREAM_CHANGED=1\n=== sync-check: codex ===\nVERDICT:codex:OVERLAY_NOT_DEPLOYED=1\n",
+			"=== sync-check: claude ===\nVERDICT:claude:UPSTREAM_CHANGED=1\n=== sync-check: gamma ===\nVERDICT:gamma:OVERLAY_NOT_DEPLOYED=1\n",
 			"=== sync-check: claude ===\nVERDICT:claude:OVERLAY_NOT_DEPLOYED=2\nACTION:claude: again\n",
 		}},
 		{"a later line that names fewer fields", []string{
@@ -65,7 +65,7 @@ ACTION:claude: run 'labdrian apply --target claude'
 		}},
 		{"a file line whose section was opened in an earlier output", []string{
 			"=== sync-check: claude ===\nVERDICT:claude:UPSTREAM_CHANGED=0\n",
-			"  OVERLAY_NOT_DEPLOYED: agents/CARRIED.md (live missing)\n=== sync-check: codex ===\nVERDICT:codex:UPSTREAM_CHANGED=0\n",
+			"  OVERLAY_NOT_DEPLOYED: agents/CARRIED.md (live missing)\n=== sync-check: gamma ===\nVERDICT:gamma:UPSTREAM_CHANGED=0\n",
 		}},
 		{"a file line with no section open anywhere", []string{"  IN_SYNC: agents/A.md\n", "VERDICT:claude:UPSTREAM_CHANGED=0\n"}},
 		{"a section with no name closes the one before it", []string{"=== sync-check: claude ===\nVERDICT:claude:\n", "=== sync-check: \n  IN_SYNC: agents/A.md\n"}},
@@ -78,7 +78,7 @@ ACTION:claude: run 'labdrian apply --target claude'
 		{"an action before its verdict, with colons in its text", []string{"ACTION:claude: run: this: now\nVERDICT:claude:UPSTREAM_CHANGED=1\n"}},
 		{"output with no final newline, then another", []string{"VERDICT:claude:UPSTREAM_CHANGED=1", "ACTION:claude: after"}},
 		{"carriage returns", []string{"=== sync-check: claude ===\r\nVERDICT:claude:UPSTREAM_CHANGED=1\r\n"}},
-		{"three outputs", []string{full, "=== sync-check: codex ===\nVERDICT:codex:UPSTREAM_CHANGED=1\n", "  UPSTREAM_CHANGED: agents/X.md\nVERDICT:claude:OVERLAY_NOT_DEPLOYED=0\n"}},
+		{"three outputs", []string{full, "=== sync-check: gamma ===\nVERDICT:gamma:UPSTREAM_CHANGED=1\n", "  UPSTREAM_CHANGED: agents/X.md\nVERDICT:claude:OVERLAY_NOT_DEPLOYED=0\n"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -94,11 +94,11 @@ ACTION:claude: run 'labdrian apply --target claude'
 // lines that includes the awkward ones, from a fixed seed.
 func TestSyncLines_AddUpLikeTheOneReaderTheyReplacedOverGeneratedReports(t *testing.T) {
 	vocabulary := []string{
-		"=== sync-check: claude (/p) ===", "=== sync-check: codex ===", "=== sync-check: ", "=== sync-check: pi (/q) ===",
+		"=== sync-check: claude (/p) ===", "=== sync-check: gamma ===", "=== sync-check: ", "=== sync-check: delta (/q) ===",
 		"VERDICT:claude:UPSTREAM_CHANGED=1 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=2 REPO_BEHIND_RELEASE=3 RECORDED_VERSION=v1 DIGEST_MATCH=no",
-		"VERDICT:claude:OVERLAY_NOT_DEPLOYED=2", "VERDICT:codex:UPSTREAM_CHANGED=x REPO_BEHIND_ORIGIN=NA",
-		"VERDICT:codex:REPO_BEHIND_RELEASE=7 DIGEST_MATCH=yes", "VERDICT:pi:", "VERDICT:nocolon", "VERDICT:pi:REPO_BEHIND_ORIGIN=NA RECORDED_VERSION=NA",
-		"ACTION:claude: run a:b", "ACTION:codex: x", "ACTION:pi", "ACTION:opencode:  spaced  ",
+		"VERDICT:claude:OVERLAY_NOT_DEPLOYED=2", "VERDICT:gamma:UPSTREAM_CHANGED=x REPO_BEHIND_ORIGIN=NA",
+		"VERDICT:gamma:REPO_BEHIND_RELEASE=7 DIGEST_MATCH=yes", "VERDICT:delta:", "VERDICT:nocolon", "VERDICT:delta:REPO_BEHIND_ORIGIN=NA RECORDED_VERSION=NA",
+		"ACTION:claude: run a:b", "ACTION:gamma: x", "ACTION:delta", "ACTION:beta:  spaced  ",
 		"  IN_SYNC: agents/A.md (same)", "  OVERLAY_NOT_DEPLOYED: agents/B.md", "  UPSTREAM_CHANGED: agents/C.md (x)",
 		"  IN_SYNC: skills/foo", "  UPSTREAM_CHANGED: agents/", "", "noise", "$ bin/labdrian-overlay sync-check",
 	}

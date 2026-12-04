@@ -40,8 +40,8 @@ func TestParseProjectLock_ReadsSharedFixture(t *testing.T) {
 	ids := make([]string, 0, len(lock.Skills))
 	for _, entry := range lock.Skills {
 		ids = append(ids, entry.ID)
-		if len(entry.Targets) != 2 {
-			t.Errorf("%s has %d targets, want 2", entry.ID, len(entry.Targets))
+		if len(entry.Targets) != 1 {
+			t.Errorf("%s has %d targets, want 1", entry.ID, len(entry.Targets))
 		}
 	}
 	if !sort.StringsAreSorted(ids) {
@@ -60,10 +60,10 @@ func TestParseProjectLock_ReadsTheSharedFixtureWithInstallRecords(t *testing.T) 
 	want := []skillstale.ProjectLockEntry{
 		{ID: "alpha-skill", Provenance: "procedural", Candidate: "procedural/candidates/repeated-success/alpha-skill",
 			SHA256: strings.Repeat("1", 64), Revision: 2,
-			Targets: []string{".claude/skills/alpha-skill/SKILL.md", ".agents/skills/alpha-skill/SKILL.md"}},
+			Targets: []string{".claude/skills/alpha-skill/SKILL.md"}},
 		{ID: "zeta-skill", Provenance: "procedural", Candidate: "procedural/candidates/repeated-success/zeta-skill",
 			SHA256: strings.Repeat("2", 64), Revision: 1,
-			Targets: []string{".claude/skills/zeta-skill/SKILL.md", ".agents/skills/zeta-skill/SKILL.md"}},
+			Targets: []string{".claude/skills/zeta-skill/SKILL.md"}},
 	}
 	if lock.Version != 1 || !reflect.DeepEqual(lock.Skills, want) {
 		t.Errorf("lock = %+v, want version 1 and skills %+v", lock, want)
@@ -83,7 +83,7 @@ func TestParseProjectLock_ToleratesTheInstallRecordsOfSkillsInstall(t *testing.T
   "skills": [
     {"id": "tidy-worktree", "provenance": "procedural", "candidate": "procedural/candidates/repeated-success/tidy-worktree",
      "sha256": "` + strings.Repeat("a", 64) + `", "revision": 1,
-     "targets": [".claude/skills/tidy-worktree/SKILL.md", ".agents/skills/tidy-worktree/SKILL.md"]}
+     "targets": [".claude/skills/tidy-worktree/SKILL.md"]}
   ],
   "installs": [
     {"id": "pdf", "files": [{"path": "SKILL.md", "sha256": "` + strings.Repeat("b", 64) + `"}]}

@@ -1,8 +1,7 @@
 package installer_test
 
 // The commands that read a snapshot tarball (`capture --from-backup`) or a backup (`bootstrap`) read
-// the managed rows from the paths of their route, including the opencode-agent rows under
-// ~/.config/opencode. The sandbox and the tarball helpers are in overlay_sandbox_test.go.
+// the managed rows from the paths of their route, under ~/.claude. The sandbox and the tarball helpers are in overlay_sandbox_test.go.
 
 import (
 	"os"
@@ -15,8 +14,7 @@ import (
 
 // TestRouteTarPath_PlacesEachRouteWhereItsRuntimeKeepsItsFiles asks route_tar_path (bin/lib/
 // manifest_routes.sh) where the snapshot of gentle-ai keeps the file of a row of each route: the
-// skills and the agents of Claude Code under ~/.claude, the agents of OpenCode under
-// ~/.config/opencode and, since slice 4 of the role agents, the agents of Codex under ~/.codex. The
+// skills and the agents of Claude Code under ~/.claude. The
 // script defines its functions when it is sourced and does nothing else, so the test sources it in a
 // home and an overlay of its own.
 func TestRouteTarPath_PlacesEachRouteWhereItsRuntimeKeepsItsFiles(t *testing.T) {
@@ -25,8 +23,6 @@ func TestRouteTarPath_PlacesEachRouteWhereItsRuntimeKeepsItsFiles(t *testing.T) 
 	for _, tc := range []struct{ route, repoRel, want string }{
 		{"skill", "skills/test-skill/SKILL.md", "files/home/labdrian/.claude/skills/test-skill/SKILL.md"},
 		{"agent", "agents/GADU.md", "files/home/labdrian/.claude/agents/GADU.md"},
-		{"opencode-agent", "opencode/agents/GADU.md", "files/home/labdrian/.config/opencode/agents/GADU.md"},
-		{"codex-agent", "codex/agents/builder.toml", "files/home/labdrian/.codex/agents/builder.toml"},
 	} {
 		t.Run(tc.route, func(t *testing.T) {
 			out, err := overlaytest.Source(t, overlaytest.Script(t), shell, `route_tar_path "$@"`, tc.route, tc.repoRel)
@@ -54,7 +50,6 @@ func TestCaptureFromBackup_UsesRouteAwareTarPaths(t *testing.T) {
 	createdBackup := createTarball(t, map[string]string{
 		"files/home/labdrian/.claude/skills/test-skill/SKILL.md": "# backup skill\n",
 		"files/home/labdrian/.claude/agents/GADU.md":             "---\nname: GADU\n---\n# backup claude agent\n",
-		"files/home/labdrian/.config/opencode/agents/GADU.md":    "---\ndescription: test agent\nmodel: openai/gpt-5.5\n---\n# backup opencode agent\n",
 	})
 	backup := filepath.Join(home, ".gentle-ai", "backups", "upgrade-20260615T175529Z", "snapshot.tar.gz")
 	if err := os.MkdirAll(filepath.Dir(backup), 0755); err != nil {
@@ -82,11 +77,10 @@ func TestCaptureFromBackup_UsesRouteAwareTarPaths(t *testing.T) {
 
 	assertFileEquals("skills/test-skill/SKILL.md", "# backup skill\n")
 	assertFileEquals("agents/GADU.md", "---\nname: GADU\n---\n# backup claude agent\n")
-	assertFileEquals("opencode/agents/GADU.md", "---\ndescription: test agent\nmodel: openai/gpt-5.5\n---\n# backup opencode agent\n")
 }
 
 // TestBootstrap_UsesRouteAwareTarPaths ensures bootstrap reads route-specific
-// backup locations (including opencode-agent under ~/.config/opencode).
+// backup locations under ~/.claude.
 func TestBootstrap_UsesRouteAwareTarPaths(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in -short mode")
@@ -97,8 +91,7 @@ func TestBootstrap_UsesRouteAwareTarPaths(t *testing.T) {
 	overlayDir := t.TempDir()
 
 	if err := os.WriteFile(filepath.Join(overlayDir, "overlay.manifest"), []byte("test-skill/SKILL.md   managed\n"+
-		"GADU.md   managed   agent\n"+
-		"opencode/agents/GADU.md   managed   opencode-agent\n"), 0644); err != nil {
+		"GADU.md   managed   agent\n"), 0644); err != nil {
 		t.Fatalf("write manifest: %v", err)
 	}
 
@@ -117,7 +110,6 @@ func TestBootstrap_UsesRouteAwareTarPaths(t *testing.T) {
 	createdBackup := createTarball(t, map[string]string{
 		"files/home/labdrian/.claude/skills/test-skill/SKILL.md": "# backup skill\n",
 		"files/home/labdrian/.claude/agents/GADU.md":             "---\nname: GADU\n---\n# backup claude agent\n",
-		"files/home/labdrian/.config/opencode/agents/GADU.md":    "---\ndescription: test agent\nmodel: openai/gpt-5.5\n---\n# backup opencode agent\n",
 	})
 	backup := filepath.Join(home, ".gentle-ai", "backups", "upgrade-20260615T175529Z", "snapshot.tar.gz")
 	if err := os.MkdirAll(filepath.Dir(backup), 0755); err != nil {
@@ -156,6 +148,4 @@ func TestBootstrap_UsesRouteAwareTarPaths(t *testing.T) {
 
 	assertBranchFileEquals("upstream", "skills/test-skill/SKILL.md", "# backup skill\n")
 	assertBranchFileEquals("upstream", "agents/GADU.md", "---\nname: GADU\n---\n# backup claude agent\n")
-	assertBranchFileEquals("upstream", "opencode/agents/GADU.md", "---\ndescription: test agent\nmodel: openai/gpt-5.5\n---\n# backup opencode agent\n")
-	assertBranchFileEquals("main", "opencode/agents/GADU.md", "---\ndescription: test agent\nmodel: openai/gpt-5.5\n---\n# backup opencode agent\n")
 }

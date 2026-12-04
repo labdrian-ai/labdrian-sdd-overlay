@@ -14,7 +14,7 @@ import (
 // The reasons the checks of a launch refuse (the first one of the verb `review launch`). An error they return
 // wraps exactly one of them.
 var (
-	// ErrInvalidModel is a model that is empty, that starts with '-' (so codex could read it as an option) or
+	// ErrInvalidModel is a model that is empty, that starts with '-' (so the launcher could read it as an option) or
 	// that holds a control character.
 	ErrInvalidModel = errors.New("review: invalid model")
 	// ErrOverLimit is a candidate whose diff is over DiffLimitBytes, which one launch does not take whole.
@@ -23,15 +23,15 @@ var (
 	ErrInvalidBrief = errors.New("review: invalid brief")
 )
 
-// CheckModel refuses a model name the launcher would hand to codex as an argument: an empty one, one that starts
-// with '-' (codex would read it as an option) and one that holds a control character (a line break, a NUL).
+// CheckModel refuses a model name the launcher would hand to the reviewer as an argument: an empty one, one that starts
+// with '-' (it would be read as an option) and one that holds a control character (a line break, a NUL).
 // The error wraps ErrInvalidModel.
 func CheckModel(model string) error {
 	switch {
 	case model == "":
 		return fmt.Errorf("%w: the model is empty", ErrInvalidModel)
 	case strings.HasPrefix(model, "-"):
-		return fmt.Errorf("%w: %q starts with '-', so codex could read it as an option", ErrInvalidModel, model)
+		return fmt.Errorf("%w: %q starts with '-', so it could be read as an option", ErrInvalidModel, model)
 	case strings.IndexFunc(model, unicode.IsControl) >= 0:
 		return fmt.Errorf("%w: %q holds a control character", ErrInvalidModel, model)
 	}

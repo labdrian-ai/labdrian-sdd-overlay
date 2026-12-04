@@ -30,7 +30,7 @@ exit "$code"
 `
 
 // defaultCatalog is what the backend's `targets` lists: the three per-file targets and the package target.
-const defaultCatalog = "claude\tcopy\nopencode\tcopy\ncodex\tcopy\npi\tpackage\n"
+const defaultCatalog = "claude\tcopy\nbeta\tcopy\ngamma\tcopy\ndelta\tpackage\n"
 
 // stubBackend is a backend installed under a scratch repo root.
 type stubBackend struct {

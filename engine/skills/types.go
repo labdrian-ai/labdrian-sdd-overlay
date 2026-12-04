@@ -38,7 +38,7 @@ type Upstream struct {
 // Install describes installation parameters for a skill.
 type Install struct {
 	DefaultScope    string   // "global" | "project" (enum; Registry.Validate, and the YAML reader on its line)
-	Targets         []string // non-empty subset of {"claude","opencode","codex","pi"} (A-1)
+	Targets         []string // non-empty subset of {"claude"} (A-1)
 	AllowedProjects []string // optional; required when DefaultScope == "project"
 }
 

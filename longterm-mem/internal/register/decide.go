@@ -35,7 +35,7 @@ const (
 )
 
 // Decide is the D9 semantics table as one pure function, shared by every
-// runtime writer (claude.go, opencode.go, codex.go in 11b/12a) for both
+// runtime writer (claude.go) for both
 // install and uninstall call sites (12b.7).
 //
 // entryPresent is whether the runtime config already has a same-named

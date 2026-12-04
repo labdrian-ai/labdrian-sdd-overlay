@@ -33,9 +33,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: vendor-merge
   - id: alpha
@@ -46,7 +43,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
     lifecycle:
       updateStrategy: overlay-only
   - id: ext-one
@@ -69,7 +65,6 @@ skills:
       defaultScope: project
       targets:
         - claude
-        - pi
       allowedProjects:
         - demo
         - other
@@ -83,8 +78,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
   - id: delta
@@ -97,8 +90,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
   - id: epsilon
@@ -110,8 +101,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
     lifecycle:
       updateStrategy: overlay-only
 

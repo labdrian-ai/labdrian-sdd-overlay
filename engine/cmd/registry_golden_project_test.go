@@ -27,7 +27,6 @@ skills:
         - other
       targets:
         - claude
-        - pi
     lifecycle:
       updateStrategy: overlay-only
   - id: only-demo
@@ -39,7 +38,7 @@ skills:
       allowedProjects:
         - demo
       targets:
-        - codex
+        - claude
     lifecycle:
       updateStrategy: overlay-only
   - id: everywhere

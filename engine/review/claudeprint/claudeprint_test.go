@@ -93,7 +93,7 @@ func TestTheSystemPromptAndThePreambleCallTheCandidateEvidence(t *testing.T) {
 
 func TestReviewWithoutATimeoutRunsUnderTheDefaultOne(t *testing.T) {
 	if claudeprint.DefaultTimeout != 30*time.Minute {
-		t.Errorf("DefaultTimeout = %s; want 30m, as codexexec", claudeprint.DefaultTimeout)
+		t.Errorf("DefaultTimeout = %s; want 30m", claudeprint.DefaultTimeout)
 	}
 }
 

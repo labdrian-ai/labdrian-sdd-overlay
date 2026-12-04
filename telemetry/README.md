@@ -1,6 +1,6 @@
 # telemetry
 
-Read-only cost and efficiency report over agent session logs (Claude Code and Pi).
+Read-only cost and efficiency report over Claude Code session logs.
 Standard library only; imports nothing else from this repository.
 Design record: `docs/architecture/adr-telemetry-cost-baseline.md`. Ledger: `odd/tasks/telemetry-cost-baseline.md`.
 
@@ -15,7 +15,7 @@ Usage details, exit codes and the price-table format: `cmd/telemetry/README.md`.
 
 ## What it measures
 
-Per call: fresh input, cache read, cache write and output tokens, plus the recorded cost when the log has one.
+Per call: fresh input, cache read, cache write and output tokens, plus the recorded cost when a call carries one (Claude logs do not).
 Grouped by main thread vs subagent, model, agent type, project, source and day, with context-per-call
 percentiles (nearest rank), the cache-read share and the context tokens read per output token.
 
@@ -29,7 +29,7 @@ percentiles (nearest rank), the cache-read share and the context tokens read per
 
 | File | Role |
 |---|---|
-| `readers.go` | Streaming Claude Code and Pi readers, dedupe, normalized `Call` |
+| `readers.go` | Streaming Claude Code reader, dedupe, normalized `Call` |
 | `aggregate.go` | Deterministic totals, ratios, percentiles and groupings |
 | `prices.go` | Strict optional price table |
 | `cmd/telemetry` | The `report` command |

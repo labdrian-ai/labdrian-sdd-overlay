@@ -17,12 +17,22 @@ import (
 )
 
 // commitMore adds a commit on top of the world, so that it holds a chain of commits, and returns its full name. The
-// commit declares its risk, "Risk: none", as every commit a builder makes does.
+// commit declares the risk of the world: an item ("Risk: 3") unless the world is made for exemptions, so it asks the sweep
+// and the review.
 func (w *reviewWorld) commitMore(file string) string {
+	w.t.Helper()
+	return w.commitWithRisk(file, w.risk)
+}
+
+// commitWithRisk is commitMore with the risk the commit declares: "3" when risk is empty.
+func (w *reviewWorld) commitWithRisk(file, risk string) string {
 	w.t.Helper()
 	overlaytest.WriteFile(w.t, w.root, file, file+"\n")
 	w.git("add", "-A")
-	w.git("commit", "-q", "-m", file, "-m", "Risk: none")
+	if risk == "" {
+		risk = "3"
+	}
+	w.git("commit", "-q", "-m", file, "-m", "Risk: "+risk)
 	return w.name("HEAD")
 }
 
@@ -138,8 +148,8 @@ func TestCheckBaseClearsAnUnbrokenChainOfClearRangesAndListsThemFromTheBase(t *t
 // A range that an exemption clears is a range of the chain like one that a result clears, and the chain may end in it:
 // the walk reaches the base through the exemption.
 func TestCheckBaseClearsAChainThatEndsInAnExemption(t *testing.T) {
-	w := newCheckedWorld(t)
-	tip := w.commitMore("d.txt")
+	w := newExemptWorld(t)
+	tip := w.commitWithRisk("d.txt", "3")
 	exempted := w.bindRange(w.base, w.head)
 	if _, stderr, exits := w.exempt(verifierReport, "none"); !equalInts(exits, []int{0}) {
 		t.Fatalf("setup: review exempt exit calls = %v, stderr = %q; want [0]", exits, stderr)
@@ -400,7 +410,7 @@ func TestCheckClearsABranchMadeOnAMainMergeThatMergedMainIn(t *testing.T) {
 func TestReviewAnchorClearsAMergeOfABranchMadeOnAMainMerge(t *testing.T) {
 	w := newCheckedWorld(t)
 	w.topicMadeOnAMainMerge("f")
-	overlaytest.WriteFile(t, w.root, "odd/tasks/f.md", "a feature\n")
+	overlaytest.WriteFile(t, w.root, "docs/playbook/works/f/spec.md", "a feature\n")
 	w.git("add", "-A")
 	w.git("commit", "-q", "-m", "docs: f", "-m", "Risk: none")
 	w.git("checkout", "-q", "main")

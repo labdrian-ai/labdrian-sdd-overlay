@@ -13,7 +13,7 @@ import (
 // addedFoo is the entry add makes for foo: global, custom, installed for the three runtimes that
 // have always been the default.
 const addedFoo = "  - id: foo\n    path: foo\n    source:\n      type: custom\n" +
-	"    install:\n      defaultScope: global\n      targets:\n        - claude\n        - opencode\n        - codex\n" +
+	"    install:\n      defaultScope: global\n      targets:\n        - claude\n" +
 	"    lifecycle:\n      updateStrategy: overlay-only\n"
 
 func (o overlay) input(id string) AddInput {

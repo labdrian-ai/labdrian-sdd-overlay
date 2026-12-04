@@ -10,11 +10,10 @@ import (
 // TestMain isolates every test in this package from the developer's live
 // machine. The project-tier verbs and the approval verbs resolve paths from
 // arguments, not from HOME, but the rule for every engine package is
-// isolation regardless: an earlier engine test ran a real `pi remove` during
-// `go test ./...`, and a package does not inherit the guard another package
+// isolation regardless: a package does not inherit the guard another package
 // installs for itself. HOME, XDG_STATE_HOME and XDG_CONFIG_HOME are pinned
-// under one temporary directory, so no test can write ~/.claude, ~/.pi,
-// ~/.codex or $XDG_STATE_HOME/labdrian by accident. Individual tests may
+// under one temporary directory, so no test can write ~/.claude
+// or $XDG_STATE_HOME/labdrian by accident. Individual tests may
 // still override these with t.Setenv.
 //
 // The real-CLI tests in project_retire_rollback_e2e_test.go compile the

@@ -7,7 +7,7 @@ added: foo
 
 --- state of registries ---
 .other.yaml.lock mask 0 e3b0c44298fc
-other.yaml 0600 418 cc13be4b39bb
+other.yaml 0600 383 053ddab1c860
 
 --- state of manifests ---
 other.manifest 0600 42 a77145c1e8f8

@@ -123,8 +123,8 @@ func TestComposeDropsTheExecutorNoteFromAHeadWithoutTheGeneratedParts(t *testing
 // Every executor-scope row of the table block goes, listed skill or not: the repair that wrote them is
 // gone and their paths are dead. A foreign row of another scope stays.
 func TestComposeDropsEveryExecutorRowAfterTheBlankLine(t *testing.T) {
-	const executors = "| `sdd-apply` | Apply | executor | `/h/.codex/skills/sdd-apply/SKILL.md` |\n" +
-		"| `sdd-verify` | Verify | executor | `/h/.codex/skills/sdd-verify/SKILL.md` |\n"
+	const executors = "| `sdd-apply` | Apply | executor | `/h/.cursor/skills/sdd-apply/SKILL.md` |\n" +
+		"| `sdd-verify` | Verify | executor | `/h/.cursor/skills/sdd-verify/SKILL.md` |\n"
 	const foreign = "| `mine` | my own row | custom | `/m` |\n"
 	existing := wantHead + tableHead + "| `stale` | row | user | `/x` |\n" + "\n" + executors + foreign + "\n" + wantProtocol
 	got := compose(t, existing, testHeader, testRows)
@@ -151,8 +151,8 @@ func TestComposeDropsEveryExecutorRowThatTouchesTheTable(t *testing.T) {
 func TestComposeLeavesOneRowForASkillTheTableNowLists(t *testing.T) {
 	rows := append([]Row{{"sdd-time-estimation", "Estimate", ScopeProject, "/p/skills/sdd-time-estimation/SKILL.md"}}, testRows...)
 	const generated = "| `sdd-time-estimation` | Estimate | project | `/p/skills/sdd-time-estimation/SKILL.md` |\n"
-	const executorOld = "| `sdd-time-estimation` | Estimate | executor | `/h/.codex/skills/sdd-time-estimation/SKILL.md` |\n"
-	const executorOther = "| `sdd-apply` | Apply | executor | `/h/.codex/skills/sdd-apply/SKILL.md` |\n"
+	const executorOld = "| `sdd-time-estimation` | Estimate | executor | `/h/.cursor/skills/sdd-time-estimation/SKILL.md` |\n"
+	const executorOther = "| `sdd-apply` | Apply | executor | `/h/.cursor/skills/sdd-apply/SKILL.md` |\n"
 	for name, existing := range map[string]string{
 		"after the blank line": wantHead + executorNote + "\n" + tableHead + "\n" + executorOther + executorOld + "\n" + wantProtocol,
 		"touching the table":   wantHead + executorNote + "\n" + tableHead + executorOther + executorOld + "\n" + wantProtocol,
@@ -175,8 +175,8 @@ func TestComposeLeavesOneRowForASkillTheTableNowLists(t *testing.T) {
 // survives byte for byte, while the table's executor rows are dropped.
 func TestComposeDropsTheExecutorRowsOnlyInTheTableBlock(t *testing.T) {
 	rows := append([]Row{{"sdd-apply", "Apply", ScopeProject, "/p/skills/sdd-apply/SKILL.md"}}, testRows...)
-	const executorOld = "| `sdd-apply` | Apply | executor | `/h/.codex/skills/sdd-apply/SKILL.md` |\n" +
-		"| `sdd-verify` | Verify | executor | `/h/.codex/skills/sdd-verify/SKILL.md` |\n"
+	const executorOld = "| `sdd-apply` | Apply | executor | `/h/.cursor/skills/sdd-apply/SKILL.md` |\n" +
+		"| `sdd-verify` | Verify | executor | `/h/.cursor/skills/sdd-verify/SKILL.md` |\n"
 	const hermes = "<!-- labdrian-hermes sha256=0123abcd root=ffee -->\n" +
 		"| `sdd-apply` | hermes copy | executor | `/h/.hermes/skills/sdd-apply/SKILL.md` |\n" +
 		"| `sdd-verify` | hermes copy | executor | `/h/.hermes/skills/sdd-verify/SKILL.md` |\n" +
@@ -189,7 +189,7 @@ func TestComposeDropsTheExecutorRowsOnlyInTheTableBlock(t *testing.T) {
 	if !strings.Contains(got, hermes) || !strings.Contains(got, below) {
 		t.Errorf("a row outside the table block was changed:\n%s", got)
 	}
-	if strings.Contains(got, executorOld) || strings.Contains(got, "/.codex/skills/") || strings.Count(got, "`sdd-apply`") != 3 {
+	if strings.Contains(got, executorOld) || strings.Contains(got, "/.cursor/skills/") || strings.Count(got, "`sdd-apply`") != 3 {
 		t.Errorf("an executor row of the table stayed, or another row was dropped:\n%s", got)
 	}
 	if again := compose(t, got, testHeader, rows); again != got {
@@ -247,7 +247,7 @@ func TestComposeKeepsTheLoadingProtocolAsItIs(t *testing.T) {
 
 func TestComposeKeepsThePropagateBlocksByteForByte(t *testing.T) {
 	const blocks = "\n<!-- BEGIN: minimalism-contract-scope (auto-generated) -->\n" +
-		"| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into shaper |\n" +
+		"| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into builder |\n" +
 		"<!-- END: minimalism-contract-scope -->\n" +
 		"\n<!-- BEGIN: anti-generic-design-scope (auto-generated) -->\n" +
 		"| anti-generic-design | skills/_shared/anti-generic-design.md | Inject ONLY into builder |\n" +

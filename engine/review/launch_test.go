@@ -9,7 +9,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
 )
 
-func TestCheckModelRefusesWhatCodexCouldReadAsAnOption(t *testing.T) {
+func TestCheckModelRefusesWhatCouldBeReadAsAnOption(t *testing.T) {
 	for _, model := range []string{"", "-m", "--x", "a\nb", "a\x00b"} {
 		if err := review.CheckModel(model); !errors.Is(err, review.ErrInvalidModel) {
 			t.Errorf("CheckModel(%q) = %v, want an error wrapping ErrInvalidModel", model, err)

@@ -83,7 +83,7 @@ func TestEncodeDeterministic(t *testing.T) {
 				},
 				Install: skills.Install{
 					DefaultScope: "global",
-					Targets:      []string{"claude", "opencode", "codex"},
+					Targets:      []string{"claude"},
 				},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "vendor-merge"},
 			},
@@ -95,7 +95,7 @@ func TestEncodeDeterministic(t *testing.T) {
 				},
 				Install: skills.Install{
 					DefaultScope: "global",
-					Targets:      []string{"claude", "opencode", "codex"},
+					Targets:      []string{"claude"},
 				},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "overlay-only"},
 			},
@@ -125,7 +125,7 @@ func TestEncodeNoUpstreamForCustom(t *testing.T) {
 				},
 				Install: skills.Install{
 					DefaultScope: "global",
-					Targets:      []string{"claude", "opencode", "codex"},
+					Targets:      []string{"claude"},
 				},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "overlay-only"},
 			},
@@ -153,7 +153,7 @@ func TestEncodeUpstreamForCore(t *testing.T) {
 				},
 				Install: skills.Install{
 					DefaultScope: "global",
-					Targets:      []string{"claude", "opencode", "codex"},
+					Targets:      []string{"claude"},
 				},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "vendor-merge"},
 			},
@@ -186,7 +186,7 @@ func TestEncodeGoldenTwoEntry(t *testing.T) {
 				},
 				Install: skills.Install{
 					DefaultScope: "global",
-					Targets:      []string{"claude", "opencode", "codex"},
+					Targets:      []string{"claude"},
 				},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "vendor-merge"},
 			},
@@ -198,7 +198,7 @@ func TestEncodeGoldenTwoEntry(t *testing.T) {
 				},
 				Install: skills.Install{
 					DefaultScope: "global",
-					Targets:      []string{"claude", "opencode", "codex"},
+					Targets:      []string{"claude"},
 				},
 				Lifecycle: skills.Lifecycle{UpdateStrategy: "overlay-only"},
 			},

@@ -71,8 +71,8 @@ func TestReadRegistry(t *testing.T) {
 				reg.Skills[1].Lifecycle.UpdateStrategy)
 		}
 		// Install targets.
-		if len(reg.Skills[0].Install.Targets) != 3 {
-			t.Errorf("Skills[0].Install.Targets len = %d, want 3", len(reg.Skills[0].Install.Targets))
+		if len(reg.Skills[0].Install.Targets) != 1 {
+			t.Errorf("Skills[0].Install.Targets len = %d, want 1", len(reg.Skills[0].Install.Targets))
 		}
 		// Version.
 		if reg.Version != "1" {
@@ -145,7 +145,7 @@ func TestReadRegistry(t *testing.T) {
 	})
 
 	t.Run("invalid_target", func(t *testing.T) {
-		// R-008: target not in {claude,opencode,codex} → error.
+		// R-008: target not in {claude} → error.
 		_, err := readRegistry(readTestFixture(t, "invalid_target"))
 		if err == nil {
 			t.Fatal("expected non-nil error for invalid target value, got nil")
@@ -496,8 +496,8 @@ skills:
 
 	// TestValidateEntry_PathTraversal (R-003): a registry entry's `path`
 	// must be non-empty, relative, contain no ".." component, and be
-	// already clean, so pipkg can join it to both the overlay source root
-	// and the built package's destination root without ever resolving
+	// already clean, so an install can join it to both the overlay source root
+	// and the destination root without ever resolving
 	// outside either.
 	t.Run("path_traversal_rejected", func(t *testing.T) {
 		cases := []struct {
@@ -572,7 +572,7 @@ func TestReadRegistry_RealRegistryHasKnowledgeIngestionEntry(t *testing.T) {
 	if entry.Install.DefaultScope != "global" {
 		t.Errorf("Install.DefaultScope = %q, want %q", entry.Install.DefaultScope, "global")
 	}
-	wantTargets := []string{"claude", "opencode", "codex", "pi"}
+	wantTargets := []string{"claude"}
 	if len(entry.Install.Targets) != len(wantTargets) {
 		t.Fatalf("Install.Targets = %v, want %v", entry.Install.Targets, wantTargets)
 	}

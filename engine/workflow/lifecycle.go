@@ -11,7 +11,6 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/shaper"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
 
@@ -52,13 +51,8 @@ var (
 	// produces a digest different from the one recorded at creation.
 	ErrGoalDigestMismatch = errors.New("workflow lifecycle: verify: goal digest no longer matches the digest recorded at creation")
 	// ErrRoleChainInvalid is returned by Create and Verify when a
-	// referenced role chain has no records or fails roles.VerifyChain.
+	// referenced role chain fails roles.VerifyChain.
 	ErrRoleChainInvalid = errors.New("workflow lifecycle: referenced role chain does not verify")
-	// ErrHandoffRefused is returned by CreateWithHandoff when the shaper handoff does not fit the
-	// workflow: it is not of version 4 (the only one that carries a memory directive), it is not of
-	// the Goal (project_id, goal_id), it does not pair with the Goal's version (shaper.BindGoal's
-	// rule), it is invalid, or its digest is not one. Nothing is appended.
-	ErrHandoffRefused = errors.New("workflow lifecycle: cannot create: the shaper handoff does not fit this workflow")
 	// ErrNarrowersNeedVersion3 is returned by Narrow for a workflow whose log is of version 1 or 2,
 	// which holds no narrower: it must be created again to be narrowed.
 	ErrNarrowersNeedVersion3 = errors.New("workflow lifecycle: narrow: narrowers need a workflow created by this version")
@@ -68,14 +62,6 @@ var (
 	// log recorded: no handoff came since, so there is nothing new to narrow by.
 	ErrNothingToNarrow = errors.New("workflow lifecycle: narrow: the role chain has no handoff the workflow has not recorded")
 )
-
-// ShaperHandoff is the shaper handoff a workflow is created from: the parsed Handoff and the SHA-256
-// of the exact bytes it was parsed from. The caller reads and parses it (this package reads no file);
-// CreateWithHandoff records the digest and the handoff's memory directive in the created event.
-type ShaperHandoff struct {
-	Handoff shaper.Handoff
-	Digest  string
-}
 
 // gentleAIReviewCapability is the capability name recorded when a Workflow
 // Profile's review policy relies on Gentle AI's native review (receipt-
@@ -446,9 +432,23 @@ func chainRecordDigest(record roles.ChainRecord) string {
 // roleChainDigest returns records' last record's chainRecordDigest: its
 // current head, reused here as the stable digest this package's own
 // Checked.role_chain_digest records and WorkflowEvent.RoleChainHead binds
-// at creation. records must be non-empty.
+// at creation. The head of a chain with no record yet (a chain starts at the
+// builder, and a workflow is created before any hop) is
+// roles.EmptyChainDigest, the digest the first record chains to.
 func roleChainDigest(records []roles.ChainRecord) string {
+	if len(records) == 0 {
+		return roles.EmptyChainDigest
+	}
 	return chainRecordDigest(records[len(records)-1])
+}
+
+// roleChainDirective is the memory directive of records' last record, nil
+// for a chain with no record.
+func roleChainDirective(records []roles.ChainRecord) *memoryscope.Directive {
+	if len(records) == 0 {
+		return nil
+	}
+	return records[len(records)-1].Handoff.MemoryDirective
 }
 
 // roleChainContainsDigest reports whether any record in records has
@@ -458,7 +458,13 @@ func roleChainDigest(records []roles.ChainRecord) string {
 // verifies: an entirely different but internally self-consistent chain
 // placed at the same id would still pass roles.VerifyChain, but it would
 // not contain the recorded head.
+//
+// The empty head (roles.EmptyChainDigest) is contained in every chain, grown or not: it is the head
+// of a workflow created before the chain's first record.
 func roleChainContainsDigest(records []roles.ChainRecord, digest string) bool {
+	if digest == roles.EmptyChainDigest {
+		return true
+	}
 	for _, record := range records {
 		if chainRecordDigest(record) == digest {
 			return true
@@ -469,17 +475,14 @@ func roleChainContainsDigest(records []roles.ChainRecord, digest string) bool {
 
 // loadVerifiedRoleChain loads the role chain identified by projectID,
 // goalID, and roleChainID through l.chains and requires it to be
-// non-empty and pass roles.VerifyChain; both failure shapes are wrapped in
-// ErrRoleChainInvalid. Create and Verify share this helper so the two
-// operations' doc comments promising "has no records or fails
-// roles.VerifyChain" cannot silently drift apart.
+// pass roles.VerifyChain; the failure is wrapped in ErrRoleChainInvalid. A
+// chain with no record passes: it starts at the builder and has no hop yet.
+// Create, Narrow and Verify share this helper so their doc comments cannot
+// silently drift apart.
 func (l Lifecycle) loadVerifiedRoleChain(projectID, goalID, roleChainID string) ([]roles.ChainRecord, error) {
 	records, err := l.chains.LoadChain(projectID, goalID, roleChainID)
 	if err != nil {
 		return nil, fmt.Errorf("load role chain: %w", err)
-	}
-	if len(records) == 0 {
-		return nil, fmt.Errorf("%w: role chain %q has no records", ErrRoleChainInvalid, roleChainID)
 	}
 	if err := roles.VerifyChain(records); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrRoleChainInvalid, err)
@@ -498,56 +501,14 @@ func (l Lifecycle) loadVerifiedRoleChain(projectID, goalID, roleChainID string) 
 // not from the catalog. It fails, appending nothing, when g is invalid, g names
 // another project than projectID (ErrGoalProjectMismatch), projectIdentity is
 // present but blank or not one bounded line, profileName is unknown,
-// roleChainID is non-blank but the chain has no records or fails
+// roleChainID is non-blank but the chain fails
 // roles.VerifyChain, or on-disk state already exists for this workflow
 // (ErrCreateRefused).
 //
 // The created event also records the memory narrowers there are (C23 M3, see PlanOf): the Goal's
 // directive (a Goal v3) and the directive of the role chain's head record (a role handoff v2 that
-// carries one). It fails, appending nothing, when one of them widens the plan, naming it. A shaper
-// handoff is given with CreateWithHandoff.
+// carries one). It fails, appending nothing, when one of them widens the plan, naming it.
 func (l Lifecycle) Create(projectID, workflowID, projectIdentity string, g goal.Goal, profileName, roleChainID string) (State, error) {
-	return l.create(projectID, workflowID, projectIdentity, g, profileName, roleChainID, nil)
-}
-
-// CreateWithHandoff is Create for a workflow shaped by the shaper handoff h: the created event also
-// records h's digest and memory directive, which narrows the plan after the Goal's. It fails,
-// appending nothing, with ErrHandoffRefused when h is not a valid version 4 handoff of g (its
-// project_id and goal_id) paired with g's version as shaper.BindGoal pairs them, or its digest is not
-// a SHA-256, and when its directive widens the plan; and as Create fails.
-func (l Lifecycle) CreateWithHandoff(projectID, workflowID, projectIdentity string, g goal.Goal, profileName, roleChainID string, h ShaperHandoff) (State, error) {
-	return l.create(projectID, workflowID, projectIdentity, g, profileName, roleChainID, &h)
-}
-
-// checkShaperHandoff is the fit of h to the Goal g that CreateWithHandoff requires; g is valid.
-func checkShaperHandoff(g goal.Goal, h ShaperHandoff) error {
-	if err := h.Handoff.Validate(); err != nil {
-		return fmt.Errorf("invalid shaper handoff: %v", err)
-	}
-	if h.Handoff.Version != shaper.HandoffVersionDirective {
-		return fmt.Errorf("it is of version %d, and only a version %d handoff carries a memory directive", h.Handoff.Version, shaper.HandoffVersionDirective)
-	}
-	if !sha256hex.IsValid(h.Digest) {
-		return fmt.Errorf("its digest %q is not 64 lowercase hex characters", h.Digest)
-	}
-	want, err := shaper.PairedGoalVersion(h.Handoff.Version)
-	if err != nil {
-		return err
-	}
-	if g.Version != want {
-		return fmt.Errorf("a version %d handoff pairs with a Goal of version %d, and the goal is of version %d", h.Handoff.Version, want, g.Version)
-	}
-	if h.Handoff.ProjectID != g.ProjectID {
-		return fmt.Errorf("its project_id is %q and the goal's is %q", h.Handoff.ProjectID, g.ProjectID)
-	}
-	if h.Handoff.GoalID != g.GoalID {
-		return fmt.Errorf("its goal_id is %q and the goal's is %q", h.Handoff.GoalID, g.GoalID)
-	}
-	return nil
-}
-
-// create is Create and CreateWithHandoff; handoff is nil for Create.
-func (l Lifecycle) create(projectID, workflowID, projectIdentity string, g goal.Goal, profileName, roleChainID string, handoff *ShaperHandoff) (State, error) {
 	if err := g.Validate(); err != nil {
 		return State{}, fmt.Errorf("workflow lifecycle: create: invalid goal: %w", err)
 	}
@@ -556,11 +517,6 @@ func (l Lifecycle) create(projectID, workflowID, projectIdentity string, g goal.
 	}
 	if err := ValidateProjectIdentity(projectIdentity); err != nil {
 		return State{}, fmt.Errorf("workflow lifecycle: create: %w", err)
-	}
-	if handoff != nil {
-		if err := checkShaperHandoff(g, *handoff); err != nil {
-			return State{}, fmt.Errorf("%w: %v", ErrHandoffRefused, err)
-		}
 	}
 	profile, err := l.profiles.Resolve(profileName)
 	if err != nil {
@@ -584,7 +540,7 @@ func (l Lifecycle) create(projectID, workflowID, projectIdentity string, g goal.
 			return State{}, fmt.Errorf("workflow lifecycle: create: %w", err)
 		}
 		roleChainHead = roleChainDigest(records)
-		roleDirective = records[len(records)-1].Handoff.MemoryDirective
+		roleDirective = roleChainDirective(records)
 	}
 	digest, err := g.Digest()
 	if err != nil {
@@ -605,10 +561,6 @@ func (l Lifecycle) create(projectID, workflowID, projectIdentity string, g goal.
 		RoleChainHead:   roleChainHead,
 		GoalDirective:   g.MemoryDirective,
 		RoleDirective:   roleDirective,
-	}
-	if handoff != nil {
-		payload.HandoffDigest = handoff.Digest
-		payload.HandoffDirective = handoff.Handoff.MemoryDirective
 	}
 	if _, err := PlanOf(applyEvent(State{}, payload), projectID, profile); err != nil {
 		return State{}, fmt.Errorf("workflow lifecycle: create: %w", err)
@@ -635,7 +587,7 @@ func (l Lifecycle) create(projectID, workflowID, projectIdentity string, g goal.
 // role directive applies (see PlanOf), so a role chain that grew by several records is narrowed by
 // its last one. It fails, appending nothing, when the log is of version 1 or 2
 // (ErrNarrowersNeedVersion3), the workflow is closed (ErrClosed), it is bound to no role chain
-// (ErrNoRoleChain), the chain has no records, fails roles.VerifyChain or no longer contains the last
+// (ErrNoRoleChain), the chain fails roles.VerifyChain or no longer contains the last
 // head the log recorded (ErrRoleChainInvalid), its head is that last head (ErrNothingToNarrow), or
 // the head's directive widens the plan, named as PlanOf names it.
 func (l Lifecycle) Narrow(projectID, workflowID string) (State, error) {
@@ -665,7 +617,7 @@ func (l Lifecycle) Narrow(projectID, workflowID string) (State, error) {
 	if head == last {
 		return State{}, fmt.Errorf("%w: its head is %s", ErrNothingToNarrow, head)
 	}
-	payload := WorkflowEvent{Kind: KindNarrowed, Narrowed: &Narrowed{RoleChainHead: head, MemoryDirective: records[len(records)-1].Handoff.MemoryDirective}}
+	payload := WorkflowEvent{Kind: KindNarrowed, Narrowed: &Narrowed{RoleChainHead: head, MemoryDirective: roleChainDirective(records)}}
 
 	profile, err := l.catalogProfileOf(state)
 	if err != nil {

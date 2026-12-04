@@ -138,7 +138,6 @@ func TestRegistryPins_DoctorFailsOnARegistryItCannotRead(t *testing.T) {
 func refreshWorld(t *testing.T) (*pinWorld, fakeGentle) {
 	t.Helper()
 	w := registryWorld(t)
-	w.installFew("codex")
 	w.installFew("claude")
 	w.installSkill("claude", "plain-skill", "---\nname: plain-skill\ndescription: A plain skill. Trigger: always.\n---\n")
 	w.writeRegistry(gentleRegistry)
@@ -190,7 +189,6 @@ func TestRegistryPins_ARefreshThatFailsLeavesTheRegistryAlone(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := registryWorld(t)
-			w.installFew("codex")
 			w.writeRegistry("# an owner's file, not a registry\n")
 			g := w.installGentle("", 0)
 			args := append(append([]string(nil), tc.args...), "--cwd", w.project())
@@ -212,7 +210,6 @@ func TestRegistryPins_WithoutGentleAiTheRefreshStillRuns(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := registryWorld(t)
-			w.installFew("codex")
 			path := pathWithout(t, "gentle-ai")
 			w.changePath(func(string) string { return path })
 			run := w.runIn(w.project(), tc.args...)
@@ -230,7 +227,6 @@ func TestRegistryPins_RefreshRefusesWhatItIsNotAskedRight(t *testing.T) {
 		{"unknown-verb", []string{"skill-registry", "regenerate"}},
 		{"unknown-option", []string{"skill-registry", "refresh", "--frobnicate"}},
 		{"unknown-target", []string{"skill-registry", "refresh", "--target", "vim"}},
-		{"package-target", []string{"skill-registry", "refresh", "--target", "pi"}},
 		{"target-without-a-value", []string{"skill-registry", "refresh", "--target"}},
 		{"cwd-without-a-value", []string{"skill-registry", "refresh", "--cwd"}},
 		{"cwd-that-is-not-a-directory", []string{"skill-registry", "refresh", "--cwd", "$HOME/not-there"}},

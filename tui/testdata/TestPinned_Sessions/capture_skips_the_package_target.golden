@@ -1,14 +1,14 @@
 ### the confirmation
-              ? No se pudo verificar el estado del repo (sin red / sin fetch previo) 
-              ╭─────────────────────────────────────────────────────────────────────╮
-              │ Ejecutar Capturar (actualizar upstream) en: claude, opencode, codex │
-              │                                                                     │
-              │ Atención: Esta acción modifica los destinos.                        │
-              ╰─────────────────────────────────────────────────────────────────────╯
+               ? No se pudo verificar el estado del repo (sin red / sin fetch previo)
+               ╭─────────────────────────────────────────────────────────────────╮   
+               │ Ejecutar Capturar (actualizar upstream) en: claude, beta, gamma │   
+               │                                                                 │   
+               │ Atención: Esta acción modifica los destinos.                    │   
+               ╰─────────────────────────────────────────────────────────────────╯   
                                                                                      
-              ───────────────────────────────────────────────────────────────────────
+               ──────────────────────────────────────────────────────────────────────
                                                                                      
-              y/enter confirmar  ·  n/esc cancelar                                   
+               y/enter confirmar  ·  n/esc cancelar                                  
 
 ### the result of the capture
 ? No se pudo verificar el estado del repo (sin red / sin fetch previo)                              
@@ -18,9 +18,9 @@ salida
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ $ bin/labdrian-overlay capture --target claude                                                   │
 │                                                                                                  │
-│ $ bin/labdrian-overlay capture --target opencode                                                 │
+│ $ bin/labdrian-overlay capture --target beta                                                     │
 │                                                                                                  │
-│ $ bin/labdrian-overlay capture --target codex                                                    │
+│ $ bin/labdrian-overlay capture --target gamma                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -31,5 +31,5 @@ salida
 targets
 sync-check
 capture --target claude
-capture --target opencode
-capture --target codex
+capture --target beta
+capture --target gamma

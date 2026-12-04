@@ -61,7 +61,7 @@ Name="Memoria: estado" Command="longterm-mem" Args=["status"]
 Name="Memoria: instalar" Command="longterm-mem" Args=["install"]
   Mutating=true SupportsAll=true TargetAgnostic=false CopyTargetsOnly=false
   Hint="Compila, despliega y registra el MCP en cada runtime"
-  ConfirmMessage="Compila el binario de longterm-mem, lo despliega en el directorio de estado del overlay\ny escribe una entrada MCP con marca de propiedad en la configuración propia de cada\nruntime seleccionado (Claude Code, opencode, codex). Antes de modificar cualquier\nconfiguración se escribe un respaldo .bak junto al archivo."
+  ConfirmMessage="Compila el binario de longterm-mem, lo despliega en el directorio de estado del overlay\ny escribe una entrada MCP con marca de propiedad en la configuración propia de cada\nruntime seleccionado (Claude Code). Antes de modificar cualquier\nconfiguración se escribe un respaldo .bak junto al archivo."
 Name="Memoria: desinstalar" Command="longterm-mem" Args=["uninstall"]
   Mutating=true SupportsAll=true TargetAgnostic=false CopyTargetsOnly=false
   Hint="Quita la entrada MCP propia de cada runtime"

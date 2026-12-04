@@ -2,7 +2,7 @@
 //
 // A program that is told nothing looks for its files where the environment points. The backend script the TUI
 // drives keeps its state under a directory derived from HOME (or named by STATE_DIR), reads the deployment
-// targets of Claude, Codex and Pi from HOME, and runs git, which reads the global configuration of whoever runs
+// targets of Claude from HOME, and runs git, which reads the global configuration of whoever runs
 // it. A test that forgets to name one of those paths would read, and in a few cases write, the machine of whoever
 // runs the tests, and a test that follows an exported STATE_DIR fails on a machine that exports one. Every test
 // binary of the module therefore starts with Run in its TestMain, and proves it did with Check:
@@ -33,8 +33,7 @@ const Prefix = "tui-test-home-"
 var xdgRoots = []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"}
 
 // overridden are the variables that name a path of the machine and that the backend script, the TUI or git read:
-// the overlay's state directory and the overlay directory (the TUI's and the script's spelling), Codex's
-// configuration directory, the files git takes its global and system configuration from, and the variables git
+// the overlay's state directory and the overlay directory (the TUI's and the script's spelling), the files git takes its global and system configuration from, and the variables git
 // exports to the hooks it runs (a test run from a hook would otherwise have every repository it makes redirected
 // to the one being committed). A run unsets them, so that a test which does not name its own finds the default
 // under the home of the run, and not the path whoever runs the tests exported.
@@ -42,7 +41,6 @@ var overridden = []string{
 	"STATE_DIR",
 	"OVERLAY_DIR",
 	"LABDRIAN_OVERLAY_DIR",
-	"CODEX_HOME",
 	"GIT_CONFIG_GLOBAL",
 	"GIT_CONFIG_SYSTEM",
 	"GIT_DIR",

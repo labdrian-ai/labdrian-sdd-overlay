@@ -26,18 +26,12 @@ func run(p process, d deps, args []string) {
 		runMergeSettings(p, rest)
 	case "uninstall-hooks":
 		runUninstallHooks(p, rest)
-	case "merge-codex-hooks":
-		runCodexHooks(p, rest, false)
-	case "uninstall-codex-hooks":
-		runCodexHooks(p, rest, true)
 	case "status":
 		runStatus(p, d, rest)
 	case "runtime":
 		runRuntime(p, d, rest)
 	case "gadu-generate":
 		runAgentgenGenerate(p, d, rest)
-	case "pipkg":
-		runPipkg(p, d, rest)
 	case "skills":
 		runSkills(p, d, rest)
 	case "manifest":
@@ -50,8 +44,6 @@ func run(p process, d deps, args []string) {
 		runSyncTrigger(p, d, rest)
 	case "review-receipt":
 		runReviewReceipt(p, d, rest)
-	case "shaper":
-		runShaper(p, d, rest)
 	case "roles":
 		runRoles(p, d, rest)
 	case "review":

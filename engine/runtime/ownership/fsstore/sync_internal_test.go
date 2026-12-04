@@ -36,12 +36,12 @@ func TestReplaceSyncsTheTemporaryFileBeforeTheRenameAndNotAfter(t *testing.T) {
 		if body, err := os.ReadFile(store.Layout.Record()); err != nil || string(body) != "claude\n" {
 			t.Errorf("at the sync the record is %q (%v), want the old one: the rename comes after", body, err)
 		}
-		if body, err := os.ReadFile(f.Name()); err != nil || string(body) != "opencode\n" {
+		if body, err := os.ReadFile(f.Name()); err != nil || string(body) != "zedit\n" {
 			t.Errorf("at the sync the temporary file holds %q (%v), want the new record written", body, err)
 		}
 		return nil
 	}
-	if err := store.Replace([]byte("opencode\n")); err != nil {
+	if err := store.Replace([]byte("zedit\n")); err != nil {
 		t.Fatal(err)
 	}
 	if calls != 1 {
@@ -52,7 +52,7 @@ func TestReplaceSyncsTheTemporaryFileBeforeTheRenameAndNotAfter(t *testing.T) {
 func TestReplaceThatCannotSyncLeavesTheRecordAsItWasAndNoTemporaryFile(t *testing.T) {
 	store := seeded(t)
 	store.syncFile = func(*os.File) error { return errors.New("disk on fire") }
-	err := store.Replace([]byte("opencode\n"))
+	err := store.Replace([]byte("zedit\n"))
 	var replace *app.ReplaceError
 	if !errors.As(err, &replace) || replace.Stage != app.StageWrite {
 		t.Fatalf("Replace = %v, want a *ReplaceError at StageWrite", err)
@@ -78,12 +78,12 @@ func TestReplaceSyncsTheDirectoryOfTheRecordAfterTheRename(t *testing.T) {
 	var dirs []string
 	store.syncDir = func(dir string) error {
 		dirs = append(dirs, dir)
-		if body, err := os.ReadFile(store.Layout.Record()); err != nil || string(body) != "opencode\n" {
+		if body, err := os.ReadFile(store.Layout.Record()); err != nil || string(body) != "zedit\n" {
 			t.Errorf("at the sync of the directory the record is %q (%v), want the new one: the rename comes before", body, err)
 		}
 		return nil
 	}
-	if err := store.Replace([]byte("opencode\n")); err != nil {
+	if err := store.Replace([]byte("zedit\n")); err != nil {
 		t.Fatal(err)
 	}
 	if len(dirs) != 1 || dirs[0] != store.Layout.RecordDir() {
@@ -97,12 +97,12 @@ func TestReplaceSyncsTheDirectoryOfTheRecordAfterTheRename(t *testing.T) {
 func TestReplaceThatCannotSyncTheDirectoryIsAReplaceErrorAtItsOwnStageAndTheRecordIsTheNewOne(t *testing.T) {
 	store := seeded(t)
 	store.syncDir = func(string) error { return errors.New("disk on fire") }
-	err := store.Replace([]byte("opencode\n"))
+	err := store.Replace([]byte("zedit\n"))
 	var replace *app.ReplaceError
 	if !errors.As(err, &replace) || replace.Stage != app.StageSync || replace.Err.Error() != "disk on fire" {
 		t.Fatalf("Replace = %v, want a *ReplaceError at StageSync that carries the cause", err)
 	}
-	if body, rerr := os.ReadFile(store.Layout.Record()); rerr != nil || string(body) != "opencode\n" {
+	if body, rerr := os.ReadFile(store.Layout.Record()); rerr != nil || string(body) != "zedit\n" {
 		t.Errorf("record = %q (%v), want the new one: the rename was made", body, rerr)
 	}
 	entries, rerr := os.ReadDir(store.Layout.RecordDir())

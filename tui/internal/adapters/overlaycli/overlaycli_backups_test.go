@@ -61,8 +61,8 @@ func TestParseBackupList(t *testing.T) {
 
 	rejected := []struct{ name, output string }{
 		{"empty output", ""},
-		{"a header for another target", "Backups for opencode (newest last):\n  20260101T000000Z (v1.2.0)\n"},
-		{"the no-backups sentence for another target", "No backups available for target 'opencode'.\n"},
+		{"a header for another target", "Backups for beta (newest last):\n  20260101T000000Z (v1.2.0)\n"},
+		{"the no-backups sentence for another target", "No backups available for target 'beta'.\n"},
 		{"a header without entries", header},
 		{"an entry without a version", header + "  20260101T000000Z\n"},
 		{"an entry that is not indented", header + "20260101T000000Z (v1.2.0)\n"},
@@ -88,9 +88,9 @@ func TestParseBackupList(t *testing.T) {
 func TestOverlayCLI_LatestBackup_AsksTheBackendToListThatTarget(t *testing.T) {
 	root := t.TempDir()
 	recorder := filepath.Join(root, "invoked.log")
-	writeStubBackend(t, root, recorder, "Backups for opencode (newest last):\n  20260301T093000Z (v1.5.0)", 0)
+	writeStubBackend(t, root, recorder, "Backups for beta (newest last):\n  20260301T093000Z (v1.5.0)", 0)
 
-	b, ok, err := New(root).LatestBackup("opencode")
+	b, ok, err := New(root).LatestBackup("beta")
 	if err != nil || !ok || b != (domain.Backup{Timestamp: "20260301T093000Z", Version: "v1.5.0"}) {
 		t.Fatalf("LatestBackup = %+v, %v, %v", b, ok, err)
 	}
@@ -100,8 +100,8 @@ func TestOverlayCLI_LatestBackup_AsksTheBackendToListThatTarget(t *testing.T) {
 		t.Fatalf("the backend was never invoked: %v", err)
 	}
 	_, args, _ := strings.Cut(strings.TrimSpace(string(data)), "|")
-	if args != "restore --target opencode --list" {
-		t.Errorf("backend invoked with %q, want %q", args, "restore --target opencode --list")
+	if args != "restore --target beta --list" {
+		t.Errorf("backend invoked with %q, want %q", args, "restore --target beta --list")
 	}
 }
 
@@ -111,13 +111,13 @@ func TestOverlayCLI_LatestBackup_AsksTheBackendToListThatTarget(t *testing.T) {
 func TestOverlayCLI_LatestBackup_FailsClosed(t *testing.T) {
 	t.Run("a backend that exits non-zero, reporting why", func(t *testing.T) {
 		root := t.TempDir()
-		writeScriptBackend(t, root, `echo "ERROR: restore does not support --target pi" >&2; exit 1`)
+		writeScriptBackend(t, root, `echo "ERROR: restore does not support --target delta" >&2; exit 1`)
 
-		b, ok, err := New(root).LatestBackup("pi")
+		b, ok, err := New(root).LatestBackup("delta")
 		if err == nil || ok || b != (domain.Backup{}) {
 			t.Fatalf("LatestBackup = %+v, %v, %v; want an error and no backup", b, ok, err)
 		}
-		if !strings.Contains(err.Error(), "restore does not support --target pi") {
+		if !strings.Contains(err.Error(), "restore does not support --target delta") {
 			t.Errorf("error %q should carry the backend's own explanation", err)
 		}
 	})

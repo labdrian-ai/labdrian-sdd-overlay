@@ -74,7 +74,7 @@ longtermmem_install_step() {
 }
 
 # cmd_longterm_mem implements 'longterm-mem install|status|uninstall
-# [--target claude|opencode|codex|all] [--purge]' (D4, D13).
+# [--target claude|all] [--purge]' (D4, D13).
 #
 # install: go build the longterm-mem binary, copy it to the fixed path
 # (LONGTERM_MEM_BINARY, R-015), then per target: 'longterm-mem register
@@ -166,23 +166,6 @@ cmd_longterm_mem() {
   local targets
   targets="$(resolve_targets "$target_arg")"
 
-  # pi joined this loop in pi-longterm-mem-mcp (R-005): its MCP config is
-  # mcp.json inside the built package (pipkg_dest_dir), not a per-runtime
-  # config file, so it gets --config-root below instead of the module's
-  # own default. `register`/`unregister --target pi` apply the SAME
-  # explicit-vs-all probe asymmetry as claude/opencode/codex's missing
-  # config (register_paths.go's piInstalled): under --target all a pi
-  # package nobody has run `pi install` on yet is skipped, softened by
-  # expanded_all below exactly like an absent codex config is; named
-  # explicitly it is a real failure.
-  if [[ "$target_arg" == "all" ]]; then
-    local copy_targets="" ct
-    for ct in $targets; do
-      is_copy_target "$ct" && copy_targets+="$ct "
-    done
-    targets="${copy_targets}pi"
-  fi
-
   ensure_engine_binary
 
   if [[ "$subcmd" == "install" ]]; then
@@ -239,14 +222,6 @@ cmd_longterm_mem() {
 
     local t
     for t in $targets; do
-      # A target whose runtime install failed in this apply has no config for register to read. That
-      # failure is already shown (cmd_apply sets LONGTERM_MEM_SKIP_TARGETS), so it is not shown again.
-      case " ${LONGTERM_MEM_SKIP_TARGETS:-} " in
-        *" $t "*)
-          info "longterm-mem: $t skipped (its runtime install failed, shown above)"
-          continue
-          ;;
-      esac
       # No --state-dir here: this must resolve to the exact same
       # install-state.json the uninstall path below reads (see that call's
       # comment) — the module's own default (defaultRegisterStateDir(),
@@ -284,9 +259,6 @@ cmd_longterm_mem() {
       # have") that is only true for exit 1. A code that falls through to it
       # is not merely reported vaguely — it is reported WRONG.
       local register_exit=0 register_args=(--target "$t" --binary "$LONGTERM_MEM_BINARY")
-      # pi's config root IS the built package (pipkg_dest_dir), not the
-      # module's own per-runtime default.
-      [[ "$t" == "pi" ]] && register_args+=(--config-root "$(pipkg_dest_dir)")
       "$LONGTERM_MEM_BINARY" register "${register_args[@]}" \
         || register_exit=$?
 
@@ -445,7 +417,6 @@ cmd_longterm_mem() {
       # message ("failed") names no remedy, and 8's remedy is the one the
       # operator can actually act on.
       local unregister_exit=0 unregister_args=(--target "$t")
-      [[ "$t" == "pi" ]] && unregister_args+=(--config-root "$(pipkg_dest_dir)")
       "$LONGTERM_MEM_BINARY" unregister "${unregister_args[@]}" || unregister_exit=$?
       case "$unregister_exit" in
         0)

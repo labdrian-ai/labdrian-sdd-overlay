@@ -10,7 +10,7 @@ import (
 )
 
 // runtimesPackage is the use cases behind register and unregister: a function of the request, a Registrar that
-// writes a runtime's configuration and a Machine that tells paths and probes pi, the last two handed to it.
+// writes a runtime's configuration and a Machine that tells paths, the last two handed to it.
 const runtimesPackage = "internal/runtimes"
 
 // TestRuntimesNamesNoAdapter keeps the use cases free of the concrete adapters, in their production files and in
@@ -29,7 +29,7 @@ func TestRuntimesNamesNoAdapter(t *testing.T) {
 // TestRuntimesReachesNothingAmbient keeps the use cases, tests included, off the operating system, the process
 // environment, the working directory, the wall clock and the file system: the architecture guard holds the
 // production files to that, and this one also reads the tests, so that no case of them depends on the machine it
-// runs on. Where a runtime keeps its configuration and whether pi is installed are asked of the Machine.
+// runs on. Where a runtime keeps its configuration is asked of the Machine.
 func TestRuntimesReachesNothingAmbient(t *testing.T) {
 	problems, err := ambientUsesIn(".", runtimesPackage)
 	if err != nil {

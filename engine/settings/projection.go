@@ -11,7 +11,7 @@ const (
 	LabdrianProjectionIdentity = "projection hook"
 	// ProjectionEditToolMatcher is the PreToolUse matcher of the entry that
 	// runs the paused-workflow edit gate. It lists the same file-edit tools the
-	// shaper guard lists.
+	// approve guard lists.
 	ProjectionEditToolMatcher = "Write|Edit|MultiEdit|NotebookEdit"
 	// ProjectionMemoryQueryMatcher is the PreToolUse matcher of the entry that
 	// runs the longterm-mem project gate. Claude Code reads a matcher holding
@@ -78,9 +78,8 @@ var projectionFamily = hookFamily{
 
 // ProjectionCommand is the never-blocking command of one projection hook entry: the binary is
 // quoted when it needs it, a missing binary is a silent no-op, and the exit is always 0. The
-// extra arguments are fixed flags written by the caller (such as --source codex), never user
-// input: they are appended as they are. Claude's entries pass none, so what they install does not
-// change; the Codex hooks of C23 M12b pass the source flag.
+// extra arguments are fixed flags written by the caller , never user
+// input: they are appended as they are. Claude's entries pass none.
 func ProjectionCommand(hookCommand, event string, extraArgs ...string) string {
 	bin := shellQuote(hookCommand)
 	cmd := fmt.Sprintf(`command -v %s >/dev/null 2>&1 && %s %s --event %s`, bin, bin, LabdrianProjectionIdentity, event)

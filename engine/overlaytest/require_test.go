@@ -56,7 +56,6 @@ func callHelper(t testing.TB, helper func(testing.TB)) *helperRecorder {
 // is not in it.
 var requireRows = map[string]func(t testing.TB, absent string){
 	"RequireBash":     func(t testing.TB, _ string) { overlaytest.RequireBash(t) },
-	"RequireShAndAwk": func(t testing.TB, _ string) { overlaytest.RequireShAndAwk(t) },
 	"RequirePrograms": func(t testing.TB, absent string) { overlaytest.RequirePrograms(t, absent) },
 }
 

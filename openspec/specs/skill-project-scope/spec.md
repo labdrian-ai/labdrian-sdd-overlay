@@ -60,7 +60,7 @@ code paths.
 
 Entries with `install.defaultScope: project` MUST still satisfy the existing R-207
 constraint: `install.targets` MUST be non-empty and contain only valid values
-(`"claude"`, `"opencode"`, `"codex"`). The `install` verb does not consult `targets`
+(`"claude"`). The `install` verb does not consult `targets`
 when deciding what to copy, but the schema constraint is not relaxed.
 
 ---

@@ -22,7 +22,7 @@ Load this skill when the owner asks for a GitHub issue or comment.
 - Run the privacy scan on title and body immediately before the write: paths, usernames, hostnames, secrets, private names. Replace each with `<project-name>`, `<user>`, `<hostname>` or `<token>`.
 - Make one attempt, no retry, then read it back from the target host.
 - `unknown` stops every later write and retry.
-- An issue that turns into work reaches a role only through the foreman and `inception-pipeline` (feature document), never straight to a builder.
+- An issue that turns into work is defined with `/playbook:define` before it is built, never handed straight to a builder.
 
 ## Decision Gates
 

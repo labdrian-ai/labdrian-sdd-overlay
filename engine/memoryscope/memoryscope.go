@@ -95,7 +95,7 @@ func ParseDirective(data []byte) (Directive, error) {
 // directive: it returns nil and no error, and whether the record may omit it is the record's own
 // rule. A refusal of the directive is prefixed with the member's name ("<member>: parse memory
 // directive: ..."); data that is not a JSON object is refused with the unmarshal error, unwrapped.
-// Every record that nests a directive (the Goal v3, the shaper handoff v4, the workflow log) reads
+// Every record that nests a directive (the Goal v3, the workflow log) reads
 // it through this one function.
 func ParseDirectiveMember(data []byte, member string) (*Directive, error) {
 	fields, err := jsonstrict.DecodeObject(data)

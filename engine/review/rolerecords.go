@@ -1,7 +1,6 @@
 package review
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,16 +12,15 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/reviewresult"
 )
 
-// This file is the three records of the roles that come after the builder (own-rdd T6b2, S6 c): the sweep that
-// `review sweep` stores, the report of the sweeper and the findings of a polisher judge. Each is a JSON object with its
-// kind and its binding (base, head, diff_sha256) at the top, written like a result (encodeFile, decodeFile), named
-// like one (SweepName, SweeperName, PolisherName) and held to git again by every reader (CheckRecordBinding). The
-// engine checks their shape and what they bind and never judges what a sweeper or a polisher found (S6 h).
+// This file is the two records of the role that comes after the builder (own-rdd T6b2, S6 c): the sweep that
+// `review sweep` stores and the report of the sweeper. Each is a JSON object with its kind and its binding (base,
+// head, diff_sha256) at the top, written like a result (encodeFile, decodeFile), named like one (SweepName,
+// SweeperName) and held to git again by every reader (CheckRecordBinding). The engine checks their shape and what
+// they bind and never judges what a sweeper found (S6 h).
 
 const (
-	kindSweep    = "sweep"
-	kindSweeper  = "sweeper"
-	kindPolisher = "polisher"
+	kindSweep   = "sweep"
+	kindSweeper = "sweeper"
 
 	// OutcomeClean and OutcomeFired are the outcomes of a sweep: fired exactly when one of its lists is not empty.
 	OutcomeClean = "clean"
@@ -42,8 +40,6 @@ var (
 	// ErrInvalidSweeperReport is a report of the sweeper that is not the one S6 (c) describes, or that does not
 	// answer for the sweep it names.
 	ErrInvalidSweeperReport = errors.New("review: invalid sweeper report")
-	// ErrInvalidPolisherFindings is findings of a polisher judge that are not the object S6 (c) describes.
-	ErrInvalidPolisherFindings = errors.New("review: invalid polisher findings")
 )
 
 // RecordBinding is the binding a role record carries: the two commits and the digest of the diff between them. The
@@ -459,99 +455,4 @@ func DecodeSweeper(data []byte) (StoredSweeper, error) {
 		return StoredSweeper{}, fmt.Errorf("%w: stored sweeper report: %v", ErrInvalidStored, err)
 	}
 	return StoredSweeper{Binding: b, Sweep: file.Sweep, Report: file.SweeperReport}, nil
-}
-
-// ParsePolisherFindings reads the findings of one polisher judge from the bytes it returned (roles/polisher/body.md):
-// one JSON object with a findings array of objects, each with an evidence that is a non-empty array of non-empty
-// strings. It checks nothing else: the severities are not pinned, so no finding blocks (S6 h). It returns the object
-// as it was given. A reply over MaxReplyBytes is refused with an error that wraps ErrReplyTooLarge, any other that is
-// not the object with one that wraps ErrInvalidPolisherFindings. The size bound holds the input only: a stored file is
-// indented, so DecodePolisher checks the shape alone (checkPolisherShape).
-func ParsePolisherFindings(data []byte) (json.RawMessage, error) {
-	if len(data) > MaxReplyBytes {
-		return nil, fmt.Errorf("%w: %d bytes, at most %d", ErrReplyTooLarge, len(data), MaxReplyBytes)
-	}
-	return checkPolisherShape(data)
-}
-
-// checkPolisherShape is the shape ParsePolisherFindings holds the findings to, without the size bound.
-func checkPolisherShape(data []byte) (json.RawMessage, error) {
-	refuse := func(format string, args ...any) error {
-		return fmt.Errorf("%w: %s", ErrInvalidPolisherFindings, fmt.Sprintf(format, args...))
-	}
-	if err := jsonstrict.CheckNoDuplicateKeys(data); err != nil {
-		return nil, refuse("%v", err)
-	}
-	var object map[string]json.RawMessage
-	if err := json.Unmarshal(data, &object); err != nil || object == nil {
-		return nil, refuse("it is not a JSON object")
-	}
-	var findings []map[string]json.RawMessage
-	if raw, ok := object["findings"]; !ok || json.Unmarshal(raw, &findings) != nil || findings == nil {
-		return nil, refuse(`its "findings" is missing or is not an array of objects`)
-	}
-	for i, finding := range findings {
-		var evidence []string
-		raw, ok := finding["evidence"]
-		if finding == nil || !ok || json.Unmarshal(raw, &evidence) != nil || len(evidence) == 0 || slices.Contains(evidence, "") {
-			return nil, refuse(`finding %d has no "evidence" that is a non-empty array of non-empty strings`, i+1)
-		}
-	}
-	return json.RawMessage(bytes.TrimSpace(data)), nil
-}
-
-// The stored file of the polisher, as EncodePolisher writes it:
-//
-//	{"kind": "polisher", "base": "...", "head": "...", "diff_sha256": "...", "findings": {...the object of the judge...}}
-type polisherFile struct {
-	Kind       string          `json:"kind"`
-	Base       string          `json:"base"`
-	Head       string          `json:"head"`
-	DiffSHA256 string          `json:"diff_sha256"`
-	Findings   json.RawMessage `json:"findings"`
-}
-
-// EncodePolisher is the content of the file that stores the findings of one polisher judge: the object as it was
-// given, which ParsePolisherFindings must accept, with the binding of c. The file is indented, so it can be larger than
-// the findings (deep nesting most of all): one over MaxStoredBytes is refused with an error that wraps
-// ErrReplyTooLarge and nothing is stored, so a record that is stored always reads back.
-func EncodePolisher(c Candidate, findings []byte) ([]byte, error) {
-	object, err := ParsePolisherFindings(findings)
-	if err != nil {
-		return nil, err
-	}
-	data, err := encodeFile(kindPolisher, polisherFile{Kind: kindPolisher, Base: c.Base, Head: c.Head, DiffSHA256: c.DiffSHA256, Findings: object})
-	if err != nil {
-		return nil, err
-	}
-	if len(data) > MaxStoredBytes {
-		return nil, fmt.Errorf("%w: the stored file would be %d bytes, at most %d", ErrReplyTooLarge, len(data), MaxStoredBytes)
-	}
-	return data, nil
-}
-
-// StoredPolisher is stored polisher findings as DecodePolisher reads them back.
-type StoredPolisher struct {
-	Binding  RecordBinding
-	Findings []byte
-}
-
-// DecodePolisher reads a file that EncodePolisher wrote, as DecodeSweep reads a sweep: a file that is not one, or
-// whose findings are not of the shape ParsePolisherFindings requires, is refused with an error that wraps
-// ErrInvalidStored. The size of the findings is not checked: the stored file is indented and the store bounds the
-// read by MaxStoredBytes.
-func DecodePolisher(data []byte) (StoredPolisher, error) {
-	var file polisherFile
-	if err := decodeFile(data, "stored polisher findings", &file); err != nil {
-		return StoredPolisher{}, err
-	}
-	b := RecordBinding{Base: file.Base, Head: file.Head, DiffSHA256: file.DiffSHA256}
-	err := checkRecordBinding(file.Kind, kindPolisher, b)
-	if err == nil {
-		_, err = checkPolisherShape(file.Findings)
-	}
-	if err != nil {
-		return StoredPolisher{}, fmt.Errorf("%w: stored polisher findings: %v", ErrInvalidStored, err)
-	}
-	return StoredPolisher{Binding: b, Findings: file.Findings}, nil
 }

@@ -125,8 +125,7 @@ func tellPaths(stdout io.Writer, prefix string, paths []string) {
 // [--dry-run] <draft-file>`: the one entry into the project tier of the registry. Everything it
 // prints goes to stdout with paths relative to the project, and a refusal prints nothing there: the
 // agent feeds stdout straight to `git add --`, so a path beside a refusal would be a pathspec for a
-// file that does not exist. The Pi trust note is told on a write that was done, and never on a
-// refusal or a dry run, because it discloses a consequence only a write to .agents/skills creates.
+// file that does not exist.
 func skillsProjectRegister(deps skills.Deps, args []string, stdout, stderr io.Writer, exit func(int)) {
 	cmd, ok := readProjectCommand(skillsProjectRegisterSpec, args, stderr, exit)
 	if !ok {
@@ -163,7 +162,6 @@ func skillsProjectRegister(deps skills.Deps, args []string, stdout, stderr io.Wr
 	tellPaths(stdout, "wrote: ", result.Wrote)
 	fmt.Fprintf(stdout, "sha256: %s\n", result.SHA256)
 	fmt.Fprintf(stdout, "revision: %d\n", result.Revision)
-	fmt.Fprintln(stdout, skills.PiTrustNote)
 	exit(0)
 }
 

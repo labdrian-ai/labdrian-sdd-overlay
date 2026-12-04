@@ -23,7 +23,6 @@ func TestWithNeitherTheEngineNorGoTheRegistryIsNotRefreshedAndNothingIsWritten(t
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := registryWorld(t)
-			w.installFew("codex")
 			// A gentle-ai that only records, first on a PATH that has every tool of the machine but go: it
 			// is never asked.
 			g := w.installGentle("", 0)

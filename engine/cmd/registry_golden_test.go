@@ -23,8 +23,7 @@ import (
 // the skills registry (skills.registry.yaml) prints and leaves behind: 'skills list', 'status',
 // 'validate', 'add', 'remove', 'sync-manifest', 'install', 'adopt', 'project-register',
 // 'project-status' and 'project-retire' (and 'project-revise', which accepts a registry it does
-// not read), 'pipkg build' and 'pipkg check', and the Pi runtime verbs, which build and compare
-// the same package. They were recorded from the program as it was before Phase 9 unit H15
+// not read). They were recorded from the program as it was before Phase 9 unit H15
 // (docs/architecture/hexagonal-target.md) put the registry behind a port and moved its YAML
 // reader and writer to engine/skills/registryyaml, and they are the contract that move had to
 // keep: what each verb says for a registry it can read, and the words of every refusal of one
@@ -68,9 +67,7 @@ func newRegistryWorld(t *testing.T) *registryWorld {
 	t.Helper()
 	w := &registryWorld{t: t, bin: engineBinary(t), dir: t.TempDir(), names: map[string]string{}, env: goldenEnvironment()}
 	w.name(w.dir, "<WORLD>")
-	// No case runs a Pi that is installed on the machine: the PATH of the test run, which the
-	// program inherits, holds a refusing `pi` in front of any real one (TestMain), and the run
-	// fails if a case started it. None reads the home of the machine either.
+	// No case reads the home of the machine.
 	w.setenv("HOME", filepath.Join(w.dir, "home"))
 	if real, err := filepath.EvalSymlinks(w.dir); err == nil {
 		w.name(real, "<WORLD>")
@@ -382,7 +379,6 @@ func TestEveryVerbTheGoldenHeaderNamesHasAGoldenCase(t *testing.T) {
 		"skills list", "skills status", "skills validate", "skills add", "skills remove",
 		"skills sync-manifest", "skills install", "skills adopt", "skills project-register",
 		"skills project-status", "skills project-retire", "skills project-revise",
-		"pipkg build", "pipkg check", "runtime install --target pi", "runtime status --target pi",
 	}
 	checkTheListIsTheHeader(t, claimed)
 	entries, err := os.ReadDir(filepath.Join("testdata", "registry-golden"))
@@ -406,9 +402,7 @@ func TestEveryVerbTheGoldenHeaderNamesHasAGoldenCase(t *testing.T) {
 
 // checkTheListIsTheHeader holds the list of claimed command lines to the header of this file, so
 // that neither can drift from the other: every verb the header names in quotes ('skills list',
-// 'status', 'pipkg build') ends one of the command lines, and every command line, but the
-// ones of the Pi runtime (which the header names as a group, "the Pi runtime verbs"), ends in a
-// verb the header names.
+// 'status') ends one of the command lines, and every command line ends in a verb the header names.
 func checkTheListIsTheHeader(t *testing.T, claimed []string) {
 	const (
 		headerStart = "// The golden files under"
@@ -439,9 +433,6 @@ func checkTheListIsTheHeader(t *testing.T, claimed []string) {
 		}
 	}
 	for _, line := range claimed {
-		if strings.HasPrefix(line, "runtime ") {
-			continue
-		}
 		found := false
 		for _, m := range named {
 			found = found || strings.HasSuffix(line, m[1])
@@ -475,9 +466,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
-        - codex
-        - pi
     lifecycle:
       updateStrategy: vendor-merge
   - id: alpha
@@ -488,7 +476,6 @@ skills:
       defaultScope: global
       targets:
         - claude
-        - opencode
     lifecycle:
       updateStrategy: overlay-only
   - id: ext-one
@@ -514,7 +501,6 @@ skills:
         - other
       targets:
         - claude
-        - pi
     lifecycle:
       updateStrategy: overlay-only
 `

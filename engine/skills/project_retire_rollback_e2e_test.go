@@ -126,8 +126,7 @@ func denyWrites(t *testing.T, dir string) {
 // project-register/project-retire need: a lint-clean draft outside the root,
 // a readable registry that never matches the id under test, and an isolated
 // HOME/state dir so nothing here can touch the real user's $HOME, ~/.claude,
-// or ~/.pi (engine tests have previously run real `pi remove` against live
-// state when this guard was missing).
+// (a test that reached the live state of whoever ran it is what this guard is for).
 type retireE2EEnv struct {
 	binPath      string
 	home         string
@@ -254,118 +253,4 @@ func TestProjectRetireRealCLI_RollbackSucceedsWhenLockStagingIsDenied(t *testing
 
 	after := snapshotTree(t, e.root)
 	assertSameTree(t, before, after)
-}
-
-// TestProjectRetireRealCLI_RollbackOfRollbackReportsIncompletePath drives the
-// real CLI end to end: a real registration (which lands one SKILL.md under
-// .claude/skills/<id>/ AND one under .agents/skills/<id>/, two independent
-// directories), then a real retirement where the .agents directory has its
-// write bit denied. The .claude target is removed and then genuinely
-// restored by rollback's restore() (real
-// WriteTemp+Rename recreating the file from its captured backup); the
-// .agents target's removal fails against the denied directory and its own
-// restore attempt -- the exact same WriteTemp+Rename pair, in the exact same
-// still-denied directory -- fails too, so rollback prints `error: rollback
-// incomplete: <rel-path>` naming it and the
-// process exits 1. This is the diagnostic branch the archived change's
-// verification left unexercised against a real binary and a real
-// filesystem.
-//
-// The scenario relies on ExecuteProjectRetirePlan processing the .claude
-// target before the .agents target; the assertions below pin that order,
-// since a reordering would report a different path or restore nothing.
-func TestProjectRetireRealCLI_RollbackOfRollbackReportsIncompletePath(t *testing.T) {
-	const id = "retire-rollback-incomplete"
-	e := newRetireE2EEnv(t, id)
-	e.registerRealSkill(t, id)
-
-	claudeRel := ".claude/skills/" + id + "/SKILL.md"
-	agentsRel := ".agents/skills/" + id + "/SKILL.md"
-	claudeAbs := filepath.Join(e.root, filepath.FromSlash(claudeRel))
-	agentsAbs := filepath.Join(e.root, filepath.FromSlash(agentsRel))
-	agentsDir := filepath.Dir(agentsAbs)
-	lockAbs := filepath.Join(e.root, filepath.FromSlash(ProjectLockRelPath))
-	lockDir := filepath.Dir(lockAbs)
-
-	claudeBefore, err := os.ReadFile(claudeAbs)
-	if err != nil {
-		t.Fatalf("read claude target before retirement: %v", err)
-	}
-	agentsBefore, err := os.ReadFile(agentsAbs)
-	if err != nil {
-		t.Fatalf("read agents target before retirement: %v", err)
-	}
-	lockBefore, err := os.ReadFile(lockAbs)
-	if err != nil {
-		t.Fatalf("read lock before retirement: %v", err)
-	}
-
-	denyWrites(t, agentsDir)
-
-	stdout, stderr, code := e.run(t, "skills", "project-retire",
-		"--project-root", e.root,
-		"--registry", e.registryPath,
-		"--reason", "e2e-rollback-of-rollback",
-		id)
-
-	if err := os.Chmod(agentsDir, 0o755); err != nil {
-		t.Fatalf("restore write on %q: %v", agentsDir, err)
-	}
-
-	if code != 1 {
-		t.Fatalf("a rollback-of-rollback failure must exit 1, got %d (stdout %q, stderr %q)", code, stdout, stderr)
-	}
-	if stdout != "" {
-		t.Errorf("a failed retirement must print no removed lines, got %q", stdout)
-	}
-	// The dedicated "error: rollback incomplete: <rel>" line must name the repo-relative path. The
-	// wrapped cause on the line after it legitimately carries the real OS error, which
-	// includes the absolute path the kernel reported -- that line is not the
-	// rollback-incomplete pointer under test.
-	want := "error: rollback incomplete: " + agentsRel + "\n"
-	if !strings.Contains(stderr, want) {
-		t.Fatalf("stderr = %q, want it to contain %q", stderr, want)
-	}
-
-	// The .claude target was actually deleted and then genuinely restored:
-	// prove the real bytes on disk, not just the process exit code.
-	claudeAfter, err := os.ReadFile(claudeAbs)
-	if err != nil {
-		t.Fatalf("read claude target after rollback: %v", err)
-	}
-	if !bytes.Equal(claudeAfter, claudeBefore) {
-		t.Errorf("claude target restored with wrong bytes: got %q, want %q", claudeAfter, claudeBefore)
-	}
-
-	// The .agents target's removal itself failed (permission denied), so its
-	// content was never touched, independent of the restore attempt that
-	// also failed against it.
-	agentsAfter, err := os.ReadFile(agentsAbs)
-	if err != nil {
-		t.Fatalf("read agents target after rollback: %v", err)
-	}
-	if !bytes.Equal(agentsAfter, agentsBefore) {
-		t.Errorf("agents target changed despite a denied directory: got %q, want %q", agentsAfter, agentsBefore)
-	}
-
-	// The lock commit was never reached (the delete loop failed first), so
-	// the lock content must be exactly what it was before this retirement,
-	// and no orphaned lock-staging temp file may be left behind in
-	// .labdrian/.
-	lockAfter, err := os.ReadFile(lockAbs)
-	if err != nil {
-		t.Fatalf("read lock after rollback: %v", err)
-	}
-	if !bytes.Equal(lockAfter, lockBefore) {
-		t.Errorf("lock changed despite the retirement failing before its commit: got %q, want %q", lockAfter, lockBefore)
-	}
-	entries, err := os.ReadDir(lockDir)
-	if err != nil {
-		t.Fatalf("list lock dir: %v", err)
-	}
-	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), ".tmp-skills-") {
-			t.Errorf("rollback left an orphaned lock-staging temp file behind: %q", entry.Name())
-		}
-	}
 }

@@ -71,7 +71,7 @@ func (Tree) ScanSkillFiles(skillsDir string) ([]string, error) {
 // sorted by path. A symlink is not followed and not installed, and neither is
 // anything that is not a regular file; a directory is only the way to its files, so
 // an empty one installs nothing. The approval record and a writer's temporary file
-// are skipped by the rule install shares with the Pi package builder.
+// are skipped by the rule every copier of a skill tree applies (skills.SkipWhenCopying).
 func (Tree) ReadSkillSource(dir string) ([]skills.SourceFile, error) {
 	var files []skills.SourceFile
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {

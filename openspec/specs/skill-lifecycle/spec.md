@@ -287,7 +287,7 @@ following field values:
 | `source.type` | `custom` |
 | `source.upstream` | absent (nil) |
 | `install.defaultScope` | `global` |
-| `install.targets` | `[claude, opencode, codex]` (in that order) |
+| `install.targets` | `[claude]` |
 | `install.allowedProjects` | absent (empty slice) |
 | `lifecycle.updateStrategy` | `overlay-only` |
 
@@ -439,7 +439,7 @@ Given:  reg := Registry{Version: "1", Skills: []Entry{{
           Source: Source{Type: "custom"},
           Install: Install{
             DefaultScope: "project",
-            Targets: []string{"claude", "opencode", "codex"},
+            Targets: []string{"claude"},
             AllowedProjects: []string{"project-a", "project-b"},
           },
           Lifecycle: Lifecycle{UpdateStrategy: "overlay-only"},
@@ -493,12 +493,12 @@ Given:  reg := Registry{Version: "1", Skills: []Entry{
           {ID: "core-skill", Path: "core-skill",
            Source: Source{Type: "core", Upstream: &Upstream{Owner: "acme"}},
            Install: Install{DefaultScope: "global",
-                            Targets: []string{"claude", "opencode", "codex"}},
+                            Targets: []string{"claude"}},
            Lifecycle: Lifecycle{UpdateStrategy: "vendor-merge"}},
           {ID: "my-skill", Path: "my-skill",
            Source: Source{Type: "custom"},
            Install: Install{DefaultScope: "global",
-                            Targets: []string{"claude", "opencode", "codex"}},
+                            Targets: []string{"claude"}},
            Lifecycle: Lifecycle{UpdateStrategy: "overlay-only"}},
         }}
 When:   out, _ := Serialize(reg)
@@ -530,7 +530,7 @@ Then:   exit code 0
         ParseRegistry(registry file) succeeds
         returned registry has id="foo" at end of Skills slice
         registry entry for "foo" has source.type="custom", defaultScope="global",
-          targets=[claude,opencode,codex], updateStrategy="overlay-only"
+          targets=[claude], updateStrategy="overlay-only"
         overlay.manifest contains line "foo/SKILL.md custom"
         Validate(registry, manifest) returns zero divergences
 ```

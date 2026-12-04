@@ -354,7 +354,7 @@ owner:    string  (required when upstream block is present)
 
 ```
 defaultScope:  string    (required — exactly "global" in this slice)
-targets:       []string  (required, non-empty — elements from {"claude","opencode","codex"})
+targets:       []string  (required, non-empty — elements from {"claude"})
 ```
 
 `Lifecycle`:
@@ -388,7 +388,7 @@ value other than `"global"` with a non-nil error.
 slice with a non-nil error.
 
 **R-208** WHEN the engine parses a registry entry, it SHALL reject any `install.targets`
-element that is not one of `"claude"`, `"opencode"`, or `"codex"` with a non-nil error.
+element that is not `"claude"` with a non-nil error.
 
 **R-209** WHEN the engine parses a registry entry, it SHALL reject any
 `lifecycle.updateStrategy` value other than `"vendor-merge"` or `"overlay-only"` with a

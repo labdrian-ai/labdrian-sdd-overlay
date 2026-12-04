@@ -10,27 +10,16 @@ import (
 type ProjectTarget struct{ Name, Dir string }
 
 // projectTargets is the FIXED, ordered target table (design.md, "Fixed
-// table"; contract section 10). It is never `.pi/skills`, and no code
-// branches on the target name or on the Codex smoke-test verdict — the Codex
-// status cell in the contract is prose only.
+// table"; contract section 10). No code branches on the target name.
 // TestProjectTargetsMatchContractTable pins these rows against the contract
 // document.
 var projectTargets = []ProjectTarget{
 	{"claude", ".claude/skills"},
-	{"agents", ".agents/skills"},
 }
 
 // ProjectFileMode is the mode of every file a project registration writes:
 // 0644, never executable (design.md, "Execution"; threat matrix).
 const ProjectFileMode fs.FileMode = 0o644
-
-// PiTrustNote is the disclosure every SUCCESSFUL project-register run prints
-// (design.md, "Pi trust note"; contract section 10). Writing `.agents/skills`
-// in a project Pi has not yet trusted makes Pi prompt once for project trust
-// on its next start, and a non-interactive Pi run ignores the skill until
-// then. It is printed by the CLI on success only — never on a refusal and
-// never under --dry-run.
-const PiTrustNote = "note: Pi loads .agents/skills only after the project is trusted; Pi may prompt once for project trust."
 
 // ProjectWrite is one planned file write. Rel is the repo-relative,
 // slash-separated path (ready to use as a git pathspec); Abs is the resolved

@@ -42,10 +42,10 @@ func TestTargetScope_AllStandsForTheSelectionOnlyWhenItIsTheWholeCatalog(t *test
 
 	t.Run("the three targets the TUI used to call all no longer do", func(t *testing.T) {
 		// This is the bug: a four-target catalog, three of them selected, used
-		// to be sent as `--target all`, which also acts on pi.
-		s := newSession(t).start().press("down", "down", "down", "space") // pi off
+		// to be sent as `--target all`, which also acts on delta.
+		s := newSession(t).start().press("down", "down", "down", "space") // delta off
 		s.toActions().onRow(rowSyncCheck).press("enter")
-		want := "sync-check --target claude|sync-check --target opencode|sync-check --target codex"
+		want := "sync-check --target claude|sync-check --target beta|sync-check --target gamma"
 		if got := receivedAfterLaunch(s); got != want {
 			t.Errorf("the backend received %q, want one explicit call per selected target, and no question to the catalog: %q", got, want)
 		}
@@ -87,9 +87,9 @@ func TestTargetScope_AllStandsForTheSelectionOnlyWhenItIsTheWholeCatalog(t *test
 
 	t.Run("an action the backend refuses all for never sends all, even for the whole catalog", func(t *testing.T) {
 		s := newSession(t)
-		s.stub.say("targets", "claude\tcopy\nopencode\tcopy\ncodex\tcopy\n")
+		s.stub.say("targets", "claude\tcopy\nbeta\tcopy\ngamma\tcopy\n")
 		s.start().toActions().onRow(rowCapture).press("enter", "y")
-		want := "capture --target claude|capture --target opencode|capture --target codex"
+		want := "capture --target claude|capture --target beta|capture --target gamma"
 		if got := receivedAfterLaunch(s); got != want {
 			t.Errorf("the backend received %q, want one capture per target and no all: %q", got, want)
 		}
@@ -97,7 +97,7 @@ func TestTargetScope_AllStandsForTheSelectionOnlyWhenItIsTheWholeCatalog(t *test
 
 	t.Run("capture on a catalog that holds a package target skips it", func(t *testing.T) {
 		s := newSession(t).start().toActions().onRow(rowCapture).press("enter", "y")
-		want := "capture --target claude|capture --target opencode|capture --target codex"
+		want := "capture --target claude|capture --target beta|capture --target gamma"
 		if got := receivedAfterLaunch(s); got != want {
 			t.Errorf("the backend received %q, want the three copy targets only: %q", got, want)
 		}
@@ -105,7 +105,7 @@ func TestTargetScope_AllStandsForTheSelectionOnlyWhenItIsTheWholeCatalog(t *test
 }
 
 func TestTargetScope_AllIsRefusedUnlessTheBackendStillListsTheCatalogShown(t *testing.T) {
-	const shown = "claude\tcopy\nopencode\tcopy\ncodex\tcopy\n"
+	const shown = "claude\tcopy\nbeta\tcopy\ngamma\tcopy\n"
 	// confirming returns the program on the confirm screen of apply with the
 	// three targets shown, which is the moment an update elsewhere can change
 	// what `all` means.
@@ -143,7 +143,7 @@ func TestTargetScope_AllIsRefusedUnlessTheBackendStillListsTheCatalogShown(t *te
 
 	t.Run("the backend lists one target fewer", func(t *testing.T) {
 		s := confirming(t)
-		s.stub.say("targets", "claude\tcopy\nopencode\tcopy\n")
+		s.stub.say("targets", "claude\tcopy\nbeta\tcopy\n")
 		s.press("y")
 		refused(t, s)
 	})
@@ -168,7 +168,7 @@ func TestTargetScope_AllIsRefusedUnlessTheBackendStillListsTheCatalogShown(t *te
 
 	t.Run("the same set in another order is still the catalog shown", func(t *testing.T) {
 		s := confirming(t)
-		s.stub.say("targets", "codex\tcopy\nclaude\tcopy\nopencode\tcopy\n")
+		s.stub.say("targets", "gamma\tcopy\nclaude\tcopy\nbeta\tcopy\n")
 		s.press("y")
 		if got, want := receivedAfterLaunch(s), "targets|apply --target all"; got != want {
 			t.Errorf("the backend received %q, want the check and then all: %q", got, want)

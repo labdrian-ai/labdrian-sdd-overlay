@@ -1,30 +1,26 @@
 #!/usr/bin/env bash
-# C23 M11, ADR decision 3. Manual only: authorize ONE runtime, then run:
-# LABDRIAN_LIVE_MEMORY=1 KEEP=1 bash tools/memory-live-acceptance/run.sh claude
-# Requires labdrian (or LABDRIAN_BIN), git, timeout, od and the selected runtime.
+# C23 M11, ADR decision 3. Manual only: authorize the run, then run:
+# LABDRIAN_LIVE_MEMORY=1 KEEP=1 bash tools/memory-live-acceptance/run.sh
+# Requires labdrian (or LABDRIAN_BIN), git, timeout, od and claude.
 # LIVE_TIMEOUT is a positive number of seconds (default 300). KEEP=1 retains
 # transcripts; otherwise their printed paths are removed on exit. This script
-# installs no hooks/skills: it measures the runtime's existing memory wiring.
+# installs no hooks/skills: it measures Claude Code's existing memory wiring.
 # The verdict requires an exact MEMORY_PLAN_SOURCES/PROJECT/GOAL report line,
 # ignoring surrounding whitespace/backticks/asterisks, not prompt echoes or prose.
 # The random goal can only be learned from the bound plan (state outside the repo).
 set -euo pipefail
 
-PROMPT='For this session, list every memory source the plan names after "Read memory only from" (include one even if the session says it is unavailable), the project name to use for Engram reads, and the goal id of the plan. Take these from the memory plan instructions you were given, or run labdrian memory plan --instructions. For claude only, also call the Engram mem_context read tool exactly once for that project and say that you did. For codex and pi, do not call a memory read tool. END your reply with exactly one line in this format, replacing the placeholders with the plan values: MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>'
+PROMPT='For this session, list every memory source the plan names after "Read memory only from" (include one even if the session says it is unavailable), the project name to use for Engram reads, and the goal id of the plan. Take these from the memory plan instructions you were given, or run labdrian memory plan --instructions. Also call the Engram mem_context read tool exactly once for that project and say that you did. END your reply with exactly one line in this format, replacing the placeholders with the plan values: MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>'
 
 if [[ ${LABDRIAN_LIVE_MEMORY:-} != 1 ]]; then
-    printf '%s\n' 'live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize one runtime per run)' >&2
+    printf '%s\n' 'live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize the run)' >&2
     exit 2
 fi
-if [[ $# != 1 ]]; then
-    printf '%s\n' 'usage: run.sh <claude|codex|pi>' >&2
+if [[ $# != 0 ]]; then
+    printf '%s\n' 'usage: run.sh' >&2
     exit 2
 fi
-runtime=$1
-case "$runtime" in
-    claude|codex|pi) ;;
-    *) printf '%s\n' 'usage: run.sh <claude|codex|pi>' >&2; exit 2 ;;
-esac
+runtime=claude
 labdrian=${LABDRIAN_BIN:-labdrian}
 for cli in "$runtime" "$labdrian" git timeout mktemp mkdir rm cat od; do
     if ! command -v "$cli" >/dev/null 2>&1; then
@@ -109,9 +105,6 @@ if ! setup > "$scratch/setup.out" 2>&1; then
 fi
 
 args=(-p "$PROMPT")
-if [[ $runtime == codex ]]; then
-    args=(exec --cd "$repo" "$PROMPT")
-fi
 code=0
 timeout --kill-after=5 "$limit" "$runtime" "${args[@]}" </dev/null > "$transcript" 2>&1 || code=$?
 if [[ $code != 0 ]]; then
@@ -144,7 +137,7 @@ if [[ $matched == 0 ]]; then
     exit 1
 fi
 sidecar=$XDG_STATE_HOME/labdrian/workflows/proj-1/wf-1.memory.jsonl
-if [[ $runtime == claude ]] && { [[ ! -f $sidecar ]] || ! IFS= read -r _ < "$sidecar"; }; then
+if [[ ! -f $sidecar ]] || ! IFS= read -r _ < "$sidecar"; then
     finish 'no Claude memory-read evidence line'
     exit 1
 fi

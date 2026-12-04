@@ -106,7 +106,7 @@ func TestUsageDocumentsReviewCheck(t *testing.T) {
 		"at least one result binds the head and every one is clear",
 		"a result that blocks keeps the head blocked whatever was recorded after it",
 		"a check that did not run never passes",
-		"The delivery role runs it before it closes the feature",
+		"The verifier runs it before it closes the feature",
 		"the first thing it lacks refuses it, naming the commit",
 		"a sweeper record that answers it",
 		"needs no record and is a link of the chain from its first parent",
@@ -120,7 +120,7 @@ func TestUsageDocumentsReviewCheck(t *testing.T) {
 
 // The built program: a head is refused until a stored clean result binds it, cleared by that result, and refused
 // again once another launch of the same head has a finding nobody checked and once a verifier reproduces it. The
-// streams and the exit codes are the ones the delivery role reads.
+// streams and the exit codes are the ones the verifier reads.
 func TestReviewCheckOfTheBuiltProgramClearsAReviewedHeadAndRefusesAWrongOne(t *testing.T) {
 	w := newCheckedWorld(t)
 	bin := engineBinary(t)

@@ -248,11 +248,10 @@ func TestJSONSplice_RemoveNotFoundReturnsError(t *testing.T) {
 // TestJSONSplice_SynthesizesAMissingContainer (A4) pins the behaviour that
 // replaced this test's predecessor. That test asserted Splice ERRORS on a
 // document whose root has no containerKey — it pinned the defect: a fresh
-// opencode install has no "mcp" key at all, so the most common config on a
-// new machine was the one case the JSON writer hard-failed on, while the
-// TOML writer happily appended its missing table at EOF.
+// machine has no "mcpServers" key at all, so the most common config on a
+// new machine was the case the JSON writer hard-failed on.
 //
-// Splice now mirrors the TOML writer: it creates the container object at
+// Splice now creates the container object at
 // the document root, holding the one member, and leaves every other byte
 // of the document exactly where it was.
 func TestJSONSplice_SynthesizesAMissingContainer(t *testing.T) {
@@ -264,7 +263,7 @@ func TestJSONSplice_SynthesizesAMissingContainer(t *testing.T) {
 		want string
 	}{
 		{
-			// The empty document: opencode.json written by a runtime that
+			// The empty document: a config written by a runtime that
 			// has never had an MCP server configured.
 			name: "empty document",
 			raw:  `{}`,

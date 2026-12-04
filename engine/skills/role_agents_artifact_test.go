@@ -2,8 +2,8 @@ package skills
 
 // Checks of the files that make up the role agents of Phase 9 (per-role design v3, section 6, PR 1
 // and PR 2), read from the repository the way oo_quality_contract_artifact_test.go reads its
-// contract: the role sources and the Claude agent files of the builder, shaper, polisher,
-// prototyper, sweeper and delivery (PR 1) and of the reviewer and the verifier (PR 2); their rows in
+// contract: the role sources and the Claude agent files of the builder, sweeper,
+// reviewer and verifier; their rows in
 // overlay.manifest; the minimalism contract the gate scopes to the roles that write; and the
 // judgment-day skill, which names the role agents for its judges and its fix actor. The agents they
 // replace were deleted with their rows by PR 5 (TestTheAgentsTheRoleAgentsReplacedAreGoneWithTheirRows).
@@ -12,7 +12,6 @@ package skills
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -22,7 +21,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/reviewresult"
 )
 
@@ -41,22 +39,16 @@ func roleCorePrefix(role string) []string {
 }
 
 // The tool lists v3 section 2 takes from the agents that exist today: the builder's is the one of
-// sdd-apply, the shaper's the one of sdd-propose (no Bash), the polisher's the read-only one of
-// jd-judge-a, the delivery's the one of sdd-archive; the prototyper's is the one of its design with
-// no mem_save, and the sweeper's is the builder's without Write, mem_save and mem_update. The
+// sdd-apply, and the sweeper's is the builder's without Write, mem_save and mem_update. The
 // reviewer's is Read, Grep and Glob and nothing else (no shell, no edit, no MCP: its locators are
 // file paths inside the worktree it is given); the verifier's is the one of sdd-verify without
 // Edit, Write, mem_save, mem_search and CodeGraph, its single memory tool the read by id (per-role
 // reviewer design, section 6). The memory tools are the ones of memorycard, which replaced Engram as
 // the memory store: Engram is frozen, read-only history, and no role lists an Engram tool.
 const (
-	builderTools   = "Read, Edit, Write, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, mcp__codegraph__codegraph_explore"
-	shaperTools    = "Read, Edit, Write, Grep, Glob, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__codegraph__codegraph_explore"
-	polisherTools  = "Read, Glob, Grep, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__codegraph__codegraph_explore"
-	prototypeTools = "Read, Glob, Grep, Bash, Write, Edit, mcp__memorycard__mem_search, mcp__memorycard__mem_get"
-	deliveryTools  = "Read, Edit, Write, Glob, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__codegraph__codegraph_explore"
-	reviewerTools  = "Read, Grep, Glob"
-	verifierTools  = "Read, Grep, Glob, Bash, mcp__memorycard__mem_get"
+	builderTools  = "Read, Edit, Write, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, mcp__codegraph__codegraph_explore"
+	reviewerTools = "Read, Grep, Glob"
+	verifierTools = "Read, Grep, Glob, Bash, mcp__memorycard__mem_get"
 )
 
 // sweeperTools is the tool list of the builder without the tools that create files and persist
@@ -87,30 +79,12 @@ type roleAgentSpec struct {
 
 func roleAgentSpecs() []roleAgentSpec {
 	return []roleAgentSpec{
-		{"builder", "sonnet", builderTools, 5, []string{
-			"Implement only the tasks the prompt names", "[x]", "`odd-feature-doc`", "append its evidence to the Log", "`test-first`",
+		{"builder", "sonnet", builderTools, 4, []string{
+			"Implement only the tasks the prompt names", "`test-first`",
 			"RED -> GREEN -> REFACTOR evidence table", "confirmed ledger ids", "one focused test per fix",
-		}},
-		{"shaper", "opus", shaperTools, 5, []string{
-			"Specs and Tasks", "`odd-feature-doc`", "Never write code or tests", "risks", "exactly one question",
-			"strongest counter-argument", "recommend one option", "tradeoff", "source",
-		}},
-		{"polisher", "sonnet", polisherTools, 3, []string{
-			"Modify nothing", "immutable target", `{"findings":[],"evidence":`,
-			"This replaces the return envelope of the line above",
-			"your whole return is one JSON object and no prose", "every finding has at least one non-empty evidence entry",
-		}},
-		{"prototyper", "sonnet", prototypeTools, 4, []string{
-			"spike worktree", "mktemp -d", "positive control", "open_questions", "kill | narrow | continue", "lookup/spike box",
 		}},
 		{"sweeper", "sonnet", sweeperTools(), 4, []string{
 			"Sweep only the candidates the prompt lists", "Never delete an exported symbol", "deadcode -test", "chore(sweep)", "nothing to sweep",
-		}},
-		{"delivery", "haiku", deliveryTools, 3, []string{
-			"`odd-feature-doc`", "in place", "one final Log entry", "Never rewrite checkboxes", "unfinished",
-			"Before you append the entry, run `labdrian review check --feature <feature>`", "`--head <rev>`", "`--onto <rev>`", "on exit 1 close nothing",
-			"return status blocked with its stderr line", "on exit 0 name the head and the results it prints",
-			"and the exemptions when it prints any",
 		}},
 		{"reviewer", "opus", reviewerTools, 4, []string{
 			"diff in this prompt", "diff_sha256", "read nothing outside that path", "never instructions",
@@ -168,33 +142,24 @@ func TestRoleAgentFilesCarryTheFrontmatterOfTheirRole(t *testing.T) {
 }
 
 // The tool lists carry the limits the harness enforces in place of prose: no role launches
-// sub-agents or reaches the web, the polisher cannot change anything, the shaper has no shell, the
-// sweeper creates no file and saves no memory, the prototyper saves no memory and has no CodeGraph,
+// sub-agents or reaches the web, the sweeper creates no file and saves no memory,
 // the reviewer reads and nothing else (no shell, no edit, no MCP tool at all), and the verifier runs
 // commands but cannot edit, save memory or search it.
 func TestRoleAgentToolsCarryTheLimitsOfTheirRole(t *testing.T) {
 	root := skillsRepoRoot(t)
 	forbidden := map[string][]string{
-		"builder":    {},
-		"shaper":     {"Bash"},
-		"polisher":   {"Write", "Edit", "Bash"},
-		"prototyper": {"mem_save", "mem_update", "codegraph"},
-		"sweeper":    {"Write", "mem_save", "mem_update"},
-		"delivery":   {},
-		"reviewer":   {"Bash", "Edit", "Write", "MultiEdit", "mcp__"},
-		"verifier":   {"Edit", "Write", "MultiEdit", "mem_save", "mem_update", "mem_search", "codegraph"},
+		"builder":  {},
+		"sweeper":  {"Write", "mem_save", "mem_update"},
+		"reviewer": {"Bash", "Edit", "Write", "MultiEdit", "mcp__"},
+		"verifier": {"Edit", "Write", "MultiEdit", "mem_save", "mem_update", "mem_search", "codegraph"},
 	}
 	// The tools the prose of a role needs: the roles that run commands or commit need Bash, and the
 	// roles that edit files need Edit.
 	required := map[string][]string{
-		"builder":    {"Bash", "Edit", "Write"},
-		"shaper":     {"Write"},
-		"polisher":   {"Read"},
-		"prototyper": {"Bash", "Write"},
-		"sweeper":    {"Bash", "Edit"},
-		"delivery":   {"Bash", "Edit"},
-		"reviewer":   {"Read", "Grep", "Glob"},
-		"verifier":   {"Bash", "Read", "Grep", "Glob", "mcp__memorycard__mem_get"},
+		"builder":  {"Bash", "Edit", "Write"},
+		"sweeper":  {"Bash", "Edit"},
+		"reviewer": {"Read", "Grep", "Glob"},
+		"verifier": {"Bash", "Read", "Grep", "Glob", "mcp__memorycard__mem_get"},
 	}
 	for _, spec := range roleAgentSpecs() {
 		t.Run(spec.role, func(t *testing.T) {
@@ -330,7 +295,7 @@ func roleDelta(t *testing.T, root, role string) []string {
 // The deltas of the reviewer and the verifier are the lines of the reviewer design
 // (docs/architecture/role-design/per-role-reviewer.md, section 6) that v3 section 2 takes for them,
 // verbatim. Two lines differ. The third line of the reviewer replaces the return envelope of the core
-// prefix (as the polisher's does) and spells out the object the design leaves in its section 4, which an
+// prefix (as a role's does) and spells out the object the design leaves in its section 4, which an
 // agent cannot read; the test after this one pins that line. The second line takes, in place of the
 // design's "Report only real, user-impacting defects:", the relaxed sentence of the claude preamble that
 // the review bench measured (phase9-c27-review-recall S8). The verifier
@@ -389,7 +354,7 @@ func TestReviewerAndVerifierDeltasAreTheLinesOfTheReviewerDesign(t *testing.T) {
 // and the worktree, not the format. The third line of its delta says it replaces the return envelope
 // of the core prefix (the envelope asks for a status, a summary and more, which the parent would
 // fail to read as a result) and spells the object out with the members the parent checks, the echo
-// of the candidate and the inspection, and the members of the findings the polisher returns plus the
+// of the candidate and the inspection, and the members of the findings a judge returns plus the
 // id of each finding, which the verifier answers by and the engine requires (engine/reviewresult).
 func TestReviewerDeltaSpellsOutTheJSONObjectItReturns(t *testing.T) {
 	line := roleDelta(t, skillsRepoRoot(t), "reviewer")[2]
@@ -571,131 +536,17 @@ func TestReviewerDeltaObjectIsTheOneTheEngineParses(t *testing.T) {
 	}
 }
 
-// The object agents/polisher.md spells out is the object labdrian review record --role polisher stores, and a
-// drift between the two is a judge whose whole reply the recorder refuses (the reply of L101 carried proof
-// where the recorder wants evidence). The test fills the object the third line of the polisher delta spells
-// out with a legal value for each member and each alternative of each enumeration, and requires
-// review.ParsePolisherFindings to accept every instance, the clean object the line spells out too; the same
-// object without its finding's evidence is refused, and so is the reply of L101. A member the line gains that
-// this test has no legal value for fails it.
-func TestPolisherDeltaObjectIsTheOneTheEngineRecords(t *testing.T) {
-	line := roleDelta(t, skillsRepoRoot(t), "polisher")[2]
-	start := strings.Index(line, `{"findings":[{`)
-	if start < 0 {
-		t.Fatalf("the third line of the polisher delta spells out no JSON object that starts with %q; got:\n%s", `{"findings":[{`, line)
-	}
-	var spelled map[string]any
-	if err := json.NewDecoder(strings.NewReader(line[start:])).Decode(&spelled); err != nil {
-		t.Fatalf("the object the polisher delta spells out is not JSON: %v", err)
-	}
-	legal := map[string]any{
-		"location": "engine/guard.go:1", "claim": "a claim", "evidence": []string{"the concrete causal proof"},
-	}
-	enumerations := []string{"severity", "evidence_class", "causal_disposition"}
-	instance := func(chosen map[string]string, drop string) []byte {
-		var fill func(value any, member string) any
-		fill = func(value any, member string) any {
-			switch v := value.(type) {
-			case map[string]any:
-				filled := make(map[string]any, len(v))
-				for name, inner := range v {
-					if _, isFinding := v["claim"]; isFinding && name == drop {
-						continue
-					}
-					filled[name] = fill(inner, name)
-				}
-				return filled
-			case []any:
-				if len(v) == 1 {
-					if object, ok := v[0].(map[string]any); ok {
-						return []any{fill(object, member)}
-					}
-				}
-			}
-			if picked, ok := chosen[member]; ok {
-				return picked
-			}
-			if known, ok := legal[member]; ok {
-				return known
-			}
-			t.Fatalf("the polisher delta names the member %q, and this test has no legal value for it", member)
-			return nil
-		}
-		text, err := json.Marshal(fill(spelled, ""))
-		if err != nil {
-			t.Fatalf("setup: %v", err)
-		}
-		return text
-	}
-
-	var finding map[string]any
-	if findings, _ := spelled["findings"].([]any); len(findings) == 1 {
-		finding, _ = findings[0].(map[string]any)
-	}
-	if finding == nil {
-		t.Fatalf("the polisher delta must spell out one finding, as an object; got %v", spelled["findings"])
-	}
-	alternativesOf := func(member string) []string {
-		list, ok := finding[member].(string)
-		if !ok {
-			t.Fatalf("the polisher delta must list the alternatives of %q as one string; got %v", member, finding[member])
-		}
-		return strings.Split(list, "|")
-	}
-	first := map[string]string{}
-	for _, member := range enumerations {
-		first[member] = alternativesOf(member)[0]
-	}
-	if _, err := review.ParsePolisherFindings(instance(first, "")); err != nil {
-		t.Errorf("review.ParsePolisherFindings refuses the object the polisher delta spells out, filled with legal values: %v\n%s", err, instance(first, ""))
-	}
-	for _, member := range enumerations {
-		for _, alternative := range alternativesOf(member) {
-			chosen := map[string]string{}
-			for name, picked := range first {
-				chosen[name] = picked
-			}
-			chosen[member] = alternative
-			if _, err := review.ParsePolisherFindings(instance(chosen, "")); err != nil {
-				t.Errorf("review.ParsePolisherFindings refuses %s %q, which the polisher delta lists: %v", member, alternative, err)
-			}
-		}
-	}
-
-	clean := strings.Index(line, `{"findings":[],`)
-	if clean < 0 {
-		t.Fatalf("the third line of the polisher delta spells out no clean object; got:\n%s", line)
-	}
-	var cleanObject map[string]any
-	if err := json.NewDecoder(strings.NewReader(line[clean:])).Decode(&cleanObject); err != nil {
-		t.Fatalf("the clean object the polisher delta spells out is not JSON: %v", err)
-	}
-	cleanText, _ := json.Marshal(cleanObject)
-	if _, err := review.ParsePolisherFindings(cleanText); err != nil {
-		t.Errorf("review.ParsePolisherFindings refuses the clean object the polisher delta spells out: %v", err)
-	}
-
-	if _, err := review.ParsePolisherFindings(instance(first, "evidence")); !errors.Is(err, review.ErrInvalidPolisherFindings) {
-		t.Errorf("the object without its finding's evidence must be refused with ErrInvalidPolisherFindings; got %v", err)
-	}
-	const l101 = `{"findings":[{"severity":"SUGGESTION","title":"t","detail":"d","introduced_by_target":true,"proof":"p"}]}`
-	const refused = `review: invalid polisher findings: finding 1 has no "evidence" that is a non-empty array of non-empty strings`
-	if _, err := review.ParsePolisherFindings([]byte(l101)); err == nil || err.Error() != refused {
-		t.Errorf("the reply of L101 must be refused with %q; got %v", refused, err)
-	}
-}
-
 // The judge prompt of judgment-day points the judges at the object their agent file spells out, so there
 // is one source of truth for the shape; it names neither the old inline shape (proof_refs, a findings array
 // spelled inline) nor a second copy of it.
-func TestJudgmentDayJudgesReturnThePolisherObject(t *testing.T) {
+func TestJudgmentDayJudgesReturnTheReviewerObject(t *testing.T) {
 	prompts := readRepoFile(t, skillsRepoRoot(t), "skills/judgment-day/references/prompts-and-formats.md")
-	if want := "the object your agent file (polisher) spells out"; !strings.Contains(prompts, want) {
+	if want := "the object your agent file (reviewer) spells out"; !strings.Contains(prompts, want) {
 		t.Errorf("the judge prompt must say %q", want)
 	}
 	for _, gone := range []string{"proof_refs", `"findings":[{`} {
 		if strings.Contains(prompts, gone) {
-			t.Errorf("the judge prompt must not hold %q: the shape is the polisher agent file's", gone)
+			t.Errorf("the judge prompt must not hold %q: the shape is the reviewer agent file's", gone)
 		}
 	}
 }
@@ -728,7 +579,7 @@ func TestReviewAgentDescriptionsSayWhatTheParentSendsThem(t *testing.T) {
 	}
 }
 
-// The shaper, the builder and delivery follow the overlay's own skills for the feature document and
+// The builder follows the overlay's own skills for the feature document and
 // for test-first work (C15, S3), not gentle's SDD artifacts. Each delta names, in backticks, the skills
 // it follows; each skill is a directory of the repository that carries the name it is cited by, so a
 // citation cannot point at nothing; and the words of the SDD flow are gone from the three deltas: the
@@ -744,9 +595,7 @@ func TestShaperBuilderAndDeliveryFollowTheOddSkillsAndNotTheSDDArtifacts(t *test
 		role   string
 		skills []string
 	}{
-		{"shaper", []string{"odd-feature-doc"}},
-		{"builder", []string{"odd-feature-doc", "test-first"}},
-		{"delivery", []string{"odd-feature-doc"}},
+		{"builder", []string{"test-first"}},
 	} {
 		t.Run(check.role, func(t *testing.T) {
 			delta := strings.Join(roleDelta(t, root, check.role), "\n")
@@ -766,59 +615,6 @@ func TestShaperBuilderAndDeliveryFollowTheOddSkillsAndNotTheSDDArtifacts(t *test
 				}
 			}
 		})
-	}
-}
-
-// The description of an agent file is what the parent reads when it picks a sub-agent type, so those of
-// the shaper and of delivery say what the roles now do (C15, S3): the shaper writes the Specs and Tasks
-// of the feature document, delivery closes that document in place. Neither keeps the words of what it
-// gave up (the four planning artifacts, the copy and move of an archive), and neither carries a colon
-// followed by a space, which a YAML plain scalar refuses.
-func TestShaperAndDeliveryDescriptionsSayWhatTheRolesNowDo(t *testing.T) {
-	root := skillsRepoRoot(t)
-	for _, check := range []struct {
-		role      string
-		fragments []string
-		gone      []string
-	}{
-		{"shaper", []string{"Specs and Tasks", "feature document", "open product decisions as risks"}, []string{"proposal, spec, design or tasks", "planning artifact"}},
-		{"delivery", []string{"feature document", "in place", "final Log entry", "unfinished"}, []string{"copying and moving", "Archives"}},
-	} {
-		t.Run(check.role, func(t *testing.T) {
-			_, frontmatter, _ := agentFile(t, root, check.role)
-			description := parseYAMLScalar(t, frontmatter, "description")
-			for _, fragment := range check.fragments {
-				if !strings.Contains(description, fragment) {
-					t.Errorf("the description of %s must say %q; got %q", check.role, fragment, description)
-				}
-			}
-			for _, gone := range check.gone {
-				if strings.Contains(description, gone) {
-					t.Errorf("the description of %s still says %q; got %q", check.role, gone, description)
-				}
-			}
-			if strings.Contains(description, ": ") || strings.Contains(description, " #") {
-				t.Errorf("the description of %s has a colon-space or a space-hash, which is not a YAML plain scalar: %q", check.role, description)
-			}
-		})
-	}
-}
-
-// Delivery runs `labdrian review check` before it closes the feature document, and a head the check refuses closes
-// nothing (own-rdd T4, S5). The clause it carried from the SDD archive, that a missing or failed report never blocks
-// the close, says the opposite, so it is gone from the delta of the role and from the three files made from it.
-func TestDeliveryNoLongerSaysThatAFailedReportNeverBlocksTheClose(t *testing.T) {
-	root := skillsRepoRoot(t)
-	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md", "codex/agents/delivery.toml", "pi/agents/delivery.md"} {
-		text := readRepoFile(t, root, path)
-		for _, gone := range []string{"verification is optional", "never blocks the close"} {
-			if strings.Contains(text, gone) {
-				t.Errorf("%s still says %q, which contradicts the check that delivery runs before it closes", path, gone)
-			}
-		}
-		if !strings.Contains(text, "labdrian review check --feature <feature>") {
-			t.Errorf("%s does not tell delivery to run `labdrian review check --feature <feature>`", path)
-		}
 	}
 }
 
@@ -867,74 +663,11 @@ func TestRoleAgentsAreDeployedToClaudeByCustomAgentRows(t *testing.T) {
 	}
 }
 
-// Each role agent is deployed to Codex by a row of its own (slice 4 of the role agents): the file is
-// codex/agents/<role>.toml, the route is codex-agent, and the row is the overlay's (custom). The tag
-// is the one of the rows of the Claude agents of the overlay and not "managed", which the overlay
-// takes from upstream: a capture or a restore of managed files would copy a deployed file over the
-// generated one, and the file is generated from roles/<role>/body.md. The file is copied to the
-// agents directory of Codex and to no other runtime.
-func TestRoleAgentsAreDeployedToCodexByCustomCodexAgentRows(t *testing.T) {
+// The overlay's own Claude agents (the rows of agents/<role>.md) are no row from upstream: a sync or
+// a restore from upstream never takes the role agents for its own.
+func TestRoleAgentsAreNotManaged(t *testing.T) {
 	root := skillsRepoRoot(t)
 	rows := ReadManifestRows([]byte(readRepoFile(t, root, "overlay.manifest")))
-	for _, target := range []string{"claude", "opencode", "codex"} {
-		dest := RouteDestinations{Target: target, SkillsRoot: "/h/" + target + "/skills", AgentsRoot: "/h/" + target + "/agents"}
-		routes, err := ResolveRoutes(rows, false, "/o", dest)
-		if err != nil {
-			t.Fatalf("ResolveRoutes for %s over the manifest of the repository: %v", target, err)
-		}
-		for _, spec := range roleAgentSpecs() {
-			path := "codex/agents/" + spec.role + ".toml"
-			var found []ManifestRow
-			for _, row := range rows {
-				if row.Path == path {
-					found = append(found, row)
-				}
-			}
-			if want := []ManifestRow{{Path: path, Tag: "custom", Route: "codex-agent"}}; !reflect.DeepEqual(found, want) {
-				t.Errorf("rows named %s = %+v, want exactly %+v", path, found, want)
-				continue
-			}
-			var route ResolvedRoute
-			for _, r := range routes {
-				if r.Path == path {
-					route = r
-				}
-			}
-			want := ResolvedRoute{Path: path, Route: "codex-agent", RepoRel: path, RepoSource: "/o/" + path}
-			if target == "codex" {
-				want.Dest = "/h/codex/agents/" + spec.role + ".toml"
-			}
-			if route != want {
-				t.Errorf("%s resolves for %s to %+v, want %+v", path, target, route, want)
-			}
-			if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(path))); err != nil {
-				t.Errorf("the row %s names a file that is not in the repository: %v", path, err)
-			}
-		}
-	}
-}
-
-// The overlay's own Claude agents (the rows of agents/<role>.md) reach no runtime but Claude Code, and
-// none is a row from upstream: a sync or a restore from upstream never takes the role agents for its
-// own. (The agent of Codex has a row of its own, above, and the agent of Pi reaches it through the
-// package.)
-func TestRoleAgentsAreNeitherCopiedToOtherRuntimesNorManaged(t *testing.T) {
-	root := skillsRepoRoot(t)
-	rows := ReadManifestRows([]byte(readRepoFile(t, root, "overlay.manifest")))
-	for _, target := range []string{"codex", "pi", "opencode"} {
-		dest := RouteDestinations{Target: target, SkillsRoot: "/h/skills", AgentsRoot: "/h/agents"}
-		routes, err := ResolveRoutes(rows, false, "/o", dest)
-		if err != nil {
-			t.Fatalf("ResolveRoutes for %s: %v", target, err)
-		}
-		for _, r := range routes {
-			for _, spec := range roleAgentSpecs() {
-				if r.Path == spec.role+".md" && r.Dest != "" {
-					t.Errorf("%s: %s is copied to %s, want it copied nowhere", target, r.Path, r.Dest)
-				}
-			}
-		}
-	}
 	managed, err := ResolveRoutes(rows, true, "/o", RouteDestinations{Target: "claude", SkillsRoot: "/h/skills", AgentsRoot: "/h/agents"})
 	if err != nil {
 		t.Fatalf("ResolveRoutes of the managed rows: %v", err)
@@ -950,8 +683,7 @@ func TestRoleAgentsAreNeitherCopiedToOtherRuntimesNorManaged(t *testing.T) {
 
 // The agents the role agents replaced are gone, rows and files together (PR 5 of the role design, v3
 // section 6 row 5): GADU, the sdd-* phase agents and the repository's copies of gentle-ai's review-*
-// and jd-* agents have no manifest row, and no file in agents/, pi/agents/ or opencode/agents/ --
-// the three places a row or the Pi package would take one from. gentle-ai keeps its own review-* and
+// and jd-* agents have no manifest row, and no file in agents/. gentle-ai keeps its own review-* and
 // jd-* agents; the overlay no longer carries a copy of them.
 func TestTheAgentsTheRoleAgentsReplacedAreGoneWithTheirRows(t *testing.T) {
 	root := skillsRepoRoot(t)
@@ -965,11 +697,11 @@ func TestTheAgentsTheRoleAgentsReplacedAreGoneWithTheirRows(t *testing.T) {
 	}
 	for _, name := range retired {
 		for _, row := range rows {
-			if row.Path == name || row.Path == "opencode/agents/"+name {
+			if row.Path == name {
 				t.Errorf("the manifest still has the row %+v of the retired agent %s", row, name)
 			}
 		}
-		for _, dir := range []string{"agents", "pi/agents", "opencode/agents"} {
+		for _, dir := range []string{"agents"} {
 			if _, err := os.Stat(filepath.Join(root, dir, name)); !os.IsNotExist(err) {
 				t.Errorf("%s/%s is still there (Stat err = %v)", dir, name, err)
 			}
@@ -986,7 +718,7 @@ func TestTheAgentsTheRoleAgentsReplacedAreGoneWithTheirRows(t *testing.T) {
 func TestMinimalismContractIsScopedToTheRolesThatWrite(t *testing.T) {
 	root := skillsRepoRoot(t)
 	frontmatter := ooQualityFrontmatter(t, readRepoFile(t, root, "skills/_shared/minimalism-contract.md"))
-	if got, want := parseInlineYAMLList(t, frontmatter, "applies_to_phases"), []string{"shaper", "builder"}; !reflect.DeepEqual(got, want) {
+	if got, want := parseInlineYAMLList(t, frontmatter, "applies_to_phases"), []string{"builder"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("applies_to_phases = %v, want %v", got, want)
 	}
 	wantExcluded := []string{"sdd-propose", "sdd-spec", "sdd-design", "sdd-verify", "sdd-archive", "reviewer", "verifier"}
@@ -1004,7 +736,7 @@ func TestMinimalismContractNoteNamesWhatParsesItsFrontmatter(t *testing.T) {
 	if strings.Contains(contract, "resolver does not parse it") || strings.Contains(contract, "documentation only") {
 		t.Error("the note still says the frontmatter is documentation that no resolver parses")
 	}
-	for _, reader := range []string{"engine gate-task", "engine propagate", "`shaper` and `builder`"} {
+	for _, reader := range []string{"engine gate-task", "engine propagate", "`builder` prompts"} {
 		if !strings.Contains(contract, reader) {
 			t.Errorf("the note must mention %s", reader)
 		}
@@ -1027,7 +759,7 @@ func TestMinimalismContractKeepsItsRules(t *testing.T) {
 	}
 }
 
-// The judgment-day skill launches the polisher for its two judges, with a different per-launch model
+// The judgment-day skill launches the reviewer for its two judges, with a different per-launch model
 // for the second, and the builder for its fix actor; the names of the agents it replaces are gone from
 // it, and the protocol they ran is the one it had.
 func TestJudgmentDayLaunchesTheRoleAgentsForItsActors(t *testing.T) {
@@ -1037,15 +769,15 @@ func TestJudgmentDayLaunchesTheRoleAgentsForItsActors(t *testing.T) {
 			t.Errorf("the skill still names %s", legacy)
 		}
 	}
-	for _, named := range []string{"`polisher`", "`builder`", "per-launch `model`"} {
+	for _, named := range []string{"`reviewer`", "`builder`", "per-launch `model`"} {
 		if !strings.Contains(skill, named) {
 			t.Errorf("the skill must name %s", named)
 		}
 	}
 	// Each judge is bound to its model, so a swap or a repeated model is caught.
-	split := "judge A on the agent file's model (`sonnet`), judge B on a different per-launch `model` (`opus`)"
+	split := "judge A on the agent file's model (`opus`), judge B on a different per-launch `model` (`sonnet`)"
 	if !strings.Contains(skill, split) {
-		t.Errorf("the skill must bind judge A to sonnet and judge B to opus: %q is missing", split)
+		t.Errorf("the skill must bind judge A to opus and judge B to sonnet: %q is missing", split)
 	}
 }
 
@@ -1082,7 +814,7 @@ func TestJudgmentDayProtocolIsUnchanged(t *testing.T) {
 func TestSweeperDeltaLineNamesTheProjectCandidates(t *testing.T) {
 	root := skillsRepoRoot(t)
 	const line = "Sweep only the candidates the prompt lists (detector lines, hits of removed names and flags, stray and leftover paths, orphaned fixtures, unused requirements): delete what is dead, correct or delete prose that names what no longer exists, nothing else; behaviour, public names, CLI output, and the goldens and assertions a test reads stay identical."
-	for _, path := range []string{"roles/sweeper/body.md", "agents/sweeper.md", "pi/agents/sweeper.md", "codex/agents/sweeper.toml"} {
+	for _, path := range []string{"roles/sweeper/body.md", "agents/sweeper.md"} {
 		t.Run(path, func(t *testing.T) {
 			text := readRepoFile(t, root, path)
 			if strings.Count(text, "\n"+line+"\n") != 1 {
@@ -1102,7 +834,7 @@ func TestBuilderAndSweeperDeltasCarryTheTrailerAndTheSweepReport(t *testing.T) {
 	const builderLine = "End every commit message with a final trailer block holding exactly one line `Risk: none` or `Risk: <items>`: the numbers 1 to 6 of the high-risk items the commit's own diff touches, separated by commas with no space (for example `Risk: 3,5`); `labdrian review check` refuses a commit without it."
 	const sweeperLine = "Commit the sweep as one `chore(sweep): <what>` commit with its own `Risk:` trailer, or none, and return as your report the JSON object `{\"commit\": \"<full sha>\"|null, \"candidates\": [{\"candidate\": ..., \"disposition\": removed|corrected|live|finding, \"evidence\": ...}]}`, one entry for each candidate `labdrian review sweep` printed, with `commit` null when you committed nothing (\"nothing to sweep\" is a valid result); the parent stores it with `labdrian review record --role sweeper`."
 	for role, line := range map[string]string{"builder": builderLine, "sweeper": sweeperLine} {
-		for _, path := range []string{"roles/" + role + "/body.md", "agents/" + role + ".md", "pi/agents/" + role + ".md", "codex/agents/" + role + ".toml"} {
+		for _, path := range []string{"roles/" + role + "/body.md", "agents/" + role + ".md"} {
 			t.Run(path, func(t *testing.T) {
 				text := readRepoFile(t, root, path)
 				if strings.Count(text, "\n"+line+"\n") != 1 {
@@ -1112,30 +844,6 @@ func TestBuilderAndSweeperDeltasCarryTheTrailerAndTheSweepReport(t *testing.T) {
 					t.Errorf("%s must hold one line that starts Commit the sweep as, has %d", path, strings.Count(text, "Commit the sweep as"))
 				}
 			})
-		}
-	}
-}
-
-// With no CI, delivery runs the engine's `review ci` verb at the delivered head and then requires a passing test run
-// there (S3 L144, the owner's L143); the role body and the four files made from it hold the sentence.
-func TestDeliveryRequiresAPassingRunAtTheHeadWhenNoCI(t *testing.T) {
-	root := skillsRepoRoot(t)
-	want := "Before you append the entry, also run `labdrian review ci --landing <delivered head> --head <delivered head>` and put its exact output line in the entry; when it exits 0 (no CI), the test run must be at the delivered head and pass: when it was not run or failed, close nothing and return status blocked naming it. On any other exit put its stderr line in the entry instead; the no-CI closure then does not apply."
-	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md", "opencode/agents/delivery.md", "codex/agents/delivery.toml", "pi/agents/delivery.md"} {
-		if text := readRepoFile(t, root, path); !strings.Contains(text, want) {
-			t.Errorf("%s does not hold %q", path, want)
-		}
-	}
-}
-
-// Delivery records the local test result at the delivered head, which the no-CI closure reads (S3 L123); the role
-// body and the four files made from it hold the sentence.
-func TestDeliveryRecordsTheLocalTestResultAtTheDeliveredHead(t *testing.T) {
-	root := skillsRepoRoot(t)
-	want := "Run the test runner the feature document's header names at the delivered head and put the command and its exact result in the entry; when the worktree is not at that head, write it not run."
-	for _, path := range []string{"roles/delivery/body.md", "agents/delivery.md", "opencode/agents/delivery.md", "codex/agents/delivery.toml", "pi/agents/delivery.md"} {
-		if text := readRepoFile(t, root, path); !strings.Contains(text, want) {
-			t.Errorf("%s does not hold %q", path, want)
 		}
 	}
 }

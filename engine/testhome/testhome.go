@@ -1,7 +1,6 @@
 // Package testhome is test support: it gives a test binary a home directory of its own.
 //
-// A program that is told nothing looks for its files where the environment points: the settings of Claude, Codex
-// and Pi, the state of the overlay and the shaper's clearance store, the global configuration of git. They sit
+// A program that is told nothing looks for its files where the environment points: the settings of Claude, the state of the overlay, the global configuration of git. They sit
 // under HOME or under a variable derived from it, and a few have a variable of their own. A test that forgets to
 // name one of them would read, and in a few cases write, the machine of whoever runs the tests. Every test binary
 // that can reach such a path therefore starts with Run in its TestMain, and proves it did with Check:
@@ -11,8 +10,7 @@
 //	func TestTheTestsRunInAHomeOfTheirOwn(t *testing.T) { testhome.Check(t) }
 //
 // A test that needs a home of its own sets it again (t.Setenv); the run only makes sure that a test that does not
-// is never found in the machine's. The older TestMains of this module (live_guard_test.go) do the same by hand
-// and add the guard for the `pi` CLI (piguard).
+// is never found in the machine's. The older TestMains of this module (live_guard_test.go) do the same by hand.
 package testhome
 
 import (
@@ -32,12 +30,11 @@ const Prefix = "engine-test-home-"
 var xdgRoots = []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"}
 
 // overridden are the variables that name a path of the machine and that the programs of this module read: the
-// overlay's state directory, the overlay directory (the engine's and the script's spelling) and Codex's
-// configuration directory. A run unsets them, so that a test which does not name its own finds the default under
+// overlay's state directory, the overlay directory (the engine's and the script's spelling). A run unsets them, so that a test which does not name its own finds the default under
 // the home of the run (the state directory is $HOME/.labdrian-overlay) and not the path whoever runs the tests
 // exported. It is unset and not pinned under the home because a test that hands the script a home of its own
 // (HOME=...) expects the state directory to follow it.
-var overridden = []string{"STATE_DIR", "OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR", "CODEX_HOME"}
+var overridden = []string{"STATE_DIR", "OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR"}
 
 // gitProtocols are the transports git may use in a test: files on this machine. The overlay script fetches tags
 // and branches from `origin` (version, update, self-update, apply, sync-check --check-origin), and a test that
@@ -100,8 +97,7 @@ func Enter() (cleanup func(), err error) {
 }
 
 // Check proves, for the test binary it runs in, that Run is in force: the home is one a run made, the XDG roots
-// are under it, no override names a path of the machine, and the home holds no Pi
-// installation. It is what a package's guard test calls; without the TestMain it fails.
+// are under it and no override names a path of the machine. It is what a package's guard test calls; without the TestMain it fails.
 func Check(t testing.TB) {
 	t.Helper()
 	home := os.Getenv("HOME")
@@ -120,9 +116,6 @@ func Check(t testing.TB) {
 	}
 	if got := os.Getenv("GIT_ALLOW_PROTOCOL"); got != gitProtocols {
 		t.Errorf("GIT_ALLOW_PROTOCOL = %q, want %q: git could reach a remote with the credentials of whoever runs the tests", got, gitProtocols)
-	}
-	if _, err := os.Stat(filepath.Join(home, ".pi", "agent", "settings.json")); err == nil {
-		t.Errorf("the home of the tests holds a Pi installation: it is not one made for them")
 	}
 }
 

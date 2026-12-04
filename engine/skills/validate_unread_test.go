@@ -15,7 +15,6 @@ func TestTheChecksOfARegistryReadInPartShareOneSkeleton(t *testing.T) {
 		want  string
 	}{
 		"writing":   {Registry.CheckWritable, `skills: the registry has fields this program does not read, and rewriting it would drop them: ` + left},
-		"building":  {Registry.CheckBuildable, `skills: the registry has fields this program does not read, and a package built from it would be built from a partial read: ` + left},
 		"verifying": {Registry.CheckVerifiable, `skills: the registry has fields this program does not read, and validate cannot vouch for a registry it read in part: ` + left},
 	} {
 		t.Run(name, func(t *testing.T) {

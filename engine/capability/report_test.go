@@ -20,7 +20,7 @@ func reportOf(targets ...string) capability.Report {
 }
 
 func TestReportMarshalIsDeterministicIndentedJSON(t *testing.T) {
-	report := reportOf(capability.TargetClaude, capability.TargetCodex)
+	report := reportOf(capability.TargetClaude)
 
 	first, err := report.Marshal()
 	if err != nil {
@@ -68,8 +68,8 @@ func TestReportMarshalIsDeterministicIndentedJSON(t *testing.T) {
 }
 
 func TestReportMarshalRoundTripsToTheSameBytes(t *testing.T) {
-	report := reportOf(capability.TargetClaude, capability.TargetOpenCode)
-	report.Declarations[1].Untested = "cannot be exercised here"
+	report := reportOf(capability.TargetClaude)
+	report.Declarations[0].Untested = "cannot be exercised here"
 
 	first, err := report.Marshal()
 	if err != nil {
@@ -115,21 +115,21 @@ func TestReportMarshalRefusesAnInvalidReport(t *testing.T) {
 		{
 			name: "an invalid declaration is refused and named by position",
 			mutate: func(r *capability.Report) {
-				r.Declarations[1].Claims[1].Detail = ""
+				r.Declarations[0].Claims[1].Detail = ""
 			},
-			wantErr: `declarations[1]: claims[1] (projection): status "unsupported" requires a detail stating the limit`,
+			wantErr: `declarations[0]: claims[1] (projection): status "unsupported" requires a detail stating the limit`,
 		},
 		{
 			name: "a target listed twice is refused",
 			mutate: func(r *capability.Report) {
-				r.Declarations[1].Target = capability.TargetClaude
+				r.Declarations = append(r.Declarations, r.Declarations[0])
 			},
 			wantErr: `declarations[1]: target "claude" appears more than once`,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			report := reportOf(capability.TargetClaude, capability.TargetCodex)
+			report := reportOf(capability.TargetClaude)
 			tt.mutate(&report)
 			out, err := report.Marshal()
 			if err == nil {

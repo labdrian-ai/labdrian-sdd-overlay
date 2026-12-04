@@ -30,7 +30,7 @@ type exemptionKept struct {
 
 func keptExemption(t *testing.T) exemptionKept {
 	t.Helper()
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	exempted, err := app.New(g, store).Exempt(evidenceDir, "own-rdd", "HEAD~1", "HEAD", "none", []byte(exemptReport))
 	if err != nil {
 		t.Fatalf("setup: Exempt() error = %v", err)
@@ -213,7 +213,7 @@ func TestCheckEvidenceRefusesAStoredFileThatIsNotAnExemption(t *testing.T) {
 // was made, and the record names the digest of the edited bytes, so the digest does not refuse it: a declared risk
 // that names an item, a report that is not clear and a binding that names no candidate do.
 func TestCheckEvidenceRefusesAnExemptionThatNoLongerHoldsItsRules(t *testing.T) {
-	candidate := candidateOf(t, newFakeGit())
+	candidate := candidateOf(t, newFakeGitNone())
 	encode := func(t *testing.T, risk, report string) []byte {
 		t.Helper()
 		data, err := review.EncodeExemption(candidate, risk, []byte(report))

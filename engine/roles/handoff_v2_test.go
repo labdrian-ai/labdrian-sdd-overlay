@@ -156,21 +156,20 @@ func v2RecordJSON(seq int, prevSHA, from, to, directive string) string {
 }
 
 func TestVerifyChainLetsAChainMoveFromV1ToV2(t *testing.T) {
-	c1 := chainRecord(t, recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", ""))
-	c2 := chainRecord(t, v2RecordJSON(2, sha256hex.Sum(c1.Raw), "estimator", "builder", goalEngramDirective))
-	c3 := chainRecord(t, v2RecordJSON(3, sha256hex.Sum(c2.Raw), "builder", "reviewer", ""))
-	if err := VerifyChain([]ChainRecord{c1, c2, c3}); err != nil {
+	c1 := chainRecord(t, recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", ""))
+	c2 := chainRecord(t, v2RecordJSON(2, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", goalEngramDirective))
+	if err := VerifyChain([]ChainRecord{c1, c2}); err != nil {
 		t.Fatalf("VerifyChain() = %v, want nil: a chain may move from v1 to v2", err)
 	}
-	state, err := Resume([]ChainRecord{c1, c2, c3})
+	state, err := Resume([]ChainRecord{c1, c2})
 	if err != nil || state.Role != RoleReviewer || state.Interrupted || state.Terminal {
 		t.Fatalf("Resume() = %+v, %v; want role=reviewer, not interrupted, not terminal", state, err)
 	}
 }
 
 func TestVerifyChainNeverMovesBackFromV2ToV1(t *testing.T) {
-	c1 := chainRecord(t, v2RecordJSON(1, EmptyChainDigest, "shaper", "estimator", goalEngramDirective))
-	c2 := chainRecord(t, recordJSON(2, sha256hex.Sum(c1.Raw), "estimator", "builder", "completed", ""))
+	c1 := chainRecord(t, v2RecordJSON(1, EmptyChainDigest, "builder", "sweeper", goalEngramDirective))
+	c2 := chainRecord(t, recordJSON(2, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", "completed", ""))
 	err := VerifyChain([]ChainRecord{c1, c2})
 	want := "role chain: seq 2 has version 1 after seq 1 version 2; a chain never moves back to an older version"
 	if err == nil || err.Error() != want {
@@ -184,9 +183,9 @@ func TestVerifyChainNeverMovesBackFromV2ToV1(t *testing.T) {
 // TestVerifyChainBindsTheDirective proves the digest the next record chains to covers the
 // directive: a record whose directive changed after the next one was written no longer verifies.
 func TestVerifyChainBindsTheDirective(t *testing.T) {
-	c1 := chainRecord(t, v2RecordJSON(1, EmptyChainDigest, "shaper", "estimator", goalEngramDirective))
-	c2 := chainRecord(t, v2RecordJSON(2, sha256hex.Sum(c1.Raw), "estimator", "builder", ""))
-	swapped := chainRecord(t, v2RecordJSON(1, EmptyChainDigest, "shaper", "estimator",
+	c1 := chainRecord(t, v2RecordJSON(1, EmptyChainDigest, "builder", "sweeper", goalEngramDirective))
+	c2 := chainRecord(t, v2RecordJSON(2, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", ""))
+	swapped := chainRecord(t, v2RecordJSON(1, EmptyChainDigest, "builder", "sweeper",
 		`{"version": 1, "scope": "project", "sources": ["engram"], "write": "none"}`))
 	if err := VerifyChain([]ChainRecord{c1, c2}); err != nil {
 		t.Fatalf("VerifyChain(original) = %v, want nil", err)

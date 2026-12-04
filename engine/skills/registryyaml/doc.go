@@ -29,8 +29,7 @@
 // skipped. The verbs that read a registry warn of what was left out and go on with the rest, except
 // 'validate', which is the verb that detects drift and fails on it (Registry.CheckVerifiable). A
 // registry that left something out cannot be written back whole, so the verbs that change it (add,
-// remove) refuse it, and so does Encode; and 'pipkg build' refuses it too, because it produces an
-// artifact others consume (Registry.CheckBuildable). 'pipkg check' only compares, and warns.
+// remove) refuse it, and so does Encode.
 //
 // What the reader never does is read a field of the must-understand set without understanding it.
 // Such a field in a shape the decoder does not read (a value where a block belongs, a block where a
@@ -52,13 +51,13 @@
 //	version                  selects the decoder: every other field is read in the format it names
 //	skills                   the entries: a value there is not an empty list, and nothing would be installed
 //	id                       names the skill in the install directory and in the project lock
-//	path                     the directory the skill is read from, and the containment boundary of install and pipkg
+//	path                     the directory the skill is read from, and the containment boundary of install
 //	source                   holds source.type
 //	source.type              decides the manifest tag (managed or custom), so how sync-manifest and validate treat it
 //	install                  holds the scope, the projects and the targets
 //	install.defaultScope     global or project: where it is installed, and a scope read as none skips the approval check
 //	install.allowedProjects  the projects install admits a project skill to: read as empty, it admits it to none
-//	install.targets          the runtimes it is projected to: the membership of the Pi package, and what list prints
+//	install.targets          the runtimes it is projected to, and what list prints
 //
 // Fields the reader may leave out of a shape it cannot read, because nothing decides on them:
 // source.upstream and its owner, source.repo and source.ref (provenance, which only the domain's

@@ -1,6 +1,6 @@
 package main
 
-// runtime probe: 'runtime probe [--target claude|codex|pi|all]'. It prints, as
+// runtime probe: 'runtime probe [--target claude|all]'. It prints, as
 // JSON, what the presence prober (engine/capability/presence) finds: for the selected
 // runtimes a credentials signal, and for every run the memory and Gentle AI
 // review signals a workflow records. The prober is the one the workflow verbs
@@ -139,13 +139,13 @@ func parseProbeArgs(args []string) (string, error) {
 func probeCapabilities(target string) ([]string, error) {
 	targets := []string{target}
 	if target == probeTargetAll {
-		targets = []string{capability.TargetClaude, capability.TargetCodex, capability.TargetPi}
+		targets = []string{capability.TargetClaude}
 	}
 	var names []string
 	for _, t := range targets {
 		name, ok := presence.CredentialsCapability(t)
 		if !ok {
-			return nil, fmt.Errorf("unknown target %q (expected %s, %s, %s, or %s)", target, capability.TargetClaude, capability.TargetCodex, capability.TargetPi, probeTargetAll)
+			return nil, fmt.Errorf("unknown target %q (expected %s, or %s)", target, capability.TargetClaude, probeTargetAll)
 		}
 		names = append(names, name)
 	}

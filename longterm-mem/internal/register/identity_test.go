@@ -28,11 +28,10 @@ const (
 	readOnlyMode os.FileMode = 0o444
 )
 
-// allGoldenCases is every runtime writer this package ships, so an identity
-// assertion added once covers claude, opencode and codex — the JSON and the
-// TOML paths — rather than only the one the author happened to think of.
+// allGoldenCases is every runtime writer this package ships (claude, the only one), so an identity
+// assertion added once covers every writer if another is ever added.
 func allGoldenCases() []goldenWriterCase {
-	return []goldenWriterCase{claudeGoldenCase(), opencodeGoldenCase(), codexGoldenCase()}
+	return []goldenWriterCase{claudeGoldenCase()}
 }
 
 // permOf returns path's permission bits, failing the test if path cannot be
@@ -113,9 +112,9 @@ func TestRegister_ReinstallPreservesConfigFileMode(t *testing.T) {
 }
 
 // TestUnregister_PreservesConfigFileMode: uninstalling must leave the
-// user's config exactly as it found it, mode included. RemoveMember and
-// RemoveTOMLSection are separate writers from their install counterparts,
-// with their own copy of the temp+rename sequence, so they can regress
+// user's config exactly as it found it, mode included. RemoveMember is a
+// separate writer from its install counterpart,
+// with its own copy of the temp+rename sequence, so they can regress
 // independently.
 func TestUnregister_PreservesConfigFileMode(t *testing.T) {
 	for _, c := range allGoldenCases() {

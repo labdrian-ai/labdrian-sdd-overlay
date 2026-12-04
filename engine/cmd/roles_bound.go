@@ -6,10 +6,7 @@ package main
 
 import (
 	"errors"
-	"path"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask/fsdoc"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	projapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
@@ -59,27 +56,8 @@ func boundWorkflowHere(workingDir func() (string, error)) (roles.BoundWorkflow, 
 	}, nil
 }
 
-// hasFeatureDocument is whether goal names a feature of the checkout of the working directory: odd/tasks/<goal>.md
-// at the worktree root, read through the documents port the builder guard reads with. It is false only when the
-// goal is no feature name, or the read finds no file (oddtask.CauseNotFound) or no repository holds the working
-// directory (oddtask.CauseNoRepository). Every other outcome is true, so the rule fails closed: a document
-// read, a symbolic link, a file that is not regular or is too large, an open or read error, an error that is
-// no ReadError, and a working directory that cannot be read.
-func hasFeatureDocument(workingDir func() (string, error), goal string) bool {
-	if workingDir == nil || !oddtask.ValidFeature(goal) {
-		return false
-	}
-	cwd, err := workingDir()
-	if err != nil {
-		return true
-	}
-	_, err = fsdoc.Reader{Root: worktreeRoot}.Read(path.Join("odd", "tasks", goal+".md"), cwd)
-	var refused *oddtask.ReadError
-	if errors.As(err, &refused) {
-		return refused.Cause != oddtask.CauseNotFound && refused.Cause != oddtask.CauseNoRepository
-	}
-	return true
-}
+// worktreeRoot is the root of the git worktree that holds dir, or "" when none does.
+func worktreeRoot(dir string) string { return newRepoLocator().Provenance(dir).WorktreeRoot }
 
 // boundReadRefusal is the refusal of 'roles resume' and 'roles next' for a goal and chain, "" to go on. A binding
 // that cannot be read refuses nothing here: the read verbs answer as they did.

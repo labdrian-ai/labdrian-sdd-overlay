@@ -16,46 +16,9 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
-// TestSyncCheck_OpenCodeChecksItsAgentsWithNoSkillsDirectory pins that sync-check of opencode, which
-// has no skills directory any more (S13: it reads ~/.claude/skills), still looks at its agents: an
-// agent that is deployed is in sync, and one that is gone is reported as not deployed.
-func TestSyncCheck_OpenCodeChecksItsAgentsWithNoSkillsDirectory(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping integration test in -short mode")
-	}
-
-	overlay := overlaytest.Script(t)
-	home := t.TempDir()
-	_, env := setupSandboxOverlay(t, home)
-	runApplyAllTolerantOfPi(t, overlay, env)
-	if _, err := os.Stat(filepath.Join(home, ".config", "opencode", "skills")); !os.IsNotExist(err) {
-		t.Fatalf("the premise of the test is no OpenCode skills directory; stat err: %v", err)
-	}
-
-	synced, err := overlaytest.Combined(t, overlay, env, "", "sync-check", "--target", "opencode")
-	if err != nil {
-		t.Fatalf("sync-check: %v\noutput:\n%s", err, synced)
-	}
-	if strings.Contains(synced, "target dir not found") || !strings.Contains(synced, "IN_SYNC: opencode/agents/GADU.md") {
-		t.Errorf("sync-check skipped the agents of opencode or did not find GADU.md in sync\noutput:\n%s", synced)
-	}
-
-	if err := os.Remove(filepath.Join(home, ".config", "opencode", "agents", "GADU.md")); err != nil {
-		t.Fatal(err)
-	}
-	gone, err := overlaytest.Combined(t, overlay, env, "", "sync-check", "--target", "opencode")
-	if err != nil {
-		t.Fatalf("sync-check: %v\noutput:\n%s", err, gone)
-	}
-	if !strings.Contains(gone, "OVERLAY_NOT_DEPLOYED: opencode/agents/GADU.md") {
-		t.Errorf("sync-check did not report the removed agent as not deployed\noutput:\n%s", gone)
-	}
-}
-
 // TestApply_AgentsLandInNativeAgentDirs asserts that after overlay apply:
 // - agents/GADU.md lands at $HOME/.claude/agents/GADU.md (not .claude/skills)
-// - opencode/agents/GADU.md lands at $HOME/.config/opencode/agents/GADU.md
-// - skills/test-skill/SKILL.md lands in all 3 skills dirs
+// - skills/test-skill/SKILL.md lands in the Claude skills dir
 // - no skill file is in .claude/agents except GADU.md (AC-3)
 func TestApply_AgentsLandInNativeAgentDirs(t *testing.T) {
 	if testing.Short() {
@@ -66,29 +29,20 @@ func TestApply_AgentsLandInNativeAgentDirs(t *testing.T) {
 	home := t.TempDir()
 	_, env := setupSandboxOverlay(t, home)
 
-	out := runApplyAllTolerantOfPi(t, overlay, env)
+	out := runApplyAll(t, overlay, env)
 
 	agentDest := filepath.Join(home, ".claude", "agents", "GADU.md")
 	if _, err := os.Stat(agentDest); err != nil {
 		t.Errorf("agent file not found at %s: %v\napply output:\n%s", agentDest, err, out)
 	}
-	opencodeAgentDest := filepath.Join(home, ".config", "opencode", "agents", "GADU.md")
-	if _, err := os.Stat(opencodeAgentDest); err != nil {
-		t.Errorf("opencode agent file not found at %s: %v\napply output:\n%s", opencodeAgentDest, err, out)
-	}
 
 	skillDests := []string{
 		filepath.Join(home, ".claude", "skills", "test-skill", "SKILL.md"),
-		filepath.Join(home, ".codex", "skills", "test-skill", "SKILL.md"),
 	}
 	for _, p := range skillDests {
 		if _, err := os.Stat(p); err != nil {
 			t.Errorf("skill not deployed at %s: %v", p, err)
 		}
-	}
-	// OpenCode reads ~/.claude/skills; a copy in its own directory would shadow it (S13).
-	if _, err := os.Stat(filepath.Join(home, ".config", "opencode", "skills")); !os.IsNotExist(err) {
-		t.Errorf("apply created the OpenCode skills directory (stat err: %v)", err)
 	}
 
 	// No skill file should be in .claude/agents (only GADU.md)
@@ -104,84 +58,13 @@ func TestApply_AgentsLandInNativeAgentDirs(t *testing.T) {
 	}
 }
 
-// TestCodexAgentsLandInTheAgentsDirectoryOfCodexAndNowhereElse asserts, for a manifest that has an
-// agent of Claude Code and an agent of Codex (slice 4 of the role agents), that:
-//   - apply --target codex copies codex/agents/builder.toml to $HOME/.codex/agents/builder.toml,
-//     byte for byte, and puts nothing else there (the agent of Claude Code is not copied to Codex);
-//   - apply --target claude copies the agent of Claude Code to $HOME/.claude/agents/ and not the one of
-//     Codex;
-//   - sync-check --target codex reports the deployed agent IN_SYNC, reports it OVERLAY_NOT_DEPLOYED
-//     once removed, and a reapply restores it.
-func TestCodexAgentsLandInTheAgentsDirectoryOfCodexAndNowhereElse(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping integration test in -short mode")
-	}
-
-	overlay := overlaytest.Script(t)
-	home := t.TempDir()
-	const codexAgent = "name = \"builder\"\ndescription = \"A test agent.\"\ndeveloper_instructions = \"\"\"\nBody.\n\"\"\"\nmodel_reasoning_effort = \"high\"\n"
-	_, env := overlaytest.NewOverlay(t, home, map[string]string{
-		"overlay.manifest": "test-skill/SKILL.md   managed\n" +
-			"GADU.md   custom   agent\n" +
-			"codex/agents/builder.toml   custom   codex-agent\n",
-		"skills/test-skill/SKILL.md": "# overlay skill\n",
-		"agents/GADU.md":             "---\nname: GADU\n---\n# overlay agent\n",
-		"codex/agents/builder.toml":  codexAgent,
-	})
-
-	if out, err := overlaytest.Combined(t, overlay, env, "", "apply", "--target", "codex"); err != nil {
-		t.Fatalf("overlay apply --target codex: %v\noutput:\n%s", err, out)
-	}
-	deployed := filepath.Join(home, ".codex", "agents", "builder.toml")
-	got, err := os.ReadFile(deployed)
-	if err != nil {
-		t.Fatalf("the agent of Codex was not deployed: %v", err)
-	}
-	if string(got) != codexAgent {
-		t.Errorf("deployed agent of Codex = %q, want the source byte for byte: %q", got, codexAgent)
-	}
-	assertOnlyEntries(t, filepath.Join(home, ".codex", "agents"), "builder.toml")
-	if _, err := os.Stat(filepath.Join(home, ".claude", "agents")); err == nil {
-		t.Error("apply --target codex wrote into the agents directory of Claude Code")
-	}
-
-	if out, err := overlaytest.Combined(t, overlay, env, "", "apply", "--target", "claude"); err != nil {
-		t.Fatalf("overlay apply --target claude: %v\noutput:\n%s", err, out)
-	}
-	assertOnlyEntries(t, filepath.Join(home, ".claude", "agents"), "GADU.md")
-
-	inSync, err := overlaytest.Combined(t, overlay, env, "", "sync-check", "--target", "codex")
-	if err != nil {
-		t.Fatalf("overlay sync-check --target codex: %v\noutput:\n%s", err, inSync)
-	}
-	if strings.Contains(inSync, "OVERLAY_NOT_DEPLOYED: ") || !strings.Contains(inSync, "IN_SYNC") {
-		t.Errorf("sync-check of a deployed agent of Codex should say IN_SYNC and name none as not deployed\noutput:\n%s", inSync)
-	}
-
-	if err := os.Remove(deployed); err != nil {
-		t.Fatal(err)
-	}
-	missing, _ := overlaytest.Combined(t, overlay, env, "", "sync-check", "--target", "codex")
-	if !strings.Contains(missing, "OVERLAY_NOT_DEPLOYED: codex/agents/builder.toml") {
-		t.Errorf("sync-check should name the removed agent of Codex as not deployed\noutput:\n%s", missing)
-	}
-
-	if out, err := overlaytest.Combined(t, overlay, env, "", "apply", "--target", "codex"); err != nil {
-		t.Fatalf("overlay apply --target codex (reapply): %v\noutput:\n%s", err, out)
-	}
-	if restored, err := os.ReadFile(deployed); err != nil || string(restored) != codexAgent {
-		t.Errorf("reapply did not restore the agent of Codex: %q, %v", restored, err)
-	}
-}
-
 // TestApply_LeavesTheDeployedFileOfARowThatLeftTheOverlay pins what `apply` does with a file it
 // deployed once and whose manifest row is gone, the case of the agents that slice 5 of the role
-// agents retired (agents/sdd-*.md, GADU.md and the GADU of OpenCode): nothing. `apply` copies the
+// agents retired (agents/sdd-*.md and GADU.md): nothing. `apply` copies the
 // rows the manifest has and has no step that removes a file, so the file stays where the earlier
-// deploy put it, byte for byte, in the agents directory of Claude Code and in the one of OpenCode;
+// deploy put it, byte for byte, in the agents directory of Claude Code;
 // and a file the overlay never deployed (the review-*, jd-* and gentle-ai-* agents of gentle-ai) is
-// as it was. Only the Pi link of a retired agent is removed, by the Pi runtime and not by `apply`
-// (engine/runtime, TestPiAdapter_InstallRemovesTheLinkOfAnAgentThePackageNoLongerShips).
+// as it was.
 //
 // This is a CHARACTERIZATION test: it passed on the base, and a step of `apply` that removed a
 // deployed file whose row is gone would fail it.
@@ -193,14 +76,12 @@ func TestApply_LeavesTheDeployedFileOfARowThatLeftTheOverlay(t *testing.T) {
 	const (
 		withTheRetired = "test-skill/SKILL.md   managed\n" +
 			"builder.md   custom   agent\n" +
-			"retired.md   custom   agent\n" +
-			"opencode/agents/retired.md   custom   opencode-agent\n"
+			"retired.md   custom   agent\n"
 		withoutIt = "test-skill/SKILL.md   managed\n" +
 			"builder.md   custom   agent\n"
-		builder         = "---\nname: builder\n---\n# an agent that stays\n"
-		retired         = "---\nname: retired\n---\n# an agent that leaves the overlay\n"
-		retiredOpenCode = "---\ndescription: retired\nmode: all\n---\n# the same agent, for OpenCode\n"
-		foreign         = "# an agent of gentle-ai, which the overlay never deployed\n"
+		builder = "---\nname: builder\n---\n# an agent that stays\n"
+		retired = "---\nname: retired\n---\n# an agent that leaves the overlay\n"
+		foreign = "# an agent of gentle-ai, which the overlay never deployed\n"
 	)
 	overlay := overlaytest.Script(t)
 	home := t.TempDir()
@@ -209,12 +90,9 @@ func TestApply_LeavesTheDeployedFileOfARowThatLeftTheOverlay(t *testing.T) {
 		"skills/test-skill/SKILL.md": "# overlay skill\n",
 		"agents/builder.md":          builder,
 		"agents/retired.md":          retired,
-		"opencode/agents/retired.md": retiredOpenCode,
 	})
 	claudeAgents := filepath.Join(home, ".claude", "agents")
-	openCodeAgents := filepath.Join(home, ".config", "opencode", "agents")
 	overlaytest.WriteFile(t, claudeAgents, "review-risk.md", foreign)
-	overlaytest.WriteFile(t, openCodeAgents, "review-risk.md", foreign)
 
 	apply := func(target string) {
 		t.Helper()
@@ -223,13 +101,11 @@ func TestApply_LeavesTheDeployedFileOfARowThatLeftTheOverlay(t *testing.T) {
 		}
 	}
 	apply("claude")
-	apply("opencode")
 	assertOnlyEntries(t, claudeAgents, "builder.md", "retired.md", "review-risk.md")
-	assertOnlyEntries(t, openCodeAgents, "retired.md", "review-risk.md")
 
 	// The row and the file leave the overlay together, on main, as the retirement commits them.
 	overlaytest.WriteFile(t, dir, "overlay.manifest", withoutIt)
-	for _, gone := range []string{"agents/retired.md", "opencode/agents/retired.md"} {
+	for _, gone := range []string{"agents/retired.md"} {
 		if err := os.Remove(filepath.Join(dir, gone)); err != nil {
 			t.Fatalf("remove %s: %v", gone, err)
 		}
@@ -238,20 +114,16 @@ func TestApply_LeavesTheDeployedFileOfARowThatLeftTheOverlay(t *testing.T) {
 	overlaytest.Git(t, dir, env, "commit", "-m", "retire the agent")
 
 	apply("claude")
-	apply("opencode")
 	for path, want := range map[string]string{
-		filepath.Join(claudeAgents, "retired.md"):       retired,
-		filepath.Join(claudeAgents, "builder.md"):       builder,
-		filepath.Join(claudeAgents, "review-risk.md"):   foreign,
-		filepath.Join(openCodeAgents, "retired.md"):     retiredOpenCode,
-		filepath.Join(openCodeAgents, "review-risk.md"): foreign,
+		filepath.Join(claudeAgents, "retired.md"):     retired,
+		filepath.Join(claudeAgents, "builder.md"):     builder,
+		filepath.Join(claudeAgents, "review-risk.md"): foreign,
 	} {
 		if got, err := os.ReadFile(path); err != nil || string(got) != want {
 			t.Errorf("%s = %q, %v; want it as the deploy left it: %q", path, got, err, want)
 		}
 	}
 	assertOnlyEntries(t, claudeAgents, "builder.md", "retired.md", "review-risk.md")
-	assertOnlyEntries(t, openCodeAgents, "retired.md", "review-risk.md")
 }
 
 // assertOnlyEntries fails the test unless dir holds exactly the named entries.
@@ -281,9 +153,9 @@ func TestStatus_ReportsAgentFile(t *testing.T) {
 	home := t.TempDir()
 	_, env := setupSandboxOverlay(t, home)
 
-	runApplyAllTolerantOfPi(t, overlay, env)
+	runApplyAll(t, overlay, env)
 
-	out := runStatusAllTolerantOfPi(t, overlay, env)
+	out := runStatusAll(t, overlay, env)
 
 	// GADU row must NOT be reported under a skills path
 	if strings.Contains(out, ".claude/skills/GADU.md") ||
@@ -316,7 +188,7 @@ func TestSyncCheck_DetectsMissingAgentFile(t *testing.T) {
 	_, env := setupSandboxOverlay(t, home)
 
 	// Deploy first
-	runApplyAllTolerantOfPi(t, overlay, env)
+	runApplyAll(t, overlay, env)
 
 	// Deployed agent row must report IN_SYNC — pins L511 fix
 	outSync, err := overlaytest.Combined(t, overlay, env, "", "sync-check", "--target", "claude")
@@ -344,7 +216,7 @@ func TestSyncCheck_DetectsMissingAgentFile(t *testing.T) {
 
 	// Restoration half (AC-5): reapply must restore the missing agent file, and
 	// sync-check must report IN_SYNC again afterward.
-	runApplyAllTolerantOfPi(t, overlay, env)
+	runApplyAll(t, overlay, env)
 
 	agentDest := filepath.Join(home, ".claude", "agents", "GADU.md")
 	if _, err := os.Stat(agentDest); err != nil {
@@ -364,7 +236,7 @@ func TestSyncCheck_DetectsMissingAgentFile(t *testing.T) {
 }
 
 // TestUnrelatedSkillUnchanged verifies that an unrelated skill deploys byte-identically
-// to all three skills destinations (D2 backward-compat invariant).
+// to the skills destination (D2 backward-compat invariant).
 func TestUnrelatedSkillUnchanged(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in -short mode")
@@ -374,7 +246,7 @@ func TestUnrelatedSkillUnchanged(t *testing.T) {
 	home := t.TempDir()
 	overlayDir, env := setupSandboxOverlay(t, home)
 
-	runApplyAllTolerantOfPi(t, overlay, env)
+	runApplyAll(t, overlay, env)
 
 	srcContent, err := os.ReadFile(filepath.Join(overlayDir, "skills", "test-skill", "SKILL.md"))
 	if err != nil {
@@ -383,7 +255,6 @@ func TestUnrelatedSkillUnchanged(t *testing.T) {
 
 	dests := []string{
 		filepath.Join(home, ".claude", "skills", "test-skill", "SKILL.md"),
-		filepath.Join(home, ".codex", "skills", "test-skill", "SKILL.md"),
 	}
 	for _, p := range dests {
 		got, err := os.ReadFile(p)
@@ -406,7 +277,7 @@ func TestEntryContractBundlePropagatesAndReportsIntegrityDrift(t *testing.T) {
 	home := t.TempDir()
 	overlayDir, env := setupSandboxOverlay(t, home)
 
-	runApplyAllTolerantOfPi(t, overlay, env)
+	runApplyAll(t, overlay, env)
 
 	assets := []string{
 		"inception-pipeline/SKILL.md",
@@ -416,7 +287,6 @@ func TestEntryContractBundlePropagatesAndReportsIntegrityDrift(t *testing.T) {
 	}
 	targetRoots := []string{
 		filepath.Join(home, ".claude", "skills"),
-		filepath.Join(home, ".codex", "skills"),
 	}
 	for _, rel := range assets {
 		want, err := os.ReadFile(filepath.Join(overlayDir, "skills", rel))

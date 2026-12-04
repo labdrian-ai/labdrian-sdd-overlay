@@ -113,8 +113,8 @@ func TestInitialRenderShowsTargets(t *testing.T) {
 	teatest.WaitFor(t, tm.Output(), func(b []byte) bool {
 		s := string(b)
 		return strings.Contains(s, "claude") &&
-			strings.Contains(s, "opencode") &&
-			strings.Contains(s, "codex") &&
+			strings.Contains(s, "beta") &&
+			strings.Contains(s, "gamma") &&
 			strings.Count(s, "[✓]") >= 3
 	}, teatest.WithDuration(3*time.Second))
 
@@ -1046,7 +1046,7 @@ func TestViewDashboardNoAgentsSectionWhenEmpty(t *testing.T) {
 	m = m.showResult(domain.CommandResult{
 		Action: domain.Action{Name: "Verificar sincronización", Command: "sync-check"},
 		Verdicts: []domain.TargetVerdict{
-			{Target: "opencode", Status: domain.SyncHealthy, Action: "in sync"},
+			{Target: "beta", Status: domain.SyncHealthy, Action: "in sync"},
 		},
 		Invocations: printing("ok"),
 	})
@@ -1264,9 +1264,9 @@ func TestUpdateActions_Restore_WithBackupShowsConfirmNamingTimestampVersion(t *t
 // confirm screen still proceeds (naming only the targets that do have one)
 // rather than refusing the whole action.
 func TestUpdateActions_Restore_PartialBackupAvailabilityAmongSelection(t *testing.T) {
-	// "opencode" deliberately has no backup.
+	// "beta" deliberately has no backup.
 	m := newLoadedModel(t, &fakeCatalog{targets: threeCopyTargets()}, &fakeRestore{backed: []string{"claude"}})
-	m.selected = map[int]bool{0: true, 1: true, 2: false} // claude + opencode
+	m.selected = map[int]bool{0: true, 1: true, 2: false} // claude + beta
 	m = enterRestore(t, m)
 
 	if m.scr != screenConfirm {
@@ -1281,7 +1281,7 @@ func TestUpdateActions_Restore_PartialBackupAvailabilityAmongSelection(t *testin
 	// be narrowed to the same backup-bearing subset the confirm text names.
 	// Before the fix, pendingTargets didn't exist and runActionCmd recomputed
 	// m.selectedTargets() at run time -- i.e. it would have invoked restore
-	// against "opencode" too, which has zero backups and would fail, making
+	// against "beta" too, which has zero backups and would fail, making
 	// the runner's worst-severity aggregation misreport the whole action as
 	// failed even though "claude"'s destructive restore had already
 	// succeeded.
@@ -1319,11 +1319,11 @@ func TestUpdateActions_Restore_PartialBackupAvailabilityAmongSelection(t *testin
 	}
 	// done.result.Targets is the runner's own record of exactly which targets
 	// it was invoked against (set before any subprocess runs) -- the direct
-	// proof that "opencode" (zero backups) was never actually invoked, not
+	// proof that "beta" (zero backups) was never actually invoked, not
 	// just omitted from the confirm text.
 	for _, tgt := range done.result.Targets {
-		if tgt.Name == "opencode" {
-			t.Errorf("the runner was asked to run against opencode (zero backups); targets = %+v", done.result.Targets)
+		if tgt.Name == "beta" {
+			t.Errorf("the runner was asked to run against beta (zero backups); targets = %+v", done.result.Targets)
 		}
 	}
 	if len(done.result.Targets) != 1 || done.result.Targets[0].Name != "claude" {

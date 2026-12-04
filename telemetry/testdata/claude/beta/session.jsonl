@@ -1,0 +1,2 @@
+{"type":"assistant","timestamp":"2026-10-21T00:00:00Z","message":{"id":"beta1","model":"b-sonnet","content":"PRIVATE_SENTINEL","usage":{"input_tokens":500,"cache_read_input_tokens":1500,"output_tokens":200}}}
+{"type":"assistant","timestamp":"2026-10-22T00:00:00Z","message":{"id":"beta2","model":"c-sonnet","content":"PRIVATE_SENTINEL","usage":{"input_tokens":1000,"cache_read_input_tokens":1000,"output_tokens":100}}}

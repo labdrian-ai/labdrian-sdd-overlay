@@ -88,7 +88,7 @@ func buildReviewReceiptService(cwd string, environ []string, stderr io.Writer, e
 // runReviewReceiptCapture implements 'review-receipt capture --cwd <repo>
 // [--change <name> | --feature <name>]'. With --change, captures directly into
 // that change. With --feature, captures into the ODD feature's folder,
-// odd/review-receipts/<feature>/, beside odd/tasks/<feature>.md, for a review
+// odd/review-receipts/<feature>/, beside docs/playbook/works/<feature>/, for a review
 // that belongs to no SDD change. The two cannot be given together. With
 // neither, auto-detects the single active change: zero active changes is a
 // no-op (exit 0); more than one is a loud failure (exit 1) naming --change and

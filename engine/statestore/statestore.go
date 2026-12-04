@@ -1,6 +1,5 @@
 // Package statestore is the one copy of what the file-backed stores of the engine
-// (the workflow event log, the session binding store, the role handoff chain and
-// the shaper clearance store) each wrote by hand to keep their records under the
+// (the workflow event log, the session binding store and the role handoff chain) each wrote by hand to keep their records under the
 // user's state home:
 //
 //   - Home resolves the state home from the environment: $XDG_STATE_HOME, or

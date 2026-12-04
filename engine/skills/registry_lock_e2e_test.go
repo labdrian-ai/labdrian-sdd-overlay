@@ -8,7 +8,7 @@ package skills
 // repository tree exactly as it found it.
 //
 // Every child process gets an explicit environment: a HOME and XDG_STATE_HOME of
-// its own and a minimal PATH, so nothing here can reach ~/.claude, ~/.pi, ~/.codex,
+// its own and a minimal PATH, so nothing here can reach ~/.claude,
 // the workflow state home, or Engram. Nothing touches the repository's own skills,
 // registry, or manifest except a read-only `validate`.
 //

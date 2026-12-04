@@ -72,7 +72,7 @@ func TestEnter_UnsetsTheVariablesThatNameAPathOfTheMachine(t *testing.T) {
 	t.Cleanup(cleanup)
 
 	want := []string{
-		"CODEX_HOME", "STATE_DIR", "LONGTERM_MEM_ENGRAM_DB", "LONGTERM_MEM_STATE_DIR",
+		"STATE_DIR", "LONGTERM_MEM_ENGRAM_DB", "LONGTERM_MEM_STATE_DIR",
 		"LONGTERM_MEM_VAULTS_FILE", "LONGTERM_MEM_VAULT",
 	}
 	for _, name := range want {

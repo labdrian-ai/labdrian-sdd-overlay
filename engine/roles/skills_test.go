@@ -6,8 +6,8 @@ import (
 )
 
 func TestSkillsNamedReturnsTheIdsABodyNamesInTheFormIdSkillInOrderOnce(t *testing.T) {
-	body := "Follow the `test-first` skill.\nRead the `odd-feature-doc` skill, then the `test-first` skill again.\n"
-	want := []string{"test-first", "odd-feature-doc"}
+	body := "Follow the `test-first` skill.\nRead the `go-testing` skill, then the `test-first` skill again.\n"
+	want := []string{"test-first", "go-testing"}
 	if got := SkillsNamed(body); !reflect.DeepEqual(got, want) {
 		t.Errorf("SkillsNamed = %v, want %v", got, want)
 	}
@@ -39,17 +39,5 @@ func TestSkillsNamedEndsAMentionAtAWordEnd(t *testing.T) {
 				t.Errorf("SkillsNamed(%q) = %v, want %v", c.body, got, c.want)
 			}
 		})
-	}
-}
-
-func TestReadsOnlyItsCandidateIsTrueForTheReviewerAndThePolisherOnly(t *testing.T) {
-	for agent, want := range map[string]bool{
-		"reviewer": true, "polisher": true,
-		"builder": false, "shaper": false, "prototyper": false, "sweeper": false, "verifier": false,
-		"delivery": false, "foreman": false, "": false, "sdd-tasks": false,
-	} {
-		if got := ReadsOnlyItsCandidate(agent); got != want {
-			t.Errorf("ReadsOnlyItsCandidate(%q) = %v, want %v", agent, got, want)
-		}
 	}
 }

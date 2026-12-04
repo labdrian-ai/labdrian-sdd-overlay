@@ -159,14 +159,13 @@ func TestWorktreePathIsInTheWorktreesDirectoryBesideTheMainCheckout(t *testing.T
 	}
 }
 
-// The sweep, the sweeper and the polisher store a record per head beside the results (own-rdd T6b2, S6 c): the
+// The sweep and the sweeper store a record per head beside the results (own-rdd T6b2, S6 c): the
 // ending is the only thing that tells the kinds of file apart, and each ending is one the others do not end in.
 func TestRoleRecordNamesAreTheHeadTheNumberAndTheEnding(t *testing.T) {
 	c := candidate(t)
 	for _, tc := range []struct{ kind, got, want string }{
 		{"sweep", review.SweepName(c, 3), "222222222222-3.sweep.json"},
 		{"sweeper", review.SweeperName(c, 3), "222222222222-3.sweeper.json"},
-		{"polisher", review.PolisherName(c, 12), "222222222222-12.polisher.json"},
 	} {
 		if tc.got != tc.want {
 			t.Errorf("%sName = %q, want %q", tc.kind, tc.got, tc.want)
@@ -176,15 +175,14 @@ func TestRoleRecordNamesAreTheHeadTheNumberAndTheEnding(t *testing.T) {
 
 func TestEachRoleRecordCheckAcceptsItsOwnNameOnly(t *testing.T) {
 	names := map[string]string{
-		"sweep":    "222222222222-1.sweep.json",
-		"sweeper":  "222222222222-1.sweeper.json",
-		"polisher": "222222222222-1.polisher.json",
+		"sweep":   "222222222222-1.sweep.json",
+		"sweeper": "222222222222-1.sweeper.json",
 	}
 	checks := map[string]func(string) error{
-		"sweep": review.CheckSweepName, "sweeper": review.CheckSweeperName, "polisher": review.CheckPolisherName,
+		"sweep": review.CheckSweepName, "sweeper": review.CheckSweeperName,
 	}
 	errs := map[string]error{
-		"sweep": review.ErrInvalidSweepName, "sweeper": review.ErrInvalidSweeperName, "polisher": review.ErrInvalidPolisherName,
+		"sweep": review.ErrInvalidSweepName, "sweeper": review.ErrInvalidSweeperName,
 	}
 	for kind, check := range checks {
 		for other, name := range names {
@@ -211,7 +209,7 @@ func TestRoleRecordsOfAHeadAreThoseOfThatHeadByLaunchNumber(t *testing.T) {
 	names := []string{
 		"222222222222-10.sweep.json", "222222222222-2.sweep.json", "111111111111-1.sweep.json", "222222222222-1.json",
 		"222222222222-3.sweeper.json", "222222222222-1.sweeper.json", "222222222222-01.sweeper.json",
-		"222222222222-2.polisher.json", "222222222222-1.polisher.json", "222222222222-1.polisher.json.tmp",
+		"222222222222-2.sweeper.json.tmp", "222222222222-1.retired.json",
 	}
 	for _, tc := range []struct {
 		kind      string
@@ -219,7 +217,6 @@ func TestRoleRecordsOfAHeadAreThoseOfThatHeadByLaunchNumber(t *testing.T) {
 	}{
 		{"sweeps", review.SweepsOfHead(names, headSHA), []string{"222222222222-2.sweep.json", "222222222222-10.sweep.json"}},
 		{"sweepers", review.SweepersOfHead(names, headSHA), []string{"222222222222-1.sweeper.json", "222222222222-3.sweeper.json"}},
-		{"polishers", review.PolishersOfHead(names, headSHA), []string{"222222222222-1.polisher.json", "222222222222-2.polisher.json"}},
 	} {
 		if !slices.Equal(tc.got, tc.want) {
 			t.Errorf("%sOfHead = %q, want %q", tc.kind, tc.got, tc.want)
@@ -227,7 +224,7 @@ func TestRoleRecordsOfAHeadAreThoseOfThatHeadByLaunchNumber(t *testing.T) {
 	}
 }
 
-// The numbers are shared: a head with a result, a verdict, an exemption, a sweep, a sweeper and a polisher record
+// The numbers are shared: a head with a result, a verdict, an exemption, a sweep and a sweeper record
 // takes the next number after the highest of them, so no record is given a number another one holds.
 func TestNextNumberCountsTheRoleRecords(t *testing.T) {
 	c := candidate(t)
@@ -238,8 +235,8 @@ func TestNextNumberCountsTheRoleRecords(t *testing.T) {
 	}{
 		{"a sweep", []string{"222222222222-4.sweep.json"}, 5},
 		{"a sweeper", []string{"222222222222-6.sweeper.json"}, 7},
-		{"a polisher", []string{"222222222222-8.polisher.json"}, 9},
-		{"every kind", []string{"222222222222-1.json", "222222222222-2.verifier.json", "222222222222-3.exempt.json", "222222222222-4.sweep.json", "222222222222-5.sweeper.json", "222222222222-6.polisher.json"}, 7},
+		{"a file of a retired kind", []string{"222222222222-8.retired.json"}, 9},
+		{"every kind", []string{"222222222222-1.json", "222222222222-2.verifier.json", "222222222222-3.exempt.json", "222222222222-4.sweep.json", "222222222222-5.sweeper.json"}, 6},
 		{"another head's records", []string{"333333333333-9.sweep.json"}, 1},
 	} {
 		if got := review.NextNumber(tc.names, c); got != tc.want {
@@ -250,7 +247,7 @@ func TestNextNumberCountsTheRoleRecords(t *testing.T) {
 
 // What a role record is not: a result. The existing readers of results and exemptions keep reading only their own.
 func TestResultReadersNeverTakeARoleRecordForAResult(t *testing.T) {
-	records := []string{"222222222222-1.sweep.json", "222222222222-1.sweeper.json", "222222222222-1.polisher.json"}
+	records := []string{"222222222222-1.sweep.json", "222222222222-1.sweeper.json"}
 	for _, name := range records {
 		if err := review.CheckResultName(name); !errors.Is(err, review.ErrInvalidResultName) {
 			t.Errorf("CheckResultName(%q) error = %v, want one that is %v", name, err, review.ErrInvalidResultName)

@@ -10,8 +10,8 @@ import (
 // AdmitRecord is the rule for joining a chain, on records alone: these tests build
 // chains in memory and never touch a file.
 func TestAdmitRecord(t *testing.T) {
-	c1, c2 := chainToBuilder(t)
-	delivered := chainToDelivery(t)
+	c1, c2 := chainToReviewer(t)
+	verified := chainToVerifier(t)
 
 	next := func(t *testing.T, prev ChainRecord, seq int, from, to string) ChainRecord {
 		t.Helper()
@@ -29,13 +29,13 @@ func TestAdmitRecord(t *testing.T) {
 			candidate: c1,
 		},
 		{
-			name:      "a first record that does not come from the prototyper or the shaper",
-			candidate: chainRecord(t, recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")),
+			name:      "a first record that does not come from the builder",
+			candidate: chainRecord(t, recordJSON(1, EmptyChainDigest, "sweeper", "reviewer", "completed", "")),
 			wantErr:   "role chain store: append: role chain: seq 1 from_role must be",
 		},
 		{
 			name:      "a first record that does not chain to the empty digest",
-			candidate: chainRecord(t, recordJSON(1, validDigest, "shaper", "estimator", "completed", "")),
+			candidate: chainRecord(t, recordJSON(1, validDigest, "builder", "sweeper", "completed", "")),
 			wantErr:   "role chain store: append: role chain: seq 1 prev_sha256 must be the empty-chain digest",
 		},
 		{
@@ -46,7 +46,7 @@ func TestAdmitRecord(t *testing.T) {
 		{
 			name:      "a next record with the wrong prev_sha256",
 			chain:     []ChainRecord{c1},
-			candidate: chainRecord(t, recordJSON(2, otherDigest, "estimator", "builder", "completed", "")),
+			candidate: chainRecord(t, recordJSON(2, otherDigest, "sweeper", "reviewer", "completed", "")),
 			wantErr:   "role chain store: append: role chain: seq 2 prev_sha256",
 		},
 		{
@@ -58,19 +58,19 @@ func TestAdmitRecord(t *testing.T) {
 		{
 			name:      "a record that skips a seq",
 			chain:     []ChainRecord{c1},
-			candidate: next(t, c1, 3, "estimator", "builder"),
+			candidate: next(t, c1, 3, "sweeper", "reviewer"),
 			wantErr:   "role chain store: append: seq 3 is neither the next seq (2) nor an existing one (chain has 1 records)",
 		},
 		{
 			name:      "a record for seq 1 of an empty chain that starts at 2",
-			candidate: next(t, c1, 2, "estimator", "builder"),
+			candidate: next(t, c1, 2, "sweeper", "reviewer"),
 			wantErr:   "role chain store: append: seq 2 is neither the next seq (1) nor an existing one (chain has 0 records)",
 		},
 		{
-			name:      "a record after the chain was delivered",
-			chain:     delivered,
-			candidate: next(t, delivered[3], 5, "reviewer", "builder"),
-			wantErr:   "role chain store: append: role chain: seq 5",
+			name:      "a record after the chain was verified",
+			chain:     verified,
+			candidate: next(t, verified[2], 4, "reviewer", "builder"),
+			wantErr:   "role chain store: append: role chain: seq 4",
 		},
 		{
 			// Which record holds a seq is the store's immutability rule, decided on the
@@ -82,7 +82,7 @@ func TestAdmitRecord(t *testing.T) {
 		{
 			name:      "a different record for a seq the chain already has",
 			chain:     []ChainRecord{c1, c2},
-			candidate: chainRecord(t, recordJSON(1, EmptyChainDigest, "prototyper", "shaper", "completed", "")),
+			candidate: chainRecord(t, recordJSON(1, EmptyChainDigest, "builder", "reviewer", "completed", "")),
 		},
 	}
 	for _, tt := range tests {
@@ -100,7 +100,7 @@ func TestAdmitRecord(t *testing.T) {
 
 // The chain a caller hands in is not changed by a record that would extend it.
 func TestAdmitRecordDoesNotChangeTheChain(t *testing.T) {
-	c1, c2 := chainToBuilder(t)
+	c1, c2 := chainToReviewer(t)
 	chain := make([]ChainRecord, 1, 4)
 	chain[0] = c1
 	if err := AdmitRecord(chain, c2); err != nil {

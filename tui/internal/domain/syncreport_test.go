@@ -56,7 +56,7 @@ func TestBehindOf(t *testing.T) {
 		{"explicit NA for both", []TargetVerdict{verdict("claude", RepoBehindOriginNA, RepoBehindOriginNA)}, unknown},
 		{"zero verdicts (e.g. every target dir missing)", []TargetVerdict{}, unknown},
 		{"nothing at all", nil, unknown},
-		{"the first verdict stands for the repository", []TargetVerdict{verdict("claude", 7, 4), verdict("codex", 1, 0)}, RepoBehind{Origin: 7, Release: 4}},
+		{"the first verdict stands for the repository", []TargetVerdict{verdict("claude", 7, 4), verdict("gamma", 1, 0)}, RepoBehind{Origin: 7, Release: 4}},
 	}
 
 	for _, tc := range cases {

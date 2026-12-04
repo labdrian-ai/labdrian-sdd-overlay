@@ -7,7 +7,7 @@ package main
 // bookkeeping under
 // $XDG_STATE_HOME/labdrian/workflows/<project_id>/<workflow_id>.jsonl. No verb
 // here executes a workflow step or check (that is Phase 7), and no verb
-// requires Gentle AI, gentle-pi, a runtime, memory, or auth to be present: an
+// requires Gentle AI, a runtime, memory, or auth to be present: an
 // unavailable declared dependency is recorded on the event as an observation,
 // never approved or hidden (see engine/workflow's DependencyProber).
 //
@@ -32,7 +32,6 @@ import (
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/goal"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/shaper"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
 
@@ -48,7 +47,7 @@ func runWorkflow(p process, d deps, args []string) {
 // directory.
 func runWorkflowCore(d deps, args []string, cwd string, stdout, stderr io.Writer, exit func(int)) {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "error: workflow requires a verb: create, start, pause, resume, stage, verify, close, narrow, status, bind, unbind, binding, open, goal-base")
+		fmt.Fprintln(stderr, "error: workflow requires a verb: create, start, pause, resume, stage, verify, close, narrow, status, bind, unbind, binding")
 		exit(1)
 		return
 	}
@@ -78,12 +77,8 @@ func runWorkflowCore(d deps, args []string, cwd string, stdout, stderr io.Writer
 		runWorkflowUnbind(d, rest, cwd, stdout, stderr, exit)
 	case "binding":
 		runWorkflowBinding(d, rest, cwd, stdout, stderr, exit)
-	case "open":
-		runWorkflowOpen(d, rest, cwd, stdout, stderr, exit)
-	case "goal-base":
-		runWorkflowGoalBase(d, rest, cwd, stdout, stderr, exit)
 	default:
-		fmt.Fprintf(stderr, "error: workflow: unknown verb %q (expected create, start, pause, resume, stage, verify, close, narrow, status, bind, unbind, binding, open, or goal-base)\n", verb)
+		fmt.Fprintf(stderr, "error: workflow: unknown verb %q (expected create, start, pause, resume, stage, verify, close, narrow, status, bind, unbind, or binding)\n", verb)
 		exit(1)
 	}
 }
@@ -91,7 +86,7 @@ func runWorkflowCore(d deps, args []string, cwd string, stdout, stderr io.Writer
 // workflowOpts are the parsed workflow flags. Not every verb uses every
 // field.
 type workflowOpts struct {
-	project, workflowID, goalFile, profile, roleChain, stage, outcome, reason, handoffFile string
+	project, workflowID, goalFile, profile, roleChain, stage, outcome, reason string
 }
 
 // parseWorkflowArgs parses --project/--workflow/--goal/--profile/
@@ -99,18 +94,11 @@ type workflowOpts struct {
 // flag, a flag without its value, a positional argument, or a missing
 // required flag.
 func parseWorkflowArgs(args []string, required []string) (workflowOpts, error) {
-	return parseWorkflowFlags(args, required, false)
-}
-
-// parseWorkflowFlags is parseWorkflowArgs, which also takes --handoff when
-// allowHandoff (create alone takes it; every other verb refuses it as an
-// unknown flag, as before).
-func parseWorkflowFlags(args []string, required []string, allowHandoff bool) (workflowOpts, error) {
 	var o workflowOpts
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		switch {
-		case isWorkflowValueFlag(a, allowHandoff):
+		case isWorkflowValueFlag(a):
 			if i+1 >= len(args) {
 				return o, fmt.Errorf("%s requires a value", a)
 			}
@@ -132,8 +120,6 @@ func parseWorkflowFlags(args []string, required []string, allowHandoff bool) (wo
 				o.outcome = args[i]
 			case "--reason":
 				o.reason = args[i]
-			case "--handoff":
-				o.handoffFile = args[i]
 			}
 		default:
 			if strings.HasPrefix(a, "-") {
@@ -154,14 +140,11 @@ func parseWorkflowFlags(args []string, required []string, allowHandoff bool) (wo
 	return o, nil
 }
 
-// isWorkflowValueFlag reports whether a is a workflow flag that takes a value:
-// every one parseWorkflowArgs parses, and --handoff when allowHandoff.
-func isWorkflowValueFlag(a string, allowHandoff bool) bool {
+// isWorkflowValueFlag reports whether a is a workflow flag that takes a value.
+func isWorkflowValueFlag(a string) bool {
 	switch a {
 	case "--project", "--workflow", "--goal", "--profile", "--role-chain", "--stage", "--outcome", "--reason":
 		return true
-	case "--handoff":
-		return allowHandoff
 	}
 	return false
 }
@@ -224,25 +207,10 @@ func newWorkflowLifecycle(d deps, cwd, goalFile string, stderr io.Writer) (workf
 	}), nil
 }
 
-// readShaperHandoff reads and strictly parses the --handoff file the way --goal
-// is read (a path as given, read whole), and pairs the handoff with the SHA-256
-// of the exact bytes read, which the created event records.
-func readShaperHandoff(path string) (workflow.ShaperHandoff, error) {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return workflow.ShaperHandoff{}, fmt.Errorf("read --handoff: %w", err)
-	}
-	h, err := shaper.Parse(data)
-	if err != nil {
-		return workflow.ShaperHandoff{}, fmt.Errorf("parse --handoff: %w", err)
-	}
-	return workflow.ShaperHandoff{Handoff: h, Digest: shaper.SourceSHA256(data)}, nil
-}
-
 // runWorkflowCreate implements 'workflow create --project --workflow --goal
-// --profile [--role-chain] [--handoff]'.
+// --profile [--role-chain]'.
 func runWorkflowCreate(d deps, args []string, cwd string, stdout, stderr io.Writer, exit func(int)) {
-	o, err := parseWorkflowFlags(args, []string{"--project", "--workflow", "--goal", "--profile"}, true)
+	o, err := parseWorkflowArgs(args, []string{"--project", "--workflow", "--goal", "--profile"})
 	if err != nil {
 		fmt.Fprintf(stderr, "error: workflow create: %v\n", err)
 		exit(1)
@@ -260,16 +228,6 @@ func runWorkflowCreate(d deps, args []string, cwd string, stdout, stderr io.Writ
 		exit(2)
 		return
 	}
-	var handoff *workflow.ShaperHandoff
-	if o.handoffFile != "" {
-		h, err := readShaperHandoff(o.handoffFile)
-		if err != nil {
-			fmt.Fprintf(stderr, "error: workflow create: %v\n", err)
-			exit(2)
-			return
-		}
-		handoff = &h
-	}
 	// "" here, not o.goalFile: Create takes the already-read-and-parsed g
 	// directly and never calls the injected GoalReader (only Verify does),
 	// so wiring o.goalFile in would be dead wiring reading nothing.
@@ -280,12 +238,7 @@ func runWorkflowCreate(d deps, args []string, cwd string, stdout, stderr io.Writ
 		return
 	}
 	projectIdentity := workflowProjectIdentity("create", cwd, o.project, stderr)
-	var state workflow.State
-	if handoff != nil {
-		state, err = lc.CreateWithHandoff(o.project, o.workflowID, projectIdentity, g, o.profile, o.roleChain, *handoff)
-	} else {
-		state, err = lc.Create(o.project, o.workflowID, projectIdentity, g, o.profile, o.roleChain)
-	}
+	state, err := lc.Create(o.project, o.workflowID, projectIdentity, g, o.profile, o.roleChain)
 	if err != nil {
 		fmt.Fprintf(stderr, "error: workflow create: %v\n", err)
 		exit(2)
@@ -477,8 +430,8 @@ type workflowStateJSON struct {
 	RoleChainID    string `json:"role_chain_id,omitempty"`
 	RoleChainHead  string `json:"role_chain_head,omitempty"`
 	// The memory narrowers the log stored (C23 M3), each absent when there is none, so the state of a
-	// workflow with none, and of every log of version 1 or 2, keeps its bytes: the Goal's, the shaper
-	// handoff's digest and directive, the role directive recorded at create, and the head and
+	// workflow with none, and of every log of version 1 or 2, keeps its bytes: the Goal's, the
+	// digest and directive of a handoff an older version recorded, the role directive recorded at create, and the head and
 	// directive of the latest narrowed event.
 	GoalDirective         *memoryscope.Directive `json:"goal_directive,omitempty"`
 	HandoffDigest         string                 `json:"handoff_digest,omitempty"`

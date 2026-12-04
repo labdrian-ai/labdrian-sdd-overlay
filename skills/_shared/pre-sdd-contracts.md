@@ -54,7 +54,7 @@ Slug rules:
 | SDD initialization | `sdd-init/{project}` | sdd-init |
 | Delivery plan | `delivery/{change}` | none: only the retired entry assembly wrote it |
 
-> **Note:** Engine keys (`sdd/{change}/{proposal,spec,design,tasks,apply-progress,verify-report,archive-report,state}`) are owned by the SDD engine and are NOT listed here — do not reuse them. The role chain writes none of them: the parent names `odd/tasks/<feature>.md` for the shaper, builder, and delivery; their handoffs use that document and its Log (see the Chain entry of `inception-pipeline`).
+> **Note:** Engine keys (`sdd/{change}/{proposal,spec,design,tasks,apply-progress,verify-report,archive-report,state}`) are owned by the SDD engine and are NOT listed here — do not reuse them. The role chain writes none of them: the main session names the work document for the builder, and its handoffs use that document.
 
 > All automated saves (SDD phase artifacts, schemas, state) use `capture_prompt: false`.
 
@@ -77,7 +77,7 @@ EARS-formatted requirement items (R-NNN), each carrying a `scope` enum of `new-c
 
 ### Estimate Record Shape
 
-Retired 2026-10-22: `sdd-time-estimation` no longer writes `sdd/{change}/estimate`, so no estimate record carries `human_equivalent_hours`, a calibration sample size, or the agent-compute-time hour model. The skill's output (per-package line ranges and the shaper's `estimates[]` minutes) travels in the shaper handoff; see `sdd-time-estimation/SKILL.md`. What remains of the shape is the `estimate` cache inside the entry contract, below.
+Retired 2026-10-22: `sdd-time-estimation` no longer writes `sdd/{change}/estimate`, so no estimate record carries `human_equivalent_hours`, a calibration sample size, or the agent-compute-time hour model. The skill is retired. What remains of the shape is the `estimate` cache inside the entry contract, below.
 
 ### Entry Contract v2 Shape
 

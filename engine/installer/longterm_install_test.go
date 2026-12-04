@@ -68,8 +68,7 @@ func copyTree(t *testing.T, src, dst string) {
 
 // TestInstall_BuildsCopiesThenReportsPerRuntimeStatus proves R-014's first
 // scenario: 'longterm-mem install --target all' builds and copies the
-// binary to the fixed path, then reports a per-runtime status for claude,
-// opencode, and codex — the real success path, not merely exit 0 (10a's
+// binary to the fixed path, then reports a status for claude — the real success path, not merely exit 0 (10a's
 // review flagged exactly this gap for the sibling --component surface: "the
 // only test reaching it returned at [a] refusal ... the result line on
 // stdout ... shipped with zero externally observable assertions").
@@ -98,7 +97,7 @@ func TestInstall_BuildsCopiesThenReportsPerRuntimeStatus(t *testing.T) {
 		t.Fatalf("binary at %s is not executable: mode=%v", binPath, info.Mode())
 	}
 
-	for _, want := range []string{"claude:", "opencode:", "codex:"} {
+	for _, want := range []string{"claude:"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected a per-runtime status line for %q, got:\n%s", want, out)
 		}
@@ -224,13 +223,13 @@ func TestApply_InvokesLongtermMemInstallOnceForMcpRow(t *testing.T) {
 	overlaytest.InitOverlay(git, "overlay.manifest", "skills/")
 
 	overlay := overlaytest.Script(t)
-	out := runApplyAllTolerantOfPi(t, overlay, env)
+	out := runApplyAll(t, overlay, env)
 
 	binPath := filepath.Join(stateDir, "bin", "longterm-mem")
 	if _, statErr := os.Stat(binPath); statErr != nil {
 		t.Fatalf("expected longterm-mem binary built by apply's mcp hook: %v\noutput:\n%s", statErr, out)
 	}
-	for _, want := range []string{"claude:", "opencode:", "codex:"} {
+	for _, want := range []string{"claude:"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected a per-runtime status line for %q in apply output, got:\n%s", want, out)
 		}
@@ -238,8 +237,8 @@ func TestApply_InvokesLongtermMemInstallOnceForMcpRow(t *testing.T) {
 
 	// The hook's own marker line must appear exactly once per apply
 	// invocation, regardless of how many deploy targets --target all
-	// expands to in the OUTER per-target deploy loop (three, here) — a
-	// wrongly-placed hook (inside that loop) would print it three times.
+	// expands to in the OUTER per-target deploy loop — a wrongly-placed hook
+	// (inside that loop) would print it once per target.
 	count := strings.Count(out, "running install once")
 	if count != 1 {
 		t.Fatalf("expected the longterm-mem install hook to fire exactly once, got %d\noutput:\n%s", count, out)
@@ -260,7 +259,7 @@ func TestApply_InvokesLongtermMemInstallOnceForMcpRow(t *testing.T) {
 		git("commit", "-m", "upstream: drop the mcp row")
 		git("checkout", "main")
 
-		out := runApplyAllTolerantOfPi(t, overlay, env)
+		out := runApplyAll(t, overlay, env)
 		if n := strings.Count(out, "running install once"); n != 0 {
 			t.Fatalf("the install hook fired %d time(s) for a manifest with no mcp row\noutput:\n%s", n, out)
 		}

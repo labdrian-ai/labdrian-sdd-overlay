@@ -61,9 +61,8 @@ var storeComponents = []string{"labdrian", "role-chains"}
 // (seq zero-padded to six digits), outside every worktree and outside Engram. The
 // state home is the directory NewStore was given: the composition root resolves it
 // ($XDG_STATE_HOME, or $HOME/.local/state when XDG_STATE_HOME is unset; see
-// statestore.Home), and this package reads no environment variable. Like the
-// shaper's clearance store, records are immutable, store directories it creates are
-// 0700, record files are 0600, and a symlink at any store component is refused. A
+// statestore.Home), and this package reads no environment variable. Records are immutable, store directories it
+// creates are 0700, record files are 0600, and a symlink at any store component is refused. A
 // record is read through a bound (roles.MaxRecordBytes). This store grants no
 // execution authority; it only persists and verifies data.
 type Store struct {

@@ -14,8 +14,7 @@ import "io/fs"
 //     the source tree (see isWriterTempFile).
 //
 // A directory the rule skips is skipped whole: the caller returns filepath.SkipDir.
-// Exported so that engine/pipkg, which builds the Pi package from the same trees,
-// cannot drift from install.
+// Exported so that every copier of a skill tree applies the one rule.
 func SkipWhenCopying(rel string, d fs.DirEntry) bool {
 	if rel == ApprovalRecordName {
 		return true

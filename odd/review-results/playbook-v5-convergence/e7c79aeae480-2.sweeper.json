@@ -1,0 +1,180 @@
+{
+  "kind": "sweeper",
+  "base": "3cd015f6744c8c40c33b64c88b9667cc6f34e026",
+  "head": "e7c79aeae480f83f8b845ba744908139388f5d30",
+  "diff_sha256": "8cb31243169cf3a80929cbdf50333eb5d2dca05de29c2d3519e5661b4be5f299",
+  "sweep": "e7c79aeae480-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/cmd/roles_feature_entry_test.go",
+      "disposition": "live",
+      "evidence": "Deleted by this commit on purpose (U7b, decisions playbook-v5-convergence-5, -28); no reference to the path remains outside odd/ history, CHANGELOG.md and the work docs. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/workflow_goal_base.go",
+      "disposition": "live",
+      "evidence": "Deleted by this commit on purpose (U7b, decisions playbook-v5-convergence-5, -28); no reference to the path remains outside odd/ history, CHANGELOG.md and the work docs. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/workflow_goal_base_test.go",
+      "disposition": "live",
+      "evidence": "Deleted by this commit on purpose (U7b, decisions playbook-v5-convergence-5, -28); no reference to the path remains outside odd/ history, CHANGELOG.md and the work docs. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 path: engine/skills/foreman_skills_test.go",
+      "disposition": "live",
+      "evidence": "Deleted by this commit on purpose (U7b, decisions playbook-v5-convergence-5, -28); no reference to the path remains outside odd/ history, CHANGELOG.md and the work docs. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 path: skills/odd-feature-doc/.approval.json",
+      "disposition": "live",
+      "evidence": "Deleted by this commit on purpose (U7b, decisions playbook-v5-convergence-5, -28); no reference to the path remains outside odd/ history, CHANGELOG.md and the work docs. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 path: skills/odd-feature-doc/SKILL.md",
+      "disposition": "live",
+      "evidence": "Deleted by this commit on purpose (U7b, decisions playbook-v5-convergence-5, -28); no reference to the path remains outside odd/ history, CHANGELOG.md and the work docs. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 path: skills/odd-feature-doc/references/format.md",
+      "disposition": "live",
+      "evidence": "Deleted by this commit on purpose (U7b, decisions playbook-v5-convergence-5, -28); no reference to the path remains outside odd/ history, CHANGELOG.md and the work docs. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: --outcome",
+      "disposition": "live",
+      "evidence": "A flag of the removed verb workflow goal-base or of its tests; the same spelling is still a live flag of other verbs (workflow, projection, review) in engine/cmd, which this commit does not touch."
+    },
+    {
+      "candidate": "T1 name: --project",
+      "disposition": "live",
+      "evidence": "A flag of the removed verb workflow goal-base or of its tests; the same spelling is still a live flag of other verbs (workflow, projection, review) in engine/cmd, which this commit does not touch."
+    },
+    {
+      "candidate": "T1 name: --reason",
+      "disposition": "live",
+      "evidence": "A flag of the removed verb workflow goal-base or of its tests; the same spelling is still a live flag of other verbs (workflow, projection, review) in engine/cmd, which this commit does not touch."
+    },
+    {
+      "candidate": "T1 name: --workflow",
+      "disposition": "live",
+      "evidence": "A flag of the removed verb workflow goal-base or of its tests; the same spelling is still a live flag of other verbs (workflow, projection, review) in engine/cmd, which this commit does not touch."
+    },
+    {
+      "candidate": "T1 name: --x",
+      "disposition": "live",
+      "evidence": "A flag of the removed verb workflow goal-base or of its tests; the same spelling is still a live flag of other verbs (workflow, projection, review) in engine/cmd, which this commit does not touch."
+    },
+    {
+      "candidate": "T1 name: FeatureChainRefusal",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestOddFeatureDocBodyStaysWithinItsLintBound",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestRolesAppendCountsADocumentTheReadRefusesAsPresent",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestRolesAppendLeavesARepeatedFirstRecordOfTheBoundChainToTheChainStore",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestRolesAppendReadsTheFeatureDocumentAtTheWorktreeRootOfTheWorkingDirectory",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestRolesAppendStoresALaterRecordOfAGoalThatHasADocument",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestRolesAppendStoresTheFirstRecordOfAGoalThatIsNoFeature",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestTheGoalTheShaperIsToldToWriteParses",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestWorkflowGoalBaseNamesTheProjectAsTheSharedIdentityDoes",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestWorkflowGoalBasePrintsTheGoalFieldsTheEngineKnows",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestWorkflowGoalBaseRefuses",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: TestWorkflowGoalBaseWritesNothing",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: ValidFeature",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: bgDoc",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: hasFeatureDocument",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: isRecommendedTokenWarning",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: oddFeatureDocBodyBound",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: requireFeatureRefusal",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T1 name: runWorkflowGoalBase",
+      "disposition": "live",
+      "evidence": "Deleted or renamed by this commit (U7b); rg finds no code use outside stored odd/review-results records and odd/tasks history, which are not edited, and CHANGELOG.md and docs/playbook. Recorded live because no sweep commit removed anything."
+    },
+    {
+      "candidate": "T3: ?? .pi/gentle-ai/persona.json",
+      "disposition": "live",
+      "evidence": ".pi/ is an untracked directory of the owner's Pi runtime that predates this commit (it is in the session-start git status) and the diff of this commit does not touch it."
+    },
+    {
+      "candidate": "T3: ?? .pi/gentle-ai/sdd-preflight.json",
+      "disposition": "live",
+      "evidence": ".pi/ is an untracked directory of the owner's Pi runtime that predates this commit (it is in the session-start git status) and the diff of this commit does not touch it."
+    },
+    {
+      "candidate": "T3: ?? .pi/skills/archify",
+      "disposition": "live",
+      "evidence": ".pi/ is an untracked directory of the owner's Pi runtime that predates this commit (it is in the session-start git status) and the diff of this commit does not touch it."
+    }
+  ]
+}

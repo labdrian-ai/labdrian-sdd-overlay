@@ -11,7 +11,7 @@ import (
 )
 
 // The golden files under testdata/runtime-golden record what 'runtime <action>' prints and exits
-// with: status, install, update and uninstall, for each runtime (claude, codex, opencode, pi)
+// with: status, install, update and uninstall, for each runtime (claude)
 // and for all of them, in every state the installation can be found in, and the same actions on
 // the longterm-mem component, and what every bad command line is told. They were recorded from
 // the program as it was before Phase 9 unit H30 (docs/architecture/hexagonal-target.md) moved the
@@ -25,8 +25,7 @@ import (
 //
 // Each case runs the built program in a world as status_golden_test.go describes: a home and a
 // PATH inside a directory with a neutral name, and no other variable of the test process. The
-// PATH holds nothing, so no case can start a pi or a git of the machine, and the Pi runtime is
-// only ever asked what it can tell without a program: the Pi cases cannot install it. What depends
+// PATH holds nothing, so no case can start a program of the machine. What depends
 // on the machine, and the words of the JSON library and the usage text that the transcript writes
 // as placeholders, are described in status_golden_test.go.
 var updateRuntimeGolden = flag.Bool("update-runtime-golden", false, "rewrite the golden files of the runtime verb")
@@ -41,7 +40,7 @@ func (w *registryWorld) runtime(label string, args ...string) {
 // eachTarget records the same action on every target the command knows, then on all of them.
 func (w *registryWorld) eachTarget(action string) {
 	w.t.Helper()
-	for _, target := range []string{"claude", "codex", "opencode", "pi", "all"} {
+	for _, target := range []string{"claude", "all"} {
 		w.runtime(action+" "+target, action, "--target", target)
 	}
 }
@@ -51,13 +50,6 @@ func (w *registryWorld) files(label string) {
 	w.t.Helper()
 	w.label("%s", label)
 	w.treeOf(worldHome, false)
-}
-
-// contractOverlay makes an overlay checkout of the world that holds the contracts the OpenCode plugin is built from.
-func (w *registryWorld) contractOverlay() string {
-	w.t.Helper()
-	w.put("overlay/skills/_shared/minimalism-contract.md", contractDoc(fmApplies, fmExcluded, fmInject))
-	return w.path("overlay")
 }
 
 // ownerRulesOverlay makes an overlay checkout of the world that holds the owner rules and names it
@@ -72,7 +64,7 @@ func (w *registryWorld) ownerRulesOverlay() {
 func runtimeGoldenCases() []registryGoldenCase {
 	return []registryGoldenCase{
 		{"runtime-status-in-an-empty-home", func(w *registryWorld) {
-			w.runtime("with no --target the runtime is opencode", "status")
+			w.runtime("with no --target the runtime is claude", "status")
 			w.eachTarget("status")
 			w.runtime("a target is trimmed and the case matters", "status", "--target", " claude ")
 			w.runtime("a target in capitals is not one", "status", "--target", "Claude")
@@ -100,58 +92,12 @@ func runtimeGoldenCases() []registryGoldenCase {
 			w.runtime("a block without its close marker is not touched", "install", "--target", "claude")
 			w.show("home/.claude/CLAUDE.md")
 		}},
-		{"runtime-codex-owner-rules", func(w *registryWorld) {
-			w.ownerRulesOverlay()
-			w.put("home/AGENTS.md", "<!-- gentle-ai:orchestrator -->\nplaceholder\n<!-- /gentle-ai:orchestrator -->\n\nmy own text")
-			w.put("home/.codex/AGENTS.md", "<!-- gentle-ai:persona -->\nplaceholder\n<!-- /gentle-ai:persona -->\n\n<!-- user:memorycard-store -->\nstore\n<!-- /user:memorycard-store -->\n")
-			w.runtime("status before the block is there", "status", "--target", "codex")
-			w.runtime("install writes the block in the three files", "install", "--target", "codex")
-			w.show("home/AGENTS.md")
-			w.show("home/.codex/AGENTS.md")
-			w.show("home/.codex/agents.md")
-			w.runtime("status", "status", "--target", "codex")
-			w.put("overlay/instructions/owner-rules.md", "## Rules\n\n- a changed rule\n")
-			w.runtime("status after the rules changed", "status", "--target", "codex")
-			w.runtime("update replaces the block in place", "update", "--target", "codex")
-			w.show("home/AGENTS.md")
-			w.runtime("uninstall removes only the block", "uninstall", "--target", "codex")
-			w.show("home/AGENTS.md")
-			w.show("home/.codex/AGENTS.md")
-			w.put("home/.codex/AGENTS.md", "mine\n<!-- labdrian:owner-rules -->\nno close\n")
-			w.runtime("a block without its close marker is not touched, the other files are written", "install", "--target", "codex")
-			w.show("home/.codex/AGENTS.md")
-			w.show("home/AGENTS.md")
-		}},
-		{"runtime-lifecycle-of-codex", func(w *registryWorld) {
-			for _, step := range []string{"status", "install", "status", "install", "update", "status", "uninstall", "status", "uninstall"} {
-				w.runtime(step+" codex", step, "--target", "codex")
-			}
-			w.files("what is left")
-		}},
 		{"runtime-lifecycle-of-all-the-targets", func(w *registryWorld) {
 			w.eachTarget("install")
-			w.runtime("status all after installing: codex alone is partial and opencode and pi are not installed", "status", "--target", "all")
+			w.runtime("status all after installing", "status", "--target", "all")
 			w.eachTarget("update")
 			w.eachTarget("uninstall")
 			w.runtime("status all after uninstalling", "status", "--target", "all")
-			w.files("what is left")
-		}},
-		{"runtime-opencode-and-pi-with-an-overlay", func(w *registryWorld) {
-			w.eachTarget("install")
-			w.setenv("LABDRIAN_OVERLAY_DIR", w.contractOverlay())
-			w.setenv("OVERLAY_DIR", w.path("overlay"))
-			w.runtime("opencode with the overlay named", "install", "--target", "opencode")
-			w.runtime("opencode again", "install", "--target", "opencode")
-			w.runtime("status opencode", "status", "--target", "opencode")
-			w.runtime("update opencode", "update", "--target", "opencode")
-			w.runtime("status opencode", "status", "--target", "opencode")
-			w.runtime("pi with an overlay that holds no registry", "status", "--target", "pi")
-			w.runtime("install pi", "install", "--target", "pi")
-			w.runtime("update pi", "update", "--target", "pi")
-			w.runtime("uninstall pi", "uninstall", "--target", "pi")
-			w.runtime("status all", "status", "--target", "all")
-			w.runtime("uninstall opencode", "uninstall", "--target", "opencode")
-			w.runtime("status opencode", "status", "--target", "opencode")
 			w.files("what is left")
 		}},
 		{"runtime-claude-with-settings-that-cannot-be-used", func(w *registryWorld) {
@@ -191,9 +137,7 @@ func runtimeGoldenCases() []registryGoldenCase {
 			w.runtime("the complete install", "status", "--target", "claude")
 			variant("no SessionEnd entry", func(r map[string]any) { delete(r["hooks"].(map[string]any), "SessionEnd") })
 			variant("no review-receipt entry", func(r map[string]any) { dropHooks(r, "PreToolUse", "review-receipt") })
-			variant("no deny rule", func(r map[string]any) { delete(r, "permissions") })
 			variant("hooks disabled", func(r map[string]any) { r["disableAllHooks"] = true })
-			variant("no shaper guard entries", func(r map[string]any) { dropHooks(r, "PreToolUse", "shaper guard-hook") })
 			variant("no projection entries", func(r map[string]any) {
 				dropHooks(r, "PreToolUse", "projection hook")
 				dropHooks(r, "UserPromptSubmit", "projection hook")
@@ -221,32 +165,6 @@ func runtimeGoldenCases() []registryGoldenCase {
 			w.show(worldSettings)
 			w.runtime("status after uninstalling", "status", "--target", "claude")
 		}},
-		{"runtime-codex-manifest-states", func(w *registryWorld) {
-			manifest := "home/.codex/labdrian-runtime-lifecycle.json"
-			w.runtime("install codex", "install", "--target", "codex")
-			good := w.read(manifest)
-			for _, v := range []settingsText{
-				{"the manifest the install wrote", good},
-				{"not JSON", "{not json"},
-				{"empty", ""},
-				{"null", "null"},
-				{"managed by someone else", strings.Replace(good, "labdrian-sdd-overlay", "somebody-else", 1)},
-				{"another version", strings.Replace(good, "2026-07-05-codex-runtime-lifecycle", "1999-01-01-old", 1)},
-				{"another config root", strings.Replace(good, `"config_root": "`, `"config_root": "/elsewhere`, 1)},
-				{"no fields", "{}"},
-			} {
-				w.put(manifest, v.text)
-				w.label("%s", v.label)
-				for _, action := range []string{"status", "update", "uninstall"} {
-					w.runtime(action+" codex", action, "--target", "codex")
-					w.put(manifest, v.text)
-				}
-			}
-			w.removeAll("home/.codex")
-			w.mkdir(manifest)
-			w.runtime("a directory where the manifest should be", "status", "--target", "codex")
-			w.runtime("install over it", "install", "--target", "codex")
-		}},
 		{"runtime-longterm-mem-component", func(w *registryWorld) {
 			state := w.path("state")
 			w.setenv("STATE_DIR", state)
@@ -255,12 +173,10 @@ func runtimeGoldenCases() []registryGoldenCase {
 			}
 			w.putMode("state/bin/longterm-mem", "#!/bin/sh\n", 0o755)
 			w.mkdir("home/.claude")
-			w.mkdir("home/.codex")
-			w.mkdir("home/.config/opencode")
 			for _, action := range []string{"status", "install", "status", "update", "uninstall", "status"} {
 				w.runtime(action+" with the binary and the runtimes", action, "--component", "longterm-mem", "--state-dir", state)
 			}
-			w.runtime("the target is not read by the component", "status", "--component", "longterm-mem", "--target", "pi", "--state-dir", state)
+			w.runtime("the target is not read by the component", "status", "--component", "longterm-mem", "--target", "claude", "--state-dir", state)
 			w.runtime("the config root is not read by the component", "status", "--component", "longterm-mem", "--config-root", w.path("elsewhere"), "--state-dir", state)
 			w.putMode("state/bin/longterm-mem", "#!/bin/sh\n", 0o644)
 			w.runtime("the binary is not executable", "install", "--component", "longterm-mem", "--state-dir", state)
@@ -294,15 +210,13 @@ func runtimeGoldenCases() []registryGoldenCase {
 			}
 		}},
 		{"runtime-roots-come-from-the-environment", func(w *registryWorld) {
-			w.setenv("XDG_CONFIG_HOME", w.path("xdg"))
-			w.setenv("CODEX_HOME", w.path("codex-home"))
 			w.setenv("STATE_DIR", w.path("state"))
-			w.runtime("install claude, codex and opencode with the roots the environment names", "install", "--target", "all")
+			w.runtime("install claude with the roots the environment names", "install", "--target", "all")
 			w.treeOf(".", false)
 			w.runtime("status all", "status", "--target", "all")
-			w.runtime("--config-root wins over the environment", "install", "--target", "codex", "--config-root", w.path("given"))
+			w.runtime("--config-root wins over the environment", "install", "--target", "claude", "--config-root", w.path("given"))
 			w.treeOf("given", false)
-			w.runtime("status of the root that was given", "status", "--target", "codex", "--config-root", w.path("given"))
+			w.runtime("status of the root that was given", "status", "--target", "claude", "--config-root", w.path("given"))
 			w.setenv("HOME", "  "+w.path(worldHome)+"  ")
 			w.runtime("a HOME with space around it is trimmed", "status", "--target", "claude")
 			w.setenv("HOME", "")

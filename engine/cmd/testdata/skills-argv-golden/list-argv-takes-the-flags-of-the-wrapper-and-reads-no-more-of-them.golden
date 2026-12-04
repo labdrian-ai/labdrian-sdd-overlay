@@ -2,19 +2,19 @@
 $ skills list --manifest <WORLD>/overlay.manifest --source-root <WORLD>/skills
 exit: 0
 --- stdout ---
-alpha	custom	overlay-only	claude,opencode
-beta	core	vendor-merge	claude,opencode,codex,pi
+alpha	custom	overlay-only	claude
+beta	core	vendor-merge	claude
 ext-one	external	overlay-only	claude
-tidy-notes	custom	overlay-only	claude,pi
+tidy-notes	custom	overlay-only	claude
 --- stderr ---
 
 # and with a registry, the wrapper's order
 $ skills list --registry <WORLD>/skills.registry.yaml --manifest <WORLD>/overlay.manifest --source-root <WORLD>/skills
 exit: 0
 --- stdout ---
-alpha	custom	overlay-only	claude,opencode
-beta	core	vendor-merge	claude,opencode,codex,pi
+alpha	custom	overlay-only	claude
+beta	core	vendor-merge	claude
 ext-one	external	overlay-only	claude
-tidy-notes	custom	overlay-only	claude,pi
+tidy-notes	custom	overlay-only	claude
 --- stderr ---
 

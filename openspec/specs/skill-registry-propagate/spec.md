@@ -209,7 +209,7 @@ After restoration, `bin/labdrian-overlay status-hooks` MUST exit `0` and MUST NO
 
 ### Requirement: Healthy Surfaces Remain Untouched
 
-The repair MUST modify only `.atl/skill-registry.md`; the existing binary, hooks, shared contracts, propagation and status-check code, TUI, and Claude, OpenCode, and Codex targets MUST remain unchanged. No rebuild, restart, rewrite, installation, or synchronization repair SHALL occur. (Traceability: AC-004)
+The repair MUST modify only `.atl/skill-registry.md`; the existing binary, hooks, shared contracts, propagation and status-check code, TUI, and Claude target MUST remain unchanged. No rebuild, restart, rewrite, installation, or synchronization repair SHALL occur. (Traceability: AC-004)
 
 #### Scenario: Prove excluded surfaces are unchanged
 

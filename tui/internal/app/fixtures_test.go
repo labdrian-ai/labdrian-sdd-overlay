@@ -19,14 +19,14 @@ func TestTheTestsRunInAHomeOfTheirOwn(t *testing.T) { testhome.Check(t) }
 func threeCopyTargets() []domain.Target {
 	return []domain.Target{
 		{Name: "claude", Kind: domain.KindCopy},
-		{Name: "opencode", Kind: domain.KindCopy},
-		{Name: "codex", Kind: domain.KindCopy},
+		{Name: "beta", Kind: domain.KindCopy},
+		{Name: "gamma", Kind: domain.KindCopy},
 	}
 }
 
 // fourTargets adds the package target, as the backend's own catalog does.
 func fourTargets() []domain.Target {
-	return append(threeCopyTargets(), domain.Target{Name: "pi", Kind: domain.KindPackage})
+	return append(threeCopyTargets(), domain.Target{Name: "delta", Kind: domain.KindPackage})
 }
 
 func targetNames(targets []domain.Target) string {

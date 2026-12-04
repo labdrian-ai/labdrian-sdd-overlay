@@ -83,7 +83,6 @@ func makeFixture(t *testing.T) fixtureRepo {
 		"unresolved-command-skill": "---\nname: unresolved-command-skill\n---\n" + fence + "sh\ndefinitely-missing-command present.go\n" + fence + "\n",
 	} {
 		writeAt(t, root, ".claude/skills/"+id+"/SKILL.md", content, 0o644)
-		writeAt(t, root, ".agents/skills/"+id+"/SKILL.md", content, 0o644)
 	}
 	runGit(t, root, "add", "-A")
 	runGit(t, root, "commit", "-q", "-m", "initial fixture")

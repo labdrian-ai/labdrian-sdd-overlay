@@ -34,9 +34,9 @@ func TestDocsDescribeTheSkillsLockAndTheBusyExit(t *testing.T) {
 	overlay := overlaytest.ScriptText(t)
 	// Each document's own description of the skills verbs, not the rest of the text.
 	sections := map[string]string{
-		"README":  docSection(t, string(readme), "overlay skills <verb>\n", "overlay shaper <verb>\n"),
+		"README":  docSection(t, string(readme), "overlay skills <verb>\n", "overlay roles <verb>\n"),
 		"usage()": docSection(t, captureUsage(t), "  engine skills <verb>", "  engine skills guard-hook\n"),
-		"help":    docSection(t, overlay, "  skills <verb>                    Forward", "  shaper <verb>                    Forward"),
+		"help":    docSection(t, overlay, "  skills <verb>                    Forward", "  roles <verb>                     Forward"),
 	}
 	for name, text := range sections {
 		for _, want := range []string{
@@ -56,7 +56,7 @@ func TestDocsDescribeTheSkillsLockAndTheBusyExit(t *testing.T) {
 			// Two locks can each be waited for, so the wait can be twice the bound.
 			"twice the lock bound",
 			// What install does with what it does not own, and adopt.
-			".agents/skills",
+			".claude/skills",
 			"only what it installed",
 			"hand-edited",
 			"skills adopt",

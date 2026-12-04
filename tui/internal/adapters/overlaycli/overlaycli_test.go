@@ -29,15 +29,15 @@ func writeScriptBackend(t *testing.T, root, body string) {
 // the TUI would come to act on a target nobody chose.
 func TestParseTargets(t *testing.T) {
 	t.Run("parses name and kind per line, preserving the backend order", func(t *testing.T) {
-		got, err := parseTargets("claude\tcopy\nopencode\tcopy\ncodex\tcopy\npi\tpackage\n")
+		got, err := parseTargets("claude\tcopy\nbeta\tcopy\ngamma\tcopy\ndelta\tpackage\n")
 		if err != nil {
 			t.Fatalf("parseTargets: unexpected error: %v", err)
 		}
 		want := []domain.Target{
 			{Name: "claude", Kind: domain.KindCopy},
-			{Name: "opencode", Kind: domain.KindCopy},
-			{Name: "codex", Kind: domain.KindCopy},
-			{Name: "pi", Kind: domain.KindPackage},
+			{Name: "beta", Kind: domain.KindCopy},
+			{Name: "gamma", Kind: domain.KindCopy},
+			{Name: "delta", Kind: domain.KindPackage},
 		}
 		if len(got) != len(want) {
 			t.Fatalf("parseTargets = %+v, want %+v", got, want)
@@ -79,7 +79,7 @@ func TestParseTargets(t *testing.T) {
 		{"a line with an empty kind", "claude\t\n", "claude"},
 		{"a line with an empty name", "\tcopy\n", "name"},
 		{"a line with a third column", "claude\tcopy\textra\n", "claude"},
-		{"a blank line between targets", "claude\tcopy\n\npi\tpackage\n", "line 2"},
+		{"a blank line between targets", "claude\tcopy\n\ndelta\tpackage\n", "line 2"},
 		{"the same target twice", "claude\tcopy\nclaude\tcopy\n", "claude"},
 		{"spaces instead of a tab", "claude copy\n", "claude copy"},
 	}
@@ -105,14 +105,14 @@ func TestParseTargets(t *testing.T) {
 func TestOverlayCLI_Targets_AsksTheBackendFromTheRepoRoot(t *testing.T) {
 	root := t.TempDir()
 	recorder := filepath.Join(root, "invoked.log")
-	writeStubBackend(t, root, recorder, "claude\tcopy\npi\tpackage", 0)
+	writeStubBackend(t, root, recorder, "claude\tcopy\ndelta\tpackage", 0)
 
 	got, err := New(root).Targets()
 	if err != nil {
 		t.Fatalf("Targets: unexpected error: %v", err)
 	}
-	if len(got) != 2 || got[0] != (domain.Target{Name: "claude", Kind: domain.KindCopy}) || got[1] != (domain.Target{Name: "pi", Kind: domain.KindPackage}) {
-		t.Fatalf("Targets = %+v, want [claude copy, pi package]", got)
+	if len(got) != 2 || got[0] != (domain.Target{Name: "claude", Kind: domain.KindCopy}) || got[1] != (domain.Target{Name: "delta", Kind: domain.KindPackage}) {
+		t.Fatalf("Targets = %+v, want [claude copy, delta package]", got)
 	}
 
 	data, err := os.ReadFile(recorder)

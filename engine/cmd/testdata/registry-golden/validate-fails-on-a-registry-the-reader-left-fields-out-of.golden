@@ -19,10 +19,10 @@ error: skills: the registry has fields this program does not read, and validate 
 $ skills list
 exit: 0
 --- stdout ---
-alpha	custom	overlay-only	claude,opencode
-beta	core	vendor-merge	claude,opencode,codex,pi
+alpha	custom	overlay-only	claude
+beta	core	vendor-merge	claude
 ext-one	external	overlay-only	claude
-tidy-notes	custom	overlay-only	claude,pi
+tidy-notes	custom	overlay-only	claude
 --- stderr ---
 warning: registry fields left unread: line 1: unknown top-level key "extra"
 
@@ -31,6 +31,6 @@ $ skills validate --source-root <WORLD>/skills
 exit: 1
 --- stdout ---
 --- stderr ---
-warning: registry fields left unread: line 29: unknown key "phase" in lifecycle (and 1 more)
-error: skills: the registry has fields this program does not read, and validate cannot vouch for a registry it read in part: line 29: unknown key "phase" in lifecycle (and 1 more)
+warning: registry fields left unread: line 25: unknown key "phase" in lifecycle (and 1 more)
+error: skills: the registry has fields this program does not read, and validate cannot vouch for a registry it read in part: line 25: unknown key "phase" in lifecycle (and 1 more)
 

@@ -62,8 +62,8 @@ func routedReviewVerbs(t *testing.T) []string {
 			return false
 		})
 	}
-	if len(verbs) < 13 {
-		t.Fatalf("found %d routed review verbs (%v), fewer than 13: the parse found nothing it should", len(verbs), verbs)
+	if len(verbs) < 12 {
+		t.Fatalf("found %d routed review verbs (%v), fewer than 12: the parse found nothing it should", len(verbs), verbs)
 	}
 	return verbs
 }
@@ -139,7 +139,7 @@ func TestWrapperUsageOfReviewCISaysWhatTheEngineUsageSays(t *testing.T) {
 	var out bytes.Buffer
 	usage(&out)
 	flatEngine := strings.Join(strings.Fields(out.String()), " ")
-	flat := docSection(t, readRepositoryFile(t, "bin/lib/usage.sh"), "ci --landing", "findings --feature")
+	flat := docSection(t, readRepositoryFile(t, "bin/lib/usage.sh"), "ci --landing", "stop-hook")
 	for _, pair := range []struct{ engine, inWrapper string }{
 		{"engine review ci --landing <rev> --head <rev> [--cwd <repo>]", "ci --landing REV --head REV [--cwd REPO]"},
 		{"says whether the repository has no CI for the commit a delivery landed", "say whether the repository has no CI for the commit a delivery landed"},
@@ -162,7 +162,7 @@ func TestWrapperUsageOfReviewCISaysWhatTheEngineUsageSays(t *testing.T) {
 // The review ci entry of the README says the signature, the line it prints, that the tree is read and not the
 // working tree, that the closure does not apply on a refusal, and the exits.
 func TestReadmeCIEntrySaysWhatTheEngineUsageSays(t *testing.T) {
-	flat := docSection(t, readRepositoryFile(t, "README.md"), "ci --landing <rev>", "findings --feature")
+	flat := docSection(t, readRepositoryFile(t, "README.md"), "ci --landing <rev>", "stop-hook")
 	for _, want := range []string{
 		"ci --landing <rev> --head <rev> [--cwd <repo>]",
 		"CI: none configured",

@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// The CI markers and the refusals of `review ci` (labdrian-orchestrator-opencode T46, S3 L123): the engine, not the foreman,
+// The CI markers and the refusals of `review ci` (labdrian-orchestrator-opencode T46, S3 L123): the engine, not the main session,
 // establishes that a repository has no CI. The list is closed: a provider outside it is added here, with a test, when it
 // appears.
 var (

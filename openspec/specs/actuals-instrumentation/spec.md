@@ -6,7 +6,7 @@ Defines the actuals-record measurement contract for agent-orchestrated SDD deliv
 
 ## Retired Requirements
 
-R-009, R-010, R-011 and R-012 were retired on 2026-10-22 by owner decision OD2 (`docs/architecture/role-design/per-role-estimation-skill.md`, section 8), together with their gate subtests and the review-slice worked-example pin. Reason: the rewritten `sdd-time-estimation` no longer carries the compute-hour calibration, the delivery-window formula or the Actuals and Calibration output (the design marks them DROP, section 1), and R-019 froze the three compute-time fields, so there is no data to calibrate against. The ids are not reused. R-001/R-002 and R-013 stay in force; the R-001/R-002 gate now pins the rewritten Hard Rules, which also bind the shaper's `low_minutes`/`high_minutes` to agent-compute-time only.
+R-009, R-010, R-011 and R-012 were retired on 2026-10-22 by owner decision OD2 (`docs/architecture/role-design/per-role-estimation-skill.md`, section 8), together with their gate subtests and the review-slice worked-example pin. Reason: the rewritten `sdd-time-estimation` no longer carries the compute-hour calibration, the delivery-window formula or the Actuals and Calibration output (the design marks them DROP, section 1), and R-019 froze the three compute-time fields, so there is no data to calibrate against. The ids are not reused. R-001/R-002 and R-013 stay in force; the R-001/R-002 gate now pins the rewritten Hard Rules, which also bind the `low_minutes`/`high_minutes` to agent-compute-time only.
 
 ## Requirements
 
@@ -117,7 +117,7 @@ Identification MUST NOT fall back to scanning which commits touched the change's
 
 WHEN a change is delivered as chained slices, the recorded anchor MUST be the last slice to land. A tree hash MUST be used to **verify** a commit, never to **discover** one, because trees are not unique across commits — a content-preserving merge reproduces its parent's tree. WHEN a tree hash is all that is available and more than one commit on the default branch carries it, the anchor is ambiguous: t1 MUST be omitted and the ambiguity disclosed, never resolved by position.
 
-closure-feedback (no new actor) MUST derive both anchors from Engram and git alone — no hooks, portable to Claude Code, OpenCode and Codex — and MUST record both in `variance_vs_plan` AND in an archive-report "Cycle timestamps" section (t0: observation id, topic key, `created_at`, and whether it is the primary or fallback source; t1: commit SHA, timestamp, and resolution path, including whether an owner override was recorded). WHEN neither t0 nor t1 resolves, `total_wall_clock_hours` MUST be omitted, never estimated.
+closure-feedback (no new actor) MUST derive both anchors from Engram and git alone — no hooks, usable from Claude Code — and MUST record both in `variance_vs_plan` AND in an archive-report "Cycle timestamps" section (t0: observation id, topic key, `created_at`, and whether it is the primary or fallback source; t1: commit SHA, timestamp, and resolution path, including whether an owner override was recorded). WHEN neither t0 nor t1 resolves, `total_wall_clock_hours` MUST be omitted, never estimated.
 
 #### Scenario: Anchors resolve and are legible in both stores
 

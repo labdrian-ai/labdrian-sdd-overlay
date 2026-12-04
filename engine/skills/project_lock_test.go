@@ -24,7 +24,6 @@ func sampleLockUnsorted() ProjectLock {
 				Revision:   1,
 				Targets: []string{
 					".claude/skills/zeta-skill/SKILL.md",
-					".agents/skills/zeta-skill/SKILL.md",
 				},
 			},
 			{
@@ -35,7 +34,6 @@ func sampleLockUnsorted() ProjectLock {
 				Revision:   1,
 				Targets: []string{
 					".claude/skills/alpha-skill/SKILL.md",
-					".agents/skills/alpha-skill/SKILL.md",
 				},
 			},
 		},
@@ -961,8 +959,8 @@ func (f fakeDirEntry) Info() (fs.FileInfo, error) { return nil, fs.ErrNotExist }
 // so that a real file exists where the injected map has none — that is what
 // proves EvaluateOwnership never falls back to os.ReadFile/os.ReadDir. Those
 // writes are safe because t.TempDir() is a fresh per-test directory the
-// testing package removes afterwards: never $HOME, never .claude/skills,
-// .agents/skills, .pi or skills-lock.json.
+// testing package removes afterwards: never $HOME, .claude/skills or
+// skills-lock.json.
 func fakeFS(files map[string]string) (func(string) ([]byte, error), func(string) ([]fs.DirEntry, error)) {
 	readFile := func(p string) ([]byte, error) {
 		content, ok := files[p]
@@ -1002,7 +1000,6 @@ func ownershipEntry(sha string) ProjectLockEntry {
 		Revision:   1,
 		Targets: []string{
 			".claude/skills/probe-skill/SKILL.md",
-			".agents/skills/probe-skill/SKILL.md",
 		},
 	}
 }
@@ -1019,7 +1016,6 @@ func TestEvaluateOwnership_AgentOwnedWhenEveryTargetMatches(t *testing.T) {
 	root := t.TempDir()
 	readFile, readDir := fakeFS(ownershipFiles(root, map[string]string{
 		".claude/skills/probe-skill/SKILL.md": ownershipSkillBody,
-		".agents/skills/probe-skill/SKILL.md": ownershipSkillBody,
 	}))
 	got := EvaluateOwnership(root, ownershipEntry(HashSkill([]byte(ownershipSkillBody))), readFile, readDir, identityResolver)
 	if !got.AgentOwned {
@@ -1034,7 +1030,6 @@ func TestEvaluateOwnership_HashMismatch(t *testing.T) {
 	root := t.TempDir()
 	readFile, readDir := fakeFS(ownershipFiles(root, map[string]string{
 		".claude/skills/probe-skill/SKILL.md": ownershipSkillBody + "human edit\n",
-		".agents/skills/probe-skill/SKILL.md": ownershipSkillBody,
 	}))
 	got := EvaluateOwnership(root, ownershipEntry(HashSkill([]byte(ownershipSkillBody))), readFile, readDir, identityResolver)
 	if got.AgentOwned {
@@ -1047,9 +1042,7 @@ func TestEvaluateOwnership_HashMismatch(t *testing.T) {
 
 func TestEvaluateOwnership_Missing(t *testing.T) {
 	root := t.TempDir()
-	readFile, readDir := fakeFS(ownershipFiles(root, map[string]string{
-		".agents/skills/probe-skill/SKILL.md": ownershipSkillBody,
-	}))
+	readFile, readDir := fakeFS(ownershipFiles(root, map[string]string{}))
 	got := EvaluateOwnership(root, ownershipEntry(HashSkill([]byte(ownershipSkillBody))), readFile, readDir, identityResolver)
 	if got.AgentOwned {
 		t.Errorf("expected human-owned on a missing target, got %+v", got)
@@ -1064,7 +1057,6 @@ func TestEvaluateOwnership_ExtraEntry(t *testing.T) {
 	readFile, readDir := fakeFS(ownershipFiles(root, map[string]string{
 		".claude/skills/probe-skill/SKILL.md":  ownershipSkillBody,
 		".claude/skills/probe-skill/README.md": "human note\n",
-		".agents/skills/probe-skill/SKILL.md":  ownershipSkillBody,
 	}))
 	got := EvaluateOwnership(root, ownershipEntry(HashSkill([]byte(ownershipSkillBody))), readFile, readDir, identityResolver)
 	if got.AgentOwned {
@@ -1094,9 +1086,7 @@ func TestEvaluateOwnership_ReportsFirstFailingReasonOnly(t *testing.T) {
 	// The first target is missing and the second mismatches; only the first
 	// failing reason is reported (design.md, "Ownership by hash"), never a list.
 	root := t.TempDir()
-	readFile, readDir := fakeFS(ownershipFiles(root, map[string]string{
-		".agents/skills/probe-skill/SKILL.md": ownershipSkillBody + "drift\n",
-	}))
+	readFile, readDir := fakeFS(ownershipFiles(root, map[string]string{}))
 	got := EvaluateOwnership(root, ownershipEntry(HashSkill([]byte(ownershipSkillBody))), readFile, readDir, identityResolver)
 	if got.Reason != "missing .claude/skills/probe-skill/SKILL.md" {
 		t.Errorf("Reason = %q, want only the first failing reason %q", got.Reason, "missing .claude/skills/probe-skill/SKILL.md")
@@ -1132,7 +1122,6 @@ func TestEvaluateOwnership_UnreadableTargetDirectoryIsHumanOwned(t *testing.T) {
 	root := t.TempDir()
 	files := ownershipFiles(root, map[string]string{
 		".claude/skills/probe-skill/SKILL.md": ownershipSkillBody,
-		".agents/skills/probe-skill/SKILL.md": ownershipSkillBody,
 	})
 	readFile, _ := fakeFS(files)
 	readDir := func(string) ([]fs.DirEntry, error) { return nil, fs.ErrPermission }
@@ -1286,7 +1275,6 @@ func TestEvaluateOwnership_SymlinkedRootStaysAgentOwned(t *testing.T) {
 
 	readFile, readDir := fakeFS(ownershipFiles(realRoot, map[string]string{
 		".claude/skills/probe-skill/SKILL.md": ownershipSkillBody,
-		".agents/skills/probe-skill/SKILL.md": ownershipSkillBody,
 	}))
 	// Reads still go to the lexical path under root; the fake FS is keyed on
 	// the real root, so map both through the resolver for the read side too.
@@ -1353,7 +1341,6 @@ func TestEvaluateOwnership_NilResolverIsHumanOwned(t *testing.T) {
 	root := t.TempDir()
 	readFile, readDir, seen := recordingFS(ownershipFiles(root, map[string]string{
 		".claude/skills/probe-skill/SKILL.md": ownershipSkillBody,
-		".agents/skills/probe-skill/SKILL.md": ownershipSkillBody,
 	}))
 	got := EvaluateOwnership(root, ownershipEntry(HashSkill([]byte(ownershipSkillBody))), readFile, readDir, nil)
 	if got.AgentOwned {

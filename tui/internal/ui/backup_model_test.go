@@ -108,19 +108,19 @@ func TestRestore_QuitWorksWhileTheLookupIsInFlight(t *testing.T) {
 // in order; the confirm screen carries its text, and its targets are the ones
 // the run goes against.
 func TestRestore_PutsTheSelectedCopyTargetsToThePlannerAndShowsWhatItSays(t *testing.T) {
-	restore := &fakeRestore{backed: []string{"claude", "opencode"}}
+	restore := &fakeRestore{backed: []string{"claude", "beta"}}
 	m := enterRestore(t, newLoadedModel(t, &fakeCatalog{targets: threeCopyTargets()}, restore))
 
-	if len(restore.asked) != 1 || strings.Join(restore.asked[0], ",") != "claude,opencode,codex" {
+	if len(restore.asked) != 1 || strings.Join(restore.asked[0], ",") != "claude,beta,gamma" {
 		t.Errorf("the planner was asked %q, want one question about each selected target, in order", restore.asked)
 	}
 	if m.scr != screenConfirm {
 		t.Fatalf("restore with a backup available should reach the confirm screen, got %v", m.scr)
 	}
-	if got := targetNames(m.pendingTargets); got != "claude, opencode" {
+	if got := targetNames(m.pendingTargets); got != "claude, beta" {
 		t.Errorf("restore will run against %q, want the targets the planner vouched for", got)
 	}
-	if rendered := stripANSI(m.View()); !strings.Contains(rendered, "BACKUPS FOR: claude, opencode") {
+	if rendered := stripANSI(m.View()); !strings.Contains(rendered, "BACKUPS FOR: claude, beta") {
 		t.Errorf("the confirm screen should show the planner's text, got:\n%s", rendered)
 	}
 }

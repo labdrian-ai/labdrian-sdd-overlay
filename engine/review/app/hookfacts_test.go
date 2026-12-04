@@ -39,16 +39,6 @@ func answeredIn(t *testing.T, store *fakeResults, feature, base, head string, n 
 	return putIn(store, feature, review.SweeperName(c, n), file)
 }
 
-func polishedIn(t *testing.T, store *fakeResults, feature string, n int) string {
-	t.Helper()
-	c := candidateFor(t, baseSHA, headSHA)
-	file, err := review.EncodePolisher(c, []byte(`{"findings":[]}`))
-	if err != nil {
-		t.Fatalf("setup: %v", err)
-	}
-	return putIn(store, feature, review.PolisherName(c, n), file)
-}
-
 // listings is the listing of each feature, in the order given.
 // It is generic so that the unexported listing type is never named here.
 func listings[T any](t *testing.T, store *fakeResults, listing func(string, []string) T, features ...string) []T {
@@ -126,26 +116,13 @@ func TestFactsOfAnyFeatureAnswersAFiredSweepOnlyFromTheFeatureOfTheSweep(t *test
 	}
 }
 
-func TestFactsOfAnyFeatureCountsAPolisherRecordOfAFeatureThatHasNoSweep(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
-	g.paths = []string{"engine/a.go"}
-	g.declares(headSHA, "3")
-	sweptIn(t, store, "first", 1)
-	polishedIn(t, store, "second", 1)
-
-	facts, _, err := factsOf(t, g, store, headSHA, "first", "second")
-
-	if err != nil || !facts.Polished {
-		t.Errorf("Polished, err = %v, %v; want true, nil", facts.Polished, err)
-	}
-}
-
 func TestFactsOfAnyFeatureMakesACommitASweepCommitWhenASweeperRecordOfAnyFeatureNamesIt(t *testing.T) {
 	g, store := newFakeGit(), newFakeResults()
 	g.paths = []string{"engine/a.go"}
 	g.parents[otherSHA] = headSHA
-	g.messages[otherSHA] = "chore(sweep): remove dead code\n\nRisk: none"
-	g.trailers[g.messages[otherSHA]] = []review.Trailer{{Key: "Risk", Value: "none"}}
+	g.declares(otherSHA, "3")
+	g.messages[otherSHA] = "chore(sweep): remove dead code\n\nRisk: 3"
+	g.trailers[g.messages[otherSHA]] = []review.Trailer{{Key: "Risk", Value: "3"}}
 	store.put("first", "x.json", []byte("{}"))
 	sweep := sweptIn(t, store, "second", 1)
 	commit := otherSHA
@@ -181,8 +158,8 @@ func TestFactsOfAnyFeatureCountsARecordThatDoesNotDecodeOrHoldAsAbsent(t *testin
 }
 
 func TestFactsOfAnyFeatureReadsNoRecordOfAPassiveCommit(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
-	g.paths = []string{"odd/tasks/own-rdd.md"}
+	g, store := newFakeGitNone(), newFakeResults()
+	g.paths = []string{"engine/a.go"}
 	sweptIn(t, store, "first", 1)
 
 	facts, _, err := factsOf(t, g, store, headSHA, "first")

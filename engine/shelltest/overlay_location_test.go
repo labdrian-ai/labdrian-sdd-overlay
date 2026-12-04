@@ -93,7 +93,7 @@ func waysToRunTheScript(t *testing.T) []aWayToRun {
 	}
 }
 
-const theCatalog = "claude\tcopy\nopencode\tcopy\ncodex\tcopy\npi\tpackage\n"
+const theCatalog = "claude\tcopy\n"
 
 func TestTheScriptRunsWhereverItIsRunFromAndWhateverItIsCalled(t *testing.T) {
 	overlaytest.RequireBash(t)

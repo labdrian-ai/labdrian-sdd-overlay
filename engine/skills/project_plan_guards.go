@@ -71,8 +71,8 @@ type writeGuard struct {
 // an absolute path under the root, proving containment in BOTH steps: the lexical
 // guard (resolveTarget — no empty, absolute or ".."-carrying target, nothing
 // naming root itself) and then the resolved guard (pathguard.ResolvedWithinRootUsing,
-// which refuses a destination reached through a symlinked `.claude` or
-// `.agents` pointing out of the project). It also applies decision (f): no
+// which refuses a destination reached through a symlinked `.claude`
+// pointing out of the project). It also applies decision (f): no
 // destination under <root>/skills/.
 //
 // It returns the absolute destination AND its RESOLVED, cleaned form, so the
@@ -176,8 +176,7 @@ func checkFrontmatterAllowlist(verb, frontmatter string) error {
 
 // checkSkillID applies design.md's Identity rules to the skill id taken from the frontmatter name:
 // non-empty, matching slugRe, and already normalized (NormalizeSlug is the single definition, so
-// this also bounds the id at 48 bytes with no consecutive, leading or trailing hyphens — which
-// satisfies Pi's name rule).
+// this also bounds the id at 48 bytes with no consecutive, leading or trailing hyphens).
 func checkSkillID(verb, id string) error {
 	if id == "" {
 		return fmt.Errorf("%s: the draft frontmatter declares no name, so the skill id is empty", verb)

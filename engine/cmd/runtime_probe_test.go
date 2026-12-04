@@ -104,8 +104,6 @@ func probeFixture(t *testing.T) (home, path string) {
 		{".engram", "engram.db"},
 		{".labdrian-overlay", "longterm-mem-registration.json"},
 		{".claude", ".credentials.json"},
-		{".codex", "auth.json"},
-		{".pi", "agent", "auth.json"},
 	} {
 		p := filepath.Join(append([]string{home}, rel...)...)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -133,7 +131,7 @@ func TestRuntimeProbeDefaultsToAllTargetsAndReportsPresenceOnly(t *testing.T) {
 	if rep.Version != 1 {
 		t.Errorf("version = %d, want 1", rep.Version)
 	}
-	want := []string{"credentials:claude-code", "credentials:codex", "credentials:pi", "memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review"}
+	want := []string{"credentials:claude-code", "memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review"}
 	if got := names(rep.Observations); !reflect.DeepEqual(got, want) {
 		t.Fatalf("capabilities = %v, want %v", got, want)
 	}
@@ -158,7 +156,7 @@ func TestRuntimeProbeDefaultsToAllTargetsAndReportsPresenceOnly(t *testing.T) {
 
 func TestRuntimeProbeTargetSelectsTheCredentialsSignalAndKeepsTheOthers(t *testing.T) {
 	home, path := probeFixture(t)
-	for target, credentials := range map[string]string{"claude": "credentials:claude-code", "codex": "credentials:codex", "pi": "credentials:pi"} {
+	for target, credentials := range map[string]string{"claude": "credentials:claude-code"} {
 		rep := decodeProbe(t, runProbeTest(home, path, "--target", target))
 		want := []string{credentials, "memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review"}
 		if got := names(rep.Observations); !reflect.DeepEqual(got, want) {
@@ -190,13 +188,13 @@ func TestRuntimeProbeRefusals(t *testing.T) {
 		code int
 		want string
 	}{
-		"unknown target value":        {[]string{"--target", "bogus"}, 2, `unknown target "bogus"`},
-		"opencode has no credentials": {[]string{"--target", "opencode"}, 2, `unknown target "opencode"`},
-		"empty target value":          {[]string{"--target", ""}, 2, "unknown target"},
-		"unknown flag":                {[]string{"--bogus"}, 1, `unknown flag "--bogus"`},
-		"capabilities flag":           {[]string{"--config-root", "x"}, 1, "unknown flag"},
-		"target without value":        {[]string{"--target"}, 1, "--target requires a value"},
-		"positional argument":         {[]string{"claude"}, 1, `unexpected argument "claude"`},
+		"unknown target value":               {[]string{"--target", "bogus"}, 2, `unknown target "bogus"`},
+		"another runtime has no credentials": {[]string{"--target", "cursor"}, 2, `unknown target "cursor"`},
+		"empty target value":                 {[]string{"--target", ""}, 2, "unknown target"},
+		"unknown flag":                       {[]string{"--bogus"}, 1, `unknown flag "--bogus"`},
+		"capabilities flag":                  {[]string{"--config-root", "x"}, 1, "unknown flag"},
+		"target without value":               {[]string{"--target"}, 1, "--target requires a value"},
+		"positional argument":                {[]string{"claude"}, 1, `unexpected argument "claude"`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := runProbeTest(home, path, tc.args...)
@@ -209,9 +207,9 @@ func TestRuntimeProbeRefusals(t *testing.T) {
 
 func TestRuntimeProbeTakesTheLastOfARepeatedTargetAndTrimsIt(t *testing.T) {
 	home, path := probeFixture(t)
-	rep := decodeProbe(t, runProbeTest(home, path, "--target", "codex", "--target", " pi "))
-	if got := names(rep.Observations)[0]; got != "credentials:pi" {
-		t.Errorf("first capability = %q, want credentials:pi (the last --target, trimmed)", got)
+	rep := decodeProbe(t, runProbeTest(home, path, "--target", "all", "--target", " claude "))
+	if got := names(rep.Observations)[0]; got != "credentials:claude-code" {
+		t.Errorf("first capability = %q, want credentials:claude-code (the last --target, trimmed)", got)
 	}
 }
 
@@ -249,7 +247,7 @@ func TestRuntimeProbeIsDispatchedFromTheRuntimeVerb(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var out, errBuf bytes.Buffer
 			code := -1
-			runRuntimeCore(tc.deps, noPi(), noGit(), []string{"probe", "--target", "pi"}, &out, &errBuf, func(c int) {
+			runRuntimeCore(tc.deps, []string{"probe", "--target", "claude"}, &out, &errBuf, func(c int) {
 				if code == -1 {
 					code = c
 				}
@@ -258,12 +256,12 @@ func TestRuntimeProbeIsDispatchedFromTheRuntimeVerb(t *testing.T) {
 				t.Fatalf("code=%d stderr=%q, want exit 0", code, errBuf.String())
 			}
 			rep := decodeProbe(t, probeRun{stdout: out.String(), stderr: errBuf.String()})
-			if got := names(rep.Observations)[0]; got != "credentials:pi" {
-				t.Errorf("first capability = %q, want credentials:pi", got)
+			if got := names(rep.Observations)[0]; got != "credentials:claude-code" {
+				t.Errorf("first capability = %q, want credentials:claude-code", got)
 			}
 			for _, o := range rep.Observations {
-				if o.Capability == "credentials:pi" && o.Status != tc.want {
-					t.Errorf("credentials:pi = %+v, want %s", o, tc.want)
+				if o.Capability == "credentials:claude-code" && o.Status != tc.want {
+					t.Errorf("credentials:claude-code = %+v, want %s", o, tc.want)
 				}
 			}
 		})
@@ -273,7 +271,7 @@ func TestRuntimeProbeIsDispatchedFromTheRuntimeVerb(t *testing.T) {
 func TestUsageDocumentsRuntimeProbe(t *testing.T) {
 	usageText := captureUsage(t)
 	for _, want := range []string{
-		"engine runtime probe [--target claude|codex|pi|all]",
+		"engine runtime probe [--target claude|all]",
 		"(stat only)",
 		"whether the project's procedural skills lock can be read",
 		"never opens another file",
@@ -287,7 +285,7 @@ func TestUsageDocumentsRuntimeProbe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"runtime probe [--target claude|codex|pi|all]", "never opens, reads, hashes, or prints the contents", "the one file it reads, through the same reader session start uses"} {
+	for _, want := range []string{"runtime probe [--target claude|all]", "never opens, reads, hashes, or prints the contents", "the one file it reads, through the same reader session start uses"} {
 		if !strings.Contains(string(readme), want) {
 			t.Errorf("README does not contain %q", want)
 		}

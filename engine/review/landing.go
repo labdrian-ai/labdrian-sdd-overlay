@@ -14,8 +14,8 @@ var (
 	ErrNotAMerge = errors.New("review: the commit is not the merge of a pull request")
 	// ErrMergeBase is a pair of commits that do not have exactly one merge base.
 	ErrMergeBase = errors.New("review: the commits do not have exactly one merge base")
-	// ErrNoFeatureClears is a merge none of whose feature documents has a chain of reviews that clears it.
-	ErrNoFeatureClears = errors.New("review: no feature document the merge changes clears it")
+	// ErrNoFeatureClears is a merge none of whose works has a chain of reviews that clears it.
+	ErrNoFeatureClears = errors.New("review: no work the merge changes clears it")
 	// ErrTreeMoved is a merge that lands another tree than the one of the reviewed head.
 	ErrTreeMoved = errors.New("review: the merge does not land the tree of the reviewed head")
 )
@@ -58,23 +58,24 @@ func OneMergeBase(first, head string, bases []string) (string, error) {
 }
 
 const (
-	featureDocumentDir = "odd/tasks/"
-	featureDocumentExt = ".md"
+	// WorksDir is the directory of the plans of the repository: one directory per work, which is a feature of the review.
+	WorksDir     = "docs/playbook/works"
+	workSpecName = "spec.md"
 )
 
-// FeaturesOf names the features of a change: the <f> of every path odd/tasks/<f>.md that sits directly under odd/tasks/,
-// in the order of paths, each once. A name CheckFeature refuses is refused with "odd/tasks/<f>.md: " and its error,
-// which wraps ErrInvalidFeature. Paths that are not a feature document are not features.
+// FeaturesOf names the features of a change: the <work> of every path docs/playbook/works/<work>/spec.md, in the order
+// of paths, each once. A name CheckFeature refuses is refused with "docs/playbook/works/<work>/spec.md: " and its error,
+// which wraps ErrInvalidFeature. Paths that are not the spec of a work are not features.
 func FeaturesOf(paths []string) ([]string, error) {
 	var features []string
 	seen := map[string]bool{}
 	for _, p := range paths {
-		rest, ok := strings.CutPrefix(p, featureDocumentDir)
-		if !ok || strings.Contains(rest, "/") {
+		rest, ok := strings.CutPrefix(p, WorksDir+"/")
+		if !ok {
 			continue
 		}
-		name, ok := strings.CutSuffix(rest, featureDocumentExt)
-		if !ok {
+		name, ok := strings.CutSuffix(rest, "/"+workSpecName)
+		if !ok || strings.Contains(name, "/") {
 			continue
 		}
 		if err := CheckFeature(name); err != nil {
@@ -101,7 +102,7 @@ func NoFeatureClears(base, head string, features []string, reasons []error) erro
 		told[i] = f + ": " + reason
 	}
 	return &landingRefusal{
-		text:     fmt.Sprintf("no feature document the merge changes clears %s..%s: %s", base, head, strings.Join(told, "; ")),
+		text:     fmt.Sprintf("no work the merge changes clears %s..%s: %s", base, head, strings.Join(told, "; ")),
 		sentinel: ErrNoFeatureClears,
 	}
 }

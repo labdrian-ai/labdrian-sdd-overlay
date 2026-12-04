@@ -1,7 +1,7 @@
 package main
 
 // runtime capabilities: 'runtime capabilities [--target
-// claude|codex|pi|opencode|all]'. It prints, as JSON, what each runtime
+// claude|all]'. It prints, as JSON, what each runtime
 // adapter declares it supports (engine/capability): one claim per capability,
 // with the tests that prove it or the limit that bounds it.
 //

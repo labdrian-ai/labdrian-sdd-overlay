@@ -20,7 +20,7 @@ import (
 
 // routedRow holds what the routing says of one manifest row.
 type routedRow struct {
-	Route   string            // "skill", "agent", "opencode-agent", or "codex-agent"
+	Route   string            // "skill", "agent", "mcp" or "non-deployable"
 	RepoSrc string            // absolute repo source path
 	Targets map[string]string // target_name -> absolute dest path
 }
@@ -42,18 +42,14 @@ func callManifestRoutes(t *testing.T, engine, overlayDir, home, manifestContent,
 	}
 
 	skills := map[string]string{
-		"claude":   filepath.Join(home, ".claude", "skills"),
-		"opencode": filepath.Join(home, ".config", "opencode", "skills"),
-		"codex":    filepath.Join(home, ".codex", "skills"),
+		"claude": filepath.Join(home, ".claude", "skills"),
 	}
 	agents := map[string]string{
-		"claude":   filepath.Join(home, ".claude", "agents"),
-		"opencode": filepath.Join(home, ".config", "opencode", "agents"),
-		"codex":    filepath.Join(home, ".codex", "agents"),
+		"claude": filepath.Join(home, ".claude", "agents"),
 	}
 	result := routedRow{Targets: map[string]string{}}
 	found := false
-	for _, target := range []string{"claude", "opencode", "codex"} {
+	for _, target := range []string{"claude"} {
 		args := []string{"manifest", "routes", "--overlay-root", overlayDir, "--manifest", manifestFile,
 			"--target", target, "--skills-root", skills[target]}
 		if root, ok := agents[target]; ok {
@@ -91,12 +87,10 @@ func callManifestRoutes(t *testing.T, engine, overlayDir, home, manifestContent,
 }
 
 // fixtureManifest contains rows used by unit tests: a legacy skill row,
-// the GADU skill row, the GADU agent row, and the agent of Codex of a role.
+// the GADU skill row and the GADU agent row.
 const fixtureManifest = `go-testing/SKILL.md   managed
 gadu-operator/SKILL.md   custom
 GADU.md   custom   agent
-opencode/agents/GADU.md   custom   opencode-agent
-codex/agents/builder.toml   custom   codex-agent
 `
 
 // mcpFixtureManifest extends fixtureManifest with the longterm-mem mcp
@@ -117,8 +111,7 @@ const unrecognizedRouteLongtermMemFixture = fixtureManifest + "longterm-mem/inte
 
 // TestManifestRoutes_LegacySkillRow pins the back-compat invariant (D2):
 // a bare two-column skill row resolves to route=skill, skills/ repo source,
-// and the skills destination paths of Claude and Codex; OpenCode reads
-// ~/.claude/skills, so a skill row has no destination for it (S13).
+// and the skills destination path of Claude.
 func TestManifestRoutes_LegacySkillRow(t *testing.T) {
 	engine := enginetest.Binary(t)
 	overlayDir := t.TempDir()
@@ -135,14 +128,11 @@ func TestManifestRoutes_LegacySkillRow(t *testing.T) {
 	if !strings.HasSuffix(got.RepoSrc, "skills/go-testing/SKILL.md") {
 		t.Errorf("RepoSrc %q: want suffix skills/go-testing/SKILL.md", got.RepoSrc)
 	}
-	// Exactly 2 skills targets (claude, codex), no agent targets, none for opencode
-	if len(got.Targets) != 2 {
-		t.Errorf("expected 2 targets, got %d: %v", len(got.Targets), got.Targets)
+	// Exactly one skills target, claude, and no agent target
+	if len(got.Targets) != 1 {
+		t.Errorf("expected 1 target, got %d: %v", len(got.Targets), got.Targets)
 	}
-	if dest, ok := got.Targets["opencode"]; ok {
-		t.Errorf("opencode must have no destination for a skill row, got %q", dest)
-	}
-	for _, tname := range []string{"claude", "codex"} {
+	for _, tname := range []string{"claude"} {
 		dest, ok := got.Targets[tname]
 		if !ok {
 			t.Errorf("missing target %q", tname)
@@ -155,7 +145,7 @@ func TestManifestRoutes_LegacySkillRow(t *testing.T) {
 }
 
 // TestManifestRoutes_GADUSkillRow verifies that the GADU skill row (no route column)
-// resolves identically to a legacy skill row — the claude and codex skills destinations.
+// resolves identically to a legacy skill row — the claude skills destination.
 func TestManifestRoutes_GADUSkillRow(t *testing.T) {
 	engine := enginetest.Binary(t)
 	overlayDir := t.TempDir()
@@ -172,10 +162,10 @@ func TestManifestRoutes_GADUSkillRow(t *testing.T) {
 	if !strings.HasSuffix(got.RepoSrc, "skills/gadu-operator/SKILL.md") {
 		t.Errorf("RepoSrc %q: want suffix skills/gadu-operator/SKILL.md", got.RepoSrc)
 	}
-	if len(got.Targets) != 2 {
-		t.Errorf("expected 2 targets, got %d: %v", len(got.Targets), got.Targets)
+	if len(got.Targets) != 1 {
+		t.Errorf("expected 1 target, got %d: %v", len(got.Targets), got.Targets)
 	}
-	for _, tname := range []string{"claude", "codex"} {
+	for _, tname := range []string{"claude"} {
 		dest, ok := got.Targets[tname]
 		if !ok {
 			t.Errorf("missing target %q", tname)
@@ -214,81 +204,6 @@ func TestManifestRoutes_GADUAgentRow(t *testing.T) {
 		t.Errorf("missing claude target; got: %v", got.Targets)
 	} else if !strings.HasSuffix(dest, ".claude/agents/GADU.md") {
 		t.Errorf("claude dest %q: want suffix .claude/agents/GADU.md", dest)
-	}
-	for _, tname := range []string{"opencode", "codex"} {
-		if _, ok := got.Targets[tname]; ok {
-			t.Errorf("unexpected target %q for agent row", tname)
-		}
-	}
-}
-
-// TestManifestRoutes_GADUOpenCodeAgentRow verifies that the OpenCode GADU agent
-// row resolves to the OpenCode-specific generated source and exactly one
-// OpenCode agent target.
-func TestManifestRoutes_GADUOpenCodeAgentRow(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, fixtureManifest, "opencode/agents/GADU.md")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	if got.Route != "opencode-agent" {
-		t.Errorf("Route: got %q, want %q", got.Route, "opencode-agent")
-	}
-	if !strings.HasSuffix(got.RepoSrc, "opencode/agents/GADU.md") {
-		t.Errorf("RepoSrc %q: want suffix opencode/agents/GADU.md", got.RepoSrc)
-	}
-	if len(got.Targets) != 1 {
-		t.Errorf("expected exactly 1 target (opencode), got %d: %v", len(got.Targets), got.Targets)
-	}
-	dest, ok := got.Targets["opencode"]
-	if !ok {
-		t.Errorf("missing opencode target; got: %v", got.Targets)
-	} else if !strings.HasSuffix(dest, ".config/opencode/agents/GADU.md") {
-		t.Errorf("opencode dest %q: want suffix .config/opencode/agents/GADU.md", dest)
-	}
-	for _, tname := range []string{"claude", "codex"} {
-		if _, ok := got.Targets[tname]; ok {
-			t.Errorf("unexpected target %q for opencode-agent row", tname)
-		}
-	}
-}
-
-// TestManifestRoutes_CodexAgentRow verifies that the Codex agent row of a role resolves to the
-// Codex-specific generated source and exactly one Codex agent target, the agents directory of Codex
-// the script holds for it (slice 4 of the role agents).
-func TestManifestRoutes_CodexAgentRow(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, fixtureManifest, "codex/agents/builder.toml")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	if got.Route != "codex-agent" {
-		t.Errorf("Route: got %q, want %q", got.Route, "codex-agent")
-	}
-	if !strings.HasSuffix(got.RepoSrc, "codex/agents/builder.toml") {
-		t.Errorf("RepoSrc %q: want suffix codex/agents/builder.toml", got.RepoSrc)
-	}
-	if len(got.Targets) != 1 {
-		t.Errorf("expected exactly 1 target (codex), got %d: %v", len(got.Targets), got.Targets)
-	}
-	dest, ok := got.Targets["codex"]
-	if !ok {
-		t.Errorf("missing codex target; got: %v", got.Targets)
-	} else if !strings.HasSuffix(dest, ".codex/agents/builder.toml") {
-		t.Errorf("codex dest %q: want suffix .codex/agents/builder.toml", dest)
-	}
-	for _, tname := range []string{"claude", "opencode"} {
-		if _, ok := got.Targets[tname]; ok {
-			t.Errorf("unexpected target %q for codex-agent row", tname)
-		}
 	}
 }
 
@@ -330,7 +245,7 @@ skills.registry.yaml   custom
 			name:         "go_testing_skill_back_compat",
 			manifestPath: "go-testing/SKILL.md",
 			wantRoute:    "skill",
-			wantTargets:  2,
+			wantTargets:  1,
 		},
 	}
 
@@ -378,36 +293,6 @@ func TestManifestRoutes_McpRow(t *testing.T) {
 	}
 }
 
-// TestManifestRoutes_OpencodeAgentUnaffected is the slice 9 regression guard:
-// an existing opencode-agent-routed row must resolve and deploy exactly as
-// before this change, with no regression from the mcp route addition.
-func TestManifestRoutes_OpencodeAgentUnaffected(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, mcpFixtureManifest, "opencode/agents/GADU.md")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	if got.Route != "opencode-agent" {
-		t.Errorf("Route: got %q, want %q", got.Route, "opencode-agent")
-	}
-	if !strings.HasSuffix(got.RepoSrc, "opencode/agents/GADU.md") {
-		t.Errorf("RepoSrc %q: want suffix opencode/agents/GADU.md", got.RepoSrc)
-	}
-	if len(got.Targets) != 1 {
-		t.Errorf("expected exactly 1 target (opencode), got %d: %v", len(got.Targets), got.Targets)
-	}
-	dest, ok := got.Targets["opencode"]
-	if !ok {
-		t.Errorf("missing opencode target; got: %v", got.Targets)
-	} else if !strings.HasSuffix(dest, ".config/opencode/agents/GADU.md") {
-		t.Errorf("opencode dest %q: want suffix .config/opencode/agents/GADU.md", dest)
-	}
-}
-
 // TestManifestRoutes_UnroutedLongtermMemRowRejected pins that a longterm-mem/**
 // row with a missing third column is rejected loudly (exit 1, explicit
 // stderr naming the row) instead of silently falling through to route=skill.
@@ -431,7 +316,7 @@ func TestManifestRoutes_UnroutedLongtermMemRowRejected(t *testing.T) {
 
 // TestManifestRoutes_UnrecognizedRouteLongtermMemRowRejected pins the same
 // guard for a longterm-mem/** row whose third column holds a value outside
-// {skill, agent, opencode-agent, codex-agent, mcp}.
+// {skill, agent, mcp}.
 func TestManifestRoutes_UnrecognizedRouteLongtermMemRowRejected(t *testing.T) {
 	engine := enginetest.Binary(t)
 	overlayDir := t.TempDir()
@@ -465,91 +350,6 @@ func intersectTargets(targets map[string]string, requested string) map[string]st
 	return map[string]string{}
 }
 
-// TestManifestRoutes_TargetFlag_AgentRowOpencode pins that the Claude Code agent
-// row + --target opencode yields ZERO applicable targets.
-func TestManifestRoutes_TargetFlag_AgentRowOpencode(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, fixtureManifest, "GADU.md")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	applicable := intersectTargets(got.Targets, "opencode")
-	if len(applicable) != 0 {
-		t.Errorf("expected 0 applicable targets (agent row + --target opencode), got: %v", applicable)
-	}
-}
-
-// TestManifestRoutes_TargetFlag_OpenCodeAgentRowOpencode pins that the OpenCode
-// native agent row + --target opencode yields the OpenCode agent destination.
-func TestManifestRoutes_TargetFlag_OpenCodeAgentRowOpencode(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, fixtureManifest, "opencode/agents/GADU.md")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	applicable := intersectTargets(got.Targets, "opencode")
-	if len(applicable) != 1 {
-		t.Errorf("expected 1 applicable target (opencode), got: %v", applicable)
-	}
-	dest := applicable["opencode"]
-	if !strings.HasSuffix(dest, ".config/opencode/agents/GADU.md") {
-		t.Errorf("opencode dest %q: want suffix .config/opencode/agents/GADU.md", dest)
-	}
-}
-
-// TestManifestRoutes_TargetFlag_AgentRowCodex pins that the Claude Code agent row + --target codex
-// still yields ZERO applicable targets now that the script hands the engine an agents directory for
-// Codex: the directory is for the codex-agent rows, and an agent row is not one.
-func TestManifestRoutes_TargetFlag_AgentRowCodex(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, fixtureManifest, "GADU.md")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	if applicable := intersectTargets(got.Targets, "codex"); len(applicable) != 0 {
-		t.Errorf("expected 0 applicable targets (agent row + --target codex), got: %v", applicable)
-	}
-}
-
-// TestManifestRoutes_TargetFlag_CodexAgentRowCodex pins that the Codex native agent row + --target
-// codex yields the Codex agent destination, and that the same row yields none for the other
-// runtimes.
-func TestManifestRoutes_TargetFlag_CodexAgentRowCodex(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, fixtureManifest, "codex/agents/builder.toml")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	applicable := intersectTargets(got.Targets, "codex")
-	if len(applicable) != 1 {
-		t.Errorf("expected 1 applicable target (codex), got: %v", applicable)
-	}
-	if dest := applicable["codex"]; !strings.HasSuffix(dest, ".codex/agents/builder.toml") {
-		t.Errorf("codex dest %q: want suffix .codex/agents/builder.toml", dest)
-	}
-	for _, requested := range []string{"claude", "opencode"} {
-		if other := intersectTargets(got.Targets, requested); len(other) != 0 {
-			t.Errorf("expected 0 applicable targets (codex-agent row + --target %s), got: %v", requested, other)
-		}
-	}
-}
-
 // TestManifestRoutes_TargetFlag_AgentRowClaude pins that agent row + --target claude
 // yields exactly claude:~/.claude/agents/GADU.md.
 func TestManifestRoutes_TargetFlag_AgentRowClaude(t *testing.T) {
@@ -569,22 +369,5 @@ func TestManifestRoutes_TargetFlag_AgentRowClaude(t *testing.T) {
 	dest := applicable["claude"]
 	if !strings.HasSuffix(dest, ".claude/agents/GADU.md") {
 		t.Errorf("claude dest %q: want suffix .claude/agents/GADU.md", dest)
-	}
-}
-
-// TestManifestRoutes_TargetFlag_SkillRowOpencode pins that a skill row + --target opencode
-// yields no destination: OpenCode reads ~/.claude/skills and a copy would shadow it (S13).
-func TestManifestRoutes_TargetFlag_SkillRowOpencode(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, fixtureManifest, "go-testing/SKILL.md")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	if applicable := intersectTargets(got.Targets, "opencode"); len(applicable) != 0 {
-		t.Errorf("expected no applicable target for opencode, got: %v", applicable)
 	}
 }

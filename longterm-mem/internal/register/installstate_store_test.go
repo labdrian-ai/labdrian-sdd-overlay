@@ -140,17 +140,11 @@ func TestWriter_ARecordThatCannotBeReadStopsTheWriteBeforeTheConfigIsTouched(t *
 // command and the target ("register: claude: ..." / "unregister: claude: ...") around words that name neither, and
 // the words say what happened to the config.
 func TestWriter_WithoutAStoreWritesNothing(t *testing.T) {
-	for _, target := range []string{claudeTarget, opencodeTarget, codexTarget, piTarget} {
+	for _, target := range []string{claudeTarget} {
 		t.Run(target, func(t *testing.T) {
 			configRoot := t.TempDir()
-			before := map[string]string{
-				claudeTarget:   `{"mcpServers":{}}`,
-				opencodeTarget: `{"mcp":{}}`,
-				codexTarget:    "",
-				piTarget:       `{"mcpServers":{}}`,
-			}[target]
-			name := map[string]string{claudeTarget: claudeConfigFileName, opencodeTarget: opencodeConfigFileName, codexTarget: codexConfigFileName, piTarget: piConfigFileName}[target]
-			path := seedConfig(t, configRoot, name, before)
+			before := `{"mcpServers":{}}`
+			path := seedConfig(t, configRoot, claudeConfigFileName, before)
 
 			err := (Writer{}).Register(target, configRoot, t.TempDir(), "/opt/bin/longterm-mem")
 			_, unregErr := (Writer{}).Unregister(target, configRoot, t.TempDir())
@@ -174,10 +168,10 @@ func TestWriter_WithoutAStoreWritesNothing(t *testing.T) {
 
 // Register is the writer of the runtime the target names, and a target it does not know is named in its refusal.
 func TestWriter_RegisterDispatchesToTheWriterOfTheTargetAndRefusesAnUnknownOne(t *testing.T) {
-	for target, name := range map[string]string{claudeTarget: claudeConfigFileName, opencodeTarget: opencodeConfigFileName, codexTarget: codexConfigFileName, piTarget: piConfigFileName} {
+	for target, name := range map[string]string{claudeTarget: claudeConfigFileName} {
 		t.Run(target, func(t *testing.T) {
 			configRoot := t.TempDir()
-			seedConfig(t, configRoot, name, map[string]string{claudeTarget: `{"mcpServers":{}}`, opencodeTarget: `{"mcp":{}}`, codexTarget: "", piTarget: `{"mcpServers":{}}`}[target])
+			seedConfig(t, configRoot, name, `{"mcpServers":{}}`)
 			store := newMemoryState()
 
 			if err := (Writer{State: store}).Register(target, configRoot, "state", "/opt/bin/longterm-mem"); err != nil {

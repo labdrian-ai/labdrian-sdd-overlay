@@ -100,14 +100,14 @@ func TestVerifyStoresTheVerdictBesideTheResultAndDecides(t *testing.T) {
 	}
 }
 
-// The outcome decides who is next: the builder when a finding blocks, the delivery when the review is clear,
+// The outcome decides who is next: the builder when a finding blocks, the verifier when the review is clear,
 // and nobody yet when a check did not run.
 func TestVerifyEndsTheReviewAsTheVerdictsDecide(t *testing.T) {
 	for result, want := range map[string]struct {
 		outcome reviewverdict.Outcome
 		next    roles.Role
 	}{
-		"reproduced": {reviewverdict.Blocks, roles.RoleBuilder}, "not-run": {reviewverdict.Unverified, ""}, "not-reproduced": {reviewverdict.Clear, roles.RoleDelivery},
+		"reproduced": {reviewverdict.Blocks, roles.RoleBuilder}, "not-run": {reviewverdict.Unverified, ""}, "not-reproduced": {reviewverdict.Clear, roles.RoleVerifier},
 	} {
 		t.Run(result, func(t *testing.T) {
 			g, store := newFakeGit(), newFakeResults()

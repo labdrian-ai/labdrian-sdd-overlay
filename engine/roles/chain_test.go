@@ -64,45 +64,45 @@ func chainRecord(t *testing.T, data string) ChainRecord {
 	return ChainRecord{Raw: []byte(data), Handoff: mustParse(t, data)}
 }
 
-// chainToBuilder builds a valid two-record chain ending with a completed
-// handoff to builder: seq1 shaper->estimator, seq2 estimator->builder.
-func chainToBuilder(t *testing.T) (c1, c2 ChainRecord) {
+// chainToReviewer builds a valid two-record chain ending with a completed
+// handoff to reviewer: seq1 builder->sweeper, seq2 sweeper->reviewer.
+func chainToReviewer(t *testing.T) (c1, c2 ChainRecord) {
 	t.Helper()
-	r1 := recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
 	c1 = chainRecord(t, r1)
-	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "estimator", "builder", "completed", "")
+	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", "completed", "")
 	c2 = chainRecord(t, r2)
 	return c1, c2
 }
 
-// chainToDelivery builds a valid four-record chain reaching a completed
-// handoff to delivery: shaper->estimator->builder->reviewer->delivery.
-func chainToDelivery(t *testing.T) []ChainRecord {
+// chainToVerifier builds a valid three-record chain reaching a completed
+// handoff to verifier: builder->sweeper->reviewer->verifier.
+func chainToVerifier(t *testing.T) []ChainRecord {
 	t.Helper()
-	c1, c2 := chainToBuilder(t)
-	r3 := recordJSON(3, sha256hex.Sum(c2.Raw), "builder", "reviewer", "completed", "")
+	c1, c2 := chainToReviewer(t)
+	r3 := recordJSON(3, sha256hex.Sum(c2.Raw), "reviewer", "verifier", "completed", "")
 	c3 := chainRecord(t, r3)
-	r4 := recordJSON(4, sha256hex.Sum(c3.Raw), "reviewer", "delivery", "completed", "")
-	c4 := chainRecord(t, r4)
-	return []ChainRecord{c1, c2, c3, c4}
+	return []ChainRecord{c1, c2, c3}
 }
 
 func TestVerifyChainAcceptsWellFormedChain(t *testing.T) {
-	if err := VerifyChain(chainToDelivery(t)); err != nil {
+	if err := VerifyChain(chainToVerifier(t)); err != nil {
 		t.Fatalf("VerifyChain() = %v, want nil", err)
 	}
 }
 
 func TestVerifyChainRejectsBadFirstRecordFromRole(t *testing.T) {
-	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "sweeper", "reviewer", "completed", "")
 	c1 := chainRecord(t, r1)
-	if err := VerifyChain([]ChainRecord{c1}); err == nil {
-		t.Fatalf("VerifyChain() = nil, want error: seq 1 from_role must be prototyper or shaper")
+	err := VerifyChain([]ChainRecord{c1})
+	want := `role chain: seq 1 from_role must be "builder", got "sweeper"`
+	if err == nil || err.Error() != want {
+		t.Fatalf("VerifyChain() = %v, want %q", err, want)
 	}
 }
 
 func TestVerifyChainRejectsBadFirstRecordPrevSHA(t *testing.T) {
-	r1 := recordJSON(1, validDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, validDigest, "builder", "sweeper", "completed", "")
 	c1 := chainRecord(t, r1)
 	if err := VerifyChain([]ChainRecord{c1}); err == nil {
 		t.Fatalf("VerifyChain() = nil, want error: seq 1 prev_sha256 must be the empty digest")
@@ -110,9 +110,9 @@ func TestVerifyChainRejectsBadFirstRecordPrevSHA(t *testing.T) {
 }
 
 func TestVerifyChainRejectsBrokenHash(t *testing.T) {
-	r1 := recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
 	c1 := chainRecord(t, r1)
-	r2 := recordJSON(2, otherDigest, "estimator", "builder", "completed", "")
+	r2 := recordJSON(2, otherDigest, "sweeper", "reviewer", "completed", "")
 	c2 := chainRecord(t, r2)
 	if err := VerifyChain([]ChainRecord{c1, c2}); err == nil {
 		t.Fatalf("VerifyChain() = nil, want error: prev_sha256 does not match the previous record's bytes")
@@ -120,9 +120,9 @@ func TestVerifyChainRejectsBrokenHash(t *testing.T) {
 }
 
 func TestVerifyChainRejectsSeqGap(t *testing.T) {
-	r1 := recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
 	c1 := chainRecord(t, r1)
-	r3 := recordJSON(3, sha256hex.Sum(c1.Raw), "estimator", "builder", "completed", "")
+	r3 := recordJSON(3, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", "completed", "")
 	c3 := chainRecord(t, r3)
 	if err := VerifyChain([]ChainRecord{c1, c3}); err == nil {
 		t.Fatalf("VerifyChain() = nil, want error: seq must be contiguous")
@@ -130,7 +130,7 @@ func TestVerifyChainRejectsSeqGap(t *testing.T) {
 }
 
 func TestVerifyChainRejectsFromRoleNotMatchingPreviousToRole(t *testing.T) {
-	r1 := recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
 	c1 := chainRecord(t, r1)
 	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "builder", "reviewer", "completed", "")
 	c2 := chainRecord(t, r2)
@@ -140,11 +140,11 @@ func TestVerifyChainRejectsFromRoleNotMatchingPreviousToRole(t *testing.T) {
 }
 
 func TestVerifyChainAllowsRepeatAfterInterrupted(t *testing.T) {
-	r1 := recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
 	c1 := chainRecord(t, r1)
-	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "estimator", "builder", "interrupted", "network down")
+	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", "interrupted", "network down")
 	c2 := chainRecord(t, r2)
-	r3 := recordJSON(3, sha256hex.Sum(c2.Raw), "estimator", "builder", "completed", "")
+	r3 := recordJSON(3, sha256hex.Sum(c2.Raw), "sweeper", "reviewer", "completed", "")
 	c3 := chainRecord(t, r3)
 	if err := VerifyChain([]ChainRecord{c1, c2, c3}); err != nil {
 		t.Fatalf("VerifyChain() = %v, want nil: a repeat of the interrupted transition is allowed", err)
@@ -152,19 +152,19 @@ func TestVerifyChainAllowsRepeatAfterInterrupted(t *testing.T) {
 }
 
 func TestVerifyChainRejectsNonRepeatAfterInterrupted(t *testing.T) {
-	r1 := recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
 	c1 := chainRecord(t, r1)
-	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "estimator", "builder", "interrupted", "network down")
+	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", "interrupted", "network down")
 	c2 := chainRecord(t, r2)
-	r3 := recordJSON(3, sha256hex.Sum(c2.Raw), "builder", "reviewer", "completed", "")
+	r3 := recordJSON(3, sha256hex.Sum(c2.Raw), "reviewer", "verifier", "completed", "")
 	c3 := chainRecord(t, r3)
 	if err := VerifyChain([]ChainRecord{c1, c2, c3}); err == nil {
 		t.Fatalf("VerifyChain() = nil, want error: after an interrupted record the next must repeat from/to")
 	}
 }
 
-func TestVerifyChainRejectsRecordAfterTerminalDelivery(t *testing.T) {
-	chain := chainToDelivery(t)
+func TestVerifyChainRejectsRecordAfterTerminalVerifier(t *testing.T) {
+	chain := chainToVerifier(t)
 	last := chain[len(chain)-1]
 	badNext := ChainRecord{
 		Handoff: RoleHandoff{
@@ -176,42 +176,42 @@ func TestVerifyChainRejectsRecordAfterTerminalDelivery(t *testing.T) {
 		},
 	}
 	if err := VerifyChain(append(append([]ChainRecord{}, chain...), badNext)); err == nil {
-		t.Fatalf("VerifyChain() = nil, want error: nothing may follow a terminal completed-delivery record")
+		t.Fatalf("VerifyChain() = nil, want error: nothing may follow a terminal completed-verifier record")
 	}
 }
 
 func TestResumeReportsRoleFromLastRecord(t *testing.T) {
-	c1, c2 := chainToBuilder(t)
+	c1, c2 := chainToReviewer(t)
 	state, err := Resume([]ChainRecord{c1, c2})
 	if err != nil {
 		t.Fatalf("Resume() = %v, want nil", err)
 	}
-	if state.Role != RoleBuilder || state.Interrupted || state.Terminal {
-		t.Fatalf("Resume() = %+v, want role=builder, interrupted=false, terminal=false", state)
+	if state.Role != RoleReviewer || state.Interrupted || state.Terminal {
+		t.Fatalf("Resume() = %+v, want role=reviewer, interrupted=false, terminal=false", state)
 	}
 }
 
 func TestResumeReportsInterruptedRoleAndReason(t *testing.T) {
-	r1 := recordJSON(1, EmptyChainDigest, "shaper", "estimator", "completed", "")
+	r1 := recordJSON(1, EmptyChainDigest, "builder", "sweeper", "completed", "")
 	c1 := chainRecord(t, r1)
-	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "estimator", "builder", "interrupted", "network down")
+	r2 := recordJSON(2, sha256hex.Sum(c1.Raw), "sweeper", "reviewer", "interrupted", "network down")
 	c2 := chainRecord(t, r2)
 	state, err := Resume([]ChainRecord{c1, c2})
 	if err != nil {
 		t.Fatalf("Resume() = %v, want nil", err)
 	}
-	if state.Role != RoleBuilder || !state.Interrupted || state.ResumeReason != "network down" {
-		t.Fatalf("Resume() = %+v, want role=builder, interrupted=true, reason=%q", state, "network down")
+	if state.Role != RoleReviewer || !state.Interrupted || state.ResumeReason != "network down" {
+		t.Fatalf("Resume() = %+v, want role=reviewer, interrupted=true, reason=%q", state, "network down")
 	}
 }
 
-func TestResumeReportsTerminalAtDelivery(t *testing.T) {
-	state, err := Resume(chainToDelivery(t))
+func TestResumeReportsTerminalAtVerifier(t *testing.T) {
+	state, err := Resume(chainToVerifier(t))
 	if err != nil {
 		t.Fatalf("Resume() = %v, want nil", err)
 	}
-	if !state.Terminal || state.Role != RoleDelivery {
-		t.Fatalf("Resume() = %+v, want terminal=true, role=delivery", state)
+	if !state.Terminal || state.Role != RoleVerifier {
+		t.Fatalf("Resume() = %+v, want terminal=true, role=verifier", state)
 	}
 }
 
@@ -222,12 +222,12 @@ func TestResumeRejectsEmptyChain(t *testing.T) {
 }
 
 func TestNextReturnsAllowedRolesFromCurrentPosition(t *testing.T) {
-	c1, c2 := chainToBuilder(t)
+	c1, c2 := chainToReviewer(t)
 	next, err := Next([]ChainRecord{c1, c2})
 	if err != nil {
 		t.Fatalf("Next() = %v, want nil", err)
 	}
-	want := []Role{RoleSweeper, RolePolisher, RoleReviewer}
+	want := []Role{RoleBuilder, RoleVerifier}
 	if len(next) != len(want) {
 		t.Fatalf("Next() = %v, want %v", next, want)
 	}
@@ -239,7 +239,7 @@ func TestNextReturnsAllowedRolesFromCurrentPosition(t *testing.T) {
 }
 
 func TestNextReturnsEmptyAtTerminal(t *testing.T) {
-	next, err := Next(chainToDelivery(t))
+	next, err := Next(chainToVerifier(t))
 	if err != nil {
 		t.Fatalf("Next() = %v, want nil", err)
 	}

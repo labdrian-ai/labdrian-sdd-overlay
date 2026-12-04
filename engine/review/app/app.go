@@ -213,7 +213,7 @@ var (
 
 // Features is what a working tree says of the features whose reviews it keeps, as the stop hook asks (own-rdd T6a, S6).
 type Features struct {
-	// Tracked says that the tree keeps features at all: odd/tasks or odd/review-results is a directory in it. The
+	// Tracked says that the tree keeps features at all: odd/review-results is a directory in it. The
 	// stop hook is installed for every repository of the machine and has nothing to say in one that is not.
 	Tracked bool
 	// Names are the features that have a results directory, sorted: every one of them holds reviews of the branch.

@@ -12,7 +12,6 @@
 #   - The bootstrap init block's human-readable info echoes (dir creation) remain
 #     skills-first. They are a no-op for the role agents (custom rows) and only matter for a
 #     hypothetical future managed agent row.
-#   - No native Codex agent-definition files are produced (R-009).
 #   - No SDD orchestrator auto-spawn wiring (R-009).
 
 # repo_has_commit succeeds when the repository in the current directory has a
@@ -53,8 +52,7 @@ cmd_bootstrap() {
   cd "$OVERLAY_DIR"
 
   # 2. Ensure all required directories exist
-  mkdir -p bin \
-    skills/requirements-from-transcripts
+  mkdir -p bin skills
 
   # 3. Write scaffold files if not present
   if [[ ! -f "$OVERLAY_DIR/README.md" ]]; then
@@ -115,7 +113,6 @@ cmd_bootstrap() {
   # 8. Commit upstream baseline (only if there are changes)
   git add skills/
   test -d agents && git add agents/ || true
-  test -d opencode && git add opencode/ || true
   if [[ -n "$(git status --porcelain)" ]]; then
     git commit -m "upstream: baseline from gentle-ai $TARBALL_GENTLE_AI_VERSION"
   else
@@ -148,7 +145,6 @@ cmd_bootstrap() {
   # 11. Commit overlay
   git add skills/
   test -d agents && git add agents/ || true
-  test -d opencode && git add opencode/ || true
   if [[ -n "$(git status --porcelain)" ]]; then
     git commit -m "overlay: EARS notation + stable R-NNN IDs"
   else

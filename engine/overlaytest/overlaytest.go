@@ -13,7 +13,7 @@
 //   - NewOverlay, InitOverlay, Git: the fixture repository.
 //   - Run, Capture, Combined, Source, ExitCode: running the script, or the functions it defines.
 //   - WriteTool, StubEngine, ToolchainEnv: programs of the test's own, and the caches of the go command.
-//   - RequireBash, RequireShAndAwk, RequirePrograms: the tools a test needs, which skip the test on a
+//   - RequireBash, RequirePrograms: the tools a test needs, which skip the test on a
 //     developer machine and fail it when CI is "true".
 //
 // The engine the script asks for is enginetest's.
@@ -57,18 +57,6 @@ func RequireBash(t testing.TB) {
 	t.Helper()
 	if _, err := exec.LookPath("bash"); err != nil {
 		lacking(t, "bash", err)
-	}
-}
-
-// RequireShAndAwk is what a test of a POSIX shell script that calls awk (the evidence store) asks of the
-// machine: both on PATH. Without them it skips on a developer machine, and fails when CI is "true", so a
-// runner that lost one cannot pass by skipping.
-func RequireShAndAwk(t testing.TB) {
-	t.Helper()
-	for _, name := range []string{"sh", "awk"} {
-		if _, err := exec.LookPath(name); err != nil {
-			lacking(t, name, err)
-		}
 	}
 }
 

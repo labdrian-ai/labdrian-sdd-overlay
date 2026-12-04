@@ -20,9 +20,6 @@ const (
 	LongtermMemReasonFingerprintDrift       = "fingerprint drift"
 	LongtermMemReasonRuntimeNotInstalled    = "runtime not installed"
 	LongtermMemReasonNotRegistered          = "not registered"
-	// LongtermMemReasonOpenCode1xEntry: opencode's config holds the 1.x entry this overlay wrote, which
-	// opencode v2 does not read; `longterm-mem register --target opencode` migrates it.
-	LongtermMemReasonOpenCode1xEntry = "opencode 1.x entry (run longterm-mem register --target opencode to migrate it)"
 )
 
 // LongtermMemComponentState is the pure input to the status matrix: every
@@ -37,7 +34,7 @@ type LongtermMemComponentState struct {
 	// exists on disk — i.e. whether the runtime is installed on this
 	// machine at all. It is deliberately separate from RootResolvable,
 	// which only says the config ROOT could be resolved (a machine-wide
-	// "does HOME resolve" signal shared by all three runtimes).
+	// "does HOME resolve" signal shared by every runtime).
 	RuntimePresent   bool
 	RecordPresent    bool
 	EntryPresent     bool
@@ -56,7 +53,7 @@ type LongtermMemComponentState struct {
 // is not a defect the component can diagnose. The engine reports OBSERVED
 // state; asserting user INTENT — which targets were asked for — belongs to
 // the caller that knows it. Reporting them as partial made a flawless
-// machine that simply does not run all three runtimes permanently unhealthy,
+// machine that simply does not run every runtime permanently unhealthy,
 // and it is also what openspec/specs/longterm-mem-mcp-registration/spec.md's
 // "Multi-Target Expansion Skips Runtimes That Are Not Installed" requires:
 // an absent runtime must not fail a run on its account.

@@ -82,7 +82,7 @@ func TestTheProjectVerbsAreEachTheVerbTheTableNamesThem(t *testing.T) {
 	w := newProjectCLIWorld(t)
 
 	r := throughTheProgram("project-register", w.registerArgs())
-	if r.code() != 0 || !strings.HasPrefix(r.stdout, "wrote: .claude/skills/"+projectTidyID+"/SKILL.md\n") || !strings.HasSuffix(r.stdout, skills.PiTrustNote+"\n") {
+	if r.code() != 0 || !strings.HasPrefix(r.stdout, "wrote: .claude/skills/"+projectTidyID+"/SKILL.md\n") || !strings.HasSuffix(r.stdout, "revision: 1\n") {
 		t.Fatalf("project-register: exit %d, stdout %q, stderr %q", r.code(), r.stdout, r.stderr)
 	}
 	r = throughTheProgram("project-status", w.statusArgs(projectTidyID))
@@ -90,11 +90,11 @@ func TestTheProjectVerbsAreEachTheVerbTheTableNamesThem(t *testing.T) {
 		t.Errorf("project-status: exit %d, stdout %q, stderr %q, want %q", r.code(), r.stdout, r.stderr, want)
 	}
 	r = throughTheProgram("project-revise", w.reviseArgs("--dry-run"))
-	if r.code() != 0 || strings.Count(r.stdout, "plan: ") != 3 || r.stderr != "" {
-		t.Errorf("project-revise: exit %d, stdout %q, stderr %q, want the plan of three paths", r.code(), r.stdout, r.stderr)
+	if r.code() != 0 || strings.Count(r.stdout, "plan: ") != 2 || r.stderr != "" {
+		t.Errorf("project-revise: exit %d, stdout %q, stderr %q, want the plan of two paths", r.code(), r.stdout, r.stderr)
 	}
 	r = throughTheProgram("project-retire", w.retireArgs(projectTidyID, "--reason", "human-request"))
-	want := "removed: .claude/skills/" + projectTidyID + "/SKILL.md\nremoved: .agents/skills/" + projectTidyID + "/SKILL.md\n"
+	want := "removed: .claude/skills/" + projectTidyID + "/SKILL.md\n"
 	if r.code() != 0 || r.stdout != want || r.stderr != "" {
 		t.Errorf("project-retire: exit %d, stdout %q, stderr %q, want %q", r.code(), r.stdout, r.stderr, want)
 	}
@@ -109,7 +109,7 @@ func TestProjectRetireDryRunTellsThePlanAndRemovesNothing(t *testing.T) {
 
 	r := w.run(skillsProjectRetire, w.deps(noopOverlayLocker{}), w.retireArgs(projectTidyID, "--dry-run")...)
 
-	want := "plan: .claude/skills/" + projectTidyID + "/SKILL.md\nplan: .agents/skills/" + projectTidyID + "/SKILL.md\nplan: " + skills.ProjectLockRelPath + "\n"
+	want := "plan: .claude/skills/" + projectTidyID + "/SKILL.md\nplan: " + skills.ProjectLockRelPath + "\n"
 	if r.code() != 0 || r.stdout != want || r.stderr != "" {
 		t.Errorf("exit %d, stdout %q, stderr %q, want exit 0 and %q", r.code(), r.stdout, r.stderr, want)
 	}

@@ -57,7 +57,7 @@ func validateEntry(e *Entry) error {
 	}
 	// R-003: path must be non-empty, relative, contain no ".." component,
 	// and already be Clean — this is the shared containment boundary
-	// pipkg relies on for both the source (overlayRoot/skills/<path>) and
+	// the install relies on for both the source (overlayRoot/skills/<path>) and
 	// destination (skillsDir/<path>) joins.
 	if e.Path == "" {
 		return fmt.Errorf("skills: entry %q: path must not be empty", e.ID)

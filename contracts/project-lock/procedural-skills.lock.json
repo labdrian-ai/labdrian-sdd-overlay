@@ -8,8 +8,7 @@
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "revision": 1,
       "targets": [
-        ".claude/skills/clean-skill/SKILL.md",
-        ".agents/skills/clean-skill/SKILL.md"
+        ".claude/skills/clean-skill/SKILL.md"
       ]
     },
     {
@@ -19,8 +18,7 @@
       "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "revision": 1,
       "targets": [
-        ".claude/skills/moved-path-skill/SKILL.md",
-        ".agents/skills/moved-path-skill/SKILL.md"
+        ".claude/skills/moved-path-skill/SKILL.md"
       ]
     },
     {
@@ -30,8 +28,7 @@
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "revision": 1,
       "targets": [
-        ".claude/skills/quiet-skill/SKILL.md",
-        ".agents/skills/quiet-skill/SKILL.md"
+        ".claude/skills/quiet-skill/SKILL.md"
       ]
     },
     {
@@ -41,8 +38,7 @@
       "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "revision": 1,
       "targets": [
-        ".claude/skills/removed-path-skill/SKILL.md",
-        ".agents/skills/removed-path-skill/SKILL.md"
+        ".claude/skills/removed-path-skill/SKILL.md"
       ]
     },
     {
@@ -52,8 +48,7 @@
       "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "revision": 1,
       "targets": [
-        ".claude/skills/unresolved-command-skill/SKILL.md",
-        ".agents/skills/unresolved-command-skill/SKILL.md"
+        ".claude/skills/unresolved-command-skill/SKILL.md"
       ]
     }
   ]

@@ -14,8 +14,8 @@ package main
 //     arguments they mean to try (status_run_test.go, status_golden_test.go, dispatch_routes_test.go);
 //   - nothing else: the TUI runs the verbs of the overlay script (`status`, which is the script's own
 //     verb for the targets, and `status-hooks`), never the engine; the hooks that install-hooks writes
-//     into settings.json call propagate, gate-task, sync-trigger, review-receipt, shaper, projection and
-//     skills guard-hook, not status; tools/, .github/, pi/, skills/ and agents/ do not call it.
+//     into settings.json call propagate, gate-task, sync-trigger, review-receipt, the old shaper clearance hook, projection and
+//     skills guard-hook, not status; tools/, .github/, skills/ and agents/ do not call it.
 
 import (
 	"io/fs"
@@ -81,12 +81,12 @@ func TestEveryCallerOfStatusInTheRepositoryPassesOnlyWhatItAccepts(t *testing.T)
 }
 
 // Nothing else in the repository calls the engine's status verb: the places that could (the TUI, the
-// tools, the workflows of CI, the Pi package, the skills and agents, the other module) are read for a
+// tools, the workflows of CI, the skills and agents, the other module) are read for a
 // line that names the engine and then status.
 func TestNoOtherPlaceInTheRepositoryCallsTheEnginesStatus(t *testing.T) {
 	call := regexp.MustCompile(`(gentle-ai-overlay|ENGINE_BINARY"?|\bengine)\s+status\b`)
 	root := filepath.Join("..", "..")
-	for _, dir := range []string{"tui", "tools", ".github", "pi", "skills", "agents", "longterm-mem", "identity", "prespec-malandra"} {
+	for _, dir := range []string{"tui", "tools", ".github", "skills", "agents", "longterm-mem", "identity", "prespec-malandra"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return nil // a place the repository does not have

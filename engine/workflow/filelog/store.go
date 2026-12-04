@@ -60,12 +60,10 @@ var storeComponents = []string{"labdrian", "workflows"}
 // composition root resolves it ($XDG_STATE_HOME, or $HOME/.local/state when
 // XDG_STATE_HOME is unset; see statestore.Home), and this package reads no
 // environment variable. Directories are created with mode 0700 and files with
-// mode 0600, as the other file-backed stores do (roles/filechain, the shaper's
-// clearance store, projection/fsstore), all on engine/statestore.
+// mode 0600, as the other file-backed stores do (roles/filechain, projection/fsstore), all on engine/statestore.
 //
-// Unlike the two stores that hold one immutable record per file (roles/filechain,
-// keyed by seq, and the shaper's clearance store, keyed by content hash, both
-// published via hardlink so a concurrent write can never silently replace an
+// Unlike the store that holds one immutable record per file (roles/filechain,
+// keyed by seq, published via hardlink so a concurrent write can never silently replace an
 // existing record), a workflow's log is one mutable, growing file: each Append
 // rewrites the whole file with the new event appended. That rewrite-and-replace
 // shape is why Store needs an explicit append lock (see acquireLock) where those
@@ -251,8 +249,8 @@ func logOptions() atomicfile.Options {
 // publish replaces the log at path with existing plus line, atomically: the whole
 // new log is written and synced to a temporary file in the target directory and
 // renamed into place, then the directory is synced. A rename is right here, where
-// the per-record hardlink publish of roles/filechain and of the shaper's clearance
-// store (statestore.Publish) is not, because this file is a single mutable, growing
+// the per-record hardlink publish of roles/filechain
+// (statestore.Publish) is not, because this file is a single mutable, growing
 // log rather than one immutable record per name (see Store). A symlink at path is
 // refused, never replaced.
 func publish(path string, existing, line []byte) error {

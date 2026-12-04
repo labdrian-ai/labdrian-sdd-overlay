@@ -11,7 +11,6 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/shaper"
 )
 
 // goalV3 is validGoal at version 3, carrying directive.
@@ -23,43 +22,12 @@ func goalV3(projectID, goalID string, directive *memoryscope.Directive) goal.Goa
 	return g
 }
 
-// handoffJSON is a shaper handoff document of version 3 for projectID/goalID; its memory member is
-// memory, written verbatim.
-func handoffJSON(version int, projectID, goalID, memory string) string {
-	return `{"version":` + itoa(version) + `,"project_id":"` + projectID + `","goal_id":"` + goalID + `","architecture":"Layered CLI.",` +
-		`"stages":["Build."],"acceptance":[{"criterion":"It works.","verification":{"check":"go test ./..."}}],` +
-		`"out_of_scope":["Nothing else."],"roles":[{"role":"builder","responsibility":"Writes the code."}],` +
-		`"tests":["go test ./..."],"risks":[{"risk":"Scope creep.","mitigation":"Stick to the design."}],` +
-		`"estimates":[{"stage":"Build.","low_minutes":10,"high_minutes":20}],` + memory + `,"delivery_limit":"No delivery without human clearance."}`
-}
-
-// shaperHandoffOf parses a shaper handoff document and pairs it with the digest of its bytes, as the
-// CLI does.
-func shaperHandoffOf(t *testing.T, doc string) ShaperHandoff {
-	t.Helper()
-	h, err := shaper.Parse([]byte(doc))
-	if err != nil {
-		t.Fatalf("shaper.Parse() = %v, want nil", err)
-	}
-	return ShaperHandoff{Handoff: h, Digest: sha256hex.Sum([]byte(doc))}
-}
-
-// handoffV4Of is a version 4 shaper handoff for projectID/goalID carrying directive.
-func handoffV4Of(t *testing.T, projectID, goalID string, directive *memoryscope.Directive) ShaperHandoff {
-	t.Helper()
-	data, err := json.Marshal(directive)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return shaperHandoffOf(t, handoffJSON(4, projectID, goalID, `"memory_directive":`+string(data)))
-}
-
 // roleChain is a valid chain of version 2 records for proj-1/goal-1/chain-1 whose record i carries
-// directives[i] (nil for none): prototyper hands off to shaper, then shaper to builder, then builder
-// to reviewer, and so on.
+// directives[i] (nil for none): builder hands off to sweeper, then sweeper to reviewer, then reviewer
+// back to builder (rework), and so on.
 func roleChain(t *testing.T, directives ...*memoryscope.Directive) []roles.ChainRecord {
 	t.Helper()
-	path := []roles.Role{roles.RolePrototyper, roles.RoleShaper, roles.RoleBuilder, roles.RoleReviewer, roles.RolePolisher}
+	path := []roles.Role{roles.RoleBuilder, roles.RoleSweeper, roles.RoleReviewer, roles.RoleBuilder, roles.RoleReviewer}
 	prev := roles.EmptyChainDigest
 	var records []roles.ChainRecord
 	for i, d := range directives {
@@ -112,15 +80,14 @@ var (
 	proc = memoryscope.SourceProceduralSkills
 )
 
-func TestCreateRecordsTheGoalTheShaperHandoffAndTheRoleChainDirectives(t *testing.T) {
+func TestCreateRecordsTheGoalAndTheRoleChainDirectives(t *testing.T) {
 	w := newNarrowWorld(t)
 	records := roleChain(t, directiveOf(memoryscope.ScopeGoal, eng))
 	w.chains.set("proj-1", "goal-1", "chain-1", records)
-	handoff := handoffV4Of(t, "proj-1", "goal-1", directiveOf(memoryscope.ScopeGoal, eng, ltm))
 
-	state, err := w.lc.CreateWithHandoff("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)), "odd", "chain-1", handoff)
+	state, err := w.lc.Create("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)), "odd", "chain-1")
 	if err != nil {
-		t.Fatalf("CreateWithHandoff() = %v, want nil", err)
+		t.Fatalf("Create() = %v, want nil", err)
 	}
 	events := w.events(t)
 	if len(events) != 1 {
@@ -135,11 +102,8 @@ func TestCreateRecordsTheGoalTheShaperHandoffAndTheRoleChainDirectives(t *testin
 		got, want any
 	}{
 		{"goal_directive", created.GoalDirective, directiveOf(memoryscope.ScopeProject, eng, ltm)},
-		{"handoff_digest", created.HandoffDigest, handoff.Digest},
-		{"handoff_directive", created.HandoffDirective, directiveOf(memoryscope.ScopeGoal, eng, ltm)},
 		{"role_directive", created.RoleDirective, directiveOf(memoryscope.ScopeGoal, eng)},
 		{"state goal directive", state.GoalDirective, created.GoalDirective},
-		{"state handoff digest", state.HandoffDigest, handoff.Digest},
 		{"state role directive", state.RoleDirective, created.RoleDirective},
 	}
 	for _, c := range checks {
@@ -156,7 +120,7 @@ func TestCreateRecordsTheGoalTheShaperHandoffAndTheRoleChainDirectives(t *testin
 	}
 }
 
-// Without a handoff and with Goals and role records that carry no directive, the created event has
+// With Goals and role records that carry no directive, the created event has
 // no narrower at all, and the plan is the ceiling.
 func TestCreateRecordsNoNarrowerWhereThereIsNone(t *testing.T) {
 	w := newNarrowWorld(t)
@@ -174,82 +138,24 @@ func TestCreateRecordsNoNarrowerWhereThereIsNone(t *testing.T) {
 	}
 }
 
-func TestCreateRefusesAShaperHandoffThatDoesNotFitAndAppendsNothing(t *testing.T) {
-	tests := []struct {
-		name    string
-		goal    goal.Goal
-		handoff func(*testing.T) ShaperHandoff
-		wantErr string
-	}{
-		{"a version 3 handoff", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)),
-			func(t *testing.T) ShaperHandoff {
-				return shaperHandoffOf(t, handoffJSON(3, "proj-1", "goal-1", `"memory_scope":"Project-scoped."`))
-			}, "it is of version 3, and only a version 4 handoff carries a memory directive"},
-		{"a handoff of another project", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)),
-			func(t *testing.T) ShaperHandoff {
-				return handoffV4Of(t, "proj-2", "goal-1", directiveOf(memoryscope.ScopeNone))
-			},
-			`its project_id is "proj-2" and the goal's is "proj-1"`},
-		{"a handoff of another goal", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)),
-			func(t *testing.T) ShaperHandoff {
-				return handoffV4Of(t, "proj-1", "goal-2", directiveOf(memoryscope.ScopeNone))
-			},
-			`its goal_id is "goal-2" and the goal's is "goal-1"`},
-		{"a version 4 handoff with a version 2 Goal", validGoal("proj-1", "goal-1"),
-			func(t *testing.T) ShaperHandoff {
-				return handoffV4Of(t, "proj-1", "goal-1", directiveOf(memoryscope.ScopeNone))
-			},
-			"a version 4 handoff pairs with a Goal of version 3, and the goal is of version 2"},
-		{"a digest that is not one", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)),
-			func(t *testing.T) ShaperHandoff {
-				h := handoffV4Of(t, "proj-1", "goal-1", directiveOf(memoryscope.ScopeNone))
-				h.Digest = "abc"
-				return h
-			}, `its digest "abc" is not 64 lowercase hex characters`},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			w := newNarrowWorld(t)
-			_, err := w.lc.CreateWithHandoff("proj-1", "wf-1", testIdentity, tt.goal, "odd", "", tt.handoff(t))
-			if !errors.Is(err, ErrHandoffRefused) || !strings.Contains(err.Error(), tt.wantErr) {
-				t.Fatalf("CreateWithHandoff() = %v, want ErrHandoffRefused saying %q", err, tt.wantErr)
-			}
-			if !strings.HasPrefix(err.Error(), "workflow lifecycle: ") {
-				t.Errorf("the refusal %q does not begin like the lifecycle's", err)
-			}
-			if w.store.appends != 0 || len(w.store.logs) != 0 {
-				t.Errorf("the refused create appended %d events, want none", w.store.appends)
-			}
-		})
-	}
-}
-
 func TestCreateRefusesAWideningDirectiveNamingItAndAppendsNothing(t *testing.T) {
 	tests := []struct {
 		name    string
 		profile string
 		goal    goal.Goal
-		handoff *memoryscope.Directive
 		role    *memoryscope.Directive
 		wantErr string
 	}{
-		{"the goal", "sdd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)), nil, nil,
+		{"the goal", "sdd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)), nil,
 			"workflow lifecycle: create: the goal memory directive widens the plan: adds source longterm-mem not present in the current scope"},
-		{"the shaper handoff", "odd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeGoal, eng)), directiveOf(memoryscope.ScopeProject, eng), nil,
-			"workflow lifecycle: create: the shaper handoff memory directive widens the plan: widens scope from goal to project"},
-		{"the role handoff", "odd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)), nil, directiveOf(memoryscope.ScopeProject, eng, proc),
+		{"the role handoff", "odd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)), directiveOf(memoryscope.ScopeProject, eng, proc),
 			"workflow lifecycle: create: the role handoff memory directive widens the plan: adds source procedural-skills not present in the current scope"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			w := newNarrowWorld(t)
 			w.chains.set("proj-1", "goal-1", "chain-1", roleChain(t, tt.role))
-			var err error
-			if tt.handoff != nil {
-				_, err = w.lc.CreateWithHandoff("proj-1", "wf-1", testIdentity, tt.goal, tt.profile, "chain-1", handoffV4Of(t, "proj-1", "goal-1", tt.handoff))
-			} else {
-				_, err = w.lc.Create("proj-1", "wf-1", testIdentity, tt.goal, tt.profile, "chain-1")
-			}
+			_, err := w.lc.Create("proj-1", "wf-1", testIdentity, tt.goal, tt.profile, "chain-1")
 			if err == nil || err.Error() != tt.wantErr {
 				t.Fatalf("create = %v, want %q", err, tt.wantErr)
 			}
@@ -349,7 +255,7 @@ func TestNarrowRefusesAndAppendsNothing(t *testing.T) {
 			w := createBound(t, records[:1])
 			w.chains.set("proj-1", "goal-1", "chain-1", nil)
 			return w
-		}, ErrRoleChainInvalid, "has no records"},
+		}, ErrRoleChainInvalid, "no longer contains the last head"},
 		{"a chain that lost the last recorded head", func(t *testing.T) narrowWorld {
 			w := createBound(t, records[:1])
 			w.chains.set("proj-1", "goal-1", "chain-1", roleChain(t, directiveOf(memoryscope.ScopeNone), nil))

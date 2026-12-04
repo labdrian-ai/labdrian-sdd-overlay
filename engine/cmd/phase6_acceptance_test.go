@@ -4,7 +4,7 @@ package main
 // criterion from odd/tasks/workflow-lifecycle.md's ledger, black-box
 // against the real 'workflow <verb>' subcommand. Every test isolates HOME
 // and XDG_STATE_HOME under t.TempDir(): none may ever touch the real
-// user's state home, ~/.claude, ~/.labdrian-overlay, ~/.pi, ~/.codex, or
+// user's state home, ~/.claude, ~/.labdrian-overlay, or
 // Engram (see the safety note on each scenario that builds or runs a real
 // binary).
 

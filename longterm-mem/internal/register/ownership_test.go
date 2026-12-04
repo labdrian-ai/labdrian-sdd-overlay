@@ -34,12 +34,6 @@ func reorderedClaudeEntry(binary string) []byte {
 	return []byte(`{ "args": [ "mcp" ], "command": ` + mustJSONString(binary) + `, "type": "stdio" }`)
 }
 
-// reorderedOpencodeEntry is the opencode twin of reorderedClaudeEntry.
-func reorderedOpencodeEntry(binary string) []byte {
-	return []byte(`{"codemode":true,  "command": [` + mustJSONString(binary) + `, "mcp"],
-      "type": "local"}`)
-}
-
 func mustJSONString(s string) string {
 	encoded, err := json.Marshal(s)
 	if err != nil {
@@ -123,62 +117,6 @@ func TestClaude_LostInstallStateAdoptsAKeyReorderedEntry(t *testing.T) {
 	assertAdopted(t, c, dir, stateDir, configPath, want, c.register(dir, stateDir, c.binary1))
 }
 
-// TestOpencode_LostInstallStateAdoptsAKeyReorderedEntry is claude's twin:
-// both JSON writers share jsonInstall, so a derivation aligned for one and
-// not the other would be an accident, not a fix.
-func TestOpencode_LostInstallStateAdoptsAKeyReorderedEntry(t *testing.T) {
-	c := opencodeGoldenCase()
-	dir, stateDir := t.TempDir(), t.TempDir()
-	configPath := c.seedConfig(t, dir, c.fixtureName("before"))
-
-	if err := c.register(dir, stateDir, c.binary1); err != nil {
-		t.Fatalf("%s: first install returned error: %v", c.target, err)
-	}
-	written, err := json.Marshal(opencodeEntry{Type: "local", Command: []string{c.binary1, "mcp"}, Codemode: true})
-	if err != nil {
-		t.Fatalf("marshal the entry register writes: %v", err)
-	}
-	want := reformatInstalledEntry(t, configPath, written, reorderedOpencodeEntry(c.binary1))
-	if err := os.Remove(filepath.Join(stateDir, installStateFileName)); err != nil {
-		t.Fatalf("remove install-state.json: %v", err)
-	}
-
-	assertAdopted(t, c, dir, stateDir, configPath, want, c.register(dir, stateDir, c.binary1))
-}
-
-// TestCodex_LostInstallStateAdoptsASectionWithoutATrailingNewline is the
-// TOML twin. codex's read-only fingerprint trims trailing newlines from
-// both sides before hashing (engine/runtime's ownedCodexFingerprint and
-// tomlSectionFingerprint), so a config whose final line carries no newline
-// -- an editor setting, a here-doc, a hand edit -- reads as ours there.
-// Adoption compared the located span verbatim against a section template
-// that always ends in "\n", so the same file read as a stranger's here.
-func TestCodex_LostInstallStateAdoptsASectionWithoutATrailingNewline(t *testing.T) {
-	c := codexGoldenCase()
-	dir, stateDir := t.TempDir(), t.TempDir()
-	configPath := c.seedConfig(t, dir, c.fixtureName("before"))
-
-	if err := c.register(dir, stateDir, c.binary1); err != nil {
-		t.Fatalf("%s: first install returned error: %v", c.target, err)
-	}
-	installed, err := os.ReadFile(configPath)
-	if err != nil {
-		t.Fatalf("read config after install: %v", err)
-	}
-	want := bytes.TrimRight(installed, "\n")
-	if bytes.Equal(want, installed) {
-		t.Fatalf("codex fixture does not end in a newline, so this case proves nothing:\n%s", installed)
-	}
-	if err := os.WriteFile(configPath, want, 0o600); err != nil {
-		t.Fatalf("write config without its trailing newline: %v", err)
-	}
-	if err := os.Remove(filepath.Join(stateDir, installStateFileName)); err != nil {
-		t.Fatalf("remove install-state.json: %v", err)
-	}
-
-	assertAdopted(t, c, dir, stateDir, configPath, want, c.register(dir, stateDir, c.binary1))
-}
-
 // TestClaude_LostInstallStateStillRefusesASemanticallyDifferentEntry is
 // the half that keeps the widened derivation honest: canonicalizing
 // formatting must not canonicalize CONTENT. An entry whose command names
@@ -252,28 +190,5 @@ func TestOwnershipFingerprint_JSONIsCanonical(t *testing.T) {
 	}
 	if ownershipFingerprintJSON(nil) != "" {
 		t.Fatal("ownershipFingerprintJSON(nil) must have no fingerprint")
-	}
-}
-
-// TestOwnershipFingerprint_TOMLTrimsTrailingNewlines mirrors the JSON case
-// for codex, against engine/runtime's own hashed value: the section text
-// with trailing newlines trimmed.
-func TestOwnershipFingerprint_TOMLTrimsTrailingNewlines(t *testing.T) {
-	section := []byte("[mcp_servers.longterm-mem]\ncommand = \"/usr/local/bin/longterm-mem\"\nargs = [\"mcp\"]\n")
-	trimmed := bytes.TrimRight(section, "\n")
-
-	want := ownershipFingerprintTOML(section)
-	if want == "" {
-		t.Fatal("ownershipFingerprintTOML returned no fingerprint for a real section")
-	}
-	if got := ownershipFingerprintTOML(trimmed); got != want {
-		t.Fatalf("ownershipFingerprintTOML(no trailing newline) = %q, want %q", got, want)
-	}
-	if got := ownershipFingerprintTOML(append(append([]byte{}, section...), '\n')); got != want {
-		t.Fatalf("ownershipFingerprintTOML(extra trailing newline) = %q, want %q", got, want)
-	}
-	other := []byte("[mcp_servers.longterm-mem]\ncommand = \"/other\"\nargs = [\"mcp\"]\n")
-	if ownershipFingerprintTOML(other) == want {
-		t.Fatal("ownershipFingerprintTOML collapsed two sections that name different binaries")
 	}
 }

@@ -4,7 +4,7 @@ package gate_test
 // repository really ships, for the sub-agent types of the role agents. PR 5 of the role agents
 // (per-role design v3, section 6) deleted the sdd-* agents these two named, so they are scoped to
 // the roles that took over that work, as the minimalism contract was in PR 1: the oo-quality
-// contract guides the shaper and the builder, the anti-generic-design guard guides the builder,
+// contract guides the builder, the anti-generic-design guard guides the builder,
 // and neither reaches the reviewer or the verifier. Their phase lists keep the sdd-* names.
 
 import (
@@ -39,7 +39,7 @@ func repoContract(t *testing.T, path string) gate.Config {
 
 func TestTheGuardContractsAreInjectedIntoTheRolesTheyGuide(t *testing.T) {
 	for path, roles := range map[string][]string{
-		ooContractPath:  {"shaper", "builder"},
+		ooContractPath:  {"builder"},
 		antiGenericPath: {"builder"},
 	} {
 		for _, role := range roles {
@@ -82,10 +82,10 @@ func TestNoShippedContractIsInjectedIntoTheRemovedSddAgents(t *testing.T) {
 	}
 }
 
-// The shaper also designs, and the anti-generic-design guard has always stayed out of design: it
-// is not injected into the shaper's prompt.
-func TestTheAntiGenericGuardIsNotInjectedIntoTheShaper(t *testing.T) {
-	if got, changed := gate.Rewrite(gate.Call{SubagentType: "shaper", Prompt: "Do the work."}, repoContract(t, antiGenericPath)); changed {
-		t.Errorf("the gate changed the shaper's prompt; got:\n%s", got)
+// The sweeper only removes, and the guards guide the builder alone: none is injected into the
+// sweeper's prompt.
+func TestNoGuardContractIsInjectedIntoTheSweeper(t *testing.T) {
+	if got, changed := gate.Rewrite(gate.Call{SubagentType: "sweeper", Prompt: "Do the work."}, repoContract(t, antiGenericPath)); changed {
+		t.Errorf("the gate changed the sweeper's prompt; got:\n%s", got)
 	}
 }

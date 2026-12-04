@@ -43,7 +43,7 @@ func (f *ownFixture) adopt(skills ...InstallSkill) InstallPlan {
 
 func TestAdopt_RecordsAnExistingInstallThatIsExactlyTheSource(t *testing.T) {
 	f := newOwnFixture(t)
-	f.preexisting("pdf", pdfV1, ".claude", ".agents")
+	f.preexisting("pdf", pdfV1, ".claude")
 	before := f.snapshot()
 
 	plan := f.adopt(skill("pdf", pdfV1))
@@ -69,14 +69,14 @@ func TestAdopt_RecordsAnExistingInstallThatIsExactlyTheSource(t *testing.T) {
 		t.Errorf("install after adopt: status %q, refusals %v, want unchanged", statusOf(again, "pdf"), refusals)
 	}
 	f.install(skill("pdf", map[string]string{"SKILL.md": "# pdf v2\n", "references/guide.md": "guide v1\n"}))
-	if got := f.read(".agents/skills/pdf/SKILL.md"); got != "# pdf v2\n" {
+	if got := f.read(".claude/skills/pdf/SKILL.md"); got != "# pdf v2\n" {
 		t.Errorf("install after adopt did not replace the file: %q", got)
 	}
 }
 
 func TestAdopt_IsIdempotent(t *testing.T) {
 	f := newOwnFixture(t)
-	f.preexisting("pdf", pdfV1, ".claude", ".agents")
+	f.preexisting("pdf", pdfV1, ".claude")
 	f.adopt(skill("pdf", pdfV1))
 	before := f.snapshot()
 
@@ -94,28 +94,6 @@ func TestAdopt_IsIdempotent(t *testing.T) {
 	assertSameTree(t, before, f.snapshot())
 }
 
-func TestAdopt_OneRuntimeIsEnoughAndTheOtherIsLeftForInstall(t *testing.T) {
-	f := newOwnFixture(t)
-	f.preexisting("pdf", pdfV1, ".claude")
-
-	plan := f.adopt(skill("pdf", pdfV1))
-
-	if f.exists(".agents") {
-		t.Error("adopt created the other runtime's directory; it only records")
-	}
-	joined := strings.Join(plan.Notes, "\n")
-	if !strings.Contains(joined, ".agents/skills/pdf") || !strings.Contains(joined, "skills install") {
-		t.Errorf("notes %q do not tell the user the other runtime is not installed", joined)
-	}
-	again := f.install(skill("pdf", pdfV1))
-	if got := statusOf(again, "pdf"); got != InstallUpdated {
-		t.Errorf("install after adopt: status %q, want %q (it adds the missing runtime copy)", got, InstallUpdated)
-	}
-	if got := f.read(".agents/skills/pdf/SKILL.md"); got != "# pdf v1\n" {
-		t.Errorf(".agents copy = %q", got)
-	}
-}
-
 func TestAdopt_RefusesADirectoryThatIsNotExactlyTheSourceAndNamesTheFile(t *testing.T) {
 	for name, tc := range map[string]struct {
 		mutate func(f *ownFixture)
@@ -126,8 +104,8 @@ func TestAdopt_RefusesADirectoryThatIsNotExactlyTheSourceAndNamesTheFile(t *test
 			[]string{".claude/skills/pdf", "SKILL.md", "other bytes"},
 		},
 		"a file the source has is missing": {
-			func(f *ownFixture) { _ = os.Remove(filepath.Join(f.root, ".agents/skills/pdf/references/guide.md")) },
-			[]string{".agents/skills/pdf", "references/guide.md", "missing"},
+			func(f *ownFixture) { _ = os.Remove(filepath.Join(f.root, ".claude/skills/pdf/references/guide.md")) },
+			[]string{".claude/skills/pdf", "references/guide.md", "missing"},
 		},
 		"a file the source does not have": {
 			func(f *ownFixture) { f.write(".claude/skills/pdf/MY-NOTES.md", "mine\n") },
@@ -142,7 +120,7 @@ func TestAdopt_RefusesADirectoryThatIsNotExactlyTheSourceAndNamesTheFile(t *test
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newOwnFixture(t)
-			f.preexisting("pdf", pdfV1, ".claude", ".agents")
+			f.preexisting("pdf", pdfV1, ".claude")
 			tc.mutate(f)
 			before := f.snapshot()
 
@@ -157,15 +135,15 @@ func TestAdopt_RefusesADirectoryThatIsNotExactlyTheSourceAndNamesTheFile(t *test
 	}
 }
 
-func TestAdopt_NamesEveryDifferingFileInEveryRuntime(t *testing.T) {
+func TestAdopt_NamesEveryDifferingFile(t *testing.T) {
 	f := newOwnFixture(t)
-	f.preexisting("pdf", pdfV1, ".claude", ".agents")
+	f.preexisting("pdf", pdfV1, ".claude")
 	f.write(".claude/skills/pdf/SKILL.md", "claude edit\n")
-	f.write(".agents/skills/pdf/references/guide.md", "agents edit\n")
+	f.write(".claude/skills/pdf/references/guide.md", "guide edit\n")
 
 	_, refusals := f.adoptPlan(skill("pdf", pdfV1))
 
-	refusedWith(t, refusals, ".claude/skills/pdf", "SKILL.md", ".agents/skills/pdf", "references/guide.md")
+	refusedWith(t, refusals, ".claude/skills/pdf", "SKILL.md", "references/guide.md")
 }
 
 func TestAdopt_RefusesASkillThatIsNotInstalledAnywhere(t *testing.T) {
@@ -266,31 +244,10 @@ func TestAdopt_RefusesAnUnreadableLockAndAnEmptySource(t *testing.T) {
 	}
 }
 
-// Two runtime directories that are one directory cannot both be adopted: the skill
-// would be recorded twice for a single copy on disk. install refuses the same shape
-// for the same reason (TestInstall_RefusesWhenTheTwoRuntimeDirectoriesAreTheSameDirectory).
-func TestAdopt_RefusesWhenTheTwoRuntimeDirectoriesAreTheSameDirectory(t *testing.T) {
-	f := newOwnFixture(t)
-	f.preexisting("pdf", pdfV1, ".claude")
-	if err := os.MkdirAll(filepath.Join(f.root, ".agents"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	// The premise of the test is the link: it skips only where links cannot be made
-	// (makeSymlink), and fails on Linux, where CI runs, on any other error.
-	makeSymlink(t, filepath.Join(f.root, ".claude", "skills"), filepath.Join(f.root, ".agents", "skills"))
-
-	plan, refusals := f.adoptPlan(skill("pdf", pdfV1))
-
-	refusedWith(t, refusals, "skills adopt:", ".claude/skills/pdf", ".agents/skills/pdf", "resolve to the same directory", "cannot both be adopted")
-	if len(plan.Skills) != 0 || plan.Lock.Rel != "" {
-		t.Errorf("a refused adopt returned a plan: %+v", plan)
-	}
-}
-
 func TestAdopt_KeepsTheOtherRecordsOfTheLock(t *testing.T) {
 	f := newOwnFixture(t)
 	f.install(skill("one", map[string]string{"SKILL.md": "one\n"}))
-	f.preexisting("two", map[string]string{"SKILL.md": "two\n"}, ".claude", ".agents")
+	f.preexisting("two", map[string]string{"SKILL.md": "two\n"}, ".claude")
 
 	f.adopt(skill("one", map[string]string{"SKILL.md": "one\n"}), skill("two", map[string]string{"SKILL.md": "two\n"}))
 

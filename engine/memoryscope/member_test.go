@@ -6,7 +6,7 @@ import (
 )
 
 // TestParseDirectiveMemberReadsAnOptionalNestedDirective covers the one helper every record that
-// nests a MemoryDirective uses (the Goal v3, the shaper handoff v4, the workflow log): an absent or
+// nests a MemoryDirective uses (the Goal v3, the workflow log): an absent or
 // null member is no directive, a present one is parsed as strictly as a directive on its own, and
 // every refusal names the member.
 func TestParseDirectiveMemberReadsAnOptionalNestedDirective(t *testing.T) {

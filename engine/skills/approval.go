@@ -19,7 +19,7 @@ import (
 // entries, so the on-disk gate needs no overlay.manifest row for the record;
 // sync-manifest only ever rewrites */SKILL.md rows; and the deploy step is
 // driven by manifest rows, so the record is never copied into a runtime as
-// skill content. The two whole-tree copiers (ExecuteInstall and pipkg) skip it
+// skill content. The whole-tree copier (ExecuteInstall) skips it
 // explicitly for the same reason.
 const ApprovalRecordName = ".approval.json"
 

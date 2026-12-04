@@ -249,11 +249,11 @@ func fill(t *testing.T, h roles.RoleHandoff) []byte {
 }
 
 // The skeleton of a verified review is the one of the reviewed range with the verdict bound as one more piece
-// of evidence, and it says who gets the work next: the builder when something blocks, the delivery when the
+// of evidence, and it says who gets the work next: the builder when something blocks, the verifier when the
 // review is clear, and nobody yet when a check did not run.
 func TestVerifiedHandoffBindsTheVerdictAndNamesWhoIsNext(t *testing.T) {
 	for outcome, want := range map[reviewverdict.Outcome]roles.Role{
-		reviewverdict.Blocks: roles.RoleBuilder, reviewverdict.Clear: roles.RoleDelivery, reviewverdict.Unverified: "",
+		reviewverdict.Blocks: roles.RoleBuilder, reviewverdict.Clear: roles.RoleVerifier, reviewverdict.Unverified: "",
 	} {
 		t.Run(string(outcome), func(t *testing.T) {
 			got := review.VerifiedHandoff(candidate(t).Binding(), review.FileRef{Ref: storedRef, SHA256: storedSHA}, review.FileRef{Ref: verdictRef, SHA256: verdictSHA}, outcome)

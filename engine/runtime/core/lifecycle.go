@@ -13,11 +13,8 @@ type Target string
 // The runtimes are the ones capability declares: their names are its, so there is one list of
 // them. TargetAll is not a runtime but a request for every registered one.
 const (
-	TargetClaude   Target = capability.TargetClaude
-	TargetOpenCode Target = capability.TargetOpenCode
-	TargetCodex    Target = capability.TargetCodex
-	TargetPi       Target = capability.TargetPi
-	TargetAll      Target = "all"
+	TargetClaude Target = capability.TargetClaude
+	TargetAll    Target = "all"
 )
 
 // CapabilityStatus is how far a runtime honours what the overlay asks of it. The values are

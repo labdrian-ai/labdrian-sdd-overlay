@@ -2,7 +2,7 @@ package gate_test
 
 // Tests for what the gate does with the minimalism contract the repository really ships, for the
 // sub-agent types of the role agents (Phase 9, per-role design v3, section 6, PR 1 and PR 2): the
-// contract is injected into the prompts of the shaper and the builder, kept out of the prompts of
+// contract is injected into the prompts of the builder, kept out of the prompts of
 // the reviewer and the verifier (whose agent files are named for it), and the other roles are left
 // alone. The tests of gate_test.go give
 // the gate a contract written in the test; these read skills/_shared/minimalism-contract.md, so a
@@ -36,7 +36,7 @@ const (
 // The roles the contract guides get it injected, once, under the header the contract names, and
 // their prompt is kept.
 func TestRealContractIsInjectedIntoTheRolesItGuides(t *testing.T) {
-	for _, role := range []string{"shaper", "builder"} {
+	for _, role := range []string{"builder"} {
 		t.Run(role, func(t *testing.T) {
 			got, changed := rewrite(realContract(t), role, "Do the work.")
 			if !changed {
@@ -113,10 +113,9 @@ func TestTheFilesOfTheReviewAgentsAreNamedForTheRolesTheContractExcludes(t *test
 }
 
 // The roles the contract names in neither list are left alone, whether or not their prompt lists
-// the contract: the polisher judges, the prototyper measures, the sweeper only removes, and the
-// delivery moves files.
+// the contract: the sweeper only removes.
 func TestRealContractLeavesTheOtherRolesAlone(t *testing.T) {
-	for _, role := range []string{"polisher", "prototyper", "sweeper", "delivery"} {
+	for _, role := range []string{"sweeper"} {
 		t.Run(role, func(t *testing.T) {
 			for name, prompt := range map[string]string{"without the contract": "Do the work.", "with the contract listed": listedPrompt} {
 				if got, changed := rewrite(realContract(t), role, prompt); changed || got != prompt {

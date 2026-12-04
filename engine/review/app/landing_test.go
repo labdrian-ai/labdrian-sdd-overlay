@@ -19,11 +19,11 @@ const mergeSHA = thirdSHA
 // landed makes the fakes of a merge of a branch of one passive commit, headSHA, that adds the feature document f onto an
 // unmoved baseSHA: a passive commit is a link of a chain with no record, so feature f clears, and the trees are equal.
 func landed() (*fakeGit, *fakeResults) {
-	g, store := newFakeGit(), newFakeResults()
+	g, store := newFakeGitNone(), newFakeResults()
 	g.allParents = map[string][]string{mergeSHA: {baseSHA, headSHA}}
 	g.mergeBases = map[string][]string{baseSHA + " " + headSHA: {baseSHA}}
 	g.trees = map[string]string{mergeSHA: "tree-of-head", headSHA: "tree-of-head"}
-	g.paths = []string{"odd/tasks/f.md"}
+	g.paths = []string{"docs/playbook/works/f/spec.md"}
 	return g, store
 }
 
@@ -43,7 +43,7 @@ func reviewedFor(t *testing.T, g *fakeGit, store *fakeResults, feature string) {
 }
 
 // codePaths are the paths of a branch that is not passive and changes the documents of the features a and b.
-var codePaths = []string{"engine/guard.go", "odd/tasks/a.md", "odd/tasks/b.md"}
+var codePaths = []string{"engine/guard.go", "docs/playbook/works/a/spec.md", "docs/playbook/works/b/spec.md"}
 
 func TestCheckLandingVerifiesAMergeWhoseFeatureChainClearsAndWhoseTreeIsTheHeadsTree(t *testing.T) {
 	g, store := landed()
@@ -109,6 +109,7 @@ func TestCheckLandingPassesAMergeThatChangesNoFeatureDocument(t *testing.T) {
 func TestCheckLandingChecksEveryFeatureAndClearsWhenAtLeastOneChainClears(t *testing.T) {
 	g, store := landed()
 	g.paths = codePaths
+	g.declares(headSHA, "3")
 	reviewedFor(t, g, store, "b")
 	_, refusal := app.New(g, store).CheckChain(evidenceDir, "a", baseSHA, headSHA)
 	if refusal == nil {
@@ -129,6 +130,7 @@ func TestCheckLandingChecksEveryFeatureAndClearsWhenAtLeastOneChainClears(t *tes
 func TestCheckLandingRefusesWithEveryReasonWhenNoFeatureChainClears(t *testing.T) {
 	g, store := landed()
 	g.paths = codePaths
+	g.declares(headSHA, "3")
 	service := app.New(g, store)
 	_, reasonA := service.CheckChain(evidenceDir, "a", baseSHA, headSHA)
 	_, reasonB := service.CheckChain(evidenceDir, "b", baseSHA, headSHA)
@@ -188,8 +190,8 @@ func TestCheckLandingRefusesARevisionGitMustNotBeGiven(t *testing.T) {
 // The port gained three methods (Parents, MergeBases, Tree) and Check does not use them: a head is still cleared as it was
 // before, with the calls it made.
 func TestCheckStillClearsAPassiveHeadWithoutAskingForParentsMergeBasesOrTrees(t *testing.T) {
-	g, store := newFakeGit(), newFakeResults()
-	g.paths = []string{"odd/tasks/own-rdd.md"}
+	g, store := newFakeGitNone(), newFakeResults()
+	g.paths = []string{"docs/playbook/works/own-rdd/spec.md"}
 
 	got, err := app.New(g, store).Check(evidenceDir, "own-rdd", "HEAD")
 

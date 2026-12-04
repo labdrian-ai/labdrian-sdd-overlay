@@ -62,7 +62,6 @@ func hookGoldenCases() []hookGoldenCase {
 	cases = append(cases, toolHookGoldenCases()...)
 	cases = append(cases, profileHookGoldenCases()...)
 	cases = append(cases, approveGuardGoldenCases()...)
-	cases = append(cases, shaperGuardGoldenCases()...)
 	return cases
 }
 

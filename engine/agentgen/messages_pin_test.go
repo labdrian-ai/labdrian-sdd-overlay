@@ -13,21 +13,14 @@ import (
 // which they name the artifacts: the command prints them, and a person reads the first
 // line to know what to run.
 
-// allPaths are the files of the table in order, as Generate and Check name them: the Claude, Pi and
-// Codex file of each role in the order of the roles.
+// allPaths are the files of the table in order, as Generate and Check name them: the Claude file
+// of each role in the order of the roles.
 func allPaths() []string {
 	var paths []string
 	for _, r := range wantRoles {
-		paths = append(paths, "agents/"+r.name+".md", "pi/agents/"+r.name+".md", "codex/agents/"+r.name+".toml")
+		paths = append(paths, "agents/"+r.name+".md")
 	}
-	// The foreman is the parent, not a role of the chain: it has a Claude file after the roles and no Pi or Codex file (S5), and the
-	// nine OpenCode files come last: the eight roles, then the foreman.
-	// The classifier, off the chain and for Claude Code alone, has its Claude file directly before the foreman's.
-	paths = append(paths, "agents/classifier.md", "agents/foreman.md")
-	for _, r := range wantRoles {
-		paths = append(paths, "opencode/agents/"+r.name+".md")
-	}
-	return append(paths, "opencode/agents/foreman.md")
+	return paths
 }
 
 const regenerate = "run: gentle-ai-overlay gadu-generate"
@@ -42,9 +35,6 @@ func TestCheckNamesEveryArtifactThatIsMissingInTheOrderOfTheTable(t *testing.T) 
 	for _, r := range wantRoles {
 		want += "\n  roles/" + r.name + "/body.md: missing (the source of the role is not in the repository)"
 	}
-	want += "\n  roles/classifier/body.md: missing (the source of the role is not in the repository)"
-	want += "\n  roles/classifier/LICENSE: missing (the license notice of the role is not in the repository)"
-	want += "\n  roles/foreman/body.md: missing (the source of the role is not in the repository)"
 	want += "\n  skills/role-chain/references/models.md: missing (the tier table of the models is not in the repository)"
 	if err == nil || err.Error() != want {
 		t.Errorf("Check error = %v\nwant\n%s", err, want)
@@ -54,11 +44,11 @@ func TestCheckNamesEveryArtifactThatIsMissingInTheOrderOfTheTable(t *testing.T) 
 func TestCheckSaysWhichArtifactsAreStaleAndWhichCannotBeReadAndPassesTheOthers(t *testing.T) {
 	root := generated(t)
 	// The second is stale; the third cannot be read (a directory is where its file should be).
-	stale := filepath.Join(root, "pi", "agents", "builder.md")
+	stale := filepath.Join(root, "agents", "builder.md")
 	if err := os.WriteFile(stale, []byte("hand-edited\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	unreadable := filepath.Join(root, "codex", "agents", "builder.toml")
+	unreadable := filepath.Join(root, "agents", "sweeper.md")
 	if err := os.Remove(unreadable); err != nil {
 		t.Fatal(err)
 	}
@@ -81,10 +71,10 @@ func TestCheckSaysWhichArtifactsAreStaleAndWhichCannotBeReadAndPassesTheOthers(t
 	if len(lines) != 3 || lines[0] != "generated agent artifacts are stale or missing:" {
 		t.Fatalf("Check error = %q, want its heading and two lines", err)
 	}
-	if want := "  pi/agents/builder.md: stale — committed content diverges from generator output (" + regenerate + ")"; lines[1] != want {
+	if want := "  agents/builder.md: stale — committed content diverges from generator output (" + regenerate + ")"; lines[1] != want {
 		t.Errorf("first problem = %q, want %q", lines[1], want)
 	}
-	if want := "  codex/agents/builder.toml: cannot read committed file: " + readErr.Error(); lines[2] != want {
+	if want := "  agents/sweeper.md: cannot read committed file: " + readErr.Error(); lines[2] != want {
 		t.Errorf("second problem = %q, want %q", lines[2], want)
 	}
 }
@@ -117,14 +107,14 @@ func TestGenerateSaysWhichArtifactCouldNotBeWrittenAndWhy(t *testing.T) {
 // artifact: the Check of CI is what keeps the files of the roles what the generator writes.
 func TestCheckSaysWhichRoleFileIsStale(t *testing.T) {
 	root := generated(t)
-	edited := filepath.Join(root, "codex", "agents", "polisher.toml")
+	edited := filepath.Join(root, "agents", "reviewer.md")
 	if err := os.WriteFile(edited, []byte("hand-edited\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	err := agentgen.Check(root)
 
-	want := "generated agent artifacts are stale or missing:\n  codex/agents/polisher.toml: stale — committed content diverges from generator output (" + regenerate + ")"
+	want := "generated agent artifacts are stale or missing:\n  agents/reviewer.md: stale — committed content diverges from generator output (" + regenerate + ")"
 	if err == nil || err.Error() != want {
 		t.Errorf("Check error = %v\nwant\n%s", err, want)
 	}
@@ -167,7 +157,7 @@ func TestGenerateWritesEveryArtifactAndPutsBackWhatWasEdited(t *testing.T) {
 		}
 		first[p] = string(data)
 	}
-	if err := os.WriteFile(filepath.Join(root, "pi", "agents", "builder.md"), []byte("edited"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "agents", "builder.md"), []byte("edited"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -183,100 +173,5 @@ func TestGenerateWritesEveryArtifactAndPutsBackWhatWasEdited(t *testing.T) {
 	}
 	if err := agentgen.Check(root); err != nil {
 		t.Errorf("Check of what Generate wrote: %v", err)
-	}
-}
-
-// A license notice that cannot be read is said to be the license notice of the role, not the source of the
-// role: the path of the problem is the notice's (T3c-f, review 64f974515486-5 F5).
-func TestCheckCallsAnUnreadableNoticeTheLicenseNotice(t *testing.T) {
-	root := seededRoot(t)
-	notice := filepath.Join(root, "roles", "classifier", "LICENSE")
-	if err := os.Remove(notice); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Mkdir(notice, 0o755); err != nil {
-		t.Fatal(err)
-	}
-
-	err := agentgen.Check(root)
-
-	const path = "roles/classifier/LICENSE"
-	if err == nil || !strings.Contains(err.Error(), path+": cannot read the license notice of the role:") {
-		t.Errorf("Check error = %v, want it to hold %q", err, path+": cannot read the license notice of the role:")
-	}
-	if err != nil && strings.Contains(err.Error(), path+": cannot read the source of the role") {
-		t.Errorf("Check error = %v, want it not to call %s the source of the role", err, path)
-	}
-}
-
-// A notice file whose first line, as its bytes before the first line break, is not the role's license name is a problem
-// Check names, and Generate refuses it and writes nothing, so Generate never writes a file ClaudeInstructions refuses
-// (T4g, L62 choice 3, reviews 00564ea07ad9-3 F1 and -5 F2).
-func TestCheckNamesANoticeWhoseFirstLineIsNotItsLicenseName(t *testing.T) {
-	for _, c := range []struct{ name, text string }{
-		{"byte order mark", "\xef\xbb\xbfMIT License\n\ntext\n"},
-		{"blank first line", "\nMIT License\n"},
-		{"CR", "MIT License\r\n\r\ntext\r\n"},
-		{"another name", "Another License\n"},
-		{"the name and more", "MIT License (Expat)\n"},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			root := seededRoot(t)
-			if err := os.WriteFile(filepath.Join(root, "roles", "classifier", "LICENSE"), []byte(c.text), 0o644); err != nil {
-				t.Fatal(err)
-			}
-
-			checkErr := agentgen.Check(root)
-			generateErr := agentgen.Generate(root)
-
-			const want = "\n  roles/classifier/LICENSE: wrong first line (the first line of the license notice of the role must be \"MIT License\")"
-			if checkErr == nil || !strings.Contains(checkErr.Error(), want) {
-				t.Errorf("Check error = %v, want it to hold %q", checkErr, want)
-			}
-			const generateWant = "reading roles/classifier/LICENSE: the first line is not \"MIT License\""
-			if generateErr == nil || !strings.Contains(generateErr.Error(), generateWant) {
-				t.Errorf("Generate error = %v, want it to hold %q", generateErr, generateWant)
-			}
-			for _, p := range allPaths() {
-				if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(p))); err == nil {
-					t.Errorf("Generate wrote %s although the notice does not start with its license name", p)
-				}
-			}
-		})
-	}
-}
-
-// A license notice file that is empty, or holds only blank space, is a problem Check names as the empty license notice
-// of the role, and Generate refuses it and writes nothing: a role with `notice` set promises a notice (T4s, L55,
-// review 490a46c0b44b-3 F2).
-func TestCheckNamesAnEmptyNotice(t *testing.T) {
-	for _, c := range []struct{ name, text string }{
-		{"empty", ""},
-		{"blank space", "\n \n"},
-		{"byte order mark", "\xef\xbb\xbf\n"},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			root := seededRoot(t)
-			if err := os.WriteFile(filepath.Join(root, "roles", "classifier", "LICENSE"), []byte(c.text), 0o644); err != nil {
-				t.Fatal(err)
-			}
-
-			checkErr := agentgen.Check(root)
-			generateErr := agentgen.Generate(root)
-
-			const want = "  roles/classifier/LICENSE: empty (the license notice of the role has no text)"
-			if checkErr == nil || !strings.Contains(checkErr.Error(), "\n"+want) {
-				t.Errorf("Check error = %v, want it to hold\n%s", checkErr, want)
-			}
-			const generateWant = "reading roles/classifier/LICENSE: the file has no text"
-			if generateErr == nil || !strings.Contains(generateErr.Error(), generateWant) {
-				t.Errorf("Generate error = %v, want it to hold %q", generateErr, generateWant)
-			}
-			for _, p := range allPaths() {
-				if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(p))); err == nil {
-					t.Errorf("Generate wrote %s although the notice has no text", p)
-				}
-			}
-		})
 	}
 }

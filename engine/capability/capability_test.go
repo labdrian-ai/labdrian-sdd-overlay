@@ -31,8 +31,8 @@ func TestCapabilitiesReturnsACopy(t *testing.T) {
 	}
 }
 
-func TestTargetsAreTheFourRuntimesInFixedOrder(t *testing.T) {
-	want := []string{"claude", "codex", "pi", "opencode"}
+func TestTargetsAreTheClaudeRuntimeOnly(t *testing.T) {
+	want := []string{"claude"}
 	if got := capability.Targets(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("Targets() = %v, want %v", got, want)
 	}
@@ -122,8 +122,8 @@ func TestDeclarationJSONShape(t *testing.T) {
 		},
 		{
 			name: "untested carries its reason between target and claims",
-			decl: capability.Declaration{Target: "opencode", Untested: "cannot be exercised here", Claims: []capability.Claim{}},
-			want: `{"target":"opencode","untested":"cannot be exercised here","claims":[]}`,
+			decl: capability.Declaration{Target: "claude", Untested: "cannot be exercised here", Claims: []capability.Claim{}},
+			want: `{"target":"claude","untested":"cannot be exercised here","claims":[]}`,
 		},
 	}
 	for _, tt := range tests {

@@ -41,7 +41,7 @@ func TestExecuteProjectPlan_WritesEveryTargetAndLockLast(t *testing.T) {
 		if !bytes.Equal(got, w.Data) {
 			t.Errorf("%q holds %q, want %q", w.Rel, got, w.Data)
 		}
-		if strings.Contains(w.Rel, ".pi/") || strings.Contains(w.Rel, "skills-lock.json") {
+		if strings.Contains(w.Rel, "skills-lock.json") {
 			t.Errorf("executed write %q names a forbidden path", w.Rel)
 		}
 	}
@@ -115,10 +115,9 @@ func injectionPoints(p ProjectPlan, root string) []struct {
 		path string
 	}{
 		{"mkdir_first_target", "mkdirall", filepath.Dir(order[0].Abs)},
-		{"mkdir_lock_dir", "mkdirall", filepath.Dir(order[2].Abs)},
+		{"mkdir_lock_dir", "mkdirall", filepath.Dir(order[1].Abs)},
 		{"stage_first_target", "writetemp", filepath.Dir(order[0].Abs)},
-		{"stage_second_target", "writetemp", filepath.Dir(order[1].Abs)},
-		{"stage_lock", "writetemp", filepath.Dir(order[2].Abs)},
+		{"stage_lock", "writetemp", filepath.Dir(order[1].Abs)},
 	}
 	for i, w := range order {
 		points = append(points, struct {
@@ -339,8 +338,8 @@ func TestExecuteProjectPlan_RollbackOfRollback(t *testing.T) {
 	p, root := executablePlan(t, "tidy-worktree")
 	order := planOrder(p)
 
-	// Commit the first SKILL.md, then fail the second rename so rollback must
-	// remove the first — and fail that removal.
+	// Commit the SKILL.md, then fail the lock rename so rollback must
+	// remove the SKILL.md — and fail that removal.
 	fsys := newFakeProjectFS(func(f *fakeProjectFS, op, path string) error {
 		if op == "rename" && path == order[1].Abs {
 			return errInjected
@@ -366,21 +365,25 @@ func TestExecuteProjectPlan_RollbackOfRollback(t *testing.T) {
 	}
 }
 
+// oneFileFS is a file system whose resolver says one path is another, as a link would.
+type oneFileFS struct {
+	ProjectFS
+	resolve func(string) (string, error)
+}
+
+func (f oneFileFS) ResolvePath(name string) (string, error) { return f.resolve(name) }
+
 // TestExecuteProjectPlan_RefusesAliasedDestinations is the check-then-act half
 // of ALIAS-1: the planner's proof is point-in-time, so a plan whose two
-// destinations were distinct when it was built must still be refused if they
-// have since come to name one file. Nothing is written.
+// destinations (the skill file and the lock) were distinct when it was built must
+// still be refused if they have since come to name one file. Nothing is written.
 func TestExecuteProjectPlan_RefusesAliasedDestinations(t *testing.T) {
 	p, root := executablePlan(t, "tidy-worktree")
-	if err := os.MkdirAll(filepath.Join(root, ".claude"), 0o755); err != nil {
-		t.Fatalf("mkdir .claude: %v", err)
-	}
-	if err := os.Symlink(filepath.Join(root, ".claude"), filepath.Join(root, ".agents")); err != nil {
-		t.Fatalf("symlink .agents -> .claude: %v", err)
-	}
+	order := planOrder(p)
 	before := snapshotTree(t, root)
 
-	err := ExecuteProjectPlan(p, newFakeProjectFS(nil))
+	fsys := oneFileFS{newFakeProjectFS(nil), resolvingAsOneFile(order[1].Abs, order[0].Abs)}
+	err := ExecuteProjectPlan(p, fsys)
 	if err == nil {
 		t.Fatal("expected a refusal for two destinations resolving to one file")
 	}
@@ -583,11 +586,11 @@ func TestExecuteProjectPlan_RollbackIncompleteReportsRepoRelativePaths(t *testin
 func TestAnIncompleteRollbackIsWordedForTheVerbAndNamesEveryPathAndTheCause(t *testing.T) {
 	err := error(&RollbackIncompleteError{
 		Verb:       "skills install",
-		Unrestored: []string{".claude/skills/a/SKILL.md", ".agents/skills/a"},
+		Unrestored: []string{".claude/skills/a/SKILL.md", ".claude/skills/a"},
 		Cause:      errInjected,
 	})
 
-	want := "skills install: rollback incomplete: .claude/skills/a/SKILL.md, .agents/skills/a (after injected failure)"
+	want := "skills install: rollback incomplete: .claude/skills/a/SKILL.md, .claude/skills/a (after injected failure)"
 	if err.Error() != want {
 		t.Errorf("Error() = %q, want %q", err.Error(), want)
 	}

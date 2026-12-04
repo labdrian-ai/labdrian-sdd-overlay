@@ -54,21 +54,6 @@ func (w *hookWorld) skillsGuardWriter(label, stdin string, stdout io.Writer) {
 	w.record("skills "+skillsGuardVerb, label, stdin, exits, "<stdout cannot be written>\n", stderr.String())
 }
 
-// shaperGuard records one run of 'shaper guard-hook'.
-func (w *hookWorld) shaperGuard(label, stdin string) {
-	w.t.Helper()
-	w.shaperGuardReader(label, strings.NewReader(stdin), stdin)
-}
-
-// shaperGuardReader records one run of 'shaper guard-hook' over a stdin that is not a string.
-func (w *hookWorld) shaperGuardReader(label string, stdin io.Reader, stdinNote string) {
-	w.t.Helper()
-	var stdout, stderr bytes.Buffer
-	var exits []int
-	runShaperCore(testDeps(), []string{"guard-hook"}, stdin, &stdout, &stderr, func(c int) { exits = append(exits, c) })
-	w.record("shaper guard-hook", label, stdinNote, exits, stdout.String(), stderr.String())
-}
-
 // bashToolCall is the hook input of a Bash call of command, in /work, with the tool's
 // description beside it when there is one. The input of both guards is built here, so a field
 // the envelope gains is added in one place.
@@ -185,108 +170,6 @@ func approveGuardGoldenCases() []hookGoldenCase {
 		{"approve-guard-refuses-arguments", func(w *hookWorld) {
 			w.skillsGuard("an argument", bash("ls"), "extra")
 			w.skillsGuard("a flag", bash("ls"), "--event", "PreToolUse")
-		}},
-	}
-}
-
-// ---- shaper guard-hook -----------------------------------------------------------------
-
-func shaperGuardGoldenCases() []hookGoldenCase {
-	bash := func(command string) string { return bashToolCall(command, "") }
-	return []hookGoldenCase{
-		{"shaper-guard-denies-recording-a-clearance", func(w *hookWorld) {
-			for _, command := range []string{
-				"gentle-ai-overlay shaper clearance record --stdin --root /r",
-				"echo '{}' | ~/.claude/bin/gentle-ai-overlay shaper clearance record --stdin",
-				`sh -c "gentle-ai-overlay shaper clearance record --stdin"`,
-				"gentle-ai-overlay shaper   clearance\trecord --stdin",
-				"gentle-ai-overlay shaper \\\n clearance \\\n record --stdin",
-				"echo x > ~/.local/state/labdrian/shaper-clearance/p/g/a.json",
-				"ls $XDG_STATE_HOME/labdrian/shaper-clearance",
-			} {
-				w.shaperGuard("Bash: "+command, bash(command))
-			}
-		}},
-		{"shaper-guard-denies-touching-the-clearance-store", func(w *hookWorld) {
-			for _, tc := range []struct{ tool, input string }{
-				{"Write", `{"file_path":"/home/u/.local/state/labdrian/shaper-clearance/p/g/x.json","content":"{}"}`},
-				{"Edit", `{"file_path":"/s/labdrian/shaper-clearance/p/g/x.json","old_string":"a","new_string":"b"}`},
-				{"NotebookEdit", `{"notebook_path":"/s/labdrian/shaper-clearance/n.ipynb","new_source":"x"}`},
-				{"Read", `{"file_path":"/s/labdrian/shaper-clearance/p/g/x.json"}`},
-				{"SomethingNew", `{"file_path":"/s/labdrian/shaper-clearance/p/g/x.json"}`},
-			} {
-				w.shaperGuard(tc.tool+" "+tc.input, claudeToolCall("/work", tc.tool, tc.input))
-			}
-		}},
-		{"shaper-guard-lets-the-rest-through", func(w *hookWorld) {
-			for _, command := range []string{
-				"go test ./...",
-				"gentle-ai-overlay shaper assess --root /r --handoff h.json --goal g.json",
-				"git checkout feat/shaper-clearance",
-				"echo shaper clearance",
-			} {
-				w.shaperGuard("Bash: "+command, bash(command))
-			}
-			for _, tc := range []struct{ tool, input string }{
-				{"Write", `{"file_path":"/repo/doc.md","content":"run shaper clearance record"}`},
-				// Not a case of "lets through": the file name only starts like the store (the
-				// marker is a substring of the path), so the guard denies it. It is recorded here
-				// as the over-match it is, a false positive of a guard that matches text only (the
-				// golden file shows exit 2 for this call, not an allow).
-				{"Write", `{"file_path":"/repo/labdrian/shaper-clearance-notes.md","content":"x"}`},
-				{"Write", `{"file_path":"/repo/doc.md","content":"labdrian/shaper-clearance"}`},
-				{"Edit", `{"file_path":"/repo/main.go","old_string":"a","new_string":"b"}`},
-				{"Write", `{}`},
-				{"Bash", `{}`},
-				{"Bash", `null`},
-			} {
-				w.shaperGuard(tc.tool+" "+tc.input, claudeToolCall("/work", tc.tool, tc.input))
-			}
-			w.shaperGuard("an object with no fields it reads", `{}`)
-			w.shaperGuard("an object with only tool_name", `{"tool_name":"Bash"}`)
-			w.shaperGuard("null: nothing to decode into", `null`)
-			w.shaperGuard("fields of the envelope it does not read, of the wrong type", `{"cwd":5,"hook_event_name":7,"session_id":{},"tool_name":"Bash","tool_input":{"command":"ls"}}`)
-			w.shaperGuard("keys in other cases", `{"TOOL_NAME":"Bash","TOOL_INPUT":{"COMMAND":"gentle-ai-overlay shaper clearance record --stdin"}}`)
-			w.shaperGuard("a key twice: the last one wins", `{"tool_name":"Bash","tool_input":{"command":"ls","command":"gentle-ai-overlay shaper clearance record"}}`)
-		}},
-		{"shaper-guard-denies-input-it-cannot-decode", func(w *hookWorld) {
-			for _, in := range malformedInputs {
-				w.shaperGuard(in.label, in.stdin)
-			}
-		}},
-		{"shaper-guard-denies-a-field-of-the-wrong-type", func(w *hookWorld) {
-			w.shaperGuard("tool_name a number", `{"tool_name":7,"tool_input":{"command":"ls"}}`)
-			w.shaperGuard("tool_name an object", `{"tool_name":{},"tool_input":{"command":"ls"}}`)
-			w.shaperGuard("tool_name a boolean", `{"tool_name":true}`)
-			w.shaperGuard("tool_input a string", `{"tool_name":"Bash","tool_input":"ls"}`)
-			w.shaperGuard("tool_input an array", `{"tool_name":"Bash","tool_input":[1]}`)
-			w.shaperGuard("tool_input a number", `{"tool_name":"Bash","tool_input":5}`)
-			w.shaperGuard("command a number", `{"tool_name":"Bash","tool_input":{"command":5}}`)
-			w.shaperGuard("command an array", `{"tool_name":"Bash","tool_input":{"command":["ls"]}}`)
-			w.shaperGuard("file_path an object", `{"tool_name":"Write","tool_input":{"file_path":{}}}`)
-			w.shaperGuard("notebook_path a boolean", `{"tool_name":"NotebookEdit","tool_input":{"notebook_path":false}}`)
-			w.shaperGuard("two fields of the wrong type: the first is named", `{"tool_name":7,"tool_input":{"command":5}}`)
-			w.shaperGuard("a field of the wrong type beside a command that would be denied", `{"tool_name":7,"tool_input":{"command":"gentle-ai-overlay shaper clearance record"}}`)
-		}},
-		// The guard reads at most the bound of every guard, 8 MiB, and one byte more. Up to the
-		// bound it judges what it was given, however large; over it, it denies without judging,
-		// as it denies any input it cannot read: it fails closed, and the approve guard, which
-		// runs on the same calls, denies an input over the bound too (it lets through only the
-		// input it cannot decode). (Until Phase 9 batch 10 it read without
-		// any bound, and these were its first two cases, which pass unchanged.)
-		{"shaper-guard-judges-input-up-to-eight-mebibytes", func(w *hookWorld) {
-			const mebibyte = 1 << 20
-			const unrelated = `{"tool_name":"Write","tool_input":{"file_path":"/tmp/big.txt","content":"`
-			const naming = `{"tool_name":"Bash","tool_input":{"command":"gentle-ai-overlay shaper clearance record --stdin `
-			w.shaperGuard("a large unrelated write is allowed", padded(unrelated, `"}}`, 5*mebibyte))
-			w.shaperGuard("a large command that names the record verb is denied", padded(naming, `"}}`, 5*mebibyte))
-			w.shaperGuard("an unrelated write of exactly 8 MiB is judged and allowed", padded(unrelated, `"}}`, 8*mebibyte))
-			w.shaperGuard("a command that names the record verb, in an input of exactly 8 MiB, is judged and denied", padded(naming, `"}}`, 8*mebibyte))
-			w.shaperGuard("an unrelated write of 8 MiB and one byte is denied without being judged", padded(unrelated, `"}}`, 8*mebibyte+1))
-			w.shaperGuard("a command that names the record verb, in an input of 8 MiB and one byte, is denied for the size", padded(naming, `"}}`, 8*mebibyte+1))
-		}},
-		{"shaper-guard-denies-when-stdin-fails", func(w *hookWorld) {
-			w.shaperGuardReader("a stdin that fails", failingReader{}, failingStdin)
 		}},
 	}
 }

@@ -19,13 +19,13 @@ SHALL build the longterm-mem binary and copy it to the fixed install path,
 then invoke the runtime lifecycle install action for longterm-mem to record
 the registration.
 
-#### Scenario: Install builds, copies, then reports per-runtime status
+#### Scenario: Install builds, copies, then reports runtime status
 
-- GIVEN longterm-mem install is invoked for all targets
+- GIVEN longterm-mem install is invoked for the claude target
 - WHEN it executes
 - THEN a binary exists at the fixed install path afterward, and a
-  per-runtime status (supported, partial, unsupported, or restart-required)
-  is reported for Claude Code, opencode, and codex
+  runtime status (supported, partial, unsupported, or restart-required)
+  is reported for Claude Code
 
 #### Scenario: Status and uninstall skip the build step
 

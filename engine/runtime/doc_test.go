@@ -72,7 +72,7 @@ func TestPackageCommentNamesTheFilesThatDeclareTheOneAdapterPorts(t *testing.T) 
 			}
 		}
 	}
-	for _, want := range []string{"pi_ports.go", "claude_ports.go"} {
+	for _, want := range []string{"claude_ports.go"} {
 		if _, ok := claims[want]; !ok {
 			t.Errorf("doc.go does not say where the ports of %s are declared", strings.TrimSuffix(want, "_ports.go"))
 		}

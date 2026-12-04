@@ -2,7 +2,6 @@ package capability_test
 
 import (
 	"reflect"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -101,20 +100,6 @@ func TestDeclarationsNeverCarryNilTests(t *testing.T) {
 	}
 }
 
-// TestOnlyOpenCodeIsDeclaredUntested pins that the untested reason stays on OpenCode
-// alone: its model sessions are the one thing no test drives (T17 observes them),
-// while the other runtimes are declared by tests of their own.
-func TestOnlyOpenCodeIsDeclaredUntested(t *testing.T) {
-	for _, d := range capability.All() {
-		switch {
-		case d.Target == capability.TargetOpenCode && strings.TrimSpace(d.Untested) == "":
-			t.Errorf("no test drives an opencode model session, but its declaration has no untested reason")
-		case d.Target != capability.TargetOpenCode && d.Untested != "":
-			t.Errorf("%s is declared by tests that run it here, but its declaration says untested: %q", d.Target, d.Untested)
-		}
-	}
-}
-
 func TestEveryTargetDeclaresInstallationWithEvidence(t *testing.T) {
 	for _, d := range capability.All() {
 		c := d.Claims[0]
@@ -123,34 +108,6 @@ func TestEveryTargetDeclaresInstallationWithEvidence(t *testing.T) {
 		}
 		if c.Status == capability.Unsupported || len(c.Tests) == 0 {
 			t.Errorf("%s: installation must be supported or partial with tests, got %s with %d tests", d.Target, c.Status, len(c.Tests))
-		}
-	}
-}
-
-// Phase 7's declared-only limits remain for Codex and Pi except for installation,
-// Phase 8 skills, and C23 M12b's bounded Codex memory enforcement. Each exception
-// has its own status and scope pins; Pi memory enforcement stays unsupported.
-// OpenCode left the declared-only runtimes in T16 and has its own pins in
-// opencode_declaration_test.go.
-func TestRuntimesOtherThanClaudeAreDeclaredOnly(t *testing.T) {
-	for _, d := range capability.All() {
-		if d.Target == capability.TargetClaude || d.Target == capability.TargetOpenCode {
-			continue
-		}
-		for _, c := range d.Claims {
-			if c.Capability == capability.Installation || c.Capability == capability.Skills ||
-				(d.Target == capability.TargetCodex && c.Capability == capability.MemoryEnforcement) {
-				continue
-			}
-			if c.Status != capability.Unsupported {
-				t.Errorf("%s/%s is %s, want unsupported: Phase 7 implements it for Claude Code only", d.Target, c.Capability, c.Status)
-			}
-			// A declaration states only what is true of its own runtime. A
-			// sentence about Claude Code would go stale, or contradict
-			// Claude Code's own claims, whenever those claims change.
-			if strings.Contains(c.Detail, "Claude") {
-				t.Errorf("%s/%s detail mentions another runtime: %q", d.Target, c.Capability, c.Detail)
-			}
 		}
 	}
 }
@@ -307,7 +264,7 @@ func TestClaudeInstallationClaimNamesTheBuilderGuard(t *testing.T) {
 	if claim.Capability != capability.Installation {
 		t.Fatalf("first claim is %s, want installation", claim.Capability)
 	}
-	for _, phrase := range []string{"the builder guard", "the Agent tool", "task the shaper designed", "speed bump", "restart_required"} {
+	for _, phrase := range []string{"the builder guard", "the Agent tool", "unit of a work spec", "speed bump", "restart_required"} {
 		if !strings.Contains(claim.Detail, phrase) {
 			t.Errorf("installation detail %q does not state %q", claim.Detail, phrase)
 		}
@@ -349,12 +306,7 @@ func skillsClaim(t *testing.T, target string) capability.Claim {
 // the tests proving it, and this pin moves with it.
 //
 // Each claim has to be backed by the tests of the tier it speaks about: Claude Code
-// and Codex by the project-tier tests (engine/skills) and the global-tier tests
-// (engine/installer), Pi by the package tests (engine/pipkg), its adapter
-// (engine/runtime), and the register tests that print its trust note, OpenCode by
-// the global-tier tests and the adapter tests (engine/runtime: no copy written, shadowing
-// skills reported). OpenCode's claim says no test connects the project tier to it, so it
-// may cite none from engine/skills.
+// by the project-tier tests (engine/skills) and the global-tier tests (engine/installer).
 func TestSkillsClaimsAreBoundedByTheirEvidence(t *testing.T) {
 	for _, tc := range []struct {
 		target    string
@@ -362,9 +314,6 @@ func TestSkillsClaimsAreBoundedByTheirEvidence(t *testing.T) {
 		forbidden []string // and none from these
 	}{
 		{capability.TargetClaude, []string{"installer", "skills"}, nil},
-		{capability.TargetCodex, []string{"installer", "skills"}, nil},
-		{capability.TargetPi, []string{"pipkg", "runtime", "skills"}, []string{"installer"}},
-		{capability.TargetOpenCode, []string{"installer", "runtime"}, []string{"skills", "pipkg"}},
 	} {
 		t.Run(tc.target, func(t *testing.T) {
 			c := skillsClaim(t, tc.target)
@@ -401,26 +350,10 @@ func TestSkillsClaimsStateTheirScope(t *testing.T) {
 	const fixtureOnly = "fixture overlay and a sandbox home"
 	for target, phrases := range map[string][]string{
 		capability.TargetClaude: {
-			"Project tier", "skills install and adopt", ".claude/skills and .agents/skills", "they own by hash",
+			"Project tier", "skills install and adopt", ".claude/skills", "they own by hash",
 			"project-register, revise, and retire", "locks serialize writers",
 			"Global tier: skills add needs an approval record", "labdrian apply deploys global skills, not the engine", fixtureOnly, "never the real skills",
 			"report-only and covers the project tier only", "No test observes a session loading a skill",
-		},
-		capability.TargetCodex: {
-			"write project skills to .agents/skills", "live check on 2026-09-28", "recorded evidence, not a test",
-			"deployed to ~/.codex/skills by labdrian apply, not the engine", fixtureOnly, "never the real skills",
-			"No test observes Codex loading a skill", "no unused-skill detector",
-		},
-		capability.TargetPi: {
-			"labdrian-pi package", "Pi-targeted skills", "approval records and writers' temporary files",
-			"adapter tests replace the pi CLI with a recording stub, so the real pi never loads the package",
-			"never write .pi/skills", "only after project trust", "No test observes Pi loading a skill",
-		},
-		capability.TargetOpenCode: {
-			"labdrian apply copies no skill for OpenCode", "a copy in its own directory would shadow that one", "never write or remove one",
-			fixtureOnly, "never the real skills",
-			"A live OpenCode 1.18.31 session on 2026-09-30 discovered project skills under .agents/skills and .claude/skills",
-			"recorded, not tested", "No test observes OpenCode loading a skill",
 		},
 	} {
 		detail := skillsClaim(t, target).Detail
@@ -430,80 +363,13 @@ func TestSkillsClaimsStateTheirScope(t *testing.T) {
 			}
 		}
 	}
-
-	// A claim names no runtime but its own. "Pi" is matched as a word, so that the
-	// prefix of another word cannot trip it. Claude Code is matched by its name and by
-	// its user-level directory ~/.claude, not by the project directory .claude/skills:
-	// like .agents/skills, that one is shared. skills install writes it for every
-	// project, and a live OpenCode session discovered skills placed in it (2026-09-30),
-	// so OpenCode's claim may name it without naming Claude Code.
-	names := map[string]*regexp.Regexp{
-		capability.TargetClaude:   regexp.MustCompile(`Claude|~/\.claude`),
-		capability.TargetCodex:    regexp.MustCompile(`Codex|\.codex`),
-		capability.TargetPi:       regexp.MustCompile(`\bPi\b|\.pi/`),
-		capability.TargetOpenCode: regexp.MustCompile(`OpenCode|opencode`),
-	}
-	for target := range names {
-		detail := skillsClaim(t, target).Detail
-		for other, re := range names {
-			if other == target {
-				continue
-			}
-			// ~/.codex/skills and .pi/skills are named by the claims that own them, and
-			// the shared .agents/skills and .claude/skills are named by several, so only
-			// runtime names and each runtime's own directory count as a mention.
-			if loc := re.FindString(detail); loc != "" {
-				t.Errorf("%s skills detail %q names %s (%q)", target, detail, other, loc)
-			}
-		}
-	}
-}
-
-// TestSkillsClaimsStateWhereTheRoleAgentsGo pins the sentence about agents that the Codex and Pi
-// skills claims gained with the role agents (slice 4): Codex says where the overlay puts them, Pi
-// that install links the package's agents, and each that no test observes the runtime loading one.
-// Neither claim lost anything it said before (TestSkillsClaimsStateTheirScope). The live check per
-// runtime (codex lists the agent, subagent_list_agents in Pi) is recorded evidence of a separate
-// step, so neither claim speaks of one yet. Each claim cites the test that proves the part it
-// states.
-func TestSkillsClaimsStateWhereTheRoleAgentsGo(t *testing.T) {
-	for _, tc := range []struct {
-		target  string
-		phrases []string
-		tests   []string
-	}{
-		{
-			capability.TargetCodex,
-			[]string{"Role agents go to ~/.codex/agents the same way", "No test observes Codex loading a skill or an agent"},
-			[]string{"installer:TestCodexAgentsLandInTheAgentsDirectoryOfCodexAndNowhereElse"},
-		},
-		{
-			capability.TargetPi,
-			[]string{"Install also links the package's agents", "No test observes Pi loading a skill or an agent"},
-			[]string{"pipkg:TestPipkgBuild_CopiesEveryPiAgentOfTheOverlay", "runtime:TestPiAdapter_InstallLinksEveryAgentOfThePackage"},
-		},
-	} {
-		claim := skillsClaim(t, tc.target)
-		for _, phrase := range tc.phrases {
-			if !strings.Contains(claim.Detail, phrase) {
-				t.Errorf("%s skills detail %q does not state %q", tc.target, claim.Detail, phrase)
-			}
-		}
-		for _, ref := range tc.tests {
-			if !slices.Contains(claim.Tests, ref) {
-				t.Errorf("%s skills claim does not cite %s: %v", tc.target, ref, claim.Tests)
-			}
-		}
-	}
 }
 
 // TestAuthenticationClaimsStateWhatPresenceDoesNotProve pins the wording of the
 // authentication claims, because a status alone would let it drift into claiming
 // more than a stat can show. Claude Code's claim is partial: the presence prober
 // says whether its credentials file exists, and never that a session is
-// authenticated. Codex and Pi stay unsupported (declared only), and their details
-// may say the same probe reports file presence while being no part of an
-// implementation for them; OpenCode has no credentials check at all.
+// authenticated. No other runtime is declared.
 func TestAuthenticationClaimsStateWhatPresenceDoesNotProve(t *testing.T) {
 	claim := func(target string) capability.Claim {
 		d, err := capability.Declare(target)
@@ -533,27 +399,6 @@ func TestAuthenticationClaimsStateWhatPresenceDoesNotProve(t *testing.T) {
 	}
 	if strings.Contains(claude.Detail, "Not implemented") || strings.Contains(claude.Detail, "does not check whether") {
 		t.Errorf("claude authentication detail %q still says nothing is checked", claude.Detail)
-	}
-
-	for target, name := range map[string]string{capability.TargetCodex: "Codex", capability.TargetPi: "Pi"} {
-		c := claim(target)
-		if c.Status != capability.Unsupported || len(c.Tests) != 0 {
-			t.Errorf("%s authentication = %s with %d tests, want unsupported without tests (declared only)", target, c.Status, len(c.Tests))
-		}
-		for _, phrase := range []string{
-			"reports whether " + name + "'s credentials file exists, by stat only",
-			"not part of an implementation for " + name,
-			"does not prove " + name + " is authenticated",
-		} {
-			if !strings.Contains(c.Detail, phrase) {
-				t.Errorf("%s authentication detail %q does not state %q", target, c.Detail, phrase)
-			}
-		}
-	}
-
-	open := claim(capability.TargetOpenCode)
-	if open.Status != capability.Unsupported || strings.Contains(open.Detail, "credentials file exists") {
-		t.Errorf("opencode authentication = %s %q, want unsupported with no presence claim (it has no credentials check)", open.Status, open.Detail)
 	}
 }
 

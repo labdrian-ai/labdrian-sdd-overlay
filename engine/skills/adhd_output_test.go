@@ -34,7 +34,7 @@ func adhdOutputRules() []adhdOutputRule {
 		{"put paths and commands in code spans", "Put each path, command, and identifier in a code span."},
 		{"add headers to a long explanation", "add headers so it can be skimmed"},
 		{"avoid idioms and unmarked lookalikes", "say digit zero or letter O"},
-		{"start on every session", "On at the start of every session,"},
+		{"start on every session", "On at the start of every session."},
 		{"start on again next session", "The next session starts on."},
 		{"turn off in one line", "ADHD output is off."},
 		{"let safety beat brevity", "Safety beats brevity."},
@@ -135,12 +135,12 @@ func TestAdhdOutputPinsFailWhenTheRuleIsRemoved(t *testing.T) {
 	}
 }
 
-func TestAdhdOutputIsRegisteredForEveryRuntimeAndDeployed(t *testing.T) {
+func TestAdhdOutputIsRegisteredForClaudeAndDeployed(t *testing.T) {
 	root := skillsRepoRoot(t)
 	registry := readRepoFile(t, root, "skills.registry.yaml")
-	entry := "  - id: adhd-output\n    path: adhd-output\n    source:\n      type: custom\n    install:\n      defaultScope: global\n      targets:\n        - claude\n        - opencode\n        - codex\n        - pi\n    lifecycle:\n      updateStrategy: overlay-only\n"
+	entry := "  - id: adhd-output\n    path: adhd-output\n    source:\n      type: custom\n    install:\n      defaultScope: global\n      targets:\n        - claude\n    lifecycle:\n      updateStrategy: overlay-only\n"
 	if !strings.Contains(registry, entry) {
-		t.Error("skills.registry.yaml must register adhd-output as a global custom skill for claude, opencode, codex and pi")
+		t.Error("skills.registry.yaml must register adhd-output as a global custom skill for claude")
 	}
 	manifest := readRepoFile(t, root, "overlay.manifest")
 	for _, row := range []string{"adhd-output/SKILL.md custom\n", "adhd-output/LICENSE custom\n"} {

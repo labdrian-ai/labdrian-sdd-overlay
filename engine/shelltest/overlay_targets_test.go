@@ -42,7 +42,7 @@ func TestTargets_PrintsTheCatalogOneTargetPerLine(t *testing.T) {
 	if exitCode != 0 {
 		t.Fatalf("targets exit = %d, want 0\nstdout: %s\nstderr: %s", exitCode, stdout, stderr)
 	}
-	const want = "claude\tcopy\nopencode\tcopy\ncodex\tcopy\npi\tpackage\n"
+	const want = "claude\tcopy\n"
 	if stdout != want {
 		t.Fatalf("targets stdout = %q, want %q", stdout, want)
 	}

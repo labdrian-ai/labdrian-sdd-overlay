@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define CLI runtime lifecycle behavior for Claude, OpenCode, and Codex targets, including safe configuration mutation, target aggregation, and compatibility boundaries.
+Define CLI runtime lifecycle behavior for Claude Code, the only runtime the overlay targets, including safe configuration mutation and compatibility boundaries.
 
 ## Requirements
 
@@ -105,167 +105,15 @@ Configuration writes MUST use safe merge and backup semantics, and failures SHAL
 - THEN the command fails
 - AND the previous settings state remains usable
 
-### Requirement: Codex Root Resolution
-
-Codex lifecycle commands MUST resolve the Codex root from `$CODEX_HOME` when set, and MUST otherwise use `~/.codex`.
-
-#### Scenario: CODEX_HOME selects root
-
-- GIVEN `$CODEX_HOME` is set to a sandbox path
-- WHEN a Codex lifecycle action runs
-- THEN the action targets that sandbox path
-
-#### Scenario: Default root is used
-
-- GIVEN `$CODEX_HOME` is unset
-- WHEN a Codex lifecycle action runs
-- THEN the action targets `~/.codex`
-
-### Requirement: Codex Lifecycle Support
-
-The system MUST support Codex runtime `status`, `install`, `update`, and `uninstall` where Codex-native state can be proven.
-
-#### Scenario: Codex install succeeds
-
-- GIVEN the resolved Codex root is writable
-- WHEN the user runs runtime install for target `codex`
-- THEN the command succeeds
-- AND Codex-owned lifecycle state exists under the resolved root
-
-#### Scenario: Codex status avoids false green
-
-- GIVEN installed, configured, or activation state cannot be proven
-- WHEN the user runs runtime status for target `codex`
-- THEN the command MUST NOT report healthy `supported`
-
-#### Scenario: Codex update refreshes owned state
-
-- GIVEN Codex has Labdrian-owned lifecycle state installed
-- WHEN the user runs runtime update for target `codex`
-- THEN owned lifecycle state is refreshed without requiring unrelated config changes
-
-#### Scenario: Codex uninstall removes owned state
-
-- GIVEN Codex has Labdrian-owned lifecycle state installed
-- WHEN the user runs runtime uninstall for target `codex`
-- THEN Labdrian-owned lifecycle state is removed
-- AND unrelated Codex configuration remains present
-
-### Requirement: Codex Owned-Only Mutation Boundary
-
-Codex lifecycle commands MUST mutate only Labdrian-owned artifacts or entries and MUST NOT rewrite unrelated Codex user configuration.
-
-#### Scenario: User Codex config is preserved
-
-- GIVEN the Codex root contains Labdrian-owned state and unrelated user config
-- WHEN install, update, or uninstall runs for `codex`
-- THEN unrelated user config remains semantically unchanged
-
-#### Scenario: Failed Codex mutation is safe
-
-- GIVEN Codex lifecycle state cannot be safely written or removed
-- WHEN a Codex mutation is attempted
-- THEN the command fails without reporting success
-- AND previously usable unrelated Codex state remains usable
-
-### Requirement: Codex Activation Honesty
-
-Codex status MUST surface uncertainty when activation or reload cannot be proven, and MUST NOT hide uncertainty behind a healthy state.
-
-#### Scenario: Reload proof is unavailable
-
-- GIVEN Codex owned state is present but activation or reload cannot be verified
-- WHEN the user runs runtime status for target `codex`
-- THEN status reports `partial` with an explicit reason indicating activation/reload proof is unavailable
-
-### Requirement: Codex status is honest by default
-
-Codex status must never return `supported` when activation/reload state cannot be proven; it must return `partial` with uncertainty surfacing and actionable follow-up text.
-
-#### Scenario: Codex manifest exists but session lifecycle proof is missing
-
-- GIVEN the Codex manifest is present but runtime session lifecycle activation cannot be proven
-- WHEN the user runs runtime status for target `codex`
-- THEN status reports `partial`, not `supported`
-- AND status output includes the uncertainty reason text
-
 ### Requirement: Existing Runtime Behavior Non-Regression
 
-The system MUST preserve legacy Claude hook/settings commands, Claude runtime lifecycle behavior, current OpenCode runtime lifecycle behavior, and current Codex runtime lifecycle behavior while adding Pi lifecycle support.
+The system MUST preserve legacy Claude hook/settings commands and Claude runtime lifecycle behavior.
 
 #### Scenario: Legacy Claude commands still work
 
 - GIVEN an existing legacy Claude hook/settings command is invoked
 - WHEN the command executes
 - THEN its documented behavior is preserved
-
-#### Scenario: OpenCode lifecycle remains unchanged
-
-- GIVEN OpenCode runtime lifecycle is installed or managed
-- WHEN OpenCode status, install, update, or uninstall runs
-- THEN behavior remains compatible with the existing OpenCode contract
-
-#### Scenario: Codex lifecycle remains unchanged
-
-- GIVEN Codex runtime lifecycle is installed or managed
-- WHEN Codex status, install, update, or uninstall runs
-- THEN behavior remains compatible with the existing Codex contract, unaffected by Pi target support
-
-### Requirement: Target Aggregation
-
-The system MUST include Codex and Pi in `--target all` aggregation as real
-runtime targets, and MUST NOT mask Claude, OpenCode, or Codex failures
-behind Codex or Pi results.
-
-#### Scenario: Target all includes Codex support
-
-- GIVEN Claude, OpenCode, and Codex lifecycle actions succeed
-- WHEN the user runs a runtime action with `--target all`
-- THEN the command succeeds with all three target results represented
-
-#### Scenario: Target all preserves non-Codex failures
-
-- GIVEN Codex succeeds or reports an honest partial state
-- AND Claude or OpenCode fails
-- WHEN the user runs a runtime action with `--target all`
-- THEN the overall command fails and reports the failing target
-
-#### Scenario: Target all includes Pi support
-
-- GIVEN Claude, OpenCode, Codex, and Pi lifecycle actions succeed or report honest partial state
-- WHEN the user runs a runtime action with `--target all`
-- THEN the command succeeds with all four target results represented
-
-#### Scenario: Target all preserves non-Pi failures
-
-- GIVEN Pi succeeds or reports an honest partial state
-- AND Claude, OpenCode, or Codex fails
-- WHEN the user runs a runtime action with `--target all`
-- THEN the overall command fails and reports the failing non-Pi target
-
-### Requirement: Pi Target Validation and Dispatch Without a Per-File Copy Path
-
-Pi has no per-file copy path: adding the Pi target MUST NOT add entries to
-`TARGET_PATHS` or `AGENT_TARGET_PATHS`. Target validation and `--target all`
-aggregation MUST accept `pi`, dispatching `apply`, `status`, and
-`sync-check` to the Pi package-build/install path instead of a file copy.
-Every call site keyed on `TARGET_PATHS` membership MUST handle a non-copy
-target explicitly rather than treating a missing entry as an empty path to
-`mkdir`. The `Target` enum (`engine/runtime/runtime.go`), `AllTargets`, and
-`NewFoundationAdapter` MUST include Pi.
-
-#### Scenario: Pi passes target validation without a copy-path entry
-
-- GIVEN `pi` is not present in `TARGET_PATHS` or `AGENT_TARGET_PATHS`
-- WHEN target validation runs for `--target pi`
-- THEN validation accepts `pi` and dispatches to the Pi package path
-- AND no call site keyed on `TARGET_PATHS` membership attempts to `mkdir` an empty path for `pi`
-
-#### Scenario: Pi is present in the enum, aggregation, and adapter construction
-
-- GIVEN the Pi target has been added
-- WHEN the `Target` enum, `AllTargets`, and `NewFoundationAdapter` are each inspected
-- THEN all three recognize `pi` and construct or report a `PiAdapter`
 
 ### Requirement: Multi-Contract Runtime Model
 
@@ -319,7 +167,7 @@ OO quality guidance MUST NOT be injected from phase scope alone. The runtime SHA
 
 ### Requirement: Runtime Contract Non-Regression
 
-Adding context-aware OO contract support MUST preserve existing minimalism, Claude lifecycle, and OpenCode lifecycle behavior unless a later spec explicitly changes those contracts.
+Adding context-aware OO contract support MUST preserve existing minimalism and Claude lifecycle behavior unless a later spec explicitly changes those contracts.
 
 #### Scenario: Existing phase-only contracts remain stable
 
@@ -329,7 +177,7 @@ Adding context-aware OO contract support MUST preserve existing minimalism, Clau
 
 #### Scenario: Runtime lifecycle commands remain compatible
 
-- GIVEN Claude or OpenCode runtime lifecycle commands are invoked
+- GIVEN Claude runtime lifecycle commands are invoked
 - WHEN context-aware OO contract support is present
 - THEN existing install, update, uninstall, and status behavior remains compatible
 
@@ -339,17 +187,16 @@ Traces to: longterm-mem R-014
 
 The runtime lifecycle command surface MUST support a `longterm-mem`
 component for `install`, `status`, and `uninstall` — recording its
-registration and reporting an honest per-runtime status (`supported`,
-`partial`, `unsupported`, or `restart_required`) for Claude Code, opencode,
-and codex — without offering `update` or `rollback` for that component.
+registration and reporting an honest status (`supported`, `partial`,
+`unsupported`, or `restart_required`) for Claude Code — without offering
+`update` or `rollback` for that component.
 
-#### Scenario: Install records registration and reports per-runtime status
+#### Scenario: Install records registration and reports Claude Code status
 
 - GIVEN the overlay entrypoint has built and copied the longterm-mem binary
 - WHEN it invokes the runtime lifecycle install action for the
   `longterm-mem` component
-- THEN the registration is recorded and a per-runtime status is reported for
-  Claude Code, opencode, and codex
+- THEN the registration is recorded and a status is reported for Claude Code
 
 #### Scenario: Status and uninstall report without requiring a build
 
@@ -369,7 +216,7 @@ and codex — without offering `update` or `rollback` for that component.
 
 - GIVEN the overlay entrypoint is run with an overridden state directory
 - AND it has deployed the longterm-mem binary under that state directory,
-  and registered MCP entries naming that same deployed path
+  and registered the MCP entry naming that same deployed path
 - WHEN the runtime lifecycle status or install action runs for the
   `longterm-mem` component with that state directory
 - THEN it resolves the binary under the state directory it was given, not
@@ -383,10 +230,10 @@ and codex — without offering `update` or `rollback` for that component.
   path is not lexically normalized — a trailing separator, a duplicated
   separator, a `.` element, or a `..` segment
 - AND it has deployed the longterm-mem binary under that state directory,
-  and registered MCP entries naming that same deployed path
+  and registered the MCP entry naming that same deployed path
 - WHEN the runtime lifecycle status or install action runs for the
   `longterm-mem` component with that state directory
-- THEN the path written into each MCP entry and the path the component
+- THEN the path written into the MCP entry and the path the component
   derives from the state directory are the SAME string, because ownership is
   decided by comparing entries byte for byte
 - AND the entry the overlay itself just wrote is recognised as owned, not
@@ -397,68 +244,63 @@ and codex — without offering `update` or `rollback` for that component.
 Traces to: longterm-mem R-014
 
 No change-level `ID:` is claimed here on purpose. This rule was discovered
-during delivery — the component's own "honest per-runtime status" clause above
-turned out to be violated by the status matrix it was implemented with — so it
-has no R-NNN of its own. `Traces to:` is the key that resolves it, as it is for
-`Multi-Target Expansion Skips Runtimes That Are Not Installed` in
-`longterm-mem-mcp-registration`.
+during delivery — the component's own "honest status" clause above turned out
+to be violated by the status matrix it was implemented with — so it has no
+R-NNN of its own. `Traces to:` is the key that resolves it.
 
-A runtime that is not installed on the machine, and a runtime that is installed
-but was never registered with `longterm-mem`, are both OBSERVED states with no
+Claude Code not being installed on the machine, and Claude Code being installed
+but never registered with `longterm-mem`, are both OBSERVED states with no
 defect in them. The component MUST NOT report either as `partial`, and MUST NOT
-let either drag the aggregate status below `supported`. It MUST still name the
-two apart in its per-runtime reporting, since "the runtime is not here" and
-"the runtime is here and unregistered" are different facts about the machine.
+let either drag the status below `supported`. It MUST still name the two apart
+in its reporting, since "Claude Code is not here" and "Claude Code is here and
+unregistered" are different facts about the machine.
 
-Which runtimes the operator actually asked for is the caller's knowledge, not
-the engine's; the component MUST NOT infer intent from the absence of a
-registration. This is the engine-side counterpart of
-`longterm-mem-mcp-registration`'s rule that a `--target all` expansion skips an
-absent runtime without failing the run on its account.
+Whether the operator wanted longterm-mem registered is the caller's knowledge,
+not the engine's; the component MUST NOT infer intent from the absence of a
+registration.
 
-Whether a runtime is installed MUST be decided by that runtime's own
-configuration file existing on disk. It MUST NOT be inferred from whether the
-component could resolve a configuration root, which is a machine-wide fact
-shared by all three runtimes, and a configuration file that exists but cannot
-be read or parsed MUST NOT be reported as an absent runtime.
+Whether Claude Code is installed MUST be decided by its own configuration file
+existing on disk. It MUST NOT be inferred from whether the component could
+resolve a configuration root, which is a machine-wide fact, and a configuration
+file that exists but cannot be read or parsed MUST NOT be reported as an absent
+runtime.
 
 #### Scenario: An absent runtime does not fail the component's status
 
-- GIVEN the `longterm-mem` component is installed and registered for the only
-  runtime present on the machine
-- AND the other two runtimes have no configuration file on disk
+- GIVEN the `longterm-mem` component is installed
+- AND Claude Code has no configuration file on disk
 - WHEN the runtime lifecycle status action runs for the `longterm-mem`
   component
-- THEN the aggregate status is healthy `supported`
-- AND each absent runtime is reported as not installed rather than as a defect
+- THEN the status is healthy `supported`
+- AND Claude Code is reported as not installed rather than as a defect
 
 #### Scenario: An installed but unregistered runtime is reported apart from an absent one
 
-- GIVEN a runtime's configuration file exists on disk and carries no
+- GIVEN Claude Code's configuration file exists on disk and carries no
   `longterm-mem` entry
 - WHEN the runtime lifecycle status action runs for the `longterm-mem`
   component
-- THEN that runtime is reported as not registered
-- AND its reported reason differs from the one used for a runtime that is not
+- THEN Claude Code is reported as not registered
+- AND its reported reason differs from the one used when Claude Code is not
   installed at all
 
 #### Scenario: An unreadable configuration file is not reported as an absent runtime
 
-- GIVEN a runtime's configuration file exists on disk but cannot be parsed
+- GIVEN Claude Code's configuration file exists on disk but cannot be parsed
 - WHEN the runtime lifecycle status action runs for the `longterm-mem`
   component
-- THEN that runtime MUST NOT be reported as not installed
+- THEN Claude Code MUST NOT be reported as not installed
 
 ### Requirement: longterm-mem Records Only MCP Entries It Owns
 
-Traces to: longterm-mem R-014, R-016, R-017, R-018
+Traces to: longterm-mem R-014, R-016
 
 No change-level `ID:` is claimed here either, for the reason given above.
 
-The `longterm-mem` component's registration record MUST only ever record a
-runtime whose MCP entry was actually observed AND is one this overlay wrote. It
-MUST NOT record a runtime whose entry is absent, and it MUST NOT record an
-entry it cannot prove it wrote.
+The `longterm-mem` component's registration record MUST only ever record
+Claude Code when its MCP entry was actually observed AND is one this overlay
+wrote. It MUST NOT record Claude Code when the entry is absent, and it MUST NOT
+record an entry it cannot prove it wrote.
 
 An entry the component does not own MUST still be observed as PRESENT and
 reported as an unmanaged entry. Reporting it as though nothing were registered
@@ -472,21 +314,21 @@ disappears.
 
 #### Scenario: An MCP entry the component does not own is never recorded
 
-- GIVEN a runtime's configuration file carries a `longterm-mem` MCP entry this
-  overlay did not write
+- GIVEN Claude Code's configuration file carries a `longterm-mem` MCP entry
+  this overlay did not write
 - WHEN the runtime lifecycle install action runs for the `longterm-mem`
   component
-- THEN no registration record is written for that runtime
-- AND that runtime is reported as carrying an unmanaged entry, not as
+- THEN no registration record is written for Claude Code
+- AND Claude Code is reported as carrying an unmanaged entry, not as
   unregistered and not as healthy `supported`
 
 #### Scenario: A recorded entry that later disappears is still reported as a defect
 
-- GIVEN the `longterm-mem` component recorded a runtime from an entry it owned
-- AND that entry is later removed from the runtime's own configuration
+- GIVEN the `longterm-mem` component recorded Claude Code from an entry it owned
+- AND that entry is later removed from Claude Code's own configuration
 - WHEN the runtime lifecycle status action runs for the `longterm-mem`
   component
-- THEN that runtime is reported as `partial` with a record but no entry
+- THEN Claude Code is reported as `partial` with a record but no entry
 
 ### Requirement: longterm-mem Uninstall Reports Its Own Verdict
 
@@ -504,7 +346,7 @@ matrix answers "is this component installed and healthy", whose healthy outcome
 describes a live installation, so deriving uninstall's result from it makes a
 flawless uninstall structurally incapable of reporting success.
 
-Uninstall MAY report per-runtime observations of what each runtime's own
+Uninstall MAY report an observation of what Claude Code's own
 configuration still holds. Those observations are information about the machine,
 not part of the verdict: removing an MCP entry from a runtime's own
 configuration belongs to the module-owned `unregister` step, never to this

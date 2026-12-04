@@ -24,11 +24,20 @@ func (w *reviewWorld) declaresRisk(value string) {
 	w.head = w.name("HEAD")
 }
 
-// newCheckedWorld is the world of a delivery: its head declares its risk in the trailer "Risk: none", as every commit a
-// builder makes does (own-rdd T6b5, S6 a), so `review check` and `review exempt` read it.
+// newCheckedWorld is the world of a delivery: its head declares a risk item in the trailer "Risk: 3" (own-rdd T6b5, S6 a),
+// so `review check` asks its sweep and its review. newExemptWorld is the one whose head declares Risk: none, the one commit
+// `review exempt` accepts.
 func newCheckedWorld(t *testing.T) *reviewWorld {
 	t.Helper()
 	w := newReviewWorld(t)
+	w.declaresRisk("3")
+	return w
+}
+
+func newExemptWorld(t *testing.T) *reviewWorld {
+	t.Helper()
+	w := newReviewWorld(t)
+	w.risk = "none"
 	w.declaresRisk("none")
 	return w
 }
@@ -390,15 +399,11 @@ func TestCheckAsksForWhatTheCommitNeedsInTheOrderOfTheDesign(t *testing.T) {
 			t.Errorf("stdout = %q, stderr = %q, exits = %v; want the head cleared by result 3, nothing on stderr, [0]", stdout, stderr, exits)
 		}
 	})
-	t.Run("the polisher of a commit that declares an item", func(t *testing.T) {
+	t.Run("a commit that declares an item needs nothing beyond its sweep and its review", func(t *testing.T) {
 		w := newCheckedWorld(t)
 		w.declaresRisk("3")
 		w.sweepAll()
 
-		w.wantCheckRefused("commit "+w.head+": review: no polisher record binds a commit that declares a high-risk item: Risk: 3", false)
-		if _, stderr, exits := w.sweepRun(t.TempDir(), `{"findings":[]}`, "record", "--role", "polisher", "--feature", "own-rdd", "--base", w.base, "--head", w.head); !equalInts(exits, []int{0}) {
-			t.Fatalf("setup: review record --role polisher exit calls = %v, stderr = %q; want [0]", exits, stderr)
-		}
 		w.wantCheckRefused("head "+w.head+": review: no stored result binds the head", false)
 	})
 }
@@ -407,7 +412,7 @@ func TestCheckAsksForWhatTheCommitNeedsInTheOrderOfTheDesign(t *testing.T) {
 // commit (own-rdd T6b5, S6 d).
 func (w *reviewWorld) commitPassive(file string) string {
 	w.t.Helper()
-	overlaytest.WriteFile(w.t, w.root, "odd/tasks/"+file, "a task\n")
+	overlaytest.WriteFile(w.t, w.root, "docs/"+file, "a task\n")
 	w.git("add", "-A")
 	w.git("commit", "-q", "-m", "docs: "+file, "-m", "Risk: none")
 	return w.name("HEAD")

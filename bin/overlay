@@ -51,8 +51,7 @@ cmd_bootstrap() {
   cd "$OVERLAY_DIR"
 
   # 2. Ensure all required directories exist
-  mkdir -p bin \
-    skills/requirements-from-transcripts
+  mkdir -p bin skills
 
   # 3. Write scaffold files if not present
   if [[ ! -f "$OVERLAY_DIR/README.md" ]]; then

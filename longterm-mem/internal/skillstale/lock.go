@@ -27,8 +27,7 @@ type ProjectLock struct {
 }
 
 // ProjectLockEntry identifies one registered project skill and its target
-// files. The detector reads only the first target, as all targets receive the
-// same stamped bytes during registration.
+// file, under .claude/skills. The detector reads only the first target.
 type ProjectLockEntry struct {
 	ID         string   `json:"id"`
 	Provenance string   `json:"provenance"`

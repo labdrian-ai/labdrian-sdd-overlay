@@ -92,7 +92,7 @@ func TestAddEntryDefaults(t *testing.T) {
 	if e.Install.DefaultScope != "global" {
 		t.Errorf("Install.DefaultScope: got %q, want %q", e.Install.DefaultScope, "global")
 	}
-	wantTargets := []string{"claude", "opencode", "codex"}
+	wantTargets := []string{"claude"}
 	if !reflect.DeepEqual(e.Install.Targets, wantTargets) {
 		t.Errorf("Install.Targets: got %v, want %v", e.Install.Targets, wantTargets)
 	}

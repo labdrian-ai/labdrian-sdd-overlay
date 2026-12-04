@@ -32,14 +32,14 @@ func rolesChainFiles(t *testing.T) []string {
 
 func TestRolesValidateAcceptsAV2RecordAndShowsItsDirective(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "handoff.json")
-	if err := os.WriteFile(path, []byte(rolesV2HandoffJSON(1, "", "shaper", "estimator", rolesGoalEngramDirective)), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(rolesV2HandoffJSON(1, "", "builder", "sweeper", rolesGoalEngramDirective)), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	r := runRolesTest([]string{"validate", "--file", path}, "")
 	want := `{
   "valid": true,
-  "from_role": "shaper",
-  "to_role": "estimator",
+  "from_role": "builder",
+  "to_role": "sweeper",
   "status": "completed",
   "memory_directive": {
     "version": 1,
@@ -60,14 +60,14 @@ func TestRolesValidateAcceptsAV2RecordAndShowsItsDirective(t *testing.T) {
 // TestRolesValidateV1OutputIsUnchanged pins the v1 output word for word: no directive member.
 func TestRolesValidateV1OutputIsUnchanged(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "handoff.json")
-	if err := os.WriteFile(path, []byte(rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte(rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	r := runRolesTest([]string{"validate", "--file", path}, "")
 	want := `{
   "valid": true,
-  "from_role": "shaper",
-  "to_role": "estimator",
+  "from_role": "builder",
+  "to_role": "sweeper",
   "status": "completed",
   "authority": "` + rolesAuthorityNote + `"
 }
@@ -79,7 +79,7 @@ func TestRolesValidateV1OutputIsUnchanged(t *testing.T) {
 
 func TestRolesValidateRefusesADirectiveOnAV1Record(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "handoff.json")
-	data := strings.Replace(rolesHandoffJSON(1, "", "shaper", "estimator", "completed", ""), `"status": "completed"`, `"status": "completed", "memory_directive": `+rolesGoalEngramDirective, 1)
+	data := strings.Replace(rolesHandoffJSON(1, "", "builder", "sweeper", "completed", ""), `"status": "completed"`, `"status": "completed", "memory_directive": `+rolesGoalEngramDirective, 1)
 	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -93,11 +93,11 @@ func TestRolesValidateRefusesADirectiveOnAV1Record(t *testing.T) {
 func TestRolesAppendMovesAChainFromV1ToV2ButNeverBack(t *testing.T) {
 	rolesTestStateHome(t)
 	flags := []string{"append", "--project", "proj-1", "--goal", "goal-1", "--chain", "chain-1", "--stdin"}
-	r1 := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	r1 := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	if a := runRolesTest(flags, r1); a.code != 0 {
 		t.Fatalf("append v1 code=%d stderr=%q, want 0", a.code, a.stderr)
 	}
-	r2 := rolesV2HandoffJSON(2, sha256hex.Sum([]byte(r1)), "estimator", "builder", rolesGoalEngramDirective)
+	r2 := rolesV2HandoffJSON(2, sha256hex.Sum([]byte(r1)), "sweeper", "reviewer", rolesGoalEngramDirective)
 	if a := runRolesTest(flags, r2); a.code != 0 {
 		t.Fatalf("append v2 code=%d stderr=%q, want 0", a.code, a.stderr)
 	}
@@ -110,7 +110,7 @@ func TestRolesAppendMovesAChainFromV1ToV2ButNeverBack(t *testing.T) {
 		t.Fatalf("stored seq 2 = %q, %v; want the exact v2 bytes appended", stored, err)
 	}
 
-	r3 := rolesHandoffJSON(3, sha256hex.Sum([]byte(r2)), "builder", "reviewer", "completed", "")
+	r3 := rolesHandoffJSON(3, sha256hex.Sum([]byte(r2)), "reviewer", "builder", "completed", "")
 	back := runRolesTest(flags, r3)
 	want := "error: roles append: role chain store: append: role chain: seq 3 has version 1 after seq 2 version 2; a chain never moves back to an older version\n"
 	if back.code != 1 || back.stderr != want {
@@ -121,11 +121,11 @@ func TestRolesAppendMovesAChainFromV1ToV2ButNeverBack(t *testing.T) {
 	}
 
 	resume := runRolesTest([]string{"resume", "--project", "proj-1", "--goal", "goal-1", "--chain", "chain-1"}, "")
-	if resume.code != 0 || !strings.Contains(resume.stdout, `"role": "builder"`) || !strings.Contains(resume.stdout, `"interrupted": false`) {
-		t.Fatalf("resume code=%d stdout=%q stderr=%q, want role=builder, interrupted=false", resume.code, resume.stdout, resume.stderr)
+	if resume.code != 0 || !strings.Contains(resume.stdout, `"role": "reviewer"`) || !strings.Contains(resume.stdout, `"interrupted": false`) {
+		t.Fatalf("resume code=%d stdout=%q stderr=%q, want role=reviewer, interrupted=false", resume.code, resume.stdout, resume.stderr)
 	}
 	next := runRolesTest([]string{"next", "--project", "proj-1", "--goal", "goal-1", "--chain", "chain-1"}, "")
-	if next.code != 0 || !strings.Contains(next.stdout, `"reviewer"`) {
-		t.Fatalf("next code=%d stdout=%q stderr=%q, want reviewer listed", next.code, next.stdout, next.stderr)
+	if next.code != 0 || !strings.Contains(next.stdout, `"verifier"`) {
+		t.Fatalf("next code=%d stdout=%q stderr=%q, want verifier listed", next.code, next.stdout, next.stderr)
 	}
 }

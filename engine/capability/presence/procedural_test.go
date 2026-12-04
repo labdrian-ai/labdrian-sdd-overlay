@@ -130,7 +130,7 @@ func TestTheReasonOfAnInvalidLockIsMadeToFitAnObservation(t *testing.T) {
 func TestTheProjectIsAskedOnlyWhenTheProceduralSkillsAre(t *testing.T) {
 	spy := &project{reading: presence.LockReading{State: presence.LockValid}}
 	p := presence.Prober{Home: fixtureHome(t), Path: binDir(t), Project: spy}
-	if _, err := p.Probe(context.Background(), []string{"memory:engram", "memory:longterm-mem", "gentle-ai-review", "credentials:pi", "unknown"}); err != nil {
+	if _, err := p.Probe(context.Background(), []string{"memory:engram", "memory:longterm-mem", "gentle-ai-review", "credentials:claude-code", "unknown"}); err != nil {
 		t.Fatal(err)
 	}
 	if spy.asked != 0 {

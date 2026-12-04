@@ -245,212 +245,10 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	if !shared["skills/_shared/procedural-candidate-detection.md"] {
 		t.Fatal("memory skills no longer cite the normative detector contract")
 	}
-	codexDelivery := func(t *testing.T) {
-		skillsRoot := filepath.Join(w.dir, "codex-skills")
-		before := w.stateSnapshot()
-		r := w.engine(w.dir, "", "manifest", "routes", "--overlay-root", root, "--target", "codex", "--skills-root", skillsRoot, "--agents-root", filepath.Join(w.dir, "codex-agents"))
-		if r.code != 0 || r.stderr != "" || !strings.HasSuffix(r.stdout, "\n") {
-			t.Fatalf("manifest routes: %+v", r)
-		}
-		rows := map[string]string{}
-		for _, row := range strings.Split(strings.TrimSuffix(r.stdout, "\n"), "\n") {
-			cols := strings.Split(row, "\t")
-			if len(cols) != 5 || rows[cols[0]] != "" {
-				t.Fatalf("malformed/duplicate route %q", row)
-			}
-			rows[cols[0]] = row + "\n"
-		}
-		wanted := []string{"skills/memory-plan/SKILL.md", "skills/procedural-candidates/SKILL.md"}
-		for citation := range shared {
-			wanted = append(wanted, citation)
-		}
-		for _, rel := range wanted {
-			path := strings.TrimPrefix(rel, "skills/")
-			want := strings.Join([]string{path, "skill", rel, filepath.Join(root, rel), filepath.Join(skillsRoot, path)}, "\t") + "\n"
-			if rows[path] != want {
-				t.Errorf("codex %s: row %q, want %q", rel, rows[path], want)
-			}
-		}
-		if _, err := os.Stat(skillsRoot); !os.IsNotExist(err) {
-			t.Fatalf("routes must describe delivery, not install skills: %v", err)
-		}
-		unchanged(t, before)
-		instructions(t)
-	}
-	var codexCommand string              // the installed SessionStart command, used by the availability proof
-	codexCommands := map[string]string{} // installed tool commands, not hand-written invocations
-	codexHook := func(t *testing.T) {
-		t.Helper()
-		// The hook is merged into a scratch CODEX_HOME and run as installed, through sh -c, with
-		// the SessionStart input Codex defines (rust-v0.148.0 hooks schema): it runs outside the
-		// agent shell, so the hidden $HOME of the permission profile does not reach it.
-		hooks := filepath.Join(w.dir, "codex-home", "hooks.json")
-		if err := os.MkdirAll(filepath.Dir(hooks), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		writeMemoryTestFile(t, filepath.Dir(hooks), "hooks.json", `{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"moshi notify"}]}]}}`)
-		before := w.stateSnapshot()
-		merged := w.engine(w.dir, "", "merge-codex-hooks", "--hooks", hooks, "--hook-command", w.binary)
-		if merged.code != 0 || merged.stderr != "" {
-			t.Fatalf("merge-codex-hooks: %+v", merged)
-		}
-		data, err := os.ReadFile(hooks)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var doc struct {
-			Hooks map[string][]struct {
-				Matcher string `json:"matcher"`
-				Hooks   []struct {
-					Command string `json:"command"`
-				} `json:"hooks"`
-			} `json:"hooks"`
-		}
-		if err := json.Unmarshal(data, &doc); err != nil {
-			t.Fatal(err)
-		}
-		for _, event := range []string{"SessionStart", "PreToolUse", "PostToolUse"} {
-			for _, group := range doc.Hooks[event] {
-				for _, h := range group.Hooks {
-					if !strings.Contains(h.Command, "projection hook") {
-						continue
-					}
-					if codexCommands[event] != "" {
-						t.Fatalf("duplicate owned %s handler", event)
-					}
-					codexCommands[event] = h.Command
-					if event == "SessionStart" {
-						if group.Matcher != "startup|resume|clear|compact" {
-							t.Fatalf("matcher %q", group.Matcher)
-						}
-						continue
-					}
-					if !strings.Contains(h.Command, "--source codex") {
-						t.Fatalf("%s lacks the boundary adapter: %q", event, h.Command)
-					}
-					matcher := regexp.MustCompile(group.Matcher)
-					for _, tool := range []string{allowedTool, "mcp__longterm_mem__get", "mcp__longterm_mem__query"} {
-						if !matcher.MatchString(tool) {
-							t.Fatalf("%s matcher excludes acceptance tool %s", event, tool)
-						}
-					}
-				}
-			}
-			if codexCommands[event] == "" {
-				t.Fatalf("missing owned %s handler", event)
-			}
-		}
-		ours := codexCommands["SessionStart"]
-		codexCommand = ours
-		if ours == "" || !strings.Contains(string(data), "moshi notify") {
-			t.Fatalf("our entry or the foreign one is missing: %s", data)
-		}
-		// sh falls back to its own default PATH when PATH is empty, which on a developer machine can
-		// find a real memorycard; the probe is made deterministic with a store file and a PATH that
-		// holds a stub that answers `memorycard list`, so the block carries no availability line.
-		withStore(t)
-		hw := w
-		hw.bin = t.TempDir()
-		if err := os.WriteFile(filepath.Join(hw.bin, "memorycard"), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		for _, source := range []string{"startup", "resume", "clear", "compact"} {
-			check(t, "codex SessionStart "+source, hw.run(hw.dir, sessionStartInput(t, hw.repo, source), "sh", "-c", ours), sessionOutput(block))
-		}
-		unchanged(t, before)
-	}
-	codexAvailability := func(t *testing.T) {
-		t.Helper()
-		// The hook shares Claude's SessionStart renderer, so the session-time probe of C23 M8 runs
-		// in the hook process too: a stub memorycard that fails, over a store file, is reported in the block.
-		if codexCommand == "" {
-			t.Fatal("the instructions proof did not install the Codex hook")
-		}
-		withStore(t)
-		hw := w
-		hw.bin = t.TempDir()
-		if err := os.WriteFile(filepath.Join(hw.bin, "memorycard"), []byte("#!/bin/sh\nexit 1\n"), 0o700); err != nil {
-			t.Fatal(err)
-		}
-		line := "- Do not call the memorycard tools: memorycard is unavailable in this session (the memorycard program failed: exit status 1), though the plan allows its reads and does not limit its writes.\n"
-		want := sessionOutput(strings.Replace(block, "- memorycard is", line+"- memorycard is", 1))
-		check(t, "codex SessionStart availability", hw.run(hw.dir, sessionStartInput(t, hw.repo, "startup"), "sh", "-c", codexCommand), want)
-	}
-	codexTool := func(t *testing.T, event, tool string, input any) phase7Run {
-		t.Helper()
-		command := codexCommands[event]
-		if command == "" {
-			t.Fatalf("instructions proof did not install %s", event)
-		}
-		return w.run(w.dir, codexSourceInput(t, w.repo, event, tool, input), "sh", "-c", command)
-	}
-	codexEnforcement := func(t *testing.T) {
-		before := w.stateSnapshot()
-		check(t, "Codex included source", codexTool(t, "PreToolUse", allowedTool, allowedInput), "")
-		for _, tt := range []struct{ name, action string }{{"query", "query"}, {"get", "read it"}} {
-			reason := "labdrian: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"longterm-mem\", so this longterm-mem " + tt.name + " is denied. Stop following this workflow with 'labdrian workflow unbind' to " + tt.action + "."
-			check(t, "Codex excluded "+tt.name, codexTool(t, "PreToolUse", "mcp__longterm_mem__"+tt.name, map[string]any{"id": "obs-1", "project": "proj-1", "query": "q"}),
-				`{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":`+strconv.Quote(reason)+"}}\n")
-		}
-		unchanged(t, before) // includes the existing Claude evidence and its counters
-	}
-	codexEvidence := func(t *testing.T) {
-		path := sourceSidecar(w)
-		previous := sourceRead(t, path) // Claude's record remains intact in the shared sidecar
-		before := w.stateSnapshot()
-		check(t, "Codex successful MCP PostToolUse", codexTool(t, "PostToolUse", allowedTool, allowedInput), "")
-		data := sourceRead(t, path)
-		if !strings.HasPrefix(string(data), string(previous)) || strings.Count(string(data[len(previous):]), "\n") != 1 {
-			t.Fatalf("not exactly one append: %q -> %q", previous, data)
-		}
-		sourceRecord(t, data[len(previous):], allowedTool, "engram", "", "4216")
-		if strings.Contains(string(data), "response-content-canary") {
-			t.Fatal("Codex response content leaked into evidence")
-		}
-		info, err := os.Stat(path)
-		if err != nil || info.Mode().Perm() != 0o600 {
-			t.Fatalf("Codex sidecar mode: %v, %v", info, err)
-		}
-		after := w.stateSnapshot()
-		rel, err := filepath.Rel(w.state, path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		before[rel] = after[rel]
-		if !reflect.DeepEqual(before, after) {
-			t.Fatal("Codex PostToolUse changed files other than the existing sidecar")
-		}
-		codexEnforcement(t) // refused calls do not run or append a PostToolUse record
-	}
-	piDelivery := func(t *testing.T) {
-		dest := filepath.Join(w.dir, "pkg")
-		before := w.stateSnapshot()
-		check(t, "pipkg build", w.engine(w.dir, "", "pipkg", "build", "--overlay-root", root, "--registry", filepath.Join(root, "skills.registry.yaml"), "--dest-dir", dest), "pipkg build: labdrian-pi package written to "+dest+"\n")
-		wanted := []string{"skills/memory-plan/SKILL.md", "skills/procedural-candidates/SKILL.md"}
-		for citation := range shared {
-			wanted = append(wanted, citation)
-		}
-		for _, rel := range wanted {
-			original, err := os.ReadFile(filepath.Join(root, rel))
-			if err != nil {
-				t.Fatal(err)
-			}
-			packaged, err := os.ReadFile(filepath.Join(dest, rel))
-			if err != nil || string(original) != string(packaged) {
-				t.Errorf("Pi %s missing or not byte-identical: %v", rel, err)
-			}
-		}
-		unchanged(t, before)
-		instructions(t)
-	}
-
 	type claim struct {
 		status capability.Status
 		limit  string
 		proof  func(*testing.T)
-	}
-	unsupported := func(limit string) claim {
-		return claim{capability.Unsupported, limit, func(t *testing.T) { t.Helper(); t.Log(limit) }}
 	}
 	table := map[string]map[string]claim{
 		"claude": {
@@ -458,18 +256,6 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 			"enforcement":  {capability.Partial, "Recognized source gate only; Bash and project of reads by id are not enforced.", claudeEnforcement},
 			"evidence":     {capability.Supported, "Runtime-supplied PostToolUse metadata, not proof of response truth.", claudeEvidence},
 			"availability": {capability.Partial, "Session-time Engram availability in this plan, not runtime authentication.", claudeAvailability},
-		},
-		"codex": {
-			"instructions": {capability.Supported, "Engine hook process only, once the owner trusts the hook in the Codex TUI; the skills stay deliverable but Codex's sandbox may hide them; no live session before trust.", func(t *testing.T) { codexDelivery(t); codexHook(t) }},
-			"enforcement":  {capability.Partial, "Trusted MCP read hooks only; Codex fails open; no procedural skills, Bash or apply_patch enforcement, no project validation for reads by id; agent_id ignored. Engine processes, not live validation.", codexEnforcement},
-			"evidence":     {capability.Supported, "Successful MCP reads only, using the shared metadata/hash sidecar; failed calls have no PostToolUse. Engine processes, not live validation.", codexEvidence},
-			"availability": {capability.Partial, "Session-time Engram availability shared with Claude through the same hook renderer, not runtime authentication; only after the owner trusts the hook.", codexAvailability},
-		},
-		"pi": {
-			"instructions": {capability.Partial, "Package delivery and manual skill invocation, not automatic projection.", piDelivery},
-			"enforcement":  unsupported("Pi has no memory enforcement; M12 remains pending."),
-			"evidence":     unsupported("Pi has no memory-read evidence hook; M12 remains pending."),
-			"availability": unsupported("Pi has no session memory availability probe; M12 remains pending."),
 		},
 	}
 	before := w.stateSnapshot()
@@ -481,7 +267,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	}
 	check(t, "capabilities", r, string(encoded)+"\n")
 	unchanged(t, before)
-	for _, runtime := range []string{"claude", "codex", "pi"} {
+	for _, runtime := range []string{"claude"} {
 		found := 0
 		for _, declaration := range report.Declarations {
 			if declaration.Target != runtime {

@@ -9,8 +9,7 @@ import (
 )
 
 // The owner's rules have one source in this repository, instructions/owner-rules.md (L60), which
-// the Claude adapter writes into ~/.claude/CLAUDE.md and the OpenCode and Codex adapters into their
-// AGENTS.md files. These tests pin its text: the rules the owner wrote are verbatim, the reworded
+// the Claude adapter writes into ~/.claude/CLAUDE.md. These tests pin its text: the rules the owner wrote are verbatim, the reworded
 // parts say what L60 approved, and nothing in it invokes gentle-ai or names an Engram tool.
 
 func ownerRulesSourceText(t *testing.T) string {

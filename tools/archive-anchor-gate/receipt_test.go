@@ -36,8 +36,8 @@ func writeReceiptFile(t *testing.T, dir, lineage, finalCandidateTree, terminalSt
 // dir/<lineage>.review-state.json: the real gentle-ai.review-state-record/v2
 // wrapper gentle-ai 2.7.0+ leaves behind for an approved-but-unacknowledged
 // lineage (it no longer writes a gentle-ai.review-receipt/v2 file at all).
-// This mirrors the four real files persisted at
-// openspec/changes/pi-package-hardening/review-receipts/ -- a top-level
+// This mirrors the four real files persisted in
+// the review-receipts folder of the archived package-hardening change -- a top-level
 // `state` OBJECT nesting `lineage_id`, `state`, `current_snapshot` and
 // `initial_snapshot`. An earlier revision of this helper wrote a flat
 // top-level `state` string instead; that fixture-fidelity gap (WARN-3, and

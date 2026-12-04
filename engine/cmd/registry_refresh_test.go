@@ -195,7 +195,7 @@ func TestRegistryRefreshKeepsEveryLineTheTableDoesNotOwn(t *testing.T) {
 	w.markProject(t)
 	w.skill(t, filepath.Join(w.project, "skills"), "alpha", "first")
 	w.run("--cwd", w.project)
-	const extra = "<!-- BEGIN: minimalism-contract-scope (auto-generated) -->\n| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into shaper |\n<!-- END: minimalism-contract-scope -->\n"
+	const extra = "<!-- BEGIN: minimalism-contract-scope (auto-generated) -->\n| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into builder |\n<!-- END: minimalism-contract-scope -->\n"
 	const hermes = "<!-- labdrian-hermes sha256=01 root=02 -->\n| `hermes-skill` | Hermes | user | `/h/x/SKILL.md` |\n<!-- /labdrian-hermes -->\n"
 	text := strings.Replace(w.read(t), "\n## Loading protocol", "\n| `mine` | my own row | custom | `/m` |\n\n"+hermes+"## Loading protocol", 1) + "\n" + extra
 	if err := os.WriteFile(w.registry(), []byte(text), 0o644); err != nil {
@@ -275,7 +275,7 @@ func TestRegistryVerbErrorsNameTheOneVerb(t *testing.T) {
 	}{
 		{"no verb", nil, "error: registry requires a verb: refresh\n"},
 		{"another verb", []string{"fix"}, "error: unknown registry verb \"fix\"; expected refresh\n"},
-		{"the verb that is gone", []string{"repair-sdd", "--registry", "r", "--target", "codex", "--skills-root", "s"}, "error: unknown registry verb \"repair-sdd\"; expected refresh\n"},
+		{"the verb that is gone", []string{"repair-sdd", "--registry", "r", "--target", "claude", "--skills-root", "s"}, "error: unknown registry verb \"repair-sdd\"; expected refresh\n"},
 	} {
 		p := newCapturedProcess()
 		runRegistry(p.process, deps{}, tc.args)
@@ -348,8 +348,8 @@ func TestRegistryRefreshDropsTheOldExecutorRowsAndTheNote(t *testing.T) {
 	w.markProject(t)
 	w.skill(t, filepath.Join(w.project, "skills"), "sdd-time-estimation", "Estimate")
 	w.run("--cwd", w.project, "--quiet")
-	old := "| `sdd-time-estimation` | Estimate | executor | `/h/.codex/skills/sdd-time-estimation/SKILL.md` |\n"
-	other := "| `sdd-apply` | Apply | executor | `/h/.codex/skills/sdd-apply/SKILL.md` |\n"
+	old := "| `sdd-time-estimation` | Estimate | executor | `/h/.cursor/skills/sdd-time-estimation/SKILL.md` |\n"
+	other := "| `sdd-apply` | Apply | executor | `/h/.cursor/skills/sdd-apply/SKILL.md` |\n"
 	note := "`sdd-*` phase skills are executor contracts. Gentle may skip them.\n\n"
 	text := strings.Replace(w.read(t), "## Skills\n", note+"## Skills\n", 1)
 	text = strings.Replace(text, "\n## Loading protocol", "\n"+other+old+"\n## Loading protocol", 1)

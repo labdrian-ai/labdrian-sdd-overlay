@@ -8,18 +8,14 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/longterm-mem/internal/runtimes"
 )
 
-// cmdUnregister implements `longterm-mem unregister --target
-// claude|opencode|codex|pi|all [--config-root DIR] [--state-dir DIR]` (R-019).
-// It mirrors cmdRegister: the same use case family (internal/runtimes) decides
-// the targets, the refusals and the verdict, and the same rendering and exit
-// codes apply -- --target expands the same way for both directions. There is
-// no --binary flag here: unregister writes nothing, so there is no entry shape
-// to resolve a binary path for. There is also no --target all "skip a missing
-// config" special case the way register needs one (11b.7/12a.6): a runtime
-// whose config file does not exist is exactly register.Unregister's own
-// UnregisterNoop outcome, never an error (see jsonUninstall/tomlUninstall's
-// own doc comments, writer.go) -- so there is nothing for --target all to skip
-// around.
+// cmdUnregister implements `longterm-mem unregister --target claude
+// [--config-root DIR] [--state-dir DIR]` (R-019). It mirrors cmdRegister: the
+// same use case family (internal/runtimes) decides the target, the refusals
+// and the verdict, and the same rendering and exit codes apply. There is no
+// --binary flag here: unregister writes nothing, so there is no entry shape
+// to resolve a binary path for. A runtime whose config file does not exist is
+// register.Unregister's own UnregisterNoop outcome, never an error (see
+// jsonUninstall's own doc comment, writer.go).
 //
 // An untagged same-named entry (runtimes.Unmanaged, R-019 "Untagged entry is
 // preserved and reported, not removed") exits 6 -- registration_conflict, the
@@ -42,8 +38,8 @@ import (
 func cmdUnregister(args []string) int {
 	fs := flag.NewFlagSet("unregister", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
-	target := fs.String("target", "", "runtime target: claude|opencode|codex|all (required)")
-	configRoot := fs.String("config-root", "", "override the runtime config root directory (single target only)")
+	target := fs.String("target", "", "runtime target: claude (required)")
+	configRoot := fs.String("config-root", "", "override the runtime config root directory")
 	stateDir := fs.String("state-dir", "", "override install-state.json's directory")
 	if err := fs.Parse(args); err != nil {
 		return exitUsage

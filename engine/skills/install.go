@@ -9,9 +9,8 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/pathguard"
 )
 
-// CopyOp is one skill to install: where its source tree is and where the first
-// runtime's copy of it goes. The second runtime's copy (.agents/skills/<id>) is the
-// same tree in the projectTargets table; PlanInstallOwnership derives both.
+// CopyOp is one skill to install: where its source tree is and where its copy
+// in the project goes. PlanInstallOwnership derives the directory from the projectTargets table.
 type CopyOp struct {
 	SkillID string // entry id, used for output messages
 	Src     string // <sourceRoot>/<entry.Path>

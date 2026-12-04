@@ -41,74 +41,39 @@ func directiveJSONOf(scope string, sources ...string) string {
 	return `{"version":1,"scope":"` + scope + `","sources":[` + strings.Join(quoted, ",") + `],"write":"none"}`
 }
 
-// workflow create --handoff records the digest of the handoff file's bytes and its directive beside
-// the Goal's (C23 M3, decision 3), and prints them in the state.
-func TestWorkflowCreateRecordsTheShaperHandoffAndTheGoalDirective(t *testing.T) {
+// workflow create records the Goal's directive and prints it in the state, and takes no --handoff: the
+// flag belonged to a retired role, so it is an unknown flag now.
+func TestWorkflowCreateRecordsTheGoalDirective(t *testing.T) {
 	workflowTestStateHome(t)
 	dir := t.TempDir()
-	goalPath := writeMemoryTestFile(t, dir, "goal.json", shaperTestGoalV3("standalone-shaper-handoff", `[]`))
-	handoffPath := writeMemoryTestFile(t, dir, "handoff.json", shaperTestHandoffV4)
+	goalPath := writeMemoryTestFile(t, dir, "goal.json", memoryTestGoalV3JSON("proj-1", "goal-1", `{"version": 1, "scope": "project", "sources": ["engram", "longterm-mem"], "write": "none"}`))
 
-	r := runWorkflowTest([]string{"create", "--project", "standalone-shaper-handoff", "--workflow", "wf-1", "--goal", goalPath, "--profile", "odd", "--handoff", handoffPath}, dir)
+	r := runWorkflowTest([]string{"create", "--project", "proj-1", "--workflow", "wf-1", "--goal", goalPath, "--profile", "odd"}, dir)
 	if r.code != 0 || r.stderr != "" {
 		t.Fatalf("create: code=%d stderr=%q, want exit 0 and nothing on stderr", r.code, r.stderr)
 	}
-	created := workflowEvents(t, "standalone-shaper-handoff", "wf-1")[0]
-	if want := sha256hex.Sum([]byte(shaperTestHandoffV4)); created.HandoffDigest != want {
-		t.Errorf("handoff_digest = %q, want the SHA-256 of the file, %q", created.HandoffDigest, want)
-	}
-	log, _ := workflowLog(t, "standalone-shaper-handoff", "wf-1")
-	for _, want := range []string{
-		`"goal_directive":` + directiveJSONOf("project", "engram", "longterm-mem"),
-		`"handoff_directive":` + directiveJSONOf("goal", "engram"),
-		`{"version":3,`,
-	} {
+	log, _ := workflowLog(t, "proj-1", "wf-1")
+	for _, want := range []string{`"goal_directive":` + directiveJSONOf("project", "engram", "longterm-mem"), `{"version":3,`} {
 		if !strings.Contains(log, want) {
 			t.Errorf("the log lacks %s:\n%s", want, log)
+		}
+	}
+	for _, absent := range []string{"handoff_digest", "handoff_directive"} {
+		if strings.Contains(log, absent) {
+			t.Errorf("the log holds %s, which nothing writes now:\n%s", absent, log)
 		}
 	}
 	var state map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(r.stdout), &state); err != nil {
 		t.Fatalf("stdout is not JSON: %v\n%s", err, r.stdout)
 	}
-	for _, field := range []string{"goal_directive", "handoff_digest", "handoff_directive"} {
-		if _, ok := state[field]; !ok {
-			t.Errorf("the printed state lacks %s:\n%s", field, r.stdout)
-		}
+	if _, ok := state["goal_directive"]; !ok {
+		t.Errorf("the printed state lacks goal_directive:\n%s", r.stdout)
 	}
-}
 
-func TestWorkflowCreateRefusesAHandoffItCannotRecordAndWritesNothing(t *testing.T) {
-	tests := []struct {
-		name    string
-		handoff string
-		missing bool
-		want    string
-	}{
-		{"a version 3 handoff", shaperTestHandoffV3, false,
-			"error: workflow create: workflow lifecycle: cannot create: the shaper handoff does not fit this workflow: it is of version 3, and only a version 4 handoff carries a memory directive\n"},
-		{"a handoff of another goal", strings.Replace(shaperTestHandoffV4, `"goal_id":"goal-alpha"`, `"goal_id":"goal-beta"`, 1), false,
-			`error: workflow create: workflow lifecycle: cannot create: the shaper handoff does not fit this workflow: its goal_id is "goal-beta" and the goal's is "goal-alpha"` + "\n"},
-		{"a handoff that does not parse", `{"version":4}`, false, "error: workflow create: parse --handoff: "},
-		{"a handoff that is not there", "", true, "error: workflow create: read --handoff: "},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			workflowTestStateHome(t)
-			dir := t.TempDir()
-			goalPath := writeMemoryTestFile(t, dir, "goal.json", shaperTestGoalV3("standalone-shaper-handoff", `[]`))
-			handoffPath := dir + "/absent.json"
-			if !tt.missing {
-				handoffPath = writeMemoryTestFile(t, dir, "handoff.json", tt.handoff)
-			}
-			r := runWorkflowTest([]string{"create", "--project", "standalone-shaper-handoff", "--workflow", "wf-1", "--goal", goalPath, "--profile", "odd", "--handoff", handoffPath}, dir)
-			if r.code != 2 || r.stdout != "" || !strings.HasPrefix(r.stderr, tt.want) || strings.Count(r.stderr, "\n") != 1 {
-				t.Fatalf("create: code=%d stdout=%q stderr=%q, want exit 2 and one line beginning %q", r.code, r.stdout, r.stderr, tt.want)
-			}
-			if _, ok := workflowLog(t, "standalone-shaper-handoff", "wf-1"); ok {
-				t.Error("the refused create wrote a log")
-			}
-		})
+	again := runWorkflowTest([]string{"create", "--project", "proj-1", "--workflow", "wf-2", "--goal", goalPath, "--profile", "odd", "--handoff", "h.json"}, dir)
+	if want := "error: workflow create: unknown flag \"--handoff\"\n"; again.code != 1 || again.stderr != want {
+		t.Fatalf("create --handoff: code=%d stderr=%q, want exit 1 and %q", again.code, again.stderr, want)
 	}
 }
 
@@ -127,7 +92,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 	workflowTestStateHome(t)
 	dir := t.TempDir()
 	goalPath := writeMemoryTestFile(t, dir, "goal.json", memoryTestGoalV3JSON("proj-1", "goal-1", `{"version": 1, "scope": "project", "sources": ["engram", "longterm-mem"], "write": "none"}`))
-	r1 := rolesHandoffJSON(1, "", "shaper", "estimator", "completed", "")
+	r1 := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	appendRole(t, r1)
 	flags := []string{"--project", "proj-1", "--workflow", "wf-1"}
 	if r := runWorkflowTest(append([]string{"create", "--goal", goalPath, "--profile", "odd", "--role-chain", "chain-1"}, flags...), dir); r.code != 0 {
@@ -154,7 +119,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 		t.Fatalf("the refused narrow changed the log")
 	}
 
-	r2 := rolesV2HandoffJSON(2, sha256hex.Sum([]byte(r1)), "estimator", "builder", rolesGoalEngramDirective)
+	r2 := rolesV2HandoffJSON(2, sha256hex.Sum([]byte(r1)), "sweeper", "reviewer", rolesGoalEngramDirective)
 	appendRole(t, r2)
 	n := runWorkflowTest(append([]string{"narrow"}, flags...), dir)
 	if n.code != 0 || n.stderr != "" {
@@ -173,7 +138,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 		t.Errorf("the plan after narrow is %s, want the role's goal [engram]", got)
 	}
 
-	r3 := rolesV2HandoffJSON(3, sha256hex.Sum([]byte(r2)), "builder", "reviewer", `{"version": 1, "scope": "project", "sources": ["procedural-skills"], "write": "none"}`)
+	r3 := rolesV2HandoffJSON(3, sha256hex.Sum([]byte(r2)), "reviewer", "builder", `{"version": 1, "scope": "project", "sources": ["procedural-skills"], "write": "none"}`)
 	appendRole(t, r3)
 	before, _ = workflowLog(t, "proj-1", "wf-1")
 	wide := runWorkflowTest(append([]string{"narrow"}, flags...), dir)

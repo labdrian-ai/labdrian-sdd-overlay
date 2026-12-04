@@ -6,8 +6,7 @@ import (
 )
 
 // assertHelperErrorAttribution pins this package's error-attribution
-// convention on the format-level helpers (Splice/Remove/TOMLSplice/
-// TOMLRemove/WriteMember/RemoveMember/WriteTOMLSection/RemoveTOMLSection
+// convention on the format-level helpers (Splice/Remove/WriteMember/RemoveMember
 // and the install-state file helpers): they are shared verbatim by the
 // install and the uninstall direction, so they name the FILE and the
 // FAILURE and never a command word. The one per-target wrap in each

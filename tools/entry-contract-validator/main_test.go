@@ -424,7 +424,6 @@ func TestBundleAssetsAreTrackedAndVersionMatched(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range []string{
-		"inception-pipeline/SKILL.md custom",
 		"_shared/pre-sdd-contracts.md custom",
 		"_shared/entry-contract.schema.json custom",
 		"_shared/actuals-record.schema.json custom",

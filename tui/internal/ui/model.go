@@ -505,7 +505,7 @@ func (m model) updateActions(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if action.UsesTargets() && len(targets) == 0 {
 			// Nothing to run it on -- no catalog was read, or every selected
 			// target is one the backend refuses for this action (capture on
-			// pi alone). Stay put: no confirm screen, no process.
+			// a package target alone). Stay put: no confirm screen, no process.
 			return m, nil
 		}
 		if action.RequiresBackup {

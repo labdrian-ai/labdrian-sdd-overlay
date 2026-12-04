@@ -21,7 +21,6 @@ var lintBaselineSkills = []string{
 	"go-testing",
 	"judgment-day",
 	"knowledge-ingestion",
-	"sdd-time-estimation",
 	"skill-creator",
 	"skill-improver",
 	"skill-registry",

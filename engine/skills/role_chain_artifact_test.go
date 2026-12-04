@@ -48,8 +48,7 @@ func roleChainSections(body string) (headings []string, under map[string]string)
 	return headings, under
 }
 
-// The role-chain skill and the sweeper skill are each named for their directory (the Pi package build
-// refuses a name that differs) and the model cannot invoke them by itself: the orchestrator runs them
+// The role-chain skill and the sweeper skill are each named for their directory and the model cannot invoke them by itself: the orchestrator runs them
 // (v3 section 3; the sweeper skill since own-rdd T17c, L91).
 func TestRoleChainSkillIsNamedForItsDirectoryAndNotInvokableByTheModel(t *testing.T) {
 	for name, read := range map[string]func(*testing.T) (string, string, string){"role-chain": roleChainSkill, "sweeper": sweeperSkill} {
@@ -109,7 +108,7 @@ func TestRoleChainSweeperTriggerNamesTheSweepAndTheRecords(t *testing.T) {
 		t.Errorf("the Triggers section of role-chain must carry the pointer, exactly:\n%s", pointer)
 	}
 	_, _, body := sweeperSkill(t)
-	const want = "- Sweeper, on the builder's commit (`base` = parent): `labdrian review sweep --feature F --base B --head H` runs T1-T4 (`labdrian --help`); if it fires, launch the sweeper on its candidates, store its report with `labdrian review record --role sweeper`; if the `Risk:` trailer names an item, store each polisher judge's findings with `labdrian review record --role polisher`."
+	const want = "- Sweeper, on the builder's commit (`base` = parent): `labdrian review sweep --feature F --base B --head H` runs T1-T4 (`labdrian --help`); if it fires, launch the sweeper on its candidates, store its report with `labdrian review record --role sweeper`."
 	if _, under := roleChainSections(body); !strings.Contains(under["Triggers"], want+"\n") {
 		t.Errorf("the Triggers section of the sweeper skill must carry the sweeper line, exactly:\n%s", want)
 	}
@@ -118,7 +117,7 @@ func TestRoleChainSweeperTriggerNamesTheSweepAndTheRecords(t *testing.T) {
 		t.Errorf("the Triggers section of the sweeper skill must carry the proposals line right after the sweeper line, exactly:\n%s", proposals)
 	}
 	for _, fragment := range []string{
-		"labdrian review sweep --feature F --base B --head H", "labdrian review record --role sweeper", "labdrian review record --role polisher",
+		"labdrian review sweep --feature F --base B --head H", "labdrian review record --role sweeper",
 	} {
 		if !strings.Contains(body, fragment) {
 			t.Errorf("the role-chain skill must name %q", fragment)
@@ -126,38 +125,33 @@ func TestRoleChainSweeperTriggerNamesTheSweepAndTheRecords(t *testing.T) {
 	}
 }
 
-// The Appends section of the role-chain skill (own-rdd T17c, S19 d) names the command that opens the
-// task's workflow before the builder, since the builder guard refuses a builder outside it.
-func TestRoleChainAppendsNameWorkflowOpenBeforeTheBuilder(t *testing.T) {
+// The Appends section of the role-chain skill names the line a builder prompt holds, since the builder guard
+// refuses a launch that cites no unit of a work spec (playbook-v5-convergence-27).
+func TestRoleChainAppendsNameTheSpecLineBeforeTheBuilder(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const want = "- Before the builder: `labdrian workflow open --feature F --task T`; the builder guard refuses a builder outside it."
+	const want = "- Before the builder: its prompt holds one line `Spec: docs/playbook/works/<work>/spec.md, U<n>`; the builder guard refuses a launch that cites no unit of that spec's table."
 	if _, under := roleChainSections(body); !strings.Contains(under["Appends"], want+"\n") {
-		t.Errorf("the Appends section must carry the workflow open line, exactly:\n%s", want)
+		t.Errorf("the Appends section must carry the Spec line, exactly:\n%s", want)
 	}
-	if !strings.Contains(body, "labdrian workflow open --feature F --task T") {
-		t.Errorf("the role-chain skill must name %q", "labdrian workflow open --feature F --task T")
+	if strings.Contains(body, "workflow open") {
+		t.Error("the role-chain skill still names the retired verb workflow open")
 	}
 }
 
-// The parent is frontier at medium effort. The three tiers and the Codex spawn rule live in the reference,
+// The parent is frontier at medium effort. The three tiers live in the reference,
 // because the body is at the recommended token budget (v3 D15).
 func TestRoleChainSkillNamesTheParentModelAndPointsAtTheTiers(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const line = "Parent: the `foreman`, frontier, medium effort. Tiers: `references/models.md`."
+	const line = "Parent: the main session, frontier, medium effort. Tiers: `references/models.md`. Rounds after a review: `references/rounds.md`."
 	if _, under := roleChainSections(body); !strings.Contains(under[""], line+"\n") {
 		t.Errorf("the text before the first heading must name the parent model, exactly:\n%s", line)
 	}
 	ref := readRepoFile(t, skillsRepoRoot(t), "skills/role-chain/references/models.md")
 	for _, fragment := range []string{
 		"frontier at medium effort",
-		"Frontier, medium", "shaper", "reviewer", "verifier", "`opus`", "pi-claude-cli/claude-opus-5",
-		"Mid, medium", "builder", "polisher", "prototyper", "sweeper", "`sonnet`", "pi-claude-cli/claude-sonnet-5",
-		"Light, low", "delivery", "`haiku`", "pi-claude-cli/claude-haiku-4-5",
-		"Sol; not Astra or Fable",
-		"Pass medium effort for yourself only when that spawn already accepts an effort flag",
-		"model_reasoning_effort",
-		"`labdrian review launch --runtime codex --model M` takes `--model` and no effort flag",
-		"spawn_agent",
+		"Frontier, medium", "reviewer", "verifier", "`opus`",
+		"Mid, medium", "builder", "sweeper", "`sonnet`",
+		"Light, low", "`haiku`",
 	} {
 		if !strings.Contains(ref, fragment) {
 			t.Errorf("references/models.md must carry %q", fragment)
@@ -165,17 +159,16 @@ func TestRoleChainSkillNamesTheParentModelAndPointsAtTheTiers(t *testing.T) {
 	}
 }
 
-// The skill opens with the order of the chain, as v3 section 3 gives it: the prototyper, the sweeper
-// and the polisher are optional.
+// The skill opens with the order of the chain: the sweeper is optional.
 func TestRoleChainSkillStatesTheOrderOfTheChain(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const order = "Chain: `[prototyper] → shaper → estimator → builder → [sweeper] → [polisher] → reviewer → delivery`."
+	const order = "Chain: `builder → [sweeper] → reviewer → verifier`."
 	if _, under := roleChainSections(body); !strings.Contains(under[""], order) {
 		t.Errorf("the text before the first heading must state the order of the chain:\n%s\ngot:\n%s", order, under[""])
 	}
 }
 
-// The skill has the five groups of parent duties of v3 section 3, in the order it gives them, and no
+// The skill has the five groups of main-session duties of v3 section 3, in the order it gives them, and no
 // other section.
 func TestRoleChainSkillHasTheFiveParentDutiesInOrder(t *testing.T) {
 	_, _, body := roleChainSkill(t)
@@ -185,7 +178,7 @@ func TestRoleChainSkillHasTheFiveParentDutiesInOrder(t *testing.T) {
 	}
 }
 
-// roleChainDuty is what v3 section 3 and the designs it cites (the prototyper P section 3, the sweeper
+// roleChainDuty is what v3 section 3 and the designs it cites (the sweeper
 // S section 3, the estimation skill E section 5, the reviewer R sections 3 to 6) give one group of
 // duties: the commands, the names and the rules that the group must carry, as the text of the skill
 // has them.
@@ -198,13 +191,10 @@ func roleChainDuties() []roleChainDuty {
 	return []roleChainDuty{
 		{"Appends", []string{
 			"`labdrian roles append --project P --goal G --chain C --stdin`", "`payload_kind`",
-			"`exploration`, `feature-doc`, `progress`, `review-report`, `verify-report`, `close-report`",
-			"`shaper → estimator`", "`estimator → builder`", "same payload digest",
+			"`progress`, `review-report`, `verify-report`, `close-report`",
 			"`partial` or `blocked`", "`interrupted`", "`resume_reason`",
 		}},
 		{"Triggers", []string{
-			"`references/prototyper.md`",
-			"back to the asker", "lookup/spike box",
 			"load the `sweeper` skill",
 			"readability row", "docs, public API, messages or help", "second blind launch", "another `model`", "Risk line",
 		}},
@@ -219,9 +209,9 @@ func roleChainDuties() []roleChainDuty {
 			"`odd/review-results/<feature>/<head12>-<n>.json`", "`review-diff`", "`review-result`", "`verifier-report`",
 			"recomputes `diff_sha256`", "only on equality",
 			"introduced, activated or worsened", "reproduced", "(`unknown`: on `base` first)", "`verifier`", "within 3 calls",
-			"`reviewer → builder` (rework)", "WARNING: fix before delivery", "SUGGESTION: carry", "`reviewer → delivery`",
+			"`reviewer → builder` (rework)", "WARNING: fix before delivery", "SUGGESTION: carry", "`reviewer → verifier`",
 		}},
-		{"Persistence", []string{"prototyper's and sweeper's artifacts", "keep saving"}},
+		{"Persistence", []string{"sweeper's artifacts", "keep saving"}},
 	}
 }
 
@@ -229,7 +219,7 @@ func roleChainDuties() []roleChainDuty {
 // only backward one.
 func TestRoleChainSkillTellsTheNextSubtaskHopFromRework(t *testing.T) {
 	_, _, body := roleChainSkill(t)
-	const line = "- Clear review and a next subtask of the workflow's task: `reviewer → builder`, `payload_kind` `review-report` with that review's evidence, the subtask in the summary; never a second `workflow open`."
+	const line = "- Clear review and a next subtask of the workflow's task: `reviewer → builder`, `payload_kind` `review-report` with that review's evidence, the subtask in the summary."
 	if !strings.Contains(body, "\n"+line+"\n") {
 		t.Errorf("the body lacks the line of the next subtask hop: %q", line)
 	}
@@ -255,7 +245,7 @@ func TestRoleChainDutiesCarryWhatTheDesignGivesEachOne(t *testing.T) {
 }
 
 // The Worktrees rules left the body for skills/role-chain/references/worktrees.md (own-rdd T8c, L123: the
-// Codex launch line did not fit the body budget); the body keeps one pointer line under its heading.
+// rules did not fit the body budget); the body keeps one pointer line under its heading.
 const roleChainWorktreesPointer = "- Worktrees: read `references/worktrees.md` before creating or removing one."
 
 // roleChainWorktrees reads that reference file.
@@ -274,8 +264,8 @@ func TestRoleChainWorktreesRulesLiveInTheReferenceFile(t *testing.T) {
 		t.Errorf("the reference file must start with its own heading, got %q", reference)
 	}
 	for _, fragment := range []string{
-		"- Spikes: `git worktree add --detach ~/labdrian-sdd-overlay-worktrees/spike-<goal>`; reviews: `review bind` makes it. Never under the repository or the scratchpad; remove after the verdict.",
-		"- The prompt names one path an agent works in; the delivery writes only the paths it names. Pass Engram `project`.",
+		"- Reviews: `review bind` makes the worktree; any other: `git worktree add --detach ~/labdrian-sdd-overlay-worktrees/<name>`. Never under the repository or the scratchpad; remove after the verdict.",
+		"- The prompt names one path an agent works in; the builder writes only the paths it names. Pass the memorycard `project`.",
 	} {
 		if !strings.Contains(reference, "\n"+fragment+"\n") {
 			t.Errorf("the reference file lacks the line, verbatim: %s", fragment)
@@ -313,7 +303,7 @@ func TestRoleChainSkillConfinesSpikesAndReviewsOutsideTheRepository(t *testing.T
 // The skill is deployed by a manifest row of the overlay (custom, not from upstream) that takes the
 // skill route, to the skills directory of every runtime that has the skill (v3 section 3: "deployed to
 // all three runtimes by the existing skill routes").
-func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaudeCodexAndPi(t *testing.T) {
+func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaude(t *testing.T) {
 	root := skillsRepoRoot(t)
 	rows := ReadManifestRows([]byte(readRepoFile(t, root, "overlay.manifest")))
 	for _, path := range []string{"role-chain/SKILL.md", "sweeper/SKILL.md"} {
@@ -326,7 +316,7 @@ func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaudeCodexAndPi(t *testing.T
 		if want := []ManifestRow{{Path: path, Tag: "custom"}}; !reflect.DeepEqual(found, want) {
 			t.Fatalf("rows named %s = %+v, want exactly %+v", path, found, want)
 		}
-		for _, target := range []string{"claude", "codex", "pi"} {
+		for _, target := range []string{"claude"} {
 			t.Run(path+"/"+target, func(t *testing.T) {
 				routes, err := ResolveRoutes(rows, false, "/o", RouteDestinations{Target: target, SkillsRoot: "/h/skills", AgentsRoot: "/h/agents"})
 				if err != nil {
@@ -503,58 +493,5 @@ func TestVerifierDeltaObjectIsTheOneTheEngineParses(t *testing.T) {
 			t.Errorf("the verifier delta says %q, and reviewverdict.Parse of a verdict with an empty %s returns %v, want %v", rule.says, rule.member, err, reviewverdict.ErrMissingEvidence)
 		}
 		legal[rule.member] = saved
-	}
-}
-
-// The per-runtime launch lines left the body for skills/role-chain/references/launch.md
-// (labdrian-orchestrator-opencode T41: the OpenCode line did not fit the body budget, as in L123); the
-// Binding section keeps one pointer line right after the review record line, and that line still names how
-// each runtime differs, so a parent that skips the reference keeps the rule.
-const roleChainLaunchPointer = "- On Codex (`review launch`, never a native reviewer sub-agent) or OpenCode (the brief without the diff), read `references/launch.md` before launching the reviewer."
-
-// roleChainLaunch reads that reference file.
-func roleChainLaunch(t *testing.T) string {
-	t.Helper()
-	return readRepoFile(t, skillsRepoRoot(t), "skills/role-chain/references/launch.md")
-}
-
-// own-rdd S9 (d): on Codex the parent pipes the brief to review launch, never to a native reviewer sub-agent.
-func TestRoleChainSkillTellsCodexToLaunchTheReviewerThroughTheEngine(t *testing.T) {
-	const codex = "- On Codex: pipe that brief to `labdrian review launch --runtime codex --feature F --base B --head H --rows R --model M`; it binds, runs the reviewer read-only and records it as `review record` does; never a native reviewer sub-agent."
-	reference := roleChainLaunch(t)
-	if !strings.HasPrefix(reference, "# Launch\n") {
-		t.Errorf("the reference file must start with its own heading, got %q", reference)
-	}
-	if !strings.Contains(reference, "\n"+codex+"\n") {
-		t.Errorf("the launch reference lacks the line, verbatim: %s", codex)
-	}
-	_, _, body := roleChainSkill(t)
-	const line = roleChainLaunchPointer
-	_, under := roleChainSections(body)
-	binding := under["Binding"]
-	record := strings.Index(binding, "\n- `labdrian review record --feature F")
-	if record < 0 {
-		t.Fatal("the Binding section lacks the review record line")
-	}
-	next := strings.Index(binding[record+1:], "\n")
-	rest := binding[record+1+next:]
-	if !strings.HasPrefix(rest, "\n"+line+"\n") {
-		t.Errorf("the line after the review record line of Binding is not %q", line)
-	}
-}
-
-// labdrian-orchestrator-opencode T41 (S8, B4): on OpenCode the reviewer has no shell, so the parent sends the brief
-// without the diff and the parity plugin appends the frozen context. The line follows the Codex line of the launch
-// reference.
-func TestRoleChainSkillTellsOpenCodeToSendTheBriefWithoutTheDiff(t *testing.T) {
-	const codex = "- On Codex: pipe that brief to `labdrian review launch --runtime codex --feature F --base B --head H --rows R --model M`; it binds, runs the reviewer read-only and records it as `review record` does; never a native reviewer sub-agent."
-	const line = "- On OpenCode: send the brief without the diff; the plugin appends the frozen context (`labdrian review frozen-context`) and refuses a launch it cannot give one."
-	reference := roleChainLaunch(t)
-	at := strings.Index(reference, codex)
-	if at < 0 {
-		t.Fatal("the launch reference lacks the Codex line")
-	}
-	if rest := reference[at+len(codex):]; !strings.HasPrefix(rest, "\n"+line+"\n") {
-		t.Errorf("the line after the Codex line of the launch reference is not %q", line)
 	}
 }

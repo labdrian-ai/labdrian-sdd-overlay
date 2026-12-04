@@ -47,9 +47,7 @@ var approveGuardFamily = hookFamily{
 // NEVER-BLOCKING COMMAND, AND A MISSING BINARY IS A NO-OP. The hook reports a
 // denial as JSON on stdout and exits 0, so the command forces exit 0 the same
 // way the projection entries do ("|| true"): a crash or a usage error in the hook
-// can never block a Bash or file-edit call. That is a deliberate difference from
-// the shaper clearance guard, whose entries fall back to a POSIX text match and
-// still deny when the binary is missing. Here a fallback could only match the
+// can never block a Bash or file-edit call. That is a deliberate choice: a fallback could only match the
 // raw hook JSON for "skills approve", and that phrase is in the content of the
 // documentation, tests, and help text the agent legitimately writes, so a
 // fail-closed fallback would deny ordinary edits whenever the binary is missing.

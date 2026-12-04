@@ -94,7 +94,7 @@ func TestApproveGuardCommand_AllowsEverythingElse(t *testing.T) {
 		"a verb that only starts so":  "labdrian skills approved",
 		"a longer verb":               "labdrian skills approve-all",
 		"another labdrian verb":       "labdrian install-hooks",
-		"approve as another verb":     "labdrian shaper approve",
+		"approve as another verb":     "labdrian reviewer approve",
 		"reading the record":          "bat skills/my-skill/.approval.json",
 		"reading the record with cat": "cat skills/my-skill/.approval.json",
 		"words without an entry":      "rg -n 'skills approve' engine docs",
