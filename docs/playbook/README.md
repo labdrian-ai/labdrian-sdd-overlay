@@ -4,16 +4,15 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany (trysm-launch-7, -16). U1 done (the skill `trysm-plugin`), U2 done (the [inventory](works/trysm-launch/inventory.md), `LICENSE` and `NOTICE`). Next: U3.
-- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent may approve any skill when its approver label starts with `agent:` (skills-approval-gate-1, -2). U1 (the guard), U2 (`skills validate` counts) and U3 (wiki and rule) are built on `feat/skills-approval-gate`; `reviewer` read the guard (R20) and found a second `--approver` hidden behind a quoted separator, fixed in `bd32cd2b`; the spec's check ran on a binary built from the branch and passed; merged in #799 (v3.65.0). Next: `close`.
+- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U3 done. Next: U4a, which has to cover longterm-mem's own `~/.labdrian-overlay` when the folder moves (trysm-launch-19) and decide which persisted names of `engine/brand` to migrate (trysm-launch-20). Open for U4b: its check, `git grep -i labdrian` finds nothing, would also match `labdrian-ai` (trysm-launch-8, -9).
+- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label; merged in #799 (v3.65.0). Next: `close`.
 
 ## Closed works
 
-- [peer-benchmark](works/peer-benchmark/spec.md): defects of the overlay against playbook and gentle-ai on 8 tasks ([report](works/peer-benchmark/report.md)); asking before writing (peer-benchmark-32) took T8 from 38 defects to 9 (peer-benchmark-35). Built on `chore/on-demand-owner-rules`; delivery by pull request is the owner's.
-- [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut: `tools/session-baseline`, output budgets, `tools/test-changed`, `agents/Explore.md` on haiku (0.11 M cache-read tokens per run against 0.48 M); U8 closed without building (trysm-efficiency-10); delivery by pull request is the owner's (trysm-efficiency-6).
-- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): the overlay converged with playbook v5.7.0, Claude Code only, plans in works, risk-based review gates; built on `feat/playbook-v5-convergence`, delivery by pull request is the owner's (playbook-v5-convergence-1).
-- Hermes runtime: closed without delivery, branch `feat/hermes-runtime-validated`, tag `archive/hermes-runtime` (playbook-v5-convergence-7).
-- review-efficiency: closed without delivery, branch `feat/review-efficiency`, tag `archive/review-efficiency`; its `skills/role-chain/references/rounds.md` is read from the tag by U4 (playbook-v5-convergence-7).
+- [peer-benchmark](works/peer-benchmark/spec.md): defects against playbook and gentle-ai ([report](works/peer-benchmark/report.md)); built on `chore/on-demand-owner-rules`.
+- [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut.
+- [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converged with playbook v5.7.0, Claude Code only.
+- Closed without delivery (playbook-v5-convergence-7): Hermes runtime (tag `archive/hermes-runtime`) and review-efficiency (tag `archive/review-efficiency`, whose `skills/role-chain/references/rounds.md` U4 reads from the tag).
 
 ## Pages
 
