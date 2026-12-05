@@ -150,7 +150,7 @@ func TestApplyTargetClaudeWritesTheOwnerRulesBlockAndLeavesSettingsAlone(t *test
 	if err != nil {
 		t.Fatalf("apply --target claude: %v\n%s", err, out)
 	}
-	block := "<!-- labdrian:owner-rules -->\n" + strings.TrimRight(rules, "\n") + "\n<!-- /labdrian:owner-rules -->\n"
+	block := "<!-- trysm:owner-rules -->\n" + strings.TrimRight(rules, "\n") + "\n<!-- /trysm:owner-rules -->\n"
 	if got, err := os.ReadFile(claudeMd); err != nil || string(got) != foreign+"\n"+block {
 		t.Errorf("%s = %q (%v), want %q", claudeMd, got, err, foreign+"\n"+block)
 	}

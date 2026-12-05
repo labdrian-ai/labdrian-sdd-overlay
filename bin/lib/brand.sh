@@ -18,4 +18,3 @@ BRAND_LEGACY_ENV_PREFIX="LABDRIAN"
 # Persisted: an installation or a clone that exists already holds these.
 BRAND_STATE_NAMESPACE="trysm"
 BRAND_LEGACY_STATE_NAMESPACE="labdrian"
-BRAND_REPO_NAME="labdrian-sdd-overlay"

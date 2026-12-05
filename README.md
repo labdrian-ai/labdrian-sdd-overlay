@@ -1039,7 +1039,9 @@ gentle-ai-overlay status [--only registry] [--cwd <dir>]
 gentle-ai-overlay runtime install|update|uninstall|status --target claude
     Besides the hooks of ~/.claude/settings.json, the Claude adapter keeps the owner's rules
     (`instructions/owner-rules.md`) in `<claude root>/CLAUDE.md` (~/.claude/CLAUDE.md), between the lines
-    `<!-- labdrian:owner-rules -->` and `<!-- /labdrian:owner-rules -->`. The rules are read from the overlay checkout
+    `<!-- trysm:owner-rules -->` and `<!-- /trysm:owner-rules -->`. A block an earlier install wrote between the
+    `labdrian:owner-rules` lines is the same block: `install` and `update` rewrite it between the new lines, in its
+    place, `status` calls it stale, and `uninstall` removes it. The rules are read from the overlay checkout
     in `TRYSM_OVERLAY_DIR`, or its alias `LABDRIAN_OVERLAY_DIR` (the first wins when both are set), else the nearest one
     above the working directory. `install` and `update` append the block after one blank line when it is absent (a missing file is created with the block alone) and replace it in place when
     it is there; every byte outside the two lines stays as it was, the `gentle-ai:` blocks and `user:memorycard-store`
@@ -1048,8 +1050,8 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     is removed); a block that text follows is removed alone. A write is refused when the file changed after it was read,
     and a symbolic link to a missing file is refused. `status` is partial when the block is missing or stale, and says
     which verb fixes it. With no overlay checkout the result is the hooks-only one, with a note; with a checkout whose
-    rules cannot be read, or markers that are not one open line followed by one close line (the message names their
-    lines), the action is partial and CLAUDE.md is left as it is.
+    rules cannot be read, or markers, of either name, that are not one open line followed by one close line (the
+    message names their lines), the action is partial and CLAUDE.md is left as it is.
     It also keeps the top-level `"outputStyle": "labdrian"` key of `settings.json`, the style `output-styles/labdrian.md`
     deploys to `~/.claude/output-styles` (route `output-style`): `install` and `update` write it when it is absent; any other
     value (`"Gentleman"`, `null`, a number) belongs to the owner, is kept, and the message carries a notice saying the labdrian

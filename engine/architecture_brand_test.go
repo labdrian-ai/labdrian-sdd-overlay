@@ -163,7 +163,6 @@ func TestTheScriptAndTheEngineAgreeOnTheBrand(t *testing.T) {
 		"BRAND_ENV_PREFIX":             brand.EnvPrefix,
 		"BRAND_LEGACY_ENV_PREFIX":      brand.LegacyEnvPrefix,
 		"BRAND_STATE_NAMESPACE":        brand.StateNamespace,
-		"BRAND_REPO_NAME":              brand.ManagedBy,
 	} {
 		if assigned[name] != want {
 			t.Errorf("bin/lib/brand.sh has %s=%q, engine/brand has %q", name, assigned[name], want)

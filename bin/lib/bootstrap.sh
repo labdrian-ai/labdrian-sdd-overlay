@@ -56,7 +56,7 @@ cmd_bootstrap() {
 
   # 3. Write scaffold files if not present
   if [[ ! -f "$OVERLAY_DIR/README.md" ]]; then
-    echo "# $BRAND_REPO_NAME" > "$OVERLAY_DIR/README.md"
+    echo "# $BRAND_NAME" > "$OVERLAY_DIR/README.md"
   fi
   if [[ ! -f "$OVERLAY_DIR/overlay.manifest" ]]; then
     die "overlay.manifest not found — ensure it exists before running bootstrap"

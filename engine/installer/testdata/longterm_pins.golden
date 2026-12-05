@@ -8,7 +8,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -22,7 +22,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -37,7 +37,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -51,7 +51,7 @@ exit 0
 WARN: longterm-mem register --target claude: refused — an entry exists that longterm-mem does not own, and it was left untouched. claude is NOT recorded as installed; remove that entry by hand and re-run install to register claude.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/register-hard-failure
@@ -64,7 +64,7 @@ exit 1
 WARN: longterm-mem register --target claude failed (exit 1); claude was not registered and is NOT recorded as installed
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/register-version-skew
@@ -77,7 +77,7 @@ exit 1
 WARN: longterm-mem register --target claude: this binary does not accept the invocation (exit 2, version skew), so claude was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/register-unresolvable-path
@@ -90,7 +90,7 @@ exit 1
 WARN: longterm-mem register --target claude: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and claude is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/all-every-register-fails
@@ -103,7 +103,7 @@ exit 0
 WARN: longterm-mem register --target claude failed (exit 1); claude was not registered and is NOT recorded as installed. Not failing the run: --target all asks for the runtimes this machine has, and a runtime it does not have looks exactly like this from here.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/all-every-register-is-version-skewed
@@ -116,7 +116,7 @@ exit 1
 WARN: longterm-mem register --target claude: this binary does not accept the invocation (exit 2, version skew), so claude was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/all-every-path-is-unresolvable
@@ -129,7 +129,7 @@ exit 1
 WARN: longterm-mem register --target claude: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and claude is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/build-fails
@@ -152,7 +152,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "zed\nclaude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -166,7 +166,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\nclaude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -180,7 +180,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "zedit\nvimrc\nclaude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -194,7 +194,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "\x00garbage\n{not-a-target}\n\nclaude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -208,7 +208,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "zed\nclauclaude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -222,7 +222,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\r\nclaude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -236,7 +236,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -251,7 +251,7 @@ WARN: longterm-mem: $HOME/.trysm/longterm-mem/installed-targets exists but canno
 ERROR: longterm-mem: could not read $HOME/.trysm/longterm-mem/installed-targets; refusing to record claude against install state that cannot be inspected
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 0): <cannot be read>
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
@@ -266,7 +266,7 @@ ERROR: longterm-mem: could not create $HOME/.trysm/longterm-mem: not a directory
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem (mode 644): "in the way\n"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/state-directory-is-cleaned
@@ -279,7 +279,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/elsewhere/state/bin/longterm-mem
@@ -293,7 +293,7 @@ exit 1
 ERROR: longterm-mem: could not acquire the install-tracking lock at $HOME/.trysm/.installed-targets.flock; another overlay invocation is updating install state. Nothing was changed — re-run once it finishes.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/lock-abandoned
@@ -306,7 +306,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/.trysm/bin/longterm-mem

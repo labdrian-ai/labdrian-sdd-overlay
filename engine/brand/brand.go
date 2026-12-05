@@ -40,11 +40,16 @@ const (
 	// OutputStyleTitle is OutputStyleName as the name of a Go test spells it. The capability
 	// declarations quote such names as their evidence, so renaming it means renaming those tests.
 	OutputStyleTitle = "Labdrian"
-	// OwnerRulesOpen and OwnerRulesClose are the marker lines of the owner rules in CLAUDE.md.
-	OwnerRulesOpen  = "<!-- labdrian:owner-rules -->"
-	OwnerRulesClose = "<!-- /labdrian:owner-rules -->"
-	// ManagedBy signs the registration record of longterm-mem.
-	ManagedBy = "labdrian-sdd-overlay"
+	// OwnerRulesOpen and OwnerRulesClose are the marker lines of the owner rules in CLAUDE.md, and
+	// the Legacy pair what an earlier install wrote: a block between those is rewritten between
+	// these by the next install or update (trysm-launch-21).
+	OwnerRulesOpen        = "<!-- trysm:owner-rules -->"
+	OwnerRulesClose       = "<!-- /trysm:owner-rules -->"
+	LegacyOwnerRulesOpen  = "<!-- labdrian:owner-rules -->"
+	LegacyOwnerRulesClose = "<!-- /labdrian:owner-rules -->"
+	// ManagedBy signs the registration record of longterm-mem. Nothing reads it back: install
+	// writes the record whole.
+	ManagedBy = "trysm"
 	// ProceduralAuthor is the metadata.author of a procedural skill in a project.
 	ProceduralAuthor = "labdrian-overlay procedural"
 )

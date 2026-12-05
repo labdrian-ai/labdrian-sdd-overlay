@@ -88,7 +88,7 @@ func runtimeGoldenCases() []registryGoldenCase {
 			w.show("home/.claude/CLAUDE.md")
 			w.runtime("uninstall removes only the block", "uninstall", "--target", "claude")
 			w.show("home/.claude/CLAUDE.md")
-			w.put("home/.claude/CLAUDE.md", "mine\n<!-- labdrian:owner-rules -->\nno close\n")
+			w.put("home/.claude/CLAUDE.md", "mine\n<!-- trysm:owner-rules -->\nno close\n")
 			w.runtime("a block without its close marker is not touched", "install", "--target", "claude")
 			w.show("home/.claude/CLAUDE.md")
 		}},

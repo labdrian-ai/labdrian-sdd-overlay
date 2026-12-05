@@ -323,7 +323,7 @@ Bootstrap complete.
 (nothing)
 @@@ bootstrap/upstream
 .gitignore: *.swp\n*.swo\n*~\n.DS_Store
-README.md: # labdrian-sdd-overlay
+README.md: # trysm
 agents/GADU.md: # GADU claude backup
 bin/overlay: #!/bin/sh
 skills/dup/SKILL.md: # dup backup
@@ -333,7 +333,7 @@ skills/skill-a/refs/notes.md: # notes backup
 skills/weird/SKILL.md: # weird backup
 @@@ bootstrap/main
 .gitignore: *.swp\n*.swo\n*~\n.DS_Store
-README.md: # labdrian-sdd-overlay
+README.md: # trysm
 agents/GADU.md: # GADU claude live
 bin/overlay: #!/bin/sh
 skills/bare/SKILL.md: # bare live
@@ -641,7 +641,7 @@ Bootstrap complete.
 (nothing)
 @@@ bootstrap-again/upstream
 .gitignore: *.swp\n*.swo\n*~\n.DS_Store
-README.md: # labdrian-sdd-overlay
+README.md: # trysm
 agents/GADU.md: # GADU claude backup
 bin/overlay: #!/bin/sh
 skills/bare/SKILL.md: # bare live
@@ -652,7 +652,7 @@ skills/skill-a/refs/notes.md: # notes backup
 skills/weird/SKILL.md: # weird backup
 @@@ bootstrap-again/main
 .gitignore: *.swp\n*.swo\n*~\n.DS_Store
-README.md: # labdrian-sdd-overlay
+README.md: # trysm
 agents/GADU.md: # GADU claude live
 bin/overlay: #!/bin/sh
 skills/bare/SKILL.md: # bare live

@@ -12,24 +12,30 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
 )
 
-// MarkedBlock is a region of a text file that labdrian owns, delimited by two marker lines. The
+// MarkedBlock is a region of a text file that the product owns, delimited by two marker lines. The
 // file is the owner's too, and an installer writes it: everything outside the two lines is never
 // read for meaning and never changed (apart from the separator Apply adds when it appends, which
 // Remove takes away again), so the owner's text, and the blocks other tools keep in the same file,
 // survive every install, update and uninstall byte for byte.
 //
-// Any adapter that keeps a block of labdrian text in a file the owner also edits uses this type:
+// Any adapter that keeps a block of the product's text in a file the owner also edits uses this type:
 // the Claude adapter for the owner rules in CLAUDE.md, and the adapters that write AGENTS.md files.
 type MarkedBlock struct {
 	// Open and Close are the two marker lines. A line is a marker when it equals the text, a
 	// carriage return and trailing spaces or tabs aside.
 	Open, Close string
+	// FormerOpen and FormerClose are the marker lines an earlier version wrote the block between,
+	// or empty. A block between them is this one under its former markers: writing it moves it
+	// between Open and Close, and removing it removes both.
+	FormerOpen, FormerClose string
 }
 
 // OwnerRulesBlock is the block the owner rules (instructions/owner-rules.md) are written in.
 var OwnerRulesBlock = MarkedBlock{
-	Open:  brand.OwnerRulesOpen,
-	Close: brand.OwnerRulesClose,
+	Open:        brand.OwnerRulesOpen,
+	Close:       brand.OwnerRulesClose,
+	FormerOpen:  brand.LegacyOwnerRulesOpen,
+	FormerClose: brand.LegacyOwnerRulesClose,
 }
 
 // BlockState says how a block in a file compares with the text it should hold.
@@ -117,6 +123,30 @@ func (b MarkedBlock) locate(content string) (start, end int, found bool, err err
 	return start, end, true, nil
 }
 
+// region is where a block lies in a content, as locate finds it.
+type region struct {
+	start, end int
+	found      bool
+}
+
+// locateBoth finds the block under its markers and under its former ones. Markers that do not form
+// one pair, of either kind, and two blocks that cross, are errBlockMarkers.
+func (b MarkedBlock) locateBoth(content string) (current, former region, err error) {
+	current.start, current.end, current.found, err = b.locate(content)
+	if err != nil || b.FormerOpen == "" {
+		return current, former, err
+	}
+	old := MarkedBlock{Open: b.FormerOpen, Close: b.FormerClose}
+	former.start, former.end, former.found, err = old.locate(content)
+	if err != nil {
+		return current, former, fmt.Errorf("between %s and %s: %w", b.FormerOpen, b.FormerClose, err)
+	}
+	if current.found && former.found && current.start < former.end && former.start < current.end {
+		return current, former, fmt.Errorf("%w (the blocks of %s and of %s cross)", errBlockMarkers, b.Open, b.FormerOpen)
+	}
+	return current, former, nil
+}
+
 // lineNumbers says which lines a marker was found on.
 func lineNumbers(lines []int) string {
 	switch len(lines) {
@@ -133,19 +163,31 @@ func lineNumbers(lines []int) string {
 }
 
 // Apply is content with the block holding body, in the line ending of the content: replaced in
-// place when it is there, appended when it is not. An append is separated from the text before it by
+// place when it is there, appended when it is not. A block under the former markers is replaced in
+// place too, or removed when there is also one under the current markers. An append is separated from the text before it by
 // one blank line; a content that ends without a newline is not given one at its end, so Remove can
 // give the content back as it was. change says which; the content is returned as it was for
 // BlockUnchanged and on an error.
 func (b MarkedBlock) Apply(content, body string) (updated string, change BlockChange, err error) {
 	eol := lineEnding(content)
 	block := b.render(body, eol)
-	start, end, found, err := b.locate(content)
+	current, former, err := b.locateBoth(content)
 	if err != nil {
 		return content, BlockUnchanged, err
 	}
-	if found {
-		updated = content[:start] + block + content[end:]
+	rest, at := content, current
+	switch {
+	case current.found && former.found:
+		rest = cut(content, former)
+		if current, _, err = b.locateBoth(rest); err != nil {
+			return content, BlockUnchanged, err
+		}
+		at = current
+	case former.found:
+		at = former
+	}
+	if at.found {
+		updated = rest[:at.start] + block + rest[at.end:]
 		if updated == content {
 			return content, BlockUnchanged, nil
 		}
@@ -166,13 +208,27 @@ func (b MarkedBlock) Apply(content, body string) (updated string, change BlockCh
 // follows is removed alone: the blank lines around it are the owner's. removed is false when the
 // block is not there; the content is returned as it was on an error.
 func (b MarkedBlock) Remove(content string) (updated string, removed bool, err error) {
-	start, end, found, err := b.locate(content)
+	current, former, err := b.locateBoth(content)
 	if err != nil {
 		return content, false, err
 	}
-	if !found {
-		return content, false, nil
+	updated = content
+	// The later block goes first, so that the place of the earlier one still holds.
+	blocks := []region{current, former}
+	if former.start > current.start {
+		blocks = []region{former, current}
 	}
+	for _, block := range blocks {
+		if block.found {
+			updated, removed = cut(updated, block), true
+		}
+	}
+	return updated, removed, nil
+}
+
+// cut is content without the block that lies at block, as Remove takes it away.
+func cut(content string, block region) string {
+	start, end := block.start, block.end
 	eol := lineEnding(content)
 	blockEnd, trailing := end, false
 	switch {
@@ -188,19 +244,22 @@ func (b MarkedBlock) Remove(content string) (updated string, removed bool, err e
 			start -= 2 * len(eol)
 		}
 	}
-	return content[:start] + content[blockEnd:], true, nil
+	return content[:start] + content[blockEnd:]
 }
 
-// State compares the block of content with the one body would give.
+// State compares the block of content with the one body would give. A block under the former
+// markers is stale whatever it holds: writing it would move it.
 func (b MarkedBlock) State(content, body string) (BlockState, error) {
-	start, end, found, err := b.locate(content)
+	current, former, err := b.locateBoth(content)
 	if err != nil {
 		return BlockMissing, err
 	}
 	switch {
-	case !found:
+	case former.found:
+		return BlockStale, nil
+	case !current.found:
 		return BlockMissing, nil
-	case content[start:end] == b.render(body, lineEnding(content)):
+	case content[current.start:current.end] == b.render(body, lineEnding(content)):
 		return BlockCurrent, nil
 	}
 	return BlockStale, nil

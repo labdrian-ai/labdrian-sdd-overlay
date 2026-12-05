@@ -272,8 +272,8 @@ func TestMarkedBlockStateOfFileOfAMissingFileIsMissing(t *testing.T) {
 	}
 }
 
-func TestOwnerRulesBlockUsesTheLabdrianMarkers(t *testing.T) {
-	if engineRuntime.OwnerRulesBlock.Open != "<!-- labdrian:owner-rules -->" || engineRuntime.OwnerRulesBlock.Close != "<!-- /labdrian:owner-rules -->" {
+func TestOwnerRulesBlockUsesTheTrysmMarkers(t *testing.T) {
+	if engineRuntime.OwnerRulesBlock.Open != "<!-- trysm:owner-rules -->" || engineRuntime.OwnerRulesBlock.Close != "<!-- /trysm:owner-rules -->" {
 		t.Errorf("OwnerRulesBlock = %#v", engineRuntime.OwnerRulesBlock)
 	}
 }
