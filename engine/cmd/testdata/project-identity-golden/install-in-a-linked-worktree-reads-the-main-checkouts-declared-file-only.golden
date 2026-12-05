@@ -11,7 +11,7 @@ installed: by-choice
 .claude/skills/by-choice/
 .claude/skills/by-choice/SKILL.md
 .git
-.labdrian/
-.labdrian/procedural-skills.lock.json
 .longterm-mem-project
+.trysm/
+.trysm/procedural-skills.lock.json
 

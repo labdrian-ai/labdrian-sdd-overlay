@@ -50,7 +50,7 @@ func newBindEnv(t *testing.T) bindEnv {
 // bindingFile is where the binding of the repository at cwd is stored.
 func (e bindEnv) bindingFile(t *testing.T, cwd string) string {
 	t.Helper()
-	return filepath.Join(e.state, "labdrian", "bindings", mustRepoKey(t, cwd)+".json")
+	return filepath.Join(e.state, "trysm", "bindings", mustRepoKey(t, cwd)+".json")
 }
 
 // createWorkflow creates workflow wf of project through the CLI (status
@@ -244,7 +244,7 @@ func TestWorkflowBindRefusesAWorkflowThatCannotBeBound(t *testing.T) {
 			if tt.notWant != "" && strings.Contains(r.stderr, tt.notWant) {
 				t.Errorf("stderr = %q, want it not to say %q: an unsafe identifier is invalid input, not an unreadable workflow", r.stderr, tt.notWant)
 			}
-			if _, err := os.Lstat(filepath.Join(e.state, "labdrian", "bindings")); err == nil {
+			if _, err := os.Lstat(filepath.Join(e.state, "trysm", "bindings")); err == nil {
 				t.Errorf("a refused bind created the bindings directory")
 			}
 		})
@@ -589,7 +589,7 @@ func TestNewBindingStoreResolvesTheStateHomeFromTheEnvironment(t *testing.T) {
 		if err := store.Bind(key, "proj-1", "wf-1", time.Now(), false); err != nil {
 			t.Fatalf("Bind() = %v, want nil", err)
 		}
-		if _, err := os.Stat(filepath.Join(stateHome, "labdrian", "bindings", key+".json")); err != nil {
+		if _, err := os.Stat(filepath.Join(stateHome, "trysm", "bindings", key+".json")); err != nil {
 			t.Fatalf("the binding is not under %s: %v", stateHome, err)
 		}
 	}
@@ -658,7 +658,7 @@ func TestWorkflowUnbind(t *testing.T) {
 	if removedOf(e.repo) {
 		t.Fatal("unbind with no binding reported removed=true")
 	}
-	if _, err := os.Lstat(filepath.Join(e.state, "labdrian", "bindings")); err == nil {
+	if _, err := os.Lstat(filepath.Join(e.state, "trysm", "bindings")); err == nil {
 		t.Fatal("unbind with no binding created the bindings directory")
 	}
 
@@ -743,7 +743,7 @@ func TestWorkflowBindingReportsTheBoundWorkflow(t *testing.T) {
 		{"a workflow store that cannot be read", func(t *testing.T, e bindEnv) {
 			// The workflows directory becomes a symlink, which the workflow
 			// store refuses to follow. The binding store is unaffected.
-			workflows := filepath.Join(e.state, "labdrian", "workflows")
+			workflows := filepath.Join(e.state, "trysm", "workflows")
 			moved := workflows + ".moved"
 			if err := os.Rename(workflows, moved); err != nil {
 				t.Fatal(err)
@@ -949,7 +949,7 @@ func TestUsageDocumentsTheBindingVerbs(t *testing.T) {
 		"engine workflow bind --project <id> --workflow <id>",
 		"engine workflow unbind",
 		"engine workflow binding",
-		"$XDG_STATE_HOME/labdrian/bindings/",
+		"$XDG_STATE_HOME/trysm/bindings/",
 		"SHA-256 of the git common directory",
 		`prints {"removed": true|false}`,
 		bindingExitCodesText,

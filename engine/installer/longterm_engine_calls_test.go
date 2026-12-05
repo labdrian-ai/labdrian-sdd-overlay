@@ -1,6 +1,6 @@
 package installer_test
 
-// What bin/labdrian-overlay asks the engine about the record of the installed targets, and what it
+// What bin/trysm asks the engine about the record of the installed targets, and what it
 // does with the answers (Phase 9, B3). The record is the engine's (`installed-targets`); the script
 // is left with the order of things: unregister a runtime, then release it; assess what the uninstall
 // comes to, then remove the registration record, then retire the binary. These tests run the script
@@ -51,7 +51,7 @@ func recordingEngineWorld(t *testing.T) (*pinWorld, string) {
 }
 
 // state is the state directory as the script names it in what it hands the engine.
-const state = "$HOME/.labdrian-overlay"
+const state = "$HOME/.trysm"
 
 func lines(l ...string) string { return strings.Join(l, "\n") + "\n" }
 
@@ -213,13 +213,13 @@ func whatTheUninstallSays(t *testing.T, unregisterExit string, env map[string]st
 
 const (
 	// engineTooOld is what the script says of an engine that does not have the command.
-	engineTooOld = "WARN: longterm-mem: the engine at $HOME/.claude/bin/gentle-ai-overlay does not know 'installed-targets' (it is older than this overlay), so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Rebuild it with 'labdrian doctor --fix' and re-run uninstall.\n"
+	engineTooOld = "WARN: longterm-mem: the engine at $HOME/.claude/bin/gentle-ai-overlay does not know 'installed-targets' (it is older than this overlay), so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Rebuild it with 'trysm doctor --fix' and re-run uninstall.\n"
 )
 
 // engineFailed is what the script says of an engine that has the command and ended with a code that is
 // no answer.
 func engineFailed(code string) string {
-	return "WARN: longterm-mem: the engine at $HOME/.claude/bin/gentle-ai-overlay ended with code " + code + " on 'installed-targets assess'; only 0 (the registration record and the shared binary may go) and 3 (they are kept) are answers, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix what it said above, or check the engine with 'labdrian doctor', and re-run uninstall.\n"
+	return "WARN: longterm-mem: the engine at $HOME/.claude/bin/gentle-ai-overlay ended with code " + code + " on 'installed-targets assess'; only 0 (the registration record and the shared binary may go) and 3 (they are kept) are answers, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix what it said above, or check the engine with 'trysm doctor', and re-run uninstall.\n"
 }
 
 // An engine that has the command and ended with a code that is neither 0 nor 3 (a crash, a kill, a
@@ -290,7 +290,7 @@ func TestEngineCalls_AnEngineTooOldForTheCommandIsToldFromOneThatFailed(t *testi
 	}
 }
 
-// The remedies the warnings name are commands of the script that exist: `labdrian` is the name that
+// The remedies the warnings name are commands of the script that exist: `trysm` is the name that
 // install-alias links the script under by default, `doctor` is a command, and `--fix` is an option of
 // it that rebuilds an engine that is stale or absent (a test of the harness runs that). A remedy that
 // does not exist is a dead end for the person who reads it.
@@ -298,25 +298,25 @@ func TestEngineCalls_TheRemediesTheAssessWarningsNameAreCommandsThatExist(t *tes
 	text := overlaytest.ScriptText(t)
 	tooOld, _, _ := whatTheUninstallSays(t, "6", map[string]string{"FAKE_ENGINE_TOO_OLD": "1"})
 	failed, _, _ := whatTheUninstallSays(t, "0", map[string]string{"FAKE_ASSESS_EXIT": "2"})
-	named := regexp.MustCompile(`'(labdrian [^']+)'`)
+	named := regexp.MustCompile(`'(trysm [^']+)'`)
 	seen := map[string]bool{}
 	for _, said := range []string{tooOld.Stderr, failed.Stderr} {
 		for _, m := range named.FindAllStringSubmatch(said, -1) {
 			seen[m[1]] = true
 		}
 	}
-	for _, want := range []string{"labdrian doctor --fix", "labdrian doctor"} {
+	for _, want := range []string{"trysm doctor --fix", "trysm doctor"} {
 		if !seen[want] {
 			t.Errorf("the warnings do not name %q (they name %v)", want, seen)
 		}
 	}
 	for remedy := range seen {
 		words := strings.Fields(remedy)
-		if words[0] != "labdrian" {
-			t.Errorf("%q: the command is not named labdrian", remedy)
+		if words[0] != "trysm" {
+			t.Errorf("%q: the command is not named trysm", remedy)
 		}
-		if !strings.Contains(text, `local name="${1:-$BRAND_NAME}"`) || !strings.Contains(text, `BRAND_NAME="labdrian"`) {
-			t.Errorf("%q: install-alias does not link the script as labdrian by default", remedy)
+		if !strings.Contains(text, `local name="${1:-$BRAND_NAME}"`) || !strings.Contains(text, `BRAND_NAME="trysm"`) {
+			t.Errorf("%q: install-alias does not link the script as trysm by default", remedy)
 		}
 		if !regexp.MustCompile(`(?m)^\s+` + words[1] + `\)\s+cmd_` + words[1] + ` "\$@" ;;`).MatchString(text) {
 			t.Errorf("%q: %s is not a command of the script", remedy, words[1])

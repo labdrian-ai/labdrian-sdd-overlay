@@ -57,7 +57,7 @@ func newTestStore(t *testing.T) (Store, string) {
 
 // chainDir is where proj-1/goal-1/chain-1 lives under a state home.
 func chainDir(root string) string {
-	return filepath.Join(root, "labdrian", "role-chains", "proj-1", "goal-1", "chain-1")
+	return filepath.Join(root, "trysm", "role-chains", "proj-1", "goal-1", "chain-1")
 }
 
 func TestChainStoreAppendFirstRecord(t *testing.T) {
@@ -391,7 +391,7 @@ func TestChainStoreReportsAnUnusableChainOnDisk(t *testing.T) {
 		{
 			name: "a store component that is a file",
 			setup: func(t *testing.T, root string) {
-				component := filepath.Join(root, "labdrian", "role-chains", "proj-1")
+				component := filepath.Join(root, "trysm", "role-chains", "proj-1")
 				if err := os.RemoveAll(component); err != nil {
 					t.Fatalf("RemoveAll() = %v", err)
 				}
@@ -399,7 +399,7 @@ func TestChainStoreReportsAnUnusableChainOnDisk(t *testing.T) {
 			},
 			do: func(s Store) error { _, err := s.LoadChain("proj-1", "goal-1", "chain-1"); return err },
 			want: func(root string) string {
-				return fmt.Sprintf("role chain store: store component %q is not a directory", filepath.Join(root, "labdrian", "role-chains", "proj-1"))
+				return fmt.Sprintf("role chain store: store component %q is not a directory", filepath.Join(root, "trysm", "role-chains", "proj-1"))
 			},
 		},
 		{
@@ -576,7 +576,7 @@ func TestAppendRefusesAnOversizedRecordAndStoresNothing(t *testing.T) {
 	if err == nil || err.Error() != want {
 		t.Fatalf("Append() = %v, want %q", err, want)
 	}
-	if _, statErr := os.Stat(filepath.Join(root, "labdrian")); !os.IsNotExist(statErr) {
+	if _, statErr := os.Stat(filepath.Join(root, "trysm")); !os.IsNotExist(statErr) {
 		t.Errorf("the refused record created %s (%v), want nothing written", root, statErr)
 	}
 }

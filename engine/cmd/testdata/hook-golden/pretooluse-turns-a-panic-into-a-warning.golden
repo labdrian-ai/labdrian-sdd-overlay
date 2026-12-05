@@ -5,7 +5,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the projection hook hit an internal error (boom second line [31mred xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...); this tool call was not checked against the workflow and was not denied."}
+{"systemMessage":"trysm: the projection hook hit an internal error (boom second line [31mred xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...); this tool call was not checked against the workflow and was not denied."}
 --- stderr ---
 <5060 bytes, sha256 4019f0431b86, starting "projection hook: internal error: boom\nsecond line \x1b[31mred x">
 
@@ -16,7 +16,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the projection hook hit an internal error (boom); this tool call was not checked against the workflow and was not denied."}
+{"systemMessage":"trysm: the projection hook hit an internal error (boom); this tool call was not checked against the workflow and was not denied."}
 --- stderr ---
 projection hook: internal error: boom
 
@@ -27,7 +27,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the projection hook hit an internal error (an error value <with> html & quotes \"q\"); this tool call was not checked against the workflow and was not denied."}
+{"systemMessage":"trysm: the projection hook hit an internal error (an error value <with> html & quotes \"q\"); this tool call was not checked against the workflow and was not denied."}
 --- stderr ---
 projection hook: internal error: an error value <with> html & quotes "q"
 

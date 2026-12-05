@@ -5,11 +5,11 @@
 # The capture command: copy the managed files of a target (or of a snapshot) onto the upstream
 # branch and push it.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 cmd_capture() {
-  # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
+  # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
   local from_backup=""

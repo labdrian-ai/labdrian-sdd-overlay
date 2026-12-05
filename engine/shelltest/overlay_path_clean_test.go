@@ -26,9 +26,9 @@ func TestOverlayPathCleanMatchesFilepathClean(t *testing.T) {
 		"a", "a/", "a//", "a/.", "a/..", "a/../..", "a/b/..",
 		"/a", "/a/", "/a//b", "/a/./b", "/a/../b", "/a/b/../..",
 		"/a/b/../../..", "./a", "../a", "../../a", "a/./b/../c",
-		"/home/u/.labdrian-overlay", "/home/u/.labdrian-overlay/",
-		"/home/u//.labdrian-overlay", "/home/u/x/../.labdrian-overlay",
-		"/home/u/.labdrian-overlay/.", "relative/state",
+		"/home/u/.trysm", "/home/u/.trysm/",
+		"/home/u//.trysm", "/home/u/x/../.trysm",
+		"/home/u/.trysm/.", "relative/state",
 		"/a/b/c/../../d/", "/./a/./b/./", "...", "/a/.../b",
 		"/spaces in/a path/", "/a-b_c.d/e/", "/a/*/b", "/a/[x]/b",
 	}

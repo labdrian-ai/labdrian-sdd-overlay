@@ -322,7 +322,7 @@ func TestAVersionOneRecordIsStaleAndSaysItCoversOnlySKILLmd(t *testing.T) {
 	if got.code() != 1 || got.stdout != "" {
 		t.Fatalf("validate = exit %d, stdout %q, stderr %q, want exit 1", got.code(), got.stdout, got.stderr)
 	}
-	for _, want := range []string{"[APPROVAL_STALE] alpha:", "covers only SKILL.md", "labdrian skills approve --id alpha --approver <name>"} {
+	for _, want := range []string{"[APPROVAL_STALE] alpha:", "covers only SKILL.md", "trysm skills approve --id alpha --approver <name>"} {
 		if !strings.Contains(got.stderr, want) {
 			t.Errorf("stderr %q does not say %q", got.stderr, want)
 		}

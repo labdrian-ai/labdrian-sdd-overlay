@@ -26,11 +26,11 @@ $ workflow unbind
 error: workflow unbind: projection store: refusing to change the binding: the on-disk file is foreign: binding file is not a binding we recognize: parse binding: unknown binding field "other"
 
 # a foreign file is left as it was: the binding store
-labdrian/bindings drwx------
-labdrian/bindings/<KEY>.json -rw-------
+trysm/bindings drwx------
+trysm/bindings/<KEY>.json -rw-------
 {"version": 2, "other": true}
 [no line break at the end]
-labdrian/bindings/<KEY>.lock -rw-------
+trysm/bindings/<KEY>.lock -rw-------
 $ workflow binding
 # binding reports a malformed file (in <REPO>)
 --- exit ---
@@ -59,11 +59,11 @@ $ workflow unbind
 error: workflow unbind: projection store: refusing to change the binding: the on-disk file is malformed: binding file is not one valid JSON document (invalid syntax, or data after the document)
 
 # a malformed file is left as it was: the binding store
-labdrian/bindings drwx------
-labdrian/bindings/<KEY>.json -rw-------
+trysm/bindings drwx------
+trysm/bindings/<KEY>.json -rw-------
 this is not a binding
 [no line break at the end]
-labdrian/bindings/<KEY>.lock -rw-------
+trysm/bindings/<KEY>.lock -rw-------
 $ workflow binding
 # binding reports an empty file (in <REPO>)
 --- exit ---
@@ -92,6 +92,6 @@ $ workflow unbind
 error: workflow unbind: projection store: refusing to change the binding: the on-disk file is malformed: binding file is empty
 
 # an empty file is left as it was: the binding store
-labdrian/bindings drwx------
-labdrian/bindings/<KEY>.json -rw-------
-labdrian/bindings/<KEY>.lock -rw-------
+trysm/bindings drwx------
+trysm/bindings/<KEY>.json -rw-------
+trysm/bindings/<KEY>.lock -rw-------

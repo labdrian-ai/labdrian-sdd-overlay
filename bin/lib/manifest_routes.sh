@@ -5,7 +5,7 @@
 # Where each row of overlay.manifest goes, as the engine decides it (manifest routes), and where
 # a row is stored inside a gentle-ai snapshot tarball (route_tar_path).
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # The decision is the engine's (`manifest routes`), not this script's: how a

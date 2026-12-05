@@ -31,7 +31,7 @@ $ workflow binding
   },
   "workflow": {
     "classification": "unavailable",
-    "detail": "workflow store: \"<STATE>/labdrian/workflows/proj-1/wf-1.jsonl\" is not a regular file"
+    "detail": "workflow store: \"<STATE>/trysm/workflows/proj-1/wf-1.jsonl\" is not a regular file"
   }
 }
 --- stderr ---
@@ -42,5 +42,5 @@ $ workflow bind --project proj-1 --workflow wf-next
 2
 --- stdout ---
 --- stderr ---
-error: workflow bind: this repository is bound to workflow "wf-1" of project "proj-1", whose log cannot be read (workflow store: "<STATE>/labdrian/workflows/proj-1/wf-1.jsonl" is not a regular file), so it may still be active; fix the problem, or run 'workflow unbind' first to bind another
+error: workflow bind: this repository is bound to workflow "wf-1" of project "proj-1", whose log cannot be read (workflow store: "<STATE>/trysm/workflows/proj-1/wf-1.jsonl" is not a regular file), so it may still be active; fix the problem, or run 'workflow unbind' first to bind another
 

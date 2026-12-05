@@ -44,7 +44,7 @@ func TestAskedRemembersAQuestionForTheSessionThatPutItAndNoOther(t *testing.T) {
 		t.Errorf("another question = %v, %v and another session = %v, %v; want false for both", otherKey, otherKeyErr, otherSession, otherSessionErr)
 	}
 	sum := sha256.Sum256([]byte("session-1"))
-	dir := filepath.Join(home, "labdrian", "review-stop", hex.EncodeToString(sum[:]))
+	dir := filepath.Join(home, "trysm", "review-stop", hex.EncodeToString(sum[:]))
 	marker, err := os.Stat(filepath.Join(dir, questionKey))
 	if err != nil || marker.Mode().Perm() != 0o600 {
 		t.Fatalf("marker = %v, %v; want a private file under the hash of the session", marker, err)
@@ -52,7 +52,7 @@ func TestAskedRemembersAQuestionForTheSessionThatPutItAndNoOther(t *testing.T) {
 	if info, err := os.Stat(dir); err != nil || info.Mode().Perm() != 0o700 {
 		t.Errorf("directory of the session = %v, %v; want it private (0700)", info, err)
 	}
-	if raw, err := os.ReadDir(filepath.Join(home, "labdrian", "review-stop")); err != nil || len(raw) != 1 || strings.Contains(raw[0].Name(), "session") {
+	if raw, err := os.ReadDir(filepath.Join(home, "trysm", "review-stop")); err != nil || len(raw) != 1 || strings.Contains(raw[0].Name(), "session") {
 		t.Errorf("directories of the store = %v, %v; want one, named by the hash of the session and not by the session", raw, err)
 	}
 }
@@ -64,7 +64,7 @@ func TestAskedHasMakesNothingAndRecordingTwiceChangesNothing(t *testing.T) {
 	if has, err := asked.Has("session-1", questionKey); err != nil || has {
 		t.Fatalf("Has() = %v, %v; want false and no error", has, err)
 	}
-	if _, err := os.Lstat(filepath.Join(home, "labdrian")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Lstat(filepath.Join(home, "trysm")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("Has() made %s/labdrian (%v), want nothing made", home, err)
 	}
 	if err := asked.Add("session-1", questionKey); err != nil {
@@ -87,7 +87,7 @@ func TestAskedRefusesAKeyThatIsNotAPlainName(t *testing.T) {
 			if hasErr == nil || addErr == nil {
 				t.Errorf("Has() error = %v and Add() error = %v, want both to refuse the key %q", hasErr, addErr, key)
 			}
-			if _, err := os.Lstat(filepath.Join(home, "labdrian")); !errors.Is(err, os.ErrNotExist) {
+			if _, err := os.Lstat(filepath.Join(home, "trysm")); !errors.Is(err, os.ErrNotExist) {
 				t.Errorf("a store was made (%v) for the key %q, want nothing made", err, key)
 			}
 		})
@@ -98,7 +98,7 @@ func TestAskedRefusesAKeyThatIsNotAPlainName(t *testing.T) {
 func TestAskedRefusesALinkWhereADirectoryOfTheStoreBelongs(t *testing.T) {
 	asked, home := newAsked(t)
 	elsewhere := t.TempDir()
-	if err := os.Symlink(elsewhere, filepath.Join(home, "labdrian")); err != nil {
+	if err := os.Symlink(elsewhere, filepath.Join(home, "trysm")); err != nil {
 		t.Fatalf("setup: %v", err)
 	}
 

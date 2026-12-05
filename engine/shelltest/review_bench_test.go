@@ -192,7 +192,7 @@ esac
 `
 
 // oursFixture builds a bench: a clone of two commits, a corpus whose R1 is the second, run-ours.sh and the shim beside
-// it, a rows file, a stub labdrian on the PATH and a stub claude at $HOME/bin/claude that saves the brief it reads.
+// it, a rows file, a stub trysm on the PATH and a stub claude at $HOME/bin/claude that saves the brief it reads.
 func oursFixture(t *testing.T) (script, bench, head string, env []string) {
 	t.Helper()
 	overlayScript(t) // require bash
@@ -373,7 +373,7 @@ func TestReviewBenchRunOurs(t *testing.T) {
 			t.Fatalf("exit %d\n%s", code, stderr)
 		}
 		if _, err := os.Stat(filepath.Join(stubs, "calls.log")); !os.IsNotExist(err) {
-			t.Fatalf("labdrian ran: %v", err)
+			t.Fatalf("trysm ran: %v", err)
 		}
 	})
 
@@ -483,7 +483,7 @@ func TestReviewBenchRunOurs(t *testing.T) {
 			}
 			stubs := stubDir(t, env)
 			if _, err := os.Stat(filepath.Join(stubs, "calls.log")); !os.IsNotExist(err) {
-				t.Fatalf("RUN=%s: labdrian ran: %v", run, err)
+				t.Fatalf("RUN=%s: trysm ran: %v", run, err)
 			}
 			if _, err := os.Stat(filepath.Join(bench, "out")); !os.IsNotExist(err) {
 				t.Fatalf("RUN=%s: an output directory was made: %v", run, err)

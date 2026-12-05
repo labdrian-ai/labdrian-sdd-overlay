@@ -27,8 +27,8 @@ unchanged: only-demo
 .claude/skills/tidy-notes/references/extra/
 .claude/skills/tidy-notes/references/extra/deep.md 0644 14 9d9cbd44959b
 .claude/skills/tidy-notes/references/notes.md 0600 31 f4a77fd56f81
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 605 c7a433693d47
+.trysm/
+.trysm/procedural-skills.lock.json 0644 605 c7a433693d47
 
 # and 'install' over the same
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills (in demo)
@@ -52,6 +52,6 @@ unchanged: only-demo
 .claude/skills/tidy-notes/references/extra/
 .claude/skills/tidy-notes/references/extra/deep.md 0644 14 9d9cbd44959b
 .claude/skills/tidy-notes/references/notes.md 0600 31 f4a77fd56f81
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 605 c7a433693d47
+.trysm/
+.trysm/procedural-skills.lock.json 0644 605 c7a433693d47
 

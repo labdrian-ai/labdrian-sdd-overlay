@@ -24,8 +24,8 @@ var allowedFrontmatterKeys = map[string]bool{
 // registration and revision. No caller may hash or write draft bytes before
 // this helper returns: provenance is stamped first, hard lint runs against the
 // exact stamped bytes, and only then is the hash computed.
-func prepareProjectSkill(draft []byte, candidateKey string) ([]byte, string, error) {
-	stamped, err := StampProvenance(draft, candidateKey)
+func prepareProjectSkill(draft []byte, candidateKey, author string) ([]byte, string, error) {
+	stamped, err := stampProvenance(draft, candidateKey, author)
 	if err != nil {
 		return nil, "", err
 	}

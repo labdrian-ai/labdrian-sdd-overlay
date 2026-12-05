@@ -4,7 +4,7 @@ package main
 // criterion from odd/tasks/workflow-lifecycle.md's ledger, black-box
 // against the real 'workflow <verb>' subcommand. Every test isolates HOME
 // and XDG_STATE_HOME under t.TempDir(): none may ever touch the real
-// user's state home, ~/.claude, ~/.labdrian-overlay, or
+// user's state home, ~/.claude, ~/.trysm, or
 // Engram (see the safety note on each scenario that builds or runs a real
 // binary).
 
@@ -42,7 +42,7 @@ func phase6IsolatedHome(t *testing.T) (home, stateHome string) {
 // workflow, reproduced independently of engine/workflow's own internals so
 // a test can assert on it without importing an unexported helper.
 func phase6WorkflowLogPath(stateHome, project, wf string) string {
-	return filepath.Join(stateHome, "labdrian", "workflows", project, wf+".jsonl")
+	return filepath.Join(stateHome, "trysm", "workflows", project, wf+".jsonl")
 }
 
 // phase6ReadLog reads a workflow's raw log bytes directly (bypassing the
@@ -166,9 +166,9 @@ func TestPhase6Acceptance_CleanInstall(t *testing.T) {
 
 	for _, dir := range []string{
 		stateHome,
-		filepath.Join(stateHome, "labdrian"),
-		filepath.Join(stateHome, "labdrian", "workflows"),
-		filepath.Join(stateHome, "labdrian", "workflows", project),
+		filepath.Join(stateHome, "trysm"),
+		filepath.Join(stateHome, "trysm", "workflows"),
+		filepath.Join(stateHome, "trysm", "workflows", project),
 	} {
 		dirInfo, err := os.Stat(dir)
 		if err != nil {
@@ -189,11 +189,11 @@ func TestPhase6Acceptance_CleanInstall(t *testing.T) {
 	want := []string{
 		".local",
 		".local/state",
-		".local/state/labdrian",
-		".local/state/labdrian/workflows",
-		".local/state/labdrian/workflows/" + project,
-		".local/state/labdrian/workflows/" + project + "/" + wf + ".jsonl",
-		".local/state/labdrian/workflows/" + project + "/" + wf + ".lock",
+		".local/state/trysm",
+		".local/state/trysm/workflows",
+		".local/state/trysm/workflows/" + project,
+		".local/state/trysm/workflows/" + project + "/" + wf + ".jsonl",
+		".local/state/trysm/workflows/" + project + "/" + wf + ".lock",
 	}
 	got := phase6WalkRelPaths(t, home)
 	if len(got) != len(want) {
@@ -629,7 +629,7 @@ func TestPhase6Acceptance_MissingDependencies(t *testing.T) {
 
 // --- Scenario 7: overlay lifecycle preservation -----------------------------
 
-// phase6OverlayPath resolves bin/labdrian-overlay relative to this
+// phase6OverlayPath resolves bin/trysm relative to this
 // package (engine/cmd), skipping (not failing) when bash is unavailable,
 // matching every other shell-harness test in this repository.
 func phase6OverlayPath(t *testing.T) string {
@@ -637,7 +637,7 @@ func phase6OverlayPath(t *testing.T) string {
 	if _, err := exec.LookPath("bash"); err != nil {
 		t.Skipf("bash is not available: %v", err)
 	}
-	overlay, err := filepath.Abs(filepath.Join("..", "..", "bin", "labdrian-overlay"))
+	overlay, err := filepath.Abs(filepath.Join("..", "..", "bin", "trysm"))
 	if err != nil {
 		t.Fatalf("resolve overlay path: %v", err)
 	}
@@ -647,7 +647,7 @@ func phase6OverlayPath(t *testing.T) string {
 	return overlay
 }
 
-// phase6SourceAndCall sources bin/labdrian-overlay (guarded BASH_SOURCE
+// phase6SourceAndCall sources bin/trysm (guarded BASH_SOURCE
 // dispatch, so sourcing alone never runs the CLI) and calls one internal
 // bash function directly, under the given HOME -- reusing the exact
 // pattern shelltest/overlay_pi_target_test.go's sourceAndRun already
@@ -663,7 +663,7 @@ func phase6SourceAndCall(t *testing.T, overlay, home, fn string, extraEnv ...str
 }
 
 // phase6StaticFunctionBody extracts one top-level bash function's source
-// text from bin/labdrian-overlay, from its "name() {" line up to (but not
+// text from bin/trysm, from its "name() {" line up to (but not
 // including) the next top-level function definition -- the same style
 // every function in this file is written in (checked once by
 // TestPhase6Acceptance_OverlayNeverReferencesWorkflowState below).
@@ -678,7 +678,7 @@ func phase6StaticFunctionBody(t *testing.T, source []string, name string) string
 		}
 	}
 	if start == -1 {
-		t.Fatalf("function %q not found in bin/labdrian-overlay", name)
+		t.Fatalf("function %q not found in bin/trysm", name)
 	}
 	end := len(source)
 	for i := start + 1; i < len(source); i++ {

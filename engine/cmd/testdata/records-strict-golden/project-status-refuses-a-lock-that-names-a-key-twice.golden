@@ -4,6 +4,6 @@ exit: 1
 --- stderr ---
 error: parse project lock: duplicate JSON object key "version"
 
---- project/.labdrian/procedural-skills.lock.json ---
+--- project/.trysm/procedural-skills.lock.json ---
 {"version": 1, "version": 1, "skills": []}
 

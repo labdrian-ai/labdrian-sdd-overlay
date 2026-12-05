@@ -50,8 +50,12 @@ type longtermMemTargetRecord struct {
 // without a wide constructor; production callers use
 // NewLongtermMemAdapter, which fills in the real defaults.
 type LongtermMemAdapter struct {
-	StateDir         string
-	BinaryPath       string
+	StateDir   string
+	BinaryPath string
+	// FormerBinaryPath is where the binary was installed while the data directory had its former
+	// name, or empty when BinaryPath is not the default one. An entry registered then names it and
+	// keeps working through the link the move left (trysm-launch-22), so it is still this overlay's.
+	FormerBinaryPath string
 	ClaudeConfigPath string
 }
 
@@ -68,9 +72,14 @@ func NewLongtermMemAdapter(cfg core.Config, stateDir, binaryPath string) Longter
 	if binaryPath == "" {
 		binaryPath = LongtermMemBinaryPathForStateDir(cfg.DefaultStateDir())
 	}
+	former := ""
+	if binaryPath != "" && binaryPath == LongtermMemBinaryPathForStateDir(cfg.DefaultStateDir()) {
+		former = LongtermMemBinaryPathForStateDir(cfg.FormerStateDir())
+	}
 	return LongtermMemAdapter{
 		StateDir:         stateDir,
 		BinaryPath:       binaryPath,
+		FormerBinaryPath: former,
 		ClaudeConfigPath: cfg.DefaultClaudeMCPConfig(),
 	}
 }

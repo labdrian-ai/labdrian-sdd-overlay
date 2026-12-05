@@ -40,10 +40,15 @@ func (c Config) DefaultClaudeRoot() string {
 	return underHome(c.Home, ".claude")
 }
 
-// DefaultStateDir is ~/.labdrian-overlay, the directory every overlay-owned record lives in, or
-// empty without a home.
+// DefaultStateDir is ~/.trysm, the directory every overlay-owned record lives in, or empty
+// without a home.
 func (c Config) DefaultStateDir() string {
 	return underHome(c.Home, brand.DataDirName)
+}
+
+// FormerStateDir is DefaultStateDir under its former name, or empty without a home.
+func (c Config) FormerStateDir() string {
+	return underHome(c.Home, brand.LegacyDataDirName)
 }
 
 // DefaultClaudeMCPConfig is ~/.claude.json, the Claude Code MCP server registry, or empty without

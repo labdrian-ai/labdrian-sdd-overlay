@@ -33,7 +33,7 @@ var xdgRoots = []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "X
 
 // overridden are the variables that name a path of the machine and that the programs of this module read: the
 // overlay's state directory, the overlay directory (the engine's and the script's spelling). A run unsets them, so that a test which does not name its own finds the default under
-// the home of the run (the state directory is $HOME/.labdrian-overlay) and not the path whoever runs the tests
+// the home of the run (the state directory is $HOME/.trysm) and not the path whoever runs the tests
 // exported. It is unset and not pinned under the home because a test that hands the script a home of its own
 // (HOME=...) expects the state directory to follow it.
 var overridden = append([]string{"STATE_DIR", brand.OverlayDirVariable}, brand.EnvNames(brand.OverlayDirVariable)...)

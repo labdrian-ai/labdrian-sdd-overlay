@@ -52,7 +52,7 @@ exit: 2
 [OK  ] hook: UserPromptSubmit (registry refresh) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] settings: UserPromptSubmit "codegraph prompt-hook" (task notifications skipped) — no codegraph entry, nothing to wrap
 [OK  ] contract: <WORLD>/home/.claude/skills/_shared/minimalism-contract.md
-[WARN] registry: <WORLD>/.atl/skill-registry.md — present but scoped block(s) missing: minimalism-contract-scope, anti-generic-design-scope (run 'labdrian install-hooks' or propagate)
+[WARN] registry: <WORLD>/.atl/skill-registry.md — present but scoped block(s) missing: minimalism-contract-scope, anti-generic-design-scope (run 'trysm install-hooks' or propagate)
 --- stderr ---
 
 # only the minimalism block: WARN names the other
@@ -71,7 +71,7 @@ exit: 2
 [OK  ] hook: UserPromptSubmit (registry refresh) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] settings: UserPromptSubmit "codegraph prompt-hook" (task notifications skipped) — no codegraph entry, nothing to wrap
 [OK  ] contract: <WORLD>/home/.claude/skills/_shared/minimalism-contract.md
-[WARN] registry: <WORLD>/.atl/skill-registry.md — present but scoped block(s) missing: anti-generic-design-scope (run 'labdrian install-hooks' or propagate)
+[WARN] registry: <WORLD>/.atl/skill-registry.md — present but scoped block(s) missing: anti-generic-design-scope (run 'trysm install-hooks' or propagate)
 --- stderr ---
 
 # only the design block: WARN names the other
@@ -90,7 +90,7 @@ exit: 2
 [OK  ] hook: UserPromptSubmit (registry refresh) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] settings: UserPromptSubmit "codegraph prompt-hook" (task notifications skipped) — no codegraph entry, nothing to wrap
 [OK  ] contract: <WORLD>/home/.claude/skills/_shared/minimalism-contract.md
-[WARN] registry: <WORLD>/.atl/skill-registry.md — present but scoped block(s) missing: minimalism-contract-scope (run 'labdrian install-hooks' or propagate)
+[WARN] registry: <WORLD>/.atl/skill-registry.md — present but scoped block(s) missing: minimalism-contract-scope (run 'trysm install-hooks' or propagate)
 --- stderr ---
 
 # the begin markers are enough, the end markers are not read

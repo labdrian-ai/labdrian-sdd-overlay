@@ -33,7 +33,7 @@ import (
 // workflowLogPathIn is where the log of the workflow proj-1/wf-1 lives under the state home
 // stateHome: the one place the test says it, for installing a log and for reading it back.
 func workflowLogPathIn(stateHome string) string {
-	return filepath.Join(stateHome, "labdrian", "workflows", "proj-1", "wf-1.jsonl")
+	return filepath.Join(stateHome, "trysm", "workflows", "proj-1", "wf-1.jsonl")
 }
 
 // workflowLogPath is the log of the workflow proj-1/wf-1 in a world.

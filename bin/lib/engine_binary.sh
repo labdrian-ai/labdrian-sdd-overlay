@@ -5,7 +5,7 @@
 # The engine binary: whether it is stale, the sentence that says so, and ensure_engine_binary,
 # which makes it or makes it again.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # engine_stale_diagnosis prints the sentence a reader cannot reconstruct on

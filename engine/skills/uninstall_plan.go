@@ -36,7 +36,7 @@ func PlanUninstall(in InstallInput, id string) (InstallPlan, []string) {
 	}
 	record := c.record(id)
 	if record == nil {
-		return InstallPlan{}, refuse("%s has no install record in %s, so nothing installed it here and nothing is removed", id, ProjectLockRelPath)
+		return InstallPlan{}, refuse("%s has no install record in %s, so nothing installed it here and nothing is removed", id, lockPlace(in.LockRel))
 	}
 
 	var refusals []string

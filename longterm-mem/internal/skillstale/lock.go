@@ -7,9 +7,26 @@ import (
 	"io"
 )
 
-// ProjectLockRelPath is where a project keeps its procedural skill lock, relative to the project root: the name
-// the lock is asked for by (SkillSource.ReadLock), whatever the project's location.
-const ProjectLockRelPath = ".labdrian/procedural-skills.lock.json"
+// ProjectLockRelPath is where a new project keeps its procedural skill lock, relative to the project root, and
+// LegacyProjectLockRelPath where a project that took its first lock under the product's former name keeps it. They
+// are the engine's, written again because the engine is another module; a test there holds the two alike.
+const (
+	ProjectLockRelPath       = ".trysm/procedural-skills.lock.json"
+	LegacyProjectLockRelPath = ".labdrian/procedural-skills.lock.json"
+)
+
+// LocateProjectLock is where a project keeps its lock, given at which of the two places it holds something, as
+// the engine decides it: ProjectLockRelPath, or LegacyProjectLockRelPath while it holds something only there. A
+// project that holds something at both is refused.
+func LocateProjectLock(current, former bool) (string, error) {
+	switch {
+	case current && former:
+		return ProjectLockRelPath, fmt.Errorf("the project has a lock at both %s and %s: keep the one whose records are right and remove the other", ProjectLockRelPath, LegacyProjectLockRelPath)
+	case former:
+		return LegacyProjectLockRelPath, nil
+	}
+	return ProjectLockRelPath, nil
+}
 
 // ProjectLock is the read-only detector view of the engine's project lock.
 // The fields intentionally mirror engine/skills.ProjectLock without creating a

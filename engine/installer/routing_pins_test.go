@@ -1,6 +1,6 @@
 package installer_test
 
-// The routing pins: what bin/labdrian-overlay does with the rows of overlay.manifest, command by
+// The routing pins: what bin/trysm does with the rows of overlay.manifest, command by
 // command, recorded from the script as it was before its routing moved into the engine
 // (testdata/routing_pins.golden; see routing_pins_golden_test.go). This file pins the commands that
 // deploy and report: status and sync-check (what they say of each row), apply (what it copies,
@@ -133,9 +133,9 @@ func TestRoutingPins_ApplyBacksUpOnlyWhatItOverwritesAndRestoreBringsItBack(t *t
 		"skills/weird/SKILL.md":   "# weird v2\n",
 	})
 	pin(t, "apply-again/claude", pinRunText(w.run("apply", "--target", "claude")))
-	pin(t, "apply-again/state", w.tree(filepath.Join(w.home, ".labdrian-overlay")))
+	pin(t, "apply-again/state", w.tree(filepath.Join(w.home, ".trysm")))
 	pin(t, "restore/list", pinRunText(w.run("restore", "--target", "claude", "--list")))
 	pin(t, "restore/run", pinRunText(w.run("restore", "--target", "claude")))
 	pin(t, "restore/files", w.tree(filepath.Join(w.home, ".claude")))
-	pin(t, "restore/state", w.tree(filepath.Join(w.home, ".labdrian-overlay")))
+	pin(t, "restore/state", w.tree(filepath.Join(w.home, ".trysm")))
 }

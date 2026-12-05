@@ -146,9 +146,9 @@ func (untouchedRegistries) Encode(skills.Registry) ([]byte, error) { return nil,
 
 type untouchedLocks struct{ t *testing.T }
 
-func (u untouchedLocks) ReadLock(root string) ([]byte, error) {
+func (u untouchedLocks) ReadLock(root string) (string, []byte, error) {
 	u.t.Errorf("a project lock was read: %s", root)
-	return nil, errors.New("not to be read")
+	return "", nil, errors.New("not to be read")
 }
 
 // untouchedProject has no file system behind it: any call of it panics, and none is made.

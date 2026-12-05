@@ -15,8 +15,8 @@ installed: only-demo
 .claude/skills/tidy-notes/SKILL.md (298 bytes)
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/notes.md (31 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (605 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (605 bytes)
 
 # -- and a word
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills -- extra (in demo)
@@ -35,6 +35,6 @@ installed: only-demo
 .claude/skills/tidy-notes/SKILL.md (298 bytes)
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/notes.md (31 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (605 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (605 bytes)
 

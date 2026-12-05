@@ -54,7 +54,7 @@ func TestRuntimeOwnerRulesComponentRunsTheFourActionsOnClaudeMDAlone(t *testing.
 	}
 	wantSum := sha256.Sum256([]byte(fixture))
 	claudeMD := filepath.Join(claudeDir, "CLAUDE.md")
-	block := "<!-- labdrian:owner-rules -->\n## Rules\n\n- a rule\n<!-- /labdrian:owner-rules -->\n"
+	block := "<!-- trysm:owner-rules -->\n## Rules\n\n- a rule\n<!-- /trysm:owner-rules -->\n"
 
 	run := func(action string, wantExit int, wantOut string) {
 		t.Helper()
@@ -115,7 +115,7 @@ func TestRuntimeOwnerRulesComponentWithNoCheckoutExitsOneForInstallUpdateAndStat
 	if got := readFileText(t, claudeMD); got != foreign {
 		t.Errorf("CLAUDE.md = %q, want it untouched", got)
 	}
-	block := "<!-- labdrian:owner-rules -->\n## Rules\n<!-- /labdrian:owner-rules -->\n"
+	block := "<!-- trysm:owner-rules -->\n## Rules\n<!-- /trysm:owner-rules -->\n"
 	if err := os.WriteFile(claudeMD, []byte(foreign+"\n"+block), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +131,7 @@ func TestRuntimeOwnerRulesComponentHonoursConfigRoot(t *testing.T) {
 	if exit != 0 || errOut != "" {
 		t.Fatalf("exit %d stderr %q", exit, errOut)
 	}
-	if !strings.Contains(readFileText(t, filepath.Join(root, "CLAUDE.md")), "labdrian:owner-rules") {
+	if !strings.Contains(readFileText(t, filepath.Join(root, "CLAUDE.md")), "trysm:owner-rules") {
 		t.Error("the block is not in the --config-root CLAUDE.md")
 	}
 	if _, err := os.Stat(filepath.Join(s.home, ".claude", "CLAUDE.md")); err == nil {

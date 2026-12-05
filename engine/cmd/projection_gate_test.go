@@ -191,8 +191,8 @@ func TestPreToolUseDeniesTheEditToolsOfAPausedWorkflow(t *testing.T) {
 		t.Run(tool, func(t *testing.T) {
 			assertDenied(t, tool, e.gate(t, e.repo, tool, editInput),
 				"wf-1", "proj-1", "paused", tool,
-				"labdrian workflow resume --project proj-1 --workflow wf-1",
-				"labdrian workflow unbind")
+				"trysm workflow resume --project proj-1 --workflow wf-1",
+				"trysm workflow unbind")
 		})
 	}
 }
@@ -229,7 +229,7 @@ func TestPreToolUseChecksTheProjectOfALongtermMemQuery(t *testing.T) {
 			e.running(t, "proj-1", "wf-1", "odd")
 			assertSilent(t, "the plan's project", e.gate(t, e.repo, tool, queryArgs("proj-1")))
 			assertDenied(t, "another project", e.gate(t, e.repo, tool, queryArgs("proj-2")),
-				`"proj-2"`, `"proj-1"`, "Query project", "labdrian workflow unbind")
+				`"proj-2"`, `"proj-1"`, "Query project", "trysm workflow unbind")
 			assertDenied(t, "no project", e.gate(t, e.repo, tool, queryArgs(nil)), "no project", `"proj-1"`)
 			assertDenied(t, "an empty project", e.gate(t, e.repo, tool, queryArgs("")), "no project")
 			assertDenied(t, "a project of the wrong type", e.gate(t, e.repo, tool, queryArgs(12)), "no project")
@@ -264,13 +264,13 @@ func TestPreToolUseDeniesEveryQueryWhenThePlanHasNoProject(t *testing.T) {
 	e.running(t, "proj-1", "wf-1", "standalone-minimal")
 	for _, project := range []any{"proj-1", "other", nil, ""} {
 		assertDenied(t, "scope none", e.gate(t, e.repo, "mcp__longterm-mem__query", queryArgs(project)),
-			"standalone-minimal", "permits no project", "every longterm-mem query is denied", "labdrian workflow unbind")
+			"standalone-minimal", "permits no project", "every longterm-mem query is denied", "trysm workflow unbind")
 	}
 	assertDenied(t, "get under scope none", e.gate(t, e.repo, "mcp__longterm-mem__get", map[string]any{"engine_id": "e1"}),
-		"permits no project", "every longterm-mem get is denied", "labdrian workflow unbind")
+		"permits no project", "every longterm-mem get is denied", "trysm workflow unbind")
 	for _, tool := range []string{"mcp__plugin_engram_engram__mem_search", "mcp__plugin_engram_engram__mem_context", "mcp__plugin_engram_engram__mem_get_observation", "mcp__plugin_engram_engram__mem_timeline"} {
 		assertDenied(t, tool+" under scope none", e.gate(t, e.repo, tool, queryArgs("proj-1")),
-			"permits no project", "every Engram read is denied", "labdrian workflow unbind")
+			"permits no project", "every Engram read is denied", "trysm workflow unbind")
 	}
 }
 
@@ -281,7 +281,7 @@ func TestPreToolUseDeniesTheReadsOfASourceThePlanExcludes(t *testing.T) {
 	e.running(t, "proj-1", "wf-1", "sdd")
 	for _, tool := range append([]string{"mcp__longterm-mem__get", "mcp__plugin_x_longterm-mem__get"}, queryTools...) {
 		assertDenied(t, tool, e.gate(t, e.repo, tool, queryArgs("proj-1")),
-			`the memory plan of workflow wf-1 of project proj-1 (profile "sdd") does not include source "longterm-mem"`, "labdrian workflow unbind")
+			`the memory plan of workflow wf-1 of project proj-1 (profile "sdd") does not include source "longterm-mem"`, "trysm workflow unbind")
 	}
 	assertSilent(t, "an Engram read of the project", e.gate(t, e.repo, "mcp__plugin_engram_engram__mem_search", queryArgs("proj-1")))
 	assertSilent(t, "an Engram read by id", e.gate(t, e.repo, "mcp__plugin_engram_engram__mem_get_observation", map[string]any{"id": 1}))
@@ -305,7 +305,7 @@ func TestPreToolUseChecksTheProjectOfAnEngramReadAgainstItsEngramName(t *testing
 		assertDenied(t, tool+" no project", e.gate(t, e.repo, tool, queryArgs(nil)), "names no project")
 		assertDenied(t, tool+" a project of the wrong type", e.gate(t, e.repo, tool, queryArgs(7)), "names no project")
 		assertDenied(t, tool+" every project", e.gate(t, e.repo, tool, map[string]any{"query": "q", "project": "proj-1", "all_projects": true}),
-			"asks for every project (all_projects is true)", "labdrian workflow unbind")
+			"asks for every project (all_projects is true)", "trysm workflow unbind")
 		assertSilent(t, tool+" all_projects false", e.gate(t, e.repo, tool, map[string]any{"query": "q", "project": "proj-1", "all_projects": false}))
 	}
 }
@@ -339,7 +339,7 @@ func TestPreToolUseGatesTheProceduralSkillsOfTheLock(t *testing.T) {
 	agentsFile := filepath.Join(e.repo, ".agents", "skills", "deploy-checks", "SKILL.md")
 
 	assertDenied(t, "Skill", e.gate(t, e.repo, "Skill", map[string]any{"skill": "deploy-checks"}),
-		`use of procedural skill "deploy-checks"`, `does not include source "procedural-skills"`, `profile "sdd"`, "labdrian workflow unbind")
+		`use of procedural skill "deploy-checks"`, `does not include source "procedural-skills"`, `profile "sdd"`, "trysm workflow unbind")
 	for _, file := range []string{claudeFile, agentsFile, filepath.Join(e.repo, ".claude", "skills", "x", "..", "deploy-checks", "SKILL.md")} {
 		assertDenied(t, "Read "+file, e.gate(t, e.repo, "Read", map[string]any{"file_path": file}), `SKILL.md of procedural skill "deploy-checks"`)
 	}

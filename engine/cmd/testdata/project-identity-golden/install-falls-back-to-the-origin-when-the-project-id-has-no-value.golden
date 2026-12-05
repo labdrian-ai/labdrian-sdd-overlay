@@ -20,6 +20,6 @@ unchanged: by-origin
 .git/
 .git/HEAD (21 bytes)
 .git/config (135 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (255 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (255 bytes)
 

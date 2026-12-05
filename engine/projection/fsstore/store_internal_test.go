@@ -130,7 +130,7 @@ func TestBindAndUnbindReportBusyWhileTheRepositoryLockIsHeld(t *testing.T) {
 	if err := s.Bind(key, "proj-1", "wf-1", at, false); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(s.stateHome, "labdrian", "bindings", key+".json")
+	path := filepath.Join(s.stateHome, "trysm", "bindings", key+".json")
 	before, _ := os.ReadFile(path)
 	unlock, err := s.lock(path)
 	if err != nil {
@@ -168,7 +168,7 @@ func TestBindIfUnchangedReportsBusyWhileTheRepositoryLockIsHeld(t *testing.T) {
 	if err != nil || loaded.Classification != projection.ClassificationOwned {
 		t.Fatalf("Load() = %+v, %v, want an owned binding", loaded, err)
 	}
-	path := filepath.Join(s.stateHome, "labdrian", "bindings", key+".json")
+	path := filepath.Join(s.stateHome, "trysm", "bindings", key+".json")
 	before, _ := os.ReadFile(path)
 	unlock, err := s.lock(path)
 	if err != nil {
@@ -200,7 +200,7 @@ func TestUnbindIfUnchangedReportsBusyWhileTheRepositoryLockIsHeld(t *testing.T) 
 	if err != nil || loaded.Classification != projection.ClassificationOwned {
 		t.Fatalf("Load() = %+v, %v, want an owned binding", loaded, err)
 	}
-	path := filepath.Join(s.stateHome, "labdrian", "bindings", key+".json")
+	path := filepath.Join(s.stateHome, "trysm", "bindings", key+".json")
 	before, _ := os.ReadFile(path)
 	unlock, err := s.lock(path)
 	if err != nil {

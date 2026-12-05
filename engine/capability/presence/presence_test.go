@@ -43,7 +43,7 @@ func fixtureHome(t *testing.T) string {
 	home := t.TempDir()
 	for _, rel := range [][]string{
 		{".engram", "engram.db"},
-		{".labdrian-overlay", "longterm-mem-registration.json"},
+		{".trysm", "longterm-mem-registration.json"},
 		{".claude", ".credentials.json"},
 	} {
 		writeFixture(t, filepath.Join(append([]string{home}, rel...)...), 0o600)
@@ -308,7 +308,7 @@ func TestPresenceProberOnlyStatsTheExpectedPaths(t *testing.T) {
 	}
 	want := []string{
 		"lstat " + filepath.Join(home, ".engram", "engram.db"),
-		"lstat " + filepath.Join(home, ".labdrian-overlay", "longterm-mem-registration.json"),
+		"lstat " + filepath.Join(home, ".trysm", "longterm-mem-registration.json"),
 		"lstat " + filepath.Join(bin, binary),
 		"lstat " + filepath.Join(home, ".claude", ".credentials.json"),
 	}

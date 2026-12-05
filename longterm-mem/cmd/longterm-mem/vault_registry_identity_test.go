@@ -37,7 +37,7 @@ func TestVaultRegistry_ARepositoryNamedLikeTheDefaultProjectAcrossRuns(t *testin
 			t.Errorf("run %d: stderr does not say it %s\n%s", run, line, stderr)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(w.home, ".labdrian-overlay", "vaults.json")); err == nil {
+	if _, err := os.Stat(filepath.Join(w.home, ".trysm", "vaults.json")); err == nil {
 		t.Errorf("a registry exists after three runs of status, which only reads")
 	}
 }

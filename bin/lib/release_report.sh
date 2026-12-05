@@ -5,7 +5,7 @@
 # The update and version commands: the latest published release, this clone's version, and
 # what each target has recorded.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # Read-only update-availability check (overlay-update-check R-001, design
@@ -16,7 +16,7 @@
 # running this twice in a row leaves every git ref, target file, and
 # state-file byte identical (R-001's zero-mutation scenario).
 cmd_update() {
-  # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
+  # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
   [[ $# -eq 0 ]] || die "Unknown option: $1"
@@ -67,14 +67,14 @@ cmd_update() {
 }
 
 # cmd_version (overlay-release-surfacing R-002; also reachable via the
-# --version flag, see the dispatch in bin/labdrian-overlay): reports this clone's own current
+# --version flag, see the dispatch in bin/trysm): reports this clone's own current
 # release version (resolved from local 'main', matching what 'apply' would
 # deploy right now -- unlike 'update', which checks the newest PUBLISHED
 # release on origin) and, per target, its recorded deployed version. A
 # target with no recorded state is reported as "never deployed" rather than
 # a stale or fabricated version (R-002).
 cmd_version() {
-  # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
+  # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
   # No network by default: a fetch made this verb wait 2 s to print one line (trysm-efficiency-7).

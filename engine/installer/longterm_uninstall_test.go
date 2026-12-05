@@ -1,7 +1,7 @@
 package installer_test
 
 // The commands that take longterm-mem out of a home (`longterm-mem uninstall`, and `status` and
-// `uninstall` without the build step), run through bin/labdrian-overlay against a sandbox home and the
+// `uninstall` without the build step), run through bin/trysm against a sandbox home and the
 // real longterm-mem module: what they leave recorded, what they remove, and that an uninstall which
 // cannot unregister (no binary, a binary of another version, a hard failure, --purge) still converges.
 // The sandbox and the helpers are in overlay_sandbox_test.go and longterm_install_test.go.
@@ -165,7 +165,7 @@ func TestStatusUninstall_SkipBuildStep(t *testing.T) {
 // every invocation, which is exactly why a state-dir mismatch between the
 // shell's register and unregister call sites was invisible to the suite).
 // Install writes an ownership-tagged MCP entry into Claude Code's own
-// configuration; uninstall — invoked through the exact bin/labdrian-overlay
+// configuration; uninstall — invoked through the exact bin/trysm
 // call site CRITICAL-1 found broken — must actually remove it, leaving the
 // unrelated pre-existing entry untouched throughout.
 func TestInstall_UninstallRoundTripRemovesTheMcpEntry(t *testing.T) {
@@ -176,10 +176,10 @@ func TestInstall_UninstallRoundTripRemovesTheMcpEntry(t *testing.T) {
 	overlay := overlaytest.Script(t)
 	overlayDir := overlaytest.RepoRoot(t)
 	home := t.TempDir()
-	// STATE_DIR is deliberately a directory OUTSIDE $HOME/.labdrian-overlay
+	// STATE_DIR is deliberately a directory OUTSIDE $HOME/.trysm
 	// — the exact condition that exposed CRITICAL-1: install and uninstall
 	// must agree on where install-state.json lives (the module's own
-	// default, ~/.labdrian-overlay/longterm-mem, D9) regardless of where
+	// default, ~/.trysm/longterm-mem, D9) regardless of where
 	// STATE_DIR (the shared binary's own location) happens to point.
 	stateDir := t.TempDir()
 	env := buildEnv(t, home, overlayDir, stateDir)
@@ -224,7 +224,7 @@ func TestInstall_UninstallRoundTripRemovesTheMcpEntry(t *testing.T) {
 }
 
 // TestUninstall_HardFailureKeepsTrackingAndSharedBinary proves the other
-// half of CRITICAL-1's fix: bin/labdrian-overlay inspects unregister's real
+// half of CRITICAL-1's fix: bin/trysm inspects unregister's real
 // exit code rather than swallowing it with `|| warn ... continuing`. Only
 // exit 0 (removed) and exit 6 (unmanaged — an entry longterm-mem does not
 // own) may clear this target's bash-level tracking; any other exit status
@@ -253,12 +253,12 @@ func TestUninstall_HardFailureKeepsTrackingAndSharedBinary(t *testing.T) {
 	}
 
 	// install-state.json lives at the module's own default state dir
-	// (~/.labdrian-overlay/longterm-mem, D9), independent of $STATE_DIR.
+	// (~/.trysm/longterm-mem, D9), independent of $STATE_DIR.
 	// Corrupt it so the next unregister call hits a REAL hard failure
 	// (LoadInstallState's JSON parse error, exit 1), not merely "no
 	// record" (exit 6, which is the recoverable, tracking-clearing case
 	// this test must NOT trigger).
-	installStatePath := filepath.Join(home, ".labdrian-overlay", "longterm-mem", "install-state.json")
+	installStatePath := filepath.Join(home, ".trysm", "longterm-mem", "install-state.json")
 	if _, statErr := os.Stat(installStatePath); statErr != nil {
 		t.Fatalf("expected install-state.json at %s after install: %v", installStatePath, statErr)
 	}
@@ -443,7 +443,7 @@ func TestUninstall_PurgeForcesRemovalThroughHardUnregisterFailure(t *testing.T) 
 	// Corrupt install-state.json so the next unregister call hits a REAL
 	// hard failure (LoadInstallState's JSON parse error, exit 1) — the same
 	// technique TestUninstall_HardFailureKeepsTrackingAndSharedBinary uses.
-	installStatePath := filepath.Join(home, ".labdrian-overlay", "longterm-mem", "install-state.json")
+	installStatePath := filepath.Join(home, ".trysm", "longterm-mem", "install-state.json")
 	if _, statErr := os.Stat(installStatePath); statErr != nil {
 		t.Fatalf("expected install-state.json at %s after install: %v", installStatePath, statErr)
 	}

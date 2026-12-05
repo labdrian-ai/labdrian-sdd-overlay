@@ -5,7 +5,7 @@ package main
 // against the BUILT engine binary: separate OS processes, realistic Claude Code
 // hook JSON on stdin, a hand-made repository (never the git binary), and an
 // isolated HOME and XDG_STATE_HOME under t.TempDir(). No test here can reach
-// ~/.claude, ~/.local/state/labdrian, or Engram: every child
+// ~/.claude, ~/.local/state/trysm, or Engram: every child
 // process gets an explicit, minimal environment (HOME, XDG_STATE_HOME, and a PATH
 // that is a directory of the test's own).
 //
@@ -447,11 +447,11 @@ func phase7Paused(t *testing.T, binary string) {
 		before := w.stateSnapshot()
 		for _, tool := range phase7OrderedEditTools {
 			assertDenied(t, "paused "+tool, w.toolHook(w.repo, tool, phase7EditInputs[tool]).asHook(),
-				"wf-1", "proj-1", "is paused", tool+" is denied", "labdrian workflow resume --project proj-1 --workflow wf-1", "labdrian workflow unbind")
+				"wf-1", "proj-1", "is paused", tool+" is denied", "trysm workflow resume --project proj-1 --workflow wf-1", "trysm workflow unbind")
 		}
 		assertToolsSilent(t, w, "paused", phase7OrderedOtherTools, phase7OtherInputs)
 		assertSilent(t, "paused mem_save", w.toolHook(w.repo, "mcp__plugin_engram_engram__mem_save", map[string]any{"title": "t", "content": "c"}).asHook())
-		if line := contextLineWithPrefix(decodeHookOutput(t, w.promptHook(w.repo).asHook()).Context, "PAUSED"); !strings.Contains(line, "labdrian workflow resume") {
+		if line := contextLineWithPrefix(decodeHookOutput(t, w.promptHook(w.repo).asHook()).Context, "PAUSED"); !strings.Contains(line, "trysm workflow resume") {
 			t.Errorf("the prompt hook does not tell the session the workflow is paused: %q", line)
 		}
 		if after := w.stateSnapshot(); !reflect.DeepEqual(after, before) {
@@ -548,13 +548,13 @@ func phase7MemoryGate(t *testing.T, binary string) {
 		before := w.stateSnapshot()
 		for _, tool := range queryTools {
 			assertDenied(t, tool+" other project", w.toolHook(w.repo, tool, queryArgs("other")).asHook(),
-				`project "other"`, `permits only project "proj-1"`, "wf-1", "labdrian workflow unbind")
+				`project "other"`, `permits only project "proj-1"`, "wf-1", "trysm workflow unbind")
 			assertDenied(t, tool+" no project", w.toolHook(w.repo, tool, queryArgs(nil)).asHook(), "names no project", `"proj-1"`)
 			assertSilent(t, tool+" the workflow's project", w.toolHook(w.repo, tool, queryArgs("proj-1")).asHook())
 		}
 		for _, tool := range engramReads {
 			assertDenied(t, tool+" other project", w.toolHook(w.repo, tool, queryArgs("other")).asHook(),
-				`Engram read asks for project "other"`, `permits only project "proj-1"`, "labdrian workflow unbind")
+				`Engram read asks for project "other"`, `permits only project "proj-1"`, "trysm workflow unbind")
 			assertDenied(t, tool+" every project", w.toolHook(w.repo, tool, map[string]any{"query": "q", "project": "proj-1", "all_projects": true}).asHook(), "all_projects")
 			assertSilent(t, tool+" the workflow's project", w.toolHook(w.repo, tool, queryArgs("proj-1")).asHook())
 		}
@@ -571,7 +571,7 @@ func phase7MemoryGate(t *testing.T, binary string) {
 		w := newPhase7World(t, binary)
 		w.bindRunning("proj-1", "wf-1", "sdd")
 		for _, tool := range queryTools {
-			assertDenied(t, tool, w.toolHook(w.repo, tool, queryArgs("proj-1")).asHook(), `does not include source "longterm-mem"`, `profile "sdd"`, "labdrian workflow unbind")
+			assertDenied(t, tool, w.toolHook(w.repo, tool, queryArgs("proj-1")).asHook(), `does not include source "longterm-mem"`, `profile "sdd"`, "trysm workflow unbind")
 		}
 		assertDenied(t, "get", w.toolHook(w.repo, "mcp__longterm-mem__get", byID["mcp__longterm-mem__get"]).asHook(), `does not include source "longterm-mem"`)
 		for _, tool := range engramReads {
@@ -585,7 +585,7 @@ func phase7MemoryGate(t *testing.T, binary string) {
 		w.bindRunning("proj-1", "wf-1", "standalone-minimal", "authorize")
 		for _, tool := range queryTools {
 			for label, input := range map[string]any{"the workflow's project": queryArgs("proj-1"), "another project": queryArgs("other"), "no project": queryArgs(nil)} {
-				assertDenied(t, tool+" "+label, w.toolHook(w.repo, tool, input).asHook(), "scope none", "every longterm-mem query is denied", "labdrian workflow unbind")
+				assertDenied(t, tool+" "+label, w.toolHook(w.repo, tool, input).asHook(), "scope none", "every longterm-mem query is denied", "trysm workflow unbind")
 			}
 		}
 		for _, tool := range engramReads {
@@ -646,7 +646,7 @@ func phase7Restart(t *testing.T, binary string) {
 func phase7UnusableState(t *testing.T, binary string) {
 	logPath := func(w phase7World) string { return phase6WorkflowLogPath(w.state, "proj-1", "wf-1") }
 	bindingPath := func(t *testing.T, w phase7World) string {
-		return filepath.Join(w.state, "labdrian", "bindings", mustRepoKey(t, w.repo)+".json")
+		return filepath.Join(w.state, "trysm", "bindings", mustRepoKey(t, w.repo)+".json")
 	}
 	cases := []struct {
 		name   string
@@ -699,8 +699,8 @@ func phase7UnusableState(t *testing.T, binary string) {
 			if msg.Context != "" || !reflect.DeepEqual(msg.Keys, []string{"systemMessage"}) {
 				t.Fatalf("output %s, want a systemMessage alone: nothing projected", r.stdout)
 			}
-			if strings.Contains(msg.Warning, "\n") || !strings.Contains(msg.Warning, "projected") || !strings.Contains(msg.Warning, "labdrian workflow") {
-				t.Errorf("warning %q, want one line saying nothing is projected and naming a labdrian workflow command", msg.Warning)
+			if strings.Contains(msg.Warning, "\n") || !strings.Contains(msg.Warning, "projected") || !strings.Contains(msg.Warning, "trysm workflow") {
+				t.Errorf("warning %q, want one line saying nothing is projected and naming a trysm workflow command", msg.Warning)
 			}
 
 			// No tool denied.

@@ -62,7 +62,7 @@ func TestNoFileNamesTheRetiredClassificationLoop(t *testing.T) {
 func TestTheRetiredClassificationGuardReadsTheNamesOfTheLoop(t *testing.T) {
 	for line, want := range map[string]bool{
 		"_shared/evidence/evidence.sh custom claude-skill": true,
-		"labdrian review findings --feature x":             true,
+		"trysm review findings --feature x":                true,
 		"the Classify step waits":                          true,
 		"the memory-read evidence of a workflow":           false,
 		"evidence review-diff and review-result":           false,

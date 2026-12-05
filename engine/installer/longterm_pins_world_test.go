@@ -3,7 +3,7 @@ package installer_test
 // The world the longterm-mem pins run in. The pins are the longterm_pins_*_test.go files beside this one,
 // one for each command: what `longterm-mem install` records of the targets it registered, and what
 // `longterm-mem uninstall` removes from that record and when it removes the shared binary and the
-// engine's registration record. They record what bin/labdrian-overlay did, so that where the
+// engine's registration record. They record what bin/trysm did, so that where the
 // script keeps the record of the installed targets can change without the program changing; they were
 // recorded from the script as it was before that record moved into the engine (`installed-targets`),
 // and they hold what that program did as it did it, but for the lines a later commit changed on
@@ -106,7 +106,7 @@ func (w *pinWorld) stateDir() string {
 			return filepath.Clean(dir)
 		}
 	}
-	return filepath.Join(w.home, ".labdrian-overlay")
+	return filepath.Join(w.home, ".trysm")
 }
 
 // trackingFile is the file the script keeps the targets it installed in.

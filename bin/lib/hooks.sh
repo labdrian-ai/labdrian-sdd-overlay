@@ -5,7 +5,7 @@
 # The commands that wire the engine's hooks into ~/.claude/settings.json: install-hooks,
 # status-hooks and uninstall-hooks.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # Design decisions:

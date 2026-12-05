@@ -5,7 +5,7 @@ package guard
 //
 //   - every string literal of a Go file of this module that is not a test, outside testdata and
 //     engine/brand, import paths aside;
-//   - every line of bin/labdrian-overlay and bin/lib/*.sh, outside bin/lib/brand.sh, comment lines
+//   - every line of bin/trysm and bin/lib/*.sh, outside bin/lib/brand.sh, comment lines
 //     aside. bin/overlay is a vendored copy of gentle-ai and is not counted.
 //
 // Neither may spell the brand, old or new, in any case.
@@ -114,7 +114,7 @@ func TestTheBrandScanSeesALiteralAndALine(t *testing.T) {
 
 import _ "github.com/labdrian-ai/x"
 
-// labdrian in a comment is not counted.
+// trysm in a comment is not counted.
 var a, b = "run 'Labdrian doctor'", `+"`TRYSM_X`"+`
 `, parser.SkipObjectResolution)
 	if err != nil {
@@ -126,6 +126,34 @@ var a, b = "run 'Labdrian doctor'", `+"`TRYSM_X`"+`
 	text := "# labdrian\n  echo labdrian\nallowed labdrian\nX=$TRYSM_Y\necho ok\n"
 	if hits := brandLines(text, "allowed labdrian"); len(hits) != 2 {
 		t.Errorf("brandLines = %q, want the two lines", hits)
+	}
+}
+
+// longterm-mem is another module, so it writes the names of the data directory again: alike.
+func TestLongtermMemAndTheEngineAgreeOnTheDataDirectory(t *testing.T) {
+	text, err := os.ReadFile(filepath.Join(overlaytest.RepoRoot(t), "longterm-mem", "cmd", "longterm-mem", "data_dir.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{"dataDirName": brand.DataDirName, "legacyDataDirName": brand.LegacyDataDirName} {
+		declared := regexp.MustCompile(`(?m)^\s+` + name + `\s+= "([^"]*)"$`).FindStringSubmatch(string(text))
+		if len(declared) != 2 || declared[1] != want {
+			t.Errorf("longterm-mem's %s is %q, engine/brand has %q", name, declared, want)
+		}
+	}
+}
+
+// longterm-mem reads the lock of a project too, so it writes the two places of it again: alike.
+func TestLongtermMemAndTheEngineAgreeOnTheProjectLock(t *testing.T) {
+	text, err := os.ReadFile(filepath.Join(overlaytest.RepoRoot(t), "longterm-mem", "internal", "skillstale", "lock.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, dir := range map[string]string{"ProjectLockRelPath": brand.ProjectDirName, "LegacyProjectLockRelPath": brand.LegacyProjectDirName} {
+		declared := regexp.MustCompile(`(?m)^\s+` + name + `\s+= "([^"]*)"$`).FindStringSubmatch(string(text))
+		if want := dir + "/procedural-skills.lock.json"; len(declared) != 2 || declared[1] != want {
+			t.Errorf("longterm-mem's %s is %q, the engine's is %q", name, declared, want)
+		}
 	}
 }
 
@@ -142,13 +170,13 @@ func TestTheScriptAndTheEngineAgreeOnTheBrand(t *testing.T) {
 		assigned[m[1]] = m[2]
 	}
 	for name, want := range map[string]string{
-		"BRAND_NAME":              brand.Name,
-		"BRAND_SCRIPT_NAME":       brand.ScriptName,
-		"BRAND_DATA_DIR_NAME":     brand.DataDirName,
-		"BRAND_ENV_PREFIX":        brand.EnvPrefix,
-		"BRAND_LEGACY_ENV_PREFIX": brand.LegacyEnvPrefix,
-		"BRAND_STATE_NAMESPACE":   brand.StateNamespace,
-		"BRAND_REPO_NAME":         brand.ManagedBy,
+		"BRAND_NAME":                   brand.Name,
+		"BRAND_DATA_DIR_NAME":          brand.DataDirName,
+		"BRAND_LEGACY_DATA_DIR_NAME":   brand.LegacyDataDirName,
+		"BRAND_LEGACY_STATE_NAMESPACE": brand.LegacyStateNamespace,
+		"BRAND_ENV_PREFIX":             brand.EnvPrefix,
+		"BRAND_LEGACY_ENV_PREFIX":      brand.LegacyEnvPrefix,
+		"BRAND_STATE_NAMESPACE":        brand.StateNamespace,
 	} {
 		if assigned[name] != want {
 			t.Errorf("bin/lib/brand.sh has %s=%q, engine/brand has %q", name, assigned[name], want)

@@ -163,7 +163,7 @@ func TestAddWritesNothingWhenItRefuses(t *testing.T) {
 		"a skill nobody approved": {
 			func(t *testing.T, o overlay) AddInput { removeRecord(t, o); return o.input("foo") },
 			func(t *testing.T, err error) {
-				if !errors.As(err, &unapproved) || !strings.Contains(unapproved.Detail, "labdrian skills approve --id foo") {
+				if !errors.As(err, &unapproved) || !strings.Contains(unapproved.Detail, "trysm skills approve --id foo") {
 					t.Errorf("err = %v, want an approval refusal that names the fixing command", err)
 				}
 			},
@@ -197,7 +197,7 @@ func TestAddWritesNothingWhenItRefuses(t *testing.T) {
 			},
 			func(t *testing.T, err error) {
 				if !errors.As(err, &unapproved) || unapproved.Class != skills.DivApprovalStale ||
-					!strings.Contains(unapproved.Detail, "covers only SKILL.md") || !strings.Contains(unapproved.Detail, "labdrian skills approve --id foo") {
+					!strings.Contains(unapproved.Detail, "covers only SKILL.md") || !strings.Contains(unapproved.Detail, "trysm skills approve --id foo") {
 					t.Errorf("err = %v, want APPROVAL_STALE that says the record covers only SKILL.md and names the command", err)
 				}
 			},
@@ -427,7 +427,7 @@ func TestAddRefusesASkillOfTheFormerBaselineThatHasNoRecord(t *testing.T) {
 	_, err := AddSkill(o.addPorts(newStagedSpy(nil)), o.input(baselineSkillID))
 
 	var refusal *NotApprovedError
-	if !errors.As(err, &refusal) || refusal.Class != skills.DivApprovalMissing || !strings.Contains(refusal.Detail, "labdrian skills approve --id "+baselineSkillID) {
+	if !errors.As(err, &refusal) || refusal.Class != skills.DivApprovalMissing || !strings.Contains(refusal.Detail, "trysm skills approve --id "+baselineSkillID) {
 		t.Fatalf("err = %v, want a *NotApprovedError (APPROVAL_MISSING) that names the fixing command", err)
 	}
 	o.untouched(t)

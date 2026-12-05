@@ -137,9 +137,9 @@ func Detect(cfg Config) ([]Finding, error) {
 }
 
 func (cfg Config) readLock() (ProjectLock, error) {
-	data, err := cfg.Source.ReadLock()
+	rel, data, err := cfg.Source.ReadLock()
 	if err != nil {
-		return ProjectLock{}, fmt.Errorf("skillstale: read %s: %w", ProjectLockRelPath, err)
+		return ProjectLock{}, fmt.Errorf("skillstale: read %s: %w", rel, err)
 	}
 	return ParseProjectLock(data)
 }

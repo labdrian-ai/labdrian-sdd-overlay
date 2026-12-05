@@ -24,7 +24,7 @@ import (
 const stateDirEnvVar = "LONGTERM_MEM_STATE_DIR"
 
 // defaultStateDir resolves LONGTERM_MEM_STATE_DIR when set, else
-// ~/.labdrian-overlay/longterm-mem (D5/D9's shared per-user state root).
+// ~/.trysm/longterm-mem (dataDir; D5/D9's shared per-user state root).
 // Empty means unresolvable -- cmdIndexEmbeddings refuses on it rather than
 // writing the index wherever the process happens to be running, the same
 // fail-closed contract defaultRegisterStateDir already uses.
@@ -36,7 +36,7 @@ func defaultStateDir() string {
 	if err != nil || home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".labdrian-overlay", "longterm-mem")
+	return filepath.Join(dataDir(home), "longterm-mem")
 }
 
 // embedConfig collects `index --embeddings`'s own flags (cmd_index.go),

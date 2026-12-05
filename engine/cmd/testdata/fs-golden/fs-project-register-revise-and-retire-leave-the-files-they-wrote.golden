@@ -3,8 +3,8 @@ $ skills project-register --project-root <WORLD>/project --candidate procedural/
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
+wrote: .trysm/procedural-skills.lock.json
+sha256: b05d0676bb1470f0fe068ab8cdac3e45812d016747469b4ed401f7dd2e74d692
 revision: 1
 --- stderr ---
 
@@ -12,17 +12,17 @@ revision: 1
 .claude/
 .claude/skills/
 .claude/skills/tidy-worktree/
-.claude/skills/tidy-worktree/SKILL.md 0644 346 61aec427bf15
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 368 c66d682f2099
+.claude/skills/tidy-worktree/SKILL.md 0644 335 b05d0676bb14
+.trysm/
+.trysm/procedural-skills.lock.json 0644 368 632bf04c38d9
 
 # revised
 $ skills project-revise --project-root <WORLD>/project --candidate procedural/candidates/repeated-success/tidy-worktree --registry <WORLD>/overlay/skills.registry.yaml <WORLD>/drafts/revised/SKILL.md
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: b86b925b9f904a6c8d50f94cce621207a47b33632be6bb9a3b9d064274390ab4
+wrote: .trysm/procedural-skills.lock.json
+sha256: 86c17934814d8d6c701ca3c788e1bfe0a001f28bda597e5fe621b2e26be79351
 revision: 2
 --- stderr ---
 
@@ -30,9 +30,9 @@ revision: 2
 .claude/
 .claude/skills/
 .claude/skills/tidy-worktree/
-.claude/skills/tidy-worktree/SKILL.md 0644 359 b86b925b9f90
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 368 bddfd650ff5e
+.claude/skills/tidy-worktree/SKILL.md 0644 348 86c17934814d
+.trysm/
+.trysm/procedural-skills.lock.json 0644 368 6753ceaebcee
 
 # retired
 $ skills project-retire --project-root <WORLD>/project --registry <WORLD>/overlay/skills.registry.yaml --reason not needed any more tidy-worktree
@@ -45,8 +45,8 @@ removed: .claude/skills/tidy-worktree/SKILL.md
 .claude/
 .claude/skills/
 .claude/skills/tidy-worktree/
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 35 cae7de3b6af2
+.trysm/
+.trysm/procedural-skills.lock.json 0644 35 cae7de3b6af2
 
 # status
 $ skills project-status --project-root <WORLD>/project --registry <WORLD>/overlay/skills.registry.yaml

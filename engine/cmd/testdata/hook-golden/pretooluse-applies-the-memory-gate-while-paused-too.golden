@@ -5,7 +5,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this longterm-mem query asks for project \"other\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Query project \"proj-1\", or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this longterm-mem query asks for project \"other\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Query project \"proj-1\", or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -24,6 +24,6 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 is paused, so Write is denied: a paused workflow is not to be advanced. Resume it with 'labdrian workflow resume --project proj-1 --workflow wf-1', or stop following it with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 is paused, so Write is denied: a paused workflow is not to be advanced. Resume it with 'trysm workflow resume --project proj-1 --workflow wf-1', or stop following it with 'trysm workflow unbind'."}}
 --- stderr ---
 

@@ -108,7 +108,7 @@ func TestBuilderGuardDeniesABuilderLaunchWithTheExactJSONAndExit0(t *testing.T) 
 	r := bgRun(bgCall(t, root, "builder", "Spec: docs/playbook/works/f/spec.md, U2"))
 	reason := decodeGuardDenial(t, r)
 	path := filepath.Join(root, "docs", "playbook", "works", "f", "spec.md")
-	want := "labdrian builder guard: unit U2 is not a row of the ## Units table of " + path + ". " +
+	want := "trysm builder guard: unit U2 is not a row of the ## Units table of " + path + ". " +
 		`The builder never designs: define the work and its units first (/playbook:define), then launch the builder with the line "Spec: docs/playbook/works/<work>/spec.md, U<n>" in its prompt. ` +
 		`This guard reads text only, so it is a speed bump, not a security boundary.`
 	if reason != want {
@@ -337,7 +337,7 @@ func TestBuilderGuardAllowsAUnitWhateverTheWorkflowOfTheRepository(t *testing.T)
 func TestBuilderGuardDeniesAUnitThatIsNoRowOfTheTable(t *testing.T) {
 	root := bgBareRepo(t)
 	path := filepath.Join(root, "docs", "playbook", "works", "f", "spec.md")
-	want := "labdrian builder guard: unit U2 is not a row of the ## Units table of " + path + ". " +
+	want := "trysm builder guard: unit U2 is not a row of the ## Units table of " + path + ". " +
 		`The builder never designs: define the work and its units first (/playbook:define), then launch the builder with the line "Spec: docs/playbook/works/<work>/spec.md, U<n>" in its prompt. ` +
 		`This guard reads text only, so it is a speed bump, not a security boundary.`
 	if got := decodeGuardDenial(t, bgRun(bgCall(t, root, "builder", "Spec: docs/playbook/works/f/spec.md, U2"))); got != want {

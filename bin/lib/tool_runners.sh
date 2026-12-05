@@ -5,7 +5,7 @@
 # The commands that build a tool under tools/ and run it: validate-entry-contract,
 # deterministic-checks and archive-reconcile.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # cmd_validate_entry_contract builds tools/entry-contract-validator and runs it on its

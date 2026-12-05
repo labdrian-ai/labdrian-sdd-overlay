@@ -74,8 +74,8 @@ error: skills install: refused, so nothing was installed
 .claude/skills/tidy-notes/SKILL.md -> ../../../../outside/real.md
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/notes.md 0644 31 f4a77fd56f81
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 605 c7a433693d47
+.trysm/
+.trysm/procedural-skills.lock.json 0644 605 c7a433693d47
 
 --- state of outside ---
 real.md 0644 27 cc020b515c2f

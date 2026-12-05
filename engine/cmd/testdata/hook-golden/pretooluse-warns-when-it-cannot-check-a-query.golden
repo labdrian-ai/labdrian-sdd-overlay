@@ -5,7 +5,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -15,7 +15,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -25,7 +25,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -35,7 +35,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -45,7 +45,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -55,7 +55,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -65,6 +65,6 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this longterm-mem query names no project (the project argument is missing, not a string, or empty), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Query project \"proj-1\", or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this longterm-mem query names no project (the project argument is missing, not a string, or empty), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Query project \"proj-1\", or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 

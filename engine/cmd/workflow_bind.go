@@ -3,7 +3,7 @@ package main
 // workflow subcommand verbs 'bind', 'unbind', and 'binding': the session
 // binding. A binding records which workflow the git repository containing the
 // working directory follows. It lives outside the repository, in
-// $XDG_STATE_HOME/labdrian/bindings/<repo-key>.json, where the repo key is the
+// $XDG_STATE_HOME/trysm/bindings/<repo-key>.json, where the repo key is the
 // SHA-256 of the repository's git common directory (projection.RepoKeyOf, found
 // by engine/gitfs), so every worktree of a repository, and every symlinked
 // spelling of its path, shares one binding. The record and its store are

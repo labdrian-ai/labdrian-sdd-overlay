@@ -16,14 +16,14 @@ import (
 
 // oddInstructions is the block of a running odd workflow wf-1 of proj-1 created in a bindEnv,
 // whose identity, and so Engram name, is proj-1.
-const oddInstructions = "labdrian memory instructions (workflow wf-1, scope project):\n" +
+const oddInstructions = "trysm memory instructions (workflow wf-1, scope project):\n" +
 	"- Read memory only from: engram, longterm-mem, procedural-skills. A read from any other source is denied.\n" +
 	"- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.\n" +
 	`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "proj-1".` + "\n" +
 	"- Memory writes (mem_save, promote) are not limited by the plan.\n" +
 	"- Procedural candidates: T1 right after a proactive mem_save of type bugfix, pattern, discovery or decision; T2 at session close, beside mem_session (skills/_shared/procedural-candidate-detection.md, section 5). Load skills/procedural-candidates/SKILL.md for the procedure; run `skills candidates` before creating or updating a candidate."
 
-const noWorkflowBound = "labdrian memory instructions: no workflow is bound to this repository, so the memory plan sets no rule.\n"
+const noWorkflowBound = "trysm memory instructions: no workflow is bound to this repository, so the memory plan sets no rule.\n"
 
 // runMemoryIn runs the memory verb as a process whose working directory is cwd.
 func runMemoryIn(d deps, cwd string, args ...string) memoryRun {
@@ -73,7 +73,7 @@ func TestMemoryPlanInstructionsOfABindingThatCannotBeFollowedAreRefused(t *testi
 	e.running(t, "proj-1", "wf-1", "odd")
 	e.step(t, "proj-1", "wf-1", "close", "--outcome", "abandoned", "--reason", "stopped")
 	r := runMemoryIn(e.deps, e.repo, "plan", "--instructions")
-	if r.code != 2 || r.stdout != "" || !strings.HasPrefix(r.stderr, "error: memory plan: labdrian workflow projection: workflow wf-1 of project proj-1 is closed (abandoned).") {
+	if r.code != 2 || r.stdout != "" || !strings.HasPrefix(r.stderr, "error: memory plan: trysm workflow projection: workflow wf-1 of project proj-1 is closed (abandoned).") {
 		t.Errorf("code=%d stdout=%q stderr=%q, want exit 2 and the note of the closed workflow", r.code, r.stdout, r.stderr)
 	}
 	if _, err := os.Stat(e.bindingFile(t, e.repo)); err != nil {
@@ -275,7 +275,7 @@ func TestGateTaskWithAnEmbeddedContractNeverAppendsTheInstructions(t *testing.T)
 	for _, subagentType := range []string{"general-purpose", "sdd-verify", "sdd-apply", "frontend", ""} {
 		got := embedded(bound, agentInputIn(bound.repo, subagentType, "Do the task."))
 		want := embedded(unbound, agentInputIn(unbound.repo, subagentType, "Do the task."))
-		if got != want || strings.Contains(got, "labdrian memory instructions") {
+		if got != want || strings.Contains(got, "trysm memory instructions") {
 			t.Errorf("%q: bound gate-task --embedded-contract printed %q, want the unbound answer %q", subagentType, got, want)
 		}
 	}

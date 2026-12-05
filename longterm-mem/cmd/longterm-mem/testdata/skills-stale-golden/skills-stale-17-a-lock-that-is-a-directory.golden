@@ -2,4 +2,4 @@ args: skills-stale --project-root <project> --project skillsgolden
 exit: 1
 --- stdout ---
 --- stderr ---
-longterm-mem: skills-stale: skillstale: read .labdrian/procedural-skills.lock.json: read <project>/.labdrian/procedural-skills.lock.json: is a directory
+longterm-mem: skills-stale: skillstale: read .trysm/procedural-skills.lock.json: read <project>/.trysm/procedural-skills.lock.json: is a directory

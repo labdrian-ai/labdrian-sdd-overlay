@@ -4,7 +4,7 @@ package installer_test
 // the branches the script merges and compares, a home of its own, and a runner that keeps the two
 // output streams and the exit code apart.
 //
-// The pins record what bin/labdrian-overlay does with the rows of overlay.manifest -- which row is
+// The pins record what bin/trysm does with the rows of overlay.manifest -- which row is
 // read, which route it takes, where it is copied from and to, what each command says and writes --
 // so that the way the script learns it can change without the program changing. They were
 // recorded from the script as it was before its routing moved into the engine (`manifest routes`),

@@ -3,8 +3,8 @@ $ skills project-register --project-root <WORLD>/project --candidate procedural/
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
+wrote: .trysm/procedural-skills.lock.json
+sha256: b05d0676bb1470f0fe068ab8cdac3e45812d016747469b4ed401f7dd2e74d692
 revision: 1
 --- stderr ---
 
@@ -13,7 +13,7 @@ $ skills project-revise --dry-run --project-root <WORLD>/project --candidate pro
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 # the flags of the wrapper
@@ -21,8 +21,8 @@ $ skills project-revise --project-root <WORLD>/project --candidate procedural/ca
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
+wrote: .trysm/procedural-skills.lock.json
+sha256: b05d0676bb1470f0fe068ab8cdac3e45812d016747469b4ed401f7dd2e74d692
 revision: 2
 --- stderr ---
 
@@ -87,8 +87,8 @@ $ skills project-revise --project-root <WORLD>/project --candidate procedural/ca
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
+wrote: .trysm/procedural-skills.lock.json
+sha256: b05d0676bb1470f0fe068ab8cdac3e45812d016747469b4ed401f7dd2e74d692
 revision: 3
 --- stderr ---
 
@@ -96,7 +96,7 @@ revision: 3
 .claude/
 .claude/skills/
 .claude/skills/tidy-worktree/
-.claude/skills/tidy-worktree/SKILL.md (346 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (368 bytes)
+.claude/skills/tidy-worktree/SKILL.md (335 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (368 bytes)
 

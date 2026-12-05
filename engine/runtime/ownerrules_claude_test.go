@@ -25,7 +25,7 @@ const rulesV1 = "## Rules\n\n- first rule\n"
 const rulesV2 = "## Rules\n\n- first rule\n- second rule\n"
 
 func rulesBlock(body string) string {
-	return "<!-- labdrian:owner-rules -->\n" + strings.TrimRight(body, "\n") + "\n<!-- /labdrian:owner-rules -->"
+	return "<!-- trysm:owner-rules -->\n" + strings.TrimRight(body, "\n") + "\n<!-- /trysm:owner-rules -->"
 }
 
 func claudeWithRules(root string, source engineRuntime.OwnerRulesSource) engineRuntime.ClaudeAdapter {
@@ -107,7 +107,7 @@ func TestClaudeUninstallRemovesOnlyTheBlockAndRestoresTheFile(t *testing.T) {
 		t.Errorf("CLAUDE.md = %q, want the original %q", got, liveShapedFile)
 	}
 	if strings.Contains(readFileText(t, claudeMD(root)), "labdrian:") {
-		t.Error("a labdrian marker remains")
+		t.Error("a trysm marker remains")
 	}
 }
 
@@ -169,7 +169,7 @@ func TestClaudeInstallWithAnUnreadableSourceKeepsTheHooksAndClaudeMD(t *testing.
 
 func TestClaudeInstallWithBrokenMarkersIsPartialAndLeavesClaudeMDAsItIs(t *testing.T) {
 	root := t.TempDir()
-	broken := "mine\n<!-- labdrian:owner-rules -->\nno close\n"
+	broken := "mine\n<!-- trysm:owner-rules -->\nno close\n"
 	if err := os.WriteFile(claudeMD(root), []byte(broken), 0o644); err != nil {
 		t.Fatal(err)
 	}

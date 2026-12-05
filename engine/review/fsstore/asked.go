@@ -26,7 +26,7 @@ var askedMarker = []byte("asked\n")
 const maxKeyLen = 64
 
 // Asked is the adapter of the Asked port of review/app: the questions the stop hook has put, as one private marker for
-// each session and question, <state home>/labdrian/review-stop/<sha256 of the session>/<key>, kept with the other
+// each session and question, <state home>/trysm/review-stop/<sha256 of the session>/<key>, kept with the other
 // stores of the user and outside every working tree (own-rdd T6a, S6). The session is hashed because it is a name
 // Claude Code gives, not a path, and no name of a session reaches the file system. It is built over the state home
 // and reads no variable of the environment. The directories are made 0700 and refused when one is a link

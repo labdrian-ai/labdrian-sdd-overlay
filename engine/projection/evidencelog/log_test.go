@@ -31,7 +31,7 @@ func newLog(t *testing.T) (evidencelog.Log, string) {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	return log, filepath.Join(home, "labdrian", "workflows", "proj-1", "wf-1.memory.jsonl")
+	return log, filepath.Join(home, "trysm", "workflows", "proj-1", "wf-1.memory.jsonl")
 }
 
 func lines(t *testing.T, path string) []map[string]any {

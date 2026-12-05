@@ -102,7 +102,7 @@ func probeFixture(t *testing.T) (home, path string) {
 	home = t.TempDir()
 	for _, rel := range [][]string{
 		{".engram", "engram.db"},
-		{".labdrian-overlay", "longterm-mem-registration.json"},
+		{".trysm", "longterm-mem-registration.json"},
 		{".claude", ".credentials.json"},
 	} {
 		p := filepath.Join(append([]string{home}, rel...)...)

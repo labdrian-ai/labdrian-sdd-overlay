@@ -92,7 +92,7 @@ exit: 1
 # what is left
 --- tree of home ---
 .claude/
-.labdrian-overlay/
+.trysm/
 
 --- tree of state ---
 bin/

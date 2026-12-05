@@ -23,7 +23,7 @@
 //
 // The on-disk format and layout are a contract with every earlier version of the
 // program, and they do not change here:
-// <state home>/labdrian/role-chains/<project_id>/<goal_id>/<chain_id>/<seq>.json,
+// <state home>/trysm/role-chains/<project_id>/<goal_id>/<chain_id>/<seq>.json,
 // seq zero-padded to six digits, the record's own bytes exactly as offered, files
 // 0600 in directories of mode 0700. testdata holds a chain recorded from the
 // version that kept this code in the roles package, and the tests read it, extend
@@ -58,7 +58,7 @@ var _ roles.ChainLog = Store{}
 var storeComponents = []string{brand.StateNamespace, "role-chains"}
 
 // Store keeps role handoff chains at
-// <state home>/labdrian/role-chains/<project_id>/<goal_id>/<chain_id>/<seq>.json
+// <state home>/trysm/role-chains/<project_id>/<goal_id>/<chain_id>/<seq>.json
 // (seq zero-padded to six digits), outside every worktree and outside Engram. The
 // state home is the directory NewStore was given: the composition root resolves it
 // ($XDG_STATE_HOME, or $HOME/.local/state when XDG_STATE_HOME is unset; see

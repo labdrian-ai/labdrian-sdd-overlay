@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Implements the tasks a labdrian workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.
+description: Implements the tasks a trysm workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.
 model: sonnet
 tools: Read, Edit, Write, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, mcp__codegraph__codegraph_explore
 ---

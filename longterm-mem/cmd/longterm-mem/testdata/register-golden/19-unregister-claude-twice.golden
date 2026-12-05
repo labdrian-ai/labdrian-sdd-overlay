@@ -18,8 +18,8 @@ longterm-mem: unregister: claude: noop
 {"mcpServers": {}}
 === .claude.json.bak ===
 {"mcpServers": {
-  "longterm-mem": {"type":"stdio","command":"<home>/.labdrian-overlay/bin/longterm-mem","args":["mcp"]}}}
-=== .labdrian-overlay/longterm-mem/install-state.json ===
+  "longterm-mem": {"type":"stdio","command":"<home>/.trysm/bin/longterm-mem","args":["mcp"]}}}
+=== .trysm/longterm-mem/install-state.json ===
 {
   "schema": 1,
   "targets": {}

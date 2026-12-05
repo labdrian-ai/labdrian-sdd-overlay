@@ -45,7 +45,7 @@ type wantRole struct {
 
 // wantRoles are the roles of the builder mode, in the order of the chain.
 var wantRoles = []wantRole{
-	{"builder", "Implements the tasks a labdrian workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.",
+	{"builder", "Implements the tasks a trysm workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.",
 		"sonnet", builderClaudeTools, "medium", true},
 	{"sweeper", "Removal-only cleanup of dead code and stale prose that a work unit left behind; commits one chore(sweep) commit or none.",
 		"sonnet", sweeperClaudeTools, "medium", true},

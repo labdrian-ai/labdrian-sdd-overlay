@@ -13,7 +13,7 @@ import (
 // isolation regardless: a package does not inherit the guard another package
 // installs for itself. HOME, XDG_STATE_HOME and XDG_CONFIG_HOME are pinned
 // under one temporary directory, so no test can write ~/.claude
-// or $XDG_STATE_HOME/labdrian by accident. Individual tests may
+// or $XDG_STATE_HOME/trysm by accident. Individual tests may
 // still override these with t.Setenv.
 //
 // The real-CLI tests in project_retire_rollback_e2e_test.go compile the

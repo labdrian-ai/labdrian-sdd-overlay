@@ -42,12 +42,13 @@ type UninstallResult struct {
 func UninstallProject(p InstallPorts, in UninstallInput) (UninstallResult, error) {
 	var res UninstallResult
 	root := filepath.Clean(in.ProjectRoot)
-	lockData, lockExists, err := readOptionalProjectLock(p.Locks, root)
+	lockRel, lockData, lockExists, err := readOptionalProjectLock(p.Locks, root)
 	if err != nil {
 		return res, err
 	}
 	planned, refusals := skills.PlanUninstall(skills.InstallInput{
 		ProjectRoot: root,
+		LockRel:     lockRel,
 		LockData:    lockData,
 		LockExists:  lockExists,
 		ReadFile:    p.Files,

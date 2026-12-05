@@ -14,8 +14,8 @@ sub/.claude/
 sub/.claude/skills/
 sub/.claude/skills/by-directory/
 sub/.claude/skills/by-directory/SKILL.md (302 bytes)
-sub/.labdrian/
-sub/.labdrian/procedural-skills.lock.json (258 bytes)
+sub/.trysm/
+sub/.trysm/procedural-skills.lock.json (258 bytes)
 
 # a linked worktree of it: the project is demo, not feature-x
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills (in feature-x)
@@ -30,6 +30,6 @@ installed: by-directory
 .claude/skills/by-directory/
 .claude/skills/by-directory/SKILL.md
 .git
-.labdrian/
-.labdrian/procedural-skills.lock.json
+.trysm/
+.trysm/procedural-skills.lock.json
 

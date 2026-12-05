@@ -212,7 +212,7 @@ func (e retireE2EEnv) registerRealSkill(t *testing.T, id string) {
 
 // TestProjectRetireRealCLI_RollbackSucceedsWhenLockStagingIsDenied drives the
 // real CLI end to end: a real registration, then a real retirement whose
-// very first write (staging the updated lock in .labdrian/, which always runs before any target delete is
+// very first write (staging the updated lock in .trysm/, which always runs before any target delete is
 // attempted) is denied by a real directory-permission fault. Rollback then
 // has nothing attempted to undo, so it returns
 // the original cause directly rather than ErrRollbackIncomplete, and the

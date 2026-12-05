@@ -20,7 +20,7 @@ const (
 	settingsPath    = "/h/.claude/settings.json"
 	contractPath    = "/h/.claude/skills/_shared/minimalism-contract.md"
 	registryPath    = "/p/.atl/skill-registry.md"
-	wantRemediation = "run 'labdrian uninstall-hooks' then 'labdrian install-hooks'"
+	wantRemediation = "run 'trysm uninstall-hooks' then 'trysm install-hooks'"
 	restart         = "restart Claude Code to load hook changes"
 	wantSpeedBump   = "the guard is a speed bump, not a security boundary"
 	validContract   = "---\napplies_to_phases: [sdd-tasks, sdd-apply]\n---\nbody\n"
@@ -795,7 +795,7 @@ func TestCheckContractIsTheContractCheckOfAnyPathOverAnyReader(t *testing.T) {
 // The blocks a registry is expected to hold are the service's, not the package's: a registry is
 // judged by the blocks the service is given, named as it names them and in the order it lists them.
 func TestTheRegistryIsJudgedByTheBlocksTheServiceIsGiven(t *testing.T) {
-	const missing = "present but scoped block(s) missing: %s (run 'labdrian install-hooks' or propagate)"
+	const missing = "present but scoped block(s) missing: %s (run 'trysm install-hooks' or propagate)"
 	blocks := []ScopedBlock{
 		{Name: "third-scope", BeginMarker: "<!-- BEGIN: third-scope -->"},
 		{Name: "first-scope", BeginMarker: "<!-- BEGIN: first-scope -->"},
@@ -821,7 +821,7 @@ func TestTheRegistryIsJudgedByTheBlocksTheServiceIsGiven(t *testing.T) {
 }
 
 func TestTheRegistryOfTheProjectIsQuietWhenAbsentLoudWhenEmptyOrUnreadableAndWarnsOfMissingBlocks(t *testing.T) {
-	missingBoth := "present but scoped block(s) missing: minimalism-contract-scope, anti-generic-design-scope (run 'labdrian install-hooks' or propagate)"
+	missingBoth := "present but scoped block(s) missing: minimalism-contract-scope, anti-generic-design-scope (run 'trysm install-hooks' or propagate)"
 	const empty = "present but EMPTY — run skill-registry refresh; do NOT conclude skills are absent (an empty registry is inconclusive, not zero)"
 	cases := []struct {
 		name    string
@@ -837,9 +837,9 @@ func TestTheRegistryOfTheProjectIsQuietWhenAbsentLoudWhenEmptyOrUnreadableAndWar
 		{"white space", " \n\t\n", false, nil, Fail, empty},
 		{"neither block", "# R\n", false, nil, Warn, missingBoth},
 		{"only the minimalism block", "# R\n" + minimalismBegin + "\n", false, nil, Warn,
-			"present but scoped block(s) missing: anti-generic-design-scope (run 'labdrian install-hooks' or propagate)"},
+			"present but scoped block(s) missing: anti-generic-design-scope (run 'trysm install-hooks' or propagate)"},
 		{"only the design block", designBegin, false, nil, Warn,
-			"present but scoped block(s) missing: minimalism-contract-scope (run 'labdrian install-hooks' or propagate)"},
+			"present but scoped block(s) missing: minimalism-contract-scope (run 'trysm install-hooks' or propagate)"},
 		{"the end markers are not read", minimalismEnd + designEnd, false, nil, Warn, missingBoth},
 		{"both blocks", bothBlocksText, false, nil, OK, "scoped block present"},
 	}

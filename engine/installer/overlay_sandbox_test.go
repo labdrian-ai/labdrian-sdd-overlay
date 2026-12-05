@@ -1,6 +1,6 @@
 package installer_test
 
-// The sandboxes the integration tests of this package run bin/labdrian-overlay in: a throwaway
+// The sandboxes the integration tests of this package run bin/trysm in: a throwaway
 // overlay repository with the branches the script merges and compares (overlaytest.NewOverlay), a
 // home of its own, and the helpers that run the script over them. (The routing pins have a world of
 // their own, routing_pins_world_test.go.)

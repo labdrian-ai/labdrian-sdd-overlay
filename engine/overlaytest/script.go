@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// The script is not one file. bin/labdrian-overlay is the entry point: it finds itself, sources the
+// The script is not one file. bin/trysm is the entry point: it finds itself, sources the
 // modules in bin/lib/ in the order its _modules array lists them, and dispatches the command. A test that
 // runs the script needs none of this (it runs the entry point and the entry point does the rest), but a
 // test that reads what the script says, or copies it, has to take the modules with it, and takes them from

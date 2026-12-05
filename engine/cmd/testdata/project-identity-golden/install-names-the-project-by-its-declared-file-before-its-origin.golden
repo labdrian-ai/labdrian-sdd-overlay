@@ -13,9 +13,9 @@ installed: by-choice
 .git/
 .git/HEAD (21 bytes)
 .git/config (135 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (255 bytes)
 .longterm-mem-project (7 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (255 bytes)
 
 # and --project-id still comes first
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills --project-id demo (in demo)

@@ -14,7 +14,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this Engram read asks for project \"proj-2\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this Engram read asks for project \"proj-2\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -24,7 +24,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this Engram read names no project (the project argument is missing, not a string, or empty), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this Engram read names no project (the project argument is missing, not a string, or empty), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -34,7 +34,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this Engram read asks for every project (all_projects is true), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this Engram read asks for every project (all_projects is true), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -44,7 +44,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this Engram read is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this Engram read is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -63,7 +63,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this Engram read asks for project \"proj-2\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this Engram read asks for project \"proj-2\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -73,7 +73,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this Engram read names no project (the project argument is missing, not a string, or empty), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this Engram read names no project (the project argument is missing, not a string, or empty), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -83,7 +83,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: this Engram read asks for every project (all_projects is true), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'labdrian workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this Engram read asks for every project (all_projects is true), but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -93,7 +93,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the input of this Engram read is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
+{"systemMessage":"trysm: the input of this Engram read is not a JSON object, so its project was not checked against the memory plan of workflow wf-1 of project proj-1."}
 --- stderr ---
 
 $ projection hook --event PreToolUse

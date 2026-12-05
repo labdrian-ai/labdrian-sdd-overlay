@@ -209,7 +209,7 @@ func TestMemoryPlanOfAVersion2WorkflowIsTheCeiling(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "workflows", "proj-1", "wf-1.jsonl")
+	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "trysm", "workflows", "proj-1", "wf-1.jsonl")
 	if err := os.WriteFile(path, line, 0o600); err != nil {
 		t.Fatal(err)
 	}

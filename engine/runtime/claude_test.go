@@ -175,7 +175,7 @@ func TestClaudeStatusRequiresFullLifecycleState(t *testing.T) {
 // TestClaudeStatusPartialMessageNamesRemediationCommands asserts the partial
 // message names the exact upgrade step (post-#291): a machine missing any
 // owned family — including the SessionEnd sync-trigger family — must be told
-// to run 'labdrian uninstall-hooks' then 'labdrian install-hooks', not just
+// to run 'trysm uninstall-hooks' then 'trysm install-hooks', not just
 // "not fully owned/installed".
 func TestClaudeStatusPartialMessageNamesRemediationCommands(t *testing.T) {
 	root := t.TempDir()
@@ -208,7 +208,7 @@ func TestClaudeStatusPartialMessageNamesRemediationCommands(t *testing.T) {
 	if status.Status != core.CapabilityPartial {
 		t.Fatalf("status should be partial when the SessionEnd family is missing, got %#v", status)
 	}
-	if !strings.Contains(status.Message, "labdrian uninstall-hooks") || !strings.Contains(status.Message, "labdrian install-hooks") {
+	if !strings.Contains(status.Message, "trysm uninstall-hooks") || !strings.Contains(status.Message, "trysm install-hooks") {
 		t.Errorf("partial message must name both remediation commands; got %q", status.Message)
 	}
 }
@@ -403,7 +403,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheReviewStopHook(t *te
 	if status.Status != core.CapabilityPartial {
 		t.Fatalf("status without the review stop-hook = %#v, want partial", status)
 	}
-	if !strings.Contains(status.Message, "labdrian install-hooks") {
+	if !strings.Contains(status.Message, "trysm install-hooks") {
 		t.Errorf("partial message must name the fix: %q", status.Message)
 	}
 
@@ -530,7 +530,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheBuilderGuard(t *test
 	if status.Status != core.CapabilityPartial {
 		t.Fatalf("status without the builder guard = %#v, want partial", status)
 	}
-	if !strings.Contains(status.Message, "labdrian install-hooks") {
+	if !strings.Contains(status.Message, "trysm install-hooks") {
 		t.Errorf("partial message must name the fix: %q", status.Message)
 	}
 

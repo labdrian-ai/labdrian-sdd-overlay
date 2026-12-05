@@ -134,8 +134,8 @@ if [[ "$ANSWER" == *'@GOAL@'* ]]; then
   ANSWER=${ANSWER//@GOAL@/$goal}
 fi
 if [[ "$SIDECAR" == 1 ]]; then
-  mkdir -p "$XDG_STATE_HOME/labdrian/workflows/proj-1"
-  printf '{}\n' > "$XDG_STATE_HOME/labdrian/workflows/proj-1/wf-1.memory.jsonl"
+  mkdir -p "$XDG_STATE_HOME/trysm/workflows/proj-1"
+  printf '{}\n' > "$XDG_STATE_HOME/trysm/workflows/proj-1/wf-1.memory.jsonl"
 fi
 printf 'stub diagnostic\n' >&2
 if [[ "$ECHO_PROMPT" == 1 ]]; then

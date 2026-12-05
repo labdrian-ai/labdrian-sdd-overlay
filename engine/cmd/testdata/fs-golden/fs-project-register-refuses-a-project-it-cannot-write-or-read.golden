@@ -13,21 +13,21 @@ $ skills project-register --project-root <WORLD>/project --candidate procedural/
 exit: 1
 --- stdout ---
 --- stderr ---
-error: reading project lock ".labdrian/procedural-skills.lock.json": open <WORLD>/project/.labdrian/procedural-skills.lock.json: permission denied
+error: reading project lock ".trysm/procedural-skills.lock.json": open <WORLD>/project/.trysm/procedural-skills.lock.json: permission denied
 
 $ skills project-status --project-root <WORLD>/project --registry <WORLD>/overlay/skills.registry.yaml
 exit: 1
 --- stdout ---
 --- stderr ---
-error: reading project lock ".labdrian/procedural-skills.lock.json": open <WORLD>/project/.labdrian/procedural-skills.lock.json: permission denied
+error: reading project lock ".trysm/procedural-skills.lock.json": open <WORLD>/project/.trysm/procedural-skills.lock.json: permission denied
 
 $ skills project-retire --project-root <WORLD>/project --registry <WORLD>/overlay/skills.registry.yaml --reason r tidy-worktree
 exit: 1
 --- stdout ---
 --- stderr ---
-error: reading project lock ".labdrian/procedural-skills.lock.json": open <WORLD>/project/.labdrian/procedural-skills.lock.json: permission denied
+error: reading project lock ".trysm/procedural-skills.lock.json": open <WORLD>/project/.trysm/procedural-skills.lock.json: permission denied
 
 --- state of project ---
-.labdrian/
-.labdrian/procedural-skills.lock.json 0000 3 (permission denied)
+.trysm/
+.trysm/procedural-skills.lock.json 0000 3 (permission denied)
 

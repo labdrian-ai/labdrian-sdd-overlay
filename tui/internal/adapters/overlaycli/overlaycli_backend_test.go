@@ -20,7 +20,7 @@ import (
 // hermeticBackendEnv is the environment for running the real backend without
 // any path to the developer's real state. HOME, STATE_DIR and OVERLAY_DIR all
 // point at scratch directories; STATE_DIR is set explicitly because the
-// script honors it ahead of $HOME/.labdrian-overlay, so a value exported in
+// script honors it ahead of $HOME/.trysm, so a value exported in
 // the caller's shell would otherwise leak into the run. exec uses the last
 // value of a duplicated key, so these override whatever the caller exported.
 func hermeticBackendEnv(t *testing.T) (env []string, home, stateDir string) {

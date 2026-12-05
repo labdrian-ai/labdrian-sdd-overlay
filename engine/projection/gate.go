@@ -92,7 +92,7 @@ type GateInput struct {
 }
 
 // ProceduralSkills is the part of the project's procedural skills lock
-// (.labdrian/procedural-skills.lock.json) the gate decides from: the procedural
+// (.trysm/procedural-skills.lock.json, where a new project keeps it) the gate decides from: the procedural
 // skills it records, which are the only skills of source procedural-skills (C23
 // M1 decision 3). The skills a registry install wrote, and global skills, are not
 // in it.

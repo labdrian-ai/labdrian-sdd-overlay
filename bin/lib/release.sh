@@ -5,7 +5,7 @@
 # Release identity as git knows it: the newest published release tag, and how far local main
 # is behind origin/main and behind that tag.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # resolve_latest_release_tag <ref> [do_fetch=true]

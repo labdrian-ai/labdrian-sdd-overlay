@@ -20,8 +20,8 @@ installed: only-demo
 .claude/skills/tidy-notes/references/nested/gone.md 0644 33 69c4e0827f74
 .claude/skills/tidy-notes/references/notes.md 0644 31 f4a77fd56f81
 .claude/skills/tidy-notes/references/old.md 0644 14 3ea75077c171
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 1047 2e7b6e201cb1
+.trysm/
+.trysm/procedural-skills.lock.json 0644 1047 2e7b6e201cb1
 
 # a file removed from the source, a directory with it, a file changed and made executable, a file added
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills (in demo)
@@ -43,8 +43,8 @@ unchanged: only-demo
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/new.md 0644 6 3428719b7688
 .claude/skills/tidy-notes/references/notes.md 0644 31 f4a77fd56f81
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 892 a7cac3546a5c
+.trysm/
+.trysm/procedural-skills.lock.json 0644 892 a7cac3546a5c
 
 # a file the user added beside, and a file removed from the source
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills (in demo)
@@ -66,6 +66,6 @@ unchanged: only-demo
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/mine.md 0644 20 c5a2a3732020
 .claude/skills/tidy-notes/references/notes.md 0644 31 f4a77fd56f81
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 745 224f9600496e
+.trysm/
+.trysm/procedural-skills.lock.json 0644 745 224f9600496e
 

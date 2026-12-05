@@ -3,14 +3,14 @@ $ skills adopt --registry <WORLD>/overlay/skills.registry.yaml --source-root <WO
 exit: 1
 --- stdout ---
 --- stderr ---
-error: skills adopt: skill by-origin is not installed in this project (.claude/skills/by-origin does not exist), so there is nothing to adopt; run `labdrian skills install --project-id github.com/acme/demo`
+error: skills adopt: skill by-origin is not installed in this project (.claude/skills/by-origin does not exist), so there is nothing to adopt; run `trysm skills install --project-id github.com/acme/demo`
 error: skills adopt: refused, so nothing was adopted
 
 $ skills adopt --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills --project-id chosen (in demo)
 exit: 1
 --- stdout ---
 --- stderr ---
-error: skills adopt: skill by-choice is not installed in this project (.claude/skills/by-choice does not exist), so there is nothing to adopt; run `labdrian skills install --project-id chosen`
+error: skills adopt: skill by-choice is not installed in this project (.claude/skills/by-choice does not exist), so there is nothing to adopt; run `trysm skills install --project-id chosen`
 error: skills adopt: refused, so nothing was adopted
 
 # install over a directory it did not install names the id it would adopt under
@@ -27,7 +27,7 @@ exit: 0
 unchanged: by-origin
 --- stderr ---
 
---- demo/.labdrian/procedural-skills.lock.json ---
+--- demo/.trysm/procedural-skills.lock.json ---
 {
   "version": 1,
   "skills": [],

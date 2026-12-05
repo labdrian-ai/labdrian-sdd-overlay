@@ -14,17 +14,26 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
 )
 
-// ProceduralAuthor is the fixed metadata.author value stamped into every
+// ProceduralAuthor is the fixed metadata.author value stamped into every new
 // project-tier procedural skill (decision (g),
 // openspec/changes/procedural-memory-lifecycle/proposal.md:140). It never
-// varies per skill, per project, or per agent.
-const ProceduralAuthor = brand.ProceduralAuthor
+// varies per skill, per project, or per agent. LegacyProceduralAuthor is what
+// it was under the product's former name; a skill made then keeps it when it is
+// revised (trysm-launch-21).
+const (
+	ProceduralAuthor       = brand.ProceduralAuthor
+	LegacyProceduralAuthor = brand.LegacyProceduralAuthor
+)
 
 // ProjectLockRelPath is the overlay-owned lock file path, relative to a
 // project root (decision (b),
 // openspec/changes/procedural-memory-lifecycle/design.md:167). It is never
-// skills-lock.json.
-const ProjectLockRelPath = brand.ProjectDirName + "/procedural-skills.lock.json"
+// skills-lock.json. LegacyProjectLockRelPath is where a project that took its
+// first lock under the product's former name keeps it (LocateProjectLock).
+const (
+	ProjectLockRelPath       = brand.ProjectDirName + "/procedural-skills.lock.json"
+	LegacyProjectLockRelPath = brand.LegacyProjectDirName + "/procedural-skills.lock.json"
+)
 
 // ProjectLock is the top-level shape of the project-tier lock file.
 //
@@ -317,6 +326,11 @@ func classifyMetadataLine(line string) metadataLineKind {
 // bare), or when candidateKey fails validateCandidateKey — it never
 // guesses at malformed frontmatter or unsafe input.
 func StampProvenance(draft []byte, candidateKey string) ([]byte, error) {
+	return stampProvenance(draft, candidateKey, ProceduralAuthor)
+}
+
+// stampProvenance is StampProvenance under the given author.
+func stampProvenance(draft []byte, candidateKey, author string) ([]byte, error) {
 	if err := validateCandidateKey(candidateKey); err != nil {
 		return nil, err
 	}
@@ -388,7 +402,7 @@ func StampProvenance(draft []byte, candidateKey string) ([]byte, error) {
 	}
 
 	stampLines := []string{
-		indent + fmt.Sprintf(`author: "%s"`, ProceduralAuthor),
+		indent + fmt.Sprintf(`author: "%s"`, author),
 		indent + "provenance: procedural",
 		indent + fmt.Sprintf(`candidate: "%s"`, escapeYAMLDoubleQuoted(candidateKey)),
 	}

@@ -19,7 +19,7 @@ func (w *repoWorld) plainRepo(label, keyLabel string) string {
 // bindingFile is where the binding of the repository whose common directory is commonDir is kept.
 func (w *repoWorld) bindingFile(commonDir string) string {
 	w.t.Helper()
-	return filepath.Join(w.state, "labdrian", "bindings", wantRepoKey(w.t, commonDir)+".json")
+	return filepath.Join(w.state, "trysm", "bindings", wantRepoKey(w.t, commonDir)+".json")
 }
 
 func bindGoldenCases() []repoGoldenCase {
@@ -183,10 +183,10 @@ func bindGoldenCases() []repoGoldenCase {
 		{"verbs-report-a-store-that-cannot-be-used", func(w *repoWorld) {
 			repo := w.plainRepo("<REPO>", "<KEY>")
 			w.workflowIn(repo, "proj-1", "wf-1", "running")
-			if err := os.MkdirAll(filepath.Join(w.state, "labdrian"), 0o700); err != nil {
+			if err := os.MkdirAll(filepath.Join(w.state, "trysm"), 0o700); err != nil {
 				w.t.Fatal(err)
 			}
-			writeFixtureFile(w.t, filepath.Join(w.state, "labdrian", "bindings"), "a file where the store should be")
+			writeFixtureFile(w.t, filepath.Join(w.state, "trysm", "bindings"), "a file where the store should be")
 			w.run("bind", repo, "bind", "--project", "proj-1", "--workflow", "wf-1")
 			w.run("unbind", repo, "unbind")
 			w.run("binding", repo, "binding")

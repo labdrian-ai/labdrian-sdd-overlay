@@ -56,7 +56,7 @@ func TestGateRecognizesTheMemorycardReadsByTheirNamesAndNothingLooser(t *testing
 			}
 			got := gate(loadedWorkflow("standalone-minimal", workflow.StatusRunning), tool.name, named("proj-1"))
 			if tool.read {
-				denied(t, tool.name, got, "standalone-minimal", "permits no project", "every memorycard read is denied", "labdrian workflow unbind")
+				denied(t, tool.name, got, "standalone-minimal", "permits no project", "every memorycard read is denied", "trysm workflow unbind")
 			} else {
 				allowed(t, tool.name, got)
 			}
@@ -80,7 +80,7 @@ func TestTheMemorycardReadsAreOfSourceEngram(t *testing.T) {
 	onlyLongterm.State.ProjectIdentity = engramIdentity
 	for _, tool := range append(append([]string{}, memorycardProjectReads...), memorycardIDReads...) {
 		denied(t, "narrowed/"+tool, gate(onlyLongterm, tool, engramRead(engramNameOfProject, false)),
-			`does not include source "engram"`, `profile "odd"`, "memorycard read", "labdrian workflow unbind")
+			`does not include source "engram"`, `profile "odd"`, "memorycard read", "trysm workflow unbind")
 	}
 }
 
@@ -93,10 +93,10 @@ func TestGateComparesTheProjectOfAMemorycardReadWithTheEngramNameOfTheIdentity(t
 		t.Run(tool, func(t *testing.T) {
 			allowed(t, "the project name", gate(w, tool, engramRead(engramNameOfProject, false)))
 			denied(t, "the identity itself", gate(w, tool, engramRead(engramIdentity, false)),
-				"this memorycard read asks for project", `"github.com/acme/proj-1"`, `permits only project "proj-1"`, `Name project "proj-1"`, "labdrian workflow unbind")
+				"this memorycard read asks for project", `"github.com/acme/proj-1"`, `permits only project "proj-1"`, `Name project "proj-1"`, "trysm workflow unbind")
 			denied(t, "another project", gate(w, tool, engramRead("other", false)), `"other"`, `"proj-1"`, "memorycard read")
 			denied(t, "no project", gate(w, tool, engramRead("", false)),
-				"this memorycard read names no project", "missing, not a string, or empty", `"proj-1"`, "labdrian workflow unbind")
+				"this memorycard read names no project", "missing, not a string, or empty", `"proj-1"`, "trysm workflow unbind")
 			warned(t, "arguments that are not named", gate(w, tool, unnamed), "memorycard read", "not a JSON object", "not checked")
 		})
 	}

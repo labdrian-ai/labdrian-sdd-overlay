@@ -35,13 +35,15 @@ func fileCall(tool, field, path string) ApproveGuardCall {
 func TestApproveGuardCommand_DeniesTheApproveVerbThroughEveryEntryPoint(t *testing.T) {
 	const verb = "skills approve --id my-skill --approver alice"
 	for name, command := range map[string]string{
+		"trysm":                           "trysm " + verb,
 		"labdrian":                        "labdrian " + verb,
 		"labdrian-overlay":                "labdrian-overlay " + verb,
+		"the old script path":             "./bin/labdrian-overlay " + verb,
 		"gentle-ai-overlay":               "gentle-ai-overlay " + verb,
 		"absolute path":                   "/home/u/.claude/bin/gentle-ai-overlay " + verb,
 		"tilde path":                      "~/.claude/bin/gentle-ai-overlay " + verb,
-		"relative path":                   "./bin/labdrian-overlay " + verb,
-		"repo-relative path":              "bin/labdrian-overlay " + verb,
+		"relative path":                   "./bin/trysm " + verb,
+		"repo-relative path":              "bin/trysm " + verb,
 		"quoted variable path":            `"$HOME/.claude/bin/gentle-ai-overlay" ` + verb,
 		"braced variable path":            "${HOME}/.claude/bin/gentle-ai-overlay " + verb,
 		"no arguments":                    "labdrian skills approve",
@@ -284,8 +286,8 @@ func TestDecideApproveGuard_TheBashReasonGivesTheAgentFormAndTheHumanCommand(t *
 		t.Fatalf("verdict = %+v, want a denial", v)
 	}
 	for _, want := range []string{
-		"labdrian skills approve --id <id> --approver agent:<name>",
-		"labdrian skills approve --id <id> --approver <name>",
+		"trysm skills approve --id <id> --approver agent:<name>",
+		"trysm skills approve --id <id> --approver <name>",
 		"after reading every file of the skill",
 	} {
 		if !strings.Contains(v.Reason, want) {
@@ -346,7 +348,7 @@ func TestDecideApproveGuard_DeniesTheApproveVerbInABashCall(t *testing.T) {
 	for _, want := range []string{
 		"skills approve",
 		"human",
-		"labdrian skills approve --id <id> --approver <name>",
+		"trysm skills approve --id <id> --approver <name>",
 		"speed bump",
 		"not a security boundary",
 		"bypass",
@@ -378,7 +380,7 @@ func TestDecideApproveGuard_DeniesWritingTheRecordWithAnyFileTool(t *testing.T) 
 			for _, want := range []string{
 				".approval.json",
 				"human",
-				"labdrian skills approve --id <id> --approver <name>",
+				"trysm skills approve --id <id> --approver <name>",
 				"speed bump",
 				"not a security boundary",
 			} {
@@ -441,7 +443,7 @@ func TestApproveGuardTooLarge_DeniesInOneLineNamingTheVerbAndTheBound(t *testing
 	if !v.Deny {
 		t.Fatalf("ApproveGuardTooLarge = %+v, want a denial", v)
 	}
-	for _, want := range []string{"labdrian skills approve guard", `"skills approve"`, "8388608 bytes", "too large", "speed bump"} {
+	for _, want := range []string{"trysm skills approve guard", `"skills approve"`, "8388608 bytes", "too large", "speed bump"} {
 		if !strings.Contains(v.Reason, want) {
 			t.Errorf("reason %q does not say %q", v.Reason, want)
 		}

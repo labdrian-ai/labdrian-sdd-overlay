@@ -60,7 +60,7 @@ func vaultResolvingSubcommands(project string) []struct {
 // for a missing registry row. A registry file that cannot be parsed is a
 // different failure entirely -- the row may well be there -- so reporting
 // it as 3 sends them to add an entry that already exists while the real
-// cause (a corrupt ~/.labdrian-overlay/vaults.json) stays invisible. Only
+// cause (a corrupt ~/.trysm/vaults.json) stays invisible. Only
 // vaultreg.ErrVaultNotConfigured may claim exit 3; every other resolution
 // failure is internal (exit 1).
 func TestVaultResolution_UnreadableRegistryExitsInternalNotVaultNotConfigured(t *testing.T) {

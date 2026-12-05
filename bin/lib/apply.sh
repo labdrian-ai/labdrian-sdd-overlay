@@ -5,7 +5,7 @@
 # The apply command: merge upstream into main and deploy to the targets, with a backup and a
 # recorded state.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # indent_lines copies stdin with two spaces before every line, the way apply shows a step.
@@ -52,7 +52,7 @@ runtime_install_and_report() {
 }
 
 cmd_apply() {
-  # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
+  # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
   local target_arg="all"

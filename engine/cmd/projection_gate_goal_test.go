@@ -31,12 +31,12 @@ func TestPreToolUseChecksTheGoalOfALongtermMemQueryUnderScopeGoal(t *testing.T) 
 			e.runningUnderGoal(t, "proj-1", "wf-1")
 			assertSilent(t, "the plan's project and goal", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", "goal-1")))
 			assertDenied(t, "no goal", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", nil)),
-				"names no goal", `"goal-1"`, `Query project "proj-1" with goal "goal-1"`, "labdrian workflow unbind")
+				"names no goal", `"goal-1"`, `Query project "proj-1" with goal "goal-1"`, "trysm workflow unbind")
 			assertDenied(t, "another goal", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", "goal-2")),
 				`asks for goal "goal-2"`, `permits only goal "goal-1"`)
 			assertDenied(t, "a goal of the wrong type", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", 7)), "names no goal")
 			assertDenied(t, "another project", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-2", "goal-1")),
-				`"proj-2"`, `"proj-1"`, "Query project", "labdrian workflow unbind")
+				`"proj-2"`, `"proj-1"`, "Query project", "trysm workflow unbind")
 		})
 	}
 }

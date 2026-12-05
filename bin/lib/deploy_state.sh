@@ -5,7 +5,7 @@
 # What was deployed: the digest of a target's managed files, and the state file that records
 # the version and the digest of each deployment (read and written here).
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # compute_target_digest <target> <live|ref>

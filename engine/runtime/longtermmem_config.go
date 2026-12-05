@@ -76,7 +76,7 @@ func (a LongtermMemAdapter) observeClaude(binaryPresent bool) longtermMemObserva
 	}
 	obs.entryPresent = present
 	obs.entryFingerprint = fingerprint
-	obs.entryOwned = present && fingerprint == a.ownedClaudeFingerprint()
+	obs.entryOwned = present && a.owns(fingerprint)
 	return obs
 }
 
@@ -136,8 +136,20 @@ type ownedClaudeEntry struct {
 	Args    []string `json:"args"`
 }
 
-func (a LongtermMemAdapter) ownedClaudeFingerprint() string {
-	return a.ownedJSONFingerprint(ownedClaudeEntry{Type: "stdio", Command: a.BinaryPath, Args: []string{"mcp"}})
+// owns says whether fingerprint is that of an entry this overlay writes: one naming the binary at
+// BinaryPath, or at FormerBinaryPath.
+func (a LongtermMemAdapter) owns(fingerprint string) bool {
+	for _, binary := range []string{a.BinaryPath, a.FormerBinaryPath} {
+		if owned := a.ownedClaudeFingerprint(binary); owned != "" && fingerprint == owned {
+			return true
+		}
+	}
+	return false
+}
+
+// ownedClaudeFingerprint is the fingerprint of the entry this overlay writes for the binary.
+func (a LongtermMemAdapter) ownedClaudeFingerprint(binary string) string {
+	return ownedJSONFingerprint(binary, ownedClaudeEntry{Type: "stdio", Command: binary, Args: []string{"mcp"}})
 }
 
 // ownedJSONFingerprint routes the expected entry through the SAME
@@ -146,11 +158,11 @@ func (a LongtermMemAdapter) ownedClaudeFingerprint() string {
 // in field order, a decoded generic value marshals in sorted-key order, and
 // comparing one against the other would never match.
 //
-// An empty BinaryPath yields no fingerprint at all rather than one for the
+// An empty binary path yields no fingerprint at all rather than one for the
 // entry `{"command":""}`, so an adapter that could not resolve its binary
 // path can never accidentally match anything.
-func (a LongtermMemAdapter) ownedJSONFingerprint(entry interface{}) string {
-	if a.BinaryPath == "" {
+func ownedJSONFingerprint(binary string, entry interface{}) string {
+	if binary == "" {
 		return ""
 	}
 	encoded, err := json.Marshal(entry)

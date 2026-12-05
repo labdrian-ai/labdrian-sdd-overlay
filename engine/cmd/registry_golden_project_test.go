@@ -81,7 +81,7 @@ func registryProjectCases() []registryGoldenCase {
 			w.label("the project is the directory it runs in, named demo")
 			w.runIn("demo", w.installArgs("install")...)
 			w.tree("demo")
-			w.show("demo/.labdrian/procedural-skills.lock.json")
+			w.show("demo/.trysm/procedural-skills.lock.json")
 			w.label("the same again changes nothing")
 			w.runIn("demo", w.installArgs("install")...)
 		}},
@@ -118,10 +118,10 @@ func registryProjectCases() []registryGoldenCase {
 		{"adopt-records-what-is-already-in-the-project", func(w *registryWorld) {
 			w.projectWorld()
 			w.runIn("demo", w.installArgs("install")...)
-			w.remove("demo/.labdrian/procedural-skills.lock.json")
+			w.remove("demo/.trysm/procedural-skills.lock.json")
 			w.label("a project whose lock is gone, with the files in place")
 			w.runIn("demo", w.installArgs("adopt")...)
-			w.show("demo/.labdrian/procedural-skills.lock.json")
+			w.show("demo/.trysm/procedural-skills.lock.json")
 			w.label("the same again")
 			w.runIn("demo", w.installArgs("adopt")...)
 			w.put("demo/.claude/skills/only-demo/SKILL.md", "Edited by someone.\n")
@@ -144,7 +144,7 @@ func registryProjectCases() []registryGoldenCase {
 			w.label("a registration")
 			w.run(w.registerArgs()...)
 			w.tree("project")
-			w.show("project/.labdrian/procedural-skills.lock.json")
+			w.show("project/.trysm/procedural-skills.lock.json")
 			w.label("the same again")
 			w.run(w.registerArgs()...)
 		}},
@@ -196,7 +196,7 @@ func registryProjectCases() []registryGoldenCase {
 			w.label("a retirement")
 			w.run("skills", "project-retire", "--project-root", w.path("project"), "--registry", w.path("overlay/"+worldRegistry), "--reason", "not needed any more", "tidy-worktree")
 			w.tree("project")
-			w.show("project/.labdrian/procedural-skills.lock.json")
+			w.show("project/.trysm/procedural-skills.lock.json")
 		}},
 		{"project-retire-refuses-an-unusable-registry", func(w *registryWorld) {
 			w.projectRegisterWorld()

@@ -11,9 +11,9 @@ An end-to-end harness for solo software engineering and product development with
 - **One deploy to Claude Code.** `labdrian apply` deploys skills, agents and contracts to Claude Code, with per-target backups, named releases and rollback.
 - **gentle-ai is a vendor source, on its way to optional.** Its skills are consumed through the `upstream`/`main` overlay, so a `gentle-ai sync` never clobbers local changes. The own review lifecycle is replacing its native review, the last part this project still leans on.
 
-## Quick start — clone, then `labdrian tui` from anywhere
+## Quick start — clone, then `trysm tui` from anywhere
 
-The goal: clone the repo, install one global command, and from **any** directory run `labdrian tui` to see whether your skills are out of date and update them on the spot.
+The goal: clone the repo, install one global command, and from **any** directory run `trysm tui` to see whether your skills are out of date and update them on the spot.
 
 ```bash
 # 1. Clone to any directory you like (~/labdrian-sdd-overlay is a sensible default,
@@ -25,10 +25,10 @@ cd ~/labdrian-sdd-overlay
 #    A fresh clone only checks out `main`; sync-check / the TUI need a local `upstream` ref.
 git branch --force upstream origin/upstream
 
-# 3. Install the global `labdrian` command (symlinks bin/labdrian-overlay into ~/.local/bin).
-bin/labdrian-overlay install-alias
+# 3. Install the global `trysm` command (symlinks bin/trysm into ~/.local/bin).
+bin/trysm install-alias
 
-# 4. Make sure ~/.local/bin is on your PATH. If `labdrian` is not found, add this to
+# 4. Make sure ~/.local/bin is on your PATH. If `trysm` is not found, add this to
 #    your ~/.bashrc or ~/.zshrc and reopen the shell:
 #      export PATH="$HOME/.local/bin:$PATH"
 
@@ -44,7 +44,7 @@ bin/labdrian-overlay install-alias
 Now, from any directory:
 
 ```bash
-labdrian tui     # see per-target drift / gentle-ai sync state, and apply updates
+trysm tui     # see per-target drift / gentle-ai sync state, and apply updates
 ```
 
 The TUI shows whether each target is in sync with gentle-ai and lets you re-capture and re-apply your overlay without leaving the dashboard. Prefer the CLI? See [Usage](#usage) below.
@@ -93,9 +93,11 @@ The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) addition
 
 ## Usage
 
-`labdrian` is the alias to `bin/labdrian-overlay`, installed via `labdrian-overlay install-alias`. All commands below work as `labdrian <command>` or `bin/labdrian-overlay <command>` from the repo root. (The pristine `bin/overlay` is a vendored copy of gentle-ai upstream — labdrian never edits it, so it never conflicts on sync.)
+`trysm` is the command: the script `bin/trysm`, linked into `~/.local/bin` by `bin/trysm install-alias`. All commands below work as `trysm <command>` or `bin/trysm <command>` from the repo root. The command was called `labdrian`: for one version that name keeps working as an alias of the same script, both the link an earlier `install-alias` made and the path `bin/labdrian-overlay`, which is a link to `bin/trysm`, and both give the same output. The rest of this README still writes `labdrian` in places. (The pristine `bin/overlay` is a vendored copy of gentle-ai upstream — labdrian never edits it, so it never conflicts on sync.)
 
-`bin/labdrian-overlay` is an entry point and the code is in the modules of `bin/lib/`, one concern each (`targets.sh`, `manifest_routes.sh`, `deploy_state.sh`, `apply.sh`, `longterm_mem.sh`, `doctor.sh`, ...). The entry point finds its own real location (a symlink, such as the one `install-alias` makes, or another directory changes nothing), sources the modules in the order of its `_modules` list, which is an order of dependency, and dispatches the command. The script is the entry point and `bin/lib/` together: copy or package them together, and a clone that is missing a module stops with an error that names it. They ship as git ships the rest of the clone, so `self-update` and `apply` bring them.
+**The directories under your home changed name too.** The data directory is `~/.trysm` (it was `~/.labdrian-overlay`) and the directory under the state home is `$XDG_STATE_HOME/trysm`, default `~/.local/state/trysm` (it was `labdrian` there). The first command after the update moves each of them, once, and says so on stderr; asking for the usage moves nothing. For one version the old path stays as a link to the new directory, so what has it written, such as the longterm-mem MCP entry, keeps working. The engine does the move (`gentle-ai-overlay migrate-home`, which every engine subcommand, hooks included, also does before it runs), and the script asks it to before any command of its own. When a directory exists under both names, neither is touched and a warning says so; when a move fails, the script stops without running the command, and a hook says so and runs. Run `trysm longterm-mem install` to write the new path into the MCP entry.
+
+`bin/trysm` is an entry point and the code is in the modules of `bin/lib/`, one concern each (`targets.sh`, `manifest_routes.sh`, `deploy_state.sh`, `apply.sh`, `longterm_mem.sh`, `doctor.sh`, ...). The entry point finds its own real location (a symlink, such as the one `install-alias` makes, or another directory changes nothing), sources the modules in the order of its `_modules` list, which is an order of dependency, and dispatches the command. The script is the entry point and `bin/lib/` together: copy or package them together, and a clone that is missing a module stops with an error that names it. They ship as git ships the rest of the clone, so `self-update` and `apply` bring them.
 
 ### Launch
 
@@ -143,7 +145,7 @@ backups the backend cannot confirm is not offered a restore.
 | `status-hooks` | read-only | Check engine binary, hooks wired, contracts readable. A missing or drifted review stop-hook, builder guard or registry refresh is a warning, and so is a codegraph prompt hook that is back to the bare `codegraph prompt-hook` command (wrapped, or no such entry, is ok) until `install-hooks` is re-run or the key is fixed. Exit 0 healthy, 1 failed, 2 warnings alone. |
 | `doctor [--fix]` | read-only | Host-toolchain preflight: go, gentle-ai, discovery tools (bat/rg/fd/sd/eza), engine binary, the skill registry of the project (judged by the engine, with the check `status` makes: absent is fine, empty or unreadable fails, one without a scoped block warns) — plus a per-target version/digest consistency row (WARN only, never fails the exit code). `--fix` best-effort installs missing discovery tools via Homebrew. |
 | `validate-entry-contract --schema PATH --instance PATH` | read-only | Validate a pre-SDD entry candidate against the version-matched schema and deterministic cross-field rules. |
-| `install-alias [name]` | **modifies** | Symlink `labdrian` (or a custom name) into `~/.local/bin`. Run once per machine. |
+| `install-alias [name]` | **modifies** | Symlink `trysm` (or a custom name) into `~/.local/bin`. Run once per machine. |
 
 ### The 3 workflows
 
@@ -272,8 +274,8 @@ ACTION:claude: gentle-ai sync detected: run 'overlay capture --target claude' th
 ```bash
 # Clone or copy this repo anywhere, then cd into it:
 cd labdrian-sdd-overlay   # the directory you cloned into
-chmod +x bin/labdrian-overlay
-bin/labdrian-overlay bootstrap
+chmod +x bin/trysm
+bin/trysm bootstrap
 ```
 
 Bootstrap will:
@@ -414,7 +416,7 @@ overlay tui
     Launch the Go/Bubbletea TUI front-end (target selection + gentle-ai sync dashboard).
 
 overlay install-alias [name]
-    Symlink a `labdrian` command into ~/.local/bin (run once per machine), then `labdrian tui`.
+    Symlink a `trysm` command into ~/.local/bin (run once per machine), then `trysm tui`.
 
 overlay gadu-generate [--check]
     Forward to the engine `gadu-generate` command with OVERLAY_DIR set to this repo root.
@@ -502,8 +504,11 @@ overlay skills <verb>
     The owner execute bit is covered too, so a checkout on a file system that does not keep it (FAT, or a CIFS mount) cannot verify a skill that has an
     executable file: validate there reports APPROVAL_STALE, and the approval is verified where the bit is kept.
     What install owns. install records every file it writes, with its SHA-256, in the project lock
-    (.labdrian/procedural-skills.lock.json, in an "installs" array beside the procedural skills; an older program that
-    reads a lock with installs refuses it instead of misreading it). On the next run it replaces only the files that
+    (.trysm/procedural-skills.lock.json, in an "installs" array beside the procedural skills; an older program that
+    reads a lock with installs refuses it instead of misreading it). A project that took its first lock under the
+    former name keeps it at .labdrian/procedural-skills.lock.json: every verb reads and writes it where it is, and a
+    revised procedural skill keeps the author it was made under, so no working tree is moved or rewritten for the new
+    name. A project with a lock at both places is refused, naming both. An older program does not look at .trysm/. On the next run it replaces only the files that
     still match their record: what the source changed, added, or dropped, and what a person deleted. It never overwrites
     anything else, and it refuses, naming the path, in these cases: a hand-edited file of a skill it installed; a skill
     directory it did not install, including every install made before it kept records (a foreign directory); a file the
@@ -682,7 +687,7 @@ overlay review <verb>
         mentions outside the diff. T2: `deadcode -test ./...` over each Go module
         the commit changes, `staticcheck`, `errcheck` and `nilerr` over the packages of its changed .go files and `shellcheck` over its
         changed .sh files and `go mod tidy -diff` over each module whose go.mod or go.sum it changes or whose .go files lose an import, a finding being a required module the head no longer needs, each on a copy of the base and a copy of the head kept under
-        $XDG_STATE_HOME/labdrian/review-sweep/ (default ~/.local/state), outside the working tree; a line is a
+        $XDG_STATE_HOME/trysm/review-sweep/ (default ~/.local/state), outside the working tree; a line is a
         finding when it occurs more times at the head than at the base. T3: `git status` of the working tree
         as it is, but for the records under odd/review-results/. T4: the paths the commit changes whose name ends .orig or .bak, and the test fixtures it leaves unread. A tool that is not found, or that fails
         without printing a finding, is a check that did not run: nothing is stored and the error names the
@@ -843,7 +848,7 @@ overlay workflow <verb>
     unbind, and binding (Phase 7, described after status), and open, which opens the workflow of one
     task of an ODD feature (described after binding). A workflow is its own append-only,
     hash-chained event log stored outside the repository at
-    $XDG_STATE_HOME/labdrian/workflows/<project_id>/<workflow_id>.jsonl (or
+    $XDG_STATE_HOME/trysm/workflows/<project_id>/<workflow_id>.jsonl (or
     $HOME/.local/state/... when XDG_STATE_HOME is unset), keyed by project_id so every git
     worktree of a project observes the same workflow. Lifecycle operations never need Gentle AI,
     a runtime, memory, or auth to be present: a declared dependency that is
@@ -893,7 +898,7 @@ overlay workflow <verb>
     bind --project <id> --workflow <id>
         Record that the git repository containing the working directory follows this workflow.
         The binding is a pointer stored outside the repository, at
-        $XDG_STATE_HOME/labdrian/bindings/<repo-key>.json (or $HOME/.local/state/... when
+        $XDG_STATE_HOME/trysm/bindings/<repo-key>.json (or $HOME/.local/state/... when
         XDG_STATE_HOME is unset). <repo-key> is the SHA-256 of the repository's git common
         directory, so every worktree of a repository, and every symlinked spelling of its path,
         shares one binding. The repository is found by walking up from the working directory
@@ -1037,7 +1042,9 @@ gentle-ai-overlay status [--only registry] [--cwd <dir>]
 gentle-ai-overlay runtime install|update|uninstall|status --target claude
     Besides the hooks of ~/.claude/settings.json, the Claude adapter keeps the owner's rules
     (`instructions/owner-rules.md`) in `<claude root>/CLAUDE.md` (~/.claude/CLAUDE.md), between the lines
-    `<!-- labdrian:owner-rules -->` and `<!-- /labdrian:owner-rules -->`. The rules are read from the overlay checkout
+    `<!-- trysm:owner-rules -->` and `<!-- /trysm:owner-rules -->`. A block an earlier install wrote between the
+    `labdrian:owner-rules` lines is the same block: `install` and `update` rewrite it between the new lines, in its
+    place, `status` calls it stale, and `uninstall` removes it. The rules are read from the overlay checkout
     in `TRYSM_OVERLAY_DIR`, or its alias `LABDRIAN_OVERLAY_DIR` (the first wins when both are set), else the nearest one
     above the working directory. `install` and `update` append the block after one blank line when it is absent (a missing file is created with the block alone) and replace it in place when
     it is there; every byte outside the two lines stays as it was, the `gentle-ai:` blocks and `user:memorycard-store`
@@ -1046,8 +1053,8 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     is removed); a block that text follows is removed alone. A write is refused when the file changed after it was read,
     and a symbolic link to a missing file is refused. `status` is partial when the block is missing or stale, and says
     which verb fixes it. With no overlay checkout the result is the hooks-only one, with a note; with a checkout whose
-    rules cannot be read, or markers that are not one open line followed by one close line (the message names their
-    lines), the action is partial and CLAUDE.md is left as it is.
+    rules cannot be read, or markers, of either name, that are not one open line followed by one close line (the
+    message names their lines), the action is partial and CLAUDE.md is left as it is.
     It also keeps the top-level `"outputStyle": "labdrian"` key of `settings.json`, the style `output-styles/labdrian.md`
     deploys to `~/.claude/output-styles` (route `output-style`): `install` and `update` write it when it is absent; any other
     value (`"Gentleman"`, `null`, a number) belongs to the owner, is kept, and the message carries a notice saying the labdrian
@@ -1104,7 +1111,7 @@ gentle-ai-overlay runtime probe [--target claude|all]
     credentials file is not proof that the runtime is authenticated, a present database is not a healthy one, and
     a binary on PATH has not been run (each detail says so, and a test parses the prober's source to forbid opening
     files). The workflow verbs record the same observations on their events. The longterm-mem record is looked for
-    at the default state directory only (~/.labdrian-overlay), not under a custom --state-dir. Exit 0 on success,
+    at the default state directory only (~/.trysm), not under a custom --state-dir. Exit 0 on success,
     2 on an unknown --target value, 1 on a usage error (including an unknown flag).
 
 gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostToolUse
@@ -1122,7 +1129,7 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
     PostToolUse (C23 M7, docs/architecture/adr-c23-m7-read-evidence.md): after a memory read the PreToolUse
     gate checks has run (an Engram mem_search, mem_context, mem_get_observation or mem_timeline; a longterm-mem
     query or get; the Skill tool for a procedural skill of the lock, or a Read of its SKILL.md), while an open
-    workflow is bound, append one line to `<state home>/labdrian/workflows/<project>/<workflow>.memory.jsonl`
+    workflow is bound, append one line to `<state home>/trysm/workflows/<project>/<workflow>.memory.jsonl`
     (0600, its own lock; the workflow log is never touched): the tool, the source, the project and goal or
     the id or skill the call named, the call and session ids, and the SHA-256 and length of tool_response,
     never the response itself. Its input may be up to 64 MiB. Writes and promote are not recorded. Silent,
@@ -1159,7 +1166,7 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
     added again: UserPromptSubmit adds the block to a session only when its bytes differ from the last block it
     added to that session (S19), always on the session's first prompt and on the first one after SessionStart
     (start, resume, clear or compact). The last block is kept as a SHA-256, one line for each change, in
-    `<state home>/labdrian/projection-prompt/<sha256 of the source and the session>/last` (0700 directories, 0600 file, no
+    `<state home>/trysm/projection-prompt/<sha256 of the source and the session>/last` (0700 directories, 0600 file, no
     cleanup), after the block was written to stdout; the same id sent under two `--source` values is two sessions. A prompt with no session id, a store that cannot be read or written, a warning, and the note of a
     closed workflow (which repeats until the binding is removed) are printed as they always were.
     Output: nothing, or exactly one JSON object,
@@ -1214,7 +1221,7 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
         recorded no project identity (created before workflows recorded one) has its project checks
         skipped with one warning. The project's procedural skills are of source `procedural-skills`: the
         Skill tool for a skill the project's procedural skills lock records
-        (`.labdrian/procedural-skills.lock.json` at the worktree root), and a Read whose absolute path,
+        (`.trysm/procedural-skills.lock.json` at the worktree root, or `.labdrian/` in a project that keeps it there), and a Read whose absolute path,
         cleaned, is one of that skill's SKILL.md files (the lock's targets under the worktree root), are
         denied when the plan does not include that source (sdd), naming the skill. A skill the lock does
         not record, a skill the lock records as a registry install, and a global skill pass. A Read of any
@@ -1245,10 +1252,10 @@ gentle-ai-overlay skills guard-hook
     It denies the agent running `skills approve` unless the approver label starts with `agent:` (`--approver agent:claude` or
     `--approver=agent:claude`, quoted or not; every `--approver` written in the command must, though one a shell expansion adds, such as `$(echo --approver alice)`, is not seen and the CLI keeps the last; and `agent:` in any other word does not
     count; the label is read as written, so `'\agent:x'` is not an agent label; the guard cuts a command at parentheses, so put `--approver` before any `$(...)`; the CLI itself accepts only `--approver <value>`, the `=` form is tolerated by the guard only), and writing a skill's `.approval.json` record with a file-edit tool. The reason names the verb, gives the agent the
-    form it may run after reading every file of the skill, `labdrian skills approve --id <id> --approver agent:<name>`, and gives the
-    human the command to run in their own terminal: `labdrian skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
+    form it may run after reading every file of the skill, `trysm skills approve --id <id> --approver agent:<name>`, and gives the
+    human the command to run in their own terminal: `trysm skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
     contents that merely mention the verb are never denied.
-    It is a speed bump, not a security boundary. It matches text only: the entry point (labdrian, labdrian-overlay, or
+    It is a speed bump, not a security boundary. It matches text only: the entry point (trysm, labdrian, labdrian-overlay, or
     gentle-ai-overlay, with or without a path) followed by `skills approve` anywhere in a Bash command, including after
     `cd x &&` and inside `sh -c '...'`, or a file tool whose target file is named `.approval.json` (the last path component
     is compared, case-insensitively, in any directory; a longer name that merely ends in it is not matched). It is not a shell parser, so
@@ -1299,7 +1306,7 @@ gentle-ai-overlay review stop-hook
     is asked again. It does not judge the work of a commit beyond that: a commit whose `Risk:` names an item is asked for as any other,
     and only a `Risk: none` commit, which is passive, is never asked (`review exempt` stays for a record that binds one).
     It asks for each thing a commit misses once for each session and commit (a repository that does not tell its
-    default branch, once for each session), remembered under $XDG_STATE_HOME/labdrian/review-stop/ (default ~/.local/state), outside the
+    default branch, once for each session), remembered under $XDG_STATE_HOME/trysm/review-stop/ (default ~/.local/state), outside the
     working tree; a session with no session_id counts as one session. It never blocks the stop of an agent that a stop
     hook is already making continue (stop_hook_active).
     Input: the hook JSON on stdin, at most 1 MiB (more is input it cannot use). Only session_id, cwd, hook_event_name

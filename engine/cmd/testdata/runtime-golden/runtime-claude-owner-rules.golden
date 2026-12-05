@@ -12,12 +12,12 @@ exit: 0
 
 my own text
 
-<!-- labdrian:owner-rules -->
+<!-- trysm:owner-rules -->
 ## Rules
 
 - a rule
 - another rule
-<!-- /labdrian:owner-rules -->
+<!-- /trysm:owner-rules -->
 
 # status
 $ runtime status --target claude
@@ -47,11 +47,11 @@ exit: 0
 
 my own text
 
-<!-- labdrian:owner-rules -->
+<!-- trysm:owner-rules -->
 ## Rules
 
 - a changed rule
-<!-- /labdrian:owner-rules -->
+<!-- /trysm:owner-rules -->
 
 # uninstall removes only the block
 $ runtime uninstall --target claude
@@ -76,6 +76,6 @@ exit: 1
 
 --- home/.claude/CLAUDE.md ---
 mine
-<!-- labdrian:owner-rules -->
+<!-- trysm:owner-rules -->
 no close
 

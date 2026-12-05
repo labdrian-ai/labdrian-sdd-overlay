@@ -1,6 +1,6 @@
 package shelltest
 
-// The layout of the script: bin/labdrian-overlay is an entry point, and what it does is in the modules in
+// The layout of the script: bin/trysm is an entry point, and what it does is in the modules in
 // bin/lib, which it sources in the order of its _modules array. These are the rules of that layout.
 //
 //   - The entry point lists exactly the modules that are in bin/lib, once each: a file nobody sources is
@@ -288,12 +288,12 @@ func TestTheLintJobOfCIChecksEveryModule(t *testing.T) {
 		var onEntry, onModules bool
 		for _, run := range runs {
 			if strings.Contains(run, tool+" ") {
-				onEntry = onEntry || strings.Contains(run, "bin/labdrian-overlay")
+				onEntry = onEntry || strings.Contains(run, "bin/trysm")
 				onModules = onModules || strings.Contains(run, "bin/lib/*.sh")
 			}
 		}
 		if !onEntry {
-			t.Errorf("no step of ci.yml runs %s on bin/labdrian-overlay", tool)
+			t.Errorf("no step of ci.yml runs %s on bin/trysm", tool)
 		}
 		if !onModules {
 			t.Errorf("no step of ci.yml runs %s on bin/lib/*.sh: the modules would not be checked", tool)
@@ -338,7 +338,7 @@ func TestWorkflowRunsReadsSingleLineAndBlockRuns(t *testing.T) {
 	workflow := strings.Join([]string{
 		"    steps:",
 		"      - name: One",
-		"        run: bash -n bin/labdrian-overlay",
+		"        run: bash -n bin/trysm",
 		"      - run: |",
 		"          for module in bin/lib/*.sh; do",
 		"",
@@ -350,7 +350,7 @@ func TestWorkflowRunsReadsSingleLineAndBlockRuns(t *testing.T) {
 		"          echo folded",
 	}, "\n")
 	got := workflowRuns(workflow)
-	want := []string{"bash -n bin/labdrian-overlay", "for module in bin/lib/*.sh; do\n\nshellcheck \"$module\"\ndone", "echo folded"}
+	want := []string{"bash -n bin/trysm", "for module in bin/lib/*.sh; do\n\nshellcheck \"$module\"\ndone", "echo folded"}
 	if !slices.Equal(got, want) {
 		t.Errorf("workflowRuns = %q, want %q", got, want)
 	}

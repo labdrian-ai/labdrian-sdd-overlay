@@ -89,7 +89,7 @@ func lockOf(ids ...string) string {
 
 func (w *skillsStaleWorld) lock(t *testing.T, content string) {
 	t.Helper()
-	w.writeProjectFile(t, ".labdrian/procedural-skills.lock.json", content)
+	w.writeProjectFile(t, ".trysm/procedural-skills.lock.json", content)
 }
 
 // observed records the candidate of the skill in the Engram database of the world, last observed at the given
@@ -275,7 +275,7 @@ func skillsStaleCases() []skillsStaleCase {
 		}},
 		{name: "16-a-lock-that-lists-a-skill-twice", setup: func(t *testing.T, w *skillsStaleWorld) { w.lock(t, lockOf("twice", "twice")) }},
 		{name: "17-a-lock-that-is-a-directory", setup: func(t *testing.T, w *skillsStaleWorld) {
-			if err := os.MkdirAll(filepath.Join(w.root, ".labdrian", "procedural-skills.lock.json"), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Join(w.root, ".trysm", "procedural-skills.lock.json"), 0o755); err != nil {
 				t.Fatal(err)
 			}
 		}},

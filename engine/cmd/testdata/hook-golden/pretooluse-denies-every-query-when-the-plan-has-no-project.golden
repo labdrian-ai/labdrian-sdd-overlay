@@ -5,7 +5,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'labdrian workflow unbind' to query."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'trysm workflow unbind' to query."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -15,7 +15,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'labdrian workflow unbind' to query."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'trysm workflow unbind' to query."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -25,7 +25,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'labdrian workflow unbind' to query."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'trysm workflow unbind' to query."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -35,7 +35,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'labdrian workflow unbind' to query."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'trysm workflow unbind' to query."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -45,7 +45,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'labdrian workflow unbind' to query."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem query is denied. Stop following this workflow with 'trysm workflow unbind' to query."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -55,7 +55,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem get is denied. Stop following this workflow with 'labdrian workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every longterm-mem get is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -65,7 +65,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'labdrian workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse

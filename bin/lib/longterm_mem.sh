@@ -6,7 +6,7 @@
 # its status, uninstall it, and forward sync-trigger. The record of the runtimes it is
 # installed for is the engine's (installed-targets); this module asks it.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # longtermmem_targets <verb> [args...] runs a verb of the engine's installed-targets command on this
@@ -225,7 +225,7 @@ cmd_longterm_mem() {
       # No --state-dir here: this must resolve to the exact same
       # install-state.json the uninstall path below reads (see that call's
       # comment) — the module's own default (defaultRegisterStateDir(),
-      # ~/.labdrian-overlay/longterm-mem, D9) is that single source of
+      # ~/.trysm/longterm-mem, D9) is that single source of
       # truth, not $STATE_DIR.
       #
       # --binary IS passed, and must be: it is the path written INTO each

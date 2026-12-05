@@ -1,7 +1,7 @@
 // Package evidencelog is the file-backed projection.ReadEvidenceLog (C23 M7,
 // docs/architecture/adr-c23-m7-read-evidence.md): the memory-read evidence of each workflow, kept
 // in an append-only JSONL sidecar beside its workflow log,
-// <state home>/labdrian/workflows/<project_id>/<workflow_id>.memory.jsonl (0600), serialized by its
+// <state home>/trysm/workflows/<project_id>/<workflow_id>.memory.jsonl (0600), serialized by its
 // own lock, <workflow_id>.memory.lock. It never reads or touches the workflow log itself.
 //
 // Unlike that log, which is rewritten whole on every append (engine/workflow/filelog), the sidecar

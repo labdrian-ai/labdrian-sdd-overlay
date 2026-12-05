@@ -49,7 +49,7 @@ func TestRestoreBackend_BackupTarget_CreatesBackupBeforeOverwrite(t *testing.T) 
 		t.Fatalf("backup_target produced no timestamp when a deployed file differs from what's about to be applied")
 	}
 
-	backupFile := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude", ts, "skills", "beta", "SKILL.md")
+	backupFile := filepath.Join(homeDir, ".trysm", "backups", "claude", ts, "skills", "beta", "SKILL.md")
 	data, err := os.ReadFile(backupFile)
 	if err != nil {
 		t.Fatalf("backup file not created at %s: %v", backupFile, err)
@@ -59,7 +59,7 @@ func TestRestoreBackend_BackupTarget_CreatesBackupBeforeOverwrite(t *testing.T) 
 	}
 
 	// alpha never differed -- it must not be swept into the backup.
-	if _, err := os.Stat(filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude", ts, "skills", "alpha", "SKILL.md")); err == nil {
+	if _, err := os.Stat(filepath.Join(homeDir, ".trysm", "backups", "claude", ts, "skills", "alpha", "SKILL.md")); err == nil {
 		t.Errorf("backup unexpectedly captured alpha/SKILL.md, which never differed")
 	}
 }
@@ -78,7 +78,7 @@ func TestRestoreBackend_BackupTarget_NoOpCreatesNoBackup(t *testing.T) {
 		t.Errorf("backup_target produced a timestamp %q for a true no-op (live already matches what would be deployed)", got)
 	}
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude")
 	if _, err := os.Stat(backupsDir); err == nil {
 		t.Errorf("backup_target created a backups directory for a no-op apply: %s", backupsDir)
 	}
@@ -111,7 +111,7 @@ func TestRestoreBackend_PruneBackups_FourthPrunesOldest(t *testing.T) {
 	overlayDir := t.TempDir()
 	homeDir := t.TempDir()
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude")
 	timestamps := []string{
 		"20260101T000000Z",
 		"20260101T000001Z",
@@ -158,7 +158,7 @@ func TestRestoreBackend_PruneBackups_SameSecondCollisionPrunesTrueOldest(t *test
 	overlayDir := t.TempDir()
 	homeDir := t.TempDir()
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude")
 	// Chronological order: 002Z (oldest) < 002Z-1 < 002Z-2 < 003Z (newest).
 	timestamps := []string{
 		"20260101T000002Z",
@@ -211,7 +211,7 @@ func TestRestoreBackend_Apply_CreatesBackupBeforeOverwrite(t *testing.T) {
 
 	// First-ever deploy: nothing was previously live, so nothing to
 	// preserve -- expect zero backups so far.
-	backupsDir := filepath.Join(fakeHome, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(fakeHome, ".trysm", "backups", "claude")
 	firstEntries, _ := os.ReadDir(backupsDir)
 	if len(firstEntries) != 0 {
 		t.Fatalf("first (never-deployed) apply created %d backup(s), want 0", len(firstEntries))
@@ -257,7 +257,7 @@ func TestRestoreBackend_Restore_MatchesLatestBackup(t *testing.T) {
 	writeDigestFixtureFiles(t, overlayDir, homeDir)
 	writeFile(t, filepath.Join(overlayDir, "overlay.manifest"), "alpha/SKILL.md managed\nbeta/SKILL.md managed\n")
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude")
 	older := filepath.Join(backupsDir, "20260101T000000Z")
 	newer := filepath.Join(backupsDir, "20260101T000100Z")
 	for _, dir := range []string{older, newer} {
@@ -332,7 +332,7 @@ func TestRestoreBackend_Restore_SameSecondCollisionPicksTrueMostRecent(t *testin
 	writeDigestFixtureFiles(t, overlayDir, homeDir)
 	writeFile(t, filepath.Join(overlayDir, "overlay.manifest"), "alpha/SKILL.md managed\nbeta/SKILL.md managed\n")
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude")
 	older := filepath.Join(backupsDir, "20260101T000002Z")
 	trueNewest := filepath.Join(backupsDir, "20260101T000002Z-1")
 	for _, dir := range []string{older, trueNewest} {
@@ -409,7 +409,7 @@ func TestRestoreBackend_Restore_ListShowsRetainedBackups(t *testing.T) {
 	overlayDir := t.TempDir()
 	homeDir := t.TempDir()
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude")
 	ts := "20260101T000000Z"
 	if err := os.MkdirAll(filepath.Join(backupsDir, ts), 0o755); err != nil {
 		t.Fatalf("mkdir backup: %v", err)
@@ -447,7 +447,7 @@ func TestRestoreBackend_Restore_BackupFlagSelectsSpecificTimestamp(t *testing.T)
 	writeDigestFixtureFiles(t, overlayDir, homeDir)
 	writeFile(t, filepath.Join(overlayDir, "overlay.manifest"), "alpha/SKILL.md managed\n")
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude")
 	older := "20260101T000000Z"
 	newer := "20260101T000100Z"
 	for _, ts := range []string{older, newer} {
@@ -478,7 +478,7 @@ func TestRestoreBackend_Restore_UnknownBackupTimestampErrors(t *testing.T) {
 	writeDigestFixtureFiles(t, overlayDir, homeDir)
 	writeFile(t, filepath.Join(overlayDir, "overlay.manifest"), "alpha/SKILL.md managed\n")
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude", "20260101T000000Z")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude", "20260101T000000Z")
 	if err := os.MkdirAll(filepath.Join(backupsDir, "skills", "alpha"), 0o755); err != nil {
 		t.Fatalf("mkdir backup: %v", err)
 	}
@@ -502,7 +502,7 @@ func TestRestoreBackend_Restore_ZeroGitOps(t *testing.T) {
 	writeDigestFixtureFiles(t, overlayDir, homeDir)
 	writeFile(t, filepath.Join(overlayDir, "overlay.manifest"), "alpha/SKILL.md managed\n")
 
-	backupsDir := filepath.Join(homeDir, ".labdrian-overlay", "backups", "claude", "20260101T000000Z")
+	backupsDir := filepath.Join(homeDir, ".trysm", "backups", "claude", "20260101T000000Z")
 	if err := os.MkdirAll(filepath.Join(backupsDir, "skills", "alpha"), 0o755); err != nil {
 		t.Fatalf("mkdir backup: %v", err)
 	}
@@ -566,7 +566,7 @@ func TestRestoreBackend_Doctor_DriftedTargetWarnsExitZero(t *testing.T) {
 	if !strings.Contains(out, "WARN  claude:") {
 		t.Errorf("doctor does not report a drift WARN row for claude:\n%s", out)
 	}
-	if !strings.Contains(out, "run 'labdrian apply --target claude'") {
+	if !strings.Contains(out, "run 'trysm apply --target claude'") {
 		t.Errorf("doctor's drift WARN does not recommend apply:\n%s", out)
 	}
 }
@@ -662,7 +662,7 @@ func TestRestoreBackend_Version_UnknownOptionNamesTheUsage(t *testing.T) {
 	if code == 0 {
 		t.Fatalf("version --bogus exit=0, want an error\noutput:\n%s", out)
 	}
-	if !strings.Contains(out, "Usage: labdrian version [--fetch]") {
+	if !strings.Contains(out, "Usage: trysm version [--fetch]") {
 		t.Errorf("the error does not name the recovery action:\n%s", out)
 	}
 }

@@ -54,14 +54,14 @@ func recordsStrictCases() []registryGoldenCase {
 		{"project-status-refuses-a-lock-that-names-a-key-twice", func(w *registryWorld) {
 			w.put("overlay/"+worldRegistry, registryOf("unrelated"))
 			w.mkdir("project")
-			w.put("project/.labdrian/procedural-skills.lock.json", `{"version": 1, "version": 1, "skills": []}`)
+			w.put("project/.trysm/procedural-skills.lock.json", `{"version": 1, "version": 1, "skills": []}`)
 			w.run("skills", "project-status", "--project-root", w.path("project"), "--registry", w.path("overlay/"+worldRegistry))
-			w.show("project/.labdrian/procedural-skills.lock.json")
+			w.show("project/.trysm/procedural-skills.lock.json")
 		}},
 		{"install-and-adopt-refuse-a-lock-that-names-a-key-twice", func(w *registryWorld) {
 			w.identityWorld()
 			w.mkdir("demo")
-			w.put("demo/.labdrian/procedural-skills.lock.json", strings.Replace(lockOfOneInstall, "%s", `, "installs": []`, 1))
+			w.put("demo/.trysm/procedural-skills.lock.json", strings.Replace(lockOfOneInstall, "%s", `, "installs": []`, 1))
 			for _, verb := range []string{"install", "adopt"} {
 				w.label("%s over a lock that has installs twice", verb)
 				w.runIn("demo", w.identityArgs(verb)...)
@@ -71,7 +71,7 @@ func recordsStrictCases() []registryGoldenCase {
 		{"install-refuses-a-lock-that-is-not-utf-8", func(w *registryWorld) {
 			w.identityWorld()
 			w.mkdir("demo")
-			w.put("demo/.labdrian/procedural-skills.lock.json", strings.Replace(strings.Replace(lockOfOneInstall, `"by-directory"`, "\"by-\xffdirectory\"", 1), "%s", "", 1))
+			w.put("demo/.trysm/procedural-skills.lock.json", strings.Replace(strings.Replace(lockOfOneInstall, `"by-directory"`, "\"by-\xffdirectory\"", 1), "%s", "", 1))
 			w.label("a lock with a byte that is not UTF-8 inside a string")
 			w.runIn("demo", w.identityArgs("install")...)
 			w.tree("demo")

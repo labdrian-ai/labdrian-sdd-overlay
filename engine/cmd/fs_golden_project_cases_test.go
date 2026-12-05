@@ -67,8 +67,8 @@ func fsProjectCases() []registryGoldenCase {
 				{".claude/skills is a file", func() { w.put("demo/.claude/skills", "a file\n") }},
 				{"the directory of a skill is a file", func() { w.put("demo/.claude/skills/tidy-notes", "a file\n") }},
 				{"SKILL.md is a directory", func() { w.mkdir("demo/.claude/skills/tidy-notes/SKILL.md") }},
-				{"the project lock is a directory", func() { w.mkdir("demo/.labdrian/procedural-skills.lock.json") }},
-				{".labdrian is a file", func() { w.put("demo/.labdrian", "a file\n") }},
+				{"the project lock is a directory", func() { w.mkdir("demo/.trysm/procedural-skills.lock.json") }},
+				{".trysm is a file", func() { w.put("demo/.trysm", "a file\n") }},
 			}
 			for _, sc := range scenarios {
 				w.resetDemo()
@@ -87,11 +87,11 @@ func fsProjectCases() []registryGoldenCase {
 				{"the project directory cannot be written to", func() { w.chmod("demo", 0o555) }},
 				{".claude cannot be written to", func() { w.mkdir("demo/.claude"); w.chmod("demo/.claude", 0o555) }},
 				{"the project lock cannot be read", func() {
-					w.putMode("demo/.labdrian/procedural-skills.lock.json", "{}\n", 0o000)
+					w.putMode("demo/.trysm/procedural-skills.lock.json", "{}\n", 0o000)
 				}},
 				{"the directory of the project lock cannot be written to", func() {
-					w.put("demo/.labdrian/keep", "x\n")
-					w.chmod("demo/.labdrian", 0o555)
+					w.put("demo/.trysm/keep", "x\n")
+					w.chmod("demo/.trysm", 0o555)
 				}},
 			}
 			for _, sc := range scenarios {
@@ -196,7 +196,7 @@ func fsProjectCases() []registryGoldenCase {
 			w.run(w.registerArgs()...)
 			w.state("project")
 			w.chmod("project", 0o755)
-			w.putMode("project/.labdrian/procedural-skills.lock.json", "{}\n", 0o000)
+			w.putMode("project/.trysm/procedural-skills.lock.json", "{}\n", 0o000)
 			w.label("a lock that cannot be read")
 			w.run(w.registerArgs()...)
 			w.run("skills", "project-status", "--project-root", w.path("project"), "--registry", w.path("overlay/"+worldRegistry))

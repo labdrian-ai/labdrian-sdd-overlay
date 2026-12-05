@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -11,11 +10,12 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/skills"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/skills/skillsfs"
 )
 
 // proceduralLockReader is the adapter of the projection hook's port app.ProceduralSkillsReader (C23
-// M4 decision 5): it reads the procedural skills lock (skills.ProjectLockRelPath) at the root of the
-// worktree that holds the session's directory, and turns each procedural skill's targets into the
+// M4 decision 5): it reads the procedural skills lock of the worktree that holds the session's
+// directory, where that project keeps it (skillsfs.ProjectLocks), and turns each procedural skill's targets into the
 // absolute paths of its SKILL.md files. The skills the lock records as registry installs are not
 // procedural and are left out.
 //
@@ -30,17 +30,12 @@ func newProceduralLockReader() proceduralLockReader {
 	return proceduralLockReader{worktreeRoot: func(dir string) string { return newRepoLocator().Provenance(dir).WorktreeRoot }}
 }
 
-// proceduralLockFile is where the procedural skills lock is in the worktree rooted at root.
-func proceduralLockFile(root string) string {
-	return filepath.Join(root, filepath.FromSlash(skills.ProjectLockRelPath))
-}
-
 func (r proceduralLockReader) Load(dir string) projection.ProceduralSkills {
 	root := r.worktreeRoot(dir)
 	if root == "" {
 		return projection.ProceduralSkills{}
 	}
-	data, err := os.ReadFile(proceduralLockFile(root))
+	_, data, err := skillsfs.ProjectLocks{}.ReadLock(root)
 	if errors.Is(err, fs.ErrNotExist) {
 		return projection.ProceduralSkills{}
 	}
@@ -121,8 +116,11 @@ func (p processProject) ReadLock() presence.LockReading {
 }
 
 // withoutLockPath is a reason the reader gave with the path of the lock of the worktree rooted at root
-// written as the lock's place in the project (skills.ProjectLockRelPath), which says the same without
-// naming where the project is on this machine.
+// written as the lock's place in the project (skills.ProjectLockRelPath, or the former one), which
+// says the same without naming where the project is on this machine.
 func withoutLockPath(reason, root string) string {
-	return strings.ReplaceAll(reason, proceduralLockFile(root), skills.ProjectLockRelPath)
+	for _, rel := range []string{skills.ProjectLockRelPath, skills.LegacyProjectLockRelPath} {
+		reason = strings.ReplaceAll(reason, filepath.Join(root, filepath.FromSlash(rel)), rel)
+	}
+	return reason
 }

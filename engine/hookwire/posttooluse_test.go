@@ -215,11 +215,11 @@ func TestPostToolUseReplyIsAContextLineOrNothing(t *testing.T) {
 	if err != nil || out != nil {
 		t.Fatalf("empty reply = %q, %v; want nothing", out, err)
 	}
-	out, err = hookwire.PostToolUseReply{Context: "labdrian: not recorded <x>"}.Encode()
+	out, err = hookwire.PostToolUseReply{Context: "trysm: not recorded <x>"}.Encode()
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"labdrian: not recorded <x>"}}` + "\n"
+	want := `{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"trysm: not recorded <x>"}}` + "\n"
 	if string(out) != want {
 		t.Errorf("reply = %s, want %s", out, want)
 	}

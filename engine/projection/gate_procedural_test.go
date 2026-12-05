@@ -93,10 +93,10 @@ func argumentOf(f func() string) string {
 func TestGateDeniesAProceduralSkillThePlanExcludes(t *testing.T) {
 	sdd := loadedWorkflow("sdd", workflow.StatusRunning)
 	denied(t, "Skill", proceduralGate(sdd, skillCall("deploy-checks"), lockOf()),
-		`procedural skill "deploy-checks"`, `does not include source "procedural-skills"`, `profile "sdd"`, "workflow wf-1 of project proj-1", "labdrian workflow unbind")
+		`procedural skill "deploy-checks"`, `does not include source "procedural-skills"`, `profile "sdd"`, "workflow wf-1 of project proj-1", "trysm workflow unbind")
 	for _, path := range []string{claudeSkillFile, agentsSkillFile, "/work/repo/.claude/skills/./deploy-checks/SKILL.md", "/work/repo/.claude/skills/x/../deploy-checks/SKILL.md"} {
 		denied(t, "Read "+path, proceduralGate(sdd, readCall(path), lockOf()),
-			`SKILL.md of procedural skill "deploy-checks"`, `does not include source "procedural-skills"`, "labdrian workflow unbind")
+			`SKILL.md of procedural skill "deploy-checks"`, `does not include source "procedural-skills"`, "trysm workflow unbind")
 	}
 	denied(t, "another skill of the lock", proceduralGate(sdd, skillCall("release-notes"), lockOf()), `"release-notes"`)
 

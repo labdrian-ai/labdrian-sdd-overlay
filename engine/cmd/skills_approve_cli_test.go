@@ -82,7 +82,7 @@ func TestApproveTellsTheApprovalOfTheExactBytes(t *testing.T) {
 	if r.code() != 0 || r.stdout != want || r.stderr != "" {
 		t.Errorf("approve = exit %d, %q, %q, want %q", r.code(), r.stdout, r.stderr, want)
 	}
-	// The labdrian wrapper appends --registry and --manifest after every verb's own arguments;
+	// The trysm wrapper appends --registry and --manifest after every verb's own arguments;
 	// approve needs neither and does not choke on them. The registry only names the lock.
 	reg := filepath.Join(filepath.Dir(e.root), "skills.registry.yaml")
 	again := e.run(e.args("--registry", reg, "--manifest", "/unused/overlay.manifest"))

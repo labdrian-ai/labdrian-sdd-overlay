@@ -45,7 +45,7 @@ type Options struct {
 	// Cwd is the working directory the child sync runs in -- the project
 	// directory for session-end, the project root for archive.
 	Cwd string
-	// StateDir is the overlay state root (default ~/.labdrian-overlay,
+	// StateDir is the overlay state root (default ~/.trysm,
 	// resolved by the caller). The log lives at
 	// StateDir/logs/sync-trigger.log; the default longterm-mem binary path
 	// is StateDir/bin/longterm-mem.

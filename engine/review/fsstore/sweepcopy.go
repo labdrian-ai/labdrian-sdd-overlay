@@ -21,7 +21,7 @@ const copiesName = "review sweep copies"
 var errCopiesUnsupported = errors.New(copiesName + ": unsupported platform")
 
 // Copies is the adapter of the Copies port of review/app: the two copies a sweep runs its analyzers on and the lock that
-// guards them (own-rdd T6b3, S6 b), kept at <state home>/labdrian/review-sweep/<repo key>/ with the directories base and
+// guards them (own-rdd T6b3, S6 b), kept at <state home>/trysm/review-sweep/<repo key>/ with the directories base and
 // head and the file lock. The repo key is the first 16 hex characters of the sha256 of the root of the main working
 // tree, so the worktrees of one repository share one place. The paths are stable on purpose: a program that keys its cache
 // by path (staticcheck) finds its cache again at the next run. The directories are made 0700 and refused when one is a

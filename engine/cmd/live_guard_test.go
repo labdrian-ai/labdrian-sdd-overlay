@@ -17,7 +17,7 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("HOME", home)
-	os.Setenv("STATE_DIR", filepath.Join(home, ".labdrian-overlay"))
+	os.Setenv("STATE_DIR", filepath.Join(home, ".trysm"))
 	os.Unsetenv("OVERLAY_DIR")
 	// The SessionStart probe of source engram asks memorycard; a hook the tests start with this
 	// environment must never see the store of whoever runs them (the path is never created).

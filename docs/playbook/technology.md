@@ -7,7 +7,7 @@
 | `modernc.org/sqlite`, `modelcontextprotocol/go-sdk`, `pelletier/go-toml/v2` (longterm-mem) | v1.57.0, v1.7.0, v2.4.3 | Open |
 | staticcheck (`honnef.co/go/tools`, from `tools/lint`), deadcode (`golang.org/x/tools/cmd/deadcode`), shellcheck (CI) | v0.7.0, v0.48.0, unpinned | Open |
 | Claude Code with the plugin `playbook@playbook` (v5.x), read from the local directory `~/.local/share/playbook/plugins/playbook` (5.7.0 on 2026-12-02, while v5.8.3 is published) and updated when that directory is, never copied (audit-2026-12-01-3) | — | Open |
-| Bash CLI: `bin/labdrian-overlay`, `bin/overlay`, `bin/lib/*.sh` | — | Open |
+| Bash CLI: `bin/trysm` (`bin/labdrian-overlay` is a link to it, trysm-launch-3), `bin/overlay`, `bin/lib/*.sh` | — | Open |
 
 The architecture's reasons are in the ADRs under `docs/architecture/` and in [hexagonal-target.md](../architecture/hexagonal-target.md).
 

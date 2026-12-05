@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "a0a522916621c7289eac821d94a390c0e29ebf4a",
+    "head": "43e526c1ced35d6319c0f99ecb299a908e7cc017",
+    "diff_sha256": "ce61a6e6fd967759be7758d3f73a0a5031fb4fce3221abec2528b32f38055fb7",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "README.md",
+      "agents/builder.md",
+      "bin/labdrian-overlay",
+      "bin/lib/apply.sh",
+      "bin/lib/backups.sh",
+      "bin/lib/bootstrap.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/capture.sh",
+      "bin/lib/common.sh",
+      "bin/lib/deploy_state.sh",
+      "bin/lib/discovery_tools.sh",
+      "bin/lib/doctor.sh",
+      "bin/lib/engine_binary.sh",
+      "bin/lib/engine_verbs.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/locations.sh",
+      "bin/lib/longterm_mem.sh",
+      "bin/lib/manifest_routes.sh",
+      "bin/lib/release.sh",
+      "bin/lib/release_report.sh",
+      "bin/lib/restore.sh",
+      "bin/lib/self_update.sh",
+      "bin/lib/skill_registry.sh",
+      "bin/lib/status.sh",
+      "bin/lib/sync_check.sh",
+      "bin/lib/targets.sh",
+      "bin/lib/tool_runners.sh",
+      "bin/lib/tui.sh",
+      "bin/lib/usage.sh",
+      "bin/trysm",
+      "docs/architecture/adr-c23-m6-plan-instructions.md",
+      "docs/playbook/technology.md",
+      "engine/architecture_brand_test.go",
+      "engine/architecture_retired_classification_test.go",
+      "engine/brand/brand.go",
+      "engine/capability/declarations.go",
+      "engine/cmd/phase8_acceptance_test.go",
+      "engine/enginetest/enginetest.go",
+      "engine/overlaytest/overlaytest.go",
+      "engine/overlaytest/script.go",
+      "engine/shelltest/overlay_alias_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "risk-line",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "a0a522916621c7289eac821d94a390c0e29ebf4a",
+      "head": "43e526c1ced35d6319c0f99ecb299a908e7cc017",
+      "diff_sha256": "ce61a6e6fd967759be7758d3f73a0a5031fb4fce3221abec2528b32f38055fb7"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "README.md",
+        "agents/builder.md",
+        "bin/labdrian-overlay",
+        "bin/lib/apply.sh",
+        "bin/lib/backups.sh",
+        "bin/lib/bootstrap.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/capture.sh",
+        "bin/lib/common.sh",
+        "bin/lib/deploy_state.sh",
+        "bin/lib/discovery_tools.sh",
+        "bin/lib/doctor.sh",
+        "bin/lib/engine_binary.sh",
+        "bin/lib/engine_verbs.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/locations.sh",
+        "bin/lib/longterm_mem.sh",
+        "bin/lib/manifest_routes.sh",
+        "bin/lib/release.sh",
+        "bin/lib/release_report.sh",
+        "bin/lib/restore.sh",
+        "bin/lib/self_update.sh",
+        "bin/lib/skill_registry.sh",
+        "bin/lib/status.sh",
+        "bin/lib/sync_check.sh",
+        "bin/lib/targets.sh",
+        "bin/lib/tool_runners.sh",
+        "bin/lib/tui.sh",
+        "bin/lib/usage.sh",
+        "bin/trysm",
+        "docs/architecture/adr-c23-m6-plan-instructions.md",
+        "docs/playbook/technology.md",
+        "engine/architecture_brand_test.go",
+        "engine/architecture_retired_classification_test.go",
+        "engine/brand/brand.go",
+        "engine/capability/declarations.go",
+        "engine/cmd/phase8_acceptance_test.go",
+        "engine/enginetest/enginetest.go",
+        "engine/overlaytest/overlaytest.go",
+        "engine/overlaytest/script.go",
+        "engine/shelltest/overlay_alias_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/shelltest/overlay_alias_test.go:35-49",
+        "claim": "The same-output check runs trysm first and labdrian second in one shared home (env built once per subtest). The runs are therefore not independent. If a verb such as 'skills list' or 'status-hooks' first has to build or place the engine binary under $HOME/.claude/bin, or writes any other state into the home, then only the trysm run prints the build/provisioning lines. The labdrian run finds that state already there. The outputs then differ even though the alias is correct, so the test can fail or flake. The order also hides a case where the legacy path would itself print something different on a fresh home. Each run should get its own identical fresh home, or the binary should be provisioned before either run.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/overlay_alias_test.go:37-45"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/labdrian-overlay:1",
+        "claim": "The legacy entry point is now a git symlink whose content is 'trysm'. On a checkout without symlink support (core.symlinks=false, Windows/Git Bash, or some archive or packaging paths), it becomes a regular file whose only content is the text 'trysm'. Executing it, or following an older install-alias link (~/.local/bin/labdrian -> bin/labdrian-overlay) into it, no longer runs the script. The one-version alias promised by trysm-launch-3 then breaks for that installation. Before this change it was a real executable script. No test covers a non-symlink checkout.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/labdrian-overlay:1"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/brand/brand.go:9-11",
+        "claim": "brand.Name changes from 'labdrian' to 'trysm', and its doc says it also begins the engine's temporary files. Every engine consumer of brand.Name changes with it, and the diff does not show those consumers. If any of them persists or matches on the name (temp-file cleanup globs, ownership markers or lock or state names written into the home or settings by an older version), artifacts left by an earlier install would no longer be recognized. This would happen outside the explicit migration that trysm-launch-21 requires. This cannot be confirmed from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/brand/brand.go:9-11"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/brand.sh:13-14",
+        "claim": "BRAND_SCRIPT_NAME is removed from brand.sh, and the diff only rewrites its reader in tui.sh. The script runs under set -u, and the brand scan forces every script-name reference through this variable. Any other module that still expands $BRAND_SCRIPT_NAME (for example in hook wiring or help text) would abort with 'unbound variable' when that verb runs. The diff does not show that no other reader remains.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/brand.sh:13-14",
+          "bin/lib/tui.sh:33"
+        ]
+      }
+    ],
+    "evidence": [
+      "bin/labdrian-overlay changes from a 108-line executable script to a symlink with target 'trysm'; bin/trysm holds the identical content, and its symlink-resolving loop makes SCRIPT_DIR the real bin/ through a two-hop link chain.",
+      "bin/lib/tui.sh install-alias now links $OVERLAY_DIR/bin/$BRAND_NAME (trysm); a legacy ~/.local/bin/labdrian -> bin/labdrian-overlay link still resolves through the new symlink.",
+      "engine/brand/brand.go replaces ScriptName and TitleName with LegacyName, LegacyScriptName and OutputStyleTitle; approve_guard.go accepts trysm, labdrian, labdrian-overlay and gentle-ai-overlay.",
+      "engine/shelltest/overlay_alias_test.go compares trysm and labdrian runs that share one env/home per subtest, with the trysm run executed first.",
+      "The data directory name stays .labdrian-overlay in this commit; per the commit message the migration and the golden files are handled by other commits."
+    ]
+  }
+}

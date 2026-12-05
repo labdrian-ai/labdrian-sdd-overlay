@@ -11,7 +11,7 @@ func TestDefaultRootsAreUnderTheHome(t *testing.T) {
 	cfg := core.Config{Home: "/home/x"}
 	for name, c := range map[string]struct{ got, want string }{
 		"claude": {cfg.DefaultClaudeRoot(), "/home/x/.claude"},
-		"state":  {cfg.DefaultStateDir(), "/home/x/.labdrian-overlay"},
+		"state":  {cfg.DefaultStateDir(), "/home/x/.trysm"},
 		// A sibling of ~/.claude, not a file inside it.
 		"claude MCP registry": {cfg.DefaultClaudeMCPConfig(), "/home/x/.claude.json"},
 	} {

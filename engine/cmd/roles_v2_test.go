@@ -23,7 +23,7 @@ func rolesV2HandoffJSON(seq int, prevSHA, from, to, directive string) string {
 
 func rolesChainFiles(t *testing.T) []string {
 	t.Helper()
-	files, err := filepath.Glob(filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "role-chains", "proj-1", "goal-1", "chain-1", "*.json"))
+	files, err := filepath.Glob(filepath.Join(os.Getenv("XDG_STATE_HOME"), "trysm", "role-chains", "proj-1", "goal-1", "chain-1", "*.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

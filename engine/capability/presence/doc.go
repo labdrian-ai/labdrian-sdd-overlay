@@ -32,13 +32,14 @@
 // Where the signals come from:
 //
 //   - memory:engram: <home>/.engram/engram.db, the database Engram keeps by default.
-//   - memory:longterm-mem: <home>/.labdrian-overlay/longterm-mem-registration.json.
+//   - memory:longterm-mem: <home>/.trysm/longterm-mem-registration.json.
 //     The name and the directory are the convention of engine/runtime
 //     (longtermMemRegistrationFile and DefaultLongtermMemStateDir), copied here
 //     because engine/runtime must not be imported by Phase 7 code. A registration
 //     recorded under a --state-dir other than the default is not seen.
 //   - memory:procedural-skills: the project's own lock,
-//     <project root>/.labdrian/procedural-skills.lock.json, asked of the project
+//     <project root>/.trysm/procedural-skills.lock.json (or under .labdrian/ in
+//     a project that keeps it there), asked of the project
 //     through ProjectContext (the skills directories under Home hold every kind of
 //     skill, not procedural ones). Available when the lock is there and valid;
 //     unavailable when the project is unknown, when it has no lock, and when the lock

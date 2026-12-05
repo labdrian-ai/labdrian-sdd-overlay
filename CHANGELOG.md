@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- The command is `trysm`, the script `bin/trysm` (trysm-launch U4a). For one version `labdrian` keeps working as an alias, both the link an earlier `install-alias` made and the path `bin/labdrian-overlay`, and `LABDRIAN_*` variables are still read.
+- The data directory is `~/.trysm` (it was `~/.labdrian-overlay`) and the state directory `$XDG_STATE_HOME/trysm`: the first command after the update moves each once and leaves the old path linked to it. Run `trysm longterm-mem install` to write the new path into the MCP entry.
+- The owner rules block of `CLAUDE.md` is written between `trysm:owner-rules` markers; the next install or update rewrites an existing block.
+- A project that keeps its procedural skills lock in `.labdrian/` goes on keeping it there; a new one is `.trysm/procedural-skills.lock.json`, and a new procedural skill is authored `trysm procedural`.
+
 ### Removed
 
 - The foreman, shaper, estimator, prototyper, polisher, delivery and classifier roles are retired (playbook-v5-convergence-8, -22). `engine/roles` keeps builder, sweeper (optional), reviewer and verifier (terminal; the reviewer may send the work back to the builder), and a role chain starts at the builder. `labdrian workflow open` no longer appends the shaper and estimator hops: it creates the workflow over an empty chain. `labdrian review record --role polisher`, the polisher records and the polisher step of `review check` and the stop hook are gone. `engine/shaper` and its clearance guard are gone (a merge prunes the guard from an older `settings.json`). The older entries below name these roles because they describe what shipped then.

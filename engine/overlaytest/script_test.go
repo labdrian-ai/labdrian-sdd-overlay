@@ -13,7 +13,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
-// entryWith is an entry point that lists the modules the way bin/labdrian-overlay does: one name to a line
+// entryWith is an entry point that lists the modules the way bin/trysm does: one name to a line
 // in the array the loader walks.
 func entryWith(modules ...string) string {
 	return "#!/usr/bin/env bash\nset -euo pipefail\n\n_modules=(\n  " + strings.Join(modules, "\n  ") + "\n)\nfor _module in \"${_modules[@]}\"; do :; done\n"
@@ -24,7 +24,7 @@ func entryWith(modules ...string) string {
 func fakeScript(t *testing.T, entry string, modules map[string]string) string {
 	t.Helper()
 	bin := filepath.Join(t.TempDir(), "bin")
-	script := filepath.Join(bin, "labdrian-overlay")
+	script := filepath.Join(bin, "trysm")
 	if err := os.MkdirAll(overlaytest.LibDir(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -129,10 +129,10 @@ func TestCopyScriptOfCopiesTheEntryPointAndEveryModuleItListsWithTheirModes(t *t
 
 	copied := overlaytest.CopyScriptOf(t, src, root)
 
-	if want := filepath.Join(root, "bin", "labdrian-overlay"); copied != want {
+	if want := filepath.Join(root, "bin", "trysm"); copied != want {
 		t.Fatalf("CopyScriptOf = %s, want %s: the entry point under bin/ of the root it was given", copied, want)
 	}
-	for _, rel := range []string{"labdrian-overlay", "lib/one.sh", "lib/two.sh"} {
+	for _, rel := range []string{"trysm", "lib/one.sh", "lib/two.sh"} {
 		want, errA := os.ReadFile(filepath.Join(filepath.Dir(src), rel))
 		got, errB := os.ReadFile(filepath.Join(filepath.Dir(copied), rel))
 		if errA != nil || errB != nil || string(want) != string(got) {

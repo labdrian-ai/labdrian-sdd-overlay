@@ -10,7 +10,7 @@ import (
 // workflowLog is the text of the log of workflow wf of project under the state home the test set.
 func workflowLog(t *testing.T, project, wf string) (string, bool) {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "workflows", project, wf+".jsonl"))
+	raw, err := os.ReadFile(filepath.Join(os.Getenv("XDG_STATE_HOME"), "trysm", "workflows", project, wf+".jsonl"))
 	if os.IsNotExist(err) {
 		return "", false
 	}

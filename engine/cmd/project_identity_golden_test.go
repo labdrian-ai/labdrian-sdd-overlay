@@ -120,7 +120,7 @@ func projectIdentityCases() []registryGoldenCase {
 			w.label("a repository named demo whose origin is github.com/acme/demo: the skill admitted to the origin")
 			w.runIn("demo", w.identityArgs("install")...)
 			w.tree("demo")
-			w.show("demo/.labdrian/procedural-skills.lock.json")
+			w.show("demo/.trysm/procedural-skills.lock.json")
 		}},
 		{"install-names-the-project-by-its-directory-in-a-repository-with-no-origin", func(w *registryWorld) {
 			w.identityWorld()
@@ -186,10 +186,10 @@ func projectIdentityCases() []registryGoldenCase {
 			w.identityWorld()
 			w.repository("demo", origin)
 			w.runIn("demo", w.identityArgs("install")...)
-			w.remove("demo/.labdrian/procedural-skills.lock.json")
+			w.remove("demo/.trysm/procedural-skills.lock.json")
 			w.label("a repository named demo with its files in place and no lock")
 			w.runIn("demo", w.identityArgs("adopt")...)
-			w.show("demo/.labdrian/procedural-skills.lock.json")
+			w.show("demo/.trysm/procedural-skills.lock.json")
 			w.label("adopt with the id of a project the files do not belong to")
 			w.runIn("demo", w.identityArgs("adopt", "--project-id", "chosen")...)
 			w.label("a renamed checkout of the same origin is the same project: adopt asks for its skill, which is not installed there")
@@ -208,7 +208,7 @@ func projectIdentityCases() []registryGoldenCase {
 			w.label("adopt of a skill that is exactly the source records it")
 			w.put("demo/.claude/skills/by-directory/SKILL.md", w.read("overlay/skills/by-directory/SKILL.md"))
 			w.runIn("demo", w.identityArgs("adopt")...)
-			w.show("demo/.labdrian/procedural-skills.lock.json")
+			w.show("demo/.trysm/procedural-skills.lock.json")
 			w.label("adopt of a skill installed and then changed in the source names the id to install under")
 			w.put("overlay/skills/by-directory/SKILL.md", w.read("overlay/skills/by-directory/SKILL.md")+"\nA new line in the source.\n")
 			w.runIn("demo", w.identityArgs("adopt")...)
@@ -282,12 +282,12 @@ func projectIdentityCases() []registryGoldenCase {
 			w.put("drafts/tidy/SKILL.md", goldenProjectDraft("tidy-worktree"))
 			w.label("a repository with an origin: the lock records the draft and no id of the project")
 			w.run(w.registerArgs()...)
-			w.show("project/.labdrian/procedural-skills.lock.json")
+			w.show("project/.trysm/procedural-skills.lock.json")
 			w.run("skills", "project-status", "--project-root", w.path("project"), "--registry", w.path("overlay/"+worldRegistry))
 			w.put("drafts/revised/SKILL.md", strings.Replace(goldenProjectDraft("tidy-worktree"), "handed over clean.", "handed over clean and reviewed.", 1))
 			w.run("skills", "project-revise", "--project-root", w.path("project"), "--candidate", goldenCandidate, "--registry", w.path("overlay/"+worldRegistry), w.path("drafts/revised/SKILL.md"))
 			w.run("skills", "project-retire", "--project-root", w.path("project"), "--registry", w.path("overlay/"+worldRegistry), "--reason", "not needed any more", "tidy-worktree")
-			w.show("project/.labdrian/procedural-skills.lock.json")
+			w.show("project/.trysm/procedural-skills.lock.json")
 		}},
 	}
 }

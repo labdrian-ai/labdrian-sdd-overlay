@@ -54,6 +54,8 @@ func run(p process, d deps, args []string) {
 		runWorkflow(p, d, rest)
 	case "projection":
 		runProjection(p, d, rest)
+	case migrateHomeCommand:
+		runMigrateHome(p, d, rest)
 	case "codegraph-prompt-hook":
 		runCodegraphPromptHook(p, execrunner.New().WithMaxOutput(codegraphHookMaxOutput), rest)
 	default:

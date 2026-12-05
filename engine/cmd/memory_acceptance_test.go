@@ -74,7 +74,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	}
 	check(t, "bind", bound, fmt.Sprintf("{\n  \"classification\": \"owned\",\n  \"binding\": {\n    \"version\": 1,\n    \"repo_key\": %q,\n    \"project_id\": \"proj-1\",\n    \"workflow_id\": \"wf-1\",\n    \"bound_at\": %q\n  }\n}\n", wantRepoKey(t, filepath.Join(w.repo, ".git")), binding.Binding.BoundAt))
 
-	const block = "labdrian memory instructions (workflow wf-1, scope project):\n" +
+	const block = "trysm memory instructions (workflow wf-1, scope project):\n" +
 		"- Read memory only from: engram. A read from any other source is denied.\n" +
 		"- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.\n" +
 		"- Engram and memorycard reads (mem_search, mem_context) name project \"proj-1\".\n" +
@@ -110,7 +110,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	denied := func(t *testing.T) {
 		t.Helper()
 		before := w.stateSnapshot()
-		reason := "labdrian: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"longterm-mem\", so this longterm-mem get is denied. Stop following this workflow with 'labdrian workflow unbind' to read it."
+		reason := "trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"longterm-mem\", so this longterm-mem get is denied. Stop following this workflow with 'trysm workflow unbind' to read it."
 		check(t, "excluded source", w.toolHook(w.repo, "mcp__longterm-mem__get", map[string]any{"id": "obs-1"}),
 			`{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":`+strconv.Quote(reason)+"}}\n")
 		unchanged(t, before)
@@ -212,7 +212,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 		withStore(t)
 		check(t, "available SessionStart", w.engine(w.dir, sessionStartInput(t, w.repo, "resume"), "projection", "hook", "--event", "SessionStart"), sessionOutput(block))
 		args, err := os.ReadFile(marker)
-		if want := "list --topic-prefix labdrian/session-probe/ --project labdrian-session-probe\n"; err != nil || string(args) != want {
+		if want := "list --topic-prefix trysm/session-probe/ --project trysm-session-probe\n"; err != nil || string(args) != want {
 			t.Fatalf("session probe args %q, %v, want %q", args, err, want)
 		}
 		unchanged(t, before)

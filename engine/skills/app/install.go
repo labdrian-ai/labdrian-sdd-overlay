@@ -186,7 +186,7 @@ func runPlanned(verb string, plan func(skills.InstallInput) (skills.InstallPlan,
 	}
 
 	// The lock is optional: the first install in a project creates it.
-	lockData, lockExists, err := readOptionalProjectLock(p.Locks, root)
+	lockRel, lockData, lockExists, err := readOptionalProjectLock(p.Locks, root)
 	if err != nil {
 		return res, err
 	}
@@ -195,6 +195,7 @@ func runPlanned(verb string, plan func(skills.InstallInput) (skills.InstallPlan,
 		ProjectRoot: root,
 		ProjectID:   projectID,
 		Skills:      sources,
+		LockRel:     lockRel,
 		LockData:    lockData,
 		LockExists:  lockExists,
 		ReadFile:    p.Files,

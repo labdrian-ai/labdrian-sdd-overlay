@@ -48,6 +48,8 @@ type InstallInput struct {
 	Skills     []InstallSkill
 	LockData   []byte
 	LockExists bool
+	// LockRel is where the project keeps its lock (ProjectLockStore); empty is ProjectLockRelPath.
+	LockRel string
 	// Verb names the verb in the refusals: "install", which is the default, or
 	// "adopt".
 	Verb string
@@ -125,7 +127,7 @@ func newPlanContext(in InstallInput) (*planContext, []string) {
 	if in.LockExists {
 		parsed, err := ParseProjectLock(in.LockData)
 		if err != nil {
-			return nil, []string{fmt.Sprintf("skills %s: the project lock %s cannot be read, so nothing was changed and the lock was left as it is: %v", verb, ProjectLockRelPath, err)}
+			return nil, []string{fmt.Sprintf("skills %s: the project lock %s cannot be read, so nothing was changed and the lock was left as it is: %v", verb, lockPlace(in.LockRel), err)}
 		}
 		c.lock = parsed
 	}
@@ -186,11 +188,12 @@ func (c *planContext) lockWrite(installs []ProjectInstallEntry) (ProjectWrite, [
 	if err != nil {
 		return ProjectWrite{}, []string{fmt.Sprintf("skills %s: %v", verb, err)}
 	}
-	lockAbs, _, err := c.guard.destination(ProjectLockRelPath)
+	rel := lockPlace(c.in.LockRel)
+	lockAbs, _, err := c.guard.destination(rel)
 	if err != nil {
-		return ProjectWrite{}, []string{fmt.Sprintf("skills %s: destination %s: %v", verb, ProjectLockRelPath, err)}
+		return ProjectWrite{}, []string{fmt.Sprintf("skills %s: destination %s: %v", verb, rel, err)}
 	}
-	w := ProjectWrite{Rel: ProjectLockRelPath, Abs: lockAbs, Data: lockData, Mode: ProjectFileMode}
+	w := ProjectWrite{Rel: rel, Abs: lockAbs, Data: lockData, Mode: ProjectFileMode}
 	if c.in.LockExists {
 		w.Backup = cloneProjectBytes(c.in.LockData)
 	}

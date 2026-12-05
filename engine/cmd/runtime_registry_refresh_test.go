@@ -36,7 +36,7 @@ func TestAnInstallWithoutTheRegistryRefreshHookIsPartialAndUpdateRepairsIt(t *te
 	dropRegistryRefresh(t, settingsPath)
 
 	code, out, errText := run("status")
-	if code != 1 || !strings.Contains(out, "[claude] status: partial") || !strings.Contains(out, "labdrian install-hooks") || errText != "" {
+	if code != 1 || !strings.Contains(out, "[claude] status: partial") || !strings.Contains(out, "trysm install-hooks") || errText != "" {
 		t.Errorf("status without the entry = %d stdout=%q stderr=%q, want partial naming install-hooks and exit 1", code, out, errText)
 	}
 	if code, out, errText := run("update"); code != 0 {

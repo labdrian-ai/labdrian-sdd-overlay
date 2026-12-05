@@ -224,7 +224,7 @@ func TestInstallTellsAProjectLockThatCannotBeReadAndWritesNothing(t *testing.T) 
 	}
 	before := w.tree()
 	r := w.run(skillsInstall, w.deps(noopOverlayLocker{}), w.args("install")...)
-	if r.code() != 1 || r.stdout != "" || !strings.HasPrefix(r.stderr, `error: reading project lock ".labdrian/procedural-skills.lock.json": `) {
+	if r.code() != 1 || r.stdout != "" || !strings.HasPrefix(r.stderr, `error: reading project lock ".trysm/procedural-skills.lock.json": `) {
 		t.Errorf("exit %d, stdout %q, stderr %q", r.code(), r.stdout, r.stderr)
 	}
 	if !reflect.DeepEqual(before, w.tree()) {
@@ -662,7 +662,7 @@ type checkedProjectLocks struct {
 	check func(string)
 }
 
-func (c checkedProjectLocks) ReadLock(root string) ([]byte, error) {
+func (c checkedProjectLocks) ReadLock(root string) (string, []byte, error) {
 	c.check("project lock " + root)
 	return c.ProjectLockStore.ReadLock(root)
 }
@@ -735,8 +735,9 @@ type parkedLocks struct {
 	gate *readGate
 }
 
-func (g parkedLocks) ReadLock(root string) ([]byte, error) {
-	return g.gate.readFile(skills.ProjectLockPath(root))
+func (g parkedLocks) ReadLock(root string) (string, []byte, error) {
+	data, err := g.gate.readFile(skills.ProjectLockPath(root))
+	return skills.ProjectLockRelPath, data, err
 }
 
 // parkedRegistries is a registry repository whose first load of a path parks, as readGate says.

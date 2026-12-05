@@ -11,8 +11,8 @@ installed: by-origin
 .claude/skills/by-origin/
 .claude/skills/by-origin/SKILL.md
 .git
-.labdrian/
-.labdrian/procedural-skills.lock.json
+.trysm/
+.trysm/procedural-skills.lock.json
 
 # and with --project-id demo it is the project named demo
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills --project-id demo (in feature-x)
@@ -29,6 +29,6 @@ installed: by-directory
 .claude/skills/by-origin/
 .claude/skills/by-origin/SKILL.md
 .git
-.labdrian/
-.labdrian/procedural-skills.lock.json
+.trysm/
+.trysm/procedural-skills.lock.json
 

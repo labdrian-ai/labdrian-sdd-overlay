@@ -55,7 +55,7 @@ func engramRead(project string, all bool) projection.QueryArguments {
 
 func warned(t *testing.T, label string, got projection.GateResult, wantIn ...string) {
 	t.Helper()
-	if got.Deny || got.Reason != "" || got.Warning == "" || strings.ContainsAny(got.Warning, "\n\r") || !strings.HasPrefix(got.Warning, "labdrian:") {
+	if got.Deny || got.Reason != "" || got.Warning == "" || strings.ContainsAny(got.Warning, "\n\r") || !strings.HasPrefix(got.Warning, "trysm:") {
 		t.Fatalf("%s: Gate() = %+v, want an allow with a one-line warning", label, got)
 	}
 	for _, want := range wantIn {
@@ -117,7 +117,7 @@ func TestGateRecognizesTheMemoryReadsByTheirNamesAndNothingLooser(t *testing.T) 
 			}
 			got := gate(loadedWorkflow("standalone-minimal", workflow.StatusRunning), tool.name, named("proj-1"))
 			if tool.read {
-				denied(t, tool.name, got, "standalone-minimal", "permits no project", "labdrian workflow unbind")
+				denied(t, tool.name, got, "standalone-minimal", "permits no project", "trysm workflow unbind")
 			} else {
 				allowed(t, tool.name, got)
 			}
@@ -134,7 +134,7 @@ func TestGateDeniesAReadOfASourceThePlanExcludes(t *testing.T) {
 	sdd := engramWorkflow("sdd")
 	for _, tool := range longtermReads {
 		denied(t, "sdd/"+tool, gate(sdd, tool, named(engramIdentity)),
-			`does not include source "longterm-mem"`, `profile "sdd"`, "workflow wf-1 of project proj-1", "labdrian workflow unbind")
+			`does not include source "longterm-mem"`, `profile "sdd"`, "workflow wf-1 of project proj-1", "trysm workflow unbind")
 	}
 	for _, tool := range engramProjectReads {
 		allowed(t, "sdd/"+tool, gate(sdd, tool, engramRead(engramNameOfProject, false)))
@@ -152,7 +152,7 @@ func TestGateDeniesAReadOfASourceThePlanExcludes(t *testing.T) {
 	onlyLongterm.State.ProjectIdentity = engramIdentity
 	for _, tool := range append(append([]string{}, engramProjectReads...), engramIDReads...) {
 		denied(t, "narrowed/"+tool, gate(onlyLongterm, tool, engramRead(engramNameOfProject, false)),
-			`does not include source "engram"`, `profile "odd"`, "Engram read", "labdrian workflow unbind")
+			`does not include source "engram"`, `profile "odd"`, "Engram read", "trysm workflow unbind")
 	}
 	allowed(t, "narrowed/query", gate(onlyLongterm, queryTool, named(engramIdentity)))
 	allowed(t, "narrowed/get", gate(onlyLongterm, getTool, unnamed))
@@ -163,7 +163,7 @@ func TestGateDeniesAReadOfASourceThePlanExcludes(t *testing.T) {
 func TestGateDeniesEveryMemoryReadWhenThePlanHasNoProject(t *testing.T) {
 	w := loadedWorkflow("standalone-minimal", workflow.StatusRunning)
 	for _, tool := range append(append(append([]string{}, longtermReads...), engramProjectReads...), engramIDReads...) {
-		denied(t, tool, gate(w, tool, engramRead("proj-1", false)), "standalone-minimal", "permits no project", "(scope none)", "labdrian workflow unbind")
+		denied(t, tool, gate(w, tool, engramRead("proj-1", false)), "standalone-minimal", "permits no project", "(scope none)", "trysm workflow unbind")
 	}
 	denied(t, "Engram wording", gate(w, searchTool, unnamed), "every Engram read is denied")
 	denied(t, "get wording", gate(w, getTool, unnamed), "every longterm-mem get is denied")
@@ -215,13 +215,13 @@ func TestGateComparesTheProjectOfAnEngramReadWithTheEngramNameOfTheIdentity(t *t
 		t.Run(tool, func(t *testing.T) {
 			allowed(t, "the Engram name", gate(w, tool, engramRead(engramNameOfProject, false)))
 			denied(t, "the identity itself", gate(w, tool, engramRead(engramIdentity, false)),
-				`asks for project "github.com/acme/proj-1"`, `permits only project "proj-1"`, `Name project "proj-1"`, "labdrian workflow unbind")
+				`asks for project "github.com/acme/proj-1"`, `permits only project "proj-1"`, `Name project "proj-1"`, "trysm workflow unbind")
 			denied(t, "another project", gate(w, tool, engramRead("other", false)), `"other"`, `"proj-1"`, "Engram read")
 			denied(t, "a case difference", gate(w, tool, engramRead("PROJ-1", false)), `"PROJ-1"`)
 			denied(t, "no project", gate(w, tool, engramRead("", false)),
-				"names no project", "missing, not a string, or empty", `"proj-1"`, "labdrian workflow unbind")
+				"names no project", "missing, not a string, or empty", `"proj-1"`, "trysm workflow unbind")
 			denied(t, "every project", gate(w, tool, engramRead(engramNameOfProject, true)),
-				"every project", "all_projects", `"proj-1"`, "labdrian workflow unbind")
+				"every project", "all_projects", `"proj-1"`, "trysm workflow unbind")
 			denied(t, "every project and none named", gate(w, tool, engramRead("", true)), "all_projects")
 			warned(t, "arguments that are not named", gate(w, tool, unnamed), "Engram read", "not a JSON object", "not checked")
 		})

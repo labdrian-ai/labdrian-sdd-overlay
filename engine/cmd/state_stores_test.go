@@ -37,7 +37,7 @@ func TestNewWorkflowStoreResolvesTheStateHomeFromTheEnvironment(t *testing.T) {
 	// shows the store looked under the state home it was given.
 	lands := func(t *testing.T, stateHome string) {
 		t.Helper()
-		logPath := filepath.Join(stateHome, "labdrian", "workflows", "proj-1", "wf-1.jsonl")
+		logPath := filepath.Join(stateHome, "trysm", "workflows", "proj-1", "wf-1.jsonl")
 		writeFixtureFile(t, logPath, "hand-written notes\n")
 		store, err := newWorkflowStore()
 		if err != nil {
@@ -84,7 +84,7 @@ func TestNewRoleChainStoreResolvesTheStateHomeFromTheEnvironment(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Append() = %v, want nil", err)
 		}
-		want := filepath.Join(stateHome, "labdrian", "role-chains", "proj-1", "goal-1", "chain-1", "000001.json")
+		want := filepath.Join(stateHome, "trysm", "role-chains", "proj-1", "goal-1", "chain-1", "000001.json")
 		if path != want {
 			t.Fatalf("Append() path = %q, want %q", path, want)
 		}

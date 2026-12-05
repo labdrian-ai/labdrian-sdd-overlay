@@ -74,7 +74,7 @@ func mode(t *testing.T, path string) fs.FileMode {
 func TestEnsureDirsCreatesTheChainPrivately(t *testing.T) {
 	skipUnlessSupported(t)
 	home := filepath.Join(t.TempDir(), "not", "yet", "state")
-	parts := []string{home, "labdrian", "workflows", "proj"}
+	parts := []string{home, "trysm", "workflows", "proj"}
 
 	if err := EnsureDirs(parts); err != nil {
 		t.Fatal(err)
@@ -99,7 +99,7 @@ func TestEnsureDirsCreatesTheChainPrivately(t *testing.T) {
 func TestEnsureDirsLeavesExistingDirectoriesAlone(t *testing.T) {
 	skipUnlessSupported(t)
 	home := t.TempDir()
-	existing := filepath.Join(home, "labdrian")
+	existing := filepath.Join(home, "trysm")
 	if err := os.Mkdir(existing, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +107,7 @@ func TestEnsureDirsLeavesExistingDirectoriesAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := EnsureDirs([]string{home, "labdrian", "bindings"}); err != nil {
+	if err := EnsureDirs([]string{home, "trysm", "bindings"}); err != nil {
 		t.Fatal(err)
 	}
 	if got := mode(t, existing).Perm(); got != 0o755 {
@@ -120,10 +120,10 @@ func TestEnsureDirsRefusesASymlinkedOrNonDirectoryComponent(t *testing.T) {
 	t.Run("symlinked component", func(t *testing.T) {
 		home := t.TempDir()
 		elsewhere := t.TempDir()
-		if err := os.Symlink(elsewhere, filepath.Join(home, "labdrian")); err != nil {
+		if err := os.Symlink(elsewhere, filepath.Join(home, "trysm")); err != nil {
 			t.Fatal(err)
 		}
-		err := EnsureDirs([]string{home, "labdrian", "workflows"})
+		err := EnsureDirs([]string{home, "trysm", "workflows"})
 		if !errors.Is(err, ErrSymlink) || !strings.Contains(err.Error(), "refusing symlinked store component") {
 			t.Fatalf("error = %v, want ErrSymlink naming the component", err)
 		}
@@ -133,10 +133,10 @@ func TestEnsureDirsRefusesASymlinkedOrNonDirectoryComponent(t *testing.T) {
 	})
 	t.Run("a file in the way", func(t *testing.T) {
 		home := t.TempDir()
-		if err := os.WriteFile(filepath.Join(home, "labdrian"), nil, 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(home, "trysm"), nil, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		err := EnsureDirs([]string{home, "labdrian"})
+		err := EnsureDirs([]string{home, "trysm"})
 		if !errors.Is(err, ErrNotDir) || !strings.Contains(err.Error(), "is not a directory") {
 			t.Fatalf("error = %v, want ErrNotDir", err)
 		}
@@ -146,7 +146,7 @@ func TestEnsureDirsRefusesASymlinkedOrNonDirectoryComponent(t *testing.T) {
 		if err := os.WriteFile(file, nil, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		err := EnsureDirs([]string{file, "labdrian"})
+		err := EnsureDirs([]string{file, "trysm"})
 		if err == nil || !strings.Contains(err.Error(), "state home") || !strings.Contains(err.Error(), "is not a directory") {
 			t.Fatalf("error = %v, want a refusal naming the state home", err)
 		}
@@ -162,13 +162,13 @@ func TestTheStateHomeItselfMayBeASymlink(t *testing.T) {
 	if err := os.Symlink(real, link); err != nil {
 		t.Fatal(err)
 	}
-	if err := EnsureDirs([]string{link, "labdrian"}); err != nil {
+	if err := EnsureDirs([]string{link, "trysm"}); err != nil {
 		t.Fatalf("EnsureDirs under a symlinked state home: %v", err)
 	}
-	if err := CheckDirs([]string{link, "labdrian"}); err != nil {
+	if err := CheckDirs([]string{link, "trysm"}); err != nil {
 		t.Fatalf("CheckDirs under a symlinked state home: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(real, "labdrian")); err != nil {
+	if _, err := os.Stat(filepath.Join(real, "trysm")); err != nil {
 		t.Errorf("the component was not created behind the link: %v", err)
 	}
 }
@@ -195,7 +195,7 @@ func TestEnsureDirsAndCheckDirsRefuseAnEmptyChain(t *testing.T) {
 func TestCheckDirsReadsAndNeverCreates(t *testing.T) {
 	skipUnlessSupported(t)
 	home := t.TempDir()
-	parts := []string{home, "labdrian", "bindings"}
+	parts := []string{home, "trysm", "bindings"}
 
 	if err := CheckDirs(parts); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("CheckDirs on an empty home = %v, want fs.ErrNotExist (absent)", err)
@@ -215,18 +215,18 @@ func TestCheckDirsReadsAndNeverCreates(t *testing.T) {
 func TestCheckDirsRefusesASymlinkedOrNonDirectoryComponent(t *testing.T) {
 	skipUnlessSupported(t)
 	home := t.TempDir()
-	if err := os.Symlink(t.TempDir(), filepath.Join(home, "labdrian")); err != nil {
+	if err := os.Symlink(t.TempDir(), filepath.Join(home, "trysm")); err != nil {
 		t.Fatal(err)
 	}
-	if err := CheckDirs([]string{home, "labdrian", "bindings"}); !errors.Is(err, ErrSymlink) {
+	if err := CheckDirs([]string{home, "trysm", "bindings"}); !errors.Is(err, ErrSymlink) {
 		t.Errorf("symlinked component: error = %v, want ErrSymlink", err)
 	}
 
 	other := t.TempDir()
-	if err := os.WriteFile(filepath.Join(other, "labdrian"), nil, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(other, "trysm"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := CheckDirs([]string{other, "labdrian"}); !errors.Is(err, ErrNotDir) {
+	if err := CheckDirs([]string{other, "trysm"}); !errors.Is(err, ErrNotDir) {
 		t.Errorf("file component: error = %v, want ErrNotDir", err)
 	}
 }

@@ -5,7 +5,7 @@
 # The commands that are a forward to a verb of the engine: skills, roles, review,
 # memory, workflow and gadu-generate.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # cmd_skills forwards to the engine binary's `skills` subcommand.
@@ -68,7 +68,7 @@ cmd_memory() {
 
 # cmd_workflow forwards `labdrian workflow <verb>` to the engine unchanged.
 # The Phase 6 standalone workflow lifecycle is local bookkeeping under
-# $XDG_STATE_HOME/labdrian/workflows/; no verb requires Gentle AI,
+# $XDG_STATE_HOME/trysm/workflows/; no verb requires Gentle AI,
 # a runtime, memory, or auth, and no verb executes a workflow step or check
 # (that is Phase 7).
 cmd_workflow() {

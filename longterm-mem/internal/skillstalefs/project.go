@@ -5,7 +5,9 @@
 package skillstalefs
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -40,9 +42,22 @@ func OpenProject(root string, evidence staleness.RepoEvidence) (Project, error) 
 	return Project{root: root, evidence: evidence}, nil
 }
 
-// ReadLock reads the project lock. The error is the file system's own, naming the path it tried.
-func (p Project) ReadLock() ([]byte, error) {
-	return os.ReadFile(filepath.Join(p.root, skillstale.ProjectLockRelPath))
+// ReadLock reads the project lock where the project keeps it. The error of a read is the file system's own,
+// naming the path it tried.
+func (p Project) ReadLock() (string, []byte, error) {
+	rel, err := skillstale.LocateProjectLock(p.holds(skillstale.ProjectLockRelPath), p.holds(skillstale.LegacyProjectLockRelPath))
+	if err != nil {
+		return rel, nil, err
+	}
+	data, err := os.ReadFile(filepath.Join(p.root, rel))
+	return rel, data, err
+}
+
+// holds says whether there is something at rel in the project, or something that keeps that from being told, which
+// the read of it then says.
+func (p Project) holds(rel string) bool {
+	_, err := os.Lstat(filepath.Join(p.root, rel))
+	return !errors.Is(err, fs.ErrNotExist)
 }
 
 // ReadSkill reads the skill file at target, a path relative to the project. It refuses a target that is empty,

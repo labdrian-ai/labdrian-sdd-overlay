@@ -15,13 +15,14 @@
 //     into place.
 //
 // The on-disk format and layout are a contract with every earlier version of the
-// program, and they do not change here: <state home>/labdrian/workflows/
+// program, and they do not change here: <state home>/trysm/workflows/
 // <project_id>/<workflow_id>.jsonl (the log, 0600) and <workflow_id>.lock (the
 // append lock, 0600, never removed) in directories of mode 0700; one canonical
 // JSON line per event (workflow.WorkflowEvent.MarshalLine), each ending in a
 // newline. testdata holds a log recorded from the version that kept this code in
 // the workflow package, and the tests read it, extend it, and write it again, byte
-// for byte.
+// for byte. The first directory had the product's former name then:
+// engine/homemigration renames it, and nothing under it changed.
 //
 // It is built on engine/statestore (the state home, the directory chain, the
 // no-follow read), engine/filelock (the append lock) and engine/atomicfile (the
@@ -56,7 +57,7 @@ var ErrUnsupportedPlatform = errors.New("workflow store: unsupported platform")
 var storeComponents = []string{brand.StateNamespace, "workflows"}
 
 // Store holds one workflow's append-only event log at
-// <state home>/labdrian/workflows/<project_id>/<workflow_id>.jsonl, outside
+// <state home>/trysm/workflows/<project_id>/<workflow_id>.jsonl, outside
 // every worktree. The state home is the directory NewStore was given: the
 // composition root resolves it ($XDG_STATE_HOME, or $HOME/.local/state when
 // XDG_STATE_HOME is unset; see statestore.Home), and this package reads no

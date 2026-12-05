@@ -159,7 +159,7 @@ func TestExecuteInstallPlan_AFailedFirstInstallLeavesNothingBehind(t *testing.T)
 			}
 
 			assertSameTree(t, before, f.snapshot())
-			for _, dir := range []string{".claude", ".labdrian"} {
+			for _, dir := range []string{".claude", ".trysm"} {
 				if f.exists(dir) {
 					t.Errorf("%s was left behind", dir)
 				}

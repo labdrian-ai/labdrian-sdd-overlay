@@ -110,6 +110,8 @@ import (
 //     lowercase hex characters) and how one is made, which every record that carries a digest
 //     (the goal, the workflow event, the role handoff, the clearance, the approval, the project
 //     lock, the binding) shares. Pure standard library.
+//   - homemigration is an adapter (trysm-launch U4a): it renames the directories an installation made under
+//     the old name keeps under the home, and links the old paths to them.
 //   - brand is a leaf domain package (trysm-launch U3): every spelling of the product's name that the engine
 //     emits, reads or writes, and the two names its environment variables are read under. It imports nothing.
 //   - gitobject is a domain package (H34): what a full git object name looks like (40 lowercase
@@ -126,7 +128,7 @@ import (
 //     findings of a stored result, the rules that refuse a reply (the ids it answers, the enums, the evidence)
 //     and the pure function that decides whether the review blocks. It reads and writes no file and runs no
 //     command.
-//   - review is a domain package (own-rdd T2): what `labdrian review bind` and `review record` bind and
+//   - review is a domain package (own-rdd T2): what `trysm review bind` and `review record` bind and
 //     store (the candidate of a review with the digest of its diff, the name of a feature, the names of the
 //     stored results and the worktree of a review, the stored file and the role handoff skeleton). It reads
 //     no file and runs no git: the application hands it the bytes of the diff and the paths.
@@ -154,7 +156,7 @@ import (
 //     package that can reach a path derived from HOME enters, so nothing a test forgets to name is
 //     found in the machine of whoever runs it.
 //   - enginetest is test support: the engine binary built once for a test binary and put in the
-//     home where bin/labdrian-overlay looks for it, which the tests that run the script over an
+//     home where bin/trysm looks for it, which the tests that run the script over an
 //     overlay with no engine source need (the script asks the engine where each manifest row goes).
 //   - overlaytest is test support (H35): the world the tests of the overlay script run it in (where the
 //     script and the checkout are, the environment of a run, the fixture repository with the branches the
@@ -192,6 +194,7 @@ var rings = map[string]archguard.Ring{
 	"overlaytest":               archguard.Support,
 	"pathguard":                 archguard.Domain,
 	"pathguard/fsresolve":       archguard.Adapter,
+	"homemigration":             archguard.Adapter,
 	"projection":                archguard.Domain,
 	"projection/app":            archguard.Application,
 	"projection/fsstore":        archguard.Adapter,

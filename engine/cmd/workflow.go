@@ -5,7 +5,7 @@ package main
 // lifecycle: it creates, starts, pauses, resumes, records stages on,
 // structurally verifies, and closes one workflow instance, entirely as local
 // bookkeeping under
-// $XDG_STATE_HOME/labdrian/workflows/<project_id>/<workflow_id>.jsonl. No verb
+// $XDG_STATE_HOME/trysm/workflows/<project_id>/<workflow_id>.jsonl. No verb
 // here executes a workflow step or check (that is Phase 7), and no verb
 // requires Gentle AI, a runtime, memory, or auth to be present: an
 // unavailable declared dependency is recorded on the event as an observation,

@@ -293,7 +293,7 @@ func TestAProjectLockThatCannotBeReadStopsTheInstallInsteadOfStartingAnEmptyOne(
 	_, err := w.install()
 
 	var unreadable *ProjectLockReadError
-	if !errors.As(err, &unreadable) || !strings.HasPrefix(err.Error(), `reading project lock ".labdrian/procedural-skills.lock.json": `) {
+	if !errors.As(err, &unreadable) || !strings.HasPrefix(err.Error(), `reading project lock ".trysm/procedural-skills.lock.json": `) {
 		t.Errorf("err = %v, want a *ProjectLockReadError", err)
 	}
 	sameTree(t, before, w.snapshot())
@@ -322,7 +322,10 @@ func TestTheLockIsReadThroughTheStoreAndNotTheFileReader(t *testing.T) {
 
 type lockStoreFunc func(root string) ([]byte, error)
 
-func (f lockStoreFunc) ReadLock(root string) ([]byte, error) { return f(root) }
+func (f lockStoreFunc) ReadLock(root string) (string, []byte, error) {
+	data, err := f(root)
+	return skills.ProjectLockRelPath, data, err
+}
 
 func TestEverySourceDirectoryThatIsMissingIsNamedNotTheFirst(t *testing.T) {
 	w := newInstallWorld(t, map[string]string{"SKILL.md": "x"})
@@ -746,7 +749,7 @@ func TestAdoptWritesTheLockAndNoSkillFile(t *testing.T) {
 		}
 	}
 	for path := range after {
-		if _, ok := before[path]; !ok && path != skills.ProjectLockRelPath && !strings.HasPrefix(path, ".labdrian") {
+		if _, ok := before[path]; !ok && path != skills.ProjectLockRelPath && !strings.HasPrefix(path, ".trysm") {
 			t.Errorf("adopt wrote %s, which is not the lock", path)
 		}
 	}

@@ -1,7 +1,7 @@
 package installer_test
 
 // The world the registry pins run in. The pins are in registry_pins_doctor_test.go (what
-// `skill-registry refresh` does to a project's .atl/skill-registry.md, and what `doctor` says of the registry). They record what bin/labdrian-overlay did, so that where the
+// `skill-registry refresh` does to a project's .atl/skill-registry.md, and what `doctor` says of the registry). They record what bin/trysm did, so that where the
 // script gets the answer from can change without the program changing; they were recorded from
 // the script as it was before the repair moved into the engine (the repair is since gone, T29), and they
 // hold what that program did as it did it, but for the lines a later commit changed on purpose

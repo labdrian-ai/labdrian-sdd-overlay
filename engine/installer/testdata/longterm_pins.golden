@@ -2,136 +2,136 @@
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/one-target-again
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/all
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/register-refused
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude: refused — an entry exists that longterm-mem does not own, and it was left untouched. claude is NOT recorded as installed; remove that entry by hand and re-run install to register claude.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/register-hard-failure
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude failed (exit 1); claude was not registered and is NOT recorded as installed
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/register-version-skew
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude: this binary does not accept the invocation (exit 2, version skew), so claude was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/register-unresolvable-path
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and claude is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/all-every-register-fails
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude failed (exit 1); claude was not registered and is NOT recorded as installed. Not failing the run: --target all asks for the runtimes this machine has, and a runtime it does not have looks exactly like this from here.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/all-every-register-is-version-skewed
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude: this binary does not accept the invocation (exit 2, version skew), so claude was not registered and is NOT recorded as installed. Not retried; every re-run reproduces this -- deploy a longterm-mem build whose register subcommand matches this overlay.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/all-every-path-is-unresolvable
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 WARN: longterm-mem register --target claude: exit 8 — register could not resolve a path from the environment at all (no usable HOME means no runtime config root and no install-state.json directory), so nothing was attempted and claude is NOT recorded as installed. The fix is the environment, not the runtime: set HOME to a writable home directory and re-run install.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/build-fails
 exit 1
 --- stdout
@@ -146,129 +146,129 @@ ERROR: go build failed for longterm-mem; binary not deployed
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "zed\nclaude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-the-same-name-twice-is-recorded-once
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\nclaude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-names-in-any-order
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "zedit\nvimrc\nclaude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-bytes-that-are-not-names-stay
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "\x00garbage\n{not-a-target}\n\nclaude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-a-name-cut-short-runs-into-the-next-one
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "zed\nclauclaude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-a-name-with-a-carriage-return
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\r\nclaude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-an-empty-file
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-unreadable
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
-ERROR: longterm-mem: could not read $HOME/.labdrian-overlay/longterm-mem/installed-targets; refusing to record claude against install state that cannot be inspected
+WARN: longterm-mem: $HOME/.trysm/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
+ERROR: longterm-mem: could not read $HOME/.trysm/longterm-mem/installed-targets; refusing to record claude against install state that cannot be inspected
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 0): <cannot be read>
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/record-directory-is-a-file
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
-ERROR: longterm-mem: could not create $HOME/.labdrian-overlay/longterm-mem: not a directory
+ERROR: longterm-mem: could not create $HOME/.trysm/longterm-mem: not a directory
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
 longterm-mem (mode 644): "in the way\n"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/state-directory-is-cleaned
 exit 0
 --- stdout
@@ -279,7 +279,7 @@ exit 0
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
 register --target claude --binary $HOME/elsewhere/state/bin/longterm-mem
@@ -287,29 +287,29 @@ register --target claude --binary $HOME/elsewhere/state/bin/longterm-mem
 exit 1
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
-ERROR: longterm-mem: could not acquire the install-tracking lock at $HOME/.labdrian-overlay/.installed-targets.flock; another overlay invocation is updating install state. Nothing was changed — re-run once it finishes.
+ERROR: longterm-mem: could not acquire the install-tracking lock at $HOME/.trysm/.installed-targets.flock; another overlay invocation is updating install state. Nothing was changed — re-run once it finishes.
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/install/lock-abandoned
 exit 0
 --- stdout
 ==> Building longterm-mem binary...
-==> longterm-mem binary deployed to: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary deployed to: $HOME/.trysm/bin/longterm-mem
 [longterm-mem] install: supported — longterm-mem per-runtime status — reasons: claude: supported — runtime not installed
 --- stderr
 (nothing)
 --- state directory
 bin/longterm-mem (mode 711): "<the fake longterm-mem>"
-longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"labdrian-sdd-overlay\",\n  \"targets\": {}\n}"
+longterm-mem-registration.json (mode 644): "{\n  \"managed_by\": \"trysm\",\n  \"targets\": {}\n}"
 longterm-mem/installed-targets (mode 644): "claude\n"
 --- calls of longterm-mem
-register --target claude --binary $HOME/.labdrian-overlay/bin/longterm-mem
+register --target claude --binary $HOME/.trysm/bin/longterm-mem
 @@@ longterm/uninstall/one-of-three
 exit 0
 --- stdout
@@ -359,7 +359,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -370,7 +370,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -381,7 +381,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -393,7 +393,7 @@ exit 0
 --- stdout
 (nothing)
 --- stderr
-WARN: longterm-mem: no install tracking found at $HOME/.labdrian-overlay/longterm-mem/installed-targets; leaving the registration record and the shared binary untouched. Re-run with --purge to remove them anyway.
+WARN: longterm-mem: no install tracking found at $HOME/.trysm/longterm-mem/installed-targets; leaving the registration record and the shared binary untouched. Re-run with --purge to remove them anyway.
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 --- calls of longterm-mem
@@ -402,7 +402,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -413,9 +413,9 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary already absent: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary already absent: $HOME/.trysm/bin/longterm-mem
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
+WARN: longterm-mem: $HOME/.trysm/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
 --- state directory
 (nothing)
 --- calls of longterm-mem
@@ -424,7 +424,7 @@ WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not e
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -435,7 +435,7 @@ unregister --target claude
 exit 1
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 WARN: longterm-mem unregister --target claude failed (exit 1); keeping it tracked as installed
 --- state directory
@@ -446,9 +446,9 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary already absent: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary already absent: $HOME/.trysm/bin/longterm-mem
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
+WARN: longterm-mem: $HOME/.trysm/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
 --- state directory
 (nothing)
 --- calls of longterm-mem
@@ -468,7 +468,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 WARN: longterm-mem unregister --target claude: this binary does not accept the invocation (exit 2, version skew), so claude's entry stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall. Not retried; every re-run reproduces this.
 --- state directory
@@ -504,7 +504,7 @@ exit 0
 --- stdout
   longterm-mem: unregistered the requested target(s); still installed for: zedit (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
+WARN: longterm-mem: $HOME/.trysm/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
 --- state directory
 longterm-mem/installed-targets (mode 600): "zedit\n"
 --- calls of longterm-mem
@@ -513,9 +513,9 @@ longterm-mem/installed-targets (mode 600): "zedit\n"
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary already absent: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary already absent: $HOME/.trysm/bin/longterm-mem
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
+WARN: longterm-mem: $HOME/.trysm/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
 --- state directory
 (nothing)
 --- calls of longterm-mem
@@ -525,7 +525,7 @@ exit 0
 --- stdout
   longterm-mem: unregistered the requested target(s); still installed for: zedit (shared binary and engine-owned tracking left untouched -- re-run uninstall for the remaining target(s), or pass --purge, to remove them)
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
+WARN: longterm-mem: $HOME/.trysm/bin/longterm-mem is missing or not executable, so the per-runtime MCP entries cannot be removed. Any entry longterm-mem installed stays in its runtime config -- remove it by hand, or reinstall and re-run uninstall.
 --- state directory
 bin/longterm-mem (mode 644): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 600): "zedit\n"
@@ -535,7 +535,7 @@ longterm-mem/installed-targets (mode 600): "zedit\n"
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -546,7 +546,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -590,7 +590,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -612,7 +612,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -623,7 +623,7 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 (nothing)
 --- state directory
@@ -658,8 +658,8 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
-ERROR: longterm-mem: could not read $HOME/.labdrian-overlay/longterm-mem/installed-targets; refusing to rewrite it from a file that could not be inspected
+WARN: longterm-mem: $HOME/.trysm/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
+ERROR: longterm-mem: could not read $HOME/.trysm/longterm-mem/installed-targets; refusing to rewrite it from a file that could not be inspected
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 0): <cannot be read>
@@ -670,8 +670,8 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-WARN: longterm-mem: $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
-ERROR: longterm-mem: could not read $HOME/.labdrian-overlay/longterm-mem/installed-targets; refusing to rewrite it from a file that could not be inspected
+WARN: longterm-mem: $HOME/.trysm/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
+ERROR: longterm-mem: could not read $HOME/.trysm/longterm-mem/installed-targets; refusing to rewrite it from a file that could not be inspected
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 0): <cannot be read>
@@ -683,8 +683,8 @@ exit 0
 (nothing)
 --- stderr
 WARN: longterm-mem unregister --target claude: unmanaged (an entry exists that longterm-mem does not own; left untouched). claude stays tracked as installed, because that entry was NOT removed and may be ours under a lost install-state.json -- inspect claude's config and remove the entry by hand, then re-run uninstall, or pass --purge to drop the shared binary regardless.
-WARN: longterm-mem: $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
-WARN: longterm-mem: the install tracking file at $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but could not be read, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix its permissions and re-run uninstall, or pass --purge to remove them anyway.
+WARN: longterm-mem: $HOME/.trysm/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
+WARN: longterm-mem: the install tracking file at $HOME/.trysm/longterm-mem/installed-targets exists but could not be read, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix its permissions and re-run uninstall, or pass --purge to remove them anyway.
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 0): <cannot be read>
@@ -694,11 +694,11 @@ unregister --target claude
 exit 0
 --- stdout
 [longterm-mem] uninstall: supported — longterm-mem registration was already absent — reasons: claude: runtime not installed on this machine; nothing to report
-==> longterm-mem binary removed: $HOME/.labdrian-overlay/bin/longterm-mem
+==> longterm-mem binary removed: $HOME/.trysm/bin/longterm-mem
 --- stderr
 WARN: longterm-mem unregister --target claude: unmanaged (an entry exists that longterm-mem does not own; left untouched). claude stays tracked as installed, because that entry was NOT removed and may be ours under a lost install-state.json -- inspect claude's config and remove the entry by hand, then re-run uninstall, or pass --purge to drop the shared binary regardless.
-WARN: longterm-mem: $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
-WARN: longterm-mem: $HOME/.labdrian-overlay/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
+WARN: longterm-mem: $HOME/.trysm/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
+WARN: longterm-mem: $HOME/.trysm/longterm-mem/installed-targets exists but cannot be read; refusing to read it as empty install state
 --- state directory
 (nothing)
 --- calls of longterm-mem
@@ -708,7 +708,7 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-ERROR: longterm-mem: could not create a temporary file in $HOME/.labdrian-overlay/longterm-mem: permission denied
+ERROR: longterm-mem: could not create a temporary file in $HOME/.trysm/longterm-mem: permission denied
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 644): "claude\nzedit\n"
@@ -719,7 +719,7 @@ exit 1
 --- stdout
 (nothing)
 --- stderr
-ERROR: longterm-mem: could not acquire the install-tracking lock at $HOME/.labdrian-overlay/.installed-targets.flock; another overlay invocation is updating install state. Nothing was changed — re-run once it finishes.
+ERROR: longterm-mem: could not acquire the install-tracking lock at $HOME/.trysm/.installed-targets.flock; another overlay invocation is updating install state. Nothing was changed — re-run once it finishes.
 --- state directory
 bin/longterm-mem (mode 755): "<the fake longterm-mem>"
 longterm-mem/installed-targets (mode 644): "claude\nzedit\n"

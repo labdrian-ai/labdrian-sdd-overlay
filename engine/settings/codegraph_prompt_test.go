@@ -8,7 +8,7 @@ import (
 )
 
 // The codegraph 1.2.0 installer writes a UserPromptSubmit hook whose command is exactly
-// `codegraph prompt-hook`. Merge replaces that command, in place, with the labdrian wrapper (S19, L87),
+// `codegraph prompt-hook`. Merge replaces that command, in place, with the trysm wrapper (S19, L87),
 // and Remove writes the bare command back. Nothing else of the settings changes.
 
 const (

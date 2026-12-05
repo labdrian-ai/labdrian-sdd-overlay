@@ -31,16 +31,16 @@ const (
 )
 
 // defaultVaultsPath resolves the vault-registry file: LONGTERM_MEM_VAULTS_FILE when set, else
-// ~/.labdrian-overlay/vaults.json (D5).
+// ~/.trysm/vaults.json (dataDir; D5).
 func defaultVaultsPath() string {
 	if p := os.Getenv(vaultsFileEnvVar); p != "" {
 		return p
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return filepath.Join(".labdrian-overlay", "vaults.json")
+		return filepath.Join(dataDirName, "vaults.json")
 	}
-	return filepath.Join(home, ".labdrian-overlay", "vaults.json")
+	return filepath.Join(dataDir(home), "vaults.json")
 }
 
 // defaultVaultRegistry is the registry a machine starts with, as it would be kept at path: one row, for

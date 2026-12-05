@@ -489,7 +489,7 @@ func TestPlanners_RefuseAnInputTheyCannotDecideFrom(t *testing.T) {
 				if len(p.Skills)+len(p.Writes)+len(p.Deletes) != 0 || p.Lock.Rel != "" {
 					t.Errorf("a refused input returned a plan: %+v", p)
 				}
-				if f.exists(".claude") || f.exists(".labdrian") {
+				if f.exists(".claude") || f.exists(".trysm") {
 					t.Error("a refused input touched the project")
 				}
 			})

@@ -121,7 +121,7 @@ func TestEvidenceKeepsEachValueOnOneBoundedLine(t *testing.T) {
 func TestEvidenceWarningSaysTheReadWasNotRecordedAndWhy(t *testing.T) {
 	ev := projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_search", Source: memoryscope.SourceEngram}
 	got := projection.EvidenceWarning(ev, errors.New("lock busy\nnow"))
-	for _, want := range []string{"labdrian:", "mcp__engram__mem_search", "was not recorded", "workflow wf-1 of project proj-1", "(lock busy now)"} {
+	for _, want := range []string{"trysm:", "mcp__engram__mem_search", "was not recorded", "workflow wf-1 of project proj-1", "(lock busy now)"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("warning %q lacks %q", got, want)
 		}

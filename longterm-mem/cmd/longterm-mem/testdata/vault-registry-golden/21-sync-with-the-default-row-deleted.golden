@@ -2,7 +2,7 @@ args: sync --project labdrian-sdd-overlay --source memorycard
 exit: 3
 --- stdout ---
 --- stderr ---
-longterm-mem: sync: vaultreg: vault not configured: project "labdrian-sdd-overlay" has no vault-registry entry in <home>/.labdrian-overlay/vaults.json
+longterm-mem: sync: vaultreg: vault not configured: project "labdrian-sdd-overlay" has no vault-registry entry in <home>/.trysm/vaults.json
 --- registry ---
 file -rw-r--r--, directory -rwxr-xr-x
 {"schema": 1, "vaults": {}}

@@ -6,17 +6,18 @@ package brand
 
 // What the product is called. A rename changes these values.
 const (
-	// Name is the command a person types, and what begins the messages and the temporary files
-	// of the engine.
-	Name = "labdrian"
-	// TitleName is Name as the name of a Go test spells it. The capability declarations quote such
-	// names as their evidence, so renaming it means renaming those tests.
-	TitleName = "Labdrian"
-	// ScriptName is the file of the command under bin/.
-	ScriptName = "labdrian-overlay"
-	// DataDirName is the directory under the home where the product keeps what it deploys. An
-	// installation that exists holds it, so renaming it needs the folder to be moved.
-	DataDirName = ".labdrian-overlay"
+	// Name is the command a person types, the file of that command under bin/, and what begins the
+	// messages and the temporary files of the engine.
+	Name = "trysm"
+	// LegacyName and LegacyScriptName are what the command was typed and filed as. Both keep
+	// working as aliases of Name for one version (trysm-launch-3).
+	LegacyName       = "labdrian"
+	LegacyScriptName = "labdrian-overlay"
+	// DataDirName is the directory under the home where the product keeps what it deploys, and
+	// LegacyDataDirName what it was called: engine/homemigration moves an installation that holds
+	// it, and leaves the old path linked to the new one for one version (trysm-launch-22).
+	DataDirName       = ".trysm"
+	LegacyDataDirName = ".labdrian-overlay"
 	// EnvPrefix begins the name of every environment variable of the product.
 	EnvPrefix = "TRYSM"
 	// LegacyEnvPrefix is read as an alias of EnvPrefix.
@@ -27,20 +28,35 @@ const (
 // none is derived from the names above: changing one needs a way to read, or to move, what is
 // already there.
 const (
-	// StateNamespace is the product's directory under the XDG state home.
-	StateNamespace = "labdrian"
-	// ProjectDirName is the product's directory in a project.
-	ProjectDirName = ".labdrian"
+	// StateNamespace is the product's directory under the XDG state home, and LegacyStateNamespace
+	// what it was called: it is moved as DataDirName is.
+	StateNamespace       = "trysm"
+	LegacyStateNamespace = "labdrian"
+	// ProjectDirName is the product's directory in a project, and LegacyProjectDirName what it was
+	// called: a project that keeps its lock there goes on keeping it there, so that no working tree
+	// is changed under its owner (trysm-launch-21).
+	ProjectDirName       = ".trysm"
+	LegacyProjectDirName = ".labdrian"
 	// OutputStyleName is the output style the product deploys and the value it owns in the
 	// "outputStyle" key of Claude Code's settings.
 	OutputStyleName = "labdrian"
-	// OwnerRulesOpen and OwnerRulesClose are the marker lines of the owner rules in CLAUDE.md.
-	OwnerRulesOpen  = "<!-- labdrian:owner-rules -->"
-	OwnerRulesClose = "<!-- /labdrian:owner-rules -->"
-	// ManagedBy signs the registration record of longterm-mem.
-	ManagedBy = "labdrian-sdd-overlay"
-	// ProceduralAuthor is the metadata.author of a procedural skill in a project.
-	ProceduralAuthor = "labdrian-overlay procedural"
+	// OutputStyleTitle is OutputStyleName as the name of a Go test spells it. The capability
+	// declarations quote such names as their evidence, so renaming it means renaming those tests.
+	OutputStyleTitle = "Labdrian"
+	// OwnerRulesOpen and OwnerRulesClose are the marker lines of the owner rules in CLAUDE.md, and
+	// the Legacy pair what an earlier install wrote: a block between those is rewritten between
+	// these by the next install or update (trysm-launch-21).
+	OwnerRulesOpen        = "<!-- trysm:owner-rules -->"
+	OwnerRulesClose       = "<!-- /trysm:owner-rules -->"
+	LegacyOwnerRulesOpen  = "<!-- labdrian:owner-rules -->"
+	LegacyOwnerRulesClose = "<!-- /labdrian:owner-rules -->"
+	// ManagedBy signs the registration record of longterm-mem. Nothing reads it back: install
+	// writes the record whole.
+	ManagedBy = "trysm"
+	// ProceduralAuthor is the metadata.author of a procedural skill in a project, and
+	// LegacyProceduralAuthor the one a skill made under the former name keeps when it is revised.
+	ProceduralAuthor       = "trysm procedural"
+	LegacyProceduralAuthor = "labdrian-overlay procedural"
 )
 
 // OverlayDirVariable names, without a prefix, the checkout the owner rules are read from.
