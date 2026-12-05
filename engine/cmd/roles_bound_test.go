@@ -102,7 +102,7 @@ func bgRepoWithHop(t *testing.T) string {
 // boundChainStore is the sha256 of every file under the role-chain store of the state home, by path.
 func boundChainStore(t *testing.T) map[string]string {
 	t.Helper()
-	root := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "role-chains")
+	root := filepath.Join(os.Getenv("XDG_STATE_HOME"), "trysm", "role-chains")
 	files := map[string]string{}
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
@@ -240,7 +240,7 @@ func TestRolesVerbsAnswerAsBeforeWhereNothingIsBoundToOpenChain(t *testing.T) {
 // writeBindingFile stores content as the binding file of the repository at root.
 func writeBindingFile(t *testing.T, root, content string) {
 	t.Helper()
-	dir := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "bindings")
+	dir := filepath.Join(os.Getenv("XDG_STATE_HOME"), "trysm", "bindings")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -298,7 +298,7 @@ func assertBoundUnreadableRefusal(t *testing.T, root, detail string, before map[
 func TestRolesAppendRefusesWhenTheBindingFileIsUnavailable(t *testing.T) {
 	root := bgRepoWithHop(t)
 	before := boundChainStore(t)
-	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "bindings", mustRepoKey(t, root)+".json")
+	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "trysm", "bindings", mustRepoKey(t, root)+".json")
 	symlinkedToACopy(t, path)
 	described, err := describeBinding(root)
 	if want := "refusing symlinked binding file " + strconv.Quote(path); err != nil || described.Binding.Classification != "unavailable" || described.Binding.Detail != want {
@@ -316,7 +316,7 @@ func TestRolesAppendRefusesWhenTheBindingFileIsUnavailable(t *testing.T) {
 func TestRolesAppendRefusesWhenTheBoundWorkflowLogIsUnavailable(t *testing.T) {
 	root := bgRepoWithHop(t)
 	before := boundChainStore(t)
-	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "labdrian", "workflows", "proj-1", "f-t1.jsonl")
+	path := filepath.Join(os.Getenv("XDG_STATE_HOME"), "trysm", "workflows", "proj-1", "f-t1.jsonl")
 	symlinkedToACopy(t, path)
 	described, err := describeBinding(root)
 	want := "refusing symlinked workflow log " + strconv.Quote(path)

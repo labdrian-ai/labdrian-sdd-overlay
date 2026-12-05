@@ -151,7 +151,7 @@ func newProfileWorld(t *testing.T, bin string, equipped bool) *profileWorld {
 	}
 	w.places[w.home], w.places[w.state], w.places[w.path], w.places[w.dir] = "<HOME>", "<STATE>", "<BIN>", "<DIR>"
 	if equipped {
-		for _, rel := range [][]string{{".engram", "engram.db"}, {".labdrian-overlay", "longterm-mem-registration.json"}} {
+		for _, rel := range [][]string{{".engram", "engram.db"}, {".trysm", "longterm-mem-registration.json"}} {
 			w.put(filepath.Join(append([]string{w.home}, rel...)...), "x", 0o600)
 		}
 		name := "gentle-ai"
@@ -223,7 +223,7 @@ func (w *profileWorld) write(format string, args ...any) {
 // observations records what the created event of a workflow holds as its dependency observations.
 func (w *profileWorld) observations(project, workflow string) {
 	w.t.Helper()
-	data, err := os.ReadFile(filepath.Join(w.state, "labdrian", "workflows", project, workflow+".jsonl"))
+	data, err := os.ReadFile(filepath.Join(w.state, "trysm", "workflows", project, workflow+".jsonl"))
 	if err != nil {
 		w.t.Fatal(err)
 	}

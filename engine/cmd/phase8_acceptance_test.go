@@ -7,7 +7,7 @@ package main
 // manifest, skills/), a temporary project directory, realistic Claude Code hook JSON
 // on stdin, and an isolated HOME and XDG_STATE_HOME under t.TempDir(). The engine
 // never runs git, and nothing here does either. No test in this file can reach
-// ~/.claude, ~/.local/state/labdrian, Engram, or the repository's
+// ~/.claude, ~/.local/state/trysm, Engram, or the repository's
 // own skills, registry, or manifest for writing: every child process gets an
 // explicit, minimal environment (HOME, XDG_STATE_HOME, and a PATH that is an empty
 // directory of the test's own), and the overlay and the project are directories the

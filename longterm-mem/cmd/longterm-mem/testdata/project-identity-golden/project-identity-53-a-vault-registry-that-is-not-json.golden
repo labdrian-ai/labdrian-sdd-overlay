@@ -5,7 +5,7 @@ longterm-mem: stale: 0 observations in github.com/acme/widgets, checked against 
   nothing this repository disagrees with
 --- stderr ---
 longterm-mem: stale: --project not given, resolved "github.com/acme/widgets" from the working directory (via the remote rule)
-WARN stale: the vault registry could not be read (vaultreg: parse <home>/.labdrian-overlay/vaults.json: <json syntax error>), so an identity the memory already uses may have been missed
+WARN stale: the vault registry could not be read (vaultreg: parse <home>/.trysm/vaults.json: <json syntax error>), so an identity the memory already uses may have been missed
 --- ledger ---
 {
   "schema": "longterm-mem.identity-ledger/v1",

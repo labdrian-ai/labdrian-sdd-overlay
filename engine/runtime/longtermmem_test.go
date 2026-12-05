@@ -507,8 +507,8 @@ func TestNewLongtermMemAdapterDefaultsFollowTheConfig(t *testing.T) {
 	a := engineRuntime.NewLongtermMemAdapter(cfg, "", "")
 
 	for name, c := range map[string]struct{ got, want string }{
-		"state dir": {a.StateDir, "/home/p/.labdrian-overlay"},
-		"binary":    {a.BinaryPath, "/home/p/.labdrian-overlay/bin/longterm-mem"},
+		"state dir": {a.StateDir, "/home/p/.trysm"},
+		"binary":    {a.BinaryPath, "/home/p/.trysm/bin/longterm-mem"},
 		"claude":    {a.ClaudeConfigPath, "/home/p/.claude.json"},
 	} {
 		if filepath.ToSlash(c.got) != filepath.ToSlash(c.want) {
@@ -530,7 +530,7 @@ func TestNewLongtermMemAdapterGivenPathsWinOverTheConfig(t *testing.T) {
 // (LongtermMemBinaryPathForStateDir), as the command line does.
 func TestNewLongtermMemAdapterLeavesTheBinaryToTheDefaultStateDirWhenOnlyTheStateDirIsGiven(t *testing.T) {
 	a := engineRuntime.NewLongtermMemAdapter(core.Config{Home: "/home/p"}, "/s", "")
-	if got := filepath.ToSlash(a.BinaryPath); got != "/home/p/.labdrian-overlay/bin/longterm-mem" {
+	if got := filepath.ToSlash(a.BinaryPath); got != "/home/p/.trysm/bin/longterm-mem" {
 		t.Errorf("BinaryPath = %q, want the one under the default state dir", got)
 	}
 }

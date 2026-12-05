@@ -1,6 +1,6 @@
 package fsstore_test
 
-// Where the sweep keeps its two copies and its lock (own-rdd T6b3, S6 b): <state home>/labdrian/review-sweep/<repo key>/,
+// Where the sweep keeps its two copies and its lock (own-rdd T6b3, S6 b): <state home>/trysm/review-sweep/<repo key>/,
 // with the directories base and head, emptied at each run, and one lock for the repository. The tests make their own
 // state home in a temporary directory and never read the environment.
 
@@ -51,7 +51,7 @@ func TestResetGivesTheStablePathOfTheCopyAndEmptiesItAtEachRun(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Reset error = %v", err)
 	}
-	want := filepath.Join(home, "labdrian", "review-sweep", keyOf("/work/main"), "base")
+	want := filepath.Join(home, "trysm", "review-sweep", keyOf("/work/main"), "base")
 	if path != want {
 		t.Errorf("Reset path = %q, want %q", path, want)
 	}
@@ -166,7 +166,7 @@ func TestTheLockOfASweepThatFailedIsFreeForTheNextOne(t *testing.T) {
 	}
 	unlock()
 
-	file := filepath.Join(home, "labdrian", "review-sweep", keyOf("/work/main"), "lock")
+	file := filepath.Join(home, "trysm", "review-sweep", keyOf("/work/main"), "lock")
 	if info, err := os.Stat(file); err != nil || info.Mode().Perm() != 0o600 {
 		t.Errorf("lock file = %v, %v, want a private file that stays after the release", info, err)
 	}

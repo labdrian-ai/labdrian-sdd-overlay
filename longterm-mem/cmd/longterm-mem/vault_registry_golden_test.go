@@ -16,7 +16,7 @@ import (
 )
 
 // The golden files under testdata/vault-registry-golden pin what each command does with the vault registry
-// (~/.labdrian-overlay/vaults.json) and what it prints and exits with while it does: the registry's state after every
+// (~/.trysm/vaults.json) and what it prints and exits with while it does: the registry's state after every
 // command (absent, or its mode, the mode of its directory and its bytes), beside the exit code, stdout and stderr.
 // They were recorded from the program before Phase 9, L9 made the resolution of a vault pure, and the change that
 // followed (the owner's decision of 2026-10-14, "Solo los que escriben": only a command that writes seeds the
@@ -212,7 +212,7 @@ func newRegistryWorld(t *testing.T) *registryWorld {
 
 // registryPath is where the program keeps the registry when nothing says otherwise.
 func (w *registryWorld) registryPath() string {
-	return filepath.Join(w.home, ".labdrian-overlay", "vaults.json")
+	return filepath.Join(w.home, ".trysm", "vaults.json")
 }
 
 func (w *registryWorld) writeRegistry(t *testing.T, content string) {

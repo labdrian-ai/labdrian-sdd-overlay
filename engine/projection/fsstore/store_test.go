@@ -32,7 +32,7 @@ func isolatedStore(t *testing.T) (fsstore.Store, string) {
 	return s, root
 }
 
-func bindingsDir(root string) string { return filepath.Join(root, "labdrian", "bindings") }
+func bindingsDir(root string) string { return filepath.Join(root, "trysm", "bindings") }
 
 func bindingPath(root, key string) string { return filepath.Join(bindingsDir(root), key+".json") }
 
@@ -109,7 +109,7 @@ func TestNewStoreWritesUnderTheStateHomeItIsGiven(t *testing.T) {
 	s, root := isolatedStore(t)
 	mustBind(t, s, hex64("a"), "proj-1", "wf-1", t0)
 
-	want := filepath.Join(root, "labdrian", "bindings", hex64("a")+".json")
+	want := filepath.Join(root, "trysm", "bindings", hex64("a")+".json")
 	if _, err := os.Stat(want); err != nil {
 		t.Fatalf("binding not at %s: %v", want, err)
 	}
@@ -332,7 +332,7 @@ var unavailableCases = []struct {
 		if err := os.WriteFile(filepath.Join(real, hex64("a")+".json"), []byte(rawBinding(hex64("a"))), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.MkdirAll(filepath.Join(root, "labdrian"), 0o700); err != nil {
+		if err := os.MkdirAll(filepath.Join(root, "trysm"), 0o700); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.Symlink(real, bindingsDir(root)); err != nil {
@@ -343,10 +343,10 @@ var unavailableCases = []struct {
 	{"the trysm directory is a symlink", func(t *testing.T) (fsstore.Store, string) {
 		s, root := isolatedStore(t)
 		real := t.TempDir()
-		if err := os.Symlink(real, filepath.Join(root, "labdrian")); err != nil {
+		if err := os.Symlink(real, filepath.Join(root, "trysm")); err != nil {
 			t.Skipf("symlinks unavailable: %v", err)
 		}
-		return s, filepath.Join(root, "labdrian")
+		return s, filepath.Join(root, "trysm")
 	}},
 	{"the state home is a regular file", func(t *testing.T) (fsstore.Store, string) {
 		file := filepath.Join(t.TempDir(), "not-a-directory")
@@ -479,7 +479,7 @@ func TestBindCreatesTheDirectoriesAndFileWithPrivateModes(t *testing.T) {
 	}
 	mustBind(t, s, hex64("a"), "proj-1", "wf-1", t0)
 
-	for _, dir := range []string{root, filepath.Join(root, "labdrian"), bindingsDir(root)} {
+	for _, dir := range []string{root, filepath.Join(root, "trysm"), bindingsDir(root)} {
 		info, err := os.Stat(dir)
 		if err != nil || !info.IsDir() || info.Mode().Perm() != 0o700 {
 			t.Errorf("%s: mode %v, err %v, want a directory with mode 0700", dir, info, err)

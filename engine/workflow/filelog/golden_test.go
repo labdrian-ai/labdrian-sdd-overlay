@@ -59,7 +59,7 @@ func goldenEvent(t *testing.T, lines []string, k int) workflow.WorkflowEvent {
 }
 
 func logPath(root string) string {
-	return filepath.Join(root, "labdrian", "workflows", goldenProject, goldenWorkflow+".jsonl")
+	return filepath.Join(root, "trysm", "workflows", goldenProject, goldenWorkflow+".jsonl")
 }
 
 // The log the earlier version wrote is read as it always was: ours, whole, and
@@ -177,11 +177,11 @@ func TestWritingAWorkflowFromScratchProducesTheRecordedBytesAndLayout(t *testing
 		t.Fatal(err)
 	}
 	want := map[string]fs.FileMode{
-		"labdrian":                       fs.ModeDir | 0o700,
-		"labdrian/workflows":             fs.ModeDir | 0o700,
-		"labdrian/workflows/proj-golden": fs.ModeDir | 0o700,
-		"labdrian/workflows/proj-golden/wf-golden.jsonl": 0o600,
-		"labdrian/workflows/proj-golden/wf-golden.lock":  0o600,
+		"trysm":                       fs.ModeDir | 0o700,
+		"trysm/workflows":             fs.ModeDir | 0o700,
+		"trysm/workflows/proj-golden": fs.ModeDir | 0o700,
+		"trysm/workflows/proj-golden/wf-golden.jsonl": 0o600,
+		"trysm/workflows/proj-golden/wf-golden.lock":  0o600,
 	}
 	if len(got) != len(want) {
 		t.Errorf("state home holds %v, want exactly %v", sortedKeys(got), sortedKeys(want))

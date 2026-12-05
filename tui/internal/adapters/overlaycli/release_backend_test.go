@@ -74,7 +74,7 @@ func runBackendFunc(t *testing.T, overlayDir, home, funcName string, args ...str
 // runBackendSubcommandWithHome is runBackendSubcommand, but lets the caller
 // inspect the HOME directory afterward (runBackendSubcommand allocates and
 // discards its own). Needed by the apply/state integration test below,
-// which must read $HOME/.labdrian-overlay/state.json once the command exits.
+// which must read $HOME/.trysm/state.json once the command exits.
 func runBackendSubcommandWithHome(t *testing.T, overlayDir, home string, args ...string) (string, int) {
 	t.Helper()
 	bin := realBackendBin(t)
@@ -359,7 +359,7 @@ func TestReleaseBackend_StateWriteTarget_FirstApplyCreatesStateFile(t *testing.T
 	overlayDir := t.TempDir()
 	homeDir := t.TempDir()
 
-	statePath := filepath.Join(homeDir, ".labdrian-overlay", "state.json")
+	statePath := filepath.Join(homeDir, ".trysm", "state.json")
 	if _, err := os.Stat(statePath); err == nil {
 		t.Fatalf("state.json unexpectedly pre-exists")
 	}
@@ -411,7 +411,7 @@ func TestReleaseBackend_StateReadTarget_CorruptFileReportsNeverDeployedWithWarn(
 	overlayDir := t.TempDir()
 	homeDir := t.TempDir()
 
-	stateDir := filepath.Join(homeDir, ".labdrian-overlay")
+	stateDir := filepath.Join(homeDir, ".trysm")
 	if err := os.MkdirAll(stateDir, 0o755); err != nil {
 		t.Fatalf("mkdir state dir: %v", err)
 	}
@@ -918,7 +918,7 @@ func TestReleaseBackend_Update_ZeroMutationAcrossRepeatedRuns(t *testing.T) {
 
 	mainHeadBefore := headRev(t, clone, "main")
 	featureHeadBefore := headRev(t, clone, "feature-x")
-	statePath := filepath.Join(fakeHome, ".labdrian-overlay", "state.json")
+	statePath := filepath.Join(fakeHome, ".trysm", "state.json")
 	stateBefore, err := os.ReadFile(statePath)
 	if err != nil {
 		t.Fatalf("read state.json before: %v", err)

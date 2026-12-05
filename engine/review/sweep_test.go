@@ -164,7 +164,7 @@ func shLines(lines ...string) []review.ChangedLines {
 // A finding of a tool names the copy it ran on and the line it found, and neither is part of what it found: the same
 // finding at the base and at the head is the same line once the root of the copy and the position are taken out.
 func TestNormalizeFindingRemovesTheRootAndThePosition(t *testing.T) {
-	const root = "/home/u/.local/state/labdrian/review-sweep/0123456789abcdef/head"
+	const root = "/home/u/.local/state/trysm/review-sweep/0123456789abcdef/head"
 	for _, tc := range []struct{ name, line, want string }{
 		{"a line and a column", root + "/engine/a.go:12:6: unreachable func: Old", "engine/a.go: unreachable func: Old"},
 		{"a line only", root + "/engine/a.go:12: unused", "engine/a.go: unused"},

@@ -11,7 +11,7 @@ import (
 // targetsHermeticEnv returns an environment for running the overlay script
 // without any path to the developer's real state: HOME and STATE_DIR both
 // point into the test's scratch directory. STATE_DIR is set explicitly
-// because the script honors it ahead of $HOME/.labdrian-overlay, so a value
+// because the script honors it ahead of $HOME/.trysm, so a value
 // exported in the caller's shell would otherwise leak into the run.
 func targetsHermeticEnv(t *testing.T) (env []string, home string) {
 	t.Helper()

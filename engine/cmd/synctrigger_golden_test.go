@@ -257,7 +257,7 @@ func syncTriggerCases() []syncTriggerCase {
 			w.report("after the parent and its child", w.state)
 		}},
 		{"the-state-directory-defaults-to-the-home", func(w *syncTriggerWorld) {
-			home := filepath.Join(w.home, ".labdrian-overlay")
+			home := filepath.Join(w.home, ".trysm")
 			w.memory(home, 0, "", 0o755)
 			w.run(w.cwd, home, "--event", "session-end", "--cwd", w.cwd)
 			w.report("after the parent and its child (the home's overlay directory)", home)

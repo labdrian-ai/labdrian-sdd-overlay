@@ -27,7 +27,7 @@ func newTestPromptStore(t *testing.T) (promptStore, string) {
 // promptSessionFile is where the blocks of a session are kept: the session is hashed, so its name never
 // reaches the path.
 func promptSessionFile(home, session string) string {
-	return filepath.Join(home, "labdrian", "projection-prompt", hashOf(session), "last")
+	return filepath.Join(home, "trysm", "projection-prompt", hashOf(session), "last")
 }
 
 func TestAPromptStoreNobodyWroteToHasNoLastBlockAndMakesNothing(t *testing.T) {
@@ -95,10 +95,10 @@ func TestAPromptStoreResetMakesTheNextBlockNew(t *testing.T) {
 
 func TestAPromptStoreThatCannotBeUsedSaysSo(t *testing.T) {
 	s, home := newTestPromptStore(t)
-	if err := os.MkdirAll(filepath.Join(home, "labdrian"), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Join(home, "trysm"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(home, "labdrian", "projection-prompt"), []byte("x"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(home, "trysm", "projection-prompt"), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.last("s1"); err == nil {

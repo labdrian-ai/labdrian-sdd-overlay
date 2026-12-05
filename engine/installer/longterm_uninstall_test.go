@@ -176,10 +176,10 @@ func TestInstall_UninstallRoundTripRemovesTheMcpEntry(t *testing.T) {
 	overlay := overlaytest.Script(t)
 	overlayDir := overlaytest.RepoRoot(t)
 	home := t.TempDir()
-	// STATE_DIR is deliberately a directory OUTSIDE $HOME/.labdrian-overlay
+	// STATE_DIR is deliberately a directory OUTSIDE $HOME/.trysm
 	// — the exact condition that exposed CRITICAL-1: install and uninstall
 	// must agree on where install-state.json lives (the module's own
-	// default, ~/.labdrian-overlay/longterm-mem, D9) regardless of where
+	// default, ~/.trysm/longterm-mem, D9) regardless of where
 	// STATE_DIR (the shared binary's own location) happens to point.
 	stateDir := t.TempDir()
 	env := buildEnv(t, home, overlayDir, stateDir)
@@ -253,12 +253,12 @@ func TestUninstall_HardFailureKeepsTrackingAndSharedBinary(t *testing.T) {
 	}
 
 	// install-state.json lives at the module's own default state dir
-	// (~/.labdrian-overlay/longterm-mem, D9), independent of $STATE_DIR.
+	// (~/.trysm/longterm-mem, D9), independent of $STATE_DIR.
 	// Corrupt it so the next unregister call hits a REAL hard failure
 	// (LoadInstallState's JSON parse error, exit 1), not merely "no
 	// record" (exit 6, which is the recoverable, tracking-clearing case
 	// this test must NOT trigger).
-	installStatePath := filepath.Join(home, ".labdrian-overlay", "longterm-mem", "install-state.json")
+	installStatePath := filepath.Join(home, ".trysm", "longterm-mem", "install-state.json")
 	if _, statErr := os.Stat(installStatePath); statErr != nil {
 		t.Fatalf("expected install-state.json at %s after install: %v", installStatePath, statErr)
 	}
@@ -443,7 +443,7 @@ func TestUninstall_PurgeForcesRemovalThroughHardUnregisterFailure(t *testing.T) 
 	// Corrupt install-state.json so the next unregister call hits a REAL
 	// hard failure (LoadInstallState's JSON parse error, exit 1) — the same
 	// technique TestUninstall_HardFailureKeepsTrackingAndSharedBinary uses.
-	installStatePath := filepath.Join(home, ".labdrian-overlay", "longterm-mem", "install-state.json")
+	installStatePath := filepath.Join(home, ".trysm", "longterm-mem", "install-state.json")
 	if _, statErr := os.Stat(installStatePath); statErr != nil {
 		t.Fatalf("expected install-state.json at %s after install: %v", installStatePath, statErr)
 	}

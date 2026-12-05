@@ -130,7 +130,7 @@ func (w *identityWorld) vaultRegistry(t *testing.T, names ...string) {
 	for i, name := range names {
 		rows[i] = fmt.Sprintf("%q: {\"path\": %q}", name, w.vaultRoot)
 	}
-	w.writeFile(t, filepath.Join(w.home, ".labdrian-overlay", "vaults.json"), `{"schema": 1, "vaults": {`+strings.Join(rows, ", ")+"}}\n")
+	w.writeFile(t, filepath.Join(w.home, ".trysm", "vaults.json"), `{"schema": 1, "vaults": {`+strings.Join(rows, ", ")+"}}\n")
 }
 
 // seedLedger records names in the ledger of the repository as it stood in 2020, through the package that owns
@@ -447,7 +447,7 @@ func identityCases() []identityCase {
 		{name: "53-a-vault-registry-that-is-not-json", setup: func(t *testing.T, w *identityWorld) {
 			w.repo(t)
 			w.git(t, "remote", "add", "origin", widgetsRemote)
-			w.writeFile(t, filepath.Join(w.home, ".labdrian-overlay", "vaults.json"), "{ not json")
+			w.writeFile(t, filepath.Join(w.home, ".trysm", "vaults.json"), "{ not json")
 		}},
 		{name: "54-an-engram-database-that-cannot-be-opened", setup: func(t *testing.T, w *identityWorld) {
 			w.repo(t)

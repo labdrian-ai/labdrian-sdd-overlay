@@ -74,7 +74,7 @@ func newTestStore(t *testing.T) Store {
 
 func storeFilePath(t *testing.T, root, projectID, workflowID string) string {
 	t.Helper()
-	return filepath.Join(root, "labdrian", "workflows", projectID, workflowID+".jsonl")
+	return filepath.Join(root, "trysm", "workflows", projectID, workflowID+".jsonl")
 }
 
 // Which platforms have a store, and the text that names one without a store, are
@@ -741,7 +741,7 @@ func TestStoreDirectoryAndFilePermissions(t *testing.T) {
 		t.Fatalf("Append() = %v, want nil", err)
 	}
 
-	dir := filepath.Join(root, "labdrian", "workflows", created.ProjectID)
+	dir := filepath.Join(root, "trysm", "workflows", created.ProjectID)
 	info, err := os.Stat(dir)
 	if err != nil {
 		t.Fatalf("os.Stat(dir) = %v, want nil", err)
@@ -776,7 +776,7 @@ func TestStoreLoadUnavailableOnPermissionDenied(t *testing.T) {
 	if err := s.Append(created.ProjectID, created.WorkflowID, created); err != nil {
 		t.Fatalf("Append() = %v, want nil", err)
 	}
-	dir := filepath.Join(root, "labdrian", "workflows", created.ProjectID)
+	dir := filepath.Join(root, "trysm", "workflows", created.ProjectID)
 	if err := os.Chmod(dir, 0o000); err != nil {
 		t.Fatalf("os.Chmod() = %v, want nil", err)
 	}
@@ -874,7 +874,7 @@ func setupStoreWithCreated(t *testing.T) (Store, string, workflow.WorkflowEvent)
 	started.PrevDigest = createdDigest
 	started.Kind = workflow.KindStarted
 	started.GoalID, started.GoalDigest, started.Profile = "", "", ""
-	lockPath := filepath.Join(root, "labdrian", "workflows", created.ProjectID, created.WorkflowID+".lock")
+	lockPath := filepath.Join(root, "trysm", "workflows", created.ProjectID, created.WorkflowID+".lock")
 	return s, lockPath, started
 }
 

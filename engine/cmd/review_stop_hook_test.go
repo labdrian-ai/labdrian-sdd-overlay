@@ -180,13 +180,13 @@ func (s *stopWorld) allowed(session string) {
 // asked lists the questions the hook remembers for the session: the names in its directory of the state home.
 func (s *stopWorld) asked(session string) []string {
 	s.t.Helper()
-	return listNames(s.t, filepath.Join(s.home, "labdrian", "review-stop", sum([]byte(session))))
+	return listNames(s.t, filepath.Join(s.home, "trysm", "review-stop", sum([]byte(session))))
 }
 
 // requireNothingRemembered fails the test when the hook made anything in the state home.
 func (s *stopWorld) requireNothingRemembered(t *testing.T) {
 	t.Helper()
-	if _, err := os.Lstat(filepath.Join(s.home, "labdrian")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Lstat(filepath.Join(s.home, "trysm")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the state home holds %s/labdrian (%v), want nothing made", s.home, err)
 	}
 }

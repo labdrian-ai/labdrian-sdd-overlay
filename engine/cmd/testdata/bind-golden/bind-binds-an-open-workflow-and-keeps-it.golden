@@ -65,8 +65,8 @@ $ workflow bind --project proj-1 --workflow wf-1
 
 # the binding file is byte for byte the first one: true
 # after binding twice: the binding store
-labdrian/bindings drwx------
-labdrian/bindings/<KEY>.json -rw-------
+trysm/bindings drwx------
+trysm/bindings/<KEY>.json -rw-------
 {
   "version": 1,
   "repo_key": "<KEY>",
@@ -74,7 +74,7 @@ labdrian/bindings/<KEY>.json -rw-------
   "workflow_id": "wf-1",
   "bound_at": "<TIME>"
 }
-labdrian/bindings/<KEY>.lock -rw-------
+trysm/bindings/<KEY>.lock -rw-------
 $ workflow unbind
 # unbind removes the binding (in <REPO>)
 --- exit ---
@@ -96,8 +96,8 @@ $ workflow unbind
 --- stderr ---
 
 # after unbinding: the binding store
-labdrian/bindings drwx------
-labdrian/bindings/<KEY>.lock -rw-------
+trysm/bindings drwx------
+trysm/bindings/<KEY>.lock -rw-------
 $ workflow bind --project proj-1 --workflow wf-2
 # binds a created workflow (in <REPO>)
 --- exit ---

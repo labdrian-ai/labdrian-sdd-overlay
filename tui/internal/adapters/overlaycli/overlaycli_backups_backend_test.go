@@ -56,16 +56,16 @@ func TestOverlayCLIContract_LatestBackup_SameSecondSuffixIsNewer(t *testing.T) {
 }
 
 // TestOverlayCLIContract_LatestBackup_FollowsTheBackendsStateDir is the drift
-// T2 removes: the old lookup read $HOME/.labdrian-overlay/backups itself, so
+// T2 removes: the old lookup read $HOME/.trysm/backups itself, so
 // it disagreed with the backend whenever STATE_DIR pointed elsewhere. A decoy
 // newer backup sits where the old lookup would have looked.
 func TestOverlayCLIContract_LatestBackup_FollowsTheBackendsStateDir(t *testing.T) {
 	cli, home, stateDir := realCLI(t)
-	if stateDir == filepath.Join(home, ".labdrian-overlay") {
+	if stateDir == filepath.Join(home, ".trysm") {
 		t.Fatal("test setup: STATE_DIR must differ from the default location for this test to mean anything")
 	}
 	writeBackupFixture(t, stateDir, "claude", "20260101T000000Z", "v1.2.0\tabc123\t2026-01-01T00:00:00Z")
-	writeBackupFixture(t, filepath.Join(home, ".labdrian-overlay"), "claude", "20990101T000000Z", "v9.9.9\tdecoy\t2099-01-01T00:00:00Z")
+	writeBackupFixture(t, filepath.Join(home, ".trysm"), "claude", "20990101T000000Z", "v9.9.9\tdecoy\t2099-01-01T00:00:00Z")
 
 	b, ok, err := cli.LatestBackup("claude")
 	if err != nil || !ok {

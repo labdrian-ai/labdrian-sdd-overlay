@@ -19,7 +19,7 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("HOME", home)
-	os.Setenv("STATE_DIR", filepath.Join(home, ".labdrian-overlay"))
+	os.Setenv("STATE_DIR", filepath.Join(home, ".trysm"))
 	os.Setenv("MEMORYCARD_DB", filepath.Join(home, "memorycard", "memory.db"))
 
 	code := m.Run()

@@ -133,7 +133,7 @@ func TestReviewSweepRunsTheAnalyzersOnCopiesKeptUnderTheStateHome(t *testing.T) 
 	if !strings.HasPrefix(got.Path, "odd/review-results/own-rdd/"+head[:12]+"-1.sweep") {
 		t.Errorf("path = %q, want the sweep of the head", got.Path)
 	}
-	headCopies, _ := filepath.Glob(filepath.Join(state, "labdrian", "review-sweep", "*", "head", "bad.sh"))
+	headCopies, _ := filepath.Glob(filepath.Join(state, "trysm", "review-sweep", "*", "head", "bad.sh"))
 	if len(headCopies) != 1 {
 		t.Errorf("copies of the head under the state home with bad.sh = %v, want one", headCopies)
 	}

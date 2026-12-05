@@ -29,7 +29,7 @@ func postToolUseInput(t *testing.T, cwd, tool string, toolInput, response any) s
 }
 
 func (e hookEnv) evidenceFile(project, wf string) string {
-	return filepath.Join(e.state, "labdrian", "workflows", project, wf+".memory.jsonl")
+	return filepath.Join(e.state, "trysm", "workflows", project, wf+".memory.jsonl")
 }
 
 func TestPostToolUseRecordsAMemoryReadOfTheBoundWorkflow(t *testing.T) {

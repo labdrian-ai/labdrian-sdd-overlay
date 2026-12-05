@@ -51,7 +51,7 @@ func recordingEngineWorld(t *testing.T) (*pinWorld, string) {
 }
 
 // state is the state directory as the script names it in what it hands the engine.
-const state = "$HOME/.labdrian-overlay"
+const state = "$HOME/.trysm"
 
 func lines(l ...string) string { return strings.Join(l, "\n") + "\n" }
 

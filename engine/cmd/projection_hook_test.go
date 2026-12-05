@@ -229,7 +229,7 @@ func TestProjectionHookIsSilentWithoutABinding(t *testing.T) {
 
 	assertSilent(t, "cwd from the input", e.hook(t, e.repo))
 	assertSilent(t, "cwd from the process", runHook(`{"hook_event_name":"UserPromptSubmit"}`, e.repo))
-	if _, err := os.Lstat(filepath.Join(e.state, "labdrian", "bindings")); err == nil {
+	if _, err := os.Lstat(filepath.Join(e.state, "trysm", "bindings")); err == nil {
 		t.Error("an unbound repository made the hook create the bindings directory")
 	}
 }

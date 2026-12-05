@@ -27,7 +27,7 @@ func (e hookEnv) startIn(t *testing.T, session, source string) hookRun {
 	return runProjectionArgsWith(e.deps, []string{"hook", "--event", "SessionStart"}, input, e.dir)
 }
 
-func (e hookEnv) promptDir() string { return filepath.Join(e.state, "labdrian", "projection-prompt") }
+func (e hookEnv) promptDir() string { return filepath.Join(e.state, "trysm", "projection-prompt") }
 
 func requireBlock(t *testing.T, label string, r hookRun) {
 	t.Helper()
@@ -101,7 +101,7 @@ func TestAPromptWithASessionWritesOnlyUnderItsOwnStore(t *testing.T) {
 		if before[path] == sum {
 			continue
 		}
-		if !strings.HasPrefix(path, filepath.Join("labdrian", "projection-prompt")) {
+		if !strings.HasPrefix(path, filepath.Join("trysm", "projection-prompt")) {
 			t.Errorf("the hook changed %s outside its store", path)
 		}
 		if strings.Contains(path, "a-session-name") {

@@ -148,7 +148,7 @@ func (w *repoWorld) workflowIn(cwd, project, wf, status string) {
 // bits, and the binding document of each file that holds one.
 func (w *repoWorld) storeFiles(label string) {
 	w.t.Helper()
-	root := filepath.Join(w.state, "labdrian", "bindings")
+	root := filepath.Join(w.state, "trysm", "bindings")
 	fmt.Fprintf(&w.b, "# %s: the binding store\n", label)
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {

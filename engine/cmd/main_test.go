@@ -2369,7 +2369,7 @@ func TestComponentFlag_LongtermMemLifecycleExitCodes(t *testing.T) {
 //
 // The proof used here instead is content only a correctly defaulted path can
 // produce: a registration record is seeded at the default location
-// ($HOME/.labdrian-overlay), recording claude while no claude config exists.
+// ($HOME/.trysm), recording claude while no claude config exists.
 // Reading that record back is the ONLY way to reach "record without entry";
 // an unresolved state dir reports "runtime not installed" for claude instead.
 // The shared binary is seeded at its own default path for the same reason —
@@ -2379,14 +2379,14 @@ func TestComponentFlag_LongtermMemDefaultsStateDir(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 
-	binPath := filepath.Join(home, ".labdrian-overlay", "bin", "longterm-mem")
+	binPath := filepath.Join(home, ".trysm", "bin", "longterm-mem")
 	if err := os.MkdirAll(filepath.Dir(binPath), 0o755); err != nil {
 		t.Fatalf("mkdir default bin dir: %v", err)
 	}
 	if err := os.WriteFile(binPath, []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatalf("seed default binary: %v", err)
 	}
-	regPath := filepath.Join(home, ".labdrian-overlay", "longterm-mem-registration.json")
+	regPath := filepath.Join(home, ".trysm", "longterm-mem-registration.json")
 	registration := `{"managed_by":"labdrian-sdd-overlay","targets":{"claude":{"fingerprint":"deadbeef","entry_present":true}}}`
 	if err := os.WriteFile(regPath, []byte(registration), 0o644); err != nil {
 		t.Fatalf("seed default registration: %v", err)
@@ -2476,7 +2476,7 @@ func TestRunSyncTriggerCore_NoArgs_ExitsZero(t *testing.T) {
 // not under whatever HOME the process has: the child finds its longterm-mem there and logs there.
 func TestRunSyncTriggerCore_StateDirDefaultsToTheHomeOfTheDeps(t *testing.T) {
 	home, project := t.TempDir(), t.TempDir()
-	state := filepath.Join(home, ".labdrian-overlay")
+	state := filepath.Join(home, ".trysm")
 	marker := filepath.Join(t.TempDir(), "ran")
 	if err := os.MkdirAll(filepath.Join(state, "bin"), 0o755); err != nil {
 		t.Fatal(err)

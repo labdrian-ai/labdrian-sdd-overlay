@@ -183,8 +183,8 @@ $ workflow bind --project proj-1 --workflow wf-new
 --- stderr ---
 
 # after the replacements: the binding store
-labdrian/bindings drwx------
-labdrian/bindings/<KEY>.json -rw-------
+trysm/bindings drwx------
+trysm/bindings/<KEY>.json -rw-------
 {
   "version": 1,
   "repo_key": "<KEY>",
@@ -192,4 +192,4 @@ labdrian/bindings/<KEY>.json -rw-------
   "workflow_id": "wf-new",
   "bound_at": "<TIME>"
 }
-labdrian/bindings/<KEY>.lock -rw-------
+trysm/bindings/<KEY>.lock -rw-------

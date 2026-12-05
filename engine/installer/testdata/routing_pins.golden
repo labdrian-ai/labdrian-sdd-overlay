@@ -51,7 +51,7 @@ Deploy complete.
 .claude/skills/skill-a/refs/notes.md: # skill-a notes
 .claude/skills/skill-b/SKILL.md: # skill-b
 .claude/skills/weird/SKILL.md: # weird
-.labdrian-overlay/state.json: claude untagged 601180afa172544ce939bf6474e0e64934a2280bfd085928bf0eb2d96410fd86
+.trysm/state.json: claude untagged 601180afa172544ce939bf6474e0e64934a2280bfd085928bf0eb2d96410fd86
 @@@ status-synced/claude
 exit 0
 --- stdout
@@ -383,7 +383,7 @@ Deploy complete.
 .claude/skills/noted/SKILL.md: # noted
 .claude/skills/padded/SKILL.md: # padded
 .claude/skills/tabbed/SKILL.md: # tabbed
-.labdrian-overlay/state.json: claude untagged 5c8802546197e79dd601127f9ba2950a493a7fb6854ba1b16ae1b4263bf126ac
+.trysm/state.json: claude untagged 5c8802546197e79dd601127f9ba2950a493a7fb6854ba1b16ae1b4263bf126ac
 @@@ quirks/capture
 exit 0
 --- stdout
@@ -596,7 +596,7 @@ exit 0
 ==> No 'origin' remote — skipping upstream push
 ==> Returned to branch: main
 @@@ no-manifest/files
-.labdrian-overlay/state.json: claude untagged 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+.trysm/state.json: claude untagged 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
 @@@ bootstrap-again/run
 exit 0
 --- stdout

@@ -106,7 +106,7 @@ func (w *pinWorld) stateDir() string {
 			return filepath.Clean(dir)
 		}
 	}
-	return filepath.Join(w.home, ".labdrian-overlay")
+	return filepath.Join(w.home, ".trysm")
 }
 
 // trackingFile is the file the script keeps the targets it installed in.

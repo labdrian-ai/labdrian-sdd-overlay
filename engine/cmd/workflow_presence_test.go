@@ -23,7 +23,7 @@ import (
 func presenceWorld(t *testing.T) (stateHome string) {
 	t.Helper()
 	home, stateHome := phase6IsolatedHome(t)
-	for _, rel := range [][]string{{".engram", "engram.db"}, {".labdrian-overlay", "longterm-mem-registration.json"}} {
+	for _, rel := range [][]string{{".engram", "engram.db"}, {".trysm", "longterm-mem-registration.json"}} {
 		p := filepath.Join(append([]string{home}, rel...)...)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)

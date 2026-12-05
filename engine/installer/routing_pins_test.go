@@ -133,9 +133,9 @@ func TestRoutingPins_ApplyBacksUpOnlyWhatItOverwritesAndRestoreBringsItBack(t *t
 		"skills/weird/SKILL.md":   "# weird v2\n",
 	})
 	pin(t, "apply-again/claude", pinRunText(w.run("apply", "--target", "claude")))
-	pin(t, "apply-again/state", w.tree(filepath.Join(w.home, ".labdrian-overlay")))
+	pin(t, "apply-again/state", w.tree(filepath.Join(w.home, ".trysm")))
 	pin(t, "restore/list", pinRunText(w.run("restore", "--target", "claude", "--list")))
 	pin(t, "restore/run", pinRunText(w.run("restore", "--target", "claude")))
 	pin(t, "restore/files", w.tree(filepath.Join(w.home, ".claude")))
-	pin(t, "restore/state", w.tree(filepath.Join(w.home, ".labdrian-overlay")))
+	pin(t, "restore/state", w.tree(filepath.Join(w.home, ".trysm")))
 }

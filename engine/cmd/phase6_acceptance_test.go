@@ -4,7 +4,7 @@ package main
 // criterion from odd/tasks/workflow-lifecycle.md's ledger, black-box
 // against the real 'workflow <verb>' subcommand. Every test isolates HOME
 // and XDG_STATE_HOME under t.TempDir(): none may ever touch the real
-// user's state home, ~/.claude, ~/.labdrian-overlay, or
+// user's state home, ~/.claude, ~/.trysm, or
 // Engram (see the safety note on each scenario that builds or runs a real
 // binary).
 
@@ -42,7 +42,7 @@ func phase6IsolatedHome(t *testing.T) (home, stateHome string) {
 // workflow, reproduced independently of engine/workflow's own internals so
 // a test can assert on it without importing an unexported helper.
 func phase6WorkflowLogPath(stateHome, project, wf string) string {
-	return filepath.Join(stateHome, "labdrian", "workflows", project, wf+".jsonl")
+	return filepath.Join(stateHome, "trysm", "workflows", project, wf+".jsonl")
 }
 
 // phase6ReadLog reads a workflow's raw log bytes directly (bypassing the
@@ -166,9 +166,9 @@ func TestPhase6Acceptance_CleanInstall(t *testing.T) {
 
 	for _, dir := range []string{
 		stateHome,
-		filepath.Join(stateHome, "labdrian"),
-		filepath.Join(stateHome, "labdrian", "workflows"),
-		filepath.Join(stateHome, "labdrian", "workflows", project),
+		filepath.Join(stateHome, "trysm"),
+		filepath.Join(stateHome, "trysm", "workflows"),
+		filepath.Join(stateHome, "trysm", "workflows", project),
 	} {
 		dirInfo, err := os.Stat(dir)
 		if err != nil {
@@ -189,11 +189,11 @@ func TestPhase6Acceptance_CleanInstall(t *testing.T) {
 	want := []string{
 		".local",
 		".local/state",
-		".local/state/labdrian",
-		".local/state/labdrian/workflows",
-		".local/state/labdrian/workflows/" + project,
-		".local/state/labdrian/workflows/" + project + "/" + wf + ".jsonl",
-		".local/state/labdrian/workflows/" + project + "/" + wf + ".lock",
+		".local/state/trysm",
+		".local/state/trysm/workflows",
+		".local/state/trysm/workflows/" + project,
+		".local/state/trysm/workflows/" + project + "/" + wf + ".jsonl",
+		".local/state/trysm/workflows/" + project + "/" + wf + ".lock",
 	}
 	got := phase6WalkRelPaths(t, home)
 	if len(got) != len(want) {

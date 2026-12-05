@@ -4,7 +4,7 @@ $ workflow bind --project proj-1 --workflow wf-1
 2
 --- stdout ---
 --- stderr ---
-error: workflow bind: projection store: refusing to change the binding: the on-disk state is unavailable: store component "<STATE>/labdrian/bindings" is not a directory
+error: workflow bind: projection store: refusing to change the binding: the on-disk state is unavailable: store component "<STATE>/trysm/bindings" is not a directory
 
 $ workflow unbind
 # unbind (in <REPO>)
@@ -12,7 +12,7 @@ $ workflow unbind
 2
 --- stdout ---
 --- stderr ---
-error: workflow unbind: projection store: refusing to change the binding: the on-disk state is unavailable: store component "<STATE>/labdrian/bindings" is not a directory
+error: workflow unbind: projection store: refusing to change the binding: the on-disk state is unavailable: store component "<STATE>/trysm/bindings" is not a directory
 
 $ workflow binding
 # binding (in <REPO>)
@@ -21,7 +21,7 @@ $ workflow binding
 --- stdout ---
 {
   "classification": "unavailable",
-  "detail": "store component \"<STATE>/labdrian/bindings\" is not a directory"
+  "detail": "store component \"<STATE>/trysm/bindings\" is not a directory"
 }
 --- stderr ---
 

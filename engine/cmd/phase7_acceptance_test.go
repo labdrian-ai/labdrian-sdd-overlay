@@ -5,7 +5,7 @@ package main
 // against the BUILT engine binary: separate OS processes, realistic Claude Code
 // hook JSON on stdin, a hand-made repository (never the git binary), and an
 // isolated HOME and XDG_STATE_HOME under t.TempDir(). No test here can reach
-// ~/.claude, ~/.local/state/labdrian, or Engram: every child
+// ~/.claude, ~/.local/state/trysm, or Engram: every child
 // process gets an explicit, minimal environment (HOME, XDG_STATE_HOME, and a PATH
 // that is a directory of the test's own).
 //
@@ -646,7 +646,7 @@ func phase7Restart(t *testing.T, binary string) {
 func phase7UnusableState(t *testing.T, binary string) {
 	logPath := func(w phase7World) string { return phase6WorkflowLogPath(w.state, "proj-1", "wf-1") }
 	bindingPath := func(t *testing.T, w phase7World) string {
-		return filepath.Join(w.state, "labdrian", "bindings", mustRepoKey(t, w.repo)+".json")
+		return filepath.Join(w.state, "trysm", "bindings", mustRepoKey(t, w.repo)+".json")
 	}
 	cases := []struct {
 		name   string

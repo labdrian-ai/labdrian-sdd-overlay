@@ -2,6 +2,6 @@ args: query --project no-such-project pinned
 exit: 3
 --- stdout ---
 --- stderr ---
-longterm-mem: query: vaultreg: vault not configured: project "no-such-project" has no vault-registry entry in <home>/.labdrian-overlay/vaults.json
+longterm-mem: query: vaultreg: vault not configured: project "no-such-project" has no vault-registry entry in <home>/.trysm/vaults.json
 --- registry ---
 absent
