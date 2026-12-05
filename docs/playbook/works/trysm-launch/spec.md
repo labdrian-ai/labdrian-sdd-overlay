@@ -48,4 +48,14 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U9 | The acceptance script of the check above, run in CI on Linux and by hand on macOS. | The script passes on both. | Pending |
 | U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Pending |
 
+## What U4a has to handle
+
+Left open by U3 and its review (records in `odd/review-results/trysm-launch/`):
+
+- longterm-mem and the TUI write `~/.labdrian-overlay` and `bin/labdrian-overlay` by hand (trysm-launch-19).
+- The approve guard (`engine/skills/approve_guard.go`) lists `brand.Name` and `brand.ScriptName` as the commands it reads: while `labdrian` is an alias, both old spellings have to stay there, or the alias gets past the guard.
+- Each persisted name of `engine/brand/brand.go` needs its own choice: migrate it, or keep reading the old one (trysm-launch-20).
+- `brand.TitleName` is quoted in two evidence ids of `engine/capability/declarations.go`: changing it means renaming those two tests.
+- A test that reads `bin/` runs from outside the engine module, so `go test` can answer from its cache after a script change: check the script with `-count=1`.
+
 Delivery: one branch `feat/trysm-<unit>` from a freshly merged `main` per unit, one pull request each, merged before the next (trysm-launch-15).

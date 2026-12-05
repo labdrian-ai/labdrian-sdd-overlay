@@ -1,0 +1,24 @@
+{
+  "kind": "sweep",
+  "base": "90d1430484a5e77d317becea673b28effb04d243",
+  "head": "27b2cbee056e534651df9bca84ffcc30342624be",
+  "diff_sha256": "b8b24a731b788cf4febd0cce0084616b904b235cec560b3d86b6ded2ddbf578f",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [],
+    "removed_names": [
+      {
+        "name": "LabdrianOverlayDirVariable",
+        "hits": [
+          "odd/tasks/consolidation-phase9.md"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

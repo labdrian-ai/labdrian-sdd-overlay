@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U3 done. Next: U4a, which has to cover longterm-mem's own `~/.labdrian-overlay` when the folder moves (trysm-launch-19) and decide which persisted names of `engine/brand` to migrate (trysm-launch-20). Open for U4b: its check, `git grep -i labdrian` finds nothing, would also match `labdrian-ai` (trysm-launch-8, -9).
+- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U3 done. Next: U4a; the spec's "What U4a has to handle" says what U3 left to it. Open for U4b: its check, `git grep -i labdrian` finds nothing, would also match `labdrian-ai` (trysm-launch-8, -9).
 - [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label; merged in #799 (v3.65.0). Next: `close`.
 
 ## Closed works
