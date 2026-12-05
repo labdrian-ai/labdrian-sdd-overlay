@@ -26,10 +26,11 @@ import (
 // jsonstrictImport (Phase 9, H19), the strict JSON checks the two records the domain reads are
 // decoded through, capabilityImport (Phase 9, H23), the one vocabulary of runtime targets a
 // registry entry names, and sha256hexImport (Phase 9, H34), the one rule for what a SHA-256 digest
-// is, which took the place of the crypto/sha256 and encoding/hex imports of this package. Their own
+// is, which took the place of the crypto/sha256 and encoding/hex imports of this package, and
+// brandImport (trysm-launch U3), the spellings of the product's name, which imports nothing. Their own
 // imports are held to this same allowlist by TestZeroFetchCoversPathguardImports,
-// TestZeroFetchCoversJsonstrictImports, TestZeroFetchCoversCapabilityImports and
-// TestZeroFetchCoversSha256hexImports, so the exceptions cannot widen the transitive surface of
+// TestZeroFetchCoversJsonstrictImports, TestZeroFetchCoversCapabilityImports,
+// TestZeroFetchCoversSha256hexImports and TestZeroFetchCoversBrandImports, so the exceptions cannot widen the transitive surface of
 // engine/skills.
 var allowedImports = importSet(stdlibImports, internalImports)
 
@@ -61,6 +62,7 @@ var internalImports = map[string]bool{
 	jsonstrictImport: true,
 	capabilityImport: true,
 	sha256hexImport:  true,
+	brandImport:      true,
 }
 
 // wantStdlibImports and wantInternalImports are how many of each the lists above hold, and the
@@ -68,7 +70,7 @@ var internalImports = map[string]bool{
 // so passes through the reviewer approval the guard exists to force.
 const (
 	wantStdlibImports   = 13
-	wantInternalImports = 4
+	wantInternalImports = 5
 )
 
 // importSet is the union of a list of imports and a set of them.
@@ -287,8 +289,8 @@ func TestZeroFetchCoversJsonstrictImports(t *testing.T) {
 }
 
 // TestZeroFetchCoversCapabilityImports is TestZeroFetchCoversJsonstrictImports for capabilityImport:
-// every import in the production files of engine/capability must be an allowlisted stdlib package
-// or one of its pure extras, so nothing else can reach engine/skills transitively through it.
+// every import in the production files of engine/capability must be an allowlisted stdlib package,
+// one of its pure extras or brandImport, which imports nothing, so nothing else can reach engine/skills transitively through it.
 func TestZeroFetchCoversCapabilityImports(t *testing.T) {
 	fset := token.NewFileSet()
 	pkgs, err := parser.ParseDir(fset, filepath.Join("..", "capability"), func(fi fs.FileInfo) bool {
@@ -305,7 +307,7 @@ func TestZeroFetchCoversCapabilityImports(t *testing.T) {
 			base := filepath.Base(filename)
 			for _, imp := range file.Imports {
 				path := strings.Trim(imp.Path.Value, `"`)
-				if capabilityImportExtras[path] {
+				if capabilityImportExtras[path] || path == brandImport {
 					continue
 				}
 				if internalImports[path] || !allowedImports[path] {
@@ -350,5 +352,34 @@ func TestZeroFetchCoversSha256hexImports(t *testing.T) {
 	}
 	if totalFiles == 0 {
 		t.Fatal("no production .go files found under ../sha256hex; the transitive guard walk may be broken")
+	}
+}
+
+// brandImport is the fifth module-internal package engine/skills may import (trysm-launch U3): the
+// spellings of the product's name, which its messages and its project records are written with.
+const brandImport = "github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+
+// TestZeroFetchCoversBrandImports holds brandImport to import nothing at all, so nothing else can
+// reach engine/skills transitively through it.
+func TestZeroFetchCoversBrandImports(t *testing.T) {
+	fset := token.NewFileSet()
+	pkgs, err := parser.ParseDir(fset, filepath.Join("..", "brand"), func(fi fs.FileInfo) bool {
+		return !strings.HasSuffix(fi.Name(), "_test.go")
+	}, parser.ImportsOnly)
+	if err != nil {
+		t.Fatalf("go/parser.ParseDir(../brand): %v", err)
+	}
+
+	totalFiles := 0
+	for _, pkg := range pkgs {
+		for filename, file := range pkg.Files {
+			totalFiles++
+			for _, imp := range file.Imports {
+				t.Errorf("engine/brand imports %s in %s; it may import nothing", imp.Path.Value, filepath.Base(filename))
+			}
+		}
+	}
+	if totalFiles == 0 {
+		t.Fatal("no production .go files found under ../brand; the transitive guard walk may be broken")
 	}
 }

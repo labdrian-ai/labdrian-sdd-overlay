@@ -65,14 +65,16 @@ import (
 	"fmt"
 	"path"
 	"strings"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // approveGuardEntryPoints are the base names of the executables a session would
 // use to run `skills approve`: the labdrian alias, the overlay script, and the
 // engine binary.
 var approveGuardEntryPoints = map[string]bool{
-	"labdrian":          true,
-	"labdrian-overlay":  true,
+	brand.Name:          true,
+	brand.ScriptName:    true,
 	"gentle-ai-overlay": true,
 }
 
@@ -110,13 +112,13 @@ const approveGuardSpeedBump = "This guard matches text only, so it is a speed bu
 // agent. They name the verb and give the agent the form it may run, after it
 // has read every file of the skill, and the human the command to run themselves.
 var (
-	approveGuardBashReason = "labdrian skills approve guard: an agent may run \"skills approve\" only with an approver label that starts with \"" +
+	approveGuardBashReason = brand.Name + " skills approve guard: an agent may run \"skills approve\" only with an approver label that starts with \"" +
 		ApproverAgentPrefix + "\", after reading every file of the skill: " + approveAgentHint("<id>") + ". " +
 		"Any other label is a human's: ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: " +
 		approveHint("<id>") + ". " + approveGuardSpeedBump + ": it matches the command text, so it can be bypassed, " +
 		"and it also denies a command that only spells an entry point followed by \"skills approve\" (reword such a command)."
 
-	approveGuardFileReason = "labdrian skills approve guard: " + ApprovalRecordName + " is the approval record that \"skills approve\" writes " +
+	approveGuardFileReason = brand.Name + " skills approve guard: " + ApprovalRecordName + " is the approval record that \"skills approve\" writes " +
 		"for whoever reviewed the exact SKILL.md bytes (a human, or an agent that says so in its label), so the agent must not write it by hand. After reading every file of the skill, " +
 		"run " + approveAgentHint("<id>") + ", or ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: " +
 		approveHint("<id>") + ". " + approveGuardSpeedBump +
@@ -128,7 +130,7 @@ var (
 // the bound, and what to do. The agent controls the length of its own command, so a call that
 // size cannot be allowed unchecked.
 func ApproveGuardTooLarge(bound int) ApproveGuardVerdict {
-	return ApproveGuardVerdict{Deny: true, Reason: fmt.Sprintf("labdrian skills approve guard: this tool call is too large to be checked "+
+	return ApproveGuardVerdict{Deny: true, Reason: fmt.Sprintf(brand.Name+" skills approve guard: this tool call is too large to be checked "+
 		"(the guard reads at most %d bytes), so it could not be checked for \"skills approve\" or for a write of the approval record %s, "+
 		"and it was denied. Send a smaller call, or ask the person to run what it does themselves in a terminal. %s.",
 		bound, ApprovalRecordName, approveGuardSpeedBump)}

@@ -35,6 +35,7 @@ import (
 	"time"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/atomicfile"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/filelock"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/statestore"
@@ -120,7 +121,7 @@ func (s Store) WithLockWait(wait time.Duration) Store {
 
 // dirParts returns the state home followed by every store directory below it.
 func (s Store) dirParts() []string {
-	return []string{s.stateHome, "labdrian", "bindings"}
+	return []string{s.stateHome, brand.StateNamespace, "bindings"}
 }
 
 // path returns the binding file's path without touching the filesystem. The

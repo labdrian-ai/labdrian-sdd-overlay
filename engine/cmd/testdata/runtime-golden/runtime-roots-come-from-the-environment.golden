@@ -2,7 +2,7 @@
 $ runtime install --target all
 exit: 0
 --- stdout ---
-[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 --- tree of . ---
@@ -15,14 +15,14 @@ nobin/
 $ runtime status --target all
 exit: 0
 --- stdout ---
-[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # --config-root wins over the environment
 $ runtime install --target claude --config-root <WORLD>/given
 exit: 0
 --- stdout ---
-[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 --- tree of given ---
@@ -32,14 +32,14 @@ settings.json
 $ runtime status --target claude --config-root <WORLD>/given
 exit: 0
 --- stdout ---
-[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # a HOME with space around it is trimmed
 $ runtime status --target claude
 exit: 0
 --- stdout ---
-[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # no HOME: there is no default root

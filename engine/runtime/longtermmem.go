@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 )
 
@@ -23,7 +24,7 @@ const TargetLongtermMem core.Target = "longterm-mem"
 // apart from the observation and persistence this file performs.
 
 const longtermMemRegistrationFile = "longterm-mem-registration.json"
-const longtermMemManagedBy = "labdrian-sdd-overlay"
+const longtermMemManagedBy = brand.ManagedBy
 
 // longtermMemRegistration is the engine-owned install-state record for the
 // longterm-mem component (D4: "engine record"). It is distinct from, and
@@ -378,7 +379,7 @@ func (a LongtermMemAdapter) writeRegistration(reg longtermMemRegistration) error
 // stageRegistration writes data to a temporary file next to path, synced and closed, and returns its
 // name; the caller renames it over path.
 func stageRegistration(path string, data []byte) (string, error) {
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".tmp-labdrian-runtime-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".tmp-"+brand.Name+"-runtime-*")
 	if err != nil {
 		return "", fmt.Errorf("registration temp creation failed: %w", err)
 	}

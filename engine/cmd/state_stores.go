@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"path/filepath"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/gitfs"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/gitprov"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
@@ -135,7 +136,7 @@ func newPromptStore() (promptStore, error) {
 
 func (s promptStore) directory(session string) []string {
 	sum := sha256.Sum256([]byte(session))
-	return []string{s.home, "labdrian", "projection-prompt", hex.EncodeToString(sum[:])}
+	return []string{s.home, brand.StateNamespace, "projection-prompt", hex.EncodeToString(sum[:])}
 }
 
 // last is the hash of the last block added to the session, or "" when none was, the session was reset since, or

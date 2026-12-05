@@ -2,35 +2,35 @@
 $ runtime install --target claude
 exit: 0
 --- stdout ---
-[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # install all
 $ runtime install --target all
 exit: 0
 --- stdout ---
-[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] install: restart_required — Claude lifecycle hooks installed; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # status all after installing
 $ runtime status --target all
 exit: 0
 --- stdout ---
-[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # update claude
 $ runtime update --target claude
 exit: 0
 --- stdout ---
-[claude] update: restart_required — Claude lifecycle hooks updated; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] update: restart_required — Claude lifecycle hooks updated; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # update all
 $ runtime update --target all
 exit: 0
 --- stdout ---
-[claude] update: restart_required — Claude lifecycle hooks updated; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set LABDRIAN_OVERLAY_DIR
+[claude] update: restart_required — Claude lifecycle hooks updated; restart Claude to load hook changes; owner rules not installed: no overlay checkout found; set TRYSM_OVERLAY_DIR
 --- stderr ---
 
 # uninstall claude

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -100,7 +101,7 @@ func TestRuntimeOwnerRulesComponentWithNoCheckoutExitsOneForInstallUpdateAndStat
 	if err := os.WriteFile(claudeMD, []byte(foreign), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	const noCheckout = "no overlay checkout found; set LABDRIAN_OVERLAY_DIR"
+	const noCheckout = "no overlay checkout found; set TRYSM_OVERLAY_DIR"
 	run := func(action string, wantExit int, wantOut string) {
 		t.Helper()
 		out, errOut, exit := ownerRulesRun(t, s, action, "--component", "owner-rules", "--target", "claude")
@@ -154,5 +155,19 @@ func TestRuntimeOwnerRulesComponentRefusesTheTargetAll(t *testing.T) {
 				t.Errorf("%s %s: wrote under the home", action, name)
 			}
 		}
+	}
+}
+
+// The README says under which names the checkout is read, the one that wins first.
+func TestTheReadmeNamesBothVariablesOfTheCheckout(t *testing.T) {
+	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	section := docSection(t, string(readme), "gentle-ai-overlay runtime install|update|uninstall|status --target claude", "`install` and `update` append")
+	names := brand.EnvNames(brand.OverlayDirVariable)
+	want := normalizeDocText("in `" + names[0] + "`, or its alias `" + names[1] + "` (the first wins when both are set)")
+	if !strings.Contains(section, want) {
+		t.Errorf("the README section lacks %q:\n%s", want, section)
 	}
 }

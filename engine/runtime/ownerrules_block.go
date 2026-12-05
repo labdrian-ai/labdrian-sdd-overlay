@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
 )
 
@@ -27,8 +28,8 @@ type MarkedBlock struct {
 
 // OwnerRulesBlock is the block the owner rules (instructions/owner-rules.md) are written in.
 var OwnerRulesBlock = MarkedBlock{
-	Open:  "<!-- labdrian:owner-rules -->",
-	Close: "<!-- /labdrian:owner-rules -->",
+	Open:  brand.OwnerRulesOpen,
+	Close: brand.OwnerRulesClose,
 }
 
 // BlockState says how a block in a file compares with the text it should hold.
@@ -319,7 +320,7 @@ func writeBlockFile(path, content string, read blockFile) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, "."+filepath.Base(target)+".labdrian-")
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(target)+"."+brand.Name+"-")
 	if err != nil {
 		return err
 	}

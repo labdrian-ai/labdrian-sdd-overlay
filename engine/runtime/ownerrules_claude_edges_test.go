@@ -30,7 +30,7 @@ func noCheckout() *rulesSource {
 	return &rulesSource{err: engineRuntime.ErrNoOverlayCheckout}
 }
 
-const noCheckoutNote = "owner rules not installed: no overlay checkout found; set LABDRIAN_OVERLAY_DIR"
+const noCheckoutNote = "owner rules not installed: no overlay checkout found; set TRYSM_OVERLAY_DIR"
 
 // With no checkout to read the rules from, the Claude adapter is the hooks-only adapter it was:
 // the same status, the same exit, a note in the message, no CLAUDE.md written.
@@ -52,7 +52,7 @@ func TestClaudeWithNoOverlayCheckoutIsSupportedWhenTheHooksAre(t *testing.T) {
 	adapter := claudeWithRules(root, noCheckout())
 	adapter.Install()
 	result := adapter.Status()
-	want := "Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set LABDRIAN_OVERLAY_DIR"
+	want := "Claude lifecycle hooks are installed and owned; owner rules not checked: no overlay checkout found; set TRYSM_OVERLAY_DIR"
 	if result.Status != core.CapabilitySupported || result.Message != want {
 		t.Errorf("Status = %v %q, want supported %q", result.Status, result.Message, want)
 	}

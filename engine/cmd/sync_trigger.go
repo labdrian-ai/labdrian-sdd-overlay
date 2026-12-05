@@ -6,12 +6,13 @@ import (
 	"io"
 	"path/filepath"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/synctrigger"
 )
 
 // defaultStateDirName is the overlay state root under $HOME, used when
 // --state-dir is not given.
-const defaultStateDirName = ".labdrian-overlay"
+const defaultStateDirName = brand.DataDirName
 
 // runSyncTrigger implements the 'sync-trigger --event <e> --cwd <dir>
 // [--state-dir <dir>] [--child]' subcommand.

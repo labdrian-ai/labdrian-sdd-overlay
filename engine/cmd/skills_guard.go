@@ -38,6 +38,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/skills"
@@ -128,6 +129,6 @@ func approveGuardVerdictFor(raw []byte) skills.ApproveGuardVerdict {
 // panic: it names the guard and says what happened to the call. The panic value is
 // sanitized and bounded by projection.PanicText, so it can never spread over lines.
 func guardPanicWarning(recovered any) string {
-	return "labdrian: the skills approve guard hit an internal error (" + projection.PanicText(recovered) +
+	return brand.Name + ": the skills approve guard hit an internal error (" + projection.PanicText(recovered) +
 		"); this tool call was not checked for 'skills approve' and was not denied."
 }

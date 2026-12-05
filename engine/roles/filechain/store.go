@@ -46,6 +46,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/statestore"
 )
@@ -54,7 +55,7 @@ import (
 var _ roles.ChainLog = Store{}
 
 // storeComponents are the fixed directories under the state home.
-var storeComponents = []string{"labdrian", "role-chains"}
+var storeComponents = []string{brand.StateNamespace, "role-chains"}
 
 // Store keeps role handoff chains at
 // <state home>/labdrian/role-chains/<project_id>/<goal_id>/<chain_id>/<seq>.json

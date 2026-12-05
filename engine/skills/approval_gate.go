@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // Divergence classes for the approval check. They extend the registry/manifest
@@ -39,7 +41,7 @@ type ApprovalVerdict struct {
 // approveHint is the exact fixing command every refusal ends with. The
 // approver label is the one thing the engine cannot fill in for the human.
 func approveHint(id string) string {
-	return fmt.Sprintf("labdrian skills approve --id %s --approver <name>", id)
+	return fmt.Sprintf(brand.Name+" skills approve --id %s --approver <name>", id)
 }
 
 // ApproverAgentPrefix starts the approver label of an approval an agent made,
@@ -49,7 +51,7 @@ const ApproverAgentPrefix = "agent:"
 
 // approveAgentHint is the command an agent runs to approve a skill it has read.
 func approveAgentHint(id string) string {
-	return fmt.Sprintf("labdrian skills approve --id %s --approver %s<name>", id, ApproverAgentPrefix)
+	return fmt.Sprintf(brand.Name+" skills approve --id %s --approver %s<name>", id, ApproverAgentPrefix)
 }
 
 // EvaluateApproval applies the approval requirement for a global skill: a valid

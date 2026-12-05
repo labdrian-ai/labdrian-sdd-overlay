@@ -72,6 +72,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/gitobject"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/gitprov"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
@@ -474,7 +475,7 @@ func (g Git) Message(repo app.Repository, commit string) (string, error) {
 // directory of the process, never in the repository, and removes it. A line without a colon is no trailer and is an
 // error: --parse prints trailers only.
 func (g Git) Trailers(repo app.Repository, message string) ([]review.Trailer, error) {
-	file, err := os.CreateTemp("", "labdrian-message-*")
+	file, err := os.CreateTemp("", brand.Name+"-message-*")
 	if err != nil {
 		return nil, fmt.Errorf("make the file git reads the message from: %w", err)
 	}

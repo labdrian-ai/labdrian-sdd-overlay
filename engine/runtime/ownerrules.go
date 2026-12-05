@@ -23,7 +23,7 @@ type OwnerRulesSource interface {
 // ErrNoOverlayCheckout is what OwnerRules answers when no overlay checkout is configured and none is
 // above the working directory: a machine where the engine runs apart from a checkout, which has no
 // rules to install and is not an error of the install.
-var ErrNoOverlayCheckout = errors.New("no overlay checkout found; set " + core.LabdrianOverlayDirVariable)
+var ErrNoOverlayCheckout = errors.New("no overlay checkout found; set " + core.OverlayDirVariable)
 
 // ownerRulesSourcePath is the owner rules file, a slash path relative to the overlay checkout.
 const ownerRulesSourcePath = "instructions/owner-rules.md"
@@ -60,7 +60,7 @@ func locateOverlay(configured string) (string, error) {
 		if filepath.IsAbs(root) {
 			return root, nil
 		}
-		return "", fmt.Errorf("%s must be absolute, got %q", core.LabdrianOverlayDirVariable, root)
+		return "", fmt.Errorf("%s must be absolute, got %q", core.OverlayDirVariable, root)
 	}
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -83,5 +83,5 @@ func locateOverlay(configured string) (string, error) {
 type overlayNotFoundError struct{}
 
 func (overlayNotFoundError) Error() string {
-	return fmt.Sprintf("could not locate %s; set %s", ownerRulesSourcePath, core.LabdrianOverlayDirVariable)
+	return fmt.Sprintf("could not locate %s; set %s", ownerRulesSourcePath, core.OverlayDirVariable)
 }

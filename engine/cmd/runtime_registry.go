@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	runtimepkg "github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime"
 	runtimecore "github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 )
@@ -57,6 +58,6 @@ func runtimeConfigFromEnv(getenv func(string) string, userHomeDir func() (string
 		Home:     home,
 		StateDir: getenv("STATE_DIR"),
 		// The checkout the owner rules are read from; the adapter judges it.
-		LabdrianOverlayDir: getenv(runtimecore.LabdrianOverlayDirVariable),
+		LabdrianOverlayDir: brand.Env(getenv, brand.OverlayDirVariable),
 	}
 }

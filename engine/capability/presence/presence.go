@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strconv"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/capability"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
@@ -124,7 +125,7 @@ var fileChecks = map[string]presenceCheck{
 		limit:   "not opened, so its contents and health are unverified",
 	},
 	CapabilityMemoryLongtermMem: {
-		rel:     []string{".labdrian-overlay", "longterm-mem-registration.json"},
+		rel:     []string{brand.DataDirName, "longterm-mem-registration.json"},
 		subject: "the longterm-mem registration record",
 		limit:   "not opened; whether a runtime has the MCP server loaded is unverified",
 	},

@@ -20,6 +20,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // Prefix begins the name of the home directory a run makes, which is how Check knows it.
@@ -34,7 +36,7 @@ var xdgRoots = []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "X
 // the home of the run (the state directory is $HOME/.labdrian-overlay) and not the path whoever runs the tests
 // exported. It is unset and not pinned under the home because a test that hands the script a home of its own
 // (HOME=...) expects the state directory to follow it.
-var overridden = []string{"STATE_DIR", "OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR"}
+var overridden = append([]string{"STATE_DIR", brand.OverlayDirVariable}, brand.EnvNames(brand.OverlayDirVariable)...)
 
 // gitProtocols are the transports git may use in a test: files on this machine. The overlay script fetches tags
 // and branches from `origin` (version, update, self-update, apply, sync-check --check-origin), and a test that

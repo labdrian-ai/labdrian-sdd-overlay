@@ -1,11 +1,15 @@
 package core
 
-import "path/filepath"
+import (
+	"path/filepath"
 
-// LabdrianOverlayDirVariable is the name of the environment variable that Config.LabdrianOverlayDir
-// is read from. The composition root reads it by this name and the adapters quote it in the
-// messages they give, so the two cannot drift apart.
-const LabdrianOverlayDirVariable = "LABDRIAN_OVERLAY_DIR"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+)
+
+// OverlayDirVariable is the name of the environment variable that Config.LabdrianOverlayDir is read
+// from, the name under brand.LegacyEnvPrefix being its alias. The adapters quote it in the messages
+// they give, so the two cannot drift apart.
+const OverlayDirVariable = brand.EnvPrefix + "_" + brand.OverlayDirVariable
 
 // Config is what a runtime adapter is given about the machine it runs on. The composition root
 // reads the environment once and fills it; an adapter never reads the environment itself, so the
@@ -19,7 +23,7 @@ type Config struct {
 	// Home is the home directory of the person the process runs as, empty when it cannot be
 	// determined. An empty home gives an adapter no default location rather than a guessed one.
 	Home string
-	// LabdrianOverlayDir is $LABDRIAN_OVERLAY_DIR as set, not trimmed or judged: the overlay
+	// LabdrianOverlayDir is $TRYSM_OVERLAY_DIR, or its alias $LABDRIAN_OVERLAY_DIR, as set, not trimmed or judged: the overlay
 	// checkout whose instructions/owner-rules.md the Claude adapter writes into CLAUDE.md. The
 	// adapter reads it and reports a value that is not an absolute path; empty means the nearest
 	// checkout above the working directory.
@@ -39,7 +43,7 @@ func (c Config) DefaultClaudeRoot() string {
 // DefaultStateDir is ~/.labdrian-overlay, the directory every overlay-owned record lives in, or
 // empty without a home.
 func (c Config) DefaultStateDir() string {
-	return underHome(c.Home, ".labdrian-overlay")
+	return underHome(c.Home, brand.DataDirName)
 }
 
 // DefaultClaudeMCPConfig is ~/.claude.json, the Claude Code MCP server registry, or empty without

@@ -3,6 +3,7 @@ package projection
 import (
 	"time"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
@@ -104,7 +105,7 @@ func EvidenceWarning(ev ReadEvidence, err error) string {
 	if err != nil {
 		detail = err.Error()
 	}
-	return "labdrian: the evidence of this memory read (" + evidenceLine(ev.Tool) + ") was not recorded for " +
+	return brand.Name + ": the evidence of this memory read (" + evidenceLine(ev.Tool) + ") was not recorded for " +
 		workflowRef(Binding{ProjectID: ev.ProjectID, WorkflowID: ev.WorkflowID}) + detailIn(detail) + "."
 }
 

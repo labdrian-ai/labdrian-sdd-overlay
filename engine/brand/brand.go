@@ -1,0 +1,60 @@
+// Package brand holds every spelling of the product's name that the engine emits, reads or
+// writes, so that a rename changes this file and bin/lib/brand.sh and nothing else
+// (trysm-launch-19, trysm-launch-20). Import paths, comments and Go identifiers are not covered.
+// TestNoBrandLiteralOutsideTheBrandFiles (engine/architecture_brand_test.go) keeps it so.
+package brand
+
+// What the product is called. A rename changes these values.
+const (
+	// Name is the command a person types, and what begins the messages and the temporary files
+	// of the engine.
+	Name = "labdrian"
+	// ScriptName is the file of the command under bin/.
+	ScriptName = "labdrian-overlay"
+	// DataDirName is the directory under the home where the product keeps what it deploys. An
+	// installation that exists holds it, so renaming it needs the folder to be moved.
+	DataDirName = ".labdrian-overlay"
+	// EnvPrefix begins the name of every environment variable of the product.
+	EnvPrefix = "TRYSM"
+	// LegacyEnvPrefix is read as an alias of EnvPrefix.
+	LegacyEnvPrefix = "LABDRIAN"
+)
+
+// Spellings that an installation or a project that exists already holds. Each is written out and
+// none is derived from the names above: changing one needs a way to read, or to move, what is
+// already there.
+const (
+	// StateNamespace is the product's directory under the XDG state home.
+	StateNamespace = "labdrian"
+	// ProjectDirName is the product's directory in a project.
+	ProjectDirName = ".labdrian"
+	// OutputStyleName is the output style the product deploys and the value it owns in the
+	// "outputStyle" key of Claude Code's settings.
+	OutputStyleName = "labdrian"
+	// OwnerRulesOpen and OwnerRulesClose are the marker lines of the owner rules in CLAUDE.md.
+	OwnerRulesOpen  = "<!-- labdrian:owner-rules -->"
+	OwnerRulesClose = "<!-- /labdrian:owner-rules -->"
+	// ManagedBy signs the registration record of longterm-mem.
+	ManagedBy = "labdrian-sdd-overlay"
+	// ProceduralAuthor is the metadata.author of a procedural skill in a project.
+	ProceduralAuthor = "labdrian-overlay procedural"
+)
+
+// OverlayDirVariable names, without a prefix, the checkout the owner rules are read from.
+const OverlayDirVariable = "OVERLAY_DIR"
+
+// EnvNames are the names the product's variable is read under, the one that wins first.
+func EnvNames(variable string) []string {
+	return []string{EnvPrefix + "_" + variable, LegacyEnvPrefix + "_" + variable}
+}
+
+// Env is the value of the product's variable as getenv gives it: the first of EnvNames that is
+// not empty, as set, neither trimmed nor judged; empty when none is.
+func Env(getenv func(string) string, variable string) string {
+	for _, name := range EnvNames(variable) {
+		if value := getenv(name); value != "" {
+			return value
+		}
+	}
+	return ""
+}

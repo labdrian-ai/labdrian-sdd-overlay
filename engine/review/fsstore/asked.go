@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"path/filepath"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/statestore"
 )
 
@@ -83,7 +84,7 @@ func (a Asked) Add(session, key string) error {
 // directory is the state home followed by the components of the directory of the session.
 func (a Asked) directory(session string) []string {
 	sum := sha256.Sum256([]byte(session))
-	return []string{a.home, "labdrian", "review-stop", hex.EncodeToString(sum[:])}
+	return []string{a.home, brand.StateNamespace, "review-stop", hex.EncodeToString(sum[:])}
 }
 
 func markerPath(directory []string, key string) string {

@@ -27,6 +27,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // RepoRoot is the root of this checkout, found from this file and not from the directory a test runs in
@@ -44,7 +46,7 @@ func RepoRoot(t testing.TB) string {
 // Script is the absolute path of bin/labdrian-overlay.
 func Script(t testing.TB) string {
 	t.Helper()
-	p := filepath.Join(RepoRoot(t), "bin", "labdrian-overlay")
+	p := filepath.Join(RepoRoot(t), "bin", brand.ScriptName)
 	if _, err := os.Stat(p); err != nil {
 		t.Fatalf("overlay script not found at %s: %v", p, err)
 	}
