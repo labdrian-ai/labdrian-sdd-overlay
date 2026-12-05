@@ -1,7 +1,7 @@
 package skills
 
-// S17 (labdrian-orchestrator-opencode T33): skills/issue-creation/SKILL.md is a labdrian skill for the
-// labdrian flow. It keeps the exact target, the YAML Issue Form as the only body format, one
+// S17 (labdrian-orchestrator-opencode T33): skills/issue-creation/SKILL.md is a trysm skill for the
+// trysm flow. It keeps the exact target, the YAML Issue Form as the only body format, one
 // open-and-closed duplicate search before a write, body files in a private temporary directory, the
 // privacy scan, one attempt with read-back and exactly one of confirmed | no_write | unknown, and a
 // write only on the owner's current direct instruction. It drops the protected-label gate and the

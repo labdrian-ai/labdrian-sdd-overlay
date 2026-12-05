@@ -166,7 +166,7 @@ func TestManifestRoutesIsReachedThroughTheProgramOverTheFilesOfTheMachine(t *tes
 	}
 }
 
-// scriptFlagsOfManifestRoutes are the flags bin/labdrian-overlay passes to the command, read from
+// scriptFlagsOfManifestRoutes are the flags bin/trysm passes to the command, read from
 // manifest_routes_load, the one function of the script that builds its command line.
 func scriptFlagsOfManifestRoutes(t *testing.T) []string {
 	t.Helper()

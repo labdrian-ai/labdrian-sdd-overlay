@@ -43,7 +43,7 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 	)
 	got := lines(blockWith(w, probe))
 	want := []string{
-		"labdrian memory instructions (workflow wf-1, scope project):",
+		"trysm memory instructions (workflow wf-1, scope project):",
 		projectSourcesLine,
 		"- Do not read longterm-mem: it is unavailable in this session (the longterm-mem binary did not answer).",
 		"- Do not read procedural-skills: it is unavailable in this session (no procedural skills lock: none installed).",
@@ -78,7 +78,7 @@ func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
 		)
 		got := lines(blockWith(w, probe))
 		want := []string{
-			"labdrian memory instructions (workflow wf-1, scope project):",
+			"trysm memory instructions (workflow wf-1, scope project):",
 			projectSourcesLine,
 			tt.line,
 			instructionsMemorycard,
@@ -114,7 +114,7 @@ func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 		)
 		got := lines(blockWith(w, probe))
 		want := []string{
-			"labdrian memory instructions (workflow wf-1, scope project):",
+			"trysm memory instructions (workflow wf-1, scope project):",
 			projectSourcesLine,
 			tt.line,
 			instructionsMemorycard,

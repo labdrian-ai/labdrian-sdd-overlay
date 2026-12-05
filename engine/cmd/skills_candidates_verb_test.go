@@ -8,7 +8,7 @@ import (
 )
 
 // The program hands every skills verb its arguments with the verb among them
-// (runSkillsWithStdin passes args whole), so `labdrian skills candidates --json`
+// (runSkillsWithStdin passes args whole), so `trysm skills candidates --json`
 // reaches skillsCandidates as ["candidates", "--json"]. The verb word is not an
 // unexpected argument.
 func TestSkillsCandidatesAcceptsTheVerbAmongItsArguments(t *testing.T) {

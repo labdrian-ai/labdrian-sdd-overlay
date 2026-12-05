@@ -106,7 +106,7 @@ func newClone(t *testing.T) theClone {
 	// No OVERLAY_DIR: the script of the clone has to find the clone from where it is.
 	home := t.TempDir()
 	env := append(locationEnv(home), overlaytest.GitSettings()...)
-	return theClone{dir: clone, seed: seed, script: filepath.Join(clone, "bin", "labdrian-overlay"), env: env}
+	return theClone{dir: clone, seed: seed, script: filepath.Join(clone, "bin", "trysm"), env: env}
 }
 
 // helpLine is the line of the usage that describes --help, which the new release changes: any line the
@@ -119,7 +119,7 @@ const helpLine = "  --help                           Show this help"
 // path, relative to the seed, of the file it changed.
 func (c theClone) release(t *testing.T) string {
 	t.Helper()
-	script := filepath.Join(c.seed, "bin", "labdrian-overlay")
+	script := filepath.Join(c.seed, "bin", "trysm")
 	for _, file := range overlaytest.ScriptFilesOf(t, script) {
 		data, err := os.ReadFile(file)
 		if err != nil {

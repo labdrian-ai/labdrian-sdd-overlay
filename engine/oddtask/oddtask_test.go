@@ -206,7 +206,7 @@ func TestDecideMatchesAUnitByItsWholeId(t *testing.T) {
 }
 
 func TestMessageIsTheWholeDenial(t *testing.T) {
-	want := `labdrian builder guard: why. The builder never designs: define the work and its units first (/playbook:define), then launch the builder with the line "Spec: docs/playbook/works/<work>/spec.md, U<n>" in its prompt. This guard reads text only, so it is a speed bump, not a security boundary.`
+	want := `trysm builder guard: why. The builder never designs: define the work and its units first (/playbook:define), then launch the builder with the line "Spec: docs/playbook/works/<work>/spec.md, U<n>" in its prompt. This guard reads text only, so it is a speed bump, not a security boundary.`
 	if got := oddtask.Message("why"); got != want {
 		t.Fatalf("Message = %q, want %q", got, want)
 	}

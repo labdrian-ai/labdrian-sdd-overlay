@@ -264,8 +264,8 @@ func TestGateDeniesTheEditToolsOfAPausedWorkflow(t *testing.T) {
 			got := gate(w, tool, unnamed)
 			denied(t, tool, got,
 				"wf-1", "proj-1", "paused", tool,
-				"labdrian workflow resume --project proj-1 --workflow wf-1",
-				"labdrian workflow unbind")
+				"trysm workflow resume --project proj-1 --workflow wf-1",
+				"trysm workflow unbind")
 		})
 	}
 }
@@ -309,7 +309,7 @@ func TestGateNamesTheWorkflowOfThePausedDenial(t *testing.T) {
 	})
 	denied(t, "named workflow", got,
 		"workflow release-9 of project pay-core",
-		"labdrian workflow resume --project pay-core --workflow release-9")
+		"trysm workflow resume --project pay-core --workflow release-9")
 }
 
 // --- rule 5: the memory gate -------------------------------------------------
@@ -381,11 +381,11 @@ func TestGateComparesTheQueryProjectWithThePlanProject(t *testing.T) {
 	}{
 		{name: "equal", query: named("proj-1")},
 		{name: "different", query: named("proj-2"), deny: true,
-			wantIn: []string{`"proj-2"`, `"proj-1"`, "Query project", "labdrian workflow unbind"}},
+			wantIn: []string{`"proj-2"`, `"proj-1"`, "Query project", "trysm workflow unbind"}},
 		{name: "different only in case", query: named("PROJ-1"), deny: true, wantIn: []string{`"PROJ-1"`, `"proj-1"`}},
 		{name: "different by whitespace", query: named("proj-1 "), deny: true, wantIn: []string{`"proj-1 "`, `"proj-1"`}},
 		{name: "a prefix of the plan project", query: named("proj"), deny: true, wantIn: []string{`"proj"`}},
-		{name: "no project", query: named(""), deny: true, wantIn: []string{"no project", `"proj-1"`, "labdrian workflow unbind"}},
+		{name: "no project", query: named(""), deny: true, wantIn: []string{"no project", `"proj-1"`, "trysm workflow unbind"}},
 		{name: "arguments that could not be read", query: unnamed, warning: true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -413,7 +413,7 @@ func TestGateComparesTheQueryProjectWithTheWorkflowsProjectIdentity(t *testing.T
 
 	allowed(t, "the identity", gate(w, queryTool, named("github.com/acme/proj-1")))
 	allowed(t, "the identity, through a plugin prefix", gate(w, pluginQueryTool, named("github.com/acme/proj-1")))
-	denied(t, "the slug", gate(w, queryTool, named("proj-1")), `"proj-1"`, `"github.com/acme/proj-1"`, "labdrian workflow unbind")
+	denied(t, "the slug", gate(w, queryTool, named("proj-1")), `"proj-1"`, `"github.com/acme/proj-1"`, "trysm workflow unbind")
 	denied(t, "the last segment", gate(w, queryTool, named("proj-1")), `"github.com/acme/proj-1"`)
 	denied(t, "another project", gate(w, queryTool, named("github.com/acme/other")), `"github.com/acme/other"`, `"github.com/acme/proj-1"`)
 	denied(t, "no project", gate(w, queryTool, named("")), "no project", `"github.com/acme/proj-1"`)
@@ -445,7 +445,7 @@ func TestGateDeniesEveryQueryWhenThePlanHasNoProject(t *testing.T) {
 		for _, tool := range []string{queryTool, pluginQueryTool} {
 			got := gate(w, tool, query)
 			denied(t, fmt.Sprintf("%s %+v", tool, query), got,
-				"standalone-minimal", "permits no project", "labdrian workflow unbind")
+				"standalone-minimal", "permits no project", "trysm workflow unbind")
 		}
 	}
 	// The writes stay open, and so is every edit tool while running. The other memory reads are
@@ -506,7 +506,7 @@ func TestGateAllowsAndWarnsWhenThePlanCannotBeComputed(t *testing.T) {
 	for _, tool := range []string{queryTool, pluginQueryTool} {
 		got := gate(w, tool, named("other"))
 		if got.Deny || got.Reason != "" || strings.Contains(got.Warning, "\n") ||
-			!strings.Contains(got.Warning, "no-such-profile") || !strings.Contains(got.Warning, "not checked") || !strings.HasPrefix(got.Warning, "labdrian:") {
+			!strings.Contains(got.Warning, "no-such-profile") || !strings.Contains(got.Warning, "not checked") || !strings.HasPrefix(got.Warning, "trysm:") {
 			t.Errorf("%s: Gate() = %+v, want an allow with a one-line warning that names the profile and says the query was not checked", tool, got)
 		}
 	}
@@ -590,7 +590,7 @@ func TestGateDoesNotModifyItsInput(t *testing.T) {
 // A denial without a reason would leave the model and the user guessing, so the gate says what
 // it is. The sentence is the gate's own, and the same wherever it is printed.
 func TestADenialAlwaysHasAnExplanation(t *testing.T) {
-	const fallback = "labdrian: this tool call was denied by the workflow this repository is bound to."
+	const fallback = "trysm: this tool call was denied by the workflow this repository is bound to."
 	if got := (projection.GateResult{Deny: true}).Explanation(); got != fallback {
 		t.Errorf("Explanation() of a denial with no reason = %q, want %q", got, fallback)
 	}

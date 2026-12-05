@@ -395,7 +395,7 @@ func TestAbolishedVocabularySweptFromCurrentSections(t *testing.T) {
 
 // TestReviewLensCountIsCountedFromTheRowsOfTheStoredResults pins what own-rdd T5 (S8) moves: the lens count of the
 // actuals record is no longer the length of `selected_lenses` in the receipt of another tool, it is the number of lens
-// rows our own stored results record (`labdrian review record --rows`, odd/review-results/README.md, "The lens rows of
+// rows our own stored results record (`trysm review record --rows`, odd/review-results/README.md, "The lens rows of
 // a launch"). Two places say so, and each is pinned where it says it: the description of the property in the schema,
 // and the role-chain skill, which is what tells the parent of the chain to send the rows of the canonical file and to
 // record the ones it sent.

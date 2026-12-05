@@ -1,7 +1,7 @@
 package installer_test
 
 // The commands that put longterm-mem into a home (`longterm-mem install`, and `apply` for the manifest
-// row routed "mcp"), run through bin/labdrian-overlay with a sandbox HOME and STATE_DIR and a REAL
+// row routed "mcp"), run through bin/trysm with a sandbox HOME and STATE_DIR and a REAL
 // `go build` of the real longterm-mem and engine modules (R-014/R-015): the binary lands at its fixed
 // path, outlives the process that built it and keeps its path across inspections, and `apply` asks for
 // one install. Unlike the synthetic sandboxes of the other tests, these run against the repository

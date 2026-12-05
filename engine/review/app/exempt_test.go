@@ -1,6 +1,6 @@
 package app_test
 
-// Exempt is the use case behind `labdrian review exempt` (own-rdd T4, S5, L16): it holds the risk the agent declares
+// Exempt is the use case behind `trysm review exempt` (own-rdd T4, S5, L16): it holds the risk the agent declares
 // and the report of the verifier to their rules, binds the head to the candidate git gives now, and stores the
 // exemption beside the results of the feature. Nothing is stored unless every rule holds, and a refusal is made
 // before git or the store is asked anything it does not need.

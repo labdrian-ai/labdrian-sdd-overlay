@@ -97,7 +97,7 @@ exit 0
   IN_SYNC: skills/late/SKILL.md
 
 VERDICT:claude:UPSTREAM_CHANGED=1 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=untagged DIGEST_MATCH=yes
-ACTION:claude: gentle-ai sync detected: run 'labdrian capture --target claude' then 'labdrian apply' to re-merge your customizations
+ACTION:claude: gentle-ai sync detected: run 'trysm capture --target claude' then 'trysm apply' to re-merge your customizations
 --- stderr
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
@@ -125,7 +125,7 @@ main
   in sync  : dup/SKILL.md
   MISSING in repo: absent/SKILL.md
   DIFFERS  : late/SKILL.md
-  version: untagged (drift detected -- run 'labdrian apply --target claude')
+  version: untagged (drift detected -- run 'trysm apply --target claude')
 --- stderr
 (nothing)
 @@@ sync-check-drift/claude
@@ -147,7 +147,7 @@ exit 0
   OVERLAY_NOT_DEPLOYED: skills/late/SKILL.md (custom file, not deployed)
 
 VERDICT:claude:UPSTREAM_CHANGED=2 OVERLAY_NOT_DEPLOYED=4 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=untagged DIGEST_MATCH=no
-ACTION:claude: gentle-ai sync detected: run 'labdrian capture --target claude' then 'labdrian apply' to re-merge your customizations
+ACTION:claude: gentle-ai sync detected: run 'trysm capture --target claude' then 'trysm apply' to re-merge your customizations
 --- stderr
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable
@@ -538,7 +538,7 @@ exit 0
   OVERLAY_NOT_DEPLOYED: skills/skill-a/SKILL.md (live missing)
 
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=NA DIGEST_MATCH=NA
-ACTION:claude: run 'labdrian apply --target claude'
+ACTION:claude: run 'trysm apply --target claude'
 --- stderr
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_ORIGIN unavailable
 SYNC_CHECK:(repo): no 'origin' remote configured -- REPO_BEHIND_RELEASE unavailable

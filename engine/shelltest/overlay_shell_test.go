@@ -1,5 +1,5 @@
 // Package shelltest carries no production code. It exists so the shell-level
-// tests for bin/labdrian-overlay run in CI without a workflow change: the
+// tests for bin/trysm run in CI without a workflow change: the
 // existing "Engine Tests" job already runs `go test ./...` from engine/, and
 // these tests drive the script, and a bash harness, next to it.
 //
@@ -22,7 +22,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
-// overlayScript is bin/labdrian-overlay for a test that runs it; the test is skipped on a machine with
+// overlayScript is bin/trysm for a test that runs it; the test is skipped on a machine with
 // no bash.
 func overlayScript(t *testing.T) string {
 	t.Helper()

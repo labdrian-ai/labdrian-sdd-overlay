@@ -1201,7 +1201,7 @@ func TestVerifyReadsTheReplyFromTheFileOfTheFlagOrFromStdin(t *testing.T) {
 	}
 }
 
-// The help of the labdrian wrapper (bin/lib/usage.sh) is shorter than the engine's, and written by hand: it says
+// The help of the trysm wrapper (bin/lib/usage.sh) is shorter than the engine's, and written by hand: it says
 // the same signature, in the wrapper's spelling, and the same facts a caller acts on, so the two cannot drift.
 func TestWrapperUsageOfReviewVerifySaysWhatTheEngineUsageSays(t *testing.T) {
 	wrapper, err := os.ReadFile("../../bin/lib/usage.sh")

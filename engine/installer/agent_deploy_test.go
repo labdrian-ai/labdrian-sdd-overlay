@@ -174,7 +174,7 @@ func TestStatus_ReportsAgentFile(t *testing.T) {
 // reapply → both artifacts present + managed"): it proves cmd_apply restores a
 // drifted/missing agent artifact and cmd_sync_check reports it IN_SYNC afterward.
 // This is a CHARACTERIZATION test, not a RED→GREEN cycle: the restoration
-// behavior already exists (bin/labdrian-overlay copies unconditionally whenever
+// behavior already exists (bin/trysm copies unconditionally whenever
 // the destination is absent or differs from the source — see cmd_apply's deploy
 // loop — consulting no "already applied" ledger), so it is expected to, and did,
 // PASS on its first run.

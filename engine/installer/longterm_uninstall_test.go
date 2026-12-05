@@ -1,7 +1,7 @@
 package installer_test
 
 // The commands that take longterm-mem out of a home (`longterm-mem uninstall`, and `status` and
-// `uninstall` without the build step), run through bin/labdrian-overlay against a sandbox home and the
+// `uninstall` without the build step), run through bin/trysm against a sandbox home and the
 // real longterm-mem module: what they leave recorded, what they remove, and that an uninstall which
 // cannot unregister (no binary, a binary of another version, a hard failure, --purge) still converges.
 // The sandbox and the helpers are in overlay_sandbox_test.go and longterm_install_test.go.
@@ -165,7 +165,7 @@ func TestStatusUninstall_SkipBuildStep(t *testing.T) {
 // every invocation, which is exactly why a state-dir mismatch between the
 // shell's register and unregister call sites was invisible to the suite).
 // Install writes an ownership-tagged MCP entry into Claude Code's own
-// configuration; uninstall — invoked through the exact bin/labdrian-overlay
+// configuration; uninstall — invoked through the exact bin/trysm
 // call site CRITICAL-1 found broken — must actually remove it, leaving the
 // unrelated pre-existing entry untouched throughout.
 func TestInstall_UninstallRoundTripRemovesTheMcpEntry(t *testing.T) {
@@ -224,7 +224,7 @@ func TestInstall_UninstallRoundTripRemovesTheMcpEntry(t *testing.T) {
 }
 
 // TestUninstall_HardFailureKeepsTrackingAndSharedBinary proves the other
-// half of CRITICAL-1's fix: bin/labdrian-overlay inspects unregister's real
+// half of CRITICAL-1's fix: bin/trysm inspects unregister's real
 // exit code rather than swallowing it with `|| warn ... continuing`. Only
 // exit 0 (removed) and exit 6 (unmanaged — an entry longterm-mem does not
 // own) may clear this target's bash-level tracking; any other exit status

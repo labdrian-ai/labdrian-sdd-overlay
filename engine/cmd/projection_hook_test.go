@@ -371,7 +371,7 @@ func TestProjectionHookProjectsEachOpenStatus(t *testing.T) {
 				t.Errorf("no line %q in:\n%s", want, ctx)
 			}
 		}
-		if line := contextLineWithPrefix(ctx, "status:"); !strings.Contains(line, "created") || !strings.Contains(line, "labdrian workflow start --project proj-1 --workflow wf-1") {
+		if line := contextLineWithPrefix(ctx, "status:"); !strings.Contains(line, "created") || !strings.Contains(line, "trysm workflow start --project proj-1 --workflow wf-1") {
 			t.Errorf("status line %q does not say the workflow is created and how to start it", line)
 		}
 		if line := contextLineWithPrefix(ctx, "goal:"); !strings.HasPrefix(line, goal) || len(line) != len(goal)+12+1 {
@@ -400,7 +400,7 @@ func TestProjectionHookProjectsEachOpenStatus(t *testing.T) {
 			t.Errorf("no paused status line in:\n%s", ctx)
 		}
 		notice := contextLineWithPrefix(ctx, "PAUSED")
-		if !strings.Contains(notice, "do not advance") || !strings.Contains(notice, "labdrian workflow resume --project proj-1 --workflow wf-1") {
+		if !strings.Contains(notice, "do not advance") || !strings.Contains(notice, "trysm workflow resume --project proj-1 --workflow wf-1") {
 			t.Errorf("paused notice %q does not tell the session to stop advancing and how to resume", notice)
 		}
 	})
@@ -597,8 +597,8 @@ func TestProjectionHookStillSpeaksWhenTheBindingCannotBeRemoved(t *testing.T) {
 	// The note must not claim a removal that did not happen, and must name the
 	// command that finishes the job by hand.
 	if strings.Contains(got.Context, "was removed") || strings.Contains(got.Context, "being removed") ||
-		!strings.Contains(got.Context, "failed") || !strings.Contains(got.Context, "labdrian workflow unbind") || strings.Contains(got.Context, "\n") {
-		t.Errorf("context = %q, want a one-line note that says the removal failed and names 'labdrian workflow unbind'", got.Context)
+		!strings.Contains(got.Context, "failed") || !strings.Contains(got.Context, "trysm workflow unbind") || strings.Contains(got.Context, "\n") {
+		t.Errorf("context = %q, want a one-line note that says the removal failed and names 'trysm workflow unbind'", got.Context)
 	}
 	if loaded := loadStoredBinding(t, e.repo); loaded.Classification != projection.ClassificationOwned {
 		t.Errorf("binding = %+v, want it still there: the removal was not possible", loaded)
@@ -670,7 +670,7 @@ func TestProjectionHookWarnsAboutAWorkflowItCannotFollow(t *testing.T) {
 			e := newHookEnv(t)
 			e.running(t, "proj-1", "wf-1", "standalone-minimal")
 			tt.break_(t, e)
-			warningOnly(t, e, append([]string{"wf-1", "proj-1", "labdrian workflow status --project proj-1 --workflow wf-1", "labdrian workflow unbind"}, tt.wantIn...)...)
+			warningOnly(t, e, append([]string{"wf-1", "proj-1", "trysm workflow status --project proj-1 --workflow wf-1", "trysm workflow unbind"}, tt.wantIn...)...)
 			// The binding is untouched: an unknown state is not a closed workflow.
 			if loaded := loadStoredBinding(t, e.repo); loaded.Classification != projection.ClassificationOwned {
 				t.Errorf("binding = %+v, want it kept", loaded)
@@ -716,7 +716,7 @@ func TestProjectionHookWarnsAboutABindingItCannotUse(t *testing.T) {
 				t.Fatal(err)
 			}
 			tt.plant(t, path)
-			warningOnly(t, e, tt.want, "labdrian workflow binding")
+			warningOnly(t, e, tt.want, "trysm workflow binding")
 		})
 	}
 }

@@ -107,7 +107,7 @@ func TestClaudeUninstallRemovesOnlyTheBlockAndRestoresTheFile(t *testing.T) {
 		t.Errorf("CLAUDE.md = %q, want the original %q", got, liveShapedFile)
 	}
 	if strings.Contains(readFileText(t, claudeMD(root)), "labdrian:") {
-		t.Error("a labdrian marker remains")
+		t.Error("a trysm marker remains")
 	}
 }
 

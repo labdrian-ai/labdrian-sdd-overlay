@@ -99,7 +99,7 @@ func TestEverySourceThatAnswersIsAvailable(t *testing.T) {
 			return nil
 		},
 		"memorycard": func(_ context.Context, args []string) error {
-			if want := "list --topic-prefix labdrian/session-probe/ --project labdrian-session-probe"; strings.Join(args, " ") != want {
+			if want := "list --topic-prefix trysm/session-probe/ --project trysm-session-probe"; strings.Join(args, " ") != want {
 				t.Errorf("memorycard was run with %v, want %s", args, want)
 			}
 			return nil

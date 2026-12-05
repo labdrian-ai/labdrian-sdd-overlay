@@ -705,7 +705,7 @@ func TestReleaseBackend_SyncCheck_NeverDeployedTargetNoFabricatedVersion(t *test
 	if !strings.Contains(out, "DIGEST_MATCH=NA") {
 		t.Errorf("VERDICT does not report DIGEST_MATCH=NA for a never-deployed target:\n%s", out)
 	}
-	if !strings.Contains(out, "ACTION:claude: run 'labdrian apply --target claude'") {
+	if !strings.Contains(out, "ACTION:claude: run 'trysm apply --target claude'") {
 		t.Errorf("ACTION does not recommend apply for a never-deployed target:\n%s", out)
 	}
 	if strings.Contains(out, "release v") {
@@ -750,7 +750,7 @@ func TestReleaseBackend_SyncCheck_DigestMismatchActionNamesReleaseVersion(t *tes
 	if !strings.Contains(out, "DIGEST_MATCH=no") {
 		t.Errorf("VERDICT does not report DIGEST_MATCH=no:\n%s", out)
 	}
-	wantAction := "ACTION:claude: run 'labdrian apply --target claude' (release v1.5.0 available)"
+	wantAction := "ACTION:claude: run 'trysm apply --target claude' (release v1.5.0 available)"
 	if !strings.Contains(out, wantAction) {
 		t.Errorf("ACTION does not name the available release version:\nwant substring: %s\ngot:\n%s", wantAction, out)
 	}
@@ -789,7 +789,7 @@ func TestReleaseBackend_SyncCheck_DefaultDoesNotFetchTags(t *testing.T) {
 	if tags := runGit(t, clone, "tag", "-l"); strings.TrimSpace(tags) != "" {
 		t.Errorf("default sync-check (no --check-origin/--fetch) invoked git fetch and populated local tags: %q", tags)
 	}
-	if !strings.Contains(out, "ACTION:claude: run 'labdrian apply --target claude'") {
+	if !strings.Contains(out, "ACTION:claude: run 'trysm apply --target claude'") {
 		t.Errorf("ACTION did not fall back to the untagged case (no release version should be knowable without a fetch):\n%s", out)
 	}
 	if strings.Contains(out, "release v1.2.3") {
@@ -991,7 +991,7 @@ func TestReleaseBackend_Status_SummaryFirstAndFileListCapped(t *testing.T) {
 	if got := strings.Count(out, "extra/"); got != 50 {
 		t.Errorf("the file list has %d lines, want 50:\n%s", got, out)
 	}
-	if !strings.Contains(out, "more lines. Run 'labdrian status --full'") {
+	if !strings.Contains(out, "more lines. Run 'trysm status --full'") {
 		t.Errorf("the cut does not name how to see the rest:\n%s", out)
 	}
 }
@@ -1019,7 +1019,7 @@ func TestReleaseBackend_Status_UnknownOptionNamesTheUsage(t *testing.T) {
 	if code == 0 {
 		t.Fatalf("status --bogus exit=0, want an error\noutput:\n%s", out)
 	}
-	if !strings.Contains(out, "Usage: labdrian status [--target <name>|all] [--full]") {
+	if !strings.Contains(out, "Usage: trysm status [--target <name>|all] [--full]") {
 		t.Errorf("the error does not name the recovery action:\n%s", out)
 	}
 }

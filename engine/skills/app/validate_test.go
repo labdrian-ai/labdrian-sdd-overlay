@@ -369,7 +369,7 @@ func TestValidateOverlayRefusesARecordOfVersionOne(t *testing.T) {
 	if err != nil || res.Passed() || len(res.Unapproved) != 1 || res.Unapproved[0].Class != skills.DivApprovalStale {
 		t.Fatalf("ValidateOverlay = %+v, %v, want beta unapproved as APPROVAL_STALE", res, err)
 	}
-	for _, want := range []string{"covers only SKILL.md", "labdrian skills approve --id beta"} {
+	for _, want := range []string{"covers only SKILL.md", "trysm skills approve --id beta"} {
 		if !strings.Contains(res.Unapproved[0].Detail, want) {
 			t.Errorf("detail %q does not say %q", res.Unapproved[0].Detail, want)
 		}

@@ -38,7 +38,7 @@ func TestTheInstructionsUnderScopeGoalAreTheADRBlockExactly(t *testing.T) {
 	eng, ltm := memoryscope.SourceEngram, memoryscope.SourceLongtermMem
 	w := withIdentity(narrowedWorkflow(narrowerDirective(memoryscope.ScopeGoal, eng, ltm), nil, nil), "github.com/acme/proj-1")
 	want := strings.Join([]string{
-		"labdrian memory instructions (workflow wf-1, scope goal):",
+		"trysm memory instructions (workflow wf-1, scope goal):",
 		"- Read memory only from: engram, longterm-mem. A read from any other source is denied.",
 		instructionsMemorycard,
 		`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
@@ -82,7 +82,7 @@ func TestTheADRSampleIsTheScopeGoalBlock(t *testing.T) {
 func TestTheInstructionsUnderScopeProjectHaveNoGoalLine(t *testing.T) {
 	w := withIdentity(loadedWorkflow("odd", workflow.StatusRunning), "github.com/acme/proj-1")
 	want := strings.Join([]string{
-		"labdrian memory instructions (workflow wf-1, scope project):",
+		"trysm memory instructions (workflow wf-1, scope project):",
 		"- Read memory only from: engram, longterm-mem, procedural-skills. A read from any other source is denied.",
 		instructionsMemorycard,
 		`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
@@ -98,7 +98,7 @@ func TestTheInstructionsUnderScopeProjectHaveNoGoalLine(t *testing.T) {
 // project and no goal.
 func TestTheInstructionsUnderScopeNoneSayToReadNoMemory(t *testing.T) {
 	want := strings.Join([]string{
-		"labdrian memory instructions (workflow wf-1, scope none):",
+		"trysm memory instructions (workflow wf-1, scope none):",
 		"- Read no memory: the plan permits no source, so every memory read is denied.",
 		instructionsWrites,
 		instructionsProcedural,
@@ -164,7 +164,7 @@ func TestTheInstructionsOfAPlanThatCannotBeComputedAreOneLine(t *testing.T) {
 	w := loadedWorkflow("incident-recovery", workflow.StatusRunning)
 	w.State.GoalID = "   "
 	got := block(w)
-	if strings.Contains(got, "\n") || !strings.HasPrefix(got, "labdrian memory instructions (workflow wf-1): not available: the memory plan could not be computed (") ||
+	if strings.Contains(got, "\n") || !strings.HasPrefix(got, "trysm memory instructions (workflow wf-1): not available: the memory plan could not be computed (") ||
 		!strings.Contains(got, "goal_id is required") {
 		t.Errorf("InstructionsBlock() = %q, want one line that says the plan could not be computed and why", got)
 	}

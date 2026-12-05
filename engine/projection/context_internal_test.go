@@ -96,7 +96,7 @@ func TestBoundContext(t *testing.T) {
 	})
 
 	t.Run("the marker says what happened", func(t *testing.T) {
-		for _, want := range []string{"labdrian", "truncated", "16384", "bytes"} {
+		for _, want := range []string{"trysm", "truncated", "16384", "bytes"} {
 			if !strings.Contains(truncationMarker, want) {
 				t.Errorf("truncationMarker %q does not mention %q", truncationMarker, want)
 			}

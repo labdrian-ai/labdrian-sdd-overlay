@@ -43,11 +43,11 @@ func TestPreToolUseReplyOfAnAllowIsNothingOrOnlyAWarning(t *testing.T) {
 	if err != nil || len(out) != 0 {
 		t.Errorf("a plain allow = %q, %v, want nothing", out, err)
 	}
-	out, err = hookwire.PreToolUseReply{Warning: "labdrian: careful"}.Encode()
+	out, err = hookwire.PreToolUseReply{Warning: "trysm: careful"}.Encode()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `{"systemMessage":"labdrian: careful"}` + "\n"; string(out) != want {
+	if want := `{"systemMessage":"trysm: careful"}` + "\n"; string(out) != want {
 		t.Errorf("an allow with a warning = %q, want %q", out, want)
 	}
 	if out, _ := (hookwire.PreToolUseReply{Reason: "ignored"}).Encode(); len(out) != 0 {
@@ -89,11 +89,11 @@ func TestPromptReplyPutsTheContextInsideHookSpecificOutput(t *testing.T) {
 }
 
 func TestPromptReplyCarriesAWarningAsASystemMessage(t *testing.T) {
-	out, err := hookwire.PromptReply{Warning: "labdrian: something is wrong"}.Encode()
+	out, err := hookwire.PromptReply{Warning: "trysm: something is wrong"}.Encode()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `{"systemMessage":"labdrian: something is wrong"}` + "\n"; string(out) != want {
+	if want := `{"systemMessage":"trysm: something is wrong"}` + "\n"; string(out) != want {
 		t.Errorf("a warning = %q, want %q", out, want)
 	}
 	out, err = hookwire.PromptReply{Context: "ctx", Warning: "warn"}.Encode()

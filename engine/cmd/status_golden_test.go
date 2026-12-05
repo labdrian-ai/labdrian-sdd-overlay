@@ -13,7 +13,7 @@ import (
 )
 
 // The golden files under testdata/status-golden record what 'status' (the doctor of an
-// installation, which 'labdrian doctor' runs) prints and exits with, for the installations it
+// installation, which 'trysm doctor' runs) prints and exits with, for the installations it
 // can find: the binary, the hooks and guards in Claude's settings.json, the minimalism contract
 // and the registry of the project it is run in. They were recorded from the program as it was
 // before Phase 9 unit H30 (docs/architecture/hexagonal-target.md) moved what status decides

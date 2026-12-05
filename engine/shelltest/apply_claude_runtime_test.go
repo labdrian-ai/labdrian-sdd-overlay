@@ -1,6 +1,6 @@
 package shelltest
 
-// `labdrian apply --target claude` runs `engine runtime install --target claude --component owner-rules`,
+// `trysm apply --target claude` runs `engine runtime install --target claude --component owner-rules`,
 // so that the owner rules block of ~/.claude/CLAUDE.md is written and
 // nothing else of the Claude adapter (settings.json stays install-hooks' alone). The step cases use the
 // recording engine below; the last test runs the whole command with the engine the
@@ -96,7 +96,7 @@ func TestApplyClaudeWithoutAnEngineBinaryNamesTheRecoveryAndDoesNotFail(t *testi
 		t.Errorf("an engine that is not there was called: %q", record)
 	}
 	if !strings.Contains(out, "claude: engine binary not found") || !strings.Contains(out, "owner rules not installed") ||
-		!strings.Contains(out, "labdrian install-hooks") || !strings.Contains(out, "exit: 0") {
+		!strings.Contains(out, "trysm install-hooks") || !strings.Contains(out, "exit: 0") {
 		t.Errorf("want a note naming the recovery and a step that does not fail, got:\n%s", out)
 	}
 }

@@ -65,7 +65,7 @@ func TestRunStatusOnlyRegistryReportsThatRegistryAloneForTheDirectoryItIsTold(t 
 	}{
 		{"no registry", nil, "[OK  ] registry: %s — not present (project may not use the overlay)\n", nil},
 		{"an empty registry", strPtr(""), "[FAIL] registry: %s — present but EMPTY — run skill-registry refresh; do NOT conclude skills are absent (an empty registry is inconclusive, not zero)\n", []int{1}},
-		{"a registry without the scoped blocks", strPtr("# r\n"), "[WARN] registry: %s — present but scoped block(s) missing: minimalism-contract-scope, anti-generic-design-scope (run 'labdrian install-hooks' or propagate)\n", []int{2}},
+		{"a registry without the scoped blocks", strPtr("# r\n"), "[WARN] registry: %s — present but scoped block(s) missing: minimalism-contract-scope, anti-generic-design-scope (run 'trysm install-hooks' or propagate)\n", []int{2}},
 		{"a registry with both", strPtr(bothBlocks), "[OK  ] registry: %s — scoped block present\n", nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -5,7 +5,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: an agent may run \"skills approve\" only with an approver label that starts with \"agent:\", after reading every file of the skill: labdrian skills approve --id <id> --approver agent:<name>. Any other label is a human's: ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: labdrian skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the command text, so it can be bypassed, and it also denies a command that only spells an entry point followed by \"skills approve\" (reword such a command)."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm skills approve guard: an agent may run \"skills approve\" only with an approver label that starts with \"agent:\", after reading every file of the skill: trysm skills approve --id <id> --approver agent:<name>. Any other label is a human's: ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: trysm skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the command text, so it can be bypassed, and it also denies a command that only spells an entry point followed by \"skills approve\" (reword such a command)."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -15,7 +15,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: this tool call is too large to be checked (the guard reads at most 8388608 bytes), so it could not be checked for \"skills approve\" or for a write of the approval record .approval.json, and it was denied. Send a smaller call, or ask the person to run what it does themselves in a terminal. This guard matches text only, so it is a speed bump, not a security boundary."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm skills approve guard: this tool call is too large to be checked (the guard reads at most 8388608 bytes), so it could not be checked for \"skills approve\" or for a write of the approval record .approval.json, and it was denied. Send a smaller call, or ask the person to run what it does themselves in a terminal. This guard matches text only, so it is a speed bump, not a security boundary."}}
 --- stderr ---
 
 $ skills guard-hook
@@ -25,6 +25,6 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"labdrian skills approve guard: this tool call is too large to be checked (the guard reads at most 8388608 bytes), so it could not be checked for \"skills approve\" or for a write of the approval record .approval.json, and it was denied. Send a smaller call, or ask the person to run what it does themselves in a terminal. This guard matches text only, so it is a speed bump, not a security boundary."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm skills approve guard: this tool call is too large to be checked (the guard reads at most 8388608 bytes), so it could not be checked for \"skills approve\" or for a write of the approval record .approval.json, and it was denied. Send a smaller call, or ask the person to run what it does themselves in a terminal. This guard matches text only, so it is a speed bump, not a security boundary."}}
 --- stderr ---
 

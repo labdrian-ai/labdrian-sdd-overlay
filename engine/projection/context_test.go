@@ -135,7 +135,7 @@ func TestProjectWarnsAboutABindingItCannotUse(t *testing.T) {
 			if got.Context != "" || got.Unbind {
 				t.Fatalf("Project() = %+v, want a warning only: nothing projected and nothing unbound", got)
 			}
-			for _, want := range []string{string(class), "permission denied second line", "labdrian workflow binding", "labdrian workflow unbind"} {
+			for _, want := range []string{string(class), "permission denied second line", "trysm workflow binding", "trysm workflow unbind"} {
 				if !strings.Contains(got.Warning, want) {
 					t.Errorf("warning %q does not mention %q", got.Warning, want)
 				}
@@ -169,7 +169,7 @@ func TestProjectWarnsAndProjectsNothingForAWorkflowItCannotFollow(t *testing.T) 
 			if got.Unbind {
 				t.Errorf("Project() asked to unbind: an unknown state is not a closed workflow")
 			}
-			for _, want := range []string{"wf-1", "proj-1", tt.want, "labdrian workflow status --project proj-1 --workflow wf-1", "labdrian workflow unbind"} {
+			for _, want := range []string{"wf-1", "proj-1", tt.want, "trysm workflow status --project proj-1 --workflow wf-1", "trysm workflow unbind"} {
 				if !strings.Contains(got.Warning, want) {
 					t.Errorf("warning %q does not mention %q", got.Warning, want)
 				}
@@ -247,7 +247,7 @@ func TestAfterUnbindStatesWhatTheRemovalDid(t *testing.T) {
 		notWant []string
 	}{
 		{"removed", true, nil, []string{"closed (abandoned)", "was removed"}, []string{"failed", "workflow unbind"}},
-		{"failed", false, errors.New("permission denied\nsecond line"), []string{"closed (abandoned)", "failed", "labdrian workflow unbind", "permission denied"}, []string{"was removed", "being removed"}},
+		{"failed", false, errors.New("permission denied\nsecond line"), []string{"closed (abandoned)", "failed", "trysm workflow unbind", "permission denied"}, []string{"was removed", "being removed"}},
 		{"already gone or replaced", false, nil, []string{"closed (abandoned)", "left alone"}, []string{"was removed", "failed", "being removed"}},
 		{"an error wins over a removed flag", true, errors.New("x"), []string{"failed"}, []string{"was removed"}},
 		{"the binding changed since it was read", false, fmt.Errorf("wrapped: %w", projection.ErrBindingChanged), []string{"left alone"}, []string{"was removed", "failed", "workflow unbind"}},
@@ -297,8 +297,8 @@ func TestHookFailureWarningsAreOneShortSanitizedLine(t *testing.T) {
 			if !strings.Contains(got, "line one line two") || !strings.Contains(got, "...") {
 				t.Errorf("warning %q lost its detail or does not show that it was cut", got)
 			}
-			if !strings.HasPrefix(got, "labdrian:") {
-				t.Errorf("warning %q does not start with the labdrian prefix", got)
+			if !strings.HasPrefix(got, "trysm:") {
+				t.Errorf("warning %q does not start with the trysm prefix", got)
 			}
 		})
 	}
@@ -352,8 +352,8 @@ func TestPanicWarningNamesTheOccasionItHappenedIn(t *testing.T) {
 		t.Errorf("tool warning %q, want it to speak of the tool call only", tool)
 	}
 	for _, w := range []string{prompt, tool} {
-		if !strings.Contains(w, "boom") || !strings.Contains(w, "internal error") || !strings.HasPrefix(w, "labdrian:") {
-			t.Errorf("warning %q lost the labdrian prefix, the error, or its cause", w)
+		if !strings.Contains(w, "boom") || !strings.Contains(w, "internal error") || !strings.HasPrefix(w, "trysm:") {
+			t.Errorf("warning %q lost the trysm prefix, the error, or its cause", w)
 		}
 	}
 	// An occasion nobody named gets the neutral wording, not either subject.
@@ -408,7 +408,7 @@ func TestProjectContextOfARunningWorkflowExactly(t *testing.T) {
 		t.Fatalf("Project() = %+v, want a context only", got)
 	}
 	want := strings.Join([]string{
-		"labdrian workflow projection: this repository follows the workflow below. Its state is read from the workflow log on disk, not from this session.",
+		"trysm workflow projection: this repository follows the workflow below. Its state is read from the workflow log on disk, not from this session.",
 		"workflow: wf-1 (project: proj-1)",
 		"profile: standalone-minimal",
 		"status: running",
@@ -418,7 +418,7 @@ func TestProjectContextOfARunningWorkflowExactly(t *testing.T) {
 		"memory plan (read-only: it executes no query and grants no memory write): scope=none sources=none project_id=none goal_id=none write=none",
 		"omitted filters: project_id, goal_id",
 		claudeLimits(t),
-		"progress commands: labdrian workflow stage --project proj-1 --workflow wf-1 --stage <name>; labdrian workflow verify --project proj-1 --workflow wf-1 --goal <goal file>; labdrian workflow close --project proj-1 --workflow wf-1 --outcome completed|abandoned",
+		"progress commands: trysm workflow stage --project proj-1 --workflow wf-1 --stage <name>; trysm workflow verify --project proj-1 --workflow wf-1 --goal <goal file>; trysm workflow close --project proj-1 --workflow wf-1 --outcome completed|abandoned",
 		"unavailable dependencies at the last recorded event: memory:engram, gentle-ai-review",
 		"stages recorded (2): authorize, bound-scope",
 	}, "\n")
@@ -430,7 +430,7 @@ func TestProjectContextOfARunningWorkflowExactly(t *testing.T) {
 func TestProjectContextStatesTheStatusOfEachOpenWorkflow(t *testing.T) {
 	created := project(ownedBinding(), loadedWorkflow("odd", workflow.StatusCreated)).Context
 	if line := lineWithPrefix(t, created, "status:"); !strings.Contains(line, "created") ||
-		!strings.Contains(line, "labdrian workflow start --project proj-1 --workflow wf-1") {
+		!strings.Contains(line, "trysm workflow start --project proj-1 --workflow wf-1") {
 		t.Errorf("created: status line %q does not say the workflow is not started, or how to start it", line)
 	}
 	noLineStartsWith(t, created, "PAUSED")
@@ -446,7 +446,7 @@ func TestProjectContextStatesTheStatusOfEachOpenWorkflow(t *testing.T) {
 		t.Errorf("paused: no status line in:\n%s", paused)
 	}
 	notice := lineWithPrefix(t, paused, "PAUSED")
-	for _, want := range []string{"paused", "do not advance", "labdrian workflow resume --project proj-1 --workflow wf-1"} {
+	for _, want := range []string{"paused", "do not advance", "trysm workflow resume --project proj-1 --workflow wf-1"} {
 		if !strings.Contains(strings.ToLower(notice), want) {
 			t.Errorf("paused notice %q does not say %q", notice, want)
 		}
@@ -666,9 +666,9 @@ func TestProjectContextNamesTheCommandsThatRecordProgress(t *testing.T) {
 	ctx := project(ownedBinding(), loadedWorkflow("odd", workflow.StatusRunning)).Context
 	line := lineWithPrefix(t, ctx, "progress commands:")
 	for _, want := range []string{
-		"labdrian workflow stage --project proj-1 --workflow wf-1 --stage <name>",
-		"labdrian workflow verify --project proj-1 --workflow wf-1",
-		"labdrian workflow close --project proj-1 --workflow wf-1",
+		"trysm workflow stage --project proj-1 --workflow wf-1 --stage <name>",
+		"trysm workflow verify --project proj-1 --workflow wf-1",
+		"trysm workflow close --project proj-1 --workflow wf-1",
 	} {
 		if !strings.Contains(line, want) {
 			t.Errorf("progress line %q does not name %q", line, want)
@@ -784,7 +784,7 @@ func TestProjectContextIsBoundedForTheLargestWorkflowThatCanBeRecorded(t *testin
 	if !utf8.ValidString(got) {
 		t.Fatal("the truncated context is not valid UTF-8: it was cut inside a character")
 	}
-	marker := lineWithPrefix(t, got, "[labdrian:")
+	marker := lineWithPrefix(t, got, "[trysm:")
 	if !strings.Contains(marker, "truncated") || !strings.Contains(marker, "16384") || !strings.HasSuffix(got, marker) {
 		t.Errorf("the context does not end with an explicit truncation marker; last line %q", marker)
 	}
@@ -805,7 +805,7 @@ func TestProjectContextOfATypicalWorkflowIsNotTruncated(t *testing.T) {
 	if len(got) > projection.MaxContextBytes/4 {
 		t.Errorf("a two-stage workflow needs %d bytes, want well under the %d byte bound", len(got), projection.MaxContextBytes)
 	}
-	noLineStartsWith(t, got, "[labdrian:")
+	noLineStartsWith(t, got, "[trysm:")
 }
 
 // --- realistic states --------------------------------------------------------

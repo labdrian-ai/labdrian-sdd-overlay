@@ -107,7 +107,7 @@ func TestTheScriptRunsWhereverItIsRunFromAndWhateverItIsCalled(t *testing.T) {
 			if targets.Exit != 0 || targets.Stdout != theCatalog || targets.Stderr != "" {
 				t.Errorf("targets = exit %d, stdout %q, stderr %q, want exit 0, %q and nothing on stderr", targets.Exit, targets.Stdout, targets.Stderr, theCatalog)
 			}
-			if help.Exit != 0 || !strings.HasPrefix(help.Stdout, "Usage: labdrian <command> [options]\n") || help.Stderr != "" {
+			if help.Exit != 0 || !strings.HasPrefix(help.Stdout, "Usage: trysm <command> [options]\n") || help.Stderr != "" {
 				t.Errorf("--help = exit %d, stdout starting %.60q, stderr %q, want exit 0, the usage and nothing on stderr", help.Exit, help.Stdout, help.Stderr)
 			}
 		})
@@ -119,7 +119,7 @@ func TestTheScriptRunsWhereverItIsRunFromAndWhateverItIsCalled(t *testing.T) {
 // called through, or a directory that is not the checkout at all.
 func TestInstallAliasLinksTheRealScriptWhateverItWasRunThrough(t *testing.T) {
 	overlaytest.RequireBash(t)
-	wantTarget := filepath.Join(checkoutRoot(t), "bin", "labdrian-overlay")
+	wantTarget := filepath.Join(checkoutRoot(t), "bin", "trysm")
 	for _, way := range waysToRunTheScript(t) {
 		t.Run(way.name, func(t *testing.T) {
 			home := t.TempDir()

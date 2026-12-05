@@ -103,7 +103,7 @@ func blockReasonOf(head, base string, lines ...string) string {
 	return "Commit " + head + " of branch feature/stop has unfinished review steps. Before you stop, for that commit alone (base " + base + "):\n\n" +
 		strings.Join(lines, "\n") + "\n\n" +
 		"<feature> is the work whose docs/playbook/works/<feature>/spec.md holds the unit of the commit. A record counts once it is stored and binds the commit, " +
-		"whatever its outcome; 'labdrian review check' judges the outcome. The stop hook asks for each thing a commit misses once for each session and commit."
+		"whatever its outcome; 'trysm review check' judges the outcome. The stop hook asks for each thing a commit misses once for each session and commit."
 }
 
 const (
@@ -111,11 +111,11 @@ const (
 )
 
 func sweepLine(base, head string) string {
-	return "- Sweep: labdrian review sweep --feature <feature> --base " + base + " --head " + head
+	return "- Sweep: trysm review sweep --feature <feature> --base " + base + " --head " + head
 }
 
 func reviewLine(base, head string) string {
-	return "- Review: labdrian review bind --base " + base + " --head " + head + ", then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it"
+	return "- Review: trysm review bind --base " + base + " --head " + head + ", then 'trysm review record' the reply of the reviewer and 'trysm review verify' it"
 }
 
 // hookDeps is the deps the hook runs over: the working directory of the world, the environment of its git and the state
@@ -193,7 +193,7 @@ func (s *stopWorld) requireNothingRemembered(t *testing.T) {
 
 // bindCommand is the command the block names for the commit after base.
 func bindCommand(base, head string) string {
-	return "labdrian review bind --base " + base + " --head " + head
+	return "trysm review bind --base " + base + " --head " + head
 }
 
 // A stop is blocked when the branch has a commit no review covers, and the block names the command that binds the next
@@ -210,7 +210,7 @@ func TestReviewStopHookBlocksAStopWhoseNextCommitHasNoReview(t *testing.T) {
 	if strings.Contains(reason, s.c4) {
 		t.Errorf("the reason is %q, want it to ask for the next commit only, and not name the later %s", reason, s.c4)
 	}
-	for _, want := range []string{"feature/stop", "labdrian review record", "labdrian review verify", "once for each session and commit"} {
+	for _, want := range []string{"feature/stop", "trysm review record", "trysm review verify", "once for each session and commit"} {
 		if !strings.Contains(reason, want) {
 			t.Errorf("the reason is %q, want it to say %q", reason, want)
 		}
@@ -299,7 +299,7 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 		record := "odd/review-results/own-rdd/" + s.c3[:12] + "-1.sweep.json"
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head,
-			"- Sweeper: the sweep record "+record+" fired; launch the sweeper with its candidates, then: labdrian review record --role sweeper --feature <feature> --base "+s.head+" --head "+s.c3,
+			"- Sweeper: the sweep record "+record+" fired; launch the sweeper with its candidates, then: trysm review record --role sweeper --feature <feature> --base "+s.head+" --head "+s.c3,
 			reviewLine(s.head, s.c3)))
 	})
 	t.Run("a head declaring Risk: 3,5 with a clean sweep asks only for its review", func(t *testing.T) {
@@ -543,7 +543,7 @@ func TestReviewStopHookBlocksOnceWhenTheRepositoryDoesNotTellItsDefaultBranch(t 
 			t.Errorf("the reason is %q, want it to say %q", reason, want)
 		}
 	}
-	if strings.Contains(reason, "labdrian review bind") {
+	if strings.Contains(reason, "trysm review bind") {
 		t.Errorf("the reason is %q, want no commit to bind: there is no telling which commits are the branch's own", reason)
 	}
 	if got, want := s.asked("s1"), []string{"no-default-branch"}; !reflect.DeepEqual(got, want) {
@@ -696,7 +696,7 @@ func TestUsageDocumentsReviewStopHook(t *testing.T) {
 		"blocks the stop with {\"decision\":\"block\",\"reason\":...}",
 		"misses anything 'review check' asks of it",
 		"is never asked",
-		"labdrian review sweep",
+		"trysm review sweep",
 		"for one commit and never the whole branch",
 		"when the branch tracks a local branch of another name (its upstream",
 		"the commits of that branch up to the fork point",

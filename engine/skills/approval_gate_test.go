@@ -51,7 +51,7 @@ func symlinkOrSkip(t *testing.T, target, link string) {
 	}
 }
 
-const approveCommandFor = "labdrian skills approve --id "
+const approveCommandFor = "trysm skills approve --id "
 
 func TestEvaluateApproval_OnlyAValidRecordSatisfiesTheRequirement(t *testing.T) {
 	recordPath := "skills/my-skill/" + ApprovalRecordName

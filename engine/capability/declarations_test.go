@@ -342,7 +342,7 @@ func TestSkillsClaimsAreBoundedByTheirEvidence(t *testing.T) {
 // TestSkillsClaimsStateTheirScope pins what each skills claim says about its own
 // reach, because a status alone would let the wording drift away from what the
 // tests prove: which tier each test covers, that the global tier comes from
-// labdrian apply and not from the engine, where the evidence is recorded rather than
+// trysm apply and not from the engine, where the evidence is recorded rather than
 // tested, and that no test observes a runtime loading a skill. A claim speaks only of
 // its own runtime: one runtime's name in another's detail would go stale, or
 // contradict, whenever the other changes.
@@ -352,7 +352,7 @@ func TestSkillsClaimsStateTheirScope(t *testing.T) {
 		capability.TargetClaude: {
 			"Project tier", "skills install and adopt", ".claude/skills", "they own by hash",
 			"project-register, revise, and retire", "locks serialize writers",
-			"Global tier: skills add needs an approval record", "labdrian apply deploys global skills, not the engine", fixtureOnly, "never the real skills",
+			"Global tier: skills add needs an approval record", "trysm apply deploys global skills, not the engine", fixtureOnly, "never the real skills",
 			"report-only and covers the project tier only", "No test observes a session loading a skill",
 		},
 	} {

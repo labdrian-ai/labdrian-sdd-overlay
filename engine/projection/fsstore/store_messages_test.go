@@ -66,7 +66,7 @@ func TestUnavailableDetailsAndRefusalsReadAsTheyAlwaysDid(t *testing.T) {
 		{"the binding path is a directory", func(p string) string { return `binding path "` + p + `" is not a regular file` }},
 		{"the binding path is a symlink to a valid binding", func(p string) string { return `refusing symlinked binding file "` + p + `"` }},
 		{"the bindings directory is a symlink", func(p string) string { return `refusing symlinked store component "` + p + `"` }},
-		{"the labdrian directory is a symlink", func(p string) string { return `refusing symlinked store component "` + p + `"` }},
+		{"the trysm directory is a symlink", func(p string) string { return `refusing symlinked store component "` + p + `"` }},
 	}
 	byName := map[string]func(*testing.T) (path string, detail, refused string){}
 	for _, tc := range unavailableCases {

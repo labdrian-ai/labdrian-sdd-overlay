@@ -11,7 +11,7 @@ import (
 
 // longtermMemStateDirFixture points every runtime config root at a throwaway
 // HOME and returns an overridden state dir that is deliberately NOT under
-// that HOME — the exact shape a `STATE_DIR=... bin/labdrian-overlay` run
+// that HOME — the exact shape a `STATE_DIR=... bin/trysm` run
 // produces, and the only shape that can tell "derived from --state-dir"
 // apart from "derived from HOME".
 func longtermMemStateDirFixture(t *testing.T) (home string, stateDir string, binaryPath string) {

@@ -1,6 +1,6 @@
 package installer_test
 
-// The routing pins: what bin/labdrian-overlay does with the rows of overlay.manifest, command by
+// The routing pins: what bin/trysm does with the rows of overlay.manifest, command by
 // command, recorded from the script as it was before its routing moved into the engine
 // (testdata/routing_pins.golden; see routing_pins_golden_test.go). This file pins the commands that
 // deploy and report: status and sync-check (what they say of each row), apply (what it copies,

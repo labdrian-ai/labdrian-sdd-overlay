@@ -566,7 +566,7 @@ func TestRestoreBackend_Doctor_DriftedTargetWarnsExitZero(t *testing.T) {
 	if !strings.Contains(out, "WARN  claude:") {
 		t.Errorf("doctor does not report a drift WARN row for claude:\n%s", out)
 	}
-	if !strings.Contains(out, "run 'labdrian apply --target claude'") {
+	if !strings.Contains(out, "run 'trysm apply --target claude'") {
 		t.Errorf("doctor's drift WARN does not recommend apply:\n%s", out)
 	}
 }
@@ -662,7 +662,7 @@ func TestRestoreBackend_Version_UnknownOptionNamesTheUsage(t *testing.T) {
 	if code == 0 {
 		t.Fatalf("version --bogus exit=0, want an error\noutput:\n%s", out)
 	}
-	if !strings.Contains(out, "Usage: labdrian version [--fetch]") {
+	if !strings.Contains(out, "Usage: trysm version [--fetch]") {
 		t.Errorf("the error does not name the recovery action:\n%s", out)
 	}
 }

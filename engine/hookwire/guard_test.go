@@ -88,7 +88,7 @@ func TestTheSizeBoundOfAToolCallIsInclusive(t *testing.T) {
 	}
 	// An input over the bound is refused before it is read, whatever it holds: a call that
 	// would be denied is not judged either, and that is for the caller to answer.
-	over := []byte(`{"tool_name":"Bash","tool_input":{"command":"labdrian skills approve","padding":"` + strings.Repeat("x", hookwire.MaxToolCallBytes) + `"}}`)
+	over := []byte(`{"tool_name":"Bash","tool_input":{"command":"trysm skills approve","padding":"` + strings.Repeat("x", hookwire.MaxToolCallBytes) + `"}}`)
 	if _, err := hookwire.DecodeToolCall(over); !errors.Is(err, hookwire.ErrTooLarge) {
 		t.Errorf("a matching command in an input over the bound = %v, want ErrTooLarge", err)
 	}

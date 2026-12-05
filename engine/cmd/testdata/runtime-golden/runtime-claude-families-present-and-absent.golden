@@ -16,63 +16,63 @@ exit: 0
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # no review-receipt entry
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # hooks disabled
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # no projection entries
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # no approve guard entries
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # no review stop-hook entry
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # no builder guard entry
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # no gate-task entries
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # no hooks at all
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 
 # update brings the missing entry back
@@ -158,6 +158,6 @@ exit: 0
 $ runtime status --target claude
 exit: 1
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'
+[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 --- stderr ---
 

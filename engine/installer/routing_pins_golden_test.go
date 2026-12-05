@@ -5,7 +5,7 @@ package installer_test
 //	@@@ <name>
 //	<what the script did, as pinText or pinRunText wrote it>
 //
-// The record was made once, from bin/labdrian-overlay as it was before its routing moved into the
+// The record was made once, from bin/trysm as it was before its routing moved into the
 // engine, and is read here and nowhere changed: there is no flag that rewrites it, because a
 // record the test can rewrite is a record that blesses whatever the program does. A pin that
 // must change is edited by hand, and the diff says which.

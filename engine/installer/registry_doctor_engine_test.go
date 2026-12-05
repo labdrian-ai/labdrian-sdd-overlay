@@ -100,7 +100,7 @@ func TestDoctorPutsTheLevelOfTheEnginesCodeOnItsLine(t *testing.T) {
 
 func TestDoctorSaysTheRegistryWasNotCheckedWhenTheEngineCannotAnswer(t *testing.T) {
 	notChecked := func(binary string) string {
-		return "WARN  registry not checked: the engine at " + binary + " did not answer 'status --only registry' (is it older than this overlay?). Rebuild it with 'labdrian doctor --fix'."
+		return "WARN  registry not checked: the engine at " + binary + " did not answer 'status --only registry' (is it older than this overlay?). Rebuild it with 'trysm doctor --fix'."
 	}
 	// An engine that ran and ended with a code it does not give for a report (the code of a crash, of a
 	// kill, of a program that could not be run, or one of its own) is a fault of the engine, not a
@@ -109,7 +109,7 @@ func TestDoctorSaysTheRegistryWasNotCheckedWhenTheEngineCannotAnswer(t *testing.
 	// engine says of a registry. An engine that is not there, or that does not know the question, is a
 	// WARN, as before.
 	endedWith := func(binary, code string) string {
-		return "FAIL  registry not checked: the engine at " + binary + " ended with code " + code + " on 'status --only registry'; only 0 (ok), 2 (a warning) and 1 (a failure) are answers. Rebuild it with 'labdrian doctor --fix'."
+		return "FAIL  registry not checked: the engine at " + binary + " ended with code " + code + " on 'status --only registry'; only 0 (ok), 2 (a warning) and 1 (a failure) are answers. Rebuild it with 'trysm doctor --fix'."
 	}
 	const binary = "$HOME/.claude/bin/gentle-ai-overlay"
 	const aLine = "[FAIL] registry: r — present but EMPTY"
@@ -135,7 +135,7 @@ func TestDoctorSaysTheRegistryWasNotCheckedWhenTheEngineCannotAnswer(t *testing.
 			if err := os.Remove(enginetest.Path(w.home)); err != nil {
 				t.Fatal(err)
 			}
-		}, "WARN  registry not checked: the engine judges it and its binary is not at " + binary + ". Rebuild it with 'labdrian doctor --fix'."},
+		}, "WARN  registry not checked: the engine judges it and its binary is not at " + binary + ". Rebuild it with 'trysm doctor --fix'."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := registryWorld(t)

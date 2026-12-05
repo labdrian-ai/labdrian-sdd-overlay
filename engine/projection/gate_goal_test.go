@@ -32,9 +32,9 @@ func TestGateComparesTheQueryGoalWithThePlanGoalUnderScopeGoal(t *testing.T) {
 	for _, tool := range []string{queryTool, pluginQueryTool} {
 		allowed(t, tool+" the plan's project and goal", gate(w, tool, namedWithGoal("proj-1", "goal-1")))
 		denied(t, tool+" no goal", gate(w, tool, namedWithGoal("proj-1", "")),
-			"names no goal", "the goal argument is missing, not a string, or empty", `"goal-1"`, "Query project \"proj-1\" with goal \"goal-1\"", "labdrian workflow unbind")
+			"names no goal", "the goal argument is missing, not a string, or empty", `"goal-1"`, "Query project \"proj-1\" with goal \"goal-1\"", "trysm workflow unbind")
 		denied(t, tool+" another goal", gate(w, tool, namedWithGoal("proj-1", "goal-2")),
-			`asks for goal "goal-2"`, `permits only goal "goal-1"`, "labdrian workflow unbind")
+			`asks for goal "goal-2"`, `permits only goal "goal-1"`, "trysm workflow unbind")
 		denied(t, tool+" a goal that differs only in case", gate(w, tool, namedWithGoal("proj-1", "GOAL-1")), `"GOAL-1"`, `"goal-1"`)
 		denied(t, tool+" a goal that differs by whitespace", gate(w, tool, namedWithGoal("proj-1", "goal-1 ")), `"goal-1 "`, `"goal-1"`)
 	}

@@ -41,7 +41,7 @@ $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <
 exit: 1
 --- stdout ---
 --- stderr ---
-error: skills install: .claude/skills/tidy-notes already exists and was not installed by skills install (it has no install record in .labdrian/procedural-skills.lock.json); if it is exactly the current skill, run `labdrian skills adopt --project-id demo` to take ownership of it, otherwise move it away
+error: skills install: .claude/skills/tidy-notes already exists and was not installed by skills install (it has no install record in .labdrian/procedural-skills.lock.json); if it is exactly the current skill, run `trysm skills adopt --project-id demo` to take ownership of it, otherwise move it away
 error: skills install: refused, so nothing was installed
 
 --- state of demo ---

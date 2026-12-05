@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #
-# Shell-level tests for bin/labdrian-overlay's longterm-mem install path.
+# Shell-level tests for bin/trysm's longterm-mem install path.
 #
 # This repository had no shell test harness at all, which is why the shell
 # hazards this file guards went unnoticed: every other suite here is a Go
-# suite, and none of them execute a single line of bin/labdrian-overlay.
+# suite, and none of them execute a single line of bin/trysm.
 #
 # It is a plain bash script on purpose — no new dependency, runnable by hand
 # ("engine/shelltest/overlay_longterm_mem_test.sh") — and it is wired into CI
 # through overlay_shell_test.go, so the existing "Engine Tests" job runs it
 # with no workflow change.
 #
-# bin/labdrian-overlay guards its own dispatch with a BASH_SOURCE check
+# bin/trysm guards its own dispatch with a BASH_SOURCE check
 # precisely so it can be sourced and its internal functions called directly;
 # that is the seam every case below uses.
 
@@ -19,7 +19,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-OVERLAY="$REPO_ROOT/bin/labdrian-overlay"
+OVERLAY="$REPO_ROOT/bin/trysm"
 
 if [[ ! -f "$OVERLAY" ]]; then
   echo "FAIL - overlay entrypoint not found at $OVERLAY" >&2
@@ -1598,7 +1598,7 @@ $hits"
   done
 
   if [[ -n "$offenders" ]]; then
-    fail "bin/labdrian-overlay tells the operator to run a command named 'overlay', which does not exist" "$offenders"
+    fail "bin/trysm tells the operator to run a command named 'overlay', which does not exist" "$offenders"
     return
   fi
   pass "no message names a command called 'overlay'"

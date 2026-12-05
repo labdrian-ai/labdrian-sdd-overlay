@@ -5,7 +5,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the skills approve guard hit an internal error (boom second line [31mred xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...); this tool call was not checked for 'skills approve' and was not denied."}
+{"systemMessage":"trysm: the skills approve guard hit an internal error (boom second line [31mred xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...); this tool call was not checked for 'skills approve' and was not denied."}
 --- stderr ---
 <5062 bytes, sha256 b86f576a7ee0, starting "skills guard-hook: internal error: boom\nsecond line \x1b[31mred">
 
@@ -16,7 +16,7 @@ $ skills guard-hook
 --- exit ---
 0
 --- stdout ---
-{"systemMessage":"labdrian: the skills approve guard hit an internal error (boom); this tool call was not checked for 'skills approve' and was not denied."}
+{"systemMessage":"trysm: the skills approve guard hit an internal error (boom); this tool call was not checked for 'skills approve' and was not denied."}
 --- stderr ---
 skills guard-hook: internal error: boom
 

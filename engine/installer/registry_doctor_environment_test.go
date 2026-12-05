@@ -22,14 +22,14 @@ import (
 
 // The output of doctor on a machine without some of the tools of discovery, with the line of the
 // registry check among the rest.
-const doctorWithoutDiscoveryTools = "labdrian doctor — host-toolchain preflight\n" +
+const doctorWithoutDiscoveryTools = "trysm doctor — host-toolchain preflight\n" +
 	"\n" +
 	"PASS  go on PATH\n" +
 	"PASS  gentle-ai on PATH\n" +
 	"WARN  not found: bat sd eza. Without these tools agents that run\n" +
 	"      e.g. 'fd ... 2>/dev/null' get empty output (command not found, swallowed)\n" +
 	"      and may misread it as zero skills — the silent-empty footgun.\n" +
-	"      Run 'labdrian doctor --fix' to auto-install via Homebrew (if available).\n" +
+	"      Run 'trysm doctor --fix' to auto-install via Homebrew (if available).\n" +
 	"      Skill discovery MUST use the registry (.atl/skill-registry.md or engram),\n" +
 	"      never a bare filesystem scan. An empty result is INCONCLUSIVE, not zero skills.\n" +
 	"PASS  engine binary present and current at $HOME/.claude/bin/gentle-ai-overlay\n" +

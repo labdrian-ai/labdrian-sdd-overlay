@@ -67,7 +67,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheApproveGuard(t *test
 	if status.Status != core.CapabilityPartial {
 		t.Fatalf("status without the approve guard = %#v, want partial", status)
 	}
-	if !strings.Contains(status.Message, "labdrian install-hooks") {
+	if !strings.Contains(status.Message, "trysm install-hooks") {
 		t.Errorf("partial message must name the fix: %q", status.Message)
 	}
 

@@ -340,7 +340,7 @@ var unavailableCases = []struct {
 		}
 		return s, bindingsDir(root)
 	}},
-	{"the labdrian directory is a symlink", func(t *testing.T) (fsstore.Store, string) {
+	{"the trysm directory is a symlink", func(t *testing.T) (fsstore.Store, string) {
 		s, root := isolatedStore(t)
 		real := t.TempDir()
 		if err := os.Symlink(real, filepath.Join(root, "labdrian")); err != nil {
