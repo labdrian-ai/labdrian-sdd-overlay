@@ -1,0 +1,45 @@
+{
+  "kind": "sweep",
+  "base": "6b87f6ed8ca827fc9aa55a94b0cb35eb00ab9f95",
+  "head": "ccc819da2a1427cc05fe2e7613e74250efeaa8d9",
+  "diff_sha256": "b115a6dea463eb2bb6c87fdda22ae6b16445c2467ee7bb5a16ae494a519f959c",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [],
+    "removed_names": [
+      {
+        "name": "ProceduralAuthor",
+        "hits": [
+          "openspec/changes/archive/2026-09-21-procedural-memory-lifecycle/design.md",
+          "openspec/changes/archive/2026-09-21-procedural-memory-lifecycle/review-receipts/review-70263a4dee1c98b7.review-state.json",
+          "openspec/changes/archive/2026-09-21-procedural-memory-lifecycle/tasks.md"
+        ]
+      },
+      {
+        "name": "ProjectLockRelPath",
+        "hits": [
+          "engine/cmd/procedural_lock_test.go",
+          "engine/cmd/procedural_probe_test.go",
+          "engine/cmd/projection_gate_test.go",
+          "engine/cmd/skills_program_entry_test.go",
+          "engine/skills/install_adopt_test.go",
+          "engine/skills/project_exec_test.go",
+          "engine/skills/project_register_plan_test.go",
+          "engine/skills/project_retire_test.go",
+          "engine/skills/project_revise_test.go",
+          "engine/skills/uninstall_plan_test.go",
+          "odd/tasks/phase5-closeout.md",
+          "openspec/changes/archive/2026-09-21-procedural-memory-lifecycle/design.md",
+          "openspec/changes/archive/2026-09-21-procedural-memory-lifecycle/review-receipts/review-70263a4dee1c98b7.review-state.json",
+          "openspec/changes/archive/2026-09-21-procedural-memory-lifecycle/tasks.md"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

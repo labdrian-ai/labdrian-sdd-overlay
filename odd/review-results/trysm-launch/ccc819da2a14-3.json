@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "6b87f6ed8ca827fc9aa55a94b0cb35eb00ab9f95",
+    "head": "ccc819da2a1427cc05fe2e7613e74250efeaa8d9",
+    "diff_sha256": "b115a6dea463eb2bb6c87fdda22ae6b16445c2467ee7bb5a16ae494a519f959c",
+    "paths": [
+      "README.md",
+      "engine/architecture_brand_test.go",
+      "engine/brand/brand.go",
+      "engine/capability/presence/doc.go",
+      "engine/cmd/fs_golden_project_cases_test.go",
+      "engine/cmd/phase8_acceptance_test.go",
+      "engine/cmd/procedural_lock.go",
+      "engine/cmd/procedural_presence_test.go",
+      "engine/cmd/project_identity_golden_test.go",
+      "engine/cmd/records_strict_golden_test.go",
+      "engine/cmd/registry_golden_project_test.go",
+      "engine/cmd/skills_install_cli_test.go",
+      "engine/cmd/skills_lock_test.go",
+      "engine/cmd/skills_project_cli_test.go",
+      "engine/cmd/skills_project_former_dir_test.go",
+      "engine/cmd/skills_uninstall_cli_test.go",
+      "engine/cmd/usage.go",
+      "engine/projection/gate.go",
+      "engine/skills/app/install.go",
+      "engine/skills/app/install_test.go",
+      "engine/skills/app/project.go",
+      "engine/skills/app/project_test.go",
+      "engine/skills/app/uninstall.go",
+      "engine/skills/install_exec_test.go",
+      "engine/skills/install_plan.go",
+      "engine/skills/install_plan_skill.go",
+      "engine/skills/install_plan_test.go",
+      "engine/skills/project_lock.go",
+      "engine/skills/project_lock_store.go",
+      "engine/skills/project_lock_test.go",
+      "engine/skills/project_plan.go",
+      "engine/skills/project_plan_guards.go",
+      "engine/skills/project_register_plan.go",
+      "engine/skills/project_retire_plan.go",
+      "engine/skills/project_retire_rollback_e2e_test.go",
+      "engine/skills/project_revise_plan.go",
+      "engine/skills/skillsfs/projectlocks.go",
+      "engine/skills/skillsfs/projectlocks_test.go",
+      "engine/skills/uninstall_plan.go",
+      "longterm-mem/cmd/longterm-mem/project_identity_golden_test.go",
+      "longterm-mem/cmd/longterm-mem/skills_stale_golden_test.go",
+      "longterm-mem/internal/skillstale/detect_test.go",
+      "longterm-mem/internal/skillstale/lock.go",
+      "longterm-mem/internal/skillstale/ports.go",
+      "longterm-mem/internal/skillstale/skillstale.go",
+      "longterm-mem/internal/skillstalefs/detect_test.go",
+      "longterm-mem/internal/skillstalefs/project.go",
+      "longterm-mem/internal/skillstalefs/project_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "risk-line",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "6b87f6ed8ca827fc9aa55a94b0cb35eb00ab9f95",
+      "head": "ccc819da2a1427cc05fe2e7613e74250efeaa8d9",
+      "diff_sha256": "b115a6dea463eb2bb6c87fdda22ae6b16445c2467ee7bb5a16ae494a519f959c"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "README.md",
+        "engine/architecture_brand_test.go",
+        "engine/brand/brand.go",
+        "engine/capability/presence/doc.go",
+        "engine/cmd/fs_golden_project_cases_test.go",
+        "engine/cmd/phase8_acceptance_test.go",
+        "engine/cmd/procedural_lock.go",
+        "engine/cmd/procedural_presence_test.go",
+        "engine/cmd/project_identity_golden_test.go",
+        "engine/cmd/records_strict_golden_test.go",
+        "engine/cmd/registry_golden_project_test.go",
+        "engine/cmd/skills_install_cli_test.go",
+        "engine/cmd/skills_lock_test.go",
+        "engine/cmd/skills_project_cli_test.go",
+        "engine/cmd/skills_project_former_dir_test.go",
+        "engine/cmd/skills_uninstall_cli_test.go",
+        "engine/cmd/usage.go",
+        "engine/projection/gate.go",
+        "engine/skills/app/install.go",
+        "engine/skills/app/install_test.go",
+        "engine/skills/app/project.go",
+        "engine/skills/app/project_test.go",
+        "engine/skills/app/uninstall.go",
+        "engine/skills/install_exec_test.go",
+        "engine/skills/install_plan.go",
+        "engine/skills/install_plan_skill.go",
+        "engine/skills/install_plan_test.go",
+        "engine/skills/project_lock.go",
+        "engine/skills/project_lock_store.go",
+        "engine/skills/project_lock_test.go",
+        "engine/skills/project_plan.go",
+        "engine/skills/project_plan_guards.go",
+        "engine/skills/project_register_plan.go",
+        "engine/skills/project_retire_plan.go",
+        "engine/skills/project_retire_rollback_e2e_test.go",
+        "engine/skills/project_revise_plan.go",
+        "engine/skills/skillsfs/projectlocks.go",
+        "engine/skills/skillsfs/projectlocks_test.go",
+        "engine/skills/uninstall_plan.go",
+        "longterm-mem/cmd/longterm-mem/project_identity_golden_test.go",
+        "longterm-mem/cmd/longterm-mem/skills_stale_golden_test.go",
+        "longterm-mem/internal/skillstale/detect_test.go",
+        "longterm-mem/internal/skillstale/lock.go",
+        "longterm-mem/internal/skillstale/ports.go",
+        "longterm-mem/internal/skillstale/skillstale.go",
+        "longterm-mem/internal/skillstalefs/detect_test.go",
+        "longterm-mem/internal/skillstalefs/project.go",
+        "longterm-mem/internal/skillstalefs/project_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/cmd/procedural_lock.go:38",
+        "claim": "When a project holds a lock at both .trysm/ and .labdrian/, ReadLock now returns a non-ErrNotExist refusal, which the projection gate reports as an unreadable lock with one warning. The documented gate behaviour lets every skill pass in that case. So the procedural-skills denial silently lapses for a project that, before this change, had one enforced .labdrian lock and then gained a .trysm lock, for example from a newer binary or a teammate. The gate fails open instead of picking a lock or denying.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/procedural_lock.go:38",
+          "engine/skills/project_lock_store.go:12-20",
+          "engine/cmd/usage.go:375"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/skills/project_lock_store.go:12-20",
+        "claim": "Mixed versions on one shared repository can wedge a project. An older binary only looks at .labdrian/, as the README states. A teammate on that binary who runs register or install in a project whose lock is committed under .trysm/ finds no lock and creates .labdrian/procedural-skills.lock.json. Every newer verb, longterm-mem's stale report and the gate then refuse the project as having a lock at both places, and the older binary never sees the .trysm skills. No test covers this transition.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/project_lock_store.go:12-20",
+          "README.md:507-511"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/skills/skillsfs/projectlocks.go:24",
+        "claim": "Where the lock goes is decided only by whether the lock file exists, not the product directory. Take a project that already has a .labdrian/ directory, holding other product data or a lock the user removed, but no lock file. Its next register or install creates a new .trysm/ directory. The project's product data is then split across two directory names, although by trysm-launch-21 such a project is not new.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/skillsfs/projectlocks.go:24",
+          "engine/skills/skillsfs/projectlocks.go:34-37"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "engine/brand/brand.go:58-59",
+        "claim": "ProceduralAuthor, which is persisted in every new skill's metadata.author, changes from \"labdrian-overlay procedural\" to \"trysm procedural\". Any reader outside this diff that recognizes a project procedural skill by its author string will stop recognizing new skills, or, if updated, legacy ones, unless it accepts both values. Examples are lint, presence, approval checks, or an older binary reading a shared project. The diff shows no such dual acceptance besides the revise path.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/brand/brand.go:58-59",
+          "engine/skills/project_lock.go:23-27"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/project_revise_plan.go:86-99",
+        "claim": "revisionAuthor falls back to the new author on any failure: no targets, an unreadable first target, or bad frontmatter. In that case a revision of a legacy skill silently re-authors it, against trysm-launch-21. It also reads entry.Targets[0] joined to root directly, and the diff does not show whether the write guard has validated that target before this read.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/project_revise_plan.go:54",
+          "engine/skills/project_revise_plan.go:86-99"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "longterm-mem/internal/skillstale/lock.go:21-29",
+        "claim": "LocateProjectLock, with its precedence rules and refusal text, is copied into longterm-mem. TestLongtermMemAndTheEngineAgreeOnTheProjectLock only compares the two path constants, so the two decision functions can drift unnoticed and the engine and the stale report would then disagree on which lock a project keeps.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "longterm-mem/internal/skillstale/lock.go:21-29",
+          "engine/architecture_brand_test.go:147-158"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/skillsfs/projectlocks.go:23-30",
+        "claim": "The location is chosen with two Lstat calls and then a separate ReadFile, which is a check-then-use race. A lock created or removed concurrently between the probes and the read can make a verb read 'no lock' at one place while a lock exists at the other, and then create a second lock.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/skillsfs/projectlocks.go:23-30"
+        ]
+      }
+    ],
+    "evidence": [
+      "skillsfs.ProjectLocks.ReadLock picks the place with LocateProjectLock(holds(current), holds(former)) and refuses when both exist (projectlocks.go:23-37, project_lock_store.go:12-20).",
+      "proceduralLockReader.Load now reads through ProjectLocks, and usage text states that a lock the gate cannot read gives one warning while other skills pass (procedural_lock.go:38, usage.go:375).",
+      "The README states that an older program does not look at .trysm/.",
+      "revisionAuthor returns ProceduralAuthor on every error path (project_revise_plan.go:86-99).",
+      "The architecture test checks only the ProjectLockRelPath and LegacyProjectLockRelPath constants in longterm-mem (architecture_brand_test.go:147-158).",
+      "The commit message says the golden files that change only with the name come in the next commit (3ee46a5d), so stale goldens at this head are not reported."
+    ]
+  }
+}

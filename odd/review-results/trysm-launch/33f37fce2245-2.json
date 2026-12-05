@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "3ee46a5d73e9478a38747f230ff158eef833b3ef",
+    "head": "33f37fce22450d1f28e910aff6c9f4cbb360d0bd",
+    "diff_sha256": "092c5064f8ea9981bc8407879a9df569090d33d61c9da17ee3914ed577c3af5b",
+    "paths": [
+      "engine/cmd/migrate_home.go",
+      "engine/cmd/migrate_home_test.go",
+      "engine/homemigration/homemigration.go",
+      "engine/shelltest/overlay_alias_test.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "3ee46a5d73e9478a38747f230ff158eef833b3ef",
+      "head": "33f37fce22450d1f28e910aff6c9f4cbb360d0bd",
+      "diff_sha256": "092c5064f8ea9981bc8407879a9df569090d33d61c9da17ee3914ed577c3af5b"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/cmd/migrate_home.go",
+        "engine/cmd/migrate_home_test.go",
+        "engine/homemigration/homemigration.go",
+        "engine/shelltest/overlay_alias_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/homemigration/homemigration.go:38-44",
+        "claim": "Finding e897a0b8caf0-2/F4 is only documented, not fixed. The diff changes the doc comment of Apply and no code. Its new promise that 'the error says where the moved directory is' cannot be checked against any changed code. The race is still there. If an old-version writer (the installed pre-rename longterm-mem) recreates From between the rename and the symlink, os.Symlink fails. If the recreated From is non-empty, the rollback fails, and the installation stays split between ~/.trysm and a stray old directory, so every later run reports ErrBothExist. If the recreated From is still empty, rename(To, From) replaces it silently. A writer that already holds that directory open then writes into an unlinked directory and its data is lost. The comment now says this only happens when something writes into the recreated From, which leaves out the empty-directory case. The comment still claims the move is 'done whole or not at all'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "engine/homemigration/homemigration.go:41-42"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/cmd/migrate_home.go:22-31",
+        "claim": "Finding e897a0b8caf0-2/F3 is only partly closed. asksOnlyForUsage exempts exactly three cases: no argument, '--help' and '-h'. Any other first argument that leads only to the usage still moves the installation before printing it. The engine treats every unknown first argument as an error and prints the usage, and 'help' is one such argument. The original finding named a script 'help' verb, and it is not covered. The diff does not show whether the README promise covers these forms, so it is unknown whether the remaining cases break it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/migrate_home.go:22",
+          "engine/cmd/migrate_home.go:30-31"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/overlay_alias_test.go:40-45",
+        "claim": "The test now normalizes output only by replacing the literal t.TempDir() home string. Output that names the home in another form is not normalized and differs between the two runs, so the test fails even when the alias is correct. Such forms include a symlink-resolved path when TMPDIR is a symlink, a '~'-abbreviated path, or a path derived from cmd.Dir. Both runs now also provision on a fresh home. Any nondeterministic provisioning output, such as timings or build-cache messages, would make the outputs differ, so the test is fragile in a new way.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/overlay_alias_test.go:40",
+          "engine/shelltest/overlay_alias_test.go:44-45"
+        ]
+      }
+    ],
+    "evidence": [
+      "migrate_home.go head line 22: `if !asksOnlyForUsage(args) && args[0] != migrateHomeCommand` short-circuits on empty args, so args[0] is never indexed when args is empty.",
+      "migrate_home.go head lines 30-31: only len==0, '--help' and '-h' are exempt from the move.",
+      "migrate_home_test.go head lines 92-104: the new test covers {}, {--help} and {-h}. It checks that nothing was moved and that the program exits once with code 1.",
+      "homemigration.go head lines 38-43: only the doc comment changed. The Apply body is unchanged in the diff.",
+      "overlay_alias_test.go head lines 39-46: each run gets its own home, and the home path is replaced by <home> in stdout and stderr. This closes the shared-home ordering issue of 43e526c1ced3-2/F1."
+    ]
+  }
+}

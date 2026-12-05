@@ -1,0 +1,20 @@
+{
+  "kind": "sweeper",
+  "base": "6b87f6ed8ca827fc9aa55a94b0cb35eb00ab9f95",
+  "head": "ccc819da2a1427cc05fe2e7613e74250efeaa8d9",
+  "diff_sha256": "b115a6dea463eb2bb6c87fdda22ae6b16445c2467ee7bb5a16ae494a519f959c",
+  "sweep": "ccc819da2a14-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 name: ProceduralAuthor",
+      "disposition": "live",
+      "evidence": "git show ccc819da -- engine/skills/project_lock.go shows the single-line const moved into a const block beside the new LegacyProceduralAuthor, so the name is still declared (line 24). git grep -n -wE 'ProceduralAuthor|ProjectLockRelPath' HEAD -- 'engine/*.go' 'longterm-mem/*.go' ':!*_test.go' shows non-test uses at engine/skills/project_lock.go:329, engine/skills/project_register_plan.go:65 and engine/skills/project_revise_plan.go:88,92,96. The record's three hits are under openspec/changes/archive/, history records that are not edited."
+    },
+    {
+      "candidate": "T1 name: ProjectLockRelPath",
+      "disposition": "live",
+      "evidence": "git show ccc819da -- engine/skills/project_lock.go shows the single-line const moved into a const block beside the new LegacyProjectLockRelPath, so the name is still declared (line 34). Non-test uses at HEAD: engine/cmd/procedural_lock.go:122, engine/skills/app/project.go:25, engine/skills/project_lock_store.go:15,19,25,50, engine/skills/skillsfs/projectlocks.go:24; longterm-mem declares its own constant of the name in internal/skillstale/lock.go:14. The record's ten engine test hits refer to the live identifier; grep -nE '\\.labdrian|labdrian-overlay procedural' over them finds nothing. The remaining hits are odd/tasks/ and openspec/changes/archive/, history records."
+    }
+  ]
+}

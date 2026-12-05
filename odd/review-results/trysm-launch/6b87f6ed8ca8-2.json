@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "ceced1bd4575e97e587051e5fcb2ba8db5b234d0",
+    "head": "6b87f6ed8ca827fc9aa55a94b0cb35eb00ab9f95",
+    "diff_sha256": "f0e7ada131bb3ed3cbee6befed9a9b9f3b1d54e74c99dbd4ae5c0b0fc00b4e3a",
+    "paths": [
+      "README.md",
+      "bin/lib/bootstrap.sh",
+      "bin/lib/brand.sh",
+      "engine/architecture_brand_test.go",
+      "engine/brand/brand.go",
+      "engine/cmd/runtime_golden_test.go",
+      "engine/cmd/runtime_owner_rules_test.go",
+      "engine/cmd/testdata/runtime-golden/runtime-claude-owner-rules.golden",
+      "engine/installer/testdata/longterm_pins.golden",
+      "engine/installer/testdata/routing_pins.golden",
+      "engine/runtime/ownerrules_block.go",
+      "engine/runtime/ownerrules_block_test.go",
+      "engine/runtime/ownerrules_claude_test.go",
+      "engine/runtime/ownerrules_former_markers_test.go",
+      "engine/shelltest/apply_claude_runtime_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "risk-line",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "ceced1bd4575e97e587051e5fcb2ba8db5b234d0",
+      "head": "6b87f6ed8ca827fc9aa55a94b0cb35eb00ab9f95",
+      "diff_sha256": "f0e7ada131bb3ed3cbee6befed9a9b9f3b1d54e74c99dbd4ae5c0b0fc00b4e3a"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "README.md",
+        "bin/lib/bootstrap.sh",
+        "bin/lib/brand.sh",
+        "engine/architecture_brand_test.go",
+        "engine/brand/brand.go",
+        "engine/cmd/runtime_golden_test.go",
+        "engine/cmd/runtime_owner_rules_test.go",
+        "engine/cmd/testdata/runtime-golden/runtime-claude-owner-rules.golden",
+        "engine/installer/testdata/longterm_pins.golden",
+        "engine/installer/testdata/routing_pins.golden",
+        "engine/runtime/ownerrules_block.go",
+        "engine/runtime/ownerrules_block_test.go",
+        "engine/runtime/ownerrules_claude_test.go",
+        "engine/runtime/ownerrules_former_markers_test.go",
+        "engine/shelltest/apply_claude_runtime_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/brand/brand.go:50-52",
+        "claim": "The managed_by value of longterm-mem-registration.json changes from \"labdrian-sdd-overlay\" to \"trysm\". The new comment says nothing reads it back, but the record is a file another binary (longterm-mem) consumes, and that binary decides which entries it owns (the golden shows a refusal for an entry it does not own). If longterm-mem or an existing installation compares managed_by to the former value, an upgraded install could be treated as foreign or leave a stale record. No test checks a reader of the old value, and the diff cannot prove there is none. Unlike the other persisted names in this unit, the former value is not kept as an alias.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/brand/brand.go:50-52",
+          "engine/installer/testdata/longterm_pins.golden:11"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/runtime/ownerrules_block.go:33-38",
+        "claim": "After an install with this version, CLAUDE.md holds only the trysm markers. A version from before this change (a downgrade, or a second checkout still on the old engine) knows only the labdrian markers. It would treat the block as missing and append a second owner-rules block, and its uninstall would leave the trysm block in place. The migration runs in one direction only, and nothing documents or tests the rollback path.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/brand/brand.go:46-49",
+          "engine/runtime/ownerrules_block.go:35-38"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/brand.sh:20",
+        "claim": "BRAND_REPO_NAME is deleted from brand.sh, and its row in the script/engine agreement test is removed at the same time. If any other script under bin/ still expands $BRAND_REPO_NAME, it gets an empty string, or aborts when running with set -u. The diff shows only the bootstrap.sh use being replaced, and no test now guards the remaining shell brand values against such a leftover. The change also relies on BRAND_NAME being defined in brand.sh, which this diff does not show.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/bootstrap.sh:59",
+          "engine/architecture_brand_test.go:163-166"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/runtime_golden_test.go:91",
+        "claim": "The migration from the former markers is tested only at the MarkedBlock unit level. The commit and README promise that `runtime status` reports such a block as stale and names the verb that fixes it, and that install, update and uninstall migrate or remove it through the command. No CLI or golden case starts from a CLAUDE.md holding labdrian markers. The broken-marker golden was switched to trysm markers, so the end-to-end path for the former markers has no externally observable assertion.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/runtime_golden_test.go:91",
+          "engine/runtime/ownerrules_former_markers_test.go:23-62"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/runtime/ownerrules_block.go:208-227",
+        "claim": "The doc comment of Remove still describes removing a single block. With this change Remove may cut two blocks, the former and the current, in reverse position order. The comment leaves this behavior to the inline comment and the FormerOpen field doc, which makes the contract of Remove harder to maintain.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/runtime/ownerrules_block.go:215-226"
+        ]
+      }
+    ],
+    "evidence": [
+      "ownerrules_block.go: locateBoth checks for overlap with current.start < former.end && former.start < current.end. This rejects both crossing and nested blocks. Apply re-locates the current block after cutting the former one, and Remove cuts the later block first. These paths agree with the new tests in ownerrules_former_markers_test.go.",
+      "brand.go: ManagedBy changes to \"trysm\", and every longterm_pins.golden record changes with it. No legacy alias is kept for this value.",
+      "bootstrap.sh switches from BRAND_REPO_NAME to BRAND_NAME. brand.sh drops BRAND_REPO_NAME, and architecture_brand_test.go drops the row that checked it.",
+      "runtime golden and CLI tests were updated to the trysm markers. None of them exercises a CLAUDE.md with the labdrian markers."
+    ]
+  }
+}

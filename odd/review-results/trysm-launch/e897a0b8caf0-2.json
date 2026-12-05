@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b2c3d450d92ecfd9ab5e4673956f960ec14ed951",
+    "head": "e897a0b8caf0e5b1b2d4ca31979e9d5570fdf415",
+    "diff_sha256": "22705910feee8933a6d82277ae1678303b24947831c49cd0735b878269257b3d",
+    "paths": [
+      "README.md",
+      "bin/lib/brand.sh",
+      "bin/lib/engine_verbs.sh",
+      "bin/lib/longterm_mem.sh",
+      "bin/lib/migration.sh",
+      "bin/trysm",
+      "engine/architecture_brand_test.go",
+      "engine/architecture_test.go",
+      "engine/brand/brand.go",
+      "engine/capability/presence/doc.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/main.go",
+      "engine/cmd/migrate_home.go",
+      "engine/cmd/migrate_home_test.go",
+      "engine/cmd/state_stores.go",
+      "engine/cmd/usage.go",
+      "engine/cmd/workflow.go",
+      "engine/cmd/workflow_bind.go",
+      "engine/homemigration/homemigration.go",
+      "engine/homemigration/homemigration_test.go",
+      "engine/projection/evidencelog/log.go",
+      "engine/projection/fsstore/store.go",
+      "engine/review/fsstore/asked.go",
+      "engine/review/fsstore/sweepcopy.go",
+      "engine/roles/filechain/store.go",
+      "engine/runtime/core/config.go",
+      "engine/runtime/longtermmem.go",
+      "engine/runtime/longtermmem_config.go",
+      "engine/runtime/longtermmem_former_path_test.go",
+      "engine/shelltest/overlay_migration_test.go",
+      "engine/synctrigger/synctrigger.go",
+      "engine/testhome/testhome.go",
+      "engine/workflow/filelog/store.go",
+      "engine/workflow/workflow.go",
+      "longterm-mem/README.md",
+      "longterm-mem/cmd/longterm-mem/cmd_index_embeddings.go",
+      "longterm-mem/cmd/longterm-mem/data_dir.go",
+      "longterm-mem/cmd/longterm-mem/data_dir_test.go",
+      "longterm-mem/cmd/longterm-mem/exit_codes.go",
+      "longterm-mem/cmd/longterm-mem/register_paths.go",
+      "longterm-mem/cmd/longterm-mem/vault_registry.go",
+      "longterm-mem/internal/register/writer.go",
+      "longterm-mem/internal/vaultreg/registry.go",
+      "longterm-mem/internal/vaultregfs/store.go",
+      "tools/memory-live-acceptance/run.sh"
+    ]
+  },
+  "rows": [
+    "recall",
+    "risk-line",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b2c3d450d92ecfd9ab5e4673956f960ec14ed951",
+      "head": "e897a0b8caf0e5b1b2d4ca31979e9d5570fdf415",
+      "diff_sha256": "22705910feee8933a6d82277ae1678303b24947831c49cd0735b878269257b3d"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "README.md",
+        "bin/lib/brand.sh",
+        "bin/lib/engine_verbs.sh",
+        "bin/lib/longterm_mem.sh",
+        "bin/lib/migration.sh",
+        "bin/trysm",
+        "engine/architecture_brand_test.go",
+        "engine/architecture_test.go",
+        "engine/brand/brand.go",
+        "engine/capability/presence/doc.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/main.go",
+        "engine/cmd/migrate_home.go",
+        "engine/cmd/migrate_home_test.go",
+        "engine/cmd/state_stores.go",
+        "engine/cmd/usage.go",
+        "engine/cmd/workflow.go",
+        "engine/cmd/workflow_bind.go",
+        "engine/homemigration/homemigration.go",
+        "engine/homemigration/homemigration_test.go",
+        "engine/projection/evidencelog/log.go",
+        "engine/projection/fsstore/store.go",
+        "engine/review/fsstore/asked.go",
+        "engine/review/fsstore/sweepcopy.go",
+        "engine/roles/filechain/store.go",
+        "engine/runtime/core/config.go",
+        "engine/runtime/longtermmem.go",
+        "engine/runtime/longtermmem_config.go",
+        "engine/runtime/longtermmem_former_path_test.go",
+        "engine/shelltest/overlay_migration_test.go",
+        "engine/synctrigger/synctrigger.go",
+        "engine/testhome/testhome.go",
+        "engine/workflow/filelog/store.go",
+        "engine/workflow/workflow.go",
+        "longterm-mem/README.md",
+        "longterm-mem/cmd/longterm-mem/cmd_index_embeddings.go",
+        "longterm-mem/cmd/longterm-mem/data_dir.go",
+        "longterm-mem/cmd/longterm-mem/data_dir_test.go",
+        "longterm-mem/cmd/longterm-mem/exit_codes.go",
+        "longterm-mem/cmd/longterm-mem/register_paths.go",
+        "longterm-mem/cmd/longterm-mem/vault_registry.go",
+        "longterm-mem/internal/register/writer.go",
+        "longterm-mem/internal/vaultreg/registry.go",
+        "longterm-mem/internal/vaultregfs/store.go",
+        "tools/memory-live-acceptance/run.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/migration.sh:21-29",
+        "claim": "On a machine that still holds ~/.labdrian-overlay or $XDG_STATE_HOME/labdrian, every script command now calls ensure_engine_binary and then `migrate-home` before it runs. That includes commands that may never have needed the engine before, such as self-update, install-alias, uninstall and doctor. An engine binary built before this commit does not know `migrate-home`. A machine where the engine cannot be built, for example one with no Go toolchain, fails the same way. In both cases the script dies on every command until the user removes the binary by hand, which the die message itself anticipates. This is a possible regression for input that worked at base, unless ensure_engine_binary rebuilds a stale binary. The diff does not show whether it does.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/migration.sh:26-28",
+          "bin/trysm:78-80"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/cmd/migrate_home.go:55-57",
+        "claim": "When both the old and the new directory exist, Apply returns ErrBothExist and nothing changes on disk. The engine runs migrateHome before every subcommand, Claude Code hooks included, so the warning is printed again on every hook invocation and every prompt. In the script, legacy_dir_pending stays true in that state, so each script command also builds or checks the engine and repeats the warning. Nothing records that the user was already told, and nothing limits how often the check runs.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/migrate_home.go:20-25",
+          "bin/lib/migration.sh:14-16"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/cmd/migrate_home.go:20-25",
+        "claim": "start migrates whenever args is empty or args[0] is not `migrate-home`. That covers the engine run with no arguments and its help or usage invocations, which therefore move the installation directories. README says asking for the usage moves nothing, but only the script skips the move for no command, --help and -h. A script `help` verb, if one exists, also triggers the move.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/migrate_home.go:21-22",
+          "bin/trysm:78"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "engine/homemigration/homemigration.go:64-77",
+        "claim": "The rename and the symlink are not atomic. Between them, From does not exist. The installed longterm-mem binary at the old path is still the pre-change build, which hardcodes ~/.labdrian-overlay. If that binary, or any other old-version writer, recreates the directory in this window, os.Symlink fails with EEXIST. The rollback rename(To, From) then has two possible outcomes. If the new From is non-empty, the rollback fails and the installation is left split between ~/.trysm and a stray old directory, and every later run reports ErrBothExist. If the new From is an empty directory, rename replaces it silently. Contrary to the doc comment, the move is not guaranteed to be done whole or not at all.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/homemigration/homemigration.go:71-75"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/brand/brand.go:31-34",
+        "claim": "The state namespace becomes `trysm`, and <state home>/labdrian is left as a symlink. The stores refuse a directory in their chain that is a link, per statestore.EnsureDirs and CheckDirs as described in state_stores.go and asked.go. Any engine still built from an older commit would therefore fail every workflow, binding or review store operation after the move. Examples are another worktree's binary that installed hooks point at, or a rollback. The fsstore and filelog docs still describe the layout as a contract with every earlier version, and that contract is now broken for readers of the old version.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/brand/brand.go:33-34",
+          "engine/homemigration/homemigration.go:71"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/runtime/longtermmem_config.go:139-148",
+        "claim": "Only the engine adapter is taught that an MCP entry naming the former binary path is owned, through FormerBinaryPath. The longterm-mem module's own register and ownership logic (internal/register) gets only comment edits. README says `trysm longterm-mem install` writes the new path into the MCP entry. If the module compares the existing entry against the command it expects, it may report a conflict on an entry that names ~/.labdrian-overlay/bin/longterm-mem. No test covers the module-side install over a former-path entry.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/runtime/longtermmem.go:75-78",
+          "longterm-mem/cmd/longterm-mem/register_paths.go:43-51"
+        ]
+      }
+    ],
+    "evidence": [
+      "bin/trysm:78-80 calls migrate_legacy_home for every command except an empty command, --help and -h.",
+      "bin/lib/migration.sh:26-28 builds or ensures the engine, then runs `migrate-home`, and dies if that fails.",
+      "engine/cmd/migrate_home.go:21-22 runs migrateHome unless args[0] is migrate-home, which includes the case where args is empty.",
+      "engine/homemigration/homemigration.go:64-77 renames and then symlinks, with a rollback rename if the symlink fails.",
+      "engine/cmd/migrate_home.go:56-57 prints the both-exist warning without recording that it was already shown.",
+      "engine/runtime/longtermmem_config.go:141-148 adds former-path ownership on the engine side only."
+    ]
+  }
+}
