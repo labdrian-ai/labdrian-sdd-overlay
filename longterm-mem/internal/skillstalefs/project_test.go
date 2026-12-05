@@ -113,15 +113,34 @@ func TestPathFacts_AreWhatTheEvidenceItWasGivenSays(t *testing.T) {
 	}
 }
 
-func TestReadLock_ReturnsTheLockExactlyAsItIsWritten(t *testing.T) {
+func TestReadLock_ReturnsTheLockExactlyAsItIsWrittenWhereTheProjectKeepsIt(t *testing.T) {
+	for name, place := range map[string]string{
+		"born as trysm":              ".trysm/procedural-skills.lock.json",
+		"born under the former name": ".labdrian/procedural-skills.lock.json",
+	} {
+		t.Run(name, func(t *testing.T) {
+			root, project := projectIn(t)
+			const lock = "{\r\n \"version\": 1}  \n\n"
+			writeProjectFile(t, root, place, lock)
+
+			rel, got, err := project.ReadLock()
+
+			if err != nil || rel != place || string(got) != lock {
+				t.Errorf("ReadLock = %q, %q, %v; want the bytes of %s untouched", rel, got, err, place)
+			}
+		})
+	}
+}
+
+func TestReadLock_RefusesAProjectThatHasALockAtBothPlaces(t *testing.T) {
 	root, project := projectIn(t)
-	const lock = "{\r\n \"version\": 1}  \n\n"
-	writeProjectFile(t, root, ".labdrian/procedural-skills.lock.json", lock)
+	writeProjectFile(t, root, ".trysm/procedural-skills.lock.json", "{}")
+	writeProjectFile(t, root, ".labdrian/procedural-skills.lock.json", "{}")
 
-	got, err := project.ReadLock()
+	_, data, err := project.ReadLock()
 
-	if err != nil || string(got) != lock {
-		t.Errorf("ReadLock = %q, %v; want the bytes of the file untouched", got, err)
+	if err == nil || errors.Is(err, fs.ErrNotExist) || data != nil || !strings.Contains(err.Error(), "has a lock at both") {
+		t.Errorf("ReadLock = %q, %v; want a refusal that names both", data, err)
 	}
 }
 
@@ -130,10 +149,10 @@ func TestReadLock_ReturnsTheLockExactlyAsItIsWritten(t *testing.T) {
 func TestReadLock_ReportsAMissingLockWithTheFileSystemsError(t *testing.T) {
 	root, project := projectIn(t)
 
-	_, err := project.ReadLock()
+	_, _, err := project.ReadLock()
 
 	var pathErr *fs.PathError
-	if !errors.Is(err, fs.ErrNotExist) || !errors.As(err, &pathErr) || pathErr.Path != filepath.Join(root, ".labdrian", "procedural-skills.lock.json") {
+	if !errors.Is(err, fs.ErrNotExist) || !errors.As(err, &pathErr) || pathErr.Path != filepath.Join(root, ".trysm", "procedural-skills.lock.json") {
 		t.Errorf("ReadLock = %v, want a not-exist path error naming the lock under the root", err)
 	}
 }

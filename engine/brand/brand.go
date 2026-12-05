@@ -32,8 +32,11 @@ const (
 	// what it was called: it is moved as DataDirName is.
 	StateNamespace       = "trysm"
 	LegacyStateNamespace = "labdrian"
-	// ProjectDirName is the product's directory in a project.
-	ProjectDirName = ".labdrian"
+	// ProjectDirName is the product's directory in a project, and LegacyProjectDirName what it was
+	// called: a project that keeps its lock there goes on keeping it there, so that no working tree
+	// is changed under its owner (trysm-launch-21).
+	ProjectDirName       = ".trysm"
+	LegacyProjectDirName = ".labdrian"
 	// OutputStyleName is the output style the product deploys and the value it owns in the
 	// "outputStyle" key of Claude Code's settings.
 	OutputStyleName = "labdrian"
@@ -50,8 +53,10 @@ const (
 	// ManagedBy signs the registration record of longterm-mem. Nothing reads it back: install
 	// writes the record whole.
 	ManagedBy = "trysm"
-	// ProceduralAuthor is the metadata.author of a procedural skill in a project.
-	ProceduralAuthor = "labdrian-overlay procedural"
+	// ProceduralAuthor is the metadata.author of a procedural skill in a project, and
+	// LegacyProceduralAuthor the one a skill made under the former name keeps when it is revised.
+	ProceduralAuthor       = "trysm procedural"
+	LegacyProceduralAuthor = "labdrian-overlay procedural"
 )
 
 // OverlayDirVariable names, without a prefix, the checkout the owner rules are read from.

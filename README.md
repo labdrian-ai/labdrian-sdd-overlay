@@ -504,8 +504,11 @@ overlay skills <verb>
     The owner execute bit is covered too, so a checkout on a file system that does not keep it (FAT, or a CIFS mount) cannot verify a skill that has an
     executable file: validate there reports APPROVAL_STALE, and the approval is verified where the bit is kept.
     What install owns. install records every file it writes, with its SHA-256, in the project lock
-    (.labdrian/procedural-skills.lock.json, in an "installs" array beside the procedural skills; an older program that
-    reads a lock with installs refuses it instead of misreading it). On the next run it replaces only the files that
+    (.trysm/procedural-skills.lock.json, in an "installs" array beside the procedural skills; an older program that
+    reads a lock with installs refuses it instead of misreading it). A project that took its first lock under the
+    former name keeps it at .labdrian/procedural-skills.lock.json: every verb reads and writes it where it is, and a
+    revised procedural skill keeps the author it was made under, so no working tree is moved or rewritten for the new
+    name. A project with a lock at both places is refused, naming both. An older program does not look at .trysm/. On the next run it replaces only the files that
     still match their record: what the source changed, added, or dropped, and what a person deleted. It never overwrites
     anything else, and it refuses, naming the path, in these cases: a hand-edited file of a skill it installed; a skill
     directory it did not install, including every install made before it kept records (a foreign directory); a file the
@@ -1218,7 +1221,7 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
         recorded no project identity (created before workflows recorded one) has its project checks
         skipped with one warning. The project's procedural skills are of source `procedural-skills`: the
         Skill tool for a skill the project's procedural skills lock records
-        (`.labdrian/procedural-skills.lock.json` at the worktree root), and a Read whose absolute path,
+        (`.trysm/procedural-skills.lock.json` at the worktree root, or `.labdrian/` in a project that keeps it there), and a Read whose absolute path,
         cleaned, is one of that skill's SKILL.md files (the lock's targets under the worktree root), are
         denied when the plan does not include that source (sdd), naming the skill. A skill the lock does
         not record, a skill the lock records as a registry install, and a global skill pass. A Read of any

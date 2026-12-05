@@ -51,7 +51,7 @@ func PlanProjectRevise(in ReviseInput) (ProjectPlan, error) {
 
 	// This is deliberately the same preparation call used by registration:
 	// provenance stamp, hard lint on the stamped bytes, then hash.
-	stamped, sum, err := prepareProjectSkill(in.DraftData, in.CandidateKey)
+	stamped, sum, err := prepareProjectSkill(in.DraftData, in.CandidateKey, revisionAuthor(in.ReadFile, root, entry))
 	if err != nil {
 		return ProjectPlan{}, fmt.Errorf("%s: %v", projectReviseVerb, err)
 	}
@@ -65,7 +65,7 @@ func PlanProjectRevise(in ReviseInput) (ProjectPlan, error) {
 	revised.Revision++
 	revised.SHA256 = sum
 	revised.Targets = append([]string(nil), entry.Targets...)
-	lockWrite, err := planReviseLock(guard, seen, in.LockData, lock, entryIndex, revised)
+	lockWrite, err := planReviseLock(guard, lockPlace(in.LockRel), seen, in.LockData, lock, entryIndex, revised)
 	if err != nil {
 		return ProjectPlan{}, err
 	}
@@ -77,6 +77,25 @@ func PlanProjectRevise(in ReviseInput) (ProjectPlan, error) {
 		Writes:   writes,
 		Lock:     lockWrite,
 	}, nil
+}
+
+// revisionAuthor is the author a revision of the recorded skill is stamped with: the one it was made
+// under when that is the product's former one, so that a revision changes what the draft changes and
+// not who the skill says made it (trysm-launch-21), else ProceduralAuthor. It reads the first target
+// the lock records, which ownership has proved to hold the recorded bytes, as every target does.
+func revisionAuthor(readFile func(string) ([]byte, error), root string, entry ProjectLockEntry) string {
+	if len(entry.Targets) == 0 {
+		return ProceduralAuthor
+	}
+	data, err := readFile(filepath.Join(root, filepath.FromSlash(entry.Targets[0])))
+	if err != nil {
+		return ProceduralAuthor
+	}
+	frontmatter, _, err := SplitSkillFile(data)
+	if err != nil || parseFrontmatterFields(frontmatter).MetaAuthor != LegacyProceduralAuthor {
+		return ProceduralAuthor
+	}
+	return LegacyProceduralAuthor
 }
 
 // requireReviseProbes refuses a planner that was given nothing to look at the file system with.
@@ -122,13 +141,13 @@ func planReviseTargets(guard writeGuard, readFile func(string) ([]byte, error), 
 
 // planReviseLock is the lock with the entry at entryIndex replaced by its revision. It passes the
 // same guard as any destination and may not alias a skill file.
-func planReviseLock(guard writeGuard, seen map[string]string, lockData []byte, lock ProjectLock, entryIndex int, revised ProjectLockEntry) (ProjectWrite, error) {
-	lockAbs, resolvedLock, err := guard.destination(ProjectLockRelPath)
+func planReviseLock(guard writeGuard, rel string, seen map[string]string, lockData []byte, lock ProjectLock, entryIndex int, revised ProjectLockEntry) (ProjectWrite, error) {
+	lockAbs, resolvedLock, err := guard.destination(rel)
 	if err != nil {
-		return ProjectWrite{}, fmt.Errorf("%s: destination %q: %v", projectReviseVerb, ProjectLockRelPath, err)
+		return ProjectWrite{}, fmt.Errorf("%s: destination %q: %v", projectReviseVerb, rel, err)
 	}
 	if other, ok := seen[resolvedLock]; ok {
-		return ProjectWrite{}, fmt.Errorf("%s: destinations %q and %q resolve to the same file, so one would silently overwrite the other", projectReviseVerb, other, ProjectLockRelPath)
+		return ProjectWrite{}, fmt.Errorf("%s: destinations %q and %q resolve to the same file, so one would silently overwrite the other", projectReviseVerb, other, rel)
 	}
 
 	lock.Skills[entryIndex] = revised
@@ -137,7 +156,7 @@ func planReviseLock(guard writeGuard, seen map[string]string, lockData []byte, l
 		return ProjectWrite{}, fmt.Errorf("%s: %v", projectReviseVerb, err)
 	}
 	return ProjectWrite{
-		Rel:    ProjectLockRelPath,
+		Rel:    rel,
 		Abs:    lockAbs,
 		Data:   revisedData,
 		Mode:   ProjectFileMode,

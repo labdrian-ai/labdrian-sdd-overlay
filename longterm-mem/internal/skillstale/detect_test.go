@@ -32,9 +32,9 @@ type fakeSource struct {
 	skillsRead []string
 }
 
-func (f *fakeSource) ReadLock() ([]byte, error) {
+func (f *fakeSource) ReadLock() (string, []byte, error) {
 	f.lockReads++
-	return f.lock, f.lockErr
+	return skillstale.ProjectLockRelPath, f.lock, f.lockErr
 }
 
 func (f *fakeSource) ReadSkill(target string) ([]byte, error) {
@@ -531,7 +531,7 @@ func TestDetect_StopsAtTheFirstFailureAndSaysWhichStepFailed(t *testing.T) {
 		after   func(t *testing.T, w *world)
 	}{
 		{"the lock cannot be read", func(w *world) { w.source.lockErr = broken },
-			"skillstale: read .labdrian/procedural-skills.lock.json: the port is broken",
+			"skillstale: read .trysm/procedural-skills.lock.json: the port is broken",
 			func(t *testing.T, w *world) {
 				if len(w.observations.asked) != 0 || len(w.source.skillsRead) != 0 {
 					t.Errorf("the detector went on after the lock: observations %v, skills %v", w.observations.asked, w.source.skillsRead)

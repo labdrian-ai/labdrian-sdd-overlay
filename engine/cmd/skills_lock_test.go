@@ -261,7 +261,7 @@ func TestSkillsLock_ProjectVerbsHonourARealDirectoryLockAndCreateNoFileForIt(t *
 		names = append(names, e.Name())
 	}
 	// What the verb wrote, and nothing for the lock: the lock is on the directory.
-	if want := []string{".claude", ".labdrian"}; !reflect.DeepEqual(names, want) {
+	if want := []string{".claude", ".trysm"}; !reflect.DeepEqual(names, want) {
 		t.Errorf("the project holds %v after project-register, want exactly %v", names, want)
 	}
 }

@@ -14,8 +14,9 @@ package skillstale
 // project's own records use, get its bytes or the error that says why not, and keep the project's location to
 // the adapter. The procedural-memory presence check (C10) asks the same question of the same lock.
 type SkillSource interface {
-	// ReadLock returns the bytes of the project lock (ProjectLockRelPath).
-	ReadLock() ([]byte, error)
+	// ReadLock returns the bytes of the project lock and where the project keeps it (LocateProjectLock),
+	// relative to its root. rel is the place that was read, or tried, also when there is an error.
+	ReadLock() (rel string, data []byte, err error)
 	// ReadSkill returns the bytes of the skill file the lock records at target, a slash-separated path
 	// relative to the project. A target that is empty, absolute, climbs out of the project, or resolves to a
 	// file outside it, is an error and nothing is read.

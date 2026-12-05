@@ -80,6 +80,8 @@ type RegisterInput struct {
 	Registry     Registry
 	LockData     []byte
 	LockExists   bool
+	// LockRel is where the project keeps its lock (ProjectLockStore); empty is ProjectLockRelPath.
+	LockRel string
 
 	Stat        func(string) (fs.FileInfo, error)
 	ResolvePath func(string) (string, error)
@@ -98,6 +100,8 @@ type ReviseInput struct {
 	CandidateKey string
 	LockData     []byte
 	LockExists   bool
+	// LockRel is where the project keeps its lock (ProjectLockStore); empty is ProjectLockRelPath.
+	LockRel string
 
 	ReadFile    func(string) ([]byte, error)
 	ReadDir     func(string) ([]fs.DirEntry, error)
@@ -118,6 +122,8 @@ type RetireInput struct {
 	Registry     Registry
 	LockData     []byte
 	LockExists   bool
+	// LockRel is where the project keeps its lock (ProjectLockStore); empty is ProjectLockRelPath.
+	LockRel string
 
 	ReadFile    func(string) ([]byte, error)
 	ReadDir     func(string) ([]fs.DirEntry, error)

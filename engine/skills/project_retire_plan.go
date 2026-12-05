@@ -128,12 +128,13 @@ func planRetireDeletions(guard writeGuard, in RetireInput, entry ProjectLockEntr
 // destination, may not alias a skill file, and must exist: it stays in the plan, empty if the
 // skill was the last, so a later git revert can restore it symmetrically.
 func planRetireLock(guard writeGuard, in RetireInput, lock ProjectLock, entryIndex int, seen map[string]string) (ProjectWrite, error) {
-	lockAbs, resolvedLock, err := guard.destination(ProjectLockRelPath)
+	rel := lockPlace(in.LockRel)
+	lockAbs, resolvedLock, err := guard.destination(rel)
 	if err != nil {
 		return ProjectWrite{}, fmt.Errorf("%s: lock destination: %v", projectRetireVerb, err)
 	}
 	if other, ok := seen[resolvedLock]; ok {
-		return ProjectWrite{}, fmt.Errorf("%s: targets %q and %q resolve to the same file", projectRetireVerb, other, ProjectLockRelPath)
+		return ProjectWrite{}, fmt.Errorf("%s: targets %q and %q resolve to the same file", projectRetireVerb, other, rel)
 	}
 	lockInfo, err := in.Stat(lockAbs)
 	if err != nil {
@@ -149,7 +150,7 @@ func planRetireLock(guard writeGuard, in RetireInput, lock ProjectLock, entryInd
 		return ProjectWrite{}, fmt.Errorf("%s: %v", projectRetireVerb, err)
 	}
 	return ProjectWrite{
-		Rel:    ProjectLockRelPath,
+		Rel:    rel,
 		Abs:    lockAbs,
 		Data:   lockData,
 		Mode:   lockInfo.Mode().Perm(),

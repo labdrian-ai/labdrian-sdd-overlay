@@ -73,7 +73,7 @@ func makeFixture(t *testing.T) fixtureRepo {
 	writeAt(t, root, "removed.go", "package fixture\n", 0o644)
 	writeAt(t, root, "moved.go", "package fixture\n// distinctive moved body\n", 0o644)
 	writeAt(t, root, "present.go", "package fixture\n", 0o644)
-	writeAt(t, root, ".labdrian/procedural-skills.lock.json", string(lock), 0o644)
+	writeAt(t, root, ".trysm/procedural-skills.lock.json", string(lock), 0o644)
 	const tick, fence = "`", "```"
 	for id, content := range map[string]string{
 		"clean-skill":              "---\nname: clean-skill\n---\nUse " + tick + "present.go" + tick + " when needed.\n" + fence + "sh\npresent-command present.go\n" + fence + "\n",

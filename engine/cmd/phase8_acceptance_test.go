@@ -1414,7 +1414,7 @@ func phase8Install(t *testing.T, binary string) {
 		}
 	}
 	sort.Strings(added)
-	if want := []string{".labdrian", filepath.Join(".labdrian", "procedural-skills.lock.json")}; !reflect.DeepEqual(added, want) {
+	if want := []string{".trysm", filepath.Join(".trysm", "procedural-skills.lock.json")}; !reflect.DeepEqual(added, want) {
 		t.Errorf("adopt added %v, want only the project lock %v", added, want)
 	}
 	w.install(adoptable, pid).expect(t, "install after adopt", 0, "unchanged: proj-skill", "unchanged: other-skill")

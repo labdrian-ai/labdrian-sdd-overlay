@@ -62,7 +62,7 @@ func PlanProjectRegister(in RegisterInput) (ProjectPlan, error) {
 	// 5. Stamp, then lint the STAMPED bytes, then hash them. Registration and
 	// revision both use this exact helper so neither path can drift in the
 	// ordering that guards what reaches disk.
-	stamped, sum, err := prepareProjectSkill(in.DraftData, in.CandidateKey)
+	stamped, sum, err := prepareProjectSkill(in.DraftData, in.CandidateKey, ProceduralAuthor)
 	if err != nil {
 		return ProjectPlan{}, fmt.Errorf("%s: %v", projectRegisterVerb, err)
 	}
@@ -213,12 +213,13 @@ func planRegisterTargets(guard writeGuard, stat func(string) (fs.FileInfo, error
 // alias a skill file, and is rewritten with the new entry. It is the commit marker, so a plan
 // always carries it.
 func planRegisterLock(guard writeGuard, in RegisterInput, lock ProjectLock, aliased map[string]string, entry ProjectLockEntry) (ProjectWrite, error) {
-	lockAbs, resolvedLock, err := guard.destination(ProjectLockRelPath)
+	rel := lockPlace(in.LockRel)
+	lockAbs, resolvedLock, err := guard.destination(rel)
 	if err != nil {
-		return ProjectWrite{}, fmt.Errorf("%s: destination %q: %v", projectRegisterVerb, ProjectLockRelPath, err)
+		return ProjectWrite{}, fmt.Errorf("%s: destination %q: %v", projectRegisterVerb, rel, err)
 	}
 	if other, ok := aliased[resolvedLock]; ok {
-		return ProjectWrite{}, fmt.Errorf("%s: destinations %q and %q resolve to the same file, so one would silently overwrite the other", projectRegisterVerb, other, ProjectLockRelPath)
+		return ProjectWrite{}, fmt.Errorf("%s: destinations %q and %q resolve to the same file, so one would silently overwrite the other", projectRegisterVerb, other, rel)
 	}
 
 	lock.Version = 1
@@ -228,7 +229,7 @@ func planRegisterLock(guard writeGuard, in RegisterInput, lock ProjectLock, alia
 		return ProjectWrite{}, fmt.Errorf("%s: %v", projectRegisterVerb, err)
 	}
 
-	lockWrite := ProjectWrite{Rel: ProjectLockRelPath, Abs: lockAbs, Data: lockData, Mode: ProjectFileMode}
+	lockWrite := ProjectWrite{Rel: rel, Abs: lockAbs, Data: lockData, Mode: ProjectFileMode}
 	if in.LockExists {
 		lockWrite.Backup = in.LockData
 	}

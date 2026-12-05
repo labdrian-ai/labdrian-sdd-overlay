@@ -40,7 +40,7 @@ func TestUninstallRemovesWhatInstallWroteAndSaysEachFile(t *testing.T) {
 			t.Errorf("%s is still in the project", path)
 		}
 	}
-	lock, err := skills.ParseProjectLock([]byte(tree[".labdrian/procedural-skills.lock.json"]))
+	lock, err := skills.ParseProjectLock([]byte(tree[".trysm/procedural-skills.lock.json"]))
 	if err != nil || len(lock.Installs) != 0 {
 		t.Errorf("the project lock = %+v, %v; want it there with no install record", lock, err)
 	}
@@ -55,7 +55,7 @@ func TestUninstallDryRunSaysWhatItWouldRemoveAndChangesNothing(t *testing.T) {
 
 	r := w.run(skillsUninstall, deps, "uninstall", "--dry-run", "proj")
 
-	want := "plan: remove .claude/skills/proj/SKILL.md\nplan: update .labdrian/procedural-skills.lock.json (drops the install record of proj; the file stays)\n"
+	want := "plan: remove .claude/skills/proj/SKILL.md\nplan: update .trysm/procedural-skills.lock.json (drops the install record of proj; the file stays)\n"
 	if r.stdout != want || r.stderr != "" || !reflect.DeepEqual(r.exits, []int{0}) {
 		t.Errorf("exit %v, stdout %q, stderr %q, want stdout %q", r.exits, r.stdout, r.stderr, want)
 	}
@@ -138,7 +138,7 @@ func TestUninstallRefusesWhatItCannotUninstall(t *testing.T) {
 		{"a flag it does not read", func(installCLIWorld) {}, []string{"uninstall", "--project-id", "p", "proj"},
 			"unknown flag"},
 		{"a project with no lock", func(installCLIWorld) {}, []string{"uninstall", "proj"},
-			"error: skills uninstall: proj has no install record in .labdrian/procedural-skills.lock.json, so nothing installed it here and nothing is removed\n"},
+			"error: skills uninstall: proj has no install record in .trysm/procedural-skills.lock.json, so nothing installed it here and nothing is removed\n"},
 		{"a skill copied by hand", func(w installCLIWorld) { w.copyByHand(overlaySkillMD("proj")) }, []string{"uninstall", "proj"},
 			"proj has no install record"},
 	} {

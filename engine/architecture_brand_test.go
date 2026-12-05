@@ -143,6 +143,20 @@ func TestLongtermMemAndTheEngineAgreeOnTheDataDirectory(t *testing.T) {
 	}
 }
 
+// longterm-mem reads the lock of a project too, so it writes the two places of it again: alike.
+func TestLongtermMemAndTheEngineAgreeOnTheProjectLock(t *testing.T) {
+	text, err := os.ReadFile(filepath.Join(overlaytest.RepoRoot(t), "longterm-mem", "internal", "skillstale", "lock.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, dir := range map[string]string{"ProjectLockRelPath": brand.ProjectDirName, "LegacyProjectLockRelPath": brand.LegacyProjectDirName} {
+		declared := regexp.MustCompile(`(?m)^\s+` + name + `\s+= "([^"]*)"$`).FindStringSubmatch(string(text))
+		if want := dir + "/procedural-skills.lock.json"; len(declared) != 2 || declared[1] != want {
+			t.Errorf("longterm-mem's %s is %q, the engine's is %q", name, declared, want)
+		}
+	}
+}
+
 // The script and the engine spell the brand alike.
 func TestTheScriptAndTheEngineAgreeOnTheBrand(t *testing.T) {
 	overlaytest.RequireBash(t)

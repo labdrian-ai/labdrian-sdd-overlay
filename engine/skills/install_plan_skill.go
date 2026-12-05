@@ -82,7 +82,7 @@ func (p *skillPlanner) planRuntimeDir(target ProjectTarget, aliased map[string]s
 
 	if p.record == nil && exists {
 		p.refuse("%s already exists and was not installed by skills install (it has no install record in %s); if it is exactly the current skill, run `"+brand.Name+" skills adopt --project-id %s` to take ownership of it, otherwise move it away",
-			dirRel, ProjectLockRelPath, p.c.in.ProjectID)
+			dirRel, lockPlace(p.c.in.LockRel), p.c.in.ProjectID)
 		return
 	}
 

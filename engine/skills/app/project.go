@@ -12,10 +12,19 @@ import (
 // ProjectLockReadError is a project lock that could not be read, or that a verb needs and the
 // project has none of. The verb refuses: a lock that exists and cannot be read must never be
 // replaced by an empty one, which would disown everything recorded in it.
-type ProjectLockReadError struct{ Err error }
+type ProjectLockReadError struct {
+	// Rel is where the project keeps the lock, relative to its root; empty is
+	// skills.ProjectLockRelPath.
+	Rel string
+	Err error
+}
 
 func (e *ProjectLockReadError) Error() string {
-	return fmt.Sprintf("reading project lock %q: %v", skills.ProjectLockRelPath, e.Err)
+	rel := e.Rel
+	if rel == "" {
+		rel = skills.ProjectLockRelPath
+	}
+	return fmt.Sprintf("reading project lock %q: %v", rel, e.Err)
 }
 func (e *ProjectLockReadError) Unwrap() error { return e.Err }
 
@@ -44,26 +53,26 @@ func (e *ExecutionError) Unwrap() error { return e.Err }
 
 // readOptionalProjectLock reads the lock of the project at root for a verb that creates it when
 // the project has none: exists is false for a project with no lock yet, and any other failure is a
-// *ProjectLockReadError.
-func readOptionalProjectLock(locks skills.ProjectLockStore, root string) (data []byte, exists bool, err error) {
-	data, err = locks.ReadLock(root)
+// *ProjectLockReadError. rel is where the project keeps its lock.
+func readOptionalProjectLock(locks skills.ProjectLockStore, root string) (rel string, data []byte, exists bool, err error) {
+	rel, data, err = locks.ReadLock(root)
 	switch {
 	case err == nil:
-		return data, true, nil
+		return rel, data, true, nil
 	case errors.Is(err, fs.ErrNotExist):
-		return nil, false, nil
+		return rel, nil, false, nil
 	}
-	return nil, false, &ProjectLockReadError{Err: err}
+	return rel, nil, false, &ProjectLockReadError{Rel: rel, Err: err}
 }
 
 // readRequiredProjectLock reads the lock of the project at root for a verb that works on what is
 // recorded in it: a project with no lock is refused like one whose lock cannot be read.
-func readRequiredProjectLock(locks skills.ProjectLockStore, root string) ([]byte, error) {
-	data, err := locks.ReadLock(root)
+func readRequiredProjectLock(locks skills.ProjectLockStore, root string) (rel string, data []byte, err error) {
+	rel, data, err = locks.ReadLock(root)
 	if err != nil {
-		return nil, &ProjectLockReadError{Err: err}
+		return rel, nil, &ProjectLockReadError{Rel: rel, Err: err}
 	}
-	return data, nil
+	return rel, data, nil
 }
 
 // ProjectPorts is what the verbs that register skills in a project read and write through. The
@@ -167,13 +176,13 @@ func ProjectRegister(p ProjectPorts, in ProjectRegisterInput) (ProjectRegisterRe
 	// The lock is optional: the first registration in a project creates it. One that exists and
 	// cannot be read must never be replaced by an empty one, which would drop every skill already
 	// registered.
-	lockData, lockExists, err := readOptionalProjectLock(p.Locks, in.ProjectRoot)
+	lockRel, lockData, lockExists, err := readOptionalProjectLock(p.Locks, in.ProjectRoot)
 	if err != nil {
 		return res, err
 	}
 	plan, err := skills.PlanProjectRegister(skills.RegisterInput{
 		ProjectRoot: in.ProjectRoot, DraftPath: in.DraftPath, DraftData: draft, CandidateKey: in.Candidate,
-		Registry: reg, LockData: lockData, LockExists: lockExists,
+		Registry: reg, LockRel: lockRel, LockData: lockData, LockExists: lockExists,
 		Stat: p.Project.Stat, ResolvePath: p.Project.ResolvePath,
 	})
 	if err != nil {
@@ -229,13 +238,13 @@ func ProjectRevise(p ProjectPorts, in ProjectReviseInput) (ProjectReviseResult, 
 	if err != nil {
 		return res, &DraftReadError{Path: in.DraftPath, Err: err}
 	}
-	lockData, err := readRequiredProjectLock(p.Locks, in.ProjectRoot)
+	lockRel, lockData, err := readRequiredProjectLock(p.Locks, in.ProjectRoot)
 	if err != nil {
 		return res, err
 	}
 	plan, err := skills.PlanProjectRevise(skills.ReviseInput{
 		ProjectRoot: in.ProjectRoot, DraftPath: in.DraftPath, DraftData: draft, CandidateKey: in.Candidate,
-		LockData: lockData, LockExists: true,
+		LockRel: lockRel, LockData: lockData, LockExists: true,
 		ReadFile: p.Files, ReadDir: p.Project.ReadDir, Stat: p.Project.Stat, ResolvePath: p.Project.ResolvePath,
 	})
 	if err != nil {
@@ -289,13 +298,13 @@ func ProjectRetire(p ProjectPorts, in ProjectRetireInput) (ProjectRetireResult, 
 	}
 	res.UnreadWarning = warning
 	root := in.ProjectRoot
-	lockData, err := readRequiredProjectLock(p.Locks, root)
+	lockRel, lockData, err := readRequiredProjectLock(p.Locks, root)
 	if err != nil {
 		return res, err
 	}
 	plan, err := skills.PlanProjectRetire(skills.RetireInput{
 		ProjectRoot: root, ID: in.ID, Reason: in.Reason, AbsorbedInto: in.AbsorbedInto,
-		Registry: reg, LockData: lockData, LockExists: true,
+		Registry: reg, LockRel: lockRel, LockData: lockData, LockExists: true,
 		ReadFile: p.Files, ReadDir: p.Project.ReadDir, Stat: p.Project.Stat, ResolvePath: p.Project.ResolvePath,
 	})
 	if err != nil {
@@ -362,7 +371,7 @@ func ProjectStatus(p ProjectPorts, in ProjectStatusInput) (ProjectStatusResult, 
 		return res, err
 	}
 	res.UnreadWarning = warning
-	data, err := readRequiredProjectLock(p.Locks, root)
+	_, data, err := readRequiredProjectLock(p.Locks, root)
 	if err != nil {
 		return res, err
 	}

@@ -234,14 +234,14 @@ func TestSerializeProjectLock_RefusesUnsupportedVersion(t *testing.T) {
 }
 
 func TestProceduralAuthor_ExactValue(t *testing.T) {
-	if ProceduralAuthor != "labdrian-overlay procedural" {
-		t.Errorf("ProceduralAuthor = %q, want %q", ProceduralAuthor, "labdrian-overlay procedural")
+	if ProceduralAuthor != "trysm procedural" {
+		t.Errorf("ProceduralAuthor = %q, want %q", ProceduralAuthor, "trysm procedural")
 	}
 }
 
 func TestProjectLockRelPath_ExactValue(t *testing.T) {
-	if ProjectLockRelPath != ".labdrian/procedural-skills.lock.json" {
-		t.Errorf("ProjectLockRelPath = %q, want %q", ProjectLockRelPath, ".labdrian/procedural-skills.lock.json")
+	if ProjectLockRelPath != ".trysm/procedural-skills.lock.json" {
+		t.Errorf("ProjectLockRelPath = %q, want %q", ProjectLockRelPath, ".trysm/procedural-skills.lock.json")
 	}
 }
 

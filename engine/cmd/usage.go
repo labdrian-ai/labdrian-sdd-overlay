@@ -372,7 +372,7 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "    the plan's goal, and an Engram or memorycard mem_search or mem_context that names another")
 	fmt.Fprintln(w, "    project than the one Engram knows the workflow's identity by, names none (memorycard would pick one from its own working")
 	fmt.Fprintln(w, "    directory, which the gate cannot see, so a memorycard read must name the project too), or sets all_projects; a read by id passes once its")
-	fmt.Fprintln(w, "    source is in the plan. The project's procedural skills ("+brand.ProjectDirName+"/procedural-skills.lock.json) are of source procedural-skills:")
+	fmt.Fprintln(w, "    source is in the plan. The project's procedural skills ("+brand.ProjectDirName+"/procedural-skills.lock.json, or "+brand.LegacyProjectDirName+"/ in a project that keeps it there) are of source procedural-skills:")
 	fmt.Fprintln(w, "    the Skill tool for a procedural skill of the lock, and a Read of its SKILL.md, are denied when the plan excludes that source;")
 	fmt.Fprintln(w, "    every other skill and every other Read pass, no lock means no procedural skill, and a lock it cannot read gives one warning.")
 	fmt.Fprintln(w, "    It never touches promote, an Engram write, or any write. A denial is")

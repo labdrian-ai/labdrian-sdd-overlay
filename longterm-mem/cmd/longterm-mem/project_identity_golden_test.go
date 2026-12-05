@@ -157,7 +157,7 @@ func (w *identityWorld) commonDirOf(tc identityCase) string {
 // the report that names the project.
 func (w *identityWorld) aSkillIn(t *testing.T, root string) {
 	t.Helper()
-	w.writeFile(t, filepath.Join(root, ".labdrian", "procedural-skills.lock.json"), lockOf("a-skill"))
+	w.writeFile(t, filepath.Join(root, ".trysm", "procedural-skills.lock.json"), lockOf("a-skill"))
 	w.writeFile(t, filepath.Join(root, ".claude", "skills", "a-skill", "SKILL.md"), skillText("Nothing to run.\n"))
 }
 

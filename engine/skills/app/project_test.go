@@ -86,7 +86,7 @@ func (w *projectWorld) target(runtime string) string {
 // nothingWritten says a refusal left the project as the fixture made it, the decoy included.
 func (w *projectWorld) nothingWritten() {
 	w.t.Helper()
-	for _, rel := range []string{".claude", ".labdrian"} {
+	for _, rel := range []string{".claude", ".trysm"} {
 		if _, err := os.Stat(filepath.Join(w.root, rel)); !errors.Is(err, fs.ErrNotExist) {
 			w.t.Errorf("%s must not exist after a refusal (stat err = %v)", rel, err)
 		}

@@ -447,10 +447,10 @@ func TestTheProcessProjectKeepsThePathOfTheLockOutOfItsReason(t *testing.T) {
 		reason string
 		want   string
 	}{
-		{"an error of the file system", "read " + root + "/.labdrian/procedural-skills.lock.json: is a directory", "read .labdrian/procedural-skills.lock.json: is a directory"},
-		{"the path named twice", "open " + root + "/.labdrian/procedural-skills.lock.json: " + root + "/.labdrian/procedural-skills.lock.json: too many levels of symbolic links", "open .labdrian/procedural-skills.lock.json: .labdrian/procedural-skills.lock.json: too many levels of symbolic links"},
+		{"an error of the file system", "read " + root + "/.trysm/procedural-skills.lock.json: is a directory", "read .trysm/procedural-skills.lock.json: is a directory"},
+		{"the path named twice", "open " + root + "/.trysm/procedural-skills.lock.json: " + root + "/.trysm/procedural-skills.lock.json: too many levels of symbolic links", "open .trysm/procedural-skills.lock.json: .trysm/procedural-skills.lock.json: too many levels of symbolic links"},
 		{"a reason with no path", "parse project lock: unsupported version 2, want 1", "parse project lock: unsupported version 2, want 1"},
-		{"another project's path is not this one's", "read /work/other/.labdrian/procedural-skills.lock.json: is a directory", "read /work/other/.labdrian/procedural-skills.lock.json: is a directory"},
+		{"another project's path is not this one's", "read /work/other/.trysm/procedural-skills.lock.json: is a directory", "read /work/other/.trysm/procedural-skills.lock.json: is a directory"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			locks := &askedLock{lock: projection.ProceduralSkills{Unreadable: tc.reason}}
