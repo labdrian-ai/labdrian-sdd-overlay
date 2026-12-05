@@ -3,7 +3,7 @@ $ skills project-register --dry-run --registry <WORLD>/overlay/skills.registry.y
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 # the flags of the wrapper, which are taken and not read
@@ -11,7 +11,7 @@ $ skills project-register --dry-run --project-root <WORLD>/project --candidate p
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 # the draft first
@@ -19,7 +19,7 @@ $ skills project-register <WORLD>/drafts/tidy/SKILL.md --dry-run --project-root 
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 # --project-root twice: the second is the one read
@@ -27,7 +27,7 @@ $ skills project-register --dry-run --project-root <WORLD>/absent --project-root
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 # --candidate twice
@@ -35,7 +35,7 @@ $ skills project-register --dry-run --project-root <WORLD>/project --candidate f
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 # --dry-run twice
@@ -43,7 +43,7 @@ $ skills project-register --dry-run --dry-run --project-root <WORLD>/project --c
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 # -- ends the options
@@ -51,7 +51,7 @@ $ skills project-register --dry-run --project-root <WORLD>/project --candidate p
 exit: 0
 --- stdout ---
 plan: .claude/skills/tidy-worktree/SKILL.md
-plan: .labdrian/procedural-skills.lock.json
+plan: .trysm/procedural-skills.lock.json
 --- stderr ---
 
 --- tree of project ---

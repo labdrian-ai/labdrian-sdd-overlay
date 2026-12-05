@@ -15,8 +15,8 @@ installed: only-demo
 .claude/skills/tidy-notes/SKILL.md (298 bytes)
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/notes.md (31 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (605 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (605 bytes)
 
 # the flags in another order
 $ skills install --source-root <WORLD>/overlay/skills --registry <WORLD>/overlay/skills.registry.yaml (in demo)
@@ -40,8 +40,8 @@ installed: tidy-notes
 .claude/skills/tidy-notes/SKILL.md (298 bytes)
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/notes.md (31 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (405 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (405 bytes)
 
 # the flags of the wrapper, which are taken and not read
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills --manifest <WORLD>/overlay/overlay.manifest (in demo)

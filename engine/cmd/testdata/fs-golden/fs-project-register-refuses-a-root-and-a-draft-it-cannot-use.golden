@@ -24,8 +24,8 @@ $ skills project-register --project-root <WORLD>/link-to-project --candidate pro
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
+wrote: .trysm/procedural-skills.lock.json
+sha256: b05d0676bb1470f0fe068ab8cdac3e45812d016747469b4ed401f7dd2e74d692
 revision: 1
 --- stderr ---
 
@@ -33,9 +33,9 @@ revision: 1
 .claude/
 .claude/skills/
 .claude/skills/tidy-worktree/
-.claude/skills/tidy-worktree/SKILL.md 0644 346 61aec427bf15
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 368 c66d682f2099
+.claude/skills/tidy-worktree/SKILL.md 0644 335 b05d0676bb14
+.trysm/
+.trysm/procedural-skills.lock.json 0644 368 632bf04c38d9
 
 # a root that is relative
 $ skills project-register --project-root project --candidate procedural/candidates/repeated-success/tidy-worktree --registry <WORLD>/overlay/skills.registry.yaml <WORLD>/drafts/tidy/SKILL.md
@@ -69,7 +69,7 @@ error: reading draft "<WORLD>/drafts/link.md": open <WORLD>/drafts/link.md: no s
 .claude/
 .claude/skills/
 .claude/skills/tidy-worktree/
-.claude/skills/tidy-worktree/SKILL.md 0644 346 61aec427bf15
-.labdrian/
-.labdrian/procedural-skills.lock.json 0644 368 c66d682f2099
+.claude/skills/tidy-worktree/SKILL.md 0644 335 b05d0676bb14
+.trysm/
+.trysm/procedural-skills.lock.json 0644 368 632bf04c38d9
 

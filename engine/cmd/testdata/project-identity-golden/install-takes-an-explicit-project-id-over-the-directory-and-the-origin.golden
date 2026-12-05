@@ -13,8 +13,8 @@ installed: by-choice
 .git/
 .git/HEAD (21 bytes)
 .git/config (135 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (255 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (255 bytes)
 
 # the identity of the origin, given as the id, in a directory named elsewhere
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills --project-id github.com/acme/demo (in elsewhere)
@@ -28,8 +28,8 @@ installed: by-origin
 .claude/skills/
 .claude/skills/by-origin/
 .claude/skills/by-origin/SKILL.md (296 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (255 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (255 bytes)
 
 # an id nothing is admitted to, in the directory that is admitted
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills --project-id stranger (in demo)

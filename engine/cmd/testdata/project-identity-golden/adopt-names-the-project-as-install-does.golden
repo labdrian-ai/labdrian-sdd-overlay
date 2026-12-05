@@ -11,7 +11,7 @@ exit: 0
 adopted: by-origin
 --- stderr ---
 
---- demo/.labdrian/procedural-skills.lock.json ---
+--- demo/.trysm/procedural-skills.lock.json ---
 {
   "version": 1,
   "skills": [],

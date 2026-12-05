@@ -15,10 +15,10 @@ installed: only-demo
 .claude/skills/tidy-notes/SKILL.md (298 bytes)
 .claude/skills/tidy-notes/references/
 .claude/skills/tidy-notes/references/notes.md (31 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (605 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (605 bytes)
 
---- demo/.labdrian/procedural-skills.lock.json ---
+--- demo/.trysm/procedural-skills.lock.json ---
 {
   "version": 1,
   "skills": [],

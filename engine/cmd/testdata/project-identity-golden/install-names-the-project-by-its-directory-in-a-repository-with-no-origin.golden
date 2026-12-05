@@ -12,6 +12,6 @@ installed: by-directory
 .git/
 .git/HEAD (21 bytes)
 .git/config (36 bytes)
-.labdrian/
-.labdrian/procedural-skills.lock.json (258 bytes)
+.trysm/
+.trysm/procedural-skills.lock.json (258 bytes)
 

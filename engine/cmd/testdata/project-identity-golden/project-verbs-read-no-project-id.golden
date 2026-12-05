@@ -3,12 +3,12 @@ $ skills project-register --project-root <WORLD>/project --candidate procedural/
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: 61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57
+wrote: .trysm/procedural-skills.lock.json
+sha256: b05d0676bb1470f0fe068ab8cdac3e45812d016747469b4ed401f7dd2e74d692
 revision: 1
 --- stderr ---
 
---- project/.labdrian/procedural-skills.lock.json ---
+--- project/.trysm/procedural-skills.lock.json ---
 {
   "version": 1,
   "skills": [
@@ -16,7 +16,7 @@ revision: 1
       "id": "tidy-worktree",
       "provenance": "procedural",
       "candidate": "procedural/candidates/repeated-success/tidy-worktree",
-      "sha256": "61aec427bf15307dfe55d0fc4313441d9b7ec9c00be01da5726c0a47937fec57",
+      "sha256": "b05d0676bb1470f0fe068ab8cdac3e45812d016747469b4ed401f7dd2e74d692",
       "revision": 1,
       "targets": [
         ".claude/skills/tidy-worktree/SKILL.md"
@@ -35,8 +35,8 @@ $ skills project-revise --project-root <WORLD>/project --candidate procedural/ca
 exit: 0
 --- stdout ---
 wrote: .claude/skills/tidy-worktree/SKILL.md
-wrote: .labdrian/procedural-skills.lock.json
-sha256: b86b925b9f904a6c8d50f94cce621207a47b33632be6bb9a3b9d064274390ab4
+wrote: .trysm/procedural-skills.lock.json
+sha256: 86c17934814d8d6c701ca3c788e1bfe0a001f28bda597e5fe621b2e26be79351
 revision: 2
 --- stderr ---
 
@@ -46,7 +46,7 @@ exit: 0
 removed: .claude/skills/tidy-worktree/SKILL.md
 --- stderr ---
 
---- project/.labdrian/procedural-skills.lock.json ---
+--- project/.trysm/procedural-skills.lock.json ---
 {
   "version": 1,
   "skills": []

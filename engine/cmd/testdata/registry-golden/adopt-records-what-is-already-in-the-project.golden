@@ -13,7 +13,7 @@ adopted: tidy-notes
 adopted: only-demo
 --- stderr ---
 
---- demo/.labdrian/procedural-skills.lock.json ---
+--- demo/.trysm/procedural-skills.lock.json ---
 {
   "version": 1,
   "skills": [],

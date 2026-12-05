@@ -23,20 +23,20 @@ $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <
 exit: 1
 --- stdout ---
 --- stderr ---
-error: reading project lock ".labdrian/procedural-skills.lock.json": open <WORLD>/demo/.labdrian/procedural-skills.lock.json: permission denied
+error: reading project lock ".trysm/procedural-skills.lock.json": open <WORLD>/demo/.trysm/procedural-skills.lock.json: permission denied
 
 --- state of demo ---
-.labdrian/
-.labdrian/procedural-skills.lock.json 0000 3 (permission denied)
+.trysm/
+.trysm/procedural-skills.lock.json 0000 3 (permission denied)
 
 # the directory of the project lock cannot be written to
 $ skills install --registry <WORLD>/overlay/skills.registry.yaml --source-root <WORLD>/overlay/skills (in demo)
 exit: 1
 --- stdout ---
 --- stderr ---
-error: skills install: staging ".labdrian/procedural-skills.lock.json": writeProjectTemp: create temp: open <WORLD>/demo/.labdrian/.tmp-skills-<N>: permission denied
+error: skills install: staging ".trysm/procedural-skills.lock.json": writeProjectTemp: create temp: open <WORLD>/demo/.trysm/.tmp-skills-<N>: permission denied
 
 --- state of demo ---
-.labdrian/
-.labdrian/keep 0644 2 73cb3858a687
+.trysm/
+.trysm/keep 0644 2 73cb3858a687
 
