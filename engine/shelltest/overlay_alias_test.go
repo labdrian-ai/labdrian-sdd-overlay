@@ -34,12 +34,16 @@ func TestLabdrianAndTrysmGiveTheSameOutput(t *testing.T) {
 
 	for _, args := range [][]string{{"--help"}, {}, {"targets"}, {"no-such-verb"}, {"skills", "list"}, {"status-hooks"}} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
-			// One home for both: the messages name paths under it.
-			env := locationEnv(t.TempDir())
+			// A home of its own for each run, so that neither finds what the other left there. The
+			// messages name paths under it, which are compared with the home written as <home>.
 			run := func(command string) overlaytest.Result {
+				home := t.TempDir()
 				cmd := exec.Command(command, args...)
-				cmd.Dir, cmd.Env = t.TempDir(), env
-				return overlaytest.Capture(t, cmd)
+				cmd.Dir, cmd.Env = t.TempDir(), locationEnv(home)
+				result := overlaytest.Capture(t, cmd)
+				result.Stdout = strings.ReplaceAll(result.Stdout, home, "<home>")
+				result.Stderr = strings.ReplaceAll(result.Stderr, home, "<home>")
+				return result
 			}
 
 			want, got := run(trysm), run(labdrian)

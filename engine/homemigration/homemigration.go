@@ -38,8 +38,9 @@ func Moves(home, stateHome string) []Move {
 // Apply renames From to To and links From to To, and reports whether it did. There is nothing to do,
 // and no error, when From is not a directory (or a link to one) or already leads to To. From that is
 // itself a link is renamed as the link it is. When the link cannot be made the rename is undone, so
-// a move is done whole or not at all. Any number of processes may apply the same move at once: one of
-// them does it.
+// a move is done whole or not at all; should something make From again between the two steps and
+// write into it, the rename cannot be undone and the error says where the moved directory is. Any
+// number of processes may apply the same move at once: one of them does it.
 func Apply(m Move) (moved bool, err error) {
 	from, err := os.Stat(m.From)
 	switch {

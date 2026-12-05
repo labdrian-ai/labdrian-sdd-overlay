@@ -16,12 +16,19 @@ const migrateHomeCommand = "migrate-home"
 
 // start runs a command line of the program. An installation under the old name is moved before any
 // subcommand reads or writes it, so that no subcommand makes the new directory beside the old one. A
-// move that fails is said on stderr and the subcommand runs: a hook must not stop the session.
+// move that fails is said on stderr and the subcommand runs: a hook must not stop the session. A
+// command line that asks for the usage and nothing else moves nothing.
 func start(p process, d deps, args []string) {
-	if len(args) == 0 || args[0] != migrateHomeCommand {
+	if !asksOnlyForUsage(args) && args[0] != migrateHomeCommand {
 		_ = migrateHome(p.stderr, d)
 	}
 	run(p, d, args)
+}
+
+// asksOnlyForUsage says whether the command line names no subcommand: it is empty, or it is the flag
+// the script takes for its own usage.
+func asksOnlyForUsage(args []string) bool {
+	return len(args) == 0 || args[0] == "--help" || args[0] == "-h"
 }
 
 // runMigrateHome is `engine migrate-home`: exit 0 when nothing failed, 1 when a move failed.

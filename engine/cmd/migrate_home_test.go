@@ -89,6 +89,21 @@ func TestEverySubcommandMovesAnOldInstallationBeforeItRuns(t *testing.T) {
 	}
 }
 
+func TestAskingForTheUsageMovesNothing(t *testing.T) {
+	for _, args := range [][]string{{}, {"--help"}, {"-h"}} {
+		home := anOldInstallation(t)
+
+		got := startIn(t, home, args...)
+
+		if strings.Contains(got.stderr, "trysm: moved ") || len(got.exits) != 1 || got.exits[0] != 1 {
+			t.Errorf("%v = %+v, want the usage and nothing moved", args, got)
+		}
+		if info, err := os.Lstat(filepath.Join(home, ".labdrian-overlay")); err != nil || !info.IsDir() {
+			t.Errorf("%v moved the installation (%v)", args, err)
+		}
+	}
+}
+
 func TestMigrateHomeWarnsAboutTwoDirectoriesAndLeavesThem(t *testing.T) {
 	home := anOldInstallation(t)
 	if err := os.MkdirAll(filepath.Join(home, ".trysm"), 0o700); err != nil {
