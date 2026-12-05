@@ -20,7 +20,7 @@ package skills
 //
 // Choices, each pinned by a test:
 //   - The invocation is the token sequence "<entry point> skills approve", where
-//     the entry point is labdrian, labdrian-overlay, or gentle-ai-overlay by
+//     the entry point is trysm, labdrian, labdrian-overlay, or gentle-ai-overlay by
 //     base name (so any path prefix, quoting, or variable path ends up the
 //     same). It is found anywhere in the command text, so sh -c, xargs, sudo,
 //     env, time, and a cd in front are all caught without modeling them. The
@@ -70,12 +70,13 @@ import (
 )
 
 // approveGuardEntryPoints are the base names of the executables a session would
-// use to run `skills approve`: the labdrian alias, the overlay script, and the
-// engine binary.
+// use to run `skills approve`: the command, the two names it had before, which
+// still run it, and the engine binary.
 var approveGuardEntryPoints = map[string]bool{
-	brand.Name:          true,
-	brand.ScriptName:    true,
-	"gentle-ai-overlay": true,
+	brand.Name:             true,
+	brand.LegacyName:       true,
+	brand.LegacyScriptName: true,
+	"gentle-ai-overlay":    true,
 }
 
 // approveGuardReaders are the commands whose arguments are a search pattern, so

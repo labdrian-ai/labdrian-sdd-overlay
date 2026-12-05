@@ -5,7 +5,7 @@
 # The helpers every other module uses and none redefines: the messages (die, info, warn),
 # ensure_parent, and path_clean.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # path_clean <path> prints <path> lexically normalized: duplicate separators

@@ -4,7 +4,7 @@
 #
 # The text of --help.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 usage() {

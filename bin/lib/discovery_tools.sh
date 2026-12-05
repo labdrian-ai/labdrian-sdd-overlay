@@ -5,7 +5,7 @@
 # The discovery tools (bat rg fd sd eza): their canonical list, and the best-effort provisioner
 # and re-check that install-hooks and doctor share.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # Discovery tools — canonical list used by ensure_discovery_tools,

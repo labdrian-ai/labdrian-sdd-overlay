@@ -1,4 +1,4 @@
-// Package overlaytest is test support: the world the tests of the overlay script (bin/labdrian-overlay)
+// Package overlaytest is test support: the world the tests of the overlay script (bin/trysm)
 // run it in. It is imported by test files only (the tests of engine/installer and engine/shelltest).
 //
 // A test of the script needs the same few things each time, and before this package each test file made
@@ -43,10 +43,10 @@ func RepoRoot(t testing.TB) string {
 	return root
 }
 
-// Script is the absolute path of bin/labdrian-overlay.
+// Script is the absolute path of bin/trysm.
 func Script(t testing.TB) string {
 	t.Helper()
-	p := filepath.Join(RepoRoot(t), "bin", brand.ScriptName)
+	p := filepath.Join(RepoRoot(t), "bin", brand.Name)
 	if _, err := os.Stat(p); err != nil {
 		t.Fatalf("overlay script not found at %s: %v", p, err)
 	}

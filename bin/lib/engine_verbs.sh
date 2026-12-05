@@ -5,7 +5,7 @@
 # The commands that are a forward to a verb of the engine: skills, roles, review,
 # memory, workflow and gadu-generate.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # cmd_skills forwards to the engine binary's `skills` subcommand.

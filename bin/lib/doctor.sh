@@ -5,7 +5,7 @@
 # The doctor command: a read-only host-toolchain preflight, and --fix, which repairs the engine
 # binary and provisions the discovery tools.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # doctor_report_engine_binary prints the engine binary's state as one doctor

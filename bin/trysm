@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve the real path of this script, following symlinks.
+# Uses a pure-bash loop instead of readlink -f so it works on macOS/BSD too.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+# shellcheck disable=SC2034  # read by the modules
+CALLER_CWD="$PWD"
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+# Allow OVERLAY_DIR to be overridden via environment variable (useful for tests
+# and power-user workflows; normal use leaves it unset so it auto-detects here).
+OVERLAY_DIR="${OVERLAY_DIR:-"$(cd "$SCRIPT_DIR/.." && pwd)"}"
+
+# The program is this file and the modules in lib/ beside it, sourced in the order listed here. At
+# load time a module may use only what an earlier one assigned; at run time any function of any
+# module is available. lib/ is found from the REAL location of this file (SCRIPT_DIR: symlinks
+# resolved above), never from OVERLAY_DIR, which a caller may point at another checkout.
+OVERLAY_LIB_DIR="$SCRIPT_DIR/lib"
+_modules=(
+  brand
+  common
+  locations
+  targets
+  engine_binary
+  manifest_routes
+  deploy_state
+  release
+  backups
+  discovery_tools
+  usage
+  longterm_mem
+  skill_registry
+  engine_verbs
+  tool_runners
+  bootstrap
+  capture
+  apply
+  self_update
+  release_report
+  restore
+  status
+  sync_check
+  tui
+  hooks
+  doctor
+)
+for _module in "${_modules[@]}"; do
+  if [[ ! -f "$OVERLAY_LIB_DIR/$_module.sh" ]]; then
+    echo "ERROR: ${SOURCE##*/} is incomplete: the module '$_module' is missing (expected at $OVERLAY_LIB_DIR/$_module.sh)." >&2
+    echo "       The program is this file plus every module in lib/ beside it; restore them (git checkout -- bin/lib in the clone it came from)." >&2
+    exit 1
+  fi
+  # shellcheck source=/dev/null
+  source "$OVERLAY_LIB_DIR/$_module.sh"
+done
+unset _modules _module
+
+# ---------------------------------------------------------------------------
+# dispatch
+# ---------------------------------------------------------------------------
+
+# Guarded so this file can be `source`d (e.g. by tui/internal/adapters/overlaycli/release_backend_test.go)
+# to call an internal function directly for unit-style testing, without also
+# running the CLI dispatch below. Normal execution (./bin/trysm, or a
+# symlink to it such as the one install-alias makes) is unaffected: BASH_SOURCE[0]
+# and $0 are identical for a top-level executed script.
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  COMMAND="${1:-}"
+  shift || true
+
+  case "$COMMAND" in
+    bootstrap)       cmd_bootstrap "$@" ;;
+    capture)         cmd_capture "$@" ;;
+    apply)           cmd_apply "$@" ;;
+    self-update)     cmd_self_update "$@" ;;
+    update)          cmd_update "$@" ;;
+    restore)         cmd_restore "$@" ;;
+    targets)         cmd_targets "$@" ;;
+    version|--version) cmd_version "$@" ;;
+    status)          cmd_status "$@" ;;
+    sync-check)      cmd_sync_check "$@" ;;
+    install-hooks)   cmd_install_hooks "$@" ;;
+    uninstall-hooks) cmd_uninstall_hooks "$@" ;;
+    status-hooks)    cmd_status_hooks "$@" ;;
+    doctor)          cmd_doctor "$@" ;;
+    skill-registry)  cmd_skill_registry "$@" ;;
+    tui)             cmd_tui "$@" ;;
+    install-alias)   cmd_install_alias "$@" ;;
+    skills)          cmd_skills "$@" ;;
+    roles)           cmd_roles "$@" ;;
+    review)          cmd_review "$@" ;;
+    memory)          cmd_memory "$@" ;;
+    workflow)        cmd_workflow "$@" ;;
+    validate-entry-contract) cmd_validate_entry_contract "$@" ;;
+    deterministic-checks) cmd_deterministic_checks "$@" ;;
+    archive-reconcile) cmd_archive_reconcile "$@" ;;
+    gadu-generate)   cmd_gadu_generate "$@" ;;
+    longterm-mem)    cmd_longterm_mem "$@" ;;
+    --help|-h)       usage; exit 0 ;;
+    "")              usage >&2; exit 1 ;;
+    *)               die "Unknown command: $COMMAND" ;;
+  esac
+fi

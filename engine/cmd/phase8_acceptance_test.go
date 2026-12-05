@@ -1060,13 +1060,14 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 	// The agent running 'skills approve' is denied, with the reason and the command the
 	// person should run, in the JSON Claude Code reads, and exit 0.
 	for _, tc := range []struct{ label, command string }{
+		{"the command", "trysm skills approve --id tidy-notes --approver alice"},
 		{"plain", "labdrian skills approve --id tidy-notes --approver alice"},
 		{"after a cd", "cd /work/overlay && labdrian skills approve --id tidy-notes --approver alice --source-root skills"},
 		{"the installed entry point", "/home/dev/.claude/bin/gentle-ai-overlay skills approve --id tidy-notes --approver alice"},
 		{"the overlay wrapper", "labdrian-overlay skills approve --id tidy-notes --approver alice"},
 	} {
 		r := hook("Bash", map[string]any{"command": tc.command})
-		assertDenied(t, "Bash, "+tc.label, r.asHook(), "an agent may run", "labdrian skills approve --id <id> --approver agent:<name>", "labdrian skills approve --id <id> --approver <name>")
+		assertDenied(t, "Bash, "+tc.label, r.asHook(), "an agent may run", "trysm skills approve --id <id> --approver agent:<name>", "trysm skills approve --id <id> --approver <name>")
 	}
 	// The same command with an agent label is not denied: the guard prints nothing.
 	if r := hook("Bash", map[string]any{"command": "labdrian skills approve --id tidy-notes --approver agent:claude"}); strings.TrimSpace(r.stdout) != "" {
@@ -1077,7 +1078,7 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 		{"Write", "file_path"}, {"Edit", "file_path"}, {"MultiEdit", "file_path"}, {"NotebookEdit", "notebook_path"},
 	} {
 		r := hook(tc.tool, map[string]any{tc.field: "/work/overlay/skills/tidy-notes/" + skills.ApprovalRecordName})
-		assertDenied(t, tc.tool+" of the record", r.asHook(), skills.ApprovalRecordName, "labdrian skills approve --id <id> --approver <name>")
+		assertDenied(t, tc.tool+" of the record", r.asHook(), skills.ApprovalRecordName, "trysm skills approve --id <id> --approver <name>")
 	}
 	// Everything else is allowed, without a word: no output at all, never an explicit
 	// allow, which would bypass Claude Code's own permission flow.
@@ -1452,9 +1453,9 @@ func phase8Capabilities(t *testing.T, binary string) {
 		if err := capability.CheckEvidence(capabilitytest.NewCatalog(os.DirFS("..")), d); err != nil {
 			t.Errorf("%s cites a test that does not exist: %v", d.Target, err)
 		}
-		// The global tier depends on labdrian apply, not on the engine.
-		if !strings.Contains(claim.Detail, "labdrian apply") {
-			t.Errorf("%s skills detail does not state the dependency on labdrian apply: %q", d.Target, claim.Detail)
+		// The global tier depends on trysm apply, not on the engine.
+		if !strings.Contains(claim.Detail, "trysm apply") {
+			t.Errorf("%s skills detail does not state the dependency on trysm apply: %q", d.Target, claim.Detail)
 		}
 	}
 	// --target selects exactly the declaration `all` prints, skills claim included.

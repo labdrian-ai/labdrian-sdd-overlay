@@ -7,11 +7,10 @@
 # changes this file and engine/brand/brand.go and nothing else. The two agree, and
 # engine/architecture_brand_test.go holds them to it.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines variables and
+# Sourced by bin/trysm in the order it lists, never run: it defines variables and
 # does nothing else.
 
-BRAND_NAME="labdrian"
-BRAND_SCRIPT_NAME="labdrian-overlay"
+BRAND_NAME="trysm"
 BRAND_DATA_DIR_NAME=".labdrian-overlay"
 BRAND_ENV_PREFIX="TRYSM"
 BRAND_LEGACY_ENV_PREFIX="LABDRIAN"

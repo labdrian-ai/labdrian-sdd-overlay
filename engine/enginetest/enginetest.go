@@ -1,7 +1,7 @@
 // Package enginetest is test support: the engine binary, built once for a test binary, and the place in a
 // home where the overlay script looks for it.
 //
-// bin/labdrian-overlay asks the engine (`manifest routes`) where each row of overlay.manifest goes, and
+// bin/trysm asks the engine (`manifest routes`) where each row of overlay.manifest goes, and
 // looks for it at $HOME/.claude/bin/gentle-ai-overlay; when it is not there the script builds it from
 // $OVERLAY_DIR/engine. A test that runs a command which reads the manifest in a home of its own, over an
 // overlay that holds no engine source, puts a binary where the script looks, and one that runs the script

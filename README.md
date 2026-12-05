@@ -11,9 +11,9 @@ An end-to-end harness for solo software engineering and product development with
 - **One deploy to Claude Code.** `labdrian apply` deploys skills, agents and contracts to Claude Code, with per-target backups, named releases and rollback.
 - **gentle-ai is a vendor source, on its way to optional.** Its skills are consumed through the `upstream`/`main` overlay, so a `gentle-ai sync` never clobbers local changes. The own review lifecycle is replacing its native review, the last part this project still leans on.
 
-## Quick start — clone, then `labdrian tui` from anywhere
+## Quick start — clone, then `trysm tui` from anywhere
 
-The goal: clone the repo, install one global command, and from **any** directory run `labdrian tui` to see whether your skills are out of date and update them on the spot.
+The goal: clone the repo, install one global command, and from **any** directory run `trysm tui` to see whether your skills are out of date and update them on the spot.
 
 ```bash
 # 1. Clone to any directory you like (~/labdrian-sdd-overlay is a sensible default,
@@ -25,10 +25,10 @@ cd ~/labdrian-sdd-overlay
 #    A fresh clone only checks out `main`; sync-check / the TUI need a local `upstream` ref.
 git branch --force upstream origin/upstream
 
-# 3. Install the global `labdrian` command (symlinks bin/labdrian-overlay into ~/.local/bin).
-bin/labdrian-overlay install-alias
+# 3. Install the global `trysm` command (symlinks bin/trysm into ~/.local/bin).
+bin/trysm install-alias
 
-# 4. Make sure ~/.local/bin is on your PATH. If `labdrian` is not found, add this to
+# 4. Make sure ~/.local/bin is on your PATH. If `trysm` is not found, add this to
 #    your ~/.bashrc or ~/.zshrc and reopen the shell:
 #      export PATH="$HOME/.local/bin:$PATH"
 
@@ -44,7 +44,7 @@ bin/labdrian-overlay install-alias
 Now, from any directory:
 
 ```bash
-labdrian tui     # see per-target drift / gentle-ai sync state, and apply updates
+trysm tui     # see per-target drift / gentle-ai sync state, and apply updates
 ```
 
 The TUI shows whether each target is in sync with gentle-ai and lets you re-capture and re-apply your overlay without leaving the dashboard. Prefer the CLI? See [Usage](#usage) below.
@@ -93,9 +93,9 @@ The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) addition
 
 ## Usage
 
-`labdrian` is the alias to `bin/labdrian-overlay`, installed via `labdrian-overlay install-alias`. All commands below work as `labdrian <command>` or `bin/labdrian-overlay <command>` from the repo root. (The pristine `bin/overlay` is a vendored copy of gentle-ai upstream — labdrian never edits it, so it never conflicts on sync.)
+`trysm` is the command: the script `bin/trysm`, linked into `~/.local/bin` by `bin/trysm install-alias`. All commands below work as `trysm <command>` or `bin/trysm <command>` from the repo root. The command was called `labdrian`: for one version that name keeps working as an alias of the same script, both the link an earlier `install-alias` made and the path `bin/labdrian-overlay`, which is a link to `bin/trysm`, and both give the same output. The rest of this README still writes `labdrian` in places. (The pristine `bin/overlay` is a vendored copy of gentle-ai upstream — labdrian never edits it, so it never conflicts on sync.)
 
-`bin/labdrian-overlay` is an entry point and the code is in the modules of `bin/lib/`, one concern each (`targets.sh`, `manifest_routes.sh`, `deploy_state.sh`, `apply.sh`, `longterm_mem.sh`, `doctor.sh`, ...). The entry point finds its own real location (a symlink, such as the one `install-alias` makes, or another directory changes nothing), sources the modules in the order of its `_modules` list, which is an order of dependency, and dispatches the command. The script is the entry point and `bin/lib/` together: copy or package them together, and a clone that is missing a module stops with an error that names it. They ship as git ships the rest of the clone, so `self-update` and `apply` bring them.
+`bin/trysm` is an entry point and the code is in the modules of `bin/lib/`, one concern each (`targets.sh`, `manifest_routes.sh`, `deploy_state.sh`, `apply.sh`, `longterm_mem.sh`, `doctor.sh`, ...). The entry point finds its own real location (a symlink, such as the one `install-alias` makes, or another directory changes nothing), sources the modules in the order of its `_modules` list, which is an order of dependency, and dispatches the command. The script is the entry point and `bin/lib/` together: copy or package them together, and a clone that is missing a module stops with an error that names it. They ship as git ships the rest of the clone, so `self-update` and `apply` bring them.
 
 ### Launch
 
@@ -143,7 +143,7 @@ backups the backend cannot confirm is not offered a restore.
 | `status-hooks` | read-only | Check engine binary, hooks wired, contracts readable. A missing or drifted review stop-hook, builder guard or registry refresh is a warning, and so is a codegraph prompt hook that is back to the bare `codegraph prompt-hook` command (wrapped, or no such entry, is ok) until `install-hooks` is re-run or the key is fixed. Exit 0 healthy, 1 failed, 2 warnings alone. |
 | `doctor [--fix]` | read-only | Host-toolchain preflight: go, gentle-ai, discovery tools (bat/rg/fd/sd/eza), engine binary, the skill registry of the project (judged by the engine, with the check `status` makes: absent is fine, empty or unreadable fails, one without a scoped block warns) — plus a per-target version/digest consistency row (WARN only, never fails the exit code). `--fix` best-effort installs missing discovery tools via Homebrew. |
 | `validate-entry-contract --schema PATH --instance PATH` | read-only | Validate a pre-SDD entry candidate against the version-matched schema and deterministic cross-field rules. |
-| `install-alias [name]` | **modifies** | Symlink `labdrian` (or a custom name) into `~/.local/bin`. Run once per machine. |
+| `install-alias [name]` | **modifies** | Symlink `trysm` (or a custom name) into `~/.local/bin`. Run once per machine. |
 
 ### The 3 workflows
 
@@ -272,8 +272,8 @@ ACTION:claude: gentle-ai sync detected: run 'overlay capture --target claude' th
 ```bash
 # Clone or copy this repo anywhere, then cd into it:
 cd labdrian-sdd-overlay   # the directory you cloned into
-chmod +x bin/labdrian-overlay
-bin/labdrian-overlay bootstrap
+chmod +x bin/trysm
+bin/trysm bootstrap
 ```
 
 Bootstrap will:
@@ -414,7 +414,7 @@ overlay tui
     Launch the Go/Bubbletea TUI front-end (target selection + gentle-ai sync dashboard).
 
 overlay install-alias [name]
-    Symlink a `labdrian` command into ~/.local/bin (run once per machine), then `labdrian tui`.
+    Symlink a `trysm` command into ~/.local/bin (run once per machine), then `trysm tui`.
 
 overlay gadu-generate [--check]
     Forward to the engine `gadu-generate` command with OVERLAY_DIR set to this repo root.
@@ -1245,10 +1245,10 @@ gentle-ai-overlay skills guard-hook
     It denies the agent running `skills approve` unless the approver label starts with `agent:` (`--approver agent:claude` or
     `--approver=agent:claude`, quoted or not; every `--approver` written in the command must, though one a shell expansion adds, such as `$(echo --approver alice)`, is not seen and the CLI keeps the last; and `agent:` in any other word does not
     count; the label is read as written, so `'\agent:x'` is not an agent label; the guard cuts a command at parentheses, so put `--approver` before any `$(...)`; the CLI itself accepts only `--approver <value>`, the `=` form is tolerated by the guard only), and writing a skill's `.approval.json` record with a file-edit tool. The reason names the verb, gives the agent the
-    form it may run after reading every file of the skill, `labdrian skills approve --id <id> --approver agent:<name>`, and gives the
-    human the command to run in their own terminal: `labdrian skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
+    form it may run after reading every file of the skill, `trysm skills approve --id <id> --approver agent:<name>`, and gives the
+    human the command to run in their own terminal: `trysm skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
     contents that merely mention the verb are never denied.
-    It is a speed bump, not a security boundary. It matches text only: the entry point (labdrian, labdrian-overlay, or
+    It is a speed bump, not a security boundary. It matches text only: the entry point (trysm, labdrian, labdrian-overlay, or
     gentle-ai-overlay, with or without a path) followed by `skills approve` anywhere in a Bash command, including after
     `cd x &&` and inside `sh -c '...'`, or a file tool whose target file is named `.approval.json` (the last path component
     is compared, case-insensitively, in any directory; a longer name that merely ends in it is not matched). It is not a shell parser, so

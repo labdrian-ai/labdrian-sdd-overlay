@@ -5,7 +5,7 @@
 # The bootstrap command: initialize the overlay repository and its upstream and main branches
 # from a gentle-ai snapshot.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # Known limitations of bootstrap (left out of scope by requirement R-009):
@@ -48,7 +48,7 @@ cmd_bootstrap() {
     git init "$OVERLAY_DIR"
   fi
 
-  # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
+  # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
   # 2. Ensure all required directories exist

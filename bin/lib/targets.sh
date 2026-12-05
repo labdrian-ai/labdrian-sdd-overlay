@@ -9,7 +9,7 @@
 # Claude Code is the only target (playbook-v5-convergence-6): the overlay deploys to ~/.claude and the
 # playbook plugin owns the rest.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # shellcheck disable=SC2034  # read by the other modules

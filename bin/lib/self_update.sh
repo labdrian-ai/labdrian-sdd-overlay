@@ -5,7 +5,7 @@
 # The self-update command: fast-forward local main to the latest release without leaving the
 # branch the caller is on.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # selfupdate_converge_main <target_commit> [<label suffix>]
@@ -93,7 +93,7 @@ selfupdate_converge_main() {
 # the very first release tag is cut, so every zero-tag caller keeps its
 # exact documented behavior.
 cmd_self_update() {
-  # shellcheck disable=SC2164  # errexit is on (set -e in bin/labdrian-overlay): a failed cd ends the run
+  # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
 
   [[ $# -eq 0 ]] || die "Unknown option: $1"

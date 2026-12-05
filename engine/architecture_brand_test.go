@@ -5,7 +5,7 @@ package guard
 //
 //   - every string literal of a Go file of this module that is not a test, outside testdata and
 //     engine/brand, import paths aside;
-//   - every line of bin/labdrian-overlay and bin/lib/*.sh, outside bin/lib/brand.sh, comment lines
+//   - every line of bin/trysm and bin/lib/*.sh, outside bin/lib/brand.sh, comment lines
 //     aside. bin/overlay is a vendored copy of gentle-ai and is not counted.
 //
 // Neither may spell the brand, old or new, in any case.
@@ -114,7 +114,7 @@ func TestTheBrandScanSeesALiteralAndALine(t *testing.T) {
 
 import _ "github.com/labdrian-ai/x"
 
-// labdrian in a comment is not counted.
+// trysm in a comment is not counted.
 var a, b = "run 'Labdrian doctor'", `+"`TRYSM_X`"+`
 `, parser.SkipObjectResolution)
 	if err != nil {
@@ -143,7 +143,6 @@ func TestTheScriptAndTheEngineAgreeOnTheBrand(t *testing.T) {
 	}
 	for name, want := range map[string]string{
 		"BRAND_NAME":              brand.Name,
-		"BRAND_SCRIPT_NAME":       brand.ScriptName,
 		"BRAND_DATA_DIR_NAME":     brand.DataDirName,
 		"BRAND_ENV_PREFIX":        brand.EnvPrefix,
 		"BRAND_LEGACY_ENV_PREFIX": brand.LegacyEnvPrefix,

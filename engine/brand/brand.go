@@ -6,14 +6,13 @@ package brand
 
 // What the product is called. A rename changes these values.
 const (
-	// Name is the command a person types, and what begins the messages and the temporary files
-	// of the engine.
-	Name = "labdrian"
-	// TitleName is Name as the name of a Go test spells it. The capability declarations quote such
-	// names as their evidence, so renaming it means renaming those tests.
-	TitleName = "Labdrian"
-	// ScriptName is the file of the command under bin/.
-	ScriptName = "labdrian-overlay"
+	// Name is the command a person types, the file of that command under bin/, and what begins the
+	// messages and the temporary files of the engine.
+	Name = "trysm"
+	// LegacyName and LegacyScriptName are what the command was typed and filed as. Both keep
+	// working as aliases of Name for one version (trysm-launch-3).
+	LegacyName       = "labdrian"
+	LegacyScriptName = "labdrian-overlay"
 	// DataDirName is the directory under the home where the product keeps what it deploys. An
 	// installation that exists holds it, so renaming it needs the folder to be moved.
 	DataDirName = ".labdrian-overlay"
@@ -34,6 +33,9 @@ const (
 	// OutputStyleName is the output style the product deploys and the value it owns in the
 	// "outputStyle" key of Claude Code's settings.
 	OutputStyleName = "labdrian"
+	// OutputStyleTitle is OutputStyleName as the name of a Go test spells it. The capability
+	// declarations quote such names as their evidence, so renaming it means renaming those tests.
+	OutputStyleTitle = "Labdrian"
 	// OwnerRulesOpen and OwnerRulesClose are the marker lines of the owner rules in CLAUDE.md.
 	OwnerRulesOpen  = "<!-- labdrian:owner-rules -->"
 	OwnerRulesClose = "<!-- /labdrian:owner-rules -->"

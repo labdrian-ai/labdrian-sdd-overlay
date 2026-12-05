@@ -42,7 +42,7 @@ at session close, beside `mem_session_summary`.
    much as the block, and injection into memory roles only, whose undeclared roles would learn the
    plan from the gate's denials.
 3. **One invocable skill, `memory-plan` (the owner, 2026-10-19).** An overlay skill,
-   `skills/memory-plan/SKILL.md`, tells the agent to run `labdrian memory plan --instructions` and
+   `skills/memory-plan/SKILL.md`, tells the agent to run `labdrian memory plan --instructions` (the alias of `trysm`) and
    follow what it prints, and states the T1/T2 contract. It works the same in Claude Code, Codex and
    Pi. Like any overlay skill it carries the owner's approval record.
 
@@ -52,7 +52,7 @@ One renderer in the engine writes the block, from the plan `resolvePlan` compute
 the skill say the same thing. Under scope goal it reads:
 
 ```
-labdrian memory instructions (workflow <wf>, scope goal):
+trysm memory instructions (workflow <wf>, scope goal):
 - Read memory only from: engram, longterm-mem. A read from any other source is denied.
 - memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.
 - Engram and memorycard reads (mem_search, mem_context) name project "<engram name>"; longterm-mem query and get name project "<project id>".

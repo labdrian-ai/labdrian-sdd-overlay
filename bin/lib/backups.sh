@@ -5,7 +5,7 @@
 # The backups apply takes of a target's deployed files, and the pruning that keeps the newest
 # three.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # backup_target <target>

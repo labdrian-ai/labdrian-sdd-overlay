@@ -4,7 +4,7 @@
 #
 # The command that refreshes a project's skill registry: skill-registry refresh.
 #
-# Sourced by bin/labdrian-overlay in the order it lists, never run: it defines functions and
+# Sourced by bin/trysm in the order it lists, never run: it defines functions and
 # variables and does nothing else.
 
 # refresh_skill_registry <cwd> <force> <quiet>
