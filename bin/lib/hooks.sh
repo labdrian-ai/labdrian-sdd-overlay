@@ -24,7 +24,7 @@
 
 cmd_install_hooks() {
   command -v go >/dev/null 2>&1 || die "go is not installed; required to build the engine"
-  command -v gentle-ai >/dev/null 2>&1 || warn "gentle-ai not found on PATH — the overlay layers onto gentle-ai; hooks will install but skill propagation/scoping may be inert until gentle-ai is installed. Run 'labdrian doctor' for a full preflight."
+  command -v gentle-ai >/dev/null 2>&1 || warn "gentle-ai not found on PATH — the overlay layers onto gentle-ai; hooks will install but skill propagation/scoping may be inert until gentle-ai is installed. Run '$BRAND_NAME doctor' for a full preflight."
   [[ -d "$ENGINE_SRC" ]] || die "engine source not found at $ENGINE_SRC"
 
   info "Building engine binary..."
@@ -63,7 +63,7 @@ cmd_install_hooks() {
   echo "Deterministic scoping is now ACTIVE for Claude Code sessions once you restart Claude Code,"
   echo "which loads hooks only when it starts (re-run install-hooks after an upgrade that adds a family)."
   echo ""
-  echo "Run 'labdrian doctor' to verify the full installation."
+  echo "Run '$BRAND_NAME doctor' to verify the full installation."
 
   # Best-effort: provision discovery tools so agents don't hit the silent-empty
   # footgun on a fresh install. Non-fatal — a failure here must never abort
@@ -72,7 +72,7 @@ cmd_install_hooks() {
   if [[ -n "${OVERLAY_SKIP_TOOL_INSTALL:-}" ]]; then
     info "OVERLAY_SKIP_TOOL_INSTALL is set — skipping automatic discovery-tool installation."
     warn "Discovery tools (bat rg fd sd eza) were NOT auto-installed."
-    warn "Run 'labdrian doctor --fix' later to provision them when ready."
+    warn "Run '$BRAND_NAME doctor --fix' later to provision them when ready."
   else
     echo ""
     echo "==> Installing host packages via Homebrew: discovery tools (bat rg fd sd eza)."
@@ -95,7 +95,7 @@ cmd_status_hooks() {
     # 'install-hooks' is no longer the narrowest remedy: doctor --fix rebuilds
     # the binary without also rewriting ~/.claude/settings.json. Hook wiring is
     # still named, because an engine that was never installed needs it too.
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian doctor --fix' to build it, or run 'labdrian install-hooks' to build it and wire the hooks"
+    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME doctor --fix' to build it, or run '$BRAND_NAME install-hooks' to build it and wire the hooks"
   fi
 
   # The engine binary's freshness belongs to THIS status command, not to
@@ -137,5 +137,5 @@ cmd_uninstall_hooks() {
   echo "  the workflow projection hooks, the skills approve guard, the review stop-hook, and the builder guard) has been removed from $settings_path"
   echo "  (backup at ${settings_path}.bak if the file was modified)"
   echo ""
-  echo "Run 'labdrian doctor' to verify the installation state."
+  echo "Run '$BRAND_NAME doctor' to verify the installation state."
 }

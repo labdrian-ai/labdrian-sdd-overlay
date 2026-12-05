@@ -34,7 +34,7 @@ refresh_skill_registry() {
 
 cmd_skill_registry() {
   local verb="${1:-}"
-  [[ "$verb" == "refresh" ]] || die "Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]"
+  [[ "$verb" == "refresh" ]] || die "Usage: $BRAND_NAME skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]"
   shift || true
 
   local cwd="$CALLER_CWD"
@@ -67,7 +67,7 @@ cmd_skill_registry() {
       --quiet)
         quiet=1
         ;;
-      *) die "Unknown option: $1. Usage: labdrian skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]" ;;
+      *) die "Unknown option: $1. Usage: $BRAND_NAME skill-registry refresh [--cwd DIR] [--target claude] [--no-repair] [--force] [--quiet] [--no-gitignore]" ;;
     esac
     shift || true
   done

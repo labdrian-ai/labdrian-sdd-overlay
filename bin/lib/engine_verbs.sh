@@ -14,7 +14,7 @@
 # Flags already supplied by the caller are never overridden.
 cmd_skills() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian install-hooks' first"
+    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
   fi
 
   local has_registry=0 has_manifest=0 has_source_root=0
@@ -39,7 +39,7 @@ cmd_skills() {
 # execution authority.
 cmd_roles() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian install-hooks' first"
+    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
   fi
   exec "$ENGINE_BINARY" roles "$@"
 }
@@ -51,7 +51,7 @@ cmd_roles() {
 # is refused, 1) reach the caller.
 cmd_review() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian install-hooks' first"
+    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
   fi
   exec "$ENGINE_BINARY" review "$@"
 }
@@ -61,7 +61,7 @@ cmd_review() {
 # execution belongs to a runtime adapter outside this overlay (Phase 7).
 cmd_memory() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian install-hooks' first"
+    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
   fi
   exec "$ENGINE_BINARY" memory "$@"
 }
@@ -73,14 +73,14 @@ cmd_memory() {
 # (that is Phase 7).
 cmd_workflow() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian install-hooks' first"
+    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
   fi
   exec "$ENGINE_BINARY" workflow "$@"
 }
 
 cmd_gadu_generate() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run 'labdrian install-hooks' first"
+    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
   fi
   exec env OVERLAY_DIR="$OVERLAY_DIR" "$ENGINE_BINARY" gadu-generate "$@"
 }

@@ -68,7 +68,7 @@ longtermmem_install_step() {
   local status=0
   ( cmd_longterm_mem install --target "$target_arg" ) || status=$?
   if [[ "$status" -ne 0 ]]; then
-    warn "longterm-mem install FAILED after per-target state was already written: the MCP server is not installed. Target state now records a successful deploy; re-running apply runs this step again once the cause is fixed, or run 'labdrian longterm-mem install --target $target_arg' directly."
+    warn "longterm-mem install FAILED after per-target state was already written: the MCP server is not installed. Target state now records a successful deploy; re-running apply runs this step again once the cause is fixed, or run '$BRAND_NAME longterm-mem install --target $target_arg' directly."
   fi
   return "$status"
 }
@@ -509,9 +509,9 @@ cmd_longterm_mem() {
         # the first is stale and is rebuilt, the second is a fault and is read from what it said. Either
         # way the registration record and the binary stay, and the run fails.
         if [[ "$assess_exit" -eq 1 ]] && ! longtermmem_engine_knows_installed_targets; then
-          warn "longterm-mem: the engine at $ENGINE_BINARY does not know 'installed-targets' (it is older than this overlay), so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Rebuild it with 'labdrian doctor --fix' and re-run uninstall."
+          warn "longterm-mem: the engine at $ENGINE_BINARY does not know 'installed-targets' (it is older than this overlay), so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Rebuild it with '$BRAND_NAME doctor --fix' and re-run uninstall."
         else
-          warn "longterm-mem: the engine at $ENGINE_BINARY ended with code $assess_exit on 'installed-targets assess'; only 0 (the registration record and the shared binary may go) and 3 (they are kept) are answers, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix what it said above, or check the engine with 'labdrian doctor', and re-run uninstall."
+          warn "longterm-mem: the engine at $ENGINE_BINARY ended with code $assess_exit on 'installed-targets assess'; only 0 (the registration record and the shared binary may go) and 3 (they are kept) are answers, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix what it said above, or check the engine with '$BRAND_NAME doctor', and re-run uninstall."
         fi
         uninstall_failed=1
         ;;

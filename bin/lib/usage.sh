@@ -8,8 +8,11 @@
 # variables and does nothing else.
 
 usage() {
-  cat <<'EOF'
-Usage: labdrian <command> [options]
+  local text
+  # @NAME@ and @STATE@ are the brand (bin/lib/brand.sh); the text is quoted, so it is filled in here.
+  # read, not $(cat <<'EOF'): bash 3.2 mis-parses a quote of the text inside a command substitution.
+  IFS= read -r -d '' text <<'EOF' || true
+Usage: @NAME@ <command> [options]
 
 Commands:
   bootstrap                        Initialize overlay repo and branches
@@ -115,7 +118,7 @@ Commands:
                                    does nothing; --target is validated and has no other
                                    effect.
   tui                              Launch the Bubbletea TUI front-end
-  install-alias [name]             Symlink a command (default: labdrian) into ~/.local/bin
+  install-alias [name]             Symlink a command (default: @NAME@) into ~/.local/bin
   skills <verb>                    Forward to the engine's skills registry core
                                    list      print sorted registry entries
                                    status    print count summary
@@ -411,7 +414,7 @@ Commands:
                                              narrow it with an optional Goal-supplied then
                                              handoff-supplied directive, and print the plan as JSON
   workflow <verb>                  Forward standalone workflow lifecycle verbs to the engine unchanged.
-                                   Local bookkeeping under $XDG_STATE_HOME/labdrian/workflows/<project>/<workflow>.jsonl;
+                                   Local bookkeeping under $XDG_STATE_HOME/@STATE@/workflows/<project>/<workflow>.jsonl;
                                    no verb requires Gentle AI, a runtime, memory, or auth (an
                                    unavailable dependency is recorded on the event, and one is recorded available
                                    only when its file or binary is seen by stat, never opened, run, or trusted), and no
@@ -506,12 +509,14 @@ Targets:
   claude   → ~/.claude/skills
 
 Hook activation notes:
-  - 'labdrian apply' does NOT call install-hooks. Deploy of skills and hook
+  - '@NAME@ apply' does NOT call install-hooks. Deploy of skills and hook
     wiring are intentionally separate so skills can be updated without
     mutating ~/.claude/settings.json.
-  - Run 'labdrian install-hooks' once after initial setup (or after a binary
+  - Run '@NAME@ install-hooks' once after initial setup (or after a binary
     update) to activate deterministic scoping.
   - status-hooks is now read-only and fails loudly when the engine binary is
-    absent (run 'labdrian install-hooks').
+    absent (run '@NAME@ install-hooks').
 EOF
+  text="${text//@NAME@/$BRAND_NAME}"
+  printf '%s' "${text//@STATE@/$BRAND_STATE_NAMESPACE}"
 }

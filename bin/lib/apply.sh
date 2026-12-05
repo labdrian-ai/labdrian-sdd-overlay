@@ -38,11 +38,13 @@ runtime_install_and_report() {
   esac
   [[ -f "$OVERLAY_DIR/$source_file" ]] || return 0
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    echo "  $target: engine binary not found at $ENGINE_BINARY; $what not installed (run 'labdrian install-hooks', then 'labdrian apply --target $target')"
+    echo "  $target: engine binary not found at $ENGINE_BINARY; $what not installed (run '$BRAND_NAME install-hooks', then '$BRAND_NAME apply --target $target')"
     return 0
   fi
   local result
-  if ! result="$(LABDRIAN_OVERLAY_DIR="$OVERLAY_DIR" "$ENGINE_BINARY" runtime install --target "$target" ${component_args[@]+"${component_args[@]}"} 2>&1)"; then
+  # The checkout goes under both names of the variable: it wins over whatever the caller exported
+  # under either, and an engine binary older than the first name still reads the alias.
+  if ! result="$(env "${BRAND_ENV_PREFIX}_OVERLAY_DIR=$OVERLAY_DIR" "${BRAND_LEGACY_ENV_PREFIX}_OVERLAY_DIR=$OVERLAY_DIR" "$ENGINE_BINARY" runtime install --target "$target" ${component_args[@]+"${component_args[@]}"} 2>&1)"; then
     indent_lines <<<"$result" >&2
     return 1
   fi
@@ -90,7 +92,7 @@ cmd_apply() {
     echo "MERGE CONFLICTS detected. Resolve the following files, then run:"
     echo "  git -C \"$OVERLAY_DIR\" add <file>"
     echo "  git -C \"$OVERLAY_DIR\" commit"
-    echo "  labdrian apply  (re-run to deploy after resolving)"
+    echo "  $BRAND_NAME apply  (re-run to deploy after resolving)"
     echo ""
     echo "Conflicted files:"
     git diff --name-only --diff-filter=U

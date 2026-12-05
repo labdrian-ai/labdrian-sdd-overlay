@@ -315,7 +315,7 @@ func TestEngineCalls_TheRemediesTheAssessWarningsNameAreCommandsThatExist(t *tes
 		if words[0] != "labdrian" {
 			t.Errorf("%q: the command is not named labdrian", remedy)
 		}
-		if !strings.Contains(text, `local name="${1:-labdrian}"`) {
+		if !strings.Contains(text, `local name="${1:-$BRAND_NAME}"`) || !strings.Contains(text, `BRAND_NAME="labdrian"`) {
 			t.Errorf("%q: install-alias does not link the script as labdrian by default", remedy)
 		}
 		if !regexp.MustCompile(`(?m)^\s+` + words[1] + `\)\s+cmd_` + words[1] + ` "\$@" ;;`).MatchString(text) {

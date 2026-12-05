@@ -20,7 +20,7 @@ import (
 // recordingEngine appends its arguments and the checkout it was told about to "$RECORD" and answers
 // with the text and exit code of the case.
 const recordingEngine = `#!/bin/sh
-printf '%s|LABDRIAN_OVERLAY_DIR=%s|HOME=%s|CWD=%s\n' "$*" "$LABDRIAN_OVERLAY_DIR" "$HOME" "$(pwd)" >> "$RECORD"
+printf '%s|TRYSM_OVERLAY_DIR=%s|LABDRIAN_OVERLAY_DIR=%s|HOME=%s|CWD=%s\n' "$*" "$TRYSM_OVERLAY_DIR" "$LABDRIAN_OVERLAY_DIR" "$HOME" "$(pwd)" >> "$RECORD"
 echo "$ANSWER"
 exit "$EXIT"
 `
@@ -52,7 +52,9 @@ func runClaudeStep(t *testing.T, engine, answer, exit string, withRules bool) (o
 	}
 	recordFile := filepath.Join(dir, "record")
 	shell := overlaytest.Shell{
-		Env: []string{"HOME=" + home, "PATH=" + os.Getenv("PATH"), "RECORD=" + recordFile, "ANSWER=" + answer, "EXIT=" + exit},
+		// What the caller exported under either name of the variable loses to the checkout.
+		Env: []string{"HOME=" + home, "PATH=" + os.Getenv("PATH"), "RECORD=" + recordFile, "ANSWER=" + answer, "EXIT=" + exit,
+			"TRYSM_OVERLAY_DIR=/elsewhere", "LABDRIAN_OVERLAY_DIR=/elsewhere"},
 		Dir: dir,
 	}
 	out, err := overlaytest.Source(t, overlaytest.Script(t), shell, claudeStepSnippet, checkout, engineBinary)
@@ -65,7 +67,7 @@ func runClaudeStep(t *testing.T, engine, answer, exit string, withRules bool) (o
 
 func TestApplyClaudeRunsOnlyTheOwnerRulesComponentAgainstTheCheckout(t *testing.T) {
 	out, record := runClaudeStep(t, "engine", "[claude] install: restart_required", "0", true)
-	if want := "runtime install --target claude --component owner-rules|LABDRIAN_OVERLAY_DIR=CHECKOUT|HOME=HOME|CWD=CHECKOUT\n"; record != want {
+	if want := "runtime install --target claude --component owner-rules|TRYSM_OVERLAY_DIR=CHECKOUT|LABDRIAN_OVERLAY_DIR=CHECKOUT|HOME=HOME|CWD=CHECKOUT\n"; record != want {
 		t.Errorf("the engine was called %q, want exactly %q", record, want)
 	}
 	if !strings.Contains(out, "  [claude] install: restart_required") || !strings.Contains(out, "exit: 0") {

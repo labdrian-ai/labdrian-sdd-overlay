@@ -39,7 +39,7 @@ cmd_restore() {
         backup_ts="${1:-}"
         [[ -n "$backup_ts" ]] || die "--backup requires a timestamp argument"
         ;;
-      *) die "Unknown option: $1. Usage: labdrian restore --target claude [--list] [--backup TIMESTAMP]" ;;
+      *) die "Unknown option: $1. Usage: $BRAND_NAME restore --target claude [--list] [--backup TIMESTAMP]" ;;
     esac
     shift || true
   done
@@ -102,7 +102,7 @@ cmd_restore() {
       [[ "$e" == "$backup_ts" ]] && found=1 && break
     done
     [[ "$found" -eq 1 ]] \
-      || die "Backup '$backup_ts' not found for target '$target_arg'. Run 'labdrian restore --target $target_arg --list' to see available backups."
+      || die "Backup '$backup_ts' not found for target '$target_arg'. Run '$BRAND_NAME restore --target $target_arg --list' to see available backups."
     selected="$backup_ts"
   else
     # 'entries' was explicitly re-sorted above; the last element is the
