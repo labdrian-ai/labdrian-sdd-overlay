@@ -7,7 +7,7 @@ import (
 // The "outputStyle" key through the public commands (T27, L57's ownership rules), as main_agent_*_test.go
 // does for "agent": what merge-settings and uninstall-hooks leave in the file, and what they say.
 
-func TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsOurs(t *testing.T) {
+func TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian(t *testing.T) {
 	for _, tc := range []struct {
 		name, style string
 		kept        bool

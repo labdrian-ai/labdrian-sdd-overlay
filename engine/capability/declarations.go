@@ -25,7 +25,7 @@ var declarations = []Declaration{
 		Claims: []Claim{
 			supported(Installation,
 				"Install, update, uninstall, and status of the overlay's lifecycle hook families in Claude Code settings.json, among them the Stop hook that asks for each thing the first commit with unfinished review steps misses, once per session and commit, and the builder guard on the Agent tool that denies a launch without a unit of a work spec (a speed bump), and the removal of the keys older installs wrote (\"agent\": \"foreman\", \"outputStyle\": \""+brand.OutputStyleName+"\"). Install and update report restart_required.",
-				"cmd:TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsOurs",
+				"cmd:TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIs"+brand.TitleName,
 				"runtime:TestClaudeInstallWritesLifecycleHooksAndReportsSupportedStatus",
 				"runtime:TestClaudeInstallWritesTheBuilderGuard",
 				"runtime:TestClaudeInstallWritesTheReviewStopHook",
@@ -37,7 +37,7 @@ var declarations = []Declaration{
 				"runtime:TestClaudeStatusRequiresFullLifecycleState",
 				"runtime:TestClaudeUninstallRemovesOwnedHooksAndReturnsUnhealthyStatus",
 				"runtime:TestClaudeUninstallRemovesTheBuilderGuardAndKeepsForeignAgentEntries",
-				"runtime:TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsOurs",
+				"runtime:TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIs"+brand.TitleName,
 				"runtime:TestClaudeUninstallRemovesTheReviewStopHookAndKeepsForeignStopEntries",
 				"runtime:TestClaudeUpdateRefreshesLifecycleAndKeepsSupportedStatus",
 				"status:TestTheBuilderGuardNamesWhatIsMissingOrDriftedAndTheLimitOfAGuard",

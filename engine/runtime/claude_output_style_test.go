@@ -10,7 +10,7 @@ import (
 // ownership rules): install and update write "labdrian", uninstall removes the key only while it holds
 // exactly that, a foreign value such as "Gentleman" is kept and announced, and status reports the key.
 
-func TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsOurs(t *testing.T) {
+func TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
 		value string

@@ -9,6 +9,9 @@ const (
 	// Name is the command a person types, and what begins the messages and the temporary files
 	// of the engine.
 	Name = "labdrian"
+	// TitleName is Name as the name of a Go test spells it. The capability declarations quote such
+	// names as their evidence, so renaming it means renaming those tests.
+	TitleName = "Labdrian"
 	// ScriptName is the file of the command under bin/.
 	ScriptName = "labdrian-overlay"
 	// DataDirName is the directory under the home where the product keeps what it deploys. An
