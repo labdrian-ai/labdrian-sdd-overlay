@@ -1,10 +1,14 @@
 package oddtask
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+)
 
 // guardPrefix and guardAdvice frame every reason into the one message of a denial.
 const (
-	guardPrefix = "labdrian builder guard: "
+	guardPrefix = brand.Name + " builder guard: "
 	guardAdvice = `. The builder never designs: define the work and its units first (/playbook:define), ` +
 		`then launch the builder with the line "Spec: docs/playbook/works/<work>/spec.md, U<n>" in its prompt. ` +
 		`This guard reads text only, so it is a speed bump, not a security boundary.`

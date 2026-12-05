@@ -59,6 +59,15 @@ func TestRuntimeConfigFromEnv(t *testing.T) {
 		}
 	})
 
+	t.Run("the checkout is read under either name of its variable", func(t *testing.T) {
+		for _, name := range []string{"TRYSM_OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR"} {
+			got := runtimeConfigFromEnv(environmentOf(map[string]string{"HOME": "/home/p", name: "/checkout"}), failing)
+			if got.LabdrianOverlayDir != "/checkout" {
+				t.Errorf("with %s set, LabdrianOverlayDir = %q, want /checkout", name, got.LabdrianOverlayDir)
+			}
+		}
+	})
+
 	t.Run("a blank HOME falls back to the user's profile directory", func(t *testing.T) {
 		environ["HOME"] = "   "
 		defer func() { environ["HOME"] = "  /home/p  " }()

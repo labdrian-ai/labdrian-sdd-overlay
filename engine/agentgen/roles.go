@@ -7,6 +7,8 @@ package agentgen
 import (
 	"fmt"
 	"strings"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // memoryLine is the second line of the core prefix every role body starts with: it sends the role to
@@ -49,7 +51,7 @@ type role struct {
 var roles = []role{
 	{
 		name:        "builder",
-		description: "Implements the tasks a labdrian workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.",
+		description: "Implements the tasks a " + brand.Name + " workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.",
 		tier:        tierMid,
 		effort:      "medium",
 		tools: []string{

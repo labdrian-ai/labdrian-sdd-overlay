@@ -37,6 +37,7 @@ import (
 	"path/filepath"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/atomicfile"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/statestore"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
@@ -52,7 +53,7 @@ var ErrStoreNotInitialized = errors.New("workflow store: store is not initialize
 var ErrUnsupportedPlatform = errors.New("workflow store: unsupported platform")
 
 // storeComponents are the fixed directories under the state home.
-var storeComponents = []string{"labdrian", "workflows"}
+var storeComponents = []string{brand.StateNamespace, "workflows"}
 
 // Store holds one workflow's append-only event log at
 // <state home>/labdrian/workflows/<project_id>/<workflow_id>.jsonl, outside

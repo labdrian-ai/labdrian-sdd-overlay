@@ -110,6 +110,8 @@ import (
 //     lowercase hex characters) and how one is made, which every record that carries a digest
 //     (the goal, the workflow event, the role handoff, the clearance, the approval, the project
 //     lock, the binding) shares. Pure standard library.
+//   - brand is a leaf domain package (trysm-launch U3): every spelling of the product's name that the engine
+//     emits, reads or writes, and the two names its environment variables are read under. It imports nothing.
 //   - gitobject is a domain package (H34): what a full git object name looks like (40 lowercase
 //     hex characters, or 64), which the workflow event that records a commit, the observation of a
 //     worktree by the git binary (gitprov) and the reader of a repository's files (gitfs) share, and
@@ -165,6 +167,7 @@ var rings = map[string]archguard.Ring{
 	"agentgen":                  archguard.Adapter,
 	"assets":                    archguard.Adapter,
 	"atomicfile":                archguard.Adapter,
+	"brand":                     archguard.Domain,
 	"capability":                archguard.Domain,
 	"capability/presence":       archguard.Adapter,
 	"capabilitytest":            archguard.Support,

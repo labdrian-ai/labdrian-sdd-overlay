@@ -83,7 +83,7 @@ cmd_version() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --fetch) do_fetch=true ;;
-      *) die "Unknown option: $1. Usage: labdrian version [--fetch]" ;;
+      *) die "Unknown option: $1. Usage: $BRAND_NAME version [--fetch]" ;;
     esac
     shift
   done

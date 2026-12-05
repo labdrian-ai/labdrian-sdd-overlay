@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io/fs"
 	"sort"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // skillPlanner plans one skill across the runtime directories of the project, for PlanInstallOwnership.
@@ -79,7 +81,7 @@ func (p *skillPlanner) planRuntimeDir(target ProjectTarget, aliased map[string]s
 	p.dirs = append(p.dirs, dirAbs)
 
 	if p.record == nil && exists {
-		p.refuse("%s already exists and was not installed by skills install (it has no install record in %s); if it is exactly the current skill, run `labdrian skills adopt --project-id %s` to take ownership of it, otherwise move it away",
+		p.refuse("%s already exists and was not installed by skills install (it has no install record in %s); if it is exactly the current skill, run `"+brand.Name+" skills adopt --project-id %s` to take ownership of it, otherwise move it away",
 			dirRel, ProjectLockRelPath, p.c.in.ProjectID)
 		return
 	}

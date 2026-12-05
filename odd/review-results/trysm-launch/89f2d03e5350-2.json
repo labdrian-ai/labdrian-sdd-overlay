@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "27b2cbee056e534651df9bca84ffcc30342624be",
+    "head": "89f2d03e535035bca6abc5dddd9739fa7a3849f1",
+    "diff_sha256": "ec3c432a8d6a48c286536004e16bc9ed6808c3c86f2f0947cb7825c23d7e64ba",
+    "paths": [
+      "bin/labdrian-overlay",
+      "bin/lib/apply.sh",
+      "bin/lib/bootstrap.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/doctor.sh",
+      "bin/lib/engine_binary.sh",
+      "bin/lib/engine_verbs.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/locations.sh",
+      "bin/lib/longterm_mem.sh",
+      "bin/lib/release_report.sh",
+      "bin/lib/restore.sh",
+      "bin/lib/skill_registry.sh",
+      "bin/lib/status.sh",
+      "bin/lib/sync_check.sh",
+      "bin/lib/tui.sh",
+      "bin/lib/usage.sh",
+      "engine/architecture_brand_test.go",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/cmd/review_stop_hook_docs_test.go",
+      "engine/cmd/roles_builder_guard_docs_test.go",
+      "engine/installer/longterm_engine_calls_test.go",
+      "engine/shelltest/apply_claude_runtime_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "27b2cbee056e534651df9bca84ffcc30342624be",
+      "head": "89f2d03e535035bca6abc5dddd9739fa7a3849f1",
+      "diff_sha256": "ec3c432a8d6a48c286536004e16bc9ed6808c3c86f2f0947cb7825c23d7e64ba"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/labdrian-overlay",
+        "bin/lib/apply.sh",
+        "bin/lib/bootstrap.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/doctor.sh",
+        "bin/lib/engine_binary.sh",
+        "bin/lib/engine_verbs.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/locations.sh",
+        "bin/lib/longterm_mem.sh",
+        "bin/lib/release_report.sh",
+        "bin/lib/restore.sh",
+        "bin/lib/skill_registry.sh",
+        "bin/lib/status.sh",
+        "bin/lib/sync_check.sh",
+        "bin/lib/tui.sh",
+        "bin/lib/usage.sh",
+        "engine/architecture_brand_test.go",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/cmd/review_stop_hook_docs_test.go",
+        "engine/cmd/roles_builder_guard_docs_test.go",
+        "engine/installer/longterm_engine_calls_test.go",
+        "engine/shelltest/apply_claude_runtime_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/cmd/phase6_acceptance_test.go:757-763",
+        "severity": "WARNING",
+        "claim": "This change makes half of an existing static guard unable to fire. TestPhase6Acceptance_OverlayNeverReferencesWorkflowState forbids the literals 'labdrian/workflows' and 'XDG_STATE_HOME' in the bodies of cmd_apply, cmd_self_update, cmd_update and cmd_restore. The script must now write the namespace as $BRAND_STATE_NAMESPACE, and the new brand test rejects the literal, so the first needle can no longer match a valid script. Failing case: one of those four functions gains a line such as rm -rf \"$HOME/.local/state/$BRAND_STATE_NAMESPACE/workflows\". The Phase 6 test and the brand test both pass, although the lifecycle verb now touches workflow state. No such line exists at head. Confidence: high that the needle is dead; the harm needs a later edit.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "engine/cmd/phase6_acceptance_test.go:757",
+          "engine/cmd/phase6_acceptance_test.go:758-763",
+          "bin/lib/brand.sh:19",
+          "engine/architecture_brand_test.go:53-64"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "bin/lib/usage.sh:520-521",
+        "severity": "SUGGESTION",
+        "claim": "No test found pins the requirement that --help stays byte-identical now that the text is filled in at run time. The location test checks only the first line prefix, which covers one @NAME@. Failing case: the @STATE@ substitution on line 521 is dropped or the placeholder is mistyped, and --help prints $XDG_STATE_HOME/@STATE@/workflows. The workflow dispatch row still passes, because it only wants 'Local bookkeeping' on that same line. A comparison of the whole --help output, or at least an assertion that no @...@ remains and that the state path reads $XDG_STATE_HOME/labdrian/workflows/, would catch it. The head code substitutes both placeholders correctly by reading. The CI workflow showed only ubuntu-latest runners, so bash 3.2 behaviour of the new read-based usage() is not exercised there. Confidence: high for the missing assertion, based on searches of the engine tests.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/usage.sh:14",
+          "bin/lib/usage.sh:520-521",
+          "engine/shelltest/overlay_location_test.go:110",
+          "engine/shelltest/overlay_dispatch_test.go:94-101",
+          "engine/shelltest/overlay_dispatch_test.go:224-231",
+          ".github/workflows/ci.yml:14"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/architecture_brand_test.go:53-64",
+        "severity": "SUGGESTION",
+        "claim": "brandLines treats every line whose trimmed text starts with '#' as a comment, including lines inside a here-document body or a multi-line quoted string, which are output and not comments. Failing case: a line '# labdrian notes' inside the usage() here-document, or inside a here-document that writes a scaffold file, spells the brand literally and TestNoBrandLiteralOutsideTheBrandFiles passes. The acceptance criterion counts non-comment script lines, so such a line should be reported. No such line exists at head. Confidence: high.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/architecture_brand_test.go:57",
+          "bin/lib/usage.sh:14-519"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "bin/lib/apply.sh:47",
+        "severity": "SUGGESTION",
+        "claim": "Replacing the shell prefix assignment with env makes the engine path subject to env's NAME=VALUE parsing. Failing case: HOME contains '=' (for example /home/a=b), so ENGINE_BINARY=$HOME/.claude/bin/gentle-ai-overlay contains '='. env reads it as one more assignment and tries to run 'runtime' as the command. runtime_install_and_report then returns 1, apply exits non-zero and the owner rules are not written; if a program named 'runtime' is on PATH, it is run instead. The previous form ran the binary correctly. Exporting the two names in a subshell and then calling \"$ENGINE_BINARY\" directly avoids this. Confidence: high on the env semantics (not executed here); such a HOME is very unlikely.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/apply.sh:47",
+          "bin/lib/locations.sh:34"
+        ]
+      },
+      {
+        "id": "F5",
+        "location": "bin/labdrian-overlay:54",
+        "severity": "SUGGESTION",
+        "claim": "The missing-module error now takes the program name from the basename of the resolved script file instead of the fixed text, so its output is not byte-identical in every case. Failing case: the entry point is copied, not symlinked, to ~/.local/bin/labdrian without lib/ beside it, which is a case this message exists for. It now prints 'ERROR: labdrian is incomplete: ...', where it printed 'ERROR: labdrian-overlay is incomplete: ...' before. In a normal checkout or through an install-alias symlink the output is unchanged. Confidence: high.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/labdrian-overlay:6-11",
+          "bin/labdrian-overlay:53-54"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff file (all 23 changed paths). Nothing was edited or executed, so no test, bash -n or --help comparison was run.",
+      "Searched bin/labdrian-overlay and bin/lib at head for labdrian and trysm in any case: the only non-comment spellings are the assignments in bin/lib/brand.sh and the snapshot path at bin/lib/manifest_routes.sh:86.",
+      "Compared the seven assignments in bin/lib/brand.sh with engine/brand/brand.go; they agree.",
+      "Checked that the changed messages using $BRAND_NAME, $BRAND_SCRIPT_NAME, $BRAND_REPO_NAME and $BRAND_DATA_DIR_NAME are in expanding quotes, and that brand is sourced first, before locations.sh and every other user.",
+      "Checked that the 26 files in bin/lib correspond to the _modules array, and read the module layout, shipping and loader tests (overlay_modules_test.go, overlay_shipping_test.go, engine/overlaytest/script.go).",
+      "Read usage.sh's new read/here-document/substitution code and the apply.sh env invocation, with the updated apply_claude_runtime_test.go and the other engine call sites of ENGINE_BINARY.",
+      "Searched the engine's non-test Go files with several regular expressions for string literals spelling labdrian or trysm outside engine/brand and import paths; none found (a search, not a run of the new AST test).",
+      "Looked for tests and consumers that depend on the old literal script text: docs tests using ScriptText or bin/lib/usage.sh, longterm engine call tests, the longterm shell harness, status caller tests, the Phase 6 static guard, and TUI and tools references to the script.",
+      "Read bin/lib/self_update.sh, locations.sh and tui.sh, README mentions of OVERLAY_DIR, and the CI workflow runner and bash -n lines."
+    ]
+  }
+}

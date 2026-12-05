@@ -26,7 +26,7 @@ MANIFEST="${MANIFEST:-"$OVERLAY_DIR/overlay.manifest"}"
 # engine's own filepath.Join will make it look. Doing it at the point of use
 # instead would mean remembering it at each of them, which is exactly the
 # kind of agreement that decays.
-STATE_DIR="$(path_clean "${STATE_DIR:-"$HOME/.labdrian-overlay"}")"
+STATE_DIR="$(path_clean "${STATE_DIR:-"$HOME/$BRAND_DATA_DIR_NAME"}")"
 STATE_FILE="$STATE_DIR/state.json"
 
 # Path where the engine binary is deployed. Using ~/.claude/bin/ keeps all

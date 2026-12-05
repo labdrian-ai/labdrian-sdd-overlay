@@ -1,0 +1,15 @@
+{
+  "kind": "sweeper",
+  "base": "90d1430484a5e77d317becea673b28effb04d243",
+  "head": "27b2cbee056e534651df9bca84ffcc30342624be",
+  "diff_sha256": "b8b24a731b788cf4febd0cce0084616b904b235cec560b3d86b6ded2ddbf578f",
+  "sweep": "27b2cbee056e-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 name: LabdrianOverlayDirVariable",
+      "disposition": "live",
+      "evidence": "git grep -n LabdrianOverlayDirVariable at 27b2cbee: one hit, odd/tasks/consolidation-phase9.md:486, a history record of batch 21 (odd/tasks is history, playbook-v5-convergence-5); no code, test or current doc names it. The constant is now core.OverlayDirVariable."
+    }
+  ]
+}

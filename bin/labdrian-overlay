@@ -22,6 +22,7 @@ OVERLAY_DIR="${OVERLAY_DIR:-"$(cd "$SCRIPT_DIR/.." && pwd)"}"
 # resolved above), never from OVERLAY_DIR, which a caller may point at another checkout.
 OVERLAY_LIB_DIR="$SCRIPT_DIR/lib"
 _modules=(
+  brand
   common
   locations
   targets
@@ -50,7 +51,7 @@ _modules=(
 )
 for _module in "${_modules[@]}"; do
   if [[ ! -f "$OVERLAY_LIB_DIR/$_module.sh" ]]; then
-    echo "ERROR: labdrian-overlay is incomplete: the module '$_module' is missing (expected at $OVERLAY_LIB_DIR/$_module.sh)." >&2
+    echo "ERROR: ${SOURCE##*/} is incomplete: the module '$_module' is missing (expected at $OVERLAY_LIB_DIR/$_module.sh)." >&2
     echo "       The program is this file plus every module in lib/ beside it; restore them (git checkout -- bin/lib in the clone it came from)." >&2
     exit 1
   fi

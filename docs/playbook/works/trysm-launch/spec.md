@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). Next: U3.
+Status: accepted (trysm-launch-16). Next: U4a, on a branch from `main` once the pull request of U3 (`feat/trysm-u3`) is merged (trysm-launch-15); push, pull request and merge are the owner's.
 
 ## What and why
 
@@ -38,7 +38,7 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 |---|---|---|---|
 | U1 | The skill `trysm-plugin`, written with `skill-creator` from the plugin docs and the playbook plugin as a model, approved by `skills approve`. | `skills validate` passes and counts it approved. | Done: `skills/trysm-plugin/`, approved by `agent:claude`; `skills validate` counts 23 skills approved, 1 by an agent |
 | U2 | Inventory: which of the 23 skills and the agents ship in the plugin, as a list the owner accepts; `LICENSE` (MIT, labdrian-ai) and `NOTICE` with each third-party skill and its license. | The owner accepts the list; every shipped skill with a `license:` other than the project's is in `NOTICE`. | Done: [inventory.md](inventory.md) accepted (trysm-launch-17), 17 skills, `_shared` and 4 agents; the 11 shipped skills under Apache-2.0 are all in `NOTICE` |
-| U3 | The brand in one place: the name, the env prefix and the data folder come from one constant in the engine and one in `bin/lib`, so the rename is mechanical; `LABDRIAN_*` read as aliases of `TRYSM_*`. | Tests: setting `LABDRIAN_X` or `TRYSM_X` gives the same value; a grep finds no brand literal outside the two constants in the code paths it covers. | Pending |
+| U3 | The brand in one place: `engine/brand/brand.go` and `bin/lib/brand.sh` hold the name, the env prefix, the data folder and the names installations already hold; `LABDRIAN_*` read as aliases of `TRYSM_*`, `TRYSM_*` first (trysm-launch-19, -20). | Tests: setting `LABDRIAN_OVERLAY_DIR` or `TRYSM_OVERLAY_DIR` gives the same value; `TestNoBrandLiteralOutsideTheBrandFiles` counts, on each run, the string literals of the engine's non-test Go files (import paths aside) and the non-comment lines of `bin/labdrian-overlay` and `bin/lib` that spell `labdrian` or `trysm` outside the two files, and finds none but the account name inside the gentle-ai snapshot path of `manifest_routes.sh`. | Done |
 | U4a | Rename, the engine and the shell: command `trysm` with `labdrian` as an alias, `~/.trysm` with the migration of `~/.labdrian-overlay`. | Tests: the migration moves the folder once and keeps its files; `labdrian <verb>` and `trysm <verb>` give the same output. | Pending |
 | U4b | Rename, the skills, agents, contracts, docs and README; the README is written for a stranger who installs the plugin; each modified Apache-2.0 skill says in its files that it was changed (trysm-launch-18). | `git grep -i labdrian` outside `openspec/changes/archive`, `odd/`, `docs/playbook/works/` and the alias code finds nothing. | Pending |
 | U5 | gentle-ai optional: `doctor` and the install stop requiring it; `capture` and `upstream` run only when it is present. | Tests with and without gentle-ai on PATH; `doctor` exits 0 without it. | Pending |
@@ -47,5 +47,15 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U8 | Migration of an existing labdrian installation: the old hooks and settings are removed, the plugin is installed, the data is kept. | On a copy of the owner's installation (`CLAUDE_CONFIG_DIR` and `~/.labdrian-overlay` copied), the migration leaves the plugin active, no old hook, and the same data. | Pending |
 | U9 | The acceptance script of the check above, run in CI on Linux and by hand on macOS. | The script passes on both. | Pending |
 | U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Pending |
+
+## What U4a has to handle
+
+Left open by U3 and its review (records in `odd/review-results/trysm-launch/`):
+
+- longterm-mem and the TUI write `~/.labdrian-overlay` and `bin/labdrian-overlay` by hand (trysm-launch-19).
+- The approve guard (`engine/skills/approve_guard.go`) lists `brand.Name` and `brand.ScriptName` as the commands it reads: while `labdrian` is an alias, both old spellings have to stay there, or the alias gets past the guard.
+- Each persisted name of `engine/brand/brand.go` needs its own choice: migrate it, or keep reading the old one (trysm-launch-20).
+- `brand.TitleName` is quoted in two evidence ids of `engine/capability/declarations.go`: changing it means renaming those two tests.
+- A test that reads `bin/` runs from outside the engine module, so `go test` can answer from its cache after a script change: check the script with `-count=1`.
 
 Delivery: one branch `feat/trysm-<unit>` from a freshly merged `main` per unit, one pull request each, merged before the next (trysm-launch-15).

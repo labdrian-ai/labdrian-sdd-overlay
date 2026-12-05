@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/execrunner"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
@@ -80,7 +81,7 @@ func newSessionAvailability(d deps) sessionAvailability {
 
 // memorycardProbeArgs is what the probe asks memorycard: a list on a prefix and project only the
 // probe uses, which prints "no results" and records no use count.
-var memorycardProbeArgs = []string{"list", "--topic-prefix", "labdrian/session-probe/", "--project", "labdrian-session-probe"}
+var memorycardProbeArgs = []string{"list", "--topic-prefix", brand.Name + "/session-probe/", "--project", brand.Name + "-session-probe"}
 
 // memorycardStorePath is where memorycard keeps its store: the path MEMORYCARD_DB names when it is
 // not empty, else .memorycard/memory.db under the home, else "" when neither is known.

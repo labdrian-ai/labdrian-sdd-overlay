@@ -23,6 +23,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/identity"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/goal"
@@ -172,7 +173,7 @@ func ownedWorkflowState(project, workflowID string) (workflow.State, error) {
 
 // noBoundInstructions is what 'memory plan --instructions' prints for a
 // repository nothing is bound to, or a directory outside every repository.
-const noBoundInstructions = "labdrian memory instructions: no workflow is bound to this repository, so the memory plan sets no rule."
+const noBoundInstructions = brand.Name + " memory instructions: no workflow is bound to this repository, so the memory plan sets no rule."
 
 // memoryInstructions is the text 'memory plan --instructions' prints, or the
 // reason it refuses: the block of the named workflow, whatever its status, or,

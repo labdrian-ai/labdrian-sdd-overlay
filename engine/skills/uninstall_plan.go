@@ -7,6 +7,8 @@ package skills
 import (
 	"fmt"
 	"path/filepath"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // InstallUninstalled: the skill's recorded files and its install record were removed.
@@ -30,7 +32,7 @@ func PlanUninstall(in InstallInput, id string) (InstallPlan, []string) {
 		return []string{fmt.Sprintf("skills uninstall: "+format, a...)}
 	}
 	if c.procedural[id] {
-		return InstallPlan{}, refuse("%s is registered in the project lock as a procedural skill, written by project-register; uninstall does not touch it (`labdrian skills project-retire` removes it)", id)
+		return InstallPlan{}, refuse("%s is registered in the project lock as a procedural skill, written by project-register; uninstall does not touch it (`"+brand.Name+" skills project-retire` removes it)", id)
 	}
 	record := c.record(id)
 	if record == nil {

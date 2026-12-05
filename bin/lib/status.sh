@@ -22,10 +22,10 @@ cmd_status() {
       --target)
         shift
         target_arg="${1:-}"
-        [[ -n "$target_arg" ]] || die "--target requires an argument. Run 'labdrian targets' to list them, or omit the flag for all."
+        [[ -n "$target_arg" ]] || die "--target requires an argument. Run '$BRAND_NAME targets' to list them, or omit the flag for all."
         ;;
       --full) full=true ;;
-      *) die "Unknown option: $1. Usage: labdrian status [--target <name>|all] [--full]" ;;
+      *) die "Unknown option: $1. Usage: $BRAND_NAME status [--target <name>|all] [--full]" ;;
     esac
     shift || true
   done
@@ -37,7 +37,7 @@ cmd_status() {
   echo "=== Diff upstream..main ==="
   local diff_stat diff_summary diff_files diff_lines
   if ! diff_stat="$(git diff --stat upstream..main 2>/dev/null)"; then
-    echo "(no diff: the branch 'upstream' is missing. Run 'labdrian bootstrap' in a new clone.)"
+    echo "(no diff: the branch 'upstream' is missing. Run '$BRAND_NAME bootstrap' in a new clone.)"
   elif [[ -z "$diff_stat" ]]; then
     echo "(no diff)"
   else
@@ -52,7 +52,7 @@ cmd_status() {
       printf '%s\n' "$diff_files"
     else
       printf '%s\n' "$diff_files" | sed -n "1,${STATUS_DIFF_LINES}p"
-      echo "... $((diff_lines - STATUS_DIFF_LINES)) more lines. Run 'labdrian status --full' or 'git diff --stat upstream..main' to see them all."
+      echo "... $((diff_lines - STATUS_DIFF_LINES)) more lines. Run '$BRAND_NAME status --full' or 'git diff --stat upstream..main' to see them all."
     fi
   fi
 
@@ -95,7 +95,7 @@ cmd_status() {
       if [[ "$target_digest" == "$recorded_digest" ]]; then
         echo "  version: in sync at $recorded_version"
       else
-        echo "  version: $recorded_version (drift detected -- run 'labdrian apply --target $t')"
+        echo "  version: $recorded_version (drift detected -- run '$BRAND_NAME apply --target $t')"
       fi
     fi
   done

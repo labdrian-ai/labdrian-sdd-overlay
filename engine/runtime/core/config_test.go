@@ -46,7 +46,7 @@ func TestConfigRootNamesTheDirectoryTheRuntimeWorksIn(t *testing.T) {
 
 // The name is the one people set and scripts export; changing it is a change of interface.
 func TestTheOverlayVariableKeepsItsName(t *testing.T) {
-	if core.LabdrianOverlayDirVariable != "LABDRIAN_OVERLAY_DIR" {
-		t.Errorf("LabdrianOverlayDirVariable = %q, want LABDRIAN_OVERLAY_DIR", core.LabdrianOverlayDirVariable)
+	if core.OverlayDirVariable != "TRYSM_OVERLAY_DIR" {
+		t.Errorf("OverlayDirVariable = %q, want TRYSM_OVERLAY_DIR", core.OverlayDirVariable)
 	}
 }

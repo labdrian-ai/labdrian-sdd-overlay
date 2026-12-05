@@ -35,6 +35,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
 	reviewapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/app"
@@ -198,7 +199,7 @@ func stopReason(r reviewapp.Ruling) string {
 	}
 	return fmt.Sprintf("Commit %s of branch %s has unfinished review steps. Before you stop, for that commit alone (base %s):\n\n%s\n\n"+
 		"<feature> is the work whose docs/playbook/works/<feature>/spec.md holds the unit of the commit. A record counts once it is stored and binds the commit, "+
-		"whatever its outcome; 'labdrian review check' judges the outcome. The stop hook asks for each thing a commit misses once for each session and commit.",
+		"whatever its outcome; '"+brand.Name+" review check' judges the outcome. The stop hook asks for each thing a commit misses once for each session and commit.",
 		q.Head, q.Branch, q.Base, strings.Join(lines, "\n"))
 }
 
@@ -209,12 +210,12 @@ func needLine(q reviewapp.Question, need review.Need) string {
 		return fmt.Sprintf("- Risk: %s. End the commit message with a final trailer block that holds the one line \"Risk: none\" or \"Risk: <items>\" (for example \"Risk: 3,5\"); "+
 			"when the commit is HEAD: git commit --amend --trailer \"Risk: <none|items>\". The rest of what the commit needs is asked once it declares its risk.", riskCause(q.Head, need.Err))
 	case review.MissingSweep:
-		return fmt.Sprintf("- Sweep: labdrian review sweep --feature <feature> --base %s --head %s", q.Base, q.Head)
+		return fmt.Sprintf("- Sweep: "+brand.Name+" review sweep --feature <feature> --base %s --head %s", q.Base, q.Head)
 	case review.MissingSweeper:
-		return fmt.Sprintf("- Sweeper: the sweep record %s fired; launch the sweeper with its candidates, then: labdrian review record --role sweeper --feature <feature> --base %s --head %s",
+		return fmt.Sprintf("- Sweeper: the sweep record %s fired; launch the sweeper with its candidates, then: "+brand.Name+" review record --role sweeper --feature <feature> --base %s --head %s",
 			q.Sweep, q.Base, q.Head)
 	case review.MissingReview:
-		return fmt.Sprintf("- Review: labdrian review bind --base %s --head %s, then 'labdrian review record' the reply of the reviewer and 'labdrian review verify' it", q.Base, q.Head)
+		return fmt.Sprintf("- Review: "+brand.Name+" review bind --base %s --head %s, then '"+brand.Name+" review record' the reply of the reviewer and '"+brand.Name+" review verify' it", q.Base, q.Head)
 	}
 	return fmt.Sprintf("- %v", need.Err)
 }

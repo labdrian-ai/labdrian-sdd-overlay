@@ -16,6 +16,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/capability"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
@@ -44,7 +45,7 @@ const goalDigestRunes = 12
 
 // truncationMarker ends a context that had to be cut to MaxContextBytes. It
 // starts on a line of its own and is ASCII, so it can never be cut itself.
-var truncationMarker = "\n[labdrian: projected context truncated at " + strconv.Itoa(MaxContextBytes) + " bytes]"
+var truncationMarker = "\n[" + brand.Name + ": projected context truncated at " + strconv.Itoa(MaxContextBytes) + " bytes]"
 
 // AfterUnbind completes the note of a closed workflow with what the caller's
 // removal of the binding did, and returns the result; any other result is
@@ -67,7 +68,7 @@ func (r ProjectionResult) AfterUnbind(removed bool, err error) ProjectionResult 
 		r.Context = r.closedNote + " This repository's binding to it had already changed, so it was left alone."
 	case err != nil:
 		r.Context = r.closedNote + " Removing this repository's binding to it failed" + detailIn(err.Error()) +
-			", so it is still bound and this note repeats on every prompt until it is removed: run 'labdrian workflow unbind'."
+			", so it is still bound and this note repeats on every prompt until it is removed: run '" + brand.Name + " workflow unbind'."
 	case removed:
 		r.Context = r.closedNote + " This repository's binding to it was removed."
 	default:
@@ -82,7 +83,7 @@ func (r ProjectionResult) AfterUnbind(removed bool, err error) ProjectionResult 
 // repository is bound, so it cannot project anything, and it says so instead of
 // staying silent. The error text is sanitized and bounded like every detail.
 func StoreWarning(err error) string {
-	return "labdrian: the workflow binding store could not be read" + detailIn(err.Error()) +
+	return brand.Name + ": the workflow binding store could not be read" + detailIn(err.Error()) +
 		"; no workflow is projected, and if this repository is bound its workflow is not being followed in this session."
 }
 
@@ -117,7 +118,7 @@ const (
 // nothing projected, or a tool call that went ahead unchecked. An occasion nobody
 // named gets wording that claims neither.
 func PanicWarning(occasion Occasion, recovered any) string {
-	head := "labdrian: the projection hook hit an internal error (" + PanicText(recovered) + "); "
+	head := brand.Name + ": the projection hook hit an internal error (" + PanicText(recovered) + "); "
 	switch occasion {
 	case OccasionPrompt:
 		return head + "nothing was projected this time and the prompt was not affected."
@@ -131,9 +132,9 @@ func PanicWarning(occasion Occasion, recovered any) string {
 // --- warnings and the closed note -------------------------------------------
 
 func bindingWarning(l Loaded) string {
-	return "labdrian: this repository's workflow binding is " + sanitizeLine(string(l.Classification)) + detailIn(l.Detail) +
-		"; no workflow is projected. Run 'labdrian workflow binding' to inspect it. " +
-		"'labdrian workflow unbind' refuses to touch a binding file that is not usable, so fix or move that file by hand."
+	return brand.Name + ": this repository's workflow binding is " + sanitizeLine(string(l.Classification)) + detailIn(l.Detail) +
+		"; no workflow is projected. Run '" + brand.Name + " workflow binding' to inspect it. " +
+		"'" + brand.Name + " workflow unbind' refuses to touch a binding file that is not usable, so fix or move that file by hand."
 }
 
 // workflowRef names the bound workflow in a message.
@@ -144,8 +145,8 @@ func workflowRef(b Binding) string {
 // inspectAdvice tells the user how to look at a bound workflow and how to stop
 // following it.
 func inspectAdvice(b Binding) string {
-	return "Run 'labdrian workflow status --project " + sanitizeLine(b.ProjectID) + " --workflow " + sanitizeLine(b.WorkflowID) +
-		"' to inspect it, or 'labdrian workflow unbind' to stop following it."
+	return "Run '" + brand.Name + " workflow status --project " + sanitizeLine(b.ProjectID) + " --workflow " + sanitizeLine(b.WorkflowID) +
+		"' to inspect it, or '" + brand.Name + " workflow unbind' to stop following it."
 }
 
 func workflowWarning(b Binding, w *workflow.Loaded) string {
@@ -163,11 +164,11 @@ func workflowWarning(b Binding, w *workflow.Loaded) string {
 	default:
 		problem = "is in an unrecognized state (" + sanitizeLine(string(w.Classification)) + ")" + detailIn(w.Detail)
 	}
-	return "labdrian: " + workflowRef(b) + ", which this repository is bound to, " + problem + "; nothing is projected. " + inspectAdvice(b)
+	return brand.Name + ": " + workflowRef(b) + ", which this repository is bound to, " + problem + "; nothing is projected. " + inspectAdvice(b)
 }
 
 func statusWarning(b Binding, status workflow.Status) string {
-	return "labdrian: " + workflowRef(b) + ", which this repository is bound to, has an unrecognized status " +
+	return brand.Name + ": " + workflowRef(b) + ", which this repository is bound to, has an unrecognized status " +
 		strconv.Quote(sanitizeLine(string(status))) + "; nothing is projected. " + inspectAdvice(b)
 }
 
@@ -179,7 +180,7 @@ func closedNote(b Binding, s workflow.State) string {
 	if s.CloseOutcome == workflow.OutcomeCompleted || s.CloseOutcome == workflow.OutcomeAbandoned {
 		outcome = " (" + string(s.CloseOutcome) + ")"
 	}
-	return "labdrian workflow projection: " + workflowRef(b) + " is closed" + outcome + ". No workflow is projected."
+	return brand.Name + " workflow projection: " + workflowRef(b) + " is closed" + outcome + ". No workflow is projected."
 }
 
 // detailIn renders an explanation as " (text)", or nothing when there is none.
@@ -203,18 +204,18 @@ func buildContext(b Binding, w workflow.Loaded) string {
 	flags := "--project " + project + " --workflow " + wf
 
 	lines := []string{
-		"labdrian workflow projection: this repository follows the workflow below. Its state is read from the workflow log on disk, not from this session.",
+		brand.Name + " workflow projection: this repository follows the workflow below. Its state is read from the workflow log on disk, not from this session.",
 		"workflow: " + wf + " (project: " + project + ")",
 		"profile: " + orElse(sanitizeLine(state.Profile), blankField),
 	}
 
 	switch state.Status {
 	case workflow.StatusCreated:
-		lines = append(lines, "status: created (not started yet: run 'labdrian workflow start "+flags+"' before recording stages)")
+		lines = append(lines, "status: created (not started yet: run '"+brand.Name+" workflow start "+flags+"' before recording stages)")
 	case workflow.StatusPaused:
 		lines = append(lines,
 			"status: paused",
-			"PAUSED: this workflow is paused, so do not advance it (record no stage, run no verify) until it is resumed with: labdrian workflow resume "+flags)
+			"PAUSED: this workflow is paused, so do not advance it (record no stage, run no verify) until it is resumed with: "+brand.Name+" workflow resume "+flags)
 	default:
 		lines = append(lines, "status: "+string(state.Status))
 	}
@@ -230,9 +231,9 @@ func buildContext(b Binding, w workflow.Loaded) string {
 
 	lines = append(lines, memoryPlanLines(state, b.ProjectID)...)
 	lines = append(lines, capabilityLine())
-	lines = append(lines, "progress commands: labdrian workflow stage "+flags+" --stage <name>; "+
-		"labdrian workflow verify "+flags+" --goal <goal file>; "+
-		"labdrian workflow close "+flags+" --outcome completed|abandoned")
+	lines = append(lines, "progress commands: "+brand.Name+" workflow stage "+flags+" --stage <name>; "+
+		brand.Name+" workflow verify "+flags+" --goal <goal file>; "+
+		brand.Name+" workflow close "+flags+" --outcome completed|abandoned")
 
 	if unavailable := unavailableDependencies(w.Events); len(unavailable) > 0 {
 		lines = append(lines, "unavailable dependencies at the last recorded event: "+strings.Join(unavailable, ", "))
@@ -311,7 +312,7 @@ func memoryPlanLines(state workflow.State, projectID string) []string {
 // adds no rule: M4 and M5 enforce what it says. A probe (C23 M8) adds one line after the sources
 // line for each source of the plan it found unavailable; with a nil probe the block has none.
 func InstructionsBlock(b Binding, state workflow.State, engramName func(identity string) string, probe SourceProber) string {
-	head := "labdrian memory instructions (workflow " + sanitizeLine(b.WorkflowID)
+	head := brand.Name + " memory instructions (workflow " + sanitizeLine(b.WorkflowID)
 	plan, err := resolvePlan(state, b.ProjectID)
 	if err != nil {
 		return head + "): not available: the memory plan could not be computed" + detailIn(err.Error()) + "."

@@ -28,8 +28,8 @@ cmd_tui() {
 }
 
 cmd_install_alias() {
-  local name="${1:-labdrian}"
+  local name="${1:-$BRAND_NAME}"
   mkdir -p "$HOME/.local/bin"
-  ln -sf "$OVERLAY_DIR/bin/labdrian-overlay" "$HOME/.local/bin/$name"
+  ln -sf "$OVERLAY_DIR/bin/$BRAND_SCRIPT_NAME" "$HOME/.local/bin/$name"
   echo "Linked '$name' -> overlay. Run '$name tui' (needs ~/.local/bin on PATH)."
 }

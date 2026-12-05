@@ -3,6 +3,8 @@ package capability
 import (
 	"fmt"
 	"strings"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // declarations is the one table of what each runtime declares, listed in
@@ -22,8 +24,8 @@ var declarations = []Declaration{
 		Target: TargetClaude,
 		Claims: []Claim{
 			supported(Installation,
-				"Install, update, uninstall, and status of the overlay's lifecycle hook families in Claude Code settings.json, among them the Stop hook that asks for each thing the first commit with unfinished review steps misses, once per session and commit, and the builder guard on the Agent tool that denies a launch without a unit of a work spec (a speed bump), and the removal of the keys older installs wrote (\"agent\": \"foreman\", \"outputStyle\": \"labdrian\"). Install and update report restart_required.",
-				"cmd:TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian",
+				"Install, update, uninstall, and status of the overlay's lifecycle hook families in Claude Code settings.json, among them the Stop hook that asks for each thing the first commit with unfinished review steps misses, once per session and commit, and the builder guard on the Agent tool that denies a launch without a unit of a work spec (a speed bump), and the removal of the keys older installs wrote (\"agent\": \"foreman\", \"outputStyle\": \""+brand.OutputStyleName+"\"). Install and update report restart_required.",
+				"cmd:TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIs"+brand.TitleName,
 				"runtime:TestClaudeInstallWritesLifecycleHooksAndReportsSupportedStatus",
 				"runtime:TestClaudeInstallWritesTheBuilderGuard",
 				"runtime:TestClaudeInstallWritesTheReviewStopHook",
@@ -35,7 +37,7 @@ var declarations = []Declaration{
 				"runtime:TestClaudeStatusRequiresFullLifecycleState",
 				"runtime:TestClaudeUninstallRemovesOwnedHooksAndReturnsUnhealthyStatus",
 				"runtime:TestClaudeUninstallRemovesTheBuilderGuardAndKeepsForeignAgentEntries",
-				"runtime:TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian",
+				"runtime:TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIs"+brand.TitleName,
 				"runtime:TestClaudeUninstallRemovesTheReviewStopHookAndKeepsForeignStopEntries",
 				"runtime:TestClaudeUpdateRefreshesLifecycleAndKeepsSupportedStatus",
 				"status:TestTheBuilderGuardNamesWhatIsMissingOrDriftedAndTheLimitOfAGuard",
@@ -113,7 +115,7 @@ var declarations = []Declaration{
 				"settings/settingsfile:TestInstall_AddsTheProjectionFamily",
 			),
 			partial(Skills,
-				"Project tier: skills install and adopt write .claude/skills, replacing only files they own by hash; project-register, revise, and retire manage agent-written skills; locks serialize writers. Global tier: skills add needs an approval record; labdrian apply deploys global skills, not the engine, tested only on a fixture overlay and a sandbox home, never the real skills. Unused-skill detection is report-only and covers the project tier only. No test observes a session loading a skill.",
+				"Project tier: skills install and adopt write .claude/skills, replacing only files they own by hash; project-register, revise, and retire manage agent-written skills; locks serialize writers. Global tier: skills add needs an approval record; "+brand.Name+" apply deploys global skills, not the engine, tested only on a fixture overlay and a sandbox home, never the real skills. Unused-skill detection is report-only and covers the project tier only. No test observes a session loading a skill.",
 				"cmd:TestAdoptTakesOwnershipOfAnExistingInstallAndThenInstallLeavesItBe",
 				"cmd:TestProjectRegisterTellsEachPathThenTheDigestAndTheRevision",
 				"installer:TestApply_AgentsLandInNativeAgentDirs",

@@ -1038,8 +1038,8 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     Besides the hooks of ~/.claude/settings.json, the Claude adapter keeps the owner's rules
     (`instructions/owner-rules.md`) in `<claude root>/CLAUDE.md` (~/.claude/CLAUDE.md), between the lines
     `<!-- labdrian:owner-rules -->` and `<!-- /labdrian:owner-rules -->`. The rules are read from the overlay checkout
-    in `LABDRIAN_OVERLAY_DIR`, else the nearest one above the working directory. `install` and `update` append the block
-    after one blank line when it is absent (a missing file is created with the block alone) and replace it in place when
+    in `TRYSM_OVERLAY_DIR`, or its alias `LABDRIAN_OVERLAY_DIR` (the first wins when both are set), else the nearest one
+    above the working directory. `install` and `update` append the block after one blank line when it is absent (a missing file is created with the block alone) and replace it in place when
     it is there; every byte outside the two lines stays as it was, the `gentle-ai:` blocks and `user:memorycard-store`
     included; the file keeps its line ending (CRLF too) and a missing final newline. `uninstall` removes the block and
     the blank line `install` put before it, so an untouched file is given back byte for byte (a file `install` created

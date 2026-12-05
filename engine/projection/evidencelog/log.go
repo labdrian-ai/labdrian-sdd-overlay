@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/filelock"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/statestore"
@@ -88,7 +89,7 @@ func (l Log) Append(rec projection.ReadRecord) error {
 	if err != nil {
 		return fmt.Errorf("memory-read evidence: encode: %w", err)
 	}
-	dirParts := []string{l.stateHome, "labdrian", "workflows", ev.ProjectID}
+	dirParts := []string{l.stateHome, brand.StateNamespace, "workflows", ev.ProjectID}
 	if err := statestore.EnsureDirs(dirParts); err != nil {
 		return fmt.Errorf("memory-read evidence: %w", err)
 	}

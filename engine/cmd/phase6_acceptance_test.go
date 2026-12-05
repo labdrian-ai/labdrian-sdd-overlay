@@ -754,7 +754,9 @@ func TestPhase6Acceptance_OverlayNeverReferencesWorkflowState(t *testing.T) {
 	overlay := phase6OverlayPath(t)
 	lines := strings.Split(overlaytest.ScriptTextOf(t, overlay), "\n")
 
-	forbidden := []string{"labdrian/workflows", "XDG_STATE_HOME"}
+	// The script spells the product's directory under the state home only as BRAND_STATE_NAMESPACE
+	// (bin/lib/brand.sh), so that name is what a path to the workflows is built from.
+	forbidden := []string{"BRAND_STATE_NAMESPACE", "XDG_STATE_HOME"}
 	for _, fn := range []string{"cmd_apply", "cmd_self_update", "cmd_update", "cmd_restore"} {
 		body := phase6StaticFunctionBody(t, lines, fn)
 		for _, needle := range forbidden {

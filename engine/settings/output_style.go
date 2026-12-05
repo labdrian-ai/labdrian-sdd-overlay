@@ -1,6 +1,10 @@
 package settings
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+)
 
 // OutputStyleKey is the top-level settings key that names the output style of a Claude Code session,
 // and OutputStyleName is the one value the overlay owns: the labdrian style that output-styles/labdrian.md
@@ -9,7 +13,7 @@ import "fmt"
 // alone, Remove keeps it, and status reports the conflict (L57).
 const (
 	OutputStyleKey  = "outputStyle"
-	OutputStyleName = "labdrian"
+	OutputStyleName = brand.OutputStyleName
 )
 
 // outputStyleKey is the key as the shared ownership rules (ownedKey) read it.
@@ -37,7 +41,7 @@ func OutputStyleValueJSON(root map[string]interface{}) string { return outputSty
 // ForeignOutputStyleNotice is the sentence an install says when the key at location (the settings file)
 // holds the foreign value valueJSON: it was left as it is, so the labdrian output style was not enabled.
 func ForeignOutputStyleNotice(location, valueJSON string) string {
-	return fmt.Sprintf("%s holds \"%s\": %s; it was left as it is, so the labdrian output style was not enabled (set it to %q or remove the key, then run install-hooks again)",
+	return fmt.Sprintf("%s holds \"%s\": %s; it was left as it is, so the "+OutputStyleName+" output style was not enabled (set it to %q or remove the key, then run install-hooks again)",
 		location, OutputStyleKey, valueJSON, OutputStyleName)
 }
 

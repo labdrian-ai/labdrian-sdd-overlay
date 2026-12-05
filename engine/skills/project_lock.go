@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/pathguard"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/sha256hex"
 )
@@ -17,13 +18,13 @@ import (
 // project-tier procedural skill (decision (g),
 // openspec/changes/procedural-memory-lifecycle/proposal.md:140). It never
 // varies per skill, per project, or per agent.
-const ProceduralAuthor = "labdrian-overlay procedural"
+const ProceduralAuthor = brand.ProceduralAuthor
 
 // ProjectLockRelPath is the overlay-owned lock file path, relative to a
 // project root (decision (b),
 // openspec/changes/procedural-memory-lifecycle/design.md:167). It is never
 // skills-lock.json.
-const ProjectLockRelPath = ".labdrian/procedural-skills.lock.json"
+const ProjectLockRelPath = brand.ProjectDirName + "/procedural-skills.lock.json"
 
 // ProjectLock is the top-level shape of the project-tier lock file.
 //

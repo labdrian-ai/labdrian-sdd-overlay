@@ -20,6 +20,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/contract"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings"
 )
@@ -166,7 +167,7 @@ func referencing(binaryPath, identity string) string {
 // Words that more than one check says.
 const (
 	// remediation is the upgrade path of every family a later version added to the install.
-	remediation = "run 'labdrian uninstall-hooks' then 'labdrian install-hooks'"
+	remediation = "run '" + brand.Name + " uninstall-hooks' then '" + brand.Name + " install-hooks'"
 	// restartNote says that Claude Code loads its hooks when it starts.
 	restartNote = "restart Claude Code to load hook changes"
 	// speedBump is what even an installed guard is: it is matched on text and does not stop a
@@ -434,10 +435,10 @@ func checkCodegraphPromptHook(s loadedSettings, binaryPath string) Check {
 	}
 	switch settings.CodegraphPrompt(s.root) {
 	case settings.CodegraphPromptWrapped:
-		return Check{Label: label, Level: OK, Note: "wrapped by labdrian: task notifications do not reach codegraph"}
+		return Check{Label: label, Level: OK, Note: "wrapped by " + brand.Name + ": task notifications do not reach codegraph"}
 	case settings.CodegraphPromptBare:
 		return Check{Label: label, Level: Warn,
-			Note: `the bare "codegraph prompt-hook" entry is back (a codegraph reinstall rewrites it), so codegraph explores every task notification; run 'labdrian install-hooks'; ` + restartNote}
+			Note: `the bare "codegraph prompt-hook" entry is back (a codegraph reinstall rewrites it), so codegraph explores every task notification; run '` + brand.Name + ` install-hooks'; ` + restartNote}
 	}
 	return Check{Label: label, Level: OK, Note: "no codegraph entry, nothing to wrap"}
 }
@@ -496,5 +497,5 @@ func checkRegistry(path string, files FileReader, blocks []ScopedBlock) Check {
 		return Check{Label: label, Level: OK, Note: "scoped block present"}
 	}
 	return Check{Label: label, Level: Warn,
-		Note: fmt.Sprintf("present but scoped block(s) missing: %s (run 'labdrian install-hooks' or propagate)", strings.Join(missing, ", "))}
+		Note: fmt.Sprintf("present but scoped block(s) missing: %s (run '"+brand.Name+" install-hooks' or propagate)", strings.Join(missing, ", "))}
 }

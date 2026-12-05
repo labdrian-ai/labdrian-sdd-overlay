@@ -226,7 +226,7 @@ func TestOverlayOwnerRulesFailsOnAMissingFileAndOnARelativeCheckout(t *testing.T
 	if _, err := (engineRuntime.OverlayOwnerRules{OverlayDir: t.TempDir()}).OwnerRules(); err == nil || !strings.Contains(err.Error(), "owner rules") {
 		t.Errorf("a checkout without the file: error = %v", err)
 	}
-	if _, err := (engineRuntime.OverlayOwnerRules{OverlayDir: "relative/dir"}).OwnerRules(); err == nil || !strings.Contains(err.Error(), core.LabdrianOverlayDirVariable) {
+	if _, err := (engineRuntime.OverlayOwnerRules{OverlayDir: "relative/dir"}).OwnerRules(); err == nil || !strings.Contains(err.Error(), core.OverlayDirVariable) {
 		t.Errorf("a relative checkout: error = %v", err)
 	}
 }

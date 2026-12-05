@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "f34f43adab26245db6c57af3b5185bf40272a919",
+    "head": "c8c039153a4422451b5252cda3880fb82a4e53f9",
+    "diff_sha256": "2727cafec66721e1ef95df64d82cdc7f63b1d7e0e981c7a2c3d889e1ab9fbebb",
+    "paths": [
+      "engine/brand/brand.go",
+      "engine/capability/declarations.go",
+      "engine/cmd/output_style_files_test.go",
+      "engine/cmd/phase6_acceptance_test.go",
+      "engine/runtime/claude_output_style_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "f34f43adab26245db6c57af3b5185bf40272a919",
+      "head": "c8c039153a4422451b5252cda3880fb82a4e53f9",
+      "diff_sha256": "2727cafec66721e1ef95df64d82cdc7f63b1d7e0e981c7a2c3d889e1ab9fbebb"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/brand/brand.go",
+        "engine/capability/declarations.go",
+        "engine/cmd/output_style_files_test.go",
+        "engine/cmd/phase6_acceptance_test.go",
+        "engine/runtime/claude_output_style_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/cmd/phase6_acceptance_test.go:757-759",
+        "severity": "SUGGESTION",
+        "claim": "The replacement needle covers a workflow state path only when it is written with BRAND_STATE_NAMESPACE (or XDG_STATE_HOME). bin/lib/brand.sh also defines BRAND_NAME with the same value, \"labdrian\", and the modules use it widely. A later line in cmd_restore such as rm -rf \"$HOME/.local/state/$BRAND_NAME/workflows\" would therefore pass this test and also pass the brand scan, because it spells no literal, leaving a verb that destroys workflow state undetected. The new comment says the script spells the state directory only as BRAND_STATE_NAMESPACE, but no test enforces that. The base needle missed this spelling too, so this is a remaining gap in the fix and not a regression against the base. None of the four verbs builds such a path today. Also forbidding \".local/state\" in those bodies would close this form.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/phase6_acceptance_test.go:759-765 (forbidden holds only BRAND_STATE_NAMESPACE and XDG_STATE_HOME, matched with strings.Contains)",
+          "bin/lib/brand.sh:13 (BRAND_NAME=\"labdrian\")",
+          "bin/lib/brand.sh:19 (BRAND_STATE_NAMESPACE=\"labdrian\")",
+          "engine/architecture_brand_test.go:28 and 51-64 (the scan flags only literal labdrian or trysm spellings, so $BRAND_NAME is not flagged)",
+          "engine/architecture_brand_test.go:144-151 (checks the values in brand.sh, not which variable builds a state path)"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff: it adds brand.TitleName, builds two evidence ids from it, renames two tests back to the ...WhenItIsLabdrian suffix, and replaces one needle in the phase 6 static test.",
+      "Evidence ids: the concatenations at engine/capability/declarations.go:28 and :40 give cmd:TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian and runtime:TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian. Matching test functions exist at engine/cmd/output_style_files_test.go:10 and engine/runtime/claude_output_style_test.go:13. TestDeclaredEvidenceExists (engine/capabilitytest/evidence_test.go:177) checks the evaluated strings. The pre-refactor spelling of the ids was taken from the brief; git history was not read.",
+      "A search of the worktree for the old and new test suffixes and for TitleName found no stale reference to ...WhenItIsOurs for these two tests in declarations, docs or other consumers.",
+      "String literals: the changed declarations.go lines contain no labdrian or trysm literal. TitleName is defined inside engine/brand, which the scan in engine/architecture_brand_test.go:74 skips. engine/brand/brand.go still has no import.",
+      "engine/cmd/phase8_acceptance_test.go:1489-1512 checks only the imports of declarations.go (no exec or net), and this change adds none.",
+      "Phase 6 static test: the module order in bin/labdrian-overlay:24-51 and the function boundaries in apply.sh, self_update.sh, release_report.sh and restore.sh were checked. BRAND_STATE_NAMESPACE occurs only at bin/lib/brand.sh:19 and bin/lib/usage.sh:521, neither inside the four extracted bodies, so the new needle gives no false positive from the searched text.",
+      "Risk line (contracts others consume): the only externally printed contract the diff changes is the two evidence ids of runtime capabilities; no new secrets, permissions, path handling, exec or network use.",
+      "No test or command was run; the review is read-only and static."
+    ]
+  }
+}

@@ -143,7 +143,7 @@ cmd_sync_check() {
     echo "VERDICT:$t:UPSTREAM_CHANGED=$upstream_changed OVERLAY_NOT_DEPLOYED=$overlay_not_deployed REPO_BEHIND_ORIGIN=$repo_behind_origin REPO_BEHIND_RELEASE=$repo_behind_release RECORDED_VERSION=$recorded_version DIGEST_MATCH=$digest_match"
 
     if [[ "$upstream_changed" -gt 0 ]]; then
-      echo "ACTION:$t: gentle-ai sync detected: run 'labdrian capture --target $t' then 'labdrian apply' to re-merge your customizations"
+      echo "ACTION:$t: gentle-ai sync detected: run '$BRAND_NAME capture --target $t' then '$BRAND_NAME apply' to re-merge your customizations"
     elif [[ "$overlay_not_deployed" -gt 0 ]]; then
       # R-007: name the release `apply` would bring only when there IS a
       # recorded version that has gone stale (digest_match=no) -- a
@@ -151,9 +151,9 @@ cmd_sync_check() {
       # fabricated version, and the pre-first-tag bootstrap (no real
       # version to name yet) is never papered over either.
       if [[ "$digest_match" == "no" && "$release_version" != "untagged" ]]; then
-        echo "ACTION:$t: run 'labdrian apply --target $t' (release $release_version available)"
+        echo "ACTION:$t: run '$BRAND_NAME apply --target $t' (release $release_version available)"
       else
-        echo "ACTION:$t: run 'labdrian apply --target $t'"
+        echo "ACTION:$t: run '$BRAND_NAME apply --target $t'"
       fi
     elif [[ "$repo_behind_origin" != "NA" && "$repo_behind_origin" -gt 0 ]]; then
       echo "ACTION:$t: run 'git pull' to update your local clone (behind origin/main by $repo_behind_origin commit(s))"

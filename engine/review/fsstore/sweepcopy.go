@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/filelock"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/statestore"
@@ -40,7 +41,7 @@ func NewCopies(stateHome string) (Copies, error) {
 // directory is the state home followed by the components of the directory of the repository.
 func (c Copies) directory(repo app.Repository) []string {
 	sum := sha256.Sum256([]byte(repo.Main))
-	return []string{c.home, "labdrian", "review-sweep", hex.EncodeToString(sum[:])[:16]}
+	return []string{c.home, brand.StateNamespace, "review-sweep", hex.EncodeToString(sum[:])[:16]}
 }
 
 // Lock takes the lock of the sweep of the repository without waiting: flock(2) on the file lock, which stays where it is

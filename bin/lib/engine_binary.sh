@@ -17,7 +17,7 @@
 # It names 'doctor --fix' as the remedy, not 'install-hooks': the repair the
 # reader wants here is the engine binary, not a rewrite of settings.json.
 engine_stale_diagnosis() {
-  printf '%s' "engine binary at $ENGINE_BINARY is STALE — older than the engine source at $ENGINE_SRC, so it may not understand the flags and subcommands this overlay passes it. If a command fails with an unknown flag or unknown subcommand error from the engine, that is this staleness, not an overlay bug. Rebuild it with 'labdrian doctor --fix'."
+  printf '%s' "engine binary at $ENGINE_BINARY is STALE — older than the engine source at $ENGINE_SRC, so it may not understand the flags and subcommands this overlay passes it. If a command fails with an unknown flag or unknown subcommand error from the engine, that is this staleness, not an overlay bug. Rebuild it with '$BRAND_NAME doctor --fix'."
 }
 
 # engine_binary_is_stale answers whether any Go source under $ENGINE_SRC is
@@ -99,7 +99,7 @@ ensure_engine_binary() {
 
   engine_binary_is_stale || return 0
 
-  local stale_warning="the engine binary at $ENGINE_BINARY is OLDER than the engine source at $ENGINE_SRC, so it may not understand the flags and subcommands this overlay passes it. If a command below fails with an unknown flag or unknown subcommand error from the engine, that is this staleness, not an overlay bug. Fix it with 'labdrian install-hooks', or by installing a Go toolchain so the overlay can rebuild the engine itself."
+  local stale_warning="the engine binary at $ENGINE_BINARY is OLDER than the engine source at $ENGINE_SRC, so it may not understand the flags and subcommands this overlay passes it. If a command below fails with an unknown flag or unknown subcommand error from the engine, that is this staleness, not an overlay bug. Fix it with '$BRAND_NAME install-hooks', or by installing a Go toolchain so the overlay can rebuild the engine itself."
 
   if ! command -v go >/dev/null 2>&1; then
     warn "Engine binary is stale and go is not installed: $stale_warning"

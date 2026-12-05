@@ -13,7 +13,7 @@ import (
 // os.Environ, or os.Getenv/os.LookupEnv, whatever it is given (a literal, a named constant of the
 // package, or anything else), is a place that decides what the configuration of a run is. The
 // composition root reads it once and hands the adapters a Config and their options (HOME,
-// LABDRIAN_OVERLAY_DIR, STATE_DIR); a read in the package is a second place. There is no
+// TRYSM_OVERLAY_DIR, STATE_DIR); a read in the package is a second place. There is no
 // exception.
 func TestAdaptersReadNoEnvironment(t *testing.T) {
 	fset := token.NewFileSet()

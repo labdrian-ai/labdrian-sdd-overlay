@@ -79,8 +79,8 @@ func TestInstallHooksSummariesNameEveryFamilyWithoutCounting(t *testing.T) {
 	sections := map[string]string{
 		"README install-hooks":    docSection(t, string(readme), "overlay install-hooks\n", "overlay uninstall-hooks\n"),
 		"README uninstall-hooks":  docSection(t, string(readme), "overlay uninstall-hooks\n", "overlay status-hooks\n"),
-		"install-hooks summary":   docSection(t, overlay, `echo "install-hooks complete."`, "Run 'labdrian doctor'"),
-		"uninstall-hooks summary": docSection(t, overlay, `echo "uninstall-hooks complete."`, "Run 'labdrian doctor'"),
+		"install-hooks summary":   docSection(t, overlay, `echo "install-hooks complete."`, "Run '$BRAND_NAME doctor'"),
+		"uninstall-hooks summary": docSection(t, overlay, `echo "uninstall-hooks complete."`, "Run '$BRAND_NAME doctor'"),
 	}
 	for name, text := range sections {
 		for _, stale := range []string{"three hook families", "five entries", "five hook entries", "two pairs + SessionEnd"} {

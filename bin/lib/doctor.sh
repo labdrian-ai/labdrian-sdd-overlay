@@ -24,7 +24,7 @@
 # finishes.
 doctor_report_engine_binary() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    echo "WARN  engine binary not found at $ENGINE_BINARY — nothing the overlay hands to the engine can run. Rebuild it with 'labdrian doctor --fix' (or 'labdrian install-hooks', which also rewires ~/.claude/settings.json)."
+    echo "WARN  engine binary not found at $ENGINE_BINARY — nothing the overlay hands to the engine can run. Rebuild it with '$BRAND_NAME doctor --fix' (or '$BRAND_NAME install-hooks', which also rewires ~/.claude/settings.json)."
   elif engine_binary_is_stale; then
     echo "WARN  $(engine_stale_diagnosis)"
   else
@@ -53,7 +53,7 @@ doctor_report_registry() {
   [[ -f "$OVERLAY_DIR/.atl/skill-registry.md" ]] && dir="$OVERLAY_DIR"
 
   if [[ ! -x "$ENGINE_BINARY" ]]; then
-    echo "WARN  registry not checked: the engine judges it and its binary is not at $ENGINE_BINARY. Rebuild it with 'labdrian doctor --fix'."
+    echo "WARN  registry not checked: the engine judges it and its binary is not at $ENGINE_BINARY. Rebuild it with '$BRAND_NAME doctor --fix'."
     return 0
   fi
 
@@ -69,14 +69,14 @@ doctor_report_registry() {
   case "$rc" in
     0 | 1 | 2) ;;
     *)
-      echo "FAIL  registry not checked: the engine at $ENGINE_BINARY ended with code $rc on 'status --only registry'; only 0 (ok), 2 (a warning) and 1 (a failure) are answers. Rebuild it with 'labdrian doctor --fix'."
+      echo "FAIL  registry not checked: the engine at $ENGINE_BINARY ended with code $rc on 'status --only registry'; only 0 (ok), 2 (a warning) and 1 (a failure) are answers. Rebuild it with '$BRAND_NAME doctor --fix'."
       return 1
       ;;
   esac
   # One line, "[LEVEL] registry: ...": an engine older than this script ignores
   # --only and prints its whole report, and then none of it is an answer.
   if [[ "$report" != "["*"] registry: "* || "$report" == *$'\n'* ]]; then
-    echo "WARN  registry not checked: the engine at $ENGINE_BINARY did not answer 'status --only registry' (is it older than this overlay?). Rebuild it with 'labdrian doctor --fix'."
+    echo "WARN  registry not checked: the engine at $ENGINE_BINARY did not answer 'status --only registry' (is it older than this overlay?). Rebuild it with '$BRAND_NAME doctor --fix'."
     return 0
   fi
   local line="${report#*] }"
@@ -110,7 +110,7 @@ doctor_fix_engine_binary() {
   fi
 
   if ! command -v go >/dev/null 2>&1; then
-    echo "COULD NOT REPAIR the $reason engine binary at $ENGINE_BINARY: go is not on PATH. Install a Go toolchain, then run 'labdrian doctor --fix' again."
+    echo "COULD NOT REPAIR the $reason engine binary at $ENGINE_BINARY: go is not on PATH. Install a Go toolchain, then run '$BRAND_NAME doctor --fix' again."
     return 0
   fi
   if [[ ! -d "$ENGINE_SRC" ]]; then
@@ -156,19 +156,19 @@ cmd_doctor() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --fix) fix=1 ;;
-      *) die "Unknown option: $1. Usage: labdrian doctor [--fix]" ;;
+      *) die "Unknown option: $1. Usage: $BRAND_NAME doctor [--fix]" ;;
     esac
     shift || true
   done
 
-  echo "labdrian doctor — host-toolchain preflight"
+  echo "$BRAND_NAME doctor — host-toolchain preflight"
   echo ""
 
   # (a) REQUIRED: go on PATH (needed to build the engine binary).
   if command -v go >/dev/null 2>&1; then
     echo "PASS  go on PATH"
   else
-    echo "FAIL  go not found on PATH — required to build the engine binary (run 'labdrian install-hooks')."
+    echo "FAIL  go not found on PATH — required to build the engine binary (run '$BRAND_NAME install-hooks')."
     fail=1
   fi
 
@@ -195,7 +195,7 @@ cmd_doctor() {
     echo "WARN  not found: ${missing_discovery[*]}. Without these tools agents that run"
     echo "      e.g. 'fd ... 2>/dev/null' get empty output (command not found, swallowed)"
     echo "      and may misread it as zero skills — the silent-empty footgun."
-    echo "      Run 'labdrian doctor --fix' to auto-install via Homebrew (if available)."
+    echo "      Run '$BRAND_NAME doctor --fix' to auto-install via Homebrew (if available)."
     echo "      Skill discovery MUST use the registry (.atl/skill-registry.md or engram),"
     echo "      never a bare filesystem scan. An empty result is INCONCLUSIVE, not zero skills."
   fi
@@ -229,7 +229,7 @@ cmd_doctor() {
     if [[ "$dtarget_digest" == "$drecorded_digest" ]]; then
       echo "PASS  $dt: deployed at $drecorded_version, digest matches"
     else
-      echo "WARN  $dt: deployed at $drecorded_version, digest drift detected -- run 'labdrian apply --target $dt'"
+      echo "WARN  $dt: deployed at $drecorded_version, digest drift detected -- run '$BRAND_NAME apply --target $dt'"
     fi
   done
 

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // InstallAdopted: the skill was already in the project, exactly as the source has it,
@@ -60,7 +62,7 @@ func PlanAdopt(in InstallInput) (InstallPlan, []string) {
 				continue
 			}
 			if len(writes) > 0 || len(deletes) > 0 || !sameRecord(*record, desired) {
-				refuse("%s is already installed by skills install and is not current with the source; run `labdrian skills install --project-id %s` to update it (adopt only takes ownership of a directory that is exactly the source)", sk.ID, in.ProjectID)
+				refuse("%s is already installed by skills install and is not current with the source; run `"+brand.Name+" skills install --project-id %s` to update it (adopt only takes ownership of a directory that is exactly the source)", sk.ID, in.ProjectID)
 				continue
 			}
 			plan.Skills = append(plan.Skills, InstallOutcome{ID: sk.ID, Status: InstallUnchanged})
@@ -72,7 +74,7 @@ func PlanAdopt(in InstallInput) (InstallPlan, []string) {
 			continue
 		}
 		if present == 0 {
-			refuse("skill %s is not installed in this project (%s does not exist), so there is nothing to adopt; run `labdrian skills install --project-id %s`", sk.ID, projectTargetDirs(sk.ID), in.ProjectID)
+			refuse("skill %s is not installed in this project (%s does not exist), so there is nothing to adopt; run `"+brand.Name+" skills install --project-id %s`", sk.ID, projectTargetDirs(sk.ID), in.ProjectID)
 			continue
 		}
 		installs = append(installs, desired)
@@ -130,7 +132,7 @@ func checkAdoptable(c *planContext, sk InstallSkill, refusals *[]string) (presen
 		info, err := in.Stat(dirAbs)
 		switch {
 		case err != nil && isAbsent(err):
-			notes = append(notes, fmt.Sprintf("%s is not installed; run `labdrian skills install --project-id %s` to add it", dirRel, in.ProjectID))
+			notes = append(notes, fmt.Sprintf("%s is not installed; run `"+brand.Name+" skills install --project-id %s` to add it", dirRel, in.ProjectID))
 			continue
 		case err != nil:
 			refuse("cannot inspect %s: %v", dirRel, err)

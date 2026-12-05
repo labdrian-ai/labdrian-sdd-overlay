@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 )
 
@@ -111,7 +112,7 @@ func (a ClaudeAdapter) status() core.LifecycleResult {
 	if !owned {
 		return a.result(core.ActionStatus, core.CapabilityPartial,
 			"Claude lifecycle hooks are not fully owned/installed in "+hookPath+
-				"; run 'labdrian uninstall-hooks' then 'labdrian install-hooks'")
+				"; run '"+brand.Name+" uninstall-hooks' then '"+brand.Name+" install-hooks'")
 	}
 
 	message := "Claude lifecycle hooks are installed and owned"

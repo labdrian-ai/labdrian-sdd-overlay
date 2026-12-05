@@ -62,6 +62,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
@@ -169,7 +170,7 @@ type GateResult struct {
 
 // denyFallbackReason is the reason of a denial that somehow has none, so a denial
 // never reaches the model and the user without a word.
-const denyFallbackReason = "labdrian: this tool call was denied by the workflow this repository is bound to."
+const denyFallbackReason = brand.Name + ": this tool call was denied by the workflow this repository is bound to."
 
 // Explanation is what a denial says: its reason, or, for a denial that somehow has
 // none, a fixed sentence. Gate always gives a reason; this is for the caller that
@@ -376,13 +377,13 @@ func proceduralGate(in GateInput, s workflow.State, use skillUse) GateResult {
 		plan, err := resolvePlan(s, b.ProjectID)
 		if err != nil {
 			// The plan is the first thing the gate could not read, so the warning names it.
-			return GateResult{Warning: "labdrian: the memory plan of " + workflowRef(b) + " could not be computed" + detailIn(err.Error()) +
+			return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " could not be computed" + detailIn(err.Error()) +
 				", so this " + use.what() + " was not checked against it."}
 		}
 		if plan.Scope != memoryscope.ScopeNone && slices.Contains(plan.Sources, memoryscope.SourceProceduralSkills) {
 			return GateResult{}
 		}
-		return GateResult{Warning: "labdrian: the procedural skills lock of this repository could not be read" + detailIn(in.Procedural.Unreadable) +
+		return GateResult{Warning: brand.Name + ": the procedural skills lock of this repository could not be read" + detailIn(in.Procedural.Unreadable) +
 			", so whether this " + use.what() + " uses a procedural skill was not checked against the memory plan of " + workflowRef(b) + "."}
 	}
 	id, ok := in.Procedural.match(use)
@@ -426,8 +427,8 @@ func (p ProceduralSkills) match(use skillUse) (string, bool) {
 
 func pausedReason(b Binding, tool string) string {
 	flags := "--project " + sanitizeLine(b.ProjectID) + " --workflow " + sanitizeLine(b.WorkflowID)
-	return "labdrian: " + workflowRef(b) + " is paused, so " + tool + " is denied: a paused workflow is not to be advanced. " +
-		"Resume it with 'labdrian workflow resume " + flags + "', or stop following it with 'labdrian workflow unbind'."
+	return brand.Name + ": " + workflowRef(b) + " is paused, so " + tool + " is denied: a paused workflow is not to be advanced. " +
+		"Resume it with '" + brand.Name + " workflow resume " + flags + "', or stop following it with '" + brand.Name + " workflow unbind'."
 }
 
 // memoryGate checks one memory read against the memory plan of the workflow,
@@ -437,18 +438,18 @@ func memoryGate(in GateInput, s workflow.State, read memoryRead) GateResult {
 	b := in.Binding.Binding
 	plan, err := resolvePlan(s, b.ProjectID)
 	if err != nil {
-		return GateResult{Warning: "labdrian: the memory plan of " + workflowRef(b) + " could not be computed" + detailIn(err.Error()) +
+		return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " could not be computed" + detailIn(err.Error()) +
 			", so this " + read.what + " was not checked against it."}
 	}
 	if plan.Scope == memoryscope.ScopeNone {
-		return GateResult{Deny: true, Reason: "labdrian: " + workflowRef(b) + " (profile " + strconv.Quote(sanitizeLine(s.Profile)) +
+		return GateResult{Deny: true, Reason: brand.Name + ": " + workflowRef(b) + " (profile " + strconv.Quote(sanitizeLine(s.Profile)) +
 			") permits no project in its memory plan (scope none), so every " + read.what + " is denied. " +
-			"Stop following this workflow with 'labdrian workflow unbind' to " + read.unbindTo + "."}
+			"Stop following this workflow with '" + brand.Name + " workflow unbind' to " + read.unbindTo + "."}
 	}
 	if !slices.Contains(plan.Sources, read.source) {
-		return GateResult{Deny: true, Reason: "labdrian: the memory plan of " + workflowRef(b) + " (profile " + strconv.Quote(sanitizeLine(s.Profile)) +
+		return GateResult{Deny: true, Reason: brand.Name + ": the memory plan of " + workflowRef(b) + " (profile " + strconv.Quote(sanitizeLine(s.Profile)) +
 			") does not include source " + strconv.Quote(string(read.source)) + ", so this " + read.what + " is denied. " +
-			"Stop following this workflow with 'labdrian workflow unbind' to " + read.unbindTo + "."}
+			"Stop following this workflow with '" + brand.Name + " workflow unbind' to " + read.unbindTo + "."}
 	}
 	if read.check == checkSourceOnly {
 		return GateResult{}
@@ -456,14 +457,14 @@ func memoryGate(in GateInput, s workflow.State, read memoryRead) GateResult {
 	if s.ProjectIdentity == "" {
 		// A workflow created before C23 M2 recorded no shared identity, so the project
 		// the store names it by is unknown here: an unknown is an allow.
-		return GateResult{Warning: "labdrian: " + workflowRef(b) + " records no project identity (it was created before workflows recorded one), " +
+		return GateResult{Warning: brand.Name + ": " + workflowRef(b) + " records no project identity (it was created before workflows recorded one), " +
 			"so the project of this " + read.what + " was not checked against its memory plan."}
 	}
 	if plan.Filters.ProjectID == "" {
 		// A plan with a scope that names a project always has one; this cannot be
 		// reached through Resolve, and the gate does not deny on what it cannot
 		// explain.
-		return GateResult{Warning: "labdrian: the memory plan of " + workflowRef(b) + " names no project although its scope is " +
+		return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " names no project although its scope is " +
 			strconv.Quote(sanitizeLine(string(plan.Scope))) + ", so this " + read.what + " was not checked against it."}
 	}
 	if read.check == checkEngramProject {
@@ -480,17 +481,17 @@ func longtermProjectGate(b Binding, plan memoryscope.Plan, call ToolCall) GateRe
 	planProject := plan.Filters.ProjectID
 	query := call.query()
 	if !query.Named {
-		return GateResult{Warning: "labdrian: the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of " +
+		return GateResult{Warning: brand.Name + ": the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of " +
 			workflowRef(b) + "."}
 	}
 	given := query.Project
 	if given == "" {
 		// Absent, null, not text, or empty: the query names no project.
-		return GateResult{Deny: true, Reason: "labdrian: this longterm-mem query names no project (the project argument is missing, not a string, or empty), " +
+		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query names no project (the project argument is missing, not a string, or empty), " +
 			"but the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(planProject)) + ". " + queryAdvice(planProject)}
 	}
 	if given != planProject {
-		return GateResult{Deny: true, Reason: "labdrian: this longterm-mem query asks for project " + quoteValue(given) +
+		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query asks for project " + quoteValue(given) +
 			", but the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(planProject)) + ". " + queryAdvice(planProject)}
 	}
 	if plan.Scope == memoryscope.ScopeGoal {
@@ -508,16 +509,16 @@ func longtermGoalGate(b Binding, plan memoryscope.Plan, given string) GateResult
 	if planGoal == "" {
 		// A plan of scope goal always has a goal; this cannot be reached through
 		// Resolve, and the gate does not deny on what it cannot explain.
-		return GateResult{Warning: "labdrian: the memory plan of " + workflowRef(b) + " names no goal although its scope is " +
+		return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " names no goal although its scope is " +
 			strconv.Quote(string(memoryscope.ScopeGoal)) + ", so the goal of this longterm-mem query was not checked against it."}
 	}
 	if given == "" {
 		// Absent, null, not text, or empty: the query names no goal.
-		return GateResult{Deny: true, Reason: "labdrian: this longterm-mem query names no goal (the goal argument is missing, not a string, or empty), " +
+		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query names no goal (the goal argument is missing, not a string, or empty), " +
 			"but the memory plan of " + workflowRef(b) + " permits only goal " + strconv.Quote(sanitizeLine(planGoal)) + ". " + goalAdvice(planProject, planGoal)}
 	}
 	if given != planGoal {
-		return GateResult{Deny: true, Reason: "labdrian: this longterm-mem query asks for goal " + quoteValue(given) +
+		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query asks for goal " + quoteValue(given) +
 			", but the memory plan of " + workflowRef(b) + " permits only goal " + strconv.Quote(sanitizeLine(planGoal)) + ". " + goalAdvice(planProject, planGoal)}
 	}
 	return GateResult{}
@@ -526,7 +527,7 @@ func longtermGoalGate(b Binding, plan memoryscope.Plan, given string) GateResult
 // goalAdvice tells the model and the user how to go on after a query denied for its goal.
 func goalAdvice(planProject, planGoal string) string {
 	return "Query project " + strconv.Quote(sanitizeLine(planProject)) + " with goal " + strconv.Quote(sanitizeLine(planGoal)) +
-		", or stop following this workflow with 'labdrian workflow unbind'."
+		", or stop following this workflow with '" + brand.Name + " workflow unbind'."
 }
 
 // engramProjectGate checks the project an Engram or memorycard mem_search or
@@ -540,30 +541,30 @@ func engramProjectGate(b Binding, what string, engramName func(string) string, i
 		want = engramName(identity)
 	}
 	if want == "" {
-		return GateResult{Warning: "labdrian: the Engram name of the project of " + workflowRef(b) +
+		return GateResult{Warning: brand.Name + ": the Engram name of the project of " + workflowRef(b) +
 			" is not known here, so the project of this " + what + " was not checked against its memory plan."}
 	}
 	read := call.query()
 	if !read.Named {
-		return GateResult{Warning: "labdrian: the input of this " + what + " is not a JSON object, so its project was not checked against the memory plan of " +
+		return GateResult{Warning: brand.Name + ": the input of this " + what + " is not a JSON object, so its project was not checked against the memory plan of " +
 			workflowRef(b) + "."}
 	}
 	permits := "the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(want)) + ". " + engramAdvice(want)
 	switch {
 	case read.AllProjects:
-		return GateResult{Deny: true, Reason: "labdrian: this " + what + " asks for every project (all_projects is true), but " + permits}
+		return GateResult{Deny: true, Reason: brand.Name + ": this " + what + " asks for every project (all_projects is true), but " + permits}
 	case read.Project == "":
 		// Absent, null, not text, or empty: the read names no project.
-		return GateResult{Deny: true, Reason: "labdrian: this " + what + " names no project (the project argument is missing, not a string, or empty), but " + permits}
+		return GateResult{Deny: true, Reason: brand.Name + ": this " + what + " names no project (the project argument is missing, not a string, or empty), but " + permits}
 	case read.Project != want:
-		return GateResult{Deny: true, Reason: "labdrian: this " + what + " asks for project " + quoteValue(read.Project) + ", but " + permits}
+		return GateResult{Deny: true, Reason: brand.Name + ": this " + what + " asks for project " + quoteValue(read.Project) + ", but " + permits}
 	}
 	return GateResult{}
 }
 
 // engramAdvice tells the model and the user how to go on after a denied Engram read.
 func engramAdvice(want string) string {
-	return "Name project " + strconv.Quote(sanitizeLine(want)) + " without all_projects, or stop following this workflow with 'labdrian workflow unbind'."
+	return "Name project " + strconv.Quote(sanitizeLine(want)) + " without all_projects, or stop following this workflow with '" + brand.Name + " workflow unbind'."
 }
 
 // quoteValue renders a value taken from the tool input as a quoted Go string cut
@@ -578,5 +579,5 @@ func quoteValue(s string) string {
 
 // queryAdvice tells the model and the user how to go on after a denied query.
 func queryAdvice(planProject string) string {
-	return "Query project " + strconv.Quote(sanitizeLine(planProject)) + ", or stop following this workflow with 'labdrian workflow unbind'."
+	return "Query project " + strconv.Quote(sanitizeLine(planProject)) + ", or stop following this workflow with '" + brand.Name + " workflow unbind'."
 }
