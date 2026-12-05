@@ -1,5 +1,5 @@
 // Package vaultreg decides where the long-term vault of a project is: the --vault flag, else the environment's
-// LONGTERM_MEM_VAULT, else the project's row in a per-project registry, ~/.labdrian-overlay/vaults.json by default
+// LONGTERM_MEM_VAULT, else the project's row in a per-project registry, ~/.trysm/vaults.json by default
 // (D5). Resolution never falls back to a code-level constant for a specific project: the registry is the single
 // source of truth, and a row deleted from it, the one a machine starts with included, means "not configured"
 // (R-022, R-023), never "guess the old value again".

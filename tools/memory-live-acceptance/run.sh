@@ -136,7 +136,7 @@ if [[ $matched == 0 ]]; then
     fi
     exit 1
 fi
-sidecar=$XDG_STATE_HOME/labdrian/workflows/proj-1/wf-1.memory.jsonl
+sidecar=$XDG_STATE_HOME/trysm/workflows/proj-1/wf-1.memory.jsonl
 if [[ ! -f $sidecar ]] || ! IFS= read -r _ < "$sidecar"; then
     finish 'no Claude memory-read evidence line'
     exit 1

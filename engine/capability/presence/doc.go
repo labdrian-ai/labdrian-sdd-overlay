@@ -32,7 +32,7 @@
 // Where the signals come from:
 //
 //   - memory:engram: <home>/.engram/engram.db, the database Engram keeps by default.
-//   - memory:longterm-mem: <home>/.labdrian-overlay/longterm-mem-registration.json.
+//   - memory:longterm-mem: <home>/.trysm/longterm-mem-registration.json.
 //     The name and the directory are the convention of engine/runtime
 //     (longtermMemRegistrationFile and DefaultLongtermMemStateDir), copied here
 //     because engine/runtime must not be imported by Phase 7 code. A registration

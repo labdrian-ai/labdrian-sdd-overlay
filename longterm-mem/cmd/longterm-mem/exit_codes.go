@@ -23,7 +23,7 @@ const (
 	// wrong", NOT for "nothing you can do about it". This comment used to
 	// say the operator could not fix it by changing configuration, which
 	// contradicted the very next function in this file: vaultExitCode
-	// deliberately routes a corrupt ~/.labdrian-overlay/vaults.json here,
+	// deliberately routes a corrupt ~/.trysm/vaults.json here,
 	// and says so, and that file is configuration the operator owns and
 	// repairs by hand. What actually distinguishes exit 1 is that it is
 	// the residue: every failure that is not one of the individually
@@ -107,7 +107,7 @@ const (
 // seeded, read, parsed, or expanded is a longterm-mem-side failure -- the
 // row may well be sitting right there in the file -- and reporting it as
 // vault_not_configured sends the operator to add an entry that already
-// exists while the real cause (a corrupt ~/.labdrian-overlay/vaults.json)
+// exists while the real cause (a corrupt ~/.trysm/vaults.json)
 // stays invisible. Every one of those is exitInternal.
 func vaultExitCode(err error) int {
 	if errors.Is(err, vaultreg.ErrVaultNotConfigured) {

@@ -102,7 +102,7 @@ func newBindingStore() (projection.BindingStore, error) {
 
 // promptStore keeps, for each session, the SHA-256 of the last block the UserPromptSubmit projection hook added to
 // it (S19), so that the hook adds a block only when it differs from the last one. It is shaped as the review
-// stop-hook's store (review/fsstore.Asked): <state home>/labdrian/projection-prompt/<sha256 of the session>/last,
+// stop-hook's store (review/fsstore.Asked): <state home>/trysm/projection-prompt/<sha256 of the session>/last,
 // the session hashed because it is a name Claude Code gives and not a path, the
 // directories made 0700 and refused when one is a link (statestore.EnsureDirs, CheckDirs), the file opened
 // without following a link (statestore.AppendLine, LastLine). The file is append-only, because

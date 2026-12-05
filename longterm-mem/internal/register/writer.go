@@ -58,11 +58,11 @@ var ErrConflict = runtimes.ErrConflict
 //
 // That recovery used not to survive the packaged uninstall, and it is
 // worth recording why, because the comment half of this defect was fixed
-// a round before its behavioural half. bin/labdrian-overlay's
+// a round before its behavioural half. bin/trysm's
 // `longterm-mem uninstall` treated exit 6 exactly as exit 0 — "this
 // target has nothing of ours left" — cleared the target from its own
 // tracking file, and, once the last tracked target was cleared, deleted
-// the shared binary at ~/.labdrian-overlay/bin/longterm-mem. So on a
+// the shared binary at ~/.trysm/bin/longterm-mem. So on a
 // machine that lost install-state.json, one packaged uninstall left every
 // runtime config still carrying longterm-mem's own MCP entry, pointed at
 // a binary that no longer existed, and removed the only tool that could

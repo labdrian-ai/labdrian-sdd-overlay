@@ -54,12 +54,15 @@ normally need to run `install` by hand after a fresh `overlay apply`.
 The binary is installed at one fixed, documented, persistent path:
 
 ```
-~/.labdrian-overlay/bin/longterm-mem
+~/.trysm/bin/longterm-mem
 ```
 
-(`$STATE_DIR/bin/longterm-mem`, `STATE_DIR` defaults to `~/.labdrian-overlay`
+(`$STATE_DIR/bin/longterm-mem`, `STATE_DIR` defaults to `~/.trysm`
 and is overridable via the `STATE_DIR` environment variable — mainly for
-tests). Once `install` places it there it stays there, invocable, until an
+tests). The directory was `~/.labdrian-overlay`: the overlay moves it on its
+next command and leaves that path linked, and the binary reads and writes the
+former directory while it is the only one there. An MCP entry registered then
+keeps working through the link; `install` writes the new path into it. Once `install` places it there it stays there, invocable, until an
 `uninstall` removes it (R-015).
 
 **`install` end to end**: after the overlay-side build/copy/record/report
@@ -73,7 +76,7 @@ The only planned module-owned
 subcommand that does not exist yet is `vaults` (direct management of
 `vaults.json` seeding); registry seeding is lazy and belongs to the commands that write: the first `sync`
 (without `--dry-run`), `promote`, `promote reconcile` or `index`, or the MCP `promote` tool, that has to find a
-vault makes `~/.labdrian-overlay/vaults.json` with the one row every machine starts with. `status`, `doctor`,
+vault makes `~/.trysm/vaults.json` with the one row every machine starts with. `status`, `doctor`,
 `query`, `sync --dry-run` and the MCP `query` tool only read: on a machine with no registry they behave as if it held
 that row, and make nothing (`vaultreg.Vaults.ToRead`, `ToWrite`; `internal/vaultreg`).
 
@@ -140,7 +143,7 @@ Global env overrides: `LONGTERM_MEM_ENGRAM_DB` (Engram database path),
 `sync` and `promote`; default `~/.memorycard/memory.db`),
 `LONGTERM_MEM_VAULT` (vault path), `LONGTERM_MEM_VAULTS_FILE` (vault
 registry path), `LONGTERM_MEM_STATE_DIR` (state directory, default
-`~/.labdrian-overlay/longterm-mem`).
+`~/.trysm/longterm-mem`).
 
 ### Goals
 
@@ -221,7 +224,7 @@ runtime's, not the project's):
   default, and the id was `engram_id` alone.) See [Promoting from memorycard](docs/promote-from-memorycard.md).
 
 Two records describe a registration: the engine-owned view
-(`~/.labdrian-overlay/longterm-mem-registration.json`, reported by `overlay
+(`~/.trysm/longterm-mem-registration.json`, reported by `overlay
 longterm-mem status`) and the module-owned `install-state.json` under the
 state directory, which `register`/`unregister` maintain and `install`
 adopts when it finds an entry it wrote but no longer has a record of.

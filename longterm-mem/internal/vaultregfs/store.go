@@ -1,5 +1,5 @@
 // Package vaultregfs is the adapter that keeps the registry of vaults (internal/vaultreg) in a JSON file on a file
-// system, ~/.labdrian-overlay/vaults.json by default. It answers the Store port vaultreg owns, in vaultreg's own
+// system, ~/.trysm/vaults.json by default. It answers the Store port vaultreg owns, in vaultreg's own
 // types, and the composition root hands it to the use case that finds a project's vault; nothing else names it.
 //
 // The file is the module's own state: a document with a schema number and one row per project. A reader tolerates

@@ -13,9 +13,11 @@ const (
 	// working as aliases of Name for one version (trysm-launch-3).
 	LegacyName       = "labdrian"
 	LegacyScriptName = "labdrian-overlay"
-	// DataDirName is the directory under the home where the product keeps what it deploys. An
-	// installation that exists holds it, so renaming it needs the folder to be moved.
-	DataDirName = ".labdrian-overlay"
+	// DataDirName is the directory under the home where the product keeps what it deploys, and
+	// LegacyDataDirName what it was called: engine/homemigration moves an installation that holds
+	// it, and leaves the old path linked to the new one for one version (trysm-launch-22).
+	DataDirName       = ".trysm"
+	LegacyDataDirName = ".labdrian-overlay"
 	// EnvPrefix begins the name of every environment variable of the product.
 	EnvPrefix = "TRYSM"
 	// LegacyEnvPrefix is read as an alias of EnvPrefix.
@@ -26,8 +28,10 @@ const (
 // none is derived from the names above: changing one needs a way to read, or to move, what is
 // already there.
 const (
-	// StateNamespace is the product's directory under the XDG state home.
-	StateNamespace = "labdrian"
+	// StateNamespace is the product's directory under the XDG state home, and LegacyStateNamespace
+	// what it was called: it is moved as DataDirName is.
+	StateNamespace       = "trysm"
+	LegacyStateNamespace = "labdrian"
 	// ProjectDirName is the product's directory in a project.
 	ProjectDirName = ".labdrian"
 	// OutputStyleName is the output style the product deploys and the value it owns in the

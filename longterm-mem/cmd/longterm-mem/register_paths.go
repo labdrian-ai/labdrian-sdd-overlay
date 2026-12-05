@@ -26,7 +26,7 @@ func (thisMachine) ConfigRoot(target string) string { return defaultRegisterConf
 func (thisMachine) StateDir() string                { return defaultRegisterStateDir() }
 func (thisMachine) Binary() string                  { return defaultRegisterBinaryPath() }
 
-// defaultRegisterStateDir returns ~/.labdrian-overlay/longterm-mem, the
+// defaultRegisterStateDir returns ~/.trysm/longterm-mem (dataDir), the
 // directory install-state.json lives in (D9's module-owned state file).
 // An empty result means "unresolvable", never "use the current directory"
 // -- cmd_register.go refuses on it rather than writing the ownership
@@ -36,18 +36,18 @@ func defaultRegisterStateDir() string {
 	if err != nil || home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".labdrian-overlay", "longterm-mem")
+	return filepath.Join(dataDir(home), "longterm-mem")
 }
 
 // defaultRegisterBinaryPath returns the documented persistent install
-// path, ~/.labdrian-overlay/bin/longterm-mem. Empty means unresolvable,
+// path, ~/.trysm/bin/longterm-mem (dataDir). Empty means unresolvable,
 // with the same fail-closed contract as defaultRegisterStateDir.
 func defaultRegisterBinaryPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".labdrian-overlay", "bin", "longterm-mem")
+	return filepath.Join(dataDir(home), "bin", "longterm-mem")
 }
 
 // defaultRegisterConfigRoot resolves target's runtime config root when

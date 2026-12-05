@@ -95,6 +95,8 @@ The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) addition
 
 `trysm` is the command: the script `bin/trysm`, linked into `~/.local/bin` by `bin/trysm install-alias`. All commands below work as `trysm <command>` or `bin/trysm <command>` from the repo root. The command was called `labdrian`: for one version that name keeps working as an alias of the same script, both the link an earlier `install-alias` made and the path `bin/labdrian-overlay`, which is a link to `bin/trysm`, and both give the same output. The rest of this README still writes `labdrian` in places. (The pristine `bin/overlay` is a vendored copy of gentle-ai upstream — labdrian never edits it, so it never conflicts on sync.)
 
+**The directories under your home changed name too.** The data directory is `~/.trysm` (it was `~/.labdrian-overlay`) and the directory under the state home is `$XDG_STATE_HOME/trysm`, default `~/.local/state/trysm` (it was `labdrian` there). The first command after the update moves each of them, once, and says so on stderr; asking for the usage moves nothing. For one version the old path stays as a link to the new directory, so what has it written, such as the longterm-mem MCP entry, keeps working. The engine does the move (`gentle-ai-overlay migrate-home`, which every engine subcommand, hooks included, also does before it runs), and the script asks it to before any command of its own. When a directory exists under both names, neither is touched and a warning says so; when a move fails, the script stops without running the command, and a hook says so and runs. Run `trysm longterm-mem install` to write the new path into the MCP entry.
+
 `bin/trysm` is an entry point and the code is in the modules of `bin/lib/`, one concern each (`targets.sh`, `manifest_routes.sh`, `deploy_state.sh`, `apply.sh`, `longterm_mem.sh`, `doctor.sh`, ...). The entry point finds its own real location (a symlink, such as the one `install-alias` makes, or another directory changes nothing), sources the modules in the order of its `_modules` list, which is an order of dependency, and dispatches the command. The script is the entry point and `bin/lib/` together: copy or package them together, and a clone that is missing a module stops with an error that names it. They ship as git ships the rest of the clone, so `self-update` and `apply` bring them.
 
 ### Launch
@@ -682,7 +684,7 @@ overlay review <verb>
         mentions outside the diff. T2: `deadcode -test ./...` over each Go module
         the commit changes, `staticcheck`, `errcheck` and `nilerr` over the packages of its changed .go files and `shellcheck` over its
         changed .sh files and `go mod tidy -diff` over each module whose go.mod or go.sum it changes or whose .go files lose an import, a finding being a required module the head no longer needs, each on a copy of the base and a copy of the head kept under
-        $XDG_STATE_HOME/labdrian/review-sweep/ (default ~/.local/state), outside the working tree; a line is a
+        $XDG_STATE_HOME/trysm/review-sweep/ (default ~/.local/state), outside the working tree; a line is a
         finding when it occurs more times at the head than at the base. T3: `git status` of the working tree
         as it is, but for the records under odd/review-results/. T4: the paths the commit changes whose name ends .orig or .bak, and the test fixtures it leaves unread. A tool that is not found, or that fails
         without printing a finding, is a check that did not run: nothing is stored and the error names the
@@ -843,7 +845,7 @@ overlay workflow <verb>
     unbind, and binding (Phase 7, described after status), and open, which opens the workflow of one
     task of an ODD feature (described after binding). A workflow is its own append-only,
     hash-chained event log stored outside the repository at
-    $XDG_STATE_HOME/labdrian/workflows/<project_id>/<workflow_id>.jsonl (or
+    $XDG_STATE_HOME/trysm/workflows/<project_id>/<workflow_id>.jsonl (or
     $HOME/.local/state/... when XDG_STATE_HOME is unset), keyed by project_id so every git
     worktree of a project observes the same workflow. Lifecycle operations never need Gentle AI,
     a runtime, memory, or auth to be present: a declared dependency that is
@@ -893,7 +895,7 @@ overlay workflow <verb>
     bind --project <id> --workflow <id>
         Record that the git repository containing the working directory follows this workflow.
         The binding is a pointer stored outside the repository, at
-        $XDG_STATE_HOME/labdrian/bindings/<repo-key>.json (or $HOME/.local/state/... when
+        $XDG_STATE_HOME/trysm/bindings/<repo-key>.json (or $HOME/.local/state/... when
         XDG_STATE_HOME is unset). <repo-key> is the SHA-256 of the repository's git common
         directory, so every worktree of a repository, and every symlinked spelling of its path,
         shares one binding. The repository is found by walking up from the working directory
@@ -1104,7 +1106,7 @@ gentle-ai-overlay runtime probe [--target claude|all]
     credentials file is not proof that the runtime is authenticated, a present database is not a healthy one, and
     a binary on PATH has not been run (each detail says so, and a test parses the prober's source to forbid opening
     files). The workflow verbs record the same observations on their events. The longterm-mem record is looked for
-    at the default state directory only (~/.labdrian-overlay), not under a custom --state-dir. Exit 0 on success,
+    at the default state directory only (~/.trysm), not under a custom --state-dir. Exit 0 on success,
     2 on an unknown --target value, 1 on a usage error (including an unknown flag).
 
 gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostToolUse
@@ -1122,7 +1124,7 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
     PostToolUse (C23 M7, docs/architecture/adr-c23-m7-read-evidence.md): after a memory read the PreToolUse
     gate checks has run (an Engram mem_search, mem_context, mem_get_observation or mem_timeline; a longterm-mem
     query or get; the Skill tool for a procedural skill of the lock, or a Read of its SKILL.md), while an open
-    workflow is bound, append one line to `<state home>/labdrian/workflows/<project>/<workflow>.memory.jsonl`
+    workflow is bound, append one line to `<state home>/trysm/workflows/<project>/<workflow>.memory.jsonl`
     (0600, its own lock; the workflow log is never touched): the tool, the source, the project and goal or
     the id or skill the call named, the call and session ids, and the SHA-256 and length of tool_response,
     never the response itself. Its input may be up to 64 MiB. Writes and promote are not recorded. Silent,
@@ -1159,7 +1161,7 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
     added again: UserPromptSubmit adds the block to a session only when its bytes differ from the last block it
     added to that session (S19), always on the session's first prompt and on the first one after SessionStart
     (start, resume, clear or compact). The last block is kept as a SHA-256, one line for each change, in
-    `<state home>/labdrian/projection-prompt/<sha256 of the source and the session>/last` (0700 directories, 0600 file, no
+    `<state home>/trysm/projection-prompt/<sha256 of the source and the session>/last` (0700 directories, 0600 file, no
     cleanup), after the block was written to stdout; the same id sent under two `--source` values is two sessions. A prompt with no session id, a store that cannot be read or written, a warning, and the note of a
     closed workflow (which repeats until the binding is removed) are printed as they always were.
     Output: nothing, or exactly one JSON object,
@@ -1299,7 +1301,7 @@ gentle-ai-overlay review stop-hook
     is asked again. It does not judge the work of a commit beyond that: a commit whose `Risk:` names an item is asked for as any other,
     and only a `Risk: none` commit, which is passive, is never asked (`review exempt` stays for a record that binds one).
     It asks for each thing a commit misses once for each session and commit (a repository that does not tell its
-    default branch, once for each session), remembered under $XDG_STATE_HOME/labdrian/review-stop/ (default ~/.local/state), outside the
+    default branch, once for each session), remembered under $XDG_STATE_HOME/trysm/review-stop/ (default ~/.local/state), outside the
     working tree; a session with no session_id counts as one session. It never blocks the stop of an agent that a stop
     hook is already making continue (stop_hook_active).
     Input: the hook JSON on stdin, at most 1 MiB (more is input it cannot use). Only session_id, cwd, hook_event_name

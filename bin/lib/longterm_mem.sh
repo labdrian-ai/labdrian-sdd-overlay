@@ -225,7 +225,7 @@ cmd_longterm_mem() {
       # No --state-dir here: this must resolve to the exact same
       # install-state.json the uninstall path below reads (see that call's
       # comment) — the module's own default (defaultRegisterStateDir(),
-      # ~/.labdrian-overlay/longterm-mem, D9) is that single source of
+      # ~/.trysm/longterm-mem, D9) is that single source of
       # truth, not $STATE_DIR.
       #
       # --binary IS passed, and must be: it is the path written INTO each

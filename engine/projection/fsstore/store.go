@@ -11,11 +11,13 @@
 // (see engine/statestore.Home); this package reads no environment variable.
 //
 // The on-disk format and layout are a contract with every earlier version of the
-// program, and they do not change here: <state home>/labdrian/bindings/<repo_key>.json
+// program, and they do not change here: <state home>/trysm/bindings/<repo_key>.json
 // (the binding, 0600) and <repo_key>.lock (the lock, 0600, never removed) in
 // directories of mode 0700. testdata holds a sequence of states recorded from the
 // version that kept this code in the projection package, and the tests read them,
-// extend them, and write them again, byte for byte.
+// extend them, and write them again, byte for byte. The first directory had the
+// product's former name then: engine/homemigration renames it, and nothing under it
+// changed.
 //
 // It is built on engine/statestore (the directory chain and the no-follow read),
 // engine/filelock (the lock) and engine/atomicfile (the publish). Its error messages
@@ -57,7 +59,7 @@ var (
 const DefaultLockWait = 2 * time.Second
 
 // Store keeps one binding per repository at
-// <state home>/labdrian/bindings/<repo_key>.json, outside every worktree. The
+// <state home>/trysm/bindings/<repo_key>.json, outside every worktree. The
 // state home is the directory NewStore was given. Directories are created with mode
 // 0700 and the file with mode 0600, as engine/workflow/filelog's Store does.
 //

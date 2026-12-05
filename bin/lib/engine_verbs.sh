@@ -68,7 +68,7 @@ cmd_memory() {
 
 # cmd_workflow forwards `labdrian workflow <verb>` to the engine unchanged.
 # The Phase 6 standalone workflow lifecycle is local bookkeeping under
-# $XDG_STATE_HOME/labdrian/workflows/; no verb requires Gentle AI,
+# $XDG_STATE_HOME/trysm/workflows/; no verb requires Gentle AI,
 # a runtime, memory, or auth, and no verb executes a workflow step or check
 # (that is Phase 7).
 cmd_workflow() {
