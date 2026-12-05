@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). Next: U4a.
+Status: accepted (trysm-launch-16). Next: U4a, on a branch from `main` once the pull request of U3 (`feat/trysm-u3`) is merged (trysm-launch-15); push, pull request and merge are the owner's.
 
 ## What and why
 
