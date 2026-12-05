@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a is built on `feat/trysm-u4a`. Next: U4b, on a branch from `main` once the pull request of U4a is merged (trysm-launch-15); push, pull request and merge are the owner's.
+Status: accepted (trysm-launch-16). U4a is built on `feat/trysm-u4a`. Next: U4b, on a branch from `main` once the pull request of U4a is merged (trysm-launch-15); the push and pull request of U4a are approved (trysm-launch-23) and its merge is the owner's.
 
 ## What and why
 
@@ -63,7 +63,7 @@ After the merge, on a machine that has an installation: the first command from t
 
 Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`.
 
-Warnings not fixed, for the owner to accept or to turn into a unit:
+Warnings not fixed, accepted by the owner (trysm-launch-23):
 
 - A project shared between builds (`ccc819da2a14-3` F1, F2): a build from before U4a that writes in a project whose lock is under `.trysm/` makes a second lock under `.labdrian/`. Newer verbs then refuse the project, naming both, and the read gate warns and lets the read pass, as for any lock it cannot read. It follows from trysm-launch-21.
 - Going back to a build from before U4a (`e897a0b8caf0-2` F5, `6b87f6ed8ca8-2` F2): it refuses the link left in the state home until the directory is renamed back, and it writes a second owner rules block in `CLAUDE.md`.
