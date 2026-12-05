@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). Next: U2.
+Status: accepted (trysm-launch-16). Next: U3.
 
 ## What and why
 
@@ -37,10 +37,10 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | Unit | What | Check | Status |
 |---|---|---|---|
 | U1 | The skill `trysm-plugin`, written with `skill-creator` from the plugin docs and the playbook plugin as a model, approved by `skills approve`. | `skills validate` passes and counts it approved. | Done: `skills/trysm-plugin/`, approved by `agent:claude`; `skills validate` counts 23 skills approved, 1 by an agent |
-| U2 | Inventory: which of the 23 skills and the agents ship in the plugin, as a list the owner accepts; `LICENSE` (MIT, labdrian-ai) and `NOTICE` with each third-party skill and its license. | The owner accepts the list; every shipped skill with a `license:` other than the project's is in `NOTICE`. | Pending |
+| U2 | Inventory: which of the 23 skills and the agents ship in the plugin, as a list the owner accepts; `LICENSE` (MIT, labdrian-ai) and `NOTICE` with each third-party skill and its license. | The owner accepts the list; every shipped skill with a `license:` other than the project's is in `NOTICE`. | Done: [inventory.md](inventory.md) accepted (trysm-launch-17), 17 skills, `_shared` and 4 agents; the 11 shipped skills under Apache-2.0 are all in `NOTICE` |
 | U3 | The brand in one place: the name, the env prefix and the data folder come from one constant in the engine and one in `bin/lib`, so the rename is mechanical; `LABDRIAN_*` read as aliases of `TRYSM_*`. | Tests: setting `LABDRIAN_X` or `TRYSM_X` gives the same value; a grep finds no brand literal outside the two constants in the code paths it covers. | Pending |
 | U4a | Rename, the engine and the shell: command `trysm` with `labdrian` as an alias, `~/.trysm` with the migration of `~/.labdrian-overlay`. | Tests: the migration moves the folder once and keeps its files; `labdrian <verb>` and `trysm <verb>` give the same output. | Pending |
-| U4b | Rename, the skills, agents, contracts, docs and README; the README is written for a stranger who installs the plugin. | `git grep -i labdrian` outside `openspec/changes/archive`, `odd/`, `docs/playbook/works/` and the alias code finds nothing. | Pending |
+| U4b | Rename, the skills, agents, contracts, docs and README; the README is written for a stranger who installs the plugin; each modified Apache-2.0 skill says in its files that it was changed (trysm-launch-18). | `git grep -i labdrian` outside `openspec/changes/archive`, `odd/`, `docs/playbook/works/` and the alias code finds nothing. | Pending |
 | U5 | gentle-ai optional: `doctor` and the install stop requiring it; `capture` and `upstream` run only when it is present. | Tests with and without gentle-ai on PATH; `doctor` exits 0 without it. | Pending |
 | U6 | The plugin package and marketplace: `plugin.json` (with the `playbook@playbook` dependency), `marketplace.json`, the hooks through `${CLAUDE_PLUGIN_DATA}`, the shipped skills, agents and output style. | `claude plugin validate` passes in CI. | Pending |
 | U7 | Binaries: `release.yml` builds the engine for the four targets with checksums, attaches them to the release, and writes the version into `plugin.json`; the session-start hook downloads and verifies the binary. Release v4.0.0 is cut by the merge of the rename. | A release on a test tag carries the four binaries; the hook on a clean folder downloads the right one and refuses a wrong checksum. | Pending |
