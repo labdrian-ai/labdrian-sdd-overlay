@@ -37,12 +37,14 @@ const (
 	// is changed under its owner (trysm-launch-21).
 	ProjectDirName       = ".trysm"
 	LegacyProjectDirName = ".labdrian"
-	// OutputStyleName is the output style the product deploys and the value it owns in the
-	// "outputStyle" key of Claude Code's settings.
-	OutputStyleName = "labdrian"
+	// OutputStyleName is the output style the product deploys and a value it owns in the
+	// "outputStyle" key of Claude Code's settings. LegacyOutputStyleName is the other one: what an
+	// older install wrote, so an uninstall removes the key under either name (trysm-launch-3).
+	OutputStyleName       = "trysm"
+	LegacyOutputStyleName = "labdrian"
 	// OutputStyleTitle is OutputStyleName as the name of a Go test spells it. The capability
 	// declarations quote such names as their evidence, so renaming it means renaming those tests.
-	OutputStyleTitle = "Labdrian"
+	OutputStyleTitle = "Trysm"
 	// OwnerRulesOpen and OwnerRulesClose are the marker lines of the owner rules in CLAUDE.md, and
 	// the Legacy pair what an earlier install wrote: a block between those is rewritten between
 	// these by the next install or update (trysm-launch-21).

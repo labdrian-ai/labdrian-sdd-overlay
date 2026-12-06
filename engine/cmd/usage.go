@@ -21,7 +21,7 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "  engine merge-settings --settings <path> --hook-command <binary-path>")
 	fmt.Fprintln(w, "    writes neither the \"agent\" nor the \"outputStyle\" key (the playbook plugin owns them); a UserPromptSubmit hook whose command is exactly codegraph prompt-hook is replaced in place by a wrapper that skips task notifications (see codegraph-prompt-hook), a bare one beside a wrapper is removed, and a notice on stderr says so")
 	fmt.Fprintln(w, "  engine uninstall-hooks --settings <path> --hook-command <binary-path>")
-	fmt.Fprintln(w, "    removes the \"agent\" and \"outputStyle\" keys an older install wrote, only while they hold exactly \"foreman\" and \""+brand.OutputStyleName+"\"; the wrapped codegraph prompt hook is written back as the bare codegraph prompt-hook command, in place")
+	fmt.Fprintln(w, "    removes the \"agent\" and \"outputStyle\" keys an older install wrote, only while they hold exactly \"foreman\", and \""+brand.OutputStyleName+"\" or its former name \""+brand.LegacyOutputStyleName+"\"; the wrapped codegraph prompt hook is written back as the bare codegraph prompt-hook command, in place")
 	fmt.Fprintln(w, "  engine migrate-home")
 	fmt.Fprintln(w, "    moves ~/"+brand.LegacyDataDirName+" to ~/"+brand.DataDirName+" and $XDG_STATE_HOME/"+brand.LegacyStateNamespace+" (default ~/.local/state) to $XDG_STATE_HOME/"+brand.StateNamespace+", once, and leaves each old path as a link to the new one; every other subcommand does the same before it runs")
 	fmt.Fprintln(w, "    a directory under the old name beside one under the new name is left as it is, with a warning on stderr; exit 0 when nothing failed, 1 when a move failed")

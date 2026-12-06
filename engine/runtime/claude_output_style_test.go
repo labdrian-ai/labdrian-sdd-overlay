@@ -6,16 +6,16 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime/core"
 )
 
-// The Claude adapter keeps the top-level "outputStyle" key of settings.json (T27 commit b, L57's
-// ownership rules): install and update write "labdrian", uninstall removes the key only while it holds
-// exactly that, a foreign value such as "Gentleman" is kept and announced, and status reports the key.
+// The Claude adapter and the top-level "outputStyle" key of settings.json (T27 commit b, L57's
+// ownership rules): uninstall removes the key only while it holds exactly "trysm", or "labdrian", the
+// name an older install wrote; a foreign value such as "Gentleman" is kept.
 
-func TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian(t *testing.T) {
+func TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsTrysm(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
 		value string
 		kept  bool
-	}{{"owned", "labdrian", false}, {"foreign", "Gentleman", true}} {
+	}{{"owned", "trysm", false}, {"owned under the former name", "labdrian", false}, {"foreign", "Gentleman", true}} {
 		root, path := installedWith(t, func(r map[string]interface{}) { r["outputStyle"] = tc.value })
 		if result := newClaudeAdapter(root).Uninstall(); result.Status != core.CapabilityRestartRequired {
 			t.Fatalf("%s: Uninstall() = %#v", tc.name, result)

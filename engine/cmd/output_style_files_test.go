@@ -7,11 +7,11 @@ import (
 // The "outputStyle" key through the public commands (T27, L57's ownership rules), as main_agent_*_test.go
 // does for "agent": what merge-settings and uninstall-hooks leave in the file, and what they say.
 
-func TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian(t *testing.T) {
+func TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsTrysm(t *testing.T) {
 	for _, tc := range []struct {
 		name, style string
 		kept        bool
-	}{{"owned", "labdrian", false}, {"foreign", "Gentleman", true}} {
+	}{{"owned", "trysm", false}, {"owned under the former name", "labdrian", false}, {"foreign", "Gentleman", true}} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, path := mergeMainAgent(t, `{"outputStyle":"`+tc.style+`","model":"opus"}`)
 			p := newCapturedProcess()
