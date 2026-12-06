@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "7dff88705d85040bc4dfd7b4210b92dd040c4ad9",
+    "head": "b1cfef08b08c0991d03bf770cc04ddc3fed6c8f8",
+    "diff_sha256": "5ed1a606ded4260632b9cc0fdc443812945fd728631ebd6467c8dfd31716f362",
+    "paths": [
+      "bin/lib/apply.sh",
+      "bin/lib/usage.sh",
+      "docs/reference.md",
+      "engine/architecture_stranger_test.go",
+      "engine/cmd/output_style_retire.go",
+      "engine/cmd/output_style_retire_test.go",
+      "engine/cmd/usage.go",
+      "engine/settings/settingsfile/output_style.go",
+      "engine/settings/settingsfile/output_style_test.go",
+      "engine/shelltest/apply_output_style_test.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "7dff88705d85040bc4dfd7b4210b92dd040c4ad9",
+      "head": "b1cfef08b08c0991d03bf770cc04ddc3fed6c8f8",
+      "diff_sha256": "5ed1a606ded4260632b9cc0fdc443812945fd728631ebd6467c8dfd31716f362"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/apply.sh",
+        "bin/lib/usage.sh",
+        "docs/reference.md",
+        "engine/architecture_stranger_test.go",
+        "engine/cmd/output_style_retire.go",
+        "engine/cmd/output_style_retire_test.go",
+        "engine/cmd/usage.go",
+        "engine/settings/settingsfile/output_style.go",
+        "engine/settings/settingsfile/output_style_test.go",
+        "engine/shelltest/apply_output_style_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/settings/settingsfile/output_style_test.go:197-207",
+        "claim": "The 'a relative path' writer closure captures the parent test's t, not the subtest's. It calls t.Fatal (Getwd error) and t.Skipf (Rel error) on the parent from inside t.Run. FailNow/SkipNow on a parent from a subtest goroutine makes the testing package report a panic ('subtest may have called FailNow on a parent test') instead of a clean skip or failure. The trigger (a Getwd or Rel error) is rare on Linux, but the skip path the test intends can never work as written.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/settingsfile/output_style_test.go:197-207",
+          "engine/settings/settingsfile/output_style_test.go:209-211"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/apply.sh:57-59",
+        "claim": "The comment no longer says that an engine binary older than the verb is a non-failing note. It now asserts that apply always rebuilds such a binary first (manifest_routes_load calls ensure_engine_binary). The diff does not show that ensure_engine_binary always rebuilds, for example without a Go toolchain or with a release-installed binary. If it does not, an older engine answers the unknown verb with exit 1, the step sets deploy_step_failed, and apply exits non-zero after a successful deploy. Whether the function body still tolerates an older binary is not visible in the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/apply.sh:57-59",
+          "bin/lib/apply.sh:212"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/output_style_retire.go:22",
+        "claim": "The repeated --dir check tests `dir != \"\"`. An empty first value (`--dir \"\" --dir b`) leaves dir empty, so the repetition is accepted and b is used silently. The 2/F9 fix (refuse a repeated --dir) therefore does not cover every repetition. Tracking a seen flag would close it.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/output_style_retire.go:22"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/settingsfile/output_style.go:58",
+        "claim": "filepath.Abs cleans the path lexically. A --dir such as /home/u/link/../output-styles, where link is a symbolic link, is rewritten to /home/u/output-styles before filepath.Dir picks the settings file. The OS would resolve it through the link's target, so the settings.json read and the style file checked can differ from those the base used. This edge case is unlikely for the path apply passes.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/settingsfile/output_style.go:58",
+          "engine/settings/settingsfile/output_style.go:62"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/output_style_retire.go:76",
+        "claim": "When trysm.md exists in the styles directory but is not a regular file (for example a directory, as the new test sets up), the notice now says to run apply to deploy it. Apply cannot replace a directory with the style file, so the recovery it names does not resolve the state the message reports.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/output_style_retire.go:76",
+          "engine/cmd/output_style_retire_test.go:139-148"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/apply.sh:135-137",
+        "claim": "After the rename to deploy_step_failed, which now also holds a failed output-style retirement, two comments were left stale. The comment above the declaration still says it is set only when the runtime install failed, and the exit comment at line 250 still speaks only of a failed mcp install. A reader can misjudge why apply exits 1.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "bin/lib/apply.sh:135-137",
+          "bin/lib/apply.sh:250-251"
+        ]
+      }
+    ],
+    "evidence": [
+      "output_style.go:58-61 makes dir absolute and clean before filepath.Dir(dir) picks settings.json, which closes 3/F2 for trailing-slash and dot-segment forms; the test at output_style_test.go:186-217 pins both and the relative form.",
+      "output_style.go:68 and :82 now return RetiredUnread with the error, and output_style_retire.go:37-39 prints the 'stays' line and returns without exit, which closes 2/F2; the remove-failure path keeps exit 1, as pinned by output_style_retire_test.go:123-137.",
+      "output_style_retire.go:22 refuses a second --dir after a non-empty first one; output_style_retire_test.go:90 covers it.",
+      "apply.sh rename is applied consistently at all three use sites (137, 209, 212, 251).",
+      "Shell tests at apply_output_style_test.go:79-132 cover engine failure (exit 1), a file that stays (exit 0) and a missing engine (note, exit 0)."
+    ]
+  }
+}
