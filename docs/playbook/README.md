@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U4a done and merged (U4a: #803, v3.69.0). U4b is being built on `feat/trysm-u4b`; what its check counts is trysm-launch-24.
+- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U4a done and merged (U4a: #803, v3.69.0). U4b is done on `feat/trysm-u4b` and awaits its merge; next is U5, and the spec's "What U5 to U8 have to handle" says what U4b left to it.
 - [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label; merged in #799 (v3.65.0). Next: `close`.
 
 ## Closed works

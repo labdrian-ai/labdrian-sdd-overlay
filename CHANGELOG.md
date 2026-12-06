@@ -8,6 +8,8 @@
 - The data directory is `~/.trysm` (it was `~/.labdrian-overlay`) and the state directory `$XDG_STATE_HOME/trysm`: the first command after the update moves each once and leaves the old path linked to it. Run `trysm longterm-mem install` to write the new path into the MCP entry.
 - The owner rules block of `CLAUDE.md` is written between `trysm:owner-rules` markers; the next install or update rewrites an existing block.
 - A project that keeps its procedural skills lock in `.labdrian/` goes on keeping it there; a new one is `.trysm/procedural-skills.lock.json`, and a new procedural skill is authored `trysm procedural`.
+- The skills, the agents, the role sources, the owner rules and the docs say `trysm` (trysm-launch U4b). `README.md` is written for who installs the plugin; the reference of every command is `docs/reference.md`, and cloning, the TUI and the release cycle are `docs/development.md`. A test counts the former name in what a stranger sees and finds none outside a table of former names, each with its reason. Each Apache-2.0 skill file that was changed says so, and `NOTICE` says where.
+- The output style is `output-styles/trysm.md`; `uninstall` removes the `"outputStyle"` key while it holds `trysm` or `labdrian`. The style file an earlier apply deployed under the former name stays where it is, and the key goes on naming it until you set it to `trysm`.
 
 ### Removed
 
