@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a is merged (#803, v3.69.0). U4b is built on `feat/trysm-u4b` and awaits its merge.
+Status: accepted (trysm-launch-16). U4a is merged (#803, v3.69.0). U4b is built on `feat/trysm-u4b` and awaits the owner's push, pull request and merge; next is U5, on a branch from fresh `origin/main` once U4b is merged.
 
 ## What and why
 
