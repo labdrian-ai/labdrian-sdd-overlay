@@ -83,13 +83,18 @@ Delivery: one branch `feat/trysm-<unit>` from a freshly merged `main` per unit, 
 
 ## Left open by the review of U4b
 
-Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. Only the commit that renames the output style (`Risk: 1,3`) had a review; the other four commits declare `Risk: none` and are links of the chain.
+Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. Only the commits that declare a risk had a review: the rename of the output style (`6bfbcb36bc9a`, Risk 1,3), the migration of the key and the file that fixed its warning (`7dff88705d85`, Risk 1,3,5) and the two fix rounds of that migration (`b1cfef08b08c`, `148c78f60a9d`, Risk 1,3,5). The other commits declare `Risk: none` and are links of the chain.
 
-Warning not fixed:
+Fixed: the warning of the first review (`6bfbcb36bc9a-3` F1, the owner's key and file not moved; trysm-launch-27, -28). Its reviewer said status reports the key as owned; no code outside the tests reads `settings.OutputStyle`, so that part did not hold. The migration was reviewed in two rounds: the findings that were real are fixed (`7dff88705d85-2` F2, F5 to F10, `7dff88705d85-3` F1 and F2, which found that a trailing slash in `--dir` removed a file a key still named, `b1cfef08b08c-2` F1, F2, F3, F6), and the two fix rounds are spent.
 
-- The owner's `"outputStyle": "labdrian"` and the style file an earlier apply deployed (`6bfbcb36bc9a-3` F1): the product no longer ships `labdrian.md`, so a settings file that still names it loads a frozen copy, and nothing migrates the key. The reviewer said status reports the key as owned; no code outside the tests reads `settings.OutputStyle`, so status says nothing about it, and `uninstall` removes the key under both names. The step is the owner's: set the key to `trysm` after the merge, or have U8 do it.
+Warnings not fixed:
+
+- `7dff88705d85-2` F1: `trysm install-hooks` counts a link named `trysm.md` as the deployed style, because it follows the link (`os.Stat`); a link to a regular file counts, one to nothing does not. Claude Code loads a style through a link, so this is the behaviour wanted, and `TestInstallCountsALinkedCurrentStyleAsDeployedAndADanglingOneAsNot` pins it.
+- `7dff88705d85-2` F3: `apply` reads only the `settings.json` of the Claude home. A project's own `.claude/settings.json` that still sets `"outputStyle": "labdrian"` is not read, and a session there loads no style once the file is gone; `docs/reference.md` says so.
 
 Suggestions:
 
 - The claim of the Installation capability changed with the names, and no test pins its text (`6bfbcb36bc9a-3` F2).
-- `TestOutputStyleNameIsTheValueTheSettingsKeyWrites` spells `trysm` and not `brand.OutputStyleName` (F3), and `TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsTrysm` loops over three cases without `t.Run` (F4).
+- `TestOutputStyleNameIsTheValueTheSettingsKeyWrites` spells `trysm` and not `brand.OutputStyleName` (`6bfbcb36bc9a-3` F3), and `TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsTrysm` loops over three cases without `t.Run` (F4).
+- Between the `Lstat` and the `ReadFile` of the former style file a link could replace it; the worst case removes the link (`7dff88705d85-2` F4).
+- `filepath.Abs` cleans `link/..` lexically, for a path `apply` never passes (`b1cfef08b08c-2` F4), and the notice for a `trysm.md` that is a directory says to run `apply`, which cannot fix it (F5).
