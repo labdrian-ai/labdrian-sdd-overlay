@@ -65,3 +65,18 @@ func (k ownedKey) remove(root map[string]interface{}) bool {
 	delete(root, k.key)
 	return true
 }
+
+// holdsFormer reports whether the key holds exactly the former value.
+func (k ownedKey) holdsFormer(root map[string]interface{}) bool {
+	return k.former != "" && root[k.key] == k.former
+}
+
+// migrate puts the current name in the key when it holds exactly the former value and reports
+// whether it did. Any other value, the current name included, is left as it is.
+func (k ownedKey) migrate(root map[string]interface{}) bool {
+	if !k.holdsFormer(root) {
+		return false
+	}
+	root[k.key] = k.name
+	return true
+}

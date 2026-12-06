@@ -64,8 +64,10 @@ overlay install-hooks
     anti-generic-design), a SessionEnd entry that fires a non-blocking longterm-mem
     sync at session close, the review-receipt guard, the workflow
     projection hooks, the skills approve guard, the review stop-hook on Stop, and the
-    builder guard on the Agent tool (each described below). It writes neither the
-    "agent" nor the "outputStyle" key: the playbook plugin owns them. Backs up settings.json to
+    builder guard on the Agent tool (each described below). It writes no "agent" key and no
+    "outputStyle" key: the playbook plugin owns them. It does change an "outputStyle" key that holds
+    "labdrian", the style an older install wrote, to "trysm", once ~/.claude/output-styles/trysm.md is deployed
+    (run apply first); any other value is the owner's and stays. Backs up settings.json to
     settings.json.bak before modifying. Run once to activate; inert until then.
     Re-run it after an upgrade that adds a hook family, then restart Claude Code, which
     loads hooks only when it starts.
@@ -752,8 +754,9 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     `install` and `update` write neither the `"agent"` nor the `"outputStyle"` key of `settings.json`. The style
     `output-styles/trysm.md` deploys to `~/.claude/output-styles` (route `output-style`); `uninstall` removes the
     `"outputStyle"` key an older install wrote only while it holds exactly `"trysm"` or `"labdrian"`, its former
-    name; any other value (`"Gentleman"`, `null`, a number) belongs to the owner and is kept. A style file an
-    earlier apply deployed under the former name stays where it is.
+    name; any other value (`"Gentleman"`, `null`, a number) belongs to the owner and is kept. The style file an
+    earlier apply deployed under the former name is removed by `apply` (`retire-output-style`), and the key that
+    named it is changed by `install-hooks`, as below.
     `trysm apply --target claude` (and `--target all`) runs
     `engine runtime install --target claude --component owner-rules` after the state row: it writes
     the owner rules block of `~/.claude/CLAUDE.md` and nothing else of the Claude adapter, so `settings.json` (the hooks,
@@ -761,6 +764,11 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     `instructions/owner-rules.md` is silent, a missing engine binary prints the note, and a failed install is shown on
     stderr and makes apply exit non-zero. The `gentle-ai:` blocks leave the live files only through the owner-approved
     removal of the gentle-ai detach (S17), never through this adapter.
+    After the deploy of the claude target, `apply` runs `engine retire-output-style --dir <the output styles directory it
+    deployed to>`: it removes `labdrian.md` from there when the file equals a copy this product shipped and `settings.json`
+    no longer names `"labdrian"` in `outputStyle`. A key that still names it, a file that differs from every copy, a file
+    that is not a regular file and a `settings.json` that cannot be read leave the file where it is with one line that says
+    why, and apply does not fail for it; `install-hooks` changes the key, and the next `apply` removes the file.
 
 gentle-ai-overlay runtime capabilities [--target claude|all]
     Engine verb (Phase 7): there is no `overlay runtime` wrapper, so run it on the installed engine

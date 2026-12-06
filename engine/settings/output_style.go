@@ -46,5 +46,11 @@ func ForeignOutputStyleNotice(location, valueJSON string) string {
 		location, OutputStyleKey, valueJSON, OutputStyleName)
 }
 
+// OutputStyleHoldsFormerName reports whether the key in root holds exactly brand.LegacyOutputStyleName, the
+// value an install under the former name wrote.
+func OutputStyleHoldsFormerName(root map[string]interface{}) bool {
+	return outputStyleKey.holdsFormer(root)
+}
+
 // removeOutputStyle deletes the key only when it holds a name the product owns and reports whether it did.
 func removeOutputStyle(root map[string]interface{}) bool { return outputStyleKey.remove(root) }

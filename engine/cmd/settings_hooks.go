@@ -45,12 +45,14 @@ func runMergeSettings(p process, args []string) {
 	}
 
 	wasBare := codegraphPromptIsBare(settingsPath)
+	wasFormerStyle := outputStyleKeyIsFormer(settingsPath)
 	if err := (settingsfile.Installer{}).Install(settingsPath, hookCommand); err != nil {
 		fmt.Fprintf(p.stderr, "error: merge-settings: %v\n", err)
 		p.exit(1)
 		return
 	}
 	fmt.Fprintln(p.stdout, "merge-settings: hooks installed successfully")
+	noticeOutputStyleMigrated(p, settingsPath, wasFormerStyle)
 	noticeCodegraphPromptReplaced(p, settingsPath, wasBare)
 }
 

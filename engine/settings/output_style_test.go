@@ -112,3 +112,47 @@ func TestForeignOutputStyleNoticeSaysTheKeyWasLeftAlone(t *testing.T) {
 		t.Errorf("notice = %q, want %q", got, want)
 	}
 }
+
+func TestMigrateOutputStyleChangesOnlyTheFormerNameOfADeployedStyle(t *testing.T) {
+	for _, tc := range []struct {
+		text     string
+		deployed bool
+		want     bool
+		after    string
+	}{
+		{`{"outputStyle":"labdrian"}`, true, true, `"trysm"`},
+		{`{"outputStyle":"labdrian"}`, false, false, `"labdrian"`},
+		{`{"outputStyle":"trysm"}`, true, false, `"trysm"`},
+		{`{"outputStyle":"Gentleman"}`, true, false, `"Gentleman"`},
+		{`{"outputStyle":""}`, true, false, `""`},
+		{`{"outputStyle":null}`, true, false, `null`},
+		{`{"outputStyle":7}`, true, false, `7`},
+		{`{}`, true, false, ``},
+	} {
+		doc := mustParse(t, tc.text)
+		if got := doc.MigrateOutputStyle(tc.deployed); got != tc.want {
+			t.Errorf("MigrateOutputStyle(%s, deployed %v) = %v, want %v", tc.text, tc.deployed, got, tc.want)
+		}
+		if got := settings.OutputStyleValueJSON(doc.Root()); got != tc.after {
+			t.Errorf("after MigrateOutputStyle(%s, deployed %v) the key is %q, want %q", tc.text, tc.deployed, got, tc.after)
+		}
+	}
+	null := mustParse(t, `null`)
+	if null.MigrateOutputStyle(true) {
+		t.Error("MigrateOutputStyle reported a change for a null document")
+	}
+}
+
+func TestOutputStyleHoldsFormerNameOnlyForTheExactFormerValue(t *testing.T) {
+	for text, want := range map[string]bool{
+		`{"outputStyle":"labdrian"}`: true,
+		`{"outputStyle":"trysm"}`:    false,
+		`{"outputStyle":"Labdrian"}`: false,
+		`{"outputStyle":null}`:       false,
+		`{}`:                         false,
+	} {
+		if got := settings.OutputStyleHoldsFormerName(mustParse(t, text).Root()); got != want {
+			t.Errorf("OutputStyleHoldsFormerName(%s) = %v, want %v", text, got, want)
+		}
+	}
+}

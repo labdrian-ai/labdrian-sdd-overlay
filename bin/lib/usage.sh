@@ -27,6 +27,9 @@ Commands:
                                    with --component owner-rules, which writes only the owner rules
                                    block of ~/.claude/CLAUDE.md, never settings.json (install-hooks
                                    owns it); a failed install makes apply exit non-zero.
+                                   It then removes the style file of the former name from
+                                   ~/.claude/output-styles when it is a copy this product shipped
+                                   and settings.json no longer names that style.
                                    After a merge, run 'skills validate': each global skill the
                                    merge changed needs an approval (see skills approve
                                    below), which an agent may give under an agent: label.

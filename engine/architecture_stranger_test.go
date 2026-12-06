@@ -58,6 +58,12 @@ var formerNames = []formerNameEntry{
 	{"docs/reference.md", "LABDRIAN_OVERLAY_DIR", "the alias of the environment variable (trysm-launch-3)"},
 	{"docs/reference.md", "or `.labdrian/` in a project", "the project directory of a lock taken under the former name (trysm-launch-21)"},
 	{"docs/reference.md", "(trysm, labdrian, labdrian-overlay, or", "the former names of the command, which the approve guard still matches (trysm-launch-3)"},
+	{"engine/settings/settingsfile/output_style.go", "of output-styles/labdrian.md", "the path the shipped copies of the former style had (trysm-launch-28)"},
+	{"docs/reference.md", "\"labdrian\", the style an older install wrote", "the former value of the key that install-hooks changes (trysm-launch-28)"},
+	{"docs/reference.md", "removes `labdrian.md` from there", "the style file an earlier apply deployed under the former name (trysm-launch-28)"},
+	{"docs/reference.md", "no longer names `\"labdrian\"` in `outputStyle`", "the former value of the key that keeps the file (trysm-launch-28)"},
+	{"docs/development.md", "~/.claude/output-styles/labdrian.md", "the style file an earlier apply deployed under the former name (trysm-launch-28)"},
+	{"docs/development.md", "holds `\"labdrian\"`, the style an older install wrote", "the former value of the key that install-hooks changes (trysm-launch-28)"},
 }
 
 // strangerFiles are the paths, relative to the root of the checkout, that a stranger reads.

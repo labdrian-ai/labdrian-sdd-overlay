@@ -51,6 +51,24 @@ runtime_install_and_report() {
   indent_lines <<<"$result"
 }
 
+# retire_former_output_style DIR runs `engine retire-output-style --dir DIR` over the output styles directory
+# the claude target deployed to: the engine removes the style file of the former name from it when it is a copy
+# this product shipped and settings.json no longer names that style, and says why when it leaves it. A file
+# that stays is not a failure; one that could not be removed is. An engine binary that is not installed yet, or
+# older than the verb, is a note and not a failure: the file stays.
+retire_former_output_style() {
+  local dir="$1" result
+  if [[ ! -x "$ENGINE_BINARY" ]]; then
+    echo "  claude: engine binary not found at $ENGINE_BINARY; the style file of the former name is not retired (run '$BRAND_NAME install-hooks', then '$BRAND_NAME apply --target claude')"
+    return 0
+  fi
+  if ! result="$("$ENGINE_BINARY" retire-output-style --dir "$dir" 2>&1)"; then
+    indent_lines <<<"$result" >&2
+    return 1
+  fi
+  [[ -z "$result" ]] || indent_lines <<<"$result"
+}
+
 cmd_apply() {
   # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
@@ -140,6 +158,7 @@ cmd_apply() {
 
     local deployed=0
     local in_sync=0
+    local style_dir=""
 
     local rr_route rr_repo_rel rr_src rr_dest src dest
     manifest_routes_load "$t"
@@ -159,6 +178,7 @@ cmd_apply() {
       src="$rr_src"
       dest="$rr_dest"
       ensure_parent "$dest"
+      [[ "$rr_route" == "output-style" ]] && style_dir="$(dirname "$dest")"
 
       if [[ -f "$src" ]]; then
         if [[ -f "$dest" ]] && diff --brief "$src" "$dest" > /dev/null 2>&1; then
@@ -186,6 +206,10 @@ cmd_apply() {
     # after the state row (the owner-rules component alone, never settings.json). A failure fails apply's
     # own exit below.
     runtime_install_and_report claude || runtime_install_failed=1
+    # The style file of the former name an earlier apply deployed: removed when it is ours and nothing names it.
+    if [[ "$t" == "claude" && -n "$style_dir" ]]; then
+      retire_former_output_style "$style_dir" || runtime_install_failed=1
+    fi
   done
 
   # D13: run the longterm-mem install path exactly once for this whole
