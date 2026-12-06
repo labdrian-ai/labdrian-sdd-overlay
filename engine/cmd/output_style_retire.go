@@ -17,15 +17,15 @@ import (
 // name that style any more (settingsfile.RetireFormerOutputStyle). A file that stays is said with its reason on
 // stdout and is not a failure. Exit 1 on a bad argument or a file that could not be removed.
 func runRetireOutputStyle(p process, args []string) {
-	dir := ""
+	dir, seen := "", false
 	for i := 0; i < len(args); i++ {
-		if args[i] != "--dir" || i+1 >= len(args) || dir != "" {
+		if args[i] != "--dir" || i+1 >= len(args) || seen {
 			fmt.Fprintf(p.stderr, "error: retire-output-style: unknown, incomplete or repeated argument %q (usage: retire-output-style --dir <output-styles directory>)\n", args[i])
 			p.exit(1)
 			return
 		}
 		i++
-		dir = args[i]
+		dir, seen = args[i], true
 	}
 	if dir == "" {
 		fmt.Fprintln(p.stderr, "error: --dir is required")

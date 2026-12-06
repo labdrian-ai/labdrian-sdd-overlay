@@ -191,10 +191,14 @@ func TestRetireFormerOutputStyleFindsTheSettingsBesideTheDirectoryHoweverItIsWri
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, write := range map[string]func(home string) string{
-		"a trailing slash": func(home string) string { return filepath.Join(home, "output-styles") + string(filepath.Separator) },
-		"a dot segment":    func(home string) string { return filepath.Join(home, "output-styles", ".") },
-		"a relative path": func(home string) string {
+	for name, write := range map[string]func(t *testing.T, home string) string{
+		"a trailing slash": func(t *testing.T, home string) string {
+			return filepath.Join(home, "output-styles") + string(filepath.Separator)
+		},
+		"a dot segment": func(t *testing.T, home string) string {
+			return filepath.Join(home, "output-styles") + string(filepath.Separator) + "."
+		},
+		"a relative path": func(t *testing.T, home string) string {
 			wd, err := os.Getwd()
 			if err != nil {
 				t.Fatal(err)
@@ -208,7 +212,7 @@ func TestRetireFormerOutputStyleFindsTheSettingsBesideTheDirectoryHoweverItIsWri
 	} {
 		t.Run(name, func(t *testing.T) {
 			home := claudeHome(t, `{"outputStyle":"labdrian"}`, map[string]string{"labdrian.md": string(shipped)})
-			got, err := RetireFormerOutputStyle(write(home))
+			got, err := RetireFormerOutputStyle(write(t, home))
 			if err != nil || got != RetiredInUse {
 				t.Errorf("RetireFormerOutputStyle = %q, %v, want in-use: the settings beside the directory name the former style", got, err)
 			}

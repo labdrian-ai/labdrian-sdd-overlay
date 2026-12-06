@@ -87,7 +87,7 @@ func TestRetireOutputStyleKeepsTheFileWhenSettingsCannotBeRead(t *testing.T) {
 }
 
 func TestRetireOutputStyleRefusesAnArgumentItDoesNotKnow(t *testing.T) {
-	for _, args := range [][]string{nil, {"--dir"}, {"--other", "x"}, {"x"}, {"--dir", "a", "--dir", "b"}} {
+	for _, args := range [][]string{nil, {"--dir"}, {"--other", "x"}, {"x"}, {"--dir", "a", "--dir", "b"}, {"--dir", "", "--dir", "b"}} {
 		p := newCapturedProcess()
 		runRetireOutputStyle(p.process, args)
 		if len(p.exits) != 1 || p.exits[0] != 1 || p.out.String() != "" || !strings.HasPrefix(p.err.String(), "error: ") {

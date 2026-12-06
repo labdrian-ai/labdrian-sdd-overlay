@@ -56,7 +56,8 @@ runtime_install_and_report() {
 # this product shipped and settings.json no longer names that style, and says why when it leaves it. A file
 # that stays is not a failure; one that could not be removed is. An engine binary that is not installed yet is a
 # note and not a failure: the file stays. apply rebuilds a binary older than its source before this step
-# (manifest_routes_load calls ensure_engine_binary), so the verb is there.
+# (manifest_routes_load calls ensure_engine_binary); when it cannot (no Go), it warns that the binary is stale,
+# and the verb it does not know fails this step as the owner rules step fails, the warning having said so.
 retire_former_output_style() {
   local dir="$1" result
   if [[ ! -x "$ENGINE_BINARY" ]]; then
@@ -132,8 +133,9 @@ cmd_apply() {
   # after the loop.
   local saw_mcp_row=""
 
-  # Set when `engine runtime install --target claude` ran and failed: apply still deploys, then exits
-  # non-zero, so a block that was not written never reads as a clean apply.
+  # Set when a step after the copy of a target failed (`engine runtime install --target claude`, or the
+  # retirement of the style file of the former name): apply still deploys, then exits non-zero, so a block
+  # that was not written never reads as a clean apply.
   local deploy_step_failed=""
 
   for t in $(resolve_targets "$target_arg"); do
@@ -247,7 +249,7 @@ cmd_apply() {
 
   push_main_to_origin
 
-  # Deploy itself succeeded, but a failed mcp install must not exit 0.
+  # Deploy itself succeeded, but a failed mcp install or a failed step after the copy must not exit 0.
   [[ -n "$mcp_install_failed" || -n "$deploy_step_failed" ]] && return 1
   return 0
 }
