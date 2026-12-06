@@ -16,7 +16,7 @@ func approveGuardCommands(root map[string]interface{}, hookCommand string) map[s
 	hooks, _ := root["hooks"].(map[string]interface{})
 	entries, _ := hooks["PreToolUse"].([]interface{})
 	for _, e := range entries {
-		if !hasHookEntryForIdentity(e, hookCommand, settings.LabdrianApproveGuardIdentity) {
+		if !hasHookEntryForIdentity(e, hookCommand, settings.ApproveGuardIdentity) {
 			continue
 		}
 		em, _ := e.(map[string]interface{})
@@ -60,7 +60,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheApproveGuard(t *test
 	}
 
 	// An install made before the approve guard existed.
-	older, _ := dropEntriesWithIdentity(parseClaudeSettingsFile(t, settingsPath), "PreToolUse", hookCommand, settings.LabdrianApproveGuardIdentity)
+	older, _ := dropEntriesWithIdentity(parseClaudeSettingsFile(t, settingsPath), "PreToolUse", hookCommand, settings.ApproveGuardIdentity)
 	writeClaudeSettings(t, settingsPath, older)
 
 	status := adapter.Status()
@@ -89,7 +89,7 @@ func TestClaudeStatusIsPartialWhenAnApproveGuardEntryDrifted(t *testing.T) {
 	drifted := parseClaudeSettingsFile(t, settingsPath)
 	for _, e := range drifted["hooks"].(map[string]interface{})["PreToolUse"].([]interface{}) {
 		if em := e.(map[string]interface{}); em["matcher"] == settings.ApproveGuardFileToolMatcher &&
-			strings.Contains(mustMarshal(t, e), settings.LabdrianApproveGuardIdentity) {
+			strings.Contains(mustMarshal(t, e), settings.ApproveGuardIdentity) {
 			em["matcher"] = "Write" // narrower than the guard
 		}
 	}

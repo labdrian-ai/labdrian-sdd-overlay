@@ -321,7 +321,7 @@ func startsFromAnInstallBeforeTheMemoryReadMatchers(doc goldenDocument, c golden
 		return false
 	}
 	text := doc.Blobs[c.Before.Settings.Blob]
-	if !strings.Contains(text, settings.LabdrianProjectionIdentity) || !strings.Contains(text, settings.ProjectionMemoryQueryMatcher) {
+	if !strings.Contains(text, settings.ProjectionIdentity) || !strings.Contains(text, settings.ProjectionMemoryQueryMatcher) {
 		return false
 	}
 	for _, matcher := range addedProjectionMatchers {
@@ -335,7 +335,7 @@ func startsFromAnInstallBeforeTheMemoryReadMatchers(doc goldenDocument, c golden
 // eventCommand is what the command of a projection entry of event runs. The recording holds no
 // SessionStart entry of the family (C23 M6) and no PostToolUse entry (C23 M7).
 func eventCommand(event string) string {
-	return settings.LabdrianProjectionIdentity + " --event " + event
+	return settings.ProjectionIdentity + " --event " + event
 }
 
 // withoutTheEventEntries is text, a settings.json the program wrote, without every entry under event
@@ -400,7 +400,7 @@ func withoutEntriesAddedSinceTheRecording(t *testing.T, label, text string, merg
 	// the PreToolUse entries are counted by matcher.
 	text, posts := withoutTheEventEntries(t, label, "PostToolUse", eventCommand("PostToolUse"), text)
 	const open, close = "\n      {", "\n      }"
-	owned := func(block string) bool { return strings.Contains(block, settings.LabdrianProjectionIdentity) }
+	owned := func(block string) bool { return strings.Contains(block, settings.ProjectionIdentity) }
 	count := func(matcher string) int {
 		n := 0
 		for rest := text; ; {
@@ -455,20 +455,20 @@ func withoutEntriesAddedSinceTheRecording(t *testing.T, label, text string, merg
 	}
 	// The Stop entry of the review stop-hook (own-rdd T6a) is not in the recording either: a file a merge just wrote holds
 	// it once, and the Stop entries of other programs stay as they were.
-	text, stops := withoutTheEventEntries(t, label, "Stop", settings.LabdrianReviewStopIdentity, text)
+	text, stops := withoutTheEventEntries(t, label, "Stop", settings.ReviewStopIdentity, text)
 	if merged && stops != 1 {
 		t.Errorf("%s: %d review stop-hook entries, want the one a merge writes", label, stops)
 	}
 	// The PreToolUse entry of the builder guard (own-rdd T11d) is not in the recording either: a file a merge just wrote
 	// holds it once, and the entries of the other families on the same Agent matcher stay as they were.
-	text, guards := withoutTheEventEntries(t, label, "PreToolUse", settings.LabdrianBuilderGuardIdentity, text)
+	text, guards := withoutTheEventEntries(t, label, "PreToolUse", settings.BuilderGuardIdentity, text)
 	if merged && guards != 1 {
 		t.Errorf("%s: %d builder guard entries, want the one a merge writes", label, guards)
 	}
 	// The UserPromptSubmit entry of the registry refresh (T30) is not in the recording either: a file a merge just wrote holds
 	// it once. It is told from the refresh entry of gentle-ai, which a recording may hold, by its whole command line
 	// (as JSON writes it, with the quotes escaped), not by the words they share.
-	const refreshCommand = settings.LabdrianRegistryRefreshIdentity + ` --cwd \"${CLAUDE_PROJECT_DIR:-$PWD}\" --quiet`
+	const refreshCommand = settings.RegistryRefreshIdentity + ` --cwd \"${CLAUDE_PROJECT_DIR:-$PWD}\" --quiet`
 	text, refreshes := withoutTheEventEntries(t, label, "UserPromptSubmit", refreshCommand, text)
 	if merged && refreshes != 1 {
 		t.Errorf("%s: %d registry refresh entries, want the one a merge writes", label, refreshes)
@@ -1037,9 +1037,9 @@ func TestBackupAfterFollowsTheModeOfTheFileItKept(t *testing.T) {
 // of their commands: a root that held an identity token would be read as part of every entry.
 func TestTheGoldenRootCarriesNoIdentityToken(t *testing.T) {
 	for _, token := range []string{
-		settings.LabdrianMinimalismIdentity, settings.LabdrianDesignIdentity, settings.LabdrianSyncTriggerIdentity,
-		settings.LabdrianReviewReceiptIdentity, retiredClearanceGuardIdentity,
-		settings.LabdrianProjectionIdentity, settings.LabdrianApproveGuardIdentity,
+		settings.MinimalismIdentity, settings.DesignIdentity, settings.SyncTriggerIdentity,
+		settings.ReviewReceiptIdentity, retiredClearanceGuardIdentity,
+		settings.ProjectionIdentity, settings.ApproveGuardIdentity,
 		"skill-discovery-safety", "review-projection-contract",
 	} {
 		if strings.Contains(goldenRoot, token) {

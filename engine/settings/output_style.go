@@ -40,7 +40,7 @@ func OutputStyle(root map[string]interface{}) OutputStyleState { return outputSt
 func OutputStyleValueJSON(root map[string]interface{}) string { return outputStyleKey.valueJSON(root) }
 
 // ForeignOutputStyleNotice is the sentence an install says when the key at location (the settings file)
-// holds the foreign value valueJSON: it was left as it is, so the labdrian output style was not enabled.
+// holds the foreign value valueJSON: it was left as it is, so the trysm output style was not enabled.
 func ForeignOutputStyleNotice(location, valueJSON string) string {
 	return fmt.Sprintf("%s holds \"%s\": %s; it was left as it is, so the "+OutputStyleName+" output style was not enabled (set it to %q or remove the key, then run install-hooks again)",
 		location, OutputStyleKey, valueJSON, OutputStyleName)

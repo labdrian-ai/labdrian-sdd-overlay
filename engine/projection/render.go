@@ -54,7 +54,7 @@ var truncationMarker = "\n[" + brand.Name + ": projected context truncated at " 
 // nil; when err is ErrBindingChanged, or there is neither an error nor a
 // removal (the binding was already gone), the note says the binding was left
 // alone; any other err is a failure, and the note says so, why, and that
-// 'labdrian workflow unbind' finishes it by hand (the same note would otherwise
+// 'trysm workflow unbind' finishes it by hand (the same note would otherwise
 // repeat on every prompt with no way out). It may be
 // called more than once: it always starts from the same note.
 func (r ProjectionResult) AfterUnbind(removed bool, err error) ProjectionResult {

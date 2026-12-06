@@ -15,18 +15,18 @@ import "fmt"
 // prompt never lifts this guard's deny.
 
 const (
-	// LabdrianBuilderGuardIdentity is the hook verb and the dedup/uninstall identity token of the family. Combined with
+	// BuilderGuardIdentity is the hook verb and the dedup/uninstall identity token of the family. Combined with
 	// the installed binary path it names exactly the entry this family owns, so install and uninstall never touch a
 	// foreign Agent entry, even one that runs our binary with another verb or mentions the token while running another
 	// program.
-	LabdrianBuilderGuardIdentity = "roles builder-guard"
+	BuilderGuardIdentity = "roles builder-guard"
 	// BuilderGuardMatcher is the PreToolUse matcher of the entry: the tool that launches a sub-agent.
 	BuilderGuardMatcher = "Agent"
 )
 
 // builderGuardFamily is the whole family: one PreToolUse entry on the Agent tool.
 var builderGuardFamily = hookFamily{
-	identity: LabdrianBuilderGuardIdentity,
+	identity: BuilderGuardIdentity,
 	specs:    []hookSpec{{event: "PreToolUse", matcher: BuilderGuardMatcher}},
 	build:    buildBuilderGuardEntry,
 }
@@ -41,7 +41,7 @@ var builderGuardFamily = hookFamily{
 // "sh -c", so the command uses POSIX redirection, not "&>".
 func buildBuilderGuardEntry(hookCommand string, s hookSpec) map[string]interface{} {
 	bin := shellQuote(hookCommand)
-	cmd := fmt.Sprintf(`command -v %s >/dev/null 2>&1 && %s %s || true`, bin, bin, LabdrianBuilderGuardIdentity)
+	cmd := fmt.Sprintf(`command -v %s >/dev/null 2>&1 && %s %s || true`, bin, bin, BuilderGuardIdentity)
 	return map[string]interface{}{
 		"matcher": s.matcher,
 		"hooks": []interface{}{map[string]interface{}{

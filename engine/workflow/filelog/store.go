@@ -87,7 +87,7 @@ type Store struct {
 	stateHome string
 }
 
-// NewStore builds the store over stateHome, the directory under which labdrian
+// NewStore builds the store over stateHome, the directory under which trysm
 // keeps its local state (see statestore.Home); it must be an absolute path. It does
 // not check that the directory exists or is usable: that is checked when the store
 // is used. A platform without the no-follow read and the lock the store needs

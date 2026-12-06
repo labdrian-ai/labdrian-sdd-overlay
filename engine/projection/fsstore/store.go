@@ -99,7 +99,7 @@ type Store struct {
 	lockWait  time.Duration
 }
 
-// NewStore builds the store over stateHome, the directory under which labdrian keeps
+// NewStore builds the store over stateHome, the directory under which trysm keeps
 // its local state (see statestore.Home); it must be an absolute path. It does not
 // check that the directory exists or is usable: that is checked when the store is
 // used. An unsupported platform is refused.

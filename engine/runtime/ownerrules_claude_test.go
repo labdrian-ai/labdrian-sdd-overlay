@@ -238,7 +238,7 @@ func TestRegisteredClaudeAdapterWritesTheOwnerRulesOfTheConfiguredOverlay(t *tes
 	if err := engineRuntime.RegisterClaudeWithOwnerRules(registry, settingsfile.Installer{}); err != nil {
 		t.Fatal(err)
 	}
-	adapter, err := registry.New(core.TargetClaude, core.Config{ConfigRoot: root, LabdrianOverlayDir: overlay})
+	adapter, err := registry.New(core.TargetClaude, core.Config{ConfigRoot: root, OverlayDir: overlay})
 	if err != nil {
 		t.Fatal(err)
 	}

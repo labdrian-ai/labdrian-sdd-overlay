@@ -17,7 +17,7 @@ import (
 // to a test that does not exist. A claim is never upgraded on the strength of
 // a runtime being known to work: only a named, existing test counts.
 //
-// Skills, added in Phase 8: the global tier is deployed by labdrian apply (the overlay script),
+// Skills, added in Phase 8: the global tier is deployed by trysm apply (the overlay script),
 // not by the engine, so the claim says so and says what that tier's tests are.
 var declarations = []Declaration{
 	{

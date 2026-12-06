@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-// Reason is why a builder launch is refused, worded to follow "labdrian builder guard: ". The empty
+// Reason is why a builder launch is refused, worded to follow "trysm builder guard: ". The empty
 // Reason means the launch is allowed.
 type Reason string
 

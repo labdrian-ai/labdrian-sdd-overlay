@@ -1,5 +1,5 @@
 // Package analyzers is the adapter of the Analyzers port of review/app: it runs deadcode, staticcheck, errcheck, nilerr,
-// shellcheck and `go mod tidy -diff`, the programs of the second check of `labdrian review sweep` (own-rdd T6b3, S6 b;
+// shellcheck and `go mod tidy -diff`, the programs of the second check of `trysm review sweep` (own-rdd T6b3, S6 b;
 // phase9-c25-review-hunt T5, S4), on a copy of a tree and returns the lines they print in their finding format.
 //
 // A finding line is `<path>:<line>[:<col>]: <text>`, which is what deadcode (`file:line:col: unreachable func: Name`),

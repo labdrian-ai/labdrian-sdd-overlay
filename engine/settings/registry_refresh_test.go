@@ -29,9 +29,9 @@ func TestRegistryRefreshFamilyWritesOneQuietUserPromptSubmitEntryThatNeverBlocks
 // No identity is a piece of another, because the entries are told apart by the binary and the identity alone.
 func TestRegistryRefreshIdentityIsItsOwn(t *testing.T) {
 	ids := []string{
-		LabdrianRegistryRefreshIdentity, LabdrianBuilderGuardIdentity, LabdrianReviewStopIdentity, LabdrianApproveGuardIdentity,
-		LabdrianProjectionIdentity, retiredClearanceGuardIdentity, LabdrianReviewReceiptIdentity, LabdrianSyncTriggerIdentity,
-		LabdrianMinimalismIdentity, LabdrianDesignIdentity,
+		RegistryRefreshIdentity, BuilderGuardIdentity, ReviewStopIdentity, ApproveGuardIdentity,
+		ProjectionIdentity, retiredClearanceGuardIdentity, ReviewReceiptIdentity, SyncTriggerIdentity,
+		MinimalismIdentity, DesignIdentity,
 	}
 	for i, a := range ids {
 		for j, b := range ids {

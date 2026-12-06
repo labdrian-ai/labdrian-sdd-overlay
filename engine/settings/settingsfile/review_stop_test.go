@@ -25,7 +25,7 @@ func reviewStopEntries(root map[string]interface{}, bin string) []map[string]int
 	hooks, _ := root["hooks"].(map[string]interface{})
 	entries, _ := hooks["Stop"].([]interface{})
 	for _, e := range entries {
-		if em, _ := e.(map[string]interface{}); em != nil && entryContainsBinarySubstring(e, bin) && entryContainsBinarySubstring(e, settings.LabdrianReviewStopIdentity) {
+		if em, _ := e.(map[string]interface{}); em != nil && entryContainsBinarySubstring(e, bin) && entryContainsBinarySubstring(e, settings.ReviewStopIdentity) {
 			out = append(out, em)
 		}
 	}

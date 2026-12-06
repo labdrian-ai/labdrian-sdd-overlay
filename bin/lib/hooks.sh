@@ -9,10 +9,10 @@
 # variables and does nothing else.
 
 # Design decisions:
-#   1. SEPARATE from 'labdrian apply'. Skills deployment and hook wiring are
+#   1. SEPARATE from 'trysm apply'. Skills deployment and hook wiring are
 #      distinct operations — apply only copies files, never mutates
 #      ~/.claude/settings.json. This keeps apply non-invasive.
-#   2. DELIBERATE activation. The user must run 'labdrian install-hooks'
+#   2. DELIBERATE activation. The user must run 'trysm install-hooks'
 #      intentionally. This satisfies the "INERT until user activates" contract.
 #   3. MISSING-BINARY SAFETY. Hook commands emitted by the engine use the form:
 #        command -v <binary> &>/dev/null && <binary> ... || true
@@ -103,7 +103,7 @@ cmd_status_hooks() {
   # skills, while status-hooks is the read-only health check for the overlay's
   # own installation — the engine binary and its hooks. The TUI's "Estado" row
   # folds status-hooks in, so one line here surfaces there with no TUI change.
-  # One line, because status is a summary; 'labdrian doctor' is the report.
+  # One line, because status is a summary; 'trysm doctor' is the report.
   if engine_binary_is_stale; then
     warn "$(engine_stale_diagnosis)"
   fi

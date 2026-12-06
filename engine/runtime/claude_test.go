@@ -43,16 +43,16 @@ func TestClaudeInstallWritesLifecycleHooksAndReportsSupportedStatus(t *testing.T
 	}
 
 	rootSettings := parseClaudeSettingsFile(t, settingsPath)
-	if !hasOwnedClaudeHook(rootSettings, "UserPromptSubmit", hookCommand, settings.LabdrianMinimalismIdentity) {
+	if !hasOwnedClaudeHook(rootSettings, "UserPromptSubmit", hookCommand, settings.MinimalismIdentity) {
 		t.Fatalf("settings after install should include minimalism UserPromptSubmit hook: %#v", rootSettings["hooks"])
 	}
-	if !hasOwnedClaudeHook(rootSettings, "UserPromptSubmit", hookCommand, settings.LabdrianDesignIdentity) {
+	if !hasOwnedClaudeHook(rootSettings, "UserPromptSubmit", hookCommand, settings.DesignIdentity) {
 		t.Fatalf("settings after install should include design UserPromptSubmit hook: %#v", rootSettings["hooks"])
 	}
-	if !hasOwnedClaudeHook(rootSettings, "PreToolUse", hookCommand, settings.LabdrianMinimalismIdentity) {
+	if !hasOwnedClaudeHook(rootSettings, "PreToolUse", hookCommand, settings.MinimalismIdentity) {
 		t.Fatalf("settings after install should include minimalism PreToolUse hook: %#v", rootSettings["hooks"])
 	}
-	if !hasOwnedClaudeHook(rootSettings, "PreToolUse", hookCommand, settings.LabdrianDesignIdentity) {
+	if !hasOwnedClaudeHook(rootSettings, "PreToolUse", hookCommand, settings.DesignIdentity) {
 		t.Fatalf("settings after install should include design PreToolUse hook: %#v", rootSettings["hooks"])
 	}
 }
@@ -154,7 +154,7 @@ func TestClaudeStatusRequiresFullLifecycleState(t *testing.T) {
 		t.Fatal("settings hooks should be a map")
 	}
 	for _, key := range []string{"UserPromptSubmit", "PreToolUse"} {
-		rootSettings, _ = dropEntriesWithIdentity(rootSettings, key, hookCommand, settings.LabdrianDesignIdentity)
+		rootSettings, _ = dropEntriesWithIdentity(rootSettings, key, hookCommand, settings.DesignIdentity)
 		rootSettings["hooks"] = hooks
 	}
 
@@ -195,7 +195,7 @@ func TestClaudeStatusPartialMessageNamesRemediationCommands(t *testing.T) {
 	}
 
 	seeded := parseClaudeSettingsFile(t, settingsPath)
-	seeded, _ = dropEntriesWithIdentity(seeded, "SessionEnd", hookCommand, settings.LabdrianSyncTriggerIdentity)
+	seeded, _ = dropEntriesWithIdentity(seeded, "SessionEnd", hookCommand, settings.SyncTriggerIdentity)
 	data, err := json.Marshal(seeded)
 	if err != nil {
 		t.Fatalf("marshal seeded settings: %v", err)
@@ -355,7 +355,7 @@ func reviewStopEntries(root map[string]interface{}, hookCommand string) []interf
 	entries, _ := hooks["Stop"].([]interface{})
 	var ours []interface{}
 	for _, e := range entries {
-		if hasHookEntryForIdentity(e, hookCommand, settings.LabdrianReviewStopIdentity) {
+		if hasHookEntryForIdentity(e, hookCommand, settings.ReviewStopIdentity) {
 			ours = append(ours, e)
 		}
 	}
@@ -396,7 +396,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheReviewStopHook(t *te
 	}
 
 	// An install made before the review stop-hook existed.
-	older, _ := dropEntriesWithIdentity(parseClaudeSettingsFile(t, settingsPath), "Stop", hookCommand, settings.LabdrianReviewStopIdentity)
+	older, _ := dropEntriesWithIdentity(parseClaudeSettingsFile(t, settingsPath), "Stop", hookCommand, settings.ReviewStopIdentity)
 	writeClaudeSettings(t, settingsPath, older)
 
 	status := adapter.Status()
@@ -482,7 +482,7 @@ func builderGuardEntries(root map[string]interface{}, hookCommand string) []inte
 	entries, _ := hooks["PreToolUse"].([]interface{})
 	var ours []interface{}
 	for _, e := range entries {
-		if hasHookEntryForIdentity(e, hookCommand, settings.LabdrianBuilderGuardIdentity) {
+		if hasHookEntryForIdentity(e, hookCommand, settings.BuilderGuardIdentity) {
 			ours = append(ours, e)
 		}
 	}
@@ -523,7 +523,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheBuilderGuard(t *test
 	}
 
 	// An install made before the builder guard existed.
-	older, _ := dropEntriesWithIdentity(parseClaudeSettingsFile(t, settingsPath), "PreToolUse", hookCommand, settings.LabdrianBuilderGuardIdentity)
+	older, _ := dropEntriesWithIdentity(parseClaudeSettingsFile(t, settingsPath), "PreToolUse", hookCommand, settings.BuilderGuardIdentity)
 	writeClaudeSettings(t, settingsPath, older)
 
 	status := adapter.Status()

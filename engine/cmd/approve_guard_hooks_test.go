@@ -31,7 +31,7 @@ func TestRunMergeSettingsAndUninstallHooks_ManageTheApproveGuard(t *testing.T) {
 		entries, _ := hooks["PreToolUse"].([]interface{})
 		n := 0
 		for _, e := range entries {
-			if s := mustJSONString(t, e); strings.Contains(s, hookCmd+" "+settings.LabdrianApproveGuardIdentity) {
+			if s := mustJSONString(t, e); strings.Contains(s, hookCmd+" "+settings.ApproveGuardIdentity) {
 				n++
 			}
 		}

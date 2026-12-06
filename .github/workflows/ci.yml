@@ -100,7 +100,7 @@ jobs:
           go build -C "$GITHUB_WORKSPACE/tools/lint" -o "$RUNNER_TEMP/staticcheck" honnef.co/go/tools/cmd/staticcheck
           "$RUNNER_TEMP/staticcheck" ./...
 
-      # labdrian review sweep runs errcheck and nilerr from the PATH over the packages a commit changes, keeping only the
+      # trysm review sweep runs errcheck and nilerr from the PATH over the packages a commit changes, keeping only the
       # lines a commit adds. The engine is not gated on them (errcheck reports lines the engine keeps on purpose); they are
       # built here so a pin of tools/lint that no longer builds fails CI.
       - name: Build errcheck and nilerr

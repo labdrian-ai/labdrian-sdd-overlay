@@ -90,7 +90,7 @@ doctor_report_registry() {
 # doctor_fix_engine_binary is doctor --fix's half of "update the engine on
 # purpose". ensure_engine_binary heals silently on the way to running
 # something; this is the DELIBERATE repair, and until it existed the only way
-# to rebuild the engine was 'labdrian install-hooks', which also rewrites
+# to rebuild the engine was 'trysm install-hooks', which also rewrites
 # ~/.claude/settings.json — far more than a rebuild needs, and so nobody ran
 # it after a repository update.
 #
@@ -183,7 +183,7 @@ cmd_doctor() {
 
   # (c) bat / rg / fd / sd / eza — the full set the persona rule mandates.
   #     Absence is a WARN, never a hard FAIL: the safety guard is the fallback.
-  #     Run 'labdrian doctor --fix' to auto-install via Homebrew when available.
+  #     Run 'trysm doctor --fix' to auto-install via Homebrew when available.
   local missing_discovery=()
   local t
   for t in "${DISCOVERY_TOOLS[@]}"; do

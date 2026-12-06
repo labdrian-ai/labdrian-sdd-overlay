@@ -20,7 +20,7 @@ package skills
 //
 // Choices, each pinned by a test:
 //   - The invocation is the token sequence "<entry point> skills approve", where
-//     the entry point is trysm, labdrian, labdrian-overlay, or gentle-ai-overlay by
+//     the entry point is brand.Name, brand.LegacyName, brand.LegacyScriptName, or gentle-ai-overlay by
 //     base name (so any path prefix, quoting, or variable path ends up the
 //     same). It is found anywhere in the command text, so sh -c, xargs, sudo,
 //     env, time, and a cd in front are all caught without modeling them. The

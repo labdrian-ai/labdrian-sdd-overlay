@@ -3,12 +3,12 @@ package settings
 import "fmt"
 
 const (
-	// LabdrianProjectionIdentity is the projection hook verb and the
+	// ProjectionIdentity is the projection hook verb and the
 	// dedup/uninstall identity token of the projection family. Combined with the
 	// installed binary path it names exactly the entries this family owns, so
 	// install and uninstall never touch a foreign entry, even one that shares an
 	// event key or a matcher.
-	LabdrianProjectionIdentity = "projection hook"
+	ProjectionIdentity = "projection hook"
 	// ProjectionEditToolMatcher is the PreToolUse matcher of the entry that
 	// runs the paused-workflow edit gate. It lists the same file-edit tools the
 	// approve guard lists.
@@ -57,7 +57,7 @@ const (
 // PreToolUse and PostToolUse entries of the memorycard reads were added after
 // them, and come last for the same reason.
 var projectionFamily = hookFamily{
-	identity: LabdrianProjectionIdentity,
+	identity: ProjectionIdentity,
 	specs: []hookSpec{
 		{event: "UserPromptSubmit"},
 		{event: "PreToolUse", matcher: ProjectionEditToolMatcher},
@@ -82,7 +82,7 @@ var projectionFamily = hookFamily{
 // input: they are appended as they are. Claude's entries pass none.
 func ProjectionCommand(hookCommand, event string, extraArgs ...string) string {
 	bin := shellQuote(hookCommand)
-	cmd := fmt.Sprintf(`command -v %s >/dev/null 2>&1 && %s %s --event %s`, bin, bin, LabdrianProjectionIdentity, event)
+	cmd := fmt.Sprintf(`command -v %s >/dev/null 2>&1 && %s %s --event %s`, bin, bin, ProjectionIdentity, event)
 	for _, arg := range extraArgs {
 		cmd += " " + arg
 	}

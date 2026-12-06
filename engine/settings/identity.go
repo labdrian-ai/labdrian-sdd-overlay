@@ -2,19 +2,19 @@ package settings
 
 const (
 	// Minimalism, design, and sync-trigger identity tokens are exposed to
-	// status checks so caller code can assert provable Labdrian ownership
+	// status checks so caller code can assert provable Trysm ownership
 	// without duplicating parsing logic.
-	LabdrianMinimalismIdentity = "minimalism-contract.md"
-	LabdrianDesignIdentity     = "--embedded-contract " + embeddedDesignName
-	// LabdrianSyncTriggerIdentity is both the sync-trigger verb name and the
+	MinimalismIdentity = "minimalism-contract.md"
+	DesignIdentity     = "--embedded-contract " + embeddedDesignName
+	// SyncTriggerIdentity is both the sync-trigger verb name and the
 	// dedup/uninstall identity token for the SessionEnd hook entry — the verb
 	// argument itself distinguishes it from every other entry sharing our
 	// binary path.
-	LabdrianSyncTriggerIdentity = "sync-trigger"
-	// LabdrianReviewReceiptIdentity is both the review-receipt verb name and
+	SyncTriggerIdentity = "sync-trigger"
+	// ReviewReceiptIdentity is both the review-receipt verb name and
 	// the dedup/uninstall identity token for the PreToolUse/Bash review-receipt
-	// hook entry, mirroring LabdrianSyncTriggerIdentity's role for its family.
-	LabdrianReviewReceiptIdentity = "review-receipt"
+	// hook entry, mirroring SyncTriggerIdentity's role for its family.
+	ReviewReceiptIdentity = "review-receipt"
 )
 
 // embeddedDesignName is the engine-owned managed contract that propagates the

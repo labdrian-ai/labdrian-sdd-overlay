@@ -5,9 +5,9 @@ package settings
 // file, as the status commands do, needs no second parse. Every one answers by identity, the
 // installed binary path together with the family's token, never by position.
 
-// HasLabdrianOwnedHook reports whether a hook key contains at least one entry
+// HasOwnedHook reports whether a hook key contains at least one entry
 // for the provided identity token.
-func HasLabdrianOwnedHook(root map[string]interface{}, key, hookCommand, identity string) bool {
+func HasOwnedHook(root map[string]interface{}, key, hookCommand, identity string) bool {
 	hooks, ok := root["hooks"].(map[string]interface{})
 	if !ok {
 		return false
@@ -16,40 +16,40 @@ func HasLabdrianOwnedHook(root map[string]interface{}, key, hookCommand, identit
 	return hasEntryMatching(hooks, key, func(e interface{}) bool { return family.carries(e, hookCommand) })
 }
 
-// HasLabdrianMinimalismHook reports whether key has our minimalism-contract hook.
-func HasLabdrianMinimalismHook(root map[string]interface{}, key, hookCommand string) bool {
-	return HasLabdrianOwnedHook(root, key, hookCommand, LabdrianMinimalismIdentity)
+// HasMinimalismHook reports whether key has our minimalism-contract hook.
+func HasMinimalismHook(root map[string]interface{}, key, hookCommand string) bool {
+	return HasOwnedHook(root, key, hookCommand, MinimalismIdentity)
 }
 
-// HasLabdrianDesignHook reports whether key has our anti-generic-design
+// HasDesignHook reports whether key has our anti-generic-design
 // embedded-contract hook.
-func HasLabdrianDesignHook(root map[string]interface{}, key, hookCommand string) bool {
-	return HasLabdrianOwnedHook(root, key, hookCommand, LabdrianDesignIdentity)
+func HasDesignHook(root map[string]interface{}, key, hookCommand string) bool {
+	return HasOwnedHook(root, key, hookCommand, DesignIdentity)
 }
 
-// HasLabdrianSyncTriggerHook reports whether key has our sync-trigger hook.
-func HasLabdrianSyncTriggerHook(root map[string]interface{}, key, hookCommand string) bool {
-	return HasLabdrianOwnedHook(root, key, hookCommand, LabdrianSyncTriggerIdentity)
+// HasSyncTriggerHook reports whether key has our sync-trigger hook.
+func HasSyncTriggerHook(root map[string]interface{}, key, hookCommand string) bool {
+	return HasOwnedHook(root, key, hookCommand, SyncTriggerIdentity)
 }
 
-// HasLabdrianReviewReceiptHook reports whether key has our review-receipt hook.
-func HasLabdrianReviewReceiptHook(root map[string]interface{}, key, hookCommand string) bool {
-	return HasLabdrianOwnedHook(root, key, hookCommand, LabdrianReviewReceiptIdentity)
+// HasReviewReceiptHook reports whether key has our review-receipt hook.
+func HasReviewReceiptHook(root map[string]interface{}, key, hookCommand string) bool {
+	return HasOwnedHook(root, key, hookCommand, ReviewReceiptIdentity)
 }
 
 // HasSupportedClaudeLifecycleState reports whether settings contain all known
-// Labdrian-owned Claude hook families: the minimalism pair, the
+// Trysm-owned Claude hook families: the minimalism pair, the
 // anti-generic-design pair, the SessionEnd sync-trigger entry, the
 // PreToolUse/Bash review-receipt entry, the workflow
 // projection family, the skills approve guard, the Stop review stop-hook, the
 // PreToolUse/Agent builder guard, and the UserPromptSubmit registry refresh.
 func HasSupportedClaudeLifecycleState(root map[string]interface{}, hookCommand string) bool {
-	return HasLabdrianMinimalismHook(root, "UserPromptSubmit", hookCommand) &&
-		HasLabdrianMinimalismHook(root, "PreToolUse", hookCommand) &&
-		HasLabdrianDesignHook(root, "UserPromptSubmit", hookCommand) &&
-		HasLabdrianDesignHook(root, "PreToolUse", hookCommand) &&
-		HasLabdrianSyncTriggerHook(root, "SessionEnd", hookCommand) &&
-		HasLabdrianReviewReceiptHook(root, "PreToolUse", hookCommand) &&
+	return HasMinimalismHook(root, "UserPromptSubmit", hookCommand) &&
+		HasMinimalismHook(root, "PreToolUse", hookCommand) &&
+		HasDesignHook(root, "UserPromptSubmit", hookCommand) &&
+		HasDesignHook(root, "PreToolUse", hookCommand) &&
+		HasSyncTriggerHook(root, "SessionEnd", hookCommand) &&
+		HasReviewReceiptHook(root, "PreToolUse", hookCommand) &&
 		HasProjectionHooks(root, hookCommand) &&
 		HasApproveGuard(root, hookCommand) &&
 		HasReviewStopHook(root, hookCommand) &&

@@ -26,7 +26,7 @@ func builderGuardEntries(root map[string]interface{}, bin string) []map[string]i
 	hooks, _ := root["hooks"].(map[string]interface{})
 	entries, _ := hooks["PreToolUse"].([]interface{})
 	for _, e := range entries {
-		if em, _ := e.(map[string]interface{}); em != nil && entryContainsBinarySubstring(e, bin) && entryContainsBinarySubstring(e, settings.LabdrianBuilderGuardIdentity) {
+		if em, _ := e.(map[string]interface{}); em != nil && entryContainsBinarySubstring(e, bin) && entryContainsBinarySubstring(e, settings.BuilderGuardIdentity) {
 			out = append(out, em)
 		}
 	}
@@ -96,14 +96,14 @@ func TestInstall_PutsTheBuilderGuardLastBesideTheGateEntriesOfTheAgentMatcher(t 
 
 	entries := root["hooks"].(map[string]interface{})["PreToolUse"].([]interface{})
 	last, _ := entries[len(entries)-1].(map[string]interface{})
-	if last == nil || !entryContainsBinarySubstring(last, settings.LabdrianBuilderGuardIdentity) {
+	if last == nil || !entryContainsBinarySubstring(last, settings.BuilderGuardIdentity) {
 		t.Errorf("the last PreToolUse entry is %s, want the builder guard's", mustJSON(t, entries[len(entries)-1]))
 	}
 	agents := agentEntries(root)
 	if len(agents) != 3 {
 		t.Fatalf("Agent entries = %d, want 3 (minimalism, design, builder guard): %s", len(agents), mustJSON(t, agents))
 	}
-	for _, identity := range []string{settings.LabdrianMinimalismIdentity, settings.LabdrianDesignIdentity, settings.LabdrianBuilderGuardIdentity} {
+	for _, identity := range []string{settings.MinimalismIdentity, settings.DesignIdentity, settings.BuilderGuardIdentity} {
 		n := 0
 		for _, e := range agents {
 			if entryContainsBinarySubstring(e, identity) {
@@ -229,7 +229,7 @@ func TestInstall_AddsTheBuilderGuardToAnOlderInstall(t *testing.T) {
 	hooks := root["hooks"].(map[string]interface{})
 	var kept []interface{}
 	for _, e := range hooks["PreToolUse"].([]interface{}) {
-		if !entryContainsBinarySubstring(e, settings.LabdrianBuilderGuardIdentity) {
+		if !entryContainsBinarySubstring(e, settings.BuilderGuardIdentity) {
 			kept = append(kept, e)
 		}
 	}
@@ -263,7 +263,7 @@ func TestInstall_AddsTheBuilderGuardToAnOlderInstall(t *testing.T) {
 	afterHooks := after["hooks"].(map[string]interface{})
 	var withoutGuard []interface{}
 	for _, e := range afterHooks["PreToolUse"].([]interface{}) {
-		if !entryContainsBinarySubstring(e, settings.LabdrianBuilderGuardIdentity) {
+		if !entryContainsBinarySubstring(e, settings.BuilderGuardIdentity) {
 			withoutGuard = append(withoutGuard, e)
 		}
 	}

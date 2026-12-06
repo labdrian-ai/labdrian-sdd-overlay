@@ -37,7 +37,7 @@ func approveGuardEntries(root map[string]interface{}) []approveGuardEntry {
 		entries, _ := hooks[key].([]interface{})
 		for _, e := range entries {
 			em, _ := e.(map[string]interface{})
-			if em == nil || !entryContainsBinarySubstring(e, testHookCommand) || !entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) {
+			if em == nil || !entryContainsBinarySubstring(e, testHookCommand) || !entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) {
 				continue
 			}
 			matcher, _ := em["matcher"].(string)
@@ -72,7 +72,7 @@ func TestInstall_AddsTheApproveGuardFamily(t *testing.T) {
 	pre := root["hooks"].(map[string]interface{})["PreToolUse"].([]interface{})
 	n := 0
 	for _, e := range pre {
-		if entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) {
+		if entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) {
 			n++
 		}
 	}
@@ -103,9 +103,9 @@ func TestApproveGuardIdentityIsItsOwn(t *testing.T) {
 	// Each family is told apart by binary path plus its own token, so no token
 	// may be a piece of another.
 	ids := []string{
-		settings.LabdrianApproveGuardIdentity, settings.LabdrianProjectionIdentity, retiredClearanceGuardIdentity,
-		settings.LabdrianReviewReceiptIdentity, settings.LabdrianSyncTriggerIdentity, settings.LabdrianMinimalismIdentity,
-		settings.LabdrianDesignIdentity,
+		settings.ApproveGuardIdentity, settings.ProjectionIdentity, retiredClearanceGuardIdentity,
+		settings.ReviewReceiptIdentity, settings.SyncTriggerIdentity, settings.MinimalismIdentity,
+		settings.DesignIdentity,
 	}
 	for i, a := range ids {
 		for j, b := range ids {
@@ -191,7 +191,7 @@ func approveGuardEntriesFor(root map[string]interface{}, bin string) []approveGu
 	entries, _ := hooks["PreToolUse"].([]interface{})
 	for _, e := range entries {
 		em, _ := e.(map[string]interface{})
-		if em == nil || !entryContainsBinarySubstring(e, bin) || !entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) {
+		if em == nil || !entryContainsBinarySubstring(e, bin) || !entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) {
 			continue
 		}
 		matcher, _ := em["matcher"].(string)
@@ -295,7 +295,7 @@ func TestUninstall_RemovesTheApproveGuardFamilyAndOnlyIt(t *testing.T) {
 	hooks := root["hooks"].(map[string]interface{})
 	var kept []interface{}
 	for _, e := range hooks["PreToolUse"].([]interface{}) {
-		if !entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) {
+		if !entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) {
 			kept = append(kept, e)
 		}
 	}
@@ -330,7 +330,7 @@ func TestHasApproveGuard_ReportsMissingDriftedAndDisabledParts(t *testing.T) {
 		var kept []interface{}
 		for _, e := range hooks["PreToolUse"].([]interface{}) {
 			em := e.(map[string]interface{})
-			if entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) && em["matcher"] == matcher {
+			if entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) && em["matcher"] == matcher {
 				continue
 			}
 			kept = append(kept, e)
@@ -340,7 +340,7 @@ func TestHasApproveGuard_ReportsMissingDriftedAndDisabledParts(t *testing.T) {
 	ourEntries := func(hooks map[string]interface{}) []map[string]interface{} {
 		var out []map[string]interface{}
 		for _, e := range hooks["PreToolUse"].([]interface{}) {
-			if entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) {
+			if entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) {
 				out = append(out, e.(map[string]interface{}))
 			}
 		}
@@ -399,7 +399,7 @@ func TestInstall_RepairsADriftedApproveGuardWithoutDuplicates(t *testing.T) {
 	var dup interface{}
 	for _, e := range pre {
 		em := e.(map[string]interface{})
-		if !entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) {
+		if !entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) {
 			continue
 		}
 		if em["matcher"] == settings.ApproveGuardFileToolMatcher {
@@ -431,7 +431,7 @@ func TestInstall_AddsTheApproveGuardToAnOlderInstall(t *testing.T) {
 	hooks := root["hooks"].(map[string]interface{})
 	var kept []interface{}
 	for _, e := range hooks["PreToolUse"].([]interface{}) {
-		if !entryContainsBinarySubstring(e, settings.LabdrianApproveGuardIdentity) {
+		if !entryContainsBinarySubstring(e, settings.ApproveGuardIdentity) {
 			kept = append(kept, e)
 		}
 	}

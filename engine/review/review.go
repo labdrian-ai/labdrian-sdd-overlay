@@ -1,4 +1,4 @@
-// Package review is the vocabulary of `labdrian review bind` and `labdrian review record`: what a review
+// Package review is the vocabulary of `trysm review bind` and `trysm review record`: what a review
 // binds, where its result is stored, and what the record of the role chain that closes it holds. The
 // reviewer role (roles/reviewer/body.md) returns one JSON reply about one candidate; the rules a reply is
 // held to are reviewresult's, and this package is the candidate they are held to, with the names of the

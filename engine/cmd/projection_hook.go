@@ -51,7 +51,7 @@ package main
 // and for a prompt that names a session it keeps the hash of the last block it added to it (S19, state_stores.go),
 // so the same block is not added again, and SessionStart records that the session was cut, so it is added again after one. The
 // note it prints says what the removal did: removed, failed (and that
-// 'labdrian workflow unbind' finishes it), or left alone. It runs no subprocess and makes no network call:
+// 'trysm workflow unbind' finishes it), or left alone. It runs no subprocess and makes no network call:
 // the repository is found by walking the filesystem, as the binding verbs do
 // (engine/gitfs).
 

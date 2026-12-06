@@ -74,7 +74,7 @@ func (r *refusal) Unwrap() error { return r.kind }
 // Home resolves the state home from the process environment (see HomeFrom).
 func Home() (string, error) { return HomeFrom(os.Getenv) }
 
-// HomeFrom resolves the directory under which labdrian keeps its local state,
+// HomeFrom resolves the directory under which trysm keeps its local state,
 // outside every worktree: $XDG_STATE_HOME when it is set, otherwise
 // $HOME/.local/state. A set but relative XDG_STATE_HOME, and an unset, empty, or
 // relative HOME fallback, are refused. It reads only the environment through

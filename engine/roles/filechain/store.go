@@ -73,7 +73,7 @@ type Store struct {
 // ErrUnsupportedPlatform: the running platform has no store support.
 var ErrUnsupportedPlatform = errors.New("role chain store: unsupported platform")
 
-// NewStore builds the store over stateHome, the directory under which labdrian keeps
+// NewStore builds the store over stateHome, the directory under which trysm keeps
 // its local state (see statestore.Home); it must be an absolute path. It does not
 // check that the directory exists or is usable: that is checked when the store is
 // used. A platform without a no-follow open (statestore.RequireStore) is refused
