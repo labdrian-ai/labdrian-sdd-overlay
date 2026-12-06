@@ -29,7 +29,9 @@ Commands:
                                    owns it); a failed install makes apply exit non-zero.
                                    It then removes the style file of the former name from
                                    ~/.claude/output-styles when it is a copy this product shipped
-                                   and settings.json no longer names that style.
+                                   and settings.json no longer names that style: after an
+                                   update, run apply, then install-hooks (it changes the key),
+                                   then apply again.
                                    After a merge, run 'skills validate': each global skill the
                                    merge changed needs an approval (see skills approve
                                    below), which an agent may give under an agent: label.
@@ -88,7 +90,9 @@ Commands:
                                    ~/.claude/settings.json, and replaces a bare
                                    "codegraph prompt-hook" UserPromptSubmit command with a
                                    wrapper that skips task notifications (a codegraph
-                                   reinstall writes the bare one back; re-run to wrap it). Re-run it after an
+                                   reinstall writes the bare one back; re-run to wrap it), and changes an
+                                   "outputStyle" key that holds the former style name to the
+                                   current one once the style file is deployed (apply first). Re-run it after an
                                    upgrade that adds a hook family, then restart Claude Code
                                    to load the hooks.
                                    DELIBERATE ACTION — not called by 'apply'. Run once to

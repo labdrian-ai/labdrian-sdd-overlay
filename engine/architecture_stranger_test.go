@@ -62,6 +62,7 @@ var formerNames = []formerNameEntry{
 	{"docs/reference.md", "\"labdrian\", the style an older install wrote", "the former value of the key that install-hooks changes (trysm-launch-28)"},
 	{"docs/reference.md", "removes `labdrian.md` from there", "the style file an earlier apply deployed under the former name (trysm-launch-28)"},
 	{"docs/reference.md", "no longer names `\"labdrian\"` in `outputStyle`", "the former value of the key that keeps the file (trysm-launch-28)"},
+	{"docs/reference.md", "`settings.local.json` that still sets", "the former value of the key, in the limit of what apply reads (trysm-launch-28)"},
 	{"docs/development.md", "~/.claude/output-styles/labdrian.md", "the style file an earlier apply deployed under the former name (trysm-launch-28)"},
 	{"docs/development.md", "holds `\"labdrian\"`, the style an older install wrote", "the former value of the key that install-hooks changes (trysm-launch-28)"},
 }

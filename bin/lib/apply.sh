@@ -54,8 +54,9 @@ runtime_install_and_report() {
 # retire_former_output_style DIR runs `engine retire-output-style --dir DIR` over the output styles directory
 # the claude target deployed to: the engine removes the style file of the former name from it when it is a copy
 # this product shipped and settings.json no longer names that style, and says why when it leaves it. A file
-# that stays is not a failure; one that could not be removed is. An engine binary that is not installed yet, or
-# older than the verb, is a note and not a failure: the file stays.
+# that stays is not a failure; one that could not be removed is. An engine binary that is not installed yet is a
+# note and not a failure: the file stays. apply rebuilds a binary older than its source before this step
+# (manifest_routes_load calls ensure_engine_binary), so the verb is there.
 retire_former_output_style() {
   local dir="$1" result
   if [[ ! -x "$ENGINE_BINARY" ]]; then
@@ -133,7 +134,7 @@ cmd_apply() {
 
   # Set when `engine runtime install --target claude` ran and failed: apply still deploys, then exits
   # non-zero, so a block that was not written never reads as a clean apply.
-  local runtime_install_failed=""
+  local deploy_step_failed=""
 
   for t in $(resolve_targets "$target_arg"); do
     echo ""
@@ -205,10 +206,10 @@ cmd_apply() {
     # The owner rules block of ~/.claude/CLAUDE.md is not a manifest row: the runtime adapter writes it,
     # after the state row (the owner-rules component alone, never settings.json). A failure fails apply's
     # own exit below.
-    runtime_install_and_report claude || runtime_install_failed=1
+    runtime_install_and_report claude || deploy_step_failed=1
     # The style file of the former name an earlier apply deployed: removed when it is ours and nothing names it.
     if [[ "$t" == "claude" && -n "$style_dir" ]]; then
-      retire_former_output_style "$style_dir" || runtime_install_failed=1
+      retire_former_output_style "$style_dir" || deploy_step_failed=1
     fi
   done
 
@@ -247,7 +248,7 @@ cmd_apply() {
   push_main_to_origin
 
   # Deploy itself succeeded, but a failed mcp install must not exit 0.
-  [[ -n "$mcp_install_failed" || -n "$runtime_install_failed" ]] && return 1
+  [[ -n "$mcp_install_failed" || -n "$deploy_step_failed" ]] && return 1
   return 0
 }
 

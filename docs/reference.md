@@ -768,7 +768,10 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     deployed to>`: it removes `labdrian.md` from there when the file equals a copy this product shipped and `settings.json`
     no longer names `"labdrian"` in `outputStyle`. A key that still names it, a file that differs from every copy, a file
     that is not a regular file and a `settings.json` that cannot be read leave the file where it is with one line that says
-    why, and apply does not fail for it; `install-hooks` changes the key, and the next `apply` removes the file.
+    why, and apply does not fail for it; `install-hooks` changes the key, and the next `apply` removes the file. Only the
+    `settings.json` of the Claude home beside that directory is read: a project's own `.claude/settings.json` or
+    `settings.local.json` that still sets `"outputStyle": "labdrian"` is not, and a session there loads no style once
+    the file is gone.
 
 gentle-ai-overlay runtime capabilities [--target claude|all]
     Engine verb (Phase 7): there is no `overlay runtime` wrapper, so run it on the installed engine

@@ -19,8 +19,8 @@ import (
 func runRetireOutputStyle(p process, args []string) {
 	dir := ""
 	for i := 0; i < len(args); i++ {
-		if args[i] != "--dir" || i+1 >= len(args) {
-			fmt.Fprintf(p.stderr, "error: retire-output-style: unknown or incomplete argument %q (usage: retire-output-style --dir <output-styles directory>)\n", args[i])
+		if args[i] != "--dir" || i+1 >= len(args) || dir != "" {
+			fmt.Fprintf(p.stderr, "error: retire-output-style: unknown, incomplete or repeated argument %q (usage: retire-output-style --dir <output-styles directory>)\n", args[i])
 			p.exit(1)
 			return
 		}
@@ -35,7 +35,7 @@ func runRetireOutputStyle(p process, args []string) {
 	file := filepath.Join(dir, brand.LegacyOutputStyleName+".md")
 	outcome, err := settingsfile.RetireFormerOutputStyle(dir)
 	if outcome == settingsfile.RetiredUnread {
-		fmt.Fprintf(p.stdout, "retire-output-style: %s stays: settings.json cannot be read, so whether it names the style is not known (%v)\n", file, err)
+		fmt.Fprintf(p.stdout, "retire-output-style: %s stays: it cannot be decided, because a file it needs cannot be read (%v)\n", file, err)
 		return
 	}
 	if err != nil {
@@ -73,7 +73,7 @@ func noticeOutputStyleMigrated(p process, settingsPath string, wasFormer bool) {
 		return
 	}
 	if settings.OutputStyleHoldsFormerName(doc.Root()) {
-		fmt.Fprintf(p.stdout, "merge-settings: \"outputStyle\" still names \"%s\": the style file %s.md is not in %s yet; run '%s apply', then install-hooks again\n",
+		fmt.Fprintf(p.stdout, "merge-settings: \"outputStyle\" still names \"%s\": there is no file %s.md in %s; run '%s apply' to deploy it, then install-hooks again\n",
 			brand.LegacyOutputStyleName, brand.OutputStyleName, filepath.Join(filepath.Dir(settingsPath), "output-styles"), brand.Name)
 		return
 	}

@@ -75,3 +75,58 @@ func TestApplyTargetClaudeRetiresTheStyleFileOfTheFormerName(t *testing.T) {
 		})
 	}
 }
+
+const retireStepSnippet = `ENGINE_BINARY="$1"
+rc=0; retire_former_output_style "$2" || rc=$?; echo "exit: $rc"
+`
+
+// runRetireStep runs the step of apply that retires the style file of the former name, with the engine and the
+// directory given, and returns what it printed and what the engine was called with.
+func runRetireStep(t *testing.T, withEngine bool, answer, exit string) (out, record string) {
+	t.Helper()
+	overlaytest.RequireBash(t)
+	dir := t.TempDir()
+	engineBinary := filepath.Join(dir, "missing-engine")
+	if withEngine {
+		engineBinary = filepath.Join(dir, "engine")
+		overlaytest.WriteTool(t, engineBinary, recordingEngine)
+	}
+	recordFile := filepath.Join(dir, "record")
+	shell := overlaytest.Shell{
+		Env: []string{"HOME=" + dir, "PATH=" + os.Getenv("PATH"), "RECORD=" + recordFile, "ANSWER=" + answer, "EXIT=" + exit},
+		Dir: dir,
+	}
+	out, err := overlaytest.Source(t, overlaytest.Script(t), shell, retireStepSnippet, engineBinary, "STYLES")
+	if err != nil {
+		t.Fatalf("the step failed to run: %v\n%s", err, out)
+	}
+	data, _ := os.ReadFile(recordFile)
+	return out, string(data)
+}
+
+func TestApplyRetireStepFailsWhenTheEngineDoes(t *testing.T) {
+	out, record := runRetireStep(t, true, "error: retire-output-style: remove: permission denied", "1")
+	if !strings.HasPrefix(record, "retire-output-style --dir STYLES|") {
+		t.Errorf("the engine was called with %q, want retire-output-style --dir STYLES", record)
+	}
+	if !strings.Contains(out, "exit: 1") || !strings.Contains(out, "permission denied") {
+		t.Errorf("want the engine's line and a step that fails, got:\n%s", out)
+	}
+}
+
+func TestApplyRetireStepShowsWhatTheEngineSaidAndDoesNotFailForAFileThatStays(t *testing.T) {
+	out, _ := runRetireStep(t, true, "retire-output-style: STYLES/labdrian.md stays: it is not a copy of a style this product shipped", "0")
+	if !strings.Contains(out, "  retire-output-style: STYLES/labdrian.md stays") || !strings.Contains(out, "exit: 0") {
+		t.Errorf("want the engine's line indented and a step that does not fail, got:\n%s", out)
+	}
+}
+
+func TestApplyRetireStepWithoutAnEngineBinaryNamesTheRecoveryAndDoesNotFail(t *testing.T) {
+	out, record := runRetireStep(t, false, "", "0")
+	if record != "" {
+		t.Errorf("an engine that is not there was called: %q", record)
+	}
+	if !strings.Contains(out, "engine binary not found") || !strings.Contains(out, "trysm install-hooks") || !strings.Contains(out, "exit: 0") {
+		t.Errorf("want a note naming the recovery and a step that does not fail, got:\n%s", out)
+	}
+}

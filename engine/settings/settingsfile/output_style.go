@@ -43,8 +43,8 @@ const (
 	// RetiredKept: the file is not a copy the product shipped (it was edited, or it is not a regular
 	// file), so it stays.
 	RetiredKept Retirement = "kept"
-	// RetiredUnread: the settings file beside the directory cannot be read, so whether it names the
-	// former style is not known, and the file stays.
+	// RetiredUnread: the settings file beside the directory, or the style file, cannot be read, so
+	// whether the file can go is not known, and it stays. RetireFormerOutputStyle returns the error with it.
 	RetiredUnread Retirement = "unread"
 )
 
@@ -53,13 +53,19 @@ const (
 // it is a regular file equal to a copy the product shipped and the settings.json of that home does not
 // name the former style: a session whose key names a file that is gone loads no style.
 func RetireFormerOutputStyle(dir string) (Retirement, error) {
+	// The settings file is the one beside the directory, so the directory is made absolute and clean first:
+	// with a trailing slash, filepath.Dir would name the directory itself and no settings file would be found.
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return RetiredUnread, fmt.Errorf("output style: %w", err)
+	}
 	path := filepath.Join(dir, brand.LegacyOutputStyleName+".md")
 	info, err := os.Lstat(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return RetiredAbsent, nil
 	}
 	if err != nil {
-		return "", fmt.Errorf("output style: %w", err)
+		return RetiredUnread, fmt.Errorf("output style: %w", err)
 	}
 	doc, _, err := (File{Path: filepath.Join(filepath.Dir(dir), "settings.json")}).Read()
 	if err != nil {
@@ -73,7 +79,7 @@ func RetireFormerOutputStyle(dir string) (Retirement, error) {
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return "", fmt.Errorf("output style: %w", err)
+		return RetiredUnread, fmt.Errorf("output style: %w", err)
 	}
 	sum := sha256.Sum256(data)
 	if !formerOutputStyleCopies[hex.EncodeToString(sum[:])] {
