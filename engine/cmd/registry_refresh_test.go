@@ -411,7 +411,7 @@ func TestRegistryRefreshRefusesARegistryItDoesNotRecogniseAndLeavesItAsItWas(t *
 
 // The usage text and the README both say how to call the verb and what it does and prints.
 func TestRegistryRefreshIsDocumentedInTheUsageAndTheREADME(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}

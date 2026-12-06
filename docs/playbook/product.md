@@ -1,11 +1,11 @@
 # Product
 
-- **What:** the harness defined in line 3 of the root [README.md](../../README.md); the README stays the manual for its users (audit-2026-11-25-2).
+- **What:** the harness defined in the first paragraph of the root [README.md](../../README.md), which is written for who installs the plugin; [docs/reference.md](../reference.md) is the manual of every command (audit-2026-11-25-2, trysm-launch-25).
 - **For whom:** one developer who works through Claude Code with the playbook plugin `playbook@playbook`; the overlay targets Claude Code only (audit-2026-11-25-2, playbook-v5-convergence-2, playbook-v5-convergence-6).
-- **Owner:** labdrian (audit-2026-11-25-2).
+- **Owner:** labdrian-ai (audit-2026-11-25-2, trysm-launch-26).
 - **Quality claim:** "better at creating software" means fewer defects reach `main` (peer-benchmark-1), measured by the same fixed tasks run in each system (peer-benchmark-2). Measured on 2026-12-01 against playbook and gentle-ai: no difference on seven tasks, and on the task whose prompt leaves requirements out the overlay counts 9 defects against 22 and 38 once it asks first ([report](works/peer-benchmark/report.md)).
 - **Asking first:** before writing code the overlay reads the repository, and when something that changes the result is still undefined it asks and waits; the rule is a line of `instructions/owner-rules.md` (peer-benchmark-32).
-- **gentle-ai:** a vendor source, "on its way to optional" (README). Open: the decision that sets when it stops being required.
+- **gentle-ai:** a vendor source, optional at the launch (trysm-launch-6); U5 of the launch stops requiring it.
 
 ## Where decisions live
 

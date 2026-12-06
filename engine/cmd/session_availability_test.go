@@ -380,7 +380,7 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 		return lines
 	}
 	lines := degradationLinesWith("<reason>")
-	readme, err := os.ReadFile("../../README.md")
+	readme, err := os.ReadFile("../../docs/reference.md")
 	if err != nil {
 		t.Fatal(err)
 	}

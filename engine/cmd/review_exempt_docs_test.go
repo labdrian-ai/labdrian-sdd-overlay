@@ -13,7 +13,7 @@ import (
 // collapsed to single spaces, backticks dropped), so a fragment is written on one line with no code marks: a re-wrap of
 // the README does not break it, and a reworded sentence does.
 func TestReadmeDocumentsReviewExemptWhereItDocumentsTheOtherReviewVerbs(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}

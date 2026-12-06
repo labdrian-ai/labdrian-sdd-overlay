@@ -96,7 +96,7 @@ func TestEveryRoutedReviewVerbIsDocumentedWhereTheOtherVerbsAre(t *testing.T) {
 		t.Fatal("bin/lib/usage.sh: the line with bind --base REV, which gives the column of the verbs, is not there")
 	}
 
-	readme := readRepositoryFile(t, "README.md")
+	readme := readRepositoryFile(t, "docs/reference.md")
 	readmeStart := strings.Index(readme, "overlay review <verb>\n")
 	readmeEnd := strings.Index(readme, "\noverlay memory <verb>\n")
 	if readmeStart < 0 || readmeEnd < readmeStart {
@@ -162,7 +162,7 @@ func TestWrapperUsageOfReviewCISaysWhatTheEngineUsageSays(t *testing.T) {
 // The review ci entry of the README says the signature, the line it prints, that the tree is read and not the
 // working tree, that the closure does not apply on a refusal, and the exits.
 func TestReadmeCIEntrySaysWhatTheEngineUsageSays(t *testing.T) {
-	flat := docSection(t, readRepositoryFile(t, "README.md"), "ci --landing <rev>", "stop-hook")
+	flat := docSection(t, readRepositoryFile(t, "docs/reference.md"), "ci --landing <rev>", "stop-hook")
 	for _, want := range []string{
 		"ci --landing <rev> --head <rev> [--cwd <repo>]",
 		"CI: none configured",

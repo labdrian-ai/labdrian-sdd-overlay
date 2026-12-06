@@ -762,7 +762,7 @@ func TestUsageDocumentsThePreToolUseGate(t *testing.T) {
 // TestReadmeDocumentsTheMemoryGateOfC23M4: the README names the entries install-hooks writes and
 // what the memory gate checks since C23 M4, and no longer says it leaves get and Engram alone.
 func TestReadmeDocumentsTheMemoryGateOfC23M4(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}

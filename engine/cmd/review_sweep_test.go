@@ -322,7 +322,7 @@ func TestUsageAndReadmeDefineTheChecksOfReviewSweep(t *testing.T) {
 			"and go mod tidy -diff over each module whose go.mod or go.sum it changes or whose .go files lose an import, a finding being a required module the head no longer needs",
 			"needs deadcode, staticcheck, errcheck, nilerr, shellcheck and go on PATH (Go 1.23 or newer), and the module cache of a module whose dependencies the commit touches",
 		}},
-		{"README.md", flatFile("../../README.md"), []string{
+		{"docs/reference.md", flatFile("../../docs/reference.md"), []string{
 			"Run the checks T1 to T4 of the sweeper once on the one commit",
 			"T1: the paths the commit deleted or renamed",
 			"and the flags (--name) its removed lines of .go and .sh files held",
