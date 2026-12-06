@@ -87,7 +87,7 @@ Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. On
 
 Fixed: the warning of the first review (`6bfbcb36bc9a-3` F1, the owner's key and file not moved; trysm-launch-27, -28). Its reviewer said status reports the key as owned; no code outside the tests reads `settings.OutputStyle`, so that part did not hold. The migration was reviewed in two rounds: the findings that were real are fixed (`7dff88705d85-2` F2, F5 to F10, `7dff88705d85-3` F1 and F2, which found that a trailing slash in `--dir` removed a file a key still named, `b1cfef08b08c-2` F1, F2, F3, F6), and the two fix rounds are spent.
 
-Warnings not fixed:
+Warnings not fixed, accepted by the owner (trysm-launch-29):
 
 - `7dff88705d85-2` F1: `trysm install-hooks` counts a link named `trysm.md` as the deployed style, because it follows the link (`os.Stat`); a link to a regular file counts, one to nothing does not. Claude Code loads a style through a link, so this is the behaviour wanted, and `TestInstallCountsALinkedCurrentStyleAsDeployedAndADanglingOneAsNot` pins it.
 - `7dff88705d85-2` F3: `apply` reads only the `settings.json` of the Claude home. A project's own `.claude/settings.json` that still sets `"outputStyle": "labdrian"` is not read, and a session there loads no style once the file is gone; `docs/reference.md` says so.
