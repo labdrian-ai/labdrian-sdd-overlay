@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "chained-pr",
-  "sha256": "7e151105e4ce0a182843b75994e897397860c18dbea8dff7f2696b99d17af05e",
-  "approved_at": "2026-11-20T14:58:19Z",
-  "approver": "labdrian-ai"
+  "sha256": "f50e971c1c4ecc48accbd2302fc6250f475a2742d5c4f003fd0a9ae6f40d5108",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

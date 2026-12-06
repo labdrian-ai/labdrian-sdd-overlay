@@ -3,9 +3,11 @@ name: skill-improver
 description: "Trigger: improve skills, audit skills, refactor skills, skill quality. Audit and upgrade existing LLM-first skills."
 license: Apache-2.0
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
+
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
 
 ## Activation Contract
 
@@ -14,7 +16,7 @@ Use this skill when asked to audit, refactor, normalize, or improve existing `SK
 ## Hard Rules
 
 - Treat `references/skill-style-guide.md` as the normative style contract.
-- Run `labdrian skills lint <path>` on every audited skill and treat any hard error as a required fix. If the `labdrian` binary is unavailable, apply the rule table in `references/skill-style-guide.md` (the generated block) manually instead.
+- Run `trysm skills lint <path>` on every audited skill and treat any hard error as a required fix. If the `trysm` binary is unavailable, apply the rule table in `references/skill-style-guide.md` (the generated block) manually instead.
 - Treat `SKILL.md` as the source of truth; preserve author intent, critical rules, activation semantics, and output requirements.
 - Use `.atl/skill-registry.md` as an index of skill names, triggers, scopes, and exact paths; do not expect generated summaries.
 - Default to audit-only. Modify files only when the user explicitly asks to apply improvements.
@@ -37,7 +39,7 @@ Use this skill when asked to audit, refactor, normalize, or improve existing `SK
 2. Read `.atl/skill-registry.md`; use listed paths to select skills. If missing, scan known skill directories for `*/SKILL.md`.
 3. For each selected skill, audit metadata, trigger clarity, section order, body budget, actionability, decision gates, output contract, and local references.
 4. Return an audit report grouped by skill with severity and exact proposed changes.
-5. In apply mode, edit only safe issues, preserve content, create supporting files when needed, then rerun or request `labdrian skill-registry refresh`.
+5. In apply mode, edit only safe issues, preserve content, create supporting files when needed, then rerun or request `trysm skill-registry refresh`.
 
 ## Output Contract
 

@@ -6,7 +6,7 @@ description: "Flags the generic AI 'Claude/SaaS look' (Inter/equivalent sans, vi
   reviewing, or refining web/UI visual design, landing pages, or component styling."
 license: Apache-2.0
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
 

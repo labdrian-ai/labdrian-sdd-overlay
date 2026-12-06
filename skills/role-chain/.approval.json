@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "role-chain",
-  "sha256": "2468248274084717db5e805801b88741239d4f87af1e57fce714eb0728225460",
-  "approved_at": "2026-11-27T20:17:18Z",
-  "approver": "labdrian"
+  "sha256": "90fc1bb0a1dd6ab2ac1efc4f011a33fe56b5607c3875896045c7e9779712eaf5",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

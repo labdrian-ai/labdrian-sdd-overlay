@@ -3,9 +3,11 @@ name: comment-writer
 description: "Write warm, direct collaboration comments. Trigger: PR feedback, issue replies, reviews, Slack messages, or GitHub comments."
 license: Apache-2.0
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
+
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
 
 ## When to Use
 

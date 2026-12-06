@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "procedural-candidates",
-  "sha256": "42b7f022dd1a32309343ae4ed220256d98bd581dcc030fec2b9f75c2f2a4e9c9",
-  "approved_at": "2026-11-16T18:27:42Z",
-  "approver": "labdrian"
+  "sha256": "6fd0e1658e13d50d8bcbd6b3cb30970488aa57955c071faddc7e02e3d34bf993",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

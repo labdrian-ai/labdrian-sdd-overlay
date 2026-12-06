@@ -3,9 +3,11 @@ name: go-testing
 description: "Trigger: Go tests, go test coverage, Bubbletea teatest, golden files. Apply focused Go testing patterns."
 license: Apache-2.0
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
+
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
 
 ## Activation Contract
 

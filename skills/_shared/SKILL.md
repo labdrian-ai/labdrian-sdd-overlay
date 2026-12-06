@@ -5,7 +5,7 @@ disable-model-invocation: true
 user-invocable: false
 license: MIT
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
 

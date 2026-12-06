@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "issue-creation",
-  "sha256": "9caf5abf8af5e143bec947917d9a2388739c19c6fd6a116333acbce47bbf93d6",
-  "approved_at": "2026-11-27T20:17:17Z",
-  "approver": "labdrian"
+  "sha256": "8c1d2c2e6b17271274ddf8fb1a8a999082fa7a8082f623fd081268c8884e854f",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

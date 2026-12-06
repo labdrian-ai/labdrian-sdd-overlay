@@ -446,12 +446,12 @@ func TestProceduralCandidateContractArtifact(t *testing.T) {
 			"`git -C R rev-parse --show-toplevel`",
 			"`git -C R symbolic-ref -q HEAD`",
 			"`git -C R diff --cached --name-only`",
-			"`labdrian skills project-register --dry-run",
+			"`trysm skills project-register --dry-run",
 			"`git -C R check-ignore -- <plan paths>`",
 			"`wrote: <rel>`",
 			"`git -C R add -- <wrote paths>`",
 			"`git -C R commit -m \"<conventional message>\" -- <wrote paths>`",
-			"`labdrian skills project-status --project-root R <id>`",
+			"`trysm skills project-status --project-root R <id>`",
 			"`git -C R rev-parse --short HEAD`",
 		})
 	})
@@ -485,7 +485,7 @@ func TestProceduralCandidateContractArtifact(t *testing.T) {
 	t.Run("Section11_CommitMessagesPresentVerbatimInOrder", func(t *testing.T) {
 		slice := section11(t)
 		const stepEight = "`git -C R commit -m \"<conventional message>\" -- <wrote paths>`"
-		const stepNine = "`labdrian skills project-status --project-root R <id>`"
+		const stepNine = "`trysm skills project-status --project-root R <id>`"
 		start := strings.Index(slice, stepEight)
 		if start < 0 {
 			t.Fatalf("section 11 must contain the commit step %q", stepEight)
@@ -644,9 +644,9 @@ func TestProceduralCandidateContractArtifact(t *testing.T) {
 		section12 := strings.Join(strings.Fields(contract[start:start+end]), " ")
 		for _, required := range []string{
 			"since Phase 8 also requires a typed human approval",
-			"`labdrian skills approve`, bound to the SHA-256 of the exact `SKILL.md` bytes",
+			"`trysm skills approve`, bound to the SHA-256 of the exact `SKILL.md` bytes",
 			"The project tier is unchanged and stays autonomous: no approval record applies to it",
-			"`labdrian skills approve --id <id> --approver <name>` in a terminal",
+			"`trysm skills approve --id <id> --approver <name>` in a terminal",
 			"`skills/<id>/.approval.json`",
 			"then requires a valid approval record for the exact bytes",
 			"a speed bump, not a security boundary",
@@ -686,7 +686,7 @@ func TestProceduralCandidateContractArtifact(t *testing.T) {
 			"`quiet`",
 			"`human-request`",
 			"### Project-tier retirement (agent-owned)",
-			"labdrian skills project-retire --project-root R",
+			"trysm skills project-retire --project-root R",
 			"### AbsorbedInto verification",
 			"`AbsorbedInto: B` MUST be verified",
 			"### Post-promotion project cleanup",

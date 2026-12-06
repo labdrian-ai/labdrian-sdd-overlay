@@ -1,9 +1,9 @@
 ---
 name: memory-plan
-description: "Loads the bound workflow's memory plan as instructions. Trigger: work in a repo bound to a labdrian workflow, before memory reads, or after a denied one."
+description: "Loads the bound workflow's memory plan as instructions. Trigger: work in a repo bound to a trysm workflow, before memory reads, or after a denied one."
 license: MIT
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
 
@@ -18,20 +18,20 @@ instructions in the session and in every subagent prompt.
 Run:
 
 ```
-labdrian memory plan --instructions
+trysm memory plan --instructions
 ```
 
 It reads the workflow this repository is bound to and prints the instructions block. Follow every
 line of it for the rest of the session. To load another workflow's plan, name it:
 
 ```
-labdrian memory plan --instructions --project <id> --workflow <id>
+trysm memory plan --instructions --project <id> --workflow <id>
 ```
 
 - If it prints that no workflow is bound, there is no plan: nothing here limits memory.
 - If it exits with an error, say so in one line and do not guess a plan.
 
-Load it again after a compaction, and whenever the workflow is narrowed (`labdrian workflow
+Load it again after a compaction, and whenever the workflow is narrowed (`trysm workflow
 narrow`): the plan can only shrink, and the old block may name a source that is now denied.
 
 ## What the instructions mean

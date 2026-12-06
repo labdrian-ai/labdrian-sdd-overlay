@@ -1,11 +1,13 @@
 ---
 name: issue-creation
-description: "Create or comment on a GitHub issue for the labdrian flow. Trigger: the owner asks for an issue, a bug report or a feature request."
+description: "Create or comment on a GitHub issue for the trysm flow. Trigger: the owner asks for an issue, a bug report or a feature request."
 license: Apache-2.0
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "2.0"
 ---
+
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
 
 ## Activation Contract
 

@@ -14,7 +14,7 @@ import (
 // `labdrian skills lint --rules` and pastes the output between these exact
 // markers.
 const (
-	generatedBlockBeginMarker = "<!-- BEGIN GENERATED: skill-lint-rules (source: engine/skills/lint.go; print with `labdrian skills lint --rules`) -->"
+	generatedBlockBeginMarker = "<!-- BEGIN GENERATED: skill-lint-rules (source: engine/skills/lint.go; print with `trysm skills lint --rules`) -->"
 	generatedBlockEndMarker   = "<!-- END GENERATED: skill-lint-rules -->"
 )
 

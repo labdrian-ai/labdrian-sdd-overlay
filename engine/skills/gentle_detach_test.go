@@ -81,8 +81,8 @@ func TestAdoptedSkillsNameNoGentleAuthor(t *testing.T) {
 			continue
 		}
 		author := strings.ToLower(strings.Trim(strings.TrimSpace(match[1]), `"'`))
-		if author != "labdrian" {
-			t.Errorf("skills/%s/SKILL.md author = %q, want labdrian", dir, author)
+		if author != "labdrian-ai" {
+			t.Errorf("skills/%s/SKILL.md author = %q, want labdrian-ai", dir, author)
 		}
 	}
 }
@@ -115,7 +115,7 @@ func TestJudgmentDayCarriesNoGentleReviewLifecycle(t *testing.T) {
 	}
 }
 
-func TestSkillRegistryRefreshIsLabdriansInTheAuthoringSkills(t *testing.T) {
+func TestSkillRegistryRefreshIsTrysmsInTheAuthoringSkills(t *testing.T) {
 	for _, rel := range []string{
 		"skills/skill-creator/references/skill-style-guide.md",
 		"skills/skill-improver/references/skill-style-guide.md",
@@ -125,8 +125,8 @@ func TestSkillRegistryRefreshIsLabdriansInTheAuthoringSkills(t *testing.T) {
 		if err != nil {
 			t.Fatalf("reading %s: %v", rel, err)
 		}
-		if !strings.Contains(string(data), "`labdrian skill-registry refresh`") {
-			t.Errorf("%s does not name `labdrian skill-registry refresh`", rel)
+		if !strings.Contains(string(data), "`trysm skill-registry refresh`") {
+			t.Errorf("%s does not name `trysm skill-registry refresh`", rel)
 		}
 	}
 }

@@ -1,3 +1,5 @@
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
+
 # Chained PR Details
 
 ## Strategy Notes

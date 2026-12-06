@@ -29,7 +29,7 @@ import (
 // role in the first line.
 func roleCorePrefix(role string) []string {
 	return []string{
-		"You are the " + role + " sub-agent of a labdrian workflow. Do the work yourself; never launch sub-agents.",
+		"You are the " + role + " sub-agent of a trysm workflow. Do the work yourself; never launch sub-agents.",
 		"Read every artifact the prompt locates (file path, or memorycard topic via mem_search, then mem_get) before acting. A missing required locator is a blocker: report it, never substitute another store.",
 		"Write only the artifacts and paths the prompt names; for any other path, stop and report it.",
 		"Report only commands you ran and their exact results; an unrun check is \"not run\", never a pass.",
@@ -831,8 +831,8 @@ func TestSweeperDeltaLineNamesTheProjectCandidates(t *testing.T) {
 // S6 g): one line each, the same text in the source and in the file of every runtime.
 func TestBuilderAndSweeperDeltasCarryTheTrailerAndTheSweepReport(t *testing.T) {
 	root := skillsRepoRoot(t)
-	const builderLine = "End every commit message with a final trailer block holding exactly one line `Risk: none` or `Risk: <items>`: the numbers 1 to 6 of the high-risk items the commit's own diff touches, separated by commas with no space (for example `Risk: 3,5`); `labdrian review check` refuses a commit without it."
-	const sweeperLine = "Commit the sweep as one `chore(sweep): <what>` commit with its own `Risk:` trailer, or none, and return as your report the JSON object `{\"commit\": \"<full sha>\"|null, \"candidates\": [{\"candidate\": ..., \"disposition\": removed|corrected|live|finding, \"evidence\": ...}]}`, one entry for each candidate `labdrian review sweep` printed, with `commit` null when you committed nothing (\"nothing to sweep\" is a valid result); the parent stores it with `labdrian review record --role sweeper`."
+	const builderLine = "End every commit message with a final trailer block holding exactly one line `Risk: none` or `Risk: <items>`: the numbers 1 to 6 of the high-risk items the commit's own diff touches, separated by commas with no space (for example `Risk: 3,5`); `trysm review check` refuses a commit without it."
+	const sweeperLine = "Commit the sweep as one `chore(sweep): <what>` commit with its own `Risk:` trailer, or none, and return as your report the JSON object `{\"commit\": \"<full sha>\"|null, \"candidates\": [{\"candidate\": ..., \"disposition\": removed|corrected|live|finding, \"evidence\": ...}]}`, one entry for each candidate `trysm review sweep` printed, with `commit` null when you committed nothing (\"nothing to sweep\" is a valid result); the parent stores it with `trysm review record --role sweeper`."
 	for role, line := range map[string]string{"builder": builderLine, "sweeper": sweeperLine} {
 		for _, path := range []string{"roles/" + role + "/body.md", "agents/" + role + ".md"} {
 			t.Run(path, func(t *testing.T) {

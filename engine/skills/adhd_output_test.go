@@ -73,8 +73,8 @@ func TestAdhdOutputSkillCarriesTheRulesAndTheAttribution(t *testing.T) {
 	if fm.License != "MIT" {
 		t.Errorf("license = %q, want MIT", fm.License)
 	}
-	if fm.MetaAuthor != "labdrian" || fm.MetaVersion != "1.0" {
-		t.Errorf("author %q version %q, want trysm 1.0", fm.MetaAuthor, fm.MetaVersion)
+	if fm.MetaAuthor != "labdrian-ai" || fm.MetaVersion != "1.0" {
+		t.Errorf("author %q version %q, want labdrian-ai 1.0", fm.MetaAuthor, fm.MetaVersion)
 	}
 	for _, phrase := range []string{"Trigger: ", "every user-facing reply", "Always on", "stop adhd mode", "normal mode"} {
 		if !strings.Contains(fm.Description, phrase) {

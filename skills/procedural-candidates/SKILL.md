@@ -3,7 +3,7 @@ name: procedural-candidates
 description: Detect, reconcile, and record procedural promotion candidates from repeated successes or recurring failure-recovery patterns.
 license: MIT
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
 
