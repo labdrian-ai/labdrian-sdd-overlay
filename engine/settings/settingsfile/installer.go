@@ -13,7 +13,8 @@ type Installer struct{}
 
 // Install adds the hook entries the overlay owns for the binary at hookCommand to the settings
 // file at path, if they are not all there, creating the file if it is absent and keeping the one
-// it replaces as <path>.bak. A file that holds invalid JSON is left as it is and reported.
+// it replaces as <path>.bak. It also changes an "outputStyle" key that holds the former name of the
+// output style to the current one, once the style file of the current name is deployed beside it. A file that holds invalid JSON is left as it is and reported.
 func (Installer) Install(path, hookCommand string) error {
 	if hookCommand == "" {
 		return settings.ErrEmptyHookCommand
@@ -23,12 +24,13 @@ func (Installer) Install(path, hookCommand string) error {
 	if err != nil {
 		return err
 	}
+	migrated := doc.MigrateOutputStyle(outputStyleDeployed(path))
 	changed, err := doc.Merge(hookCommand)
 	if err != nil {
 		// Only a null document is refused, and it is a file with nothing to merge into.
 		return fmt.Errorf("settings: %s contains invalid JSON (not modified): %w", path, err)
 	}
-	if !changed {
+	if !changed && !migrated {
 		return nil
 	}
 	return file.Write(doc)

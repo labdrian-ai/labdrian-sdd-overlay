@@ -21,7 +21,7 @@ type skillsFlagSpec struct {
 	values []string
 	// switches are the flags the verb reads that take no value.
 	switches []string
-	// wrapper are the flags the `labdrian` wrapper appends after the arguments of every verb
+	// wrapper are the flags the `trysm` wrapper appends after the arguments of every verb
 	// (--registry, --manifest, --source-root) which this verb does not read: each is taken with its
 	// value and read by no one, so that a verb that needs none of them is not refused for them.
 	wrapper []string
@@ -34,7 +34,7 @@ type skillsFlagSpec struct {
 	// begins with a dash.
 	endOfOptions bool
 	// skipDoubleDash makes a bare "--" be dropped, and the flags after it still flags: the way
-	// the verbs that always let it pass unread (add, remove, sync-manifest) took it. The labdrian
+	// the verbs that always let it pass unread (add, remove, sync-manifest) took it. The trysm
 	// wrapper appends its flags after the arguments of the verb, so a "--" that ended the flags
 	// would turn the registry the wrapper names into a word and leave the verb on its defaults.
 	skipDoubleDash bool

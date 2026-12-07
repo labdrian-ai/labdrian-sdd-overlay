@@ -142,7 +142,7 @@ func runOwnerRulesComponent(opts runtimeOptions, cfg runtimecore.Config, stdout,
 		exit(1)
 		return
 	}
-	adapter := runtimepkg.NewClaudeOwnerRulesAdapter(cfg.ClaudeRoot(), runtimepkg.OverlayOwnerRules{OverlayDir: cfg.LabdrianOverlayDir})
+	adapter := runtimepkg.NewClaudeOwnerRulesAdapter(cfg.ClaudeRoot(), runtimepkg.OverlayOwnerRules{OverlayDir: cfg.OverlayDir})
 	result := runtimecore.Perform(adapter, opts.Action)
 	fmt.Fprintln(stdout, result.String())
 	if runtimecore.ComponentFailed(opts.Action, result) {

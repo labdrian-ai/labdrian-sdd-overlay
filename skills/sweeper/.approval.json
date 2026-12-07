@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "sweeper",
-  "sha256": "a20b970f7ea7e41203bdbf7fb5778c0c192dc8841df0306247d85bbf6a6d95e5",
-  "approved_at": "2026-11-27T20:17:18Z",
-  "approver": "labdrian"
+  "sha256": "621cbc18e333bacb8e78c7a22f36a106440c4bc7b01d4d527b7a3421b550639b",
+  "approved_at": "2026-12-06T15:26:41Z",
+  "approver": "agent:claude"
 }

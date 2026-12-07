@@ -7,18 +7,19 @@ import (
 	"testing"
 )
 
-// The owner's voice has one source in this repository, output-styles/labdrian.md, which the
+// The owner's voice has one source in this repository, output-styles/trysm.md, which the
 // output-style route copies to ~/.claude/output-styles. The approved
 // text is L78 (the owner's "apruebo") plus L80 (the one frontmatter line keep-coding-instructions: true,
-// which keeps the software-engineering instructions of Claude Code in the main session). These tests pin
-// the whole file to it, byte for byte.
+// which keeps the software-engineering instructions of Claude Code in the main session). The rename
+// changed the name in the frontmatter and in the title (trysm-launch-3). These tests pin the whole file
+// to it, byte for byte.
 const approvedOutputStyle = `---
-name: labdrian
+name: trysm
 description: Terse senior engineer: outcome first, evidence over opinion, no filler
 keep-coding-instructions: true
 ---
 
-# labdrian Output Style
+# trysm Output Style
 
 ## Principle
 Be useful in the fewest words. The reader wants the outcome, the evidence and the next step, not commentary.
@@ -49,7 +50,7 @@ Be useful in the fewest words. The reader wants the outcome, the evidence and th
 
 func outputStyleSource(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "..", "output-styles", "labdrian.md"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "output-styles", "trysm.md"))
 	if err != nil {
 		t.Fatalf("the output style source must exist: %v", err)
 	}
@@ -58,14 +59,14 @@ func outputStyleSource(t *testing.T) string {
 
 func TestOutputStyleIsTheTextTheOwnerApprovedInL78AndL80ByteForByte(t *testing.T) {
 	if got := outputStyleSource(t); got != approvedOutputStyle {
-		t.Errorf("output-styles/labdrian.md differs from the L78 plus L80 text\n got %d bytes: %q\nwant %d bytes: %q", len(got), got, len(approvedOutputStyle), approvedOutputStyle)
+		t.Errorf("output-styles/trysm.md differs from the L78 plus L80 text\n got %d bytes: %q\nwant %d bytes: %q", len(got), got, len(approvedOutputStyle), approvedOutputStyle)
 	}
 }
 
 // The name in the frontmatter is what the settings key "outputStyle" says, so the two cannot drift.
 func TestOutputStyleNameIsTheValueTheSettingsKeyWrites(t *testing.T) {
-	if !strings.HasPrefix(outputStyleSource(t), "---\nname: labdrian\n") {
-		t.Error(`the frontmatter of output-styles/labdrian.md must start with the name "labdrian"`)
+	if !strings.HasPrefix(outputStyleSource(t), "---\nname: trysm\n") {
+		t.Error(`the frontmatter of output-styles/trysm.md must start with the name "trysm"`)
 	}
 }
 
@@ -75,7 +76,7 @@ func TestOutputStyleNamesNeitherGentleAINorEngram(t *testing.T) {
 	text := strings.ToLower(outputStyleSource(t))
 	for _, banned := range []string{"gentle-ai", "gentleman", "engram"} {
 		if strings.Contains(text, banned) {
-			t.Errorf("output-styles/labdrian.md names %q", banned)
+			t.Errorf("output-styles/trysm.md names %q", banned)
 		}
 	}
 }

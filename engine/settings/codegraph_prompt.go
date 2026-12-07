@@ -8,7 +8,7 @@ import (
 // The codegraph 1.2.0 installer (/codegraph) writes a UserPromptSubmit hook whose command is exactly
 // `codegraph prompt-hook`. That command has no option to skip task notifications, which are most of the
 // prompts of a long session and add nothing to codegraph's exploration (S19, L87), so Merge replaces it,
-// in place, with a labdrian wrapper that passes everything else to codegraph unchanged, and Remove writes
+// in place, with a trysm wrapper that passes everything else to codegraph unchanged, and Remove writes
 // the bare command back. The entry belongs to codegraph, not to the overlay: it is not a hookFamily (a
 // family owns whole entries by the overlay's binary and an identity token and appends the ones that are
 // missing); this step changes one exact command string and changes it back, and touches nothing else.

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "judgment-day",
-  "sha256": "03c20bae43c4b6de6670ce9dbb72557546daf8a3f9e5cd43fd95a1d9ff4befc2",
-  "approved_at": "2026-11-27T20:17:18Z",
-  "approver": "labdrian"
+  "sha256": "996a3522ec2f5ff2b3b6f7a2c4f54b040bc661f6350d55b57b3e34168bb58ccb",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

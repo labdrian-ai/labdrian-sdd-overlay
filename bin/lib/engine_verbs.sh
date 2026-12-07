@@ -10,7 +10,7 @@
 
 # cmd_skills forwards to the engine binary's `skills` subcommand.
 # Injects default --registry and --manifest paths from $OVERLAY_DIR so that
-# `labdrian skills list` / `labdrian skills validate` work from any cwd.
+# `trysm skills list` / `trysm skills validate` work from any cwd.
 # Flags already supplied by the caller are never overridden.
 cmd_skills() {
   if [[ ! -x "$ENGINE_BINARY" ]]; then
@@ -34,7 +34,7 @@ cmd_skills() {
   exec "$ENGINE_BINARY" skills "$@" "${defaults[@]}"
 }
 
-# cmd_roles forwards `labdrian roles <verb>` to the engine unchanged. Roles
+# cmd_roles forwards `trysm roles <verb>` to the engine unchanged. Roles
 # are data only: no verb launches an agent, dispatches work, or grants
 # execution authority.
 cmd_roles() {
@@ -44,7 +44,7 @@ cmd_roles() {
   exec "$ENGINE_BINARY" roles "$@"
 }
 
-# cmd_review forwards `labdrian review <verb>` to the engine unchanged. bind
+# cmd_review forwards `trysm review <verb>` to the engine unchanged. bind
 # computes the candidate of a review from git and makes its detached worktree;
 # record holds a reviewer's reply to that binding and stores it. No verb
 # launches an agent or dispatches work, and the exit codes (0, 2 a reply that
@@ -56,7 +56,7 @@ cmd_review() {
   exec "$ENGINE_BINARY" review "$@"
 }
 
-# cmd_memory forwards `labdrian memory <verb>` to the engine unchanged.
+# cmd_memory forwards `trysm memory <verb>` to the engine unchanged.
 # Memory plans are read-only data: no verb queries or writes memory; query
 # execution belongs to a runtime adapter outside this overlay (Phase 7).
 cmd_memory() {
@@ -66,7 +66,7 @@ cmd_memory() {
   exec "$ENGINE_BINARY" memory "$@"
 }
 
-# cmd_workflow forwards `labdrian workflow <verb>` to the engine unchanged.
+# cmd_workflow forwards `trysm workflow <verb>` to the engine unchanged.
 # The Phase 6 standalone workflow lifecycle is local bookkeeping under
 # $XDG_STATE_HOME/trysm/workflows/; no verb requires Gentle AI,
 # a runtime, memory, or auth, and no verb executes a workflow step or check

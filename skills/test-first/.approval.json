@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "test-first",
-  "sha256": "52d2f262a8f51282c1717ff3d98fe492a77feb17cefdb695f85e4a44db199b1e",
-  "approved_at": "2026-11-27T20:00:59Z",
-  "approver": "labdrian"
+  "sha256": "c3bb003d65006c940c673f212cf84f5ddf6b85d33ad3aa9cbb963cdc4f5f16fa",
+  "approved_at": "2026-12-06T15:26:41Z",
+  "approver": "agent:claude"
 }

@@ -13,15 +13,15 @@ import "fmt"
 // table and leaves the blocks propagate keeps, and both take the same lock on the registry.
 
 const (
-	// LabdrianRegistryRefreshIdentity is the verb and the dedup/uninstall identity token of the family. Combined with the
+	// RegistryRefreshIdentity is the verb and the dedup/uninstall identity token of the family. Combined with the
 	// installed binary path it names exactly the entry this family owns, so install and uninstall never touch a foreign
 	// entry, even one that mentions the token while running another program (gentle-ai's own 'skill-registry refresh').
-	LabdrianRegistryRefreshIdentity = "registry refresh"
+	RegistryRefreshIdentity = "registry refresh"
 )
 
 // registryRefreshFamily is the whole family: one UserPromptSubmit entry. UserPromptSubmit has no matcher.
 var registryRefreshFamily = hookFamily{
-	identity: LabdrianRegistryRefreshIdentity,
+	identity: RegistryRefreshIdentity,
 	specs:    []hookSpec{{event: "UserPromptSubmit"}},
 	build:    buildRegistryRefreshEntry,
 }
@@ -40,7 +40,7 @@ func buildRegistryRefreshEntry(hookCommand string, _ hookSpec) map[string]interf
 	bin := shellQuote(hookCommand)
 	cmd := fmt.Sprintf(
 		`command -v %s >/dev/null 2>&1 && %s %s --cwd "${CLAUDE_PROJECT_DIR:-$PWD}" --quiet --skip-if-busy || true`,
-		bin, bin, LabdrianRegistryRefreshIdentity,
+		bin, bin, RegistryRefreshIdentity,
 	)
 	return map[string]interface{}{
 		"hooks": []interface{}{map[string]interface{}{

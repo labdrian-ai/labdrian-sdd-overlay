@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a is built on `feat/trysm-u4a`. Next: U4b, on a branch from `main` once the pull request of U4a is merged (trysm-launch-15); the push and pull request of U4a are approved (trysm-launch-23) and its merge is the owner's.
+Status: accepted (trysm-launch-16). U4a is merged (#803, v3.69.0). U4b is built on `feat/trysm-u4b` and awaits the owner's push, pull request and merge; next is U5, on a branch from fresh `origin/main` once U4b is merged.
 
 ## What and why
 
@@ -40,7 +40,7 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U2 | Inventory: which of the 23 skills and the agents ship in the plugin, as a list the owner accepts; `LICENSE` (MIT, labdrian-ai) and `NOTICE` with each third-party skill and its license. | The owner accepts the list; every shipped skill with a `license:` other than the project's is in `NOTICE`. | Done: [inventory.md](inventory.md) accepted (trysm-launch-17), 17 skills, `_shared` and 4 agents; the 11 shipped skills under Apache-2.0 are all in `NOTICE` |
 | U3 | The brand in one place: `engine/brand/brand.go` and `bin/lib/brand.sh` hold the name, the env prefix, the data folder and the names installations already hold; `LABDRIAN_*` read as aliases of `TRYSM_*`, `TRYSM_*` first (trysm-launch-19, -20). | Tests: setting `LABDRIAN_OVERLAY_DIR` or `TRYSM_OVERLAY_DIR` gives the same value; `TestNoBrandLiteralOutsideTheBrandFiles` counts, on each run, the string literals of the engine's non-test Go files (import paths aside) and the non-comment lines of `bin/labdrian-overlay` and `bin/lib` that spell `labdrian` or `trysm` outside the two files, and finds none but the account name inside the gentle-ai snapshot path of `manifest_routes.sh`. | Done |
 | U4a | Rename, the engine and the shell: command `trysm` with `labdrian` as an alias, `~/.trysm` with the migration of `~/.labdrian-overlay`. | Tests: the migration moves the folder once and keeps its files; `labdrian <verb>` and `trysm <verb>` give the same output. | Done: `bin/trysm`, with `bin/labdrian-overlay` a link to it; the data and state directories move once and leave a link (`engine/homemigration`, `migrate-home`; trysm-launch-22), projects keep `.labdrian/` (trysm-launch-21). `go test ./homemigration` (moves once, keeps the files) and `./shelltest` (`TestLabdrianAndTrysmGiveTheSameOutput`, six invocations) pass |
-| U4b | Rename, the skills, agents, contracts, docs and README; the README is written for a stranger who installs the plugin; each modified Apache-2.0 skill says in its files that it was changed (trysm-launch-18). | `git grep -i labdrian` outside `openspec/changes/archive`, `odd/`, `docs/playbook/works/` and the alias code finds nothing. | Pending |
+| U4b | Rename, the skills, agents, contracts, docs and README; the README is written for a stranger who installs the plugin; each modified Apache-2.0 skill says in its files that it was changed (trysm-launch-18). | A test counts, on each run, the tracked lines of what a stranger sees (trysm-launch-24: skills, agents, roles, instructions, output style, `README.md`, `docs/reference.md`, `docs/development.md`, the wiki pages, `bin/`, the engine's non-test code) that still spell `labdrian` once `labdrian-ai` and `labdrian-sdd-overlay` are removed, and finds none outside its list of aliases, former names and records, each with its reason. | Done: `engine/architecture_stranger_test.go` (`TestWhatAStrangerSeesSpellsNoFormerName`) counts every line of those files, finds none, and fails for an entry of its table of 23 former names that stays no line; `TestTheStrangerScanSeesALineAndAnEntry` shows it sees a line. `README.md` is 56 lines for who installs the plugin (trysm-launch-25), the reference moved to `docs/reference.md` and the clone, TUI and release cycle to `docs/development.md`. The output style is `output-styles/trysm.md`, and an uninstall removes the key under both names. 14 Apache-2.0 skill files say they were changed and `NOTICE` says where (trysm-launch-18); `author` is `labdrian-ai` (trysm-launch-26); 19 skills are approved again by `agent:claude` (`skills validate` counts 23 approved). The output style key and file move by themselves (trysm-launch-27, -28): `install-hooks` changes `"outputStyle": "labdrian"` to `"trysm"` once `trysm.md` is deployed and `apply` removes `labdrian.md` when it is a copy the product shipped (`TestApplyTargetClaudeRetiresTheStyleFileOfTheFormerName`). `go test -count=1 ./...` passes in `engine`, and in the other modules but `longterm-mem` (below). |
 | U5 | gentle-ai optional: `doctor` and the install stop requiring it; `capture` and `upstream` run only when it is present. | Tests with and without gentle-ai on PATH; `doctor` exits 0 without it. | Pending |
 | U6 | The plugin package and marketplace: `plugin.json` (with the `playbook@playbook` dependency), `marketplace.json`, the hooks through `${CLAUDE_PLUGIN_DATA}`, the shipped skills, agents and output style. | `claude plugin validate` passes in CI. | Pending |
 | U7 | Binaries: `release.yml` builds the engine for the four targets with checksums, attaches them to the release, and writes the version into `plugin.json`; the session-start hook downloads and verifies the binary. Release v4.0.0 is cut by the merge of the rename. | A release on a test tag carries the four binaries; the hook on a clean folder downloads the right one and refuses a wrong checksum. | Pending |
@@ -48,16 +48,16 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U9 | The acceptance script of the check above, run in CI on Linux and by hand on macOS. | The script passes on both. | Pending |
 | U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Pending |
 
-## What U4b has to handle
+## What U5 to U8 have to handle
 
-Left open by U4a:
+Left open by U4b:
 
-- The output style keeps its name: `output-styles/labdrian.md`, `brand.OutputStyleName` and `brand.OutputStyleTitle` change together with that file, the settings key removal has to recognise both values, and two evidence ids of `engine/capability/declarations.go` quote test names that follow.
-- The check `git grep -i labdrian` also matches `labdrian-ai` (trysm-launch-8, -9), the former names the programs still read (`engine/brand/brand.go`, `bin/lib/brand.sh`, and their copies in longterm-mem), `bin/labdrian-overlay`, literals of the TUI and `tools/`, and the skills that mention `.labdrian/` or `~/.labdrian-overlay`: U4b states what the check leaves out.
-- The TUI still looks for and runs `bin/labdrian-overlay`, so it works through the alias; it has to name `bin/trysm` before the alias goes.
+- The modules out of the launch still spell the former name: `longterm-mem` (its copy of the names of the data directory, and goldens), `tui` (it looks for and runs `bin/labdrian-overlay`, so it works through the alias; it has to name `bin/trysm` before the alias goes), `tools/`, `telemetry` and `prespec-malandra`. The check of U4b does not count them (trysm-launch-24).
 - The engine binary is still `gentle-ai-overlay`; the packaging unit (U6) names it.
+- The aliases the programs still read stay in `engine/brand/brand.go` and `bin/lib/brand.sh`, with the paths of a gentle-ai backup (`files/home/labdrian/`) and the id of two schemas (`https://labdrian.ai/schemas/`); the table of `engine/architecture_stranger_test.go` lists each with its reason, and U8 or the release that drops the aliases removes them together.
+- `go test ./...` in `longterm-mem` fails two tests on Go 1.27.3 (`TestGoldenPinsTheJSONErrorsOfTheToolchain`, `TestPromoteAddressMapGolden`): its goldens quote the error text of an earlier Go, as they did before U4b; CI, which pins the Go of its `go.mod`, passes.
 
-After the merge, on a machine that has an installation: the first command from the updated checkout moves `~/.labdrian-overlay` and the state directory; `trysm` is on `PATH` after `labdrian install-alias`; `trysm longterm-mem install` writes the new path into the MCP entry. An engine built before U4a refuses the link left in the state home, so it has to be rebuilt, which the script does by itself.
+After the merge, on a machine that has an installation: the first command from the updated checkout moves `~/.labdrian-overlay` and the state directory; `trysm` is on `PATH` after `labdrian install-alias`; `trysm longterm-mem install` writes the new path into the MCP entry; `trysm apply` deploys `trysm.md`, `trysm install-hooks` changes `"outputStyle": "labdrian"` in `~/.claude/settings.json` to `"trysm"`, and the next `trysm apply` removes `~/.claude/output-styles/labdrian.md` (an edited copy stays). Run `apply` before `install-hooks`: the key changes only once `trysm.md` is deployed. An engine built before U4a refuses the link left in the state home, so it has to be rebuilt, which the script does by itself.
 
 ## Left open by the review of U4a
 
@@ -80,3 +80,21 @@ Suggestions:
 - The alias test compares outputs after replacing the literal home only (`33f37fce2245-2` F3).
 
 Delivery: one branch `feat/trysm-<unit>` from a freshly merged `main` per unit, one pull request each, merged before the next (trysm-launch-15).
+
+## Left open by the review of U4b
+
+Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. Only the commits that declare a risk had a review: the rename of the output style (`6bfbcb36bc9a`, Risk 1,3), the migration of the key and the file that fixed its warning (`7dff88705d85`, Risk 1,3,5) and the two fix rounds of that migration (`b1cfef08b08c`, `148c78f60a9d`, Risk 1,3,5). The other commits declare `Risk: none` and are links of the chain.
+
+Fixed: the warning of the first review (`6bfbcb36bc9a-3` F1, the owner's key and file not moved; trysm-launch-27, -28). Its reviewer said status reports the key as owned; no code outside the tests reads `settings.OutputStyle`, so that part did not hold. The migration was reviewed in two rounds: the findings that were real are fixed (`7dff88705d85-2` F2, F5 to F10, `7dff88705d85-3` F1 and F2, which found that a trailing slash in `--dir` removed a file a key still named, `b1cfef08b08c-2` F1, F2, F3, F6), and the two fix rounds are spent.
+
+Warnings not fixed, accepted by the owner (trysm-launch-29):
+
+- `7dff88705d85-2` F1: `trysm install-hooks` counts a link named `trysm.md` as the deployed style, because it follows the link (`os.Stat`); a link to a regular file counts, one to nothing does not. Claude Code loads a style through a link, so this is the behaviour wanted, and `TestInstallCountsALinkedCurrentStyleAsDeployedAndADanglingOneAsNot` pins it.
+- `7dff88705d85-2` F3: `apply` reads only the `settings.json` of the Claude home. A project's own `.claude/settings.json` that still sets `"outputStyle": "labdrian"` is not read, and a session there loads no style once the file is gone; `docs/reference.md` says so.
+
+Suggestions:
+
+- The claim of the Installation capability changed with the names, and no test pins its text (`6bfbcb36bc9a-3` F2).
+- `TestOutputStyleNameIsTheValueTheSettingsKeyWrites` spells `trysm` and not `brand.OutputStyleName` (`6bfbcb36bc9a-3` F3), and `TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsTrysm` loops over three cases without `t.Run` (F4).
+- Between the `Lstat` and the `ReadFile` of the former style file a link could replace it; the worst case removes the link (`7dff88705d85-2` F4).
+- `filepath.Abs` cleans `link/..` lexically, for a path `apply` never passes (`b1cfef08b08c-2` F4), and the notice for a `trysm.md` that is a directory says to run `apply`, which cannot fix it (F5).

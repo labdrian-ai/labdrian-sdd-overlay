@@ -3,9 +3,11 @@ name: judgment-day
 description: "Trigger: judgment day, dual review, adversarial review, juzgar. Run explicit blind dual review with at most two scoped fix/re-judgment rounds."
 license: Apache-2.0
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.7"
 ---
+
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
 
 ## Activation Contract
 

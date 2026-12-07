@@ -3,9 +3,11 @@ name: cognitive-doc-design
 description: "Design docs that reduce cognitive load. Trigger: writing guides, READMEs, RFCs, onboarding, architecture, or review-facing docs."
 license: Apache-2.0
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
+
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
 
 ## When to Use
 

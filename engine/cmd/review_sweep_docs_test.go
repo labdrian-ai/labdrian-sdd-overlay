@@ -13,7 +13,7 @@ import (
 // The README entry of `review check` says what a commit needs before its review and that the first thing it lacks
 // refuses it, the passive commit and the paths that make one.
 func TestReadmeStatesWhatReviewCheckAsksOfACommit(t *testing.T) {
-	section := docSection(t, readRepositoryFile(t, "README.md"), "    check  --feature", "    exempt --feature")
+	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "    check  --feature", "    exempt --feature")
 
 	for _, want := range []string{
 		"the first thing it lacks refuses it",
@@ -29,7 +29,7 @@ func TestReadmeStatesWhatReviewCheckAsksOfACommit(t *testing.T) {
 // The README entry of `review sweep` says what stops the sweep and so the delivery: the tools it needs on the PATH, and
 // a tree it cannot copy (S6 h).
 func TestReadmeStatesTheLimitsOfReviewSweep(t *testing.T) {
-	section := docSection(t, readRepositoryFile(t, "README.md"), "    sweep  --feature", "    record --role sweeper")
+	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "    sweep  --feature", "    record --role sweeper")
 
 	for _, want := range []string{
 		"it needs deadcode, staticcheck, errcheck, nilerr and shellcheck on PATH",
@@ -43,7 +43,7 @@ func TestReadmeStatesTheLimitsOfReviewSweep(t *testing.T) {
 	}
 	// No task makes the copy stream (L63), so the README promises no streaming. It is compared after
 	// normalizeDocText because the phrase wraps across lines.
-	if text := normalizeDocText(readRepositoryFile(t, "README.md")); strings.Contains(text, "until the copy streams") {
+	if text := normalizeDocText(readRepositoryFile(t, "docs/reference.md")); strings.Contains(text, "until the copy streams") {
 		t.Errorf("the README still says %q", "until the copy streams")
 	}
 }

@@ -27,18 +27,18 @@ func readRepositoryFile(t *testing.T, name string) string {
 // The hook is installed by install-hooks and run by Claude Code on every Stop, so the README says what it asks for,
 // once for what, what counts as reviewed, that it never blocks on an error, and what a user must do to get it.
 func TestDocsDescribeTheReviewStopHook(t *testing.T) {
-	section := docSection(t, readRepositoryFile(t, "README.md"), "gentle-ai-overlay review stop-hook\n", "gentle-ai-overlay roles builder-guard\n")
+	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "gentle-ai-overlay review stop-hook\n", "gentle-ai-overlay roles builder-guard\n")
 
 	for _, want := range []string{
 		"review stop-hook",
 		"Stop",
 		"blocks the stop",
 		"once for each session and commit",
-		"labdrian review bind --base",
+		"trysm review bind --base",
 		"the first commit that misses anything",
 		"a passive commit is never asked",
-		"labdrian review sweep --feature",
-		"labdrian review record --role sweeper",
+		"trysm review sweep --feature",
+		"trysm review record --role sweeper",
 		"asks for each thing a commit misses once for each session and commit",
 		"not the whole branch",
 		"a stored result or an exemption that binds a commit",
@@ -75,15 +75,16 @@ func TestDocsDescribeTheReviewStopHook(t *testing.T) {
 
 // Every summary of the verbs that manage the hook families names the review stop-hook, with the other families.
 func TestInstallHooksSummariesNameTheReviewStopHook(t *testing.T) {
-	readme := readRepositoryFile(t, "README.md")
+	readme := readRepositoryFile(t, "docs/reference.md")
+	table := readRepositoryFile(t, "docs/development.md")
 	overlay := overlaytest.ScriptText(t)
 	sections := map[string]string{
 		"README install-hooks":          docSection(t, readme, "overlay install-hooks\n", "overlay uninstall-hooks\n"),
 		"README uninstall-hooks":        docSection(t, readme, "overlay uninstall-hooks\n", "overlay status-hooks\n"),
 		"README status-hooks":           docSection(t, readme, "overlay status-hooks\n", "overlay doctor"),
-		"README table install-hooks":    docSection(t, readme, "| `install-hooks` |", "| `uninstall-hooks` |"),
-		"README table uninstall-hooks":  docSection(t, readme, "| `uninstall-hooks` |", "| `status-hooks` |"),
-		"README table status-hooks":     docSection(t, readme, "| `status-hooks` |", "| `doctor [--fix]` |"),
+		"README table install-hooks":    docSection(t, table, "| `install-hooks` |", "| `uninstall-hooks` |"),
+		"README table uninstall-hooks":  docSection(t, table, "| `uninstall-hooks` |", "| `status-hooks` |"),
+		"README table status-hooks":     docSection(t, table, "| `status-hooks` |", "| `doctor [--fix]` |"),
 		"install-hooks summary":         docSection(t, overlay, `echo "install-hooks complete."`, "Run '$BRAND_NAME doctor'"),
 		"uninstall-hooks summary":       docSection(t, overlay, `echo "uninstall-hooks complete."`, "Run '$BRAND_NAME doctor'"),
 		"--help for install-hooks":      docSection(t, overlay, "  install-hooks                    Build + deploy", "  uninstall-hooks "),
@@ -110,7 +111,7 @@ func TestInstallHooksSummariesNameTheReviewStopHook(t *testing.T) {
 // it asks for each thing the first commit with unfinished review steps misses, once for each session and commit, and none
 // says any more that it asks for the next commit no review covers, nor that the commit is not ready for delivery.
 func TestOtherTextsOfTheReviewStopHookSayWhatItAsksFor(t *testing.T) {
-	readme := readRepositoryFile(t, "README.md")
+	readme := readRepositoryFile(t, "docs/reference.md")
 	for _, tc := range []struct{ name, text, want string }{
 		{"bin/lib/usage.sh", readRepositoryFile(t, "bin/lib/usage.sh"),
 			"not run by a person: the Claude Code Stop hook that install-hooks wires (the review stop-hook). On a branch other than the default one, " +

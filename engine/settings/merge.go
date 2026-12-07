@@ -141,7 +141,7 @@ func removeDenyRule(root map[string]interface{}, rule string) bool {
 }
 
 // removeHooks removes our hook entries. Returns true if any change was made.
-// Identity is Labdrian-owned entry shape: an entry of any family, installed or
+// Identity is Trysm-owned entry shape: an entry of any family, installed or
 // retired (ownedByAFamily), not merely any entry that happens to reference the
 // same binary path. SessionEnd, SessionStart and PostToolUse are scanned alongside
 // UserPromptSubmit/PreToolUse so an owned sync-trigger entry, or the projection

@@ -3,7 +3,7 @@ name: adhd-output
 description: "Trigger: every user-facing reply. Always on from the first message. Pause this session with stop adhd mode or normal mode."
 license: MIT
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
 

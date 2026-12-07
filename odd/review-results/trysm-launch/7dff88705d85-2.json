@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b399281f91e5d18f1dc3dc663e0886d3e4d78b12",
+    "head": "7dff88705d85040bc4dfd7b4210b92dd040c4ad9",
+    "diff_sha256": "7b0b9189863e97f84a02018102a7cedd4fcc0f36a044be9dc3ae82ef9c049017",
+    "paths": [
+      "CHANGELOG.md",
+      "bin/lib/apply.sh",
+      "bin/lib/usage.sh",
+      "docs/development.md",
+      "docs/playbook/works/trysm-launch/spec.md",
+      "docs/reference.md",
+      "engine/architecture_stranger_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/output_style_retire.go",
+      "engine/cmd/output_style_retire_test.go",
+      "engine/cmd/settings_hooks.go",
+      "engine/cmd/usage.go",
+      "engine/settings/document.go",
+      "engine/settings/output_style.go",
+      "engine/settings/output_style_test.go",
+      "engine/settings/owned_key.go",
+      "engine/settings/settingsfile/installer.go",
+      "engine/settings/settingsfile/output_style.go",
+      "engine/settings/settingsfile/output_style_test.go",
+      "engine/settings/settingsfile/testdata/former-output-style/13fe6a1953af.md",
+      "engine/settings/settingsfile/testdata/former-output-style/3c556c6f9c51.md",
+      "engine/settings/settingsfile/testdata/former-output-style/f6a0f414d9ad.md",
+      "engine/shelltest/apply_output_style_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b399281f91e5d18f1dc3dc663e0886d3e4d78b12",
+      "head": "7dff88705d85040bc4dfd7b4210b92dd040c4ad9",
+      "diff_sha256": "7b0b9189863e97f84a02018102a7cedd4fcc0f36a044be9dc3ae82ef9c049017"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "bin/lib/apply.sh",
+        "bin/lib/usage.sh",
+        "docs/development.md",
+        "docs/playbook/works/trysm-launch/spec.md",
+        "docs/reference.md",
+        "engine/architecture_stranger_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/output_style_retire.go",
+        "engine/cmd/output_style_retire_test.go",
+        "engine/cmd/settings_hooks.go",
+        "engine/cmd/usage.go",
+        "engine/settings/document.go",
+        "engine/settings/output_style.go",
+        "engine/settings/output_style_test.go",
+        "engine/settings/owned_key.go",
+        "engine/settings/settingsfile/installer.go",
+        "engine/settings/settingsfile/output_style.go",
+        "engine/settings/settingsfile/output_style_test.go",
+        "engine/settings/settingsfile/testdata/former-output-style/13fe6a1953af.md",
+        "engine/settings/settingsfile/testdata/former-output-style/3c556c6f9c51.md",
+        "engine/settings/settingsfile/testdata/former-output-style/f6a0f414d9ad.md",
+        "engine/shelltest/apply_output_style_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/settings/settingsfile/output_style.go:27-29",
+        "claim": "outputStyleDeployed uses os.Stat, which follows symbolic links. S1 requires output-styles/trysm.md to exist as a regular file. As written, a symlink named trysm.md (including one that points outside the Claude home) counts as deployed, and install-hooks rewrites the key. A dangling link correctly counts as absent, but a link to a regular file does not. Using os.Lstat would match the criterion and the no-follow rule the retirement path applies. No test covers a linked trysm.md.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/settingsfile/output_style.go:28",
+          "engine/settings/settingsfile/output_style.go:29"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/settings/settingsfile/output_style.go:57-77",
+        "claim": "Two failures other than a failed removal are returned as errors, and runRetireOutputStyle turns them into exit 1: an os.Lstat error other than not-exist (for example a permission-denied output-styles directory), and an os.ReadFile error on labdrian.md (for example a mode-000 file). apply.sh then sets runtime_install_failed and apply exits non-zero. S2 names only a bad argument or a file that could not be removed as exit 1. A file that cannot be read is not shown to be one the product shipped, so it should stay with a reason line and exit 0.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/settingsfile/output_style.go:61-62",
+          "engine/settings/settingsfile/output_style.go:74-76",
+          "engine/cmd/output_style_retire.go:41-44",
+          "bin/lib/apply.sh:65-67",
+          "bin/lib/apply.sh:211"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/settings/settingsfile/output_style.go:64-70",
+        "claim": "The in-use check reads only the settings.json beside the output-styles directory. A project-scoped .claude/settings.json or settings.local.json that still sets \"outputStyle\": \"labdrian\" is never consulted. After the home key is migrated, apply removes ~/.claude/output-styles/labdrian.md, and sessions in that project silently load no style. This matches the letter of S2, but it is an unguarded data-loss path that is not mentioned in the docs.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/settingsfile/output_style.go:64",
+          "engine/settings/settingsfile/output_style.go:82"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/settingsfile/output_style.go:57-82",
+        "claim": "The regular-file check uses Lstat at line 57, but the file is read with os.ReadFile at line 74, which follows links. If labdrian.md is replaced by a link between the two calls, the digest is computed over the link's target. os.Remove then deletes only the link, so the harm is limited. Still, the 'never followed' guarantee of S2 holds only in the absence of a race. Opening once with O_NOFOLLOW and hashing that handle would remove the window.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/settingsfile/output_style.go:57",
+          "engine/settings/settingsfile/output_style.go:74"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "bin/lib/usage.sh:30-32",
+        "claim": "S4 requires the usage text of apply to state the order (apply, then install-hooks, then apply). The added apply usage lines say only that the former style file is removed when settings.json no longer names it. They do not say that install-hooks changes the key, or that a second apply is needed. The diff shows no change to the install-hooks entry of bin/lib/usage.sh, so the shell usage text may also still lack the S1 behaviour.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/usage.sh:30",
+          "bin/lib/usage.sh:31",
+          "bin/lib/usage.sh:32"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/usage.go:22",
+        "claim": "The merge-settings usage says the key changes once ~/.claude/output-styles/trysm.md is deployed. The code actually checks output-styles beside the --settings path (outputStyleDeployed uses filepath.Dir(settingsPath)), so the help text is wrong for any --settings outside ~/.claude.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/usage.go:22",
+          "engine/settings/settingsfile/output_style.go:28"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/apply.sh:210-212",
+        "claim": "A failed retirement of the former style file is recorded in runtime_install_failed. The name now hides a second, unrelated failure source that makes apply exit non-zero, which makes the exit path harder to maintain and to diagnose.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/apply.sh:211"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/output_style_retire.go:75-77",
+        "claim": "When trysm.md exists but is not a regular file (a directory or a link), the key is not migrated. The notice then says 'the style file trysm.md is not in <dir> yet; run apply', which is misleading: apply will not fix a non-regular entry.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/output_style_retire.go:76",
+          "engine/settings/settingsfile/output_style.go:29"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/output_style_retire.go:21-29",
+        "claim": "A repeated --dir is accepted silently, and the last value wins. A caller that passes two directories gets one of them retired with no error.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/output_style_retire.go:28"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/output_style_retire_test.go:89-97",
+        "claim": "Several required behaviours have no test. S2 requires exit 1 for a file that could not be removed, but the argument-refusal test is the only exit-1 coverage. No apply-level test covers the stderr and non-zero exit path. The runtime adapter's install path through Installer.Install (S1) is not covered for the key migration.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/output_style_retire_test.go:89-97",
+          "engine/settings/settingsfile/output_style.go:82-83"
+        ]
+      }
+    ],
+    "evidence": [
+      "settingsfile/output_style.go:28 uses os.Stat (follows links) for trysm.md, but :57 uses os.Lstat for labdrian.md",
+      "settingsfile/output_style.go:61-62 and :75-76 return errors that output_style_retire.go:41-44 maps to exit 1",
+      "apply.sh:211 turns a retire failure into runtime_install_failed=1",
+      "output_style.go:64 reads only filepath.Dir(dir)/settings.json",
+      "usage.sh:30-32 adds apply text without the apply/install-hooks/apply order",
+      "usage.go:22 names ~/.claude/output-styles while the code uses the dir of --settings"
+    ]
+  }
+}

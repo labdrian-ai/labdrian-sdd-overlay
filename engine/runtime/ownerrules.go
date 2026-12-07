@@ -29,7 +29,7 @@ var ErrNoOverlayCheckout = errors.New("no overlay checkout found; set " + core.O
 const ownerRulesSourcePath = "instructions/owner-rules.md"
 
 // OverlayOwnerRules reads the owner rules from the overlay checkout: the one the composition root
-// was given ($LABDRIAN_OVERLAY_DIR, see core.Config.LabdrianOverlayDir), or, when it was given none,
+// was given (see core.Config.OverlayDir), or, when it was given none,
 // the nearest one above the working directory.
 type OverlayOwnerRules struct {
 	OverlayDir string

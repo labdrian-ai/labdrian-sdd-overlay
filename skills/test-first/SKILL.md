@@ -3,7 +3,7 @@ name: test-first
 description: "Trigger: implementing a task, RED GREEN REFACTOR, test first, TDD evidence. No code before a failing test; the evidence table the builder reports."
 license: MIT
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
 

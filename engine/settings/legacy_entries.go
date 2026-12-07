@@ -13,7 +13,7 @@ import "fmt"
 // into sub-agent prompts. Like every family it is repaired on install: an owned entry that differs
 // from what this version writes is replaced.
 var minimalismFamily = hookFamily{
-	identity: LabdrianMinimalismIdentity,
+	identity: MinimalismIdentity,
 	specs: []hookSpec{
 		{event: "UserPromptSubmit"},
 		{event: "PreToolUse", matcher: "Agent"},
@@ -32,7 +32,7 @@ func buildMinimalismEntry(hookCommand string, s hookSpec) map[string]interface{}
 // designFamily is the anti-generic-design pair, shaped like the minimalism pair and told apart from
 // it by its own identity, because both pairs run the same binary.
 var designFamily = hookFamily{
-	identity: LabdrianDesignIdentity,
+	identity: DesignIdentity,
 	specs: []hookSpec{
 		{event: "UserPromptSubmit"},
 		{event: "PreToolUse", matcher: "Agent"},
@@ -155,7 +155,7 @@ func buildDesignPreToolUseEntry(hookCommand string) map[string]interface{} {
 // syncTriggerFamily is the single SessionEnd entry that runs the sync-trigger at session close.
 // The sync-trigger is never installed on Stop: SessionEnd fires once per session, Stop fires per turn.
 var syncTriggerFamily = hookFamily{
-	identity: LabdrianSyncTriggerIdentity,
+	identity: SyncTriggerIdentity,
 	specs:    []hookSpec{{event: "SessionEnd"}},
 	build:    buildSyncTriggerSessionEndEntry,
 }
@@ -163,7 +163,7 @@ var syncTriggerFamily = hookFamily{
 // reviewReceiptFamily is the single PreToolUse/Bash entry that captures review receipts before an
 // acknowledge-approved invocation burns them.
 var reviewReceiptFamily = hookFamily{
-	identity: LabdrianReviewReceiptIdentity,
+	identity: ReviewReceiptIdentity,
 	specs:    []hookSpec{{event: "PreToolUse", matcher: "Bash"}},
 	build:    buildReviewReceiptPreToolUseEntry,
 }
@@ -195,7 +195,7 @@ func buildSyncTriggerSessionEndEntry(hookCommand string, _ hookSpec) map[string]
 	bin := shellQuote(hookCommand)
 	cmd := fmt.Sprintf(
 		`command -v %s >/dev/null 2>&1 && %s %s --event session-end --cwd "${CLAUDE_PROJECT_DIR:-$PWD}" || true`,
-		bin, bin, LabdrianSyncTriggerIdentity,
+		bin, bin, SyncTriggerIdentity,
 	)
 	return map[string]interface{}{
 		"hooks": []interface{}{map[string]interface{}{
@@ -225,7 +225,7 @@ func buildReviewReceiptPreToolUseEntry(hookCommand string, _ hookSpec) map[strin
 	bin := shellQuote(hookCommand)
 	cmd := fmt.Sprintf(
 		`command -v %s >/dev/null 2>&1 || exit 0; %s %s hook --cwd "${CLAUDE_PROJECT_DIR:-$PWD}"`,
-		bin, bin, LabdrianReviewReceiptIdentity,
+		bin, bin, ReviewReceiptIdentity,
 	)
 	return map[string]interface{}{
 		"matcher": "Bash",

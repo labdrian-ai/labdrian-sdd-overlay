@@ -1,0 +1,32 @@
+{
+  "kind": "sweep",
+  "base": "35569ffba65c2c70ad031c0ffc60f89d9cdad0e4",
+  "head": "6bfbcb36bc9ab9f1bc95ebb3914842862d00a600",
+  "diff_sha256": "bd67b58c337a4e108c9705692a064cc0aaf90a33f8bcbe2deb12fee3bbda4757",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [
+      "output-styles/labdrian.md"
+    ],
+    "removed_names": [
+      {
+        "name": "TestClaudeUninstallRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian",
+        "hits": [
+          "odd/review-results/trysm-launch/c8c039153a44-2.json"
+        ]
+      },
+      {
+        "name": "TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIsLabdrian",
+        "hits": [
+          "odd/review-results/trysm-launch/c8c039153a44-2.json"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

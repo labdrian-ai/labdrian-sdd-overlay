@@ -1,5 +1,5 @@
 // Package gitexec is the adapter of the Git port of review/app: it asks the git program of the machine, through
-// a Runner, the questions `labdrian review bind` and `labdrian review record` put about a repository, and the
+// a Runner, the questions `trysm review bind` and `trysm review record` put about a repository, and the
 // one the stop hook puts about a branch (Standing). It
 // starts git only with an argument vector it composes (a revision is a value after "--end-of-options", never
 // an option) and only under an environment it scrubs, and it reads and writes no file of the repository but

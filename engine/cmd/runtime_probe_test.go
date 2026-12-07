@@ -281,7 +281,7 @@ func TestUsageDocumentsRuntimeProbe(t *testing.T) {
 			t.Errorf("usage does not contain %q", want)
 		}
 	}
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

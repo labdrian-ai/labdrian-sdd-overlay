@@ -45,7 +45,7 @@ func TestDocsDescribeTheUnitTheBuilderGuardRequires(t *testing.T) {
 	var out bytes.Buffer
 	usage(&out)
 	engine := strings.Join(strings.Fields(out.String()), " ")
-	readme := strings.Join(strings.Fields(readRepositoryFile(t, "README.md")), " ")
+	readme := strings.Join(strings.Fields(readRepositoryFile(t, "docs/reference.md")), " ")
 	wrapper := strings.Join(strings.Fields(readRepositoryFile(t, "bin/lib/usage.sh")), " ")
 	for _, doc := range []struct{ name, text, want string }{
 		{"the engine usage of the builder guard", docSection(t, engine, "engine roles builder-guard", "engine memory plan --profile"), "The launch is not held to a workflow."},
@@ -66,7 +66,7 @@ func TestDocsDescribeTheUnitTheBuilderGuardRequires(t *testing.T) {
 // The guard is installed by install-hooks and run by Claude Code on every Agent call, so the README says what it
 // denies, what the prompt must cite, where a unit is defined, what it cannot do, and what a user must do to get it.
 func TestDocsDescribeTheBuilderGuard(t *testing.T) {
-	section := docSection(t, readRepositoryFile(t, "README.md"), "gentle-ai-overlay roles builder-guard\n", "overlay --help\n")
+	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "gentle-ai-overlay roles builder-guard\n", "overlay --help\n")
 
 	for _, want := range []string{
 		"roles builder-guard",
@@ -92,7 +92,7 @@ func TestDocsDescribeTheBuilderGuard(t *testing.T) {
 
 // The README says a relative path is resolved from the root of the worktree, not from the session cwd (own-rdd S22 c).
 func TestDocsSayARelativeSpecIsRelativeToTheRootOfTheWorktree(t *testing.T) {
-	text := normalizeDocText(readRepositoryFile(t, "README.md"))
+	text := normalizeDocText(readRepositoryFile(t, "docs/reference.md"))
 	if want := "relative to the root of the git worktree that holds the session cwd"; !strings.Contains(text, want) {
 		t.Errorf("the README does not say %q", want)
 	}
@@ -104,15 +104,16 @@ func TestDocsSayARelativeSpecIsRelativeToTheRootOfTheWorktree(t *testing.T) {
 // Every summary of the verbs that manage the hook families names the builder guard, with the other families, and the
 // summaries of the verbs that list the verbs of the engine name its verb.
 func TestInstallHooksSummariesNameTheBuilderGuard(t *testing.T) {
-	readme := readRepositoryFile(t, "README.md")
+	readme := readRepositoryFile(t, "docs/reference.md")
+	table := readRepositoryFile(t, "docs/development.md")
 	overlay := overlaytest.ScriptText(t)
 	sections := map[string]string{
 		"README install-hooks":         docSection(t, readme, "overlay install-hooks\n", "overlay uninstall-hooks\n"),
 		"README uninstall-hooks":       docSection(t, readme, "overlay uninstall-hooks\n", "overlay status-hooks\n"),
 		"README status-hooks":          docSection(t, readme, "overlay status-hooks\n", "overlay doctor"),
-		"README table install-hooks":   docSection(t, readme, "| `install-hooks` |", "| `uninstall-hooks` |"),
-		"README table uninstall-hooks": docSection(t, readme, "| `uninstall-hooks` |", "| `status-hooks` |"),
-		"README table status-hooks":    docSection(t, readme, "| `status-hooks` |", "| `doctor [--fix]` |"),
+		"README table install-hooks":   docSection(t, table, "| `install-hooks` |", "| `uninstall-hooks` |"),
+		"README table uninstall-hooks": docSection(t, table, "| `uninstall-hooks` |", "| `status-hooks` |"),
+		"README table status-hooks":    docSection(t, table, "| `status-hooks` |", "| `doctor [--fix]` |"),
 		"install-hooks summary":        docSection(t, overlay, `echo "install-hooks complete."`, "Run '$BRAND_NAME doctor'"),
 		"uninstall-hooks summary":      docSection(t, overlay, `echo "uninstall-hooks complete."`, "Run '$BRAND_NAME doctor'"),
 		"--help for install-hooks":     docSection(t, overlay, "  install-hooks                    Build + deploy", "  uninstall-hooks "),

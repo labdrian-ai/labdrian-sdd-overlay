@@ -48,7 +48,7 @@ const (
 	// MemoryEnforcement is enforcing a memory plan inside a session.
 	MemoryEnforcement Capability = "memory-enforcement"
 	// Skills is carrying the overlay's governed skills into the runtime's skill
-	// directories: the global tier through labdrian apply, and the project tier
+	// directories: the global tier through trysm apply, and the project tier
 	// through skills install, skills adopt, and the project-register family. Phase
 	// 8 adds it after the Phase 7 set, so the positions of the others do not move.
 	// Its claims are stated per runtime from the tests that prove them; the

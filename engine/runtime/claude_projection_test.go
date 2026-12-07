@@ -18,7 +18,7 @@ func projectionCommands(root map[string]interface{}, key, hookCommand string) []
 	hooks, _ := root["hooks"].(map[string]interface{})
 	entries, _ := hooks[key].([]interface{})
 	for _, e := range entries {
-		if !hasHookEntryForIdentity(e, hookCommand, settings.LabdrianProjectionIdentity) {
+		if !hasHookEntryForIdentity(e, hookCommand, settings.ProjectionIdentity) {
 			continue
 		}
 		em, _ := e.(map[string]interface{})
@@ -84,7 +84,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheProjectionFamily(t *
 	// An install made before the projection family existed.
 	older := parseClaudeSettingsFile(t, settingsPath)
 	for _, key := range []string{"UserPromptSubmit", "PreToolUse"} {
-		older, _ = dropEntriesWithIdentity(older, key, hookCommand, settings.LabdrianProjectionIdentity)
+		older, _ = dropEntriesWithIdentity(older, key, hookCommand, settings.ProjectionIdentity)
 	}
 	writeClaudeSettings(t, settingsPath, older)
 

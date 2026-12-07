@@ -42,7 +42,7 @@ func isSkillRow(line string) (dir string, ok bool) {
 }
 
 // manifestTagFor returns the manifest tag a registry source type maps to.
-// core → managed; custom and external → custom (both are labdrian-owned, not upstream-synced).
+// core → managed; custom and external → custom (both are trysm-owned, not upstream-synced).
 // This is the single authority for source-type → manifest-tag (ADR-13).
 func manifestTagFor(sourceType string) string {
 	if sourceType == "core" {

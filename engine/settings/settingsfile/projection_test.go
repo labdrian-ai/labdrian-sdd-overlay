@@ -31,7 +31,7 @@ func projectionEntries(t *testing.T, root map[string]interface{}) []projectionEn
 		entries, _ := hooks[key].([]interface{})
 		for _, e := range entries {
 			em, _ := e.(map[string]interface{})
-			if em == nil || !entryContainsBinarySubstring(e, testHookCommand) || !entryContainsBinarySubstring(e, settings.LabdrianProjectionIdentity) {
+			if em == nil || !entryContainsBinarySubstring(e, testHookCommand) || !entryContainsBinarySubstring(e, settings.ProjectionIdentity) {
 				continue
 			}
 			matcher, _ := em["matcher"].(string)
@@ -380,7 +380,7 @@ func TestUninstall_RemovesOnlyTheProjectionFamilyWhenTheRestIsGone(t *testing.T)
 	for _, key := range []string{"UserPromptSubmit", "PreToolUse", "SessionStart", "PostToolUse"} {
 		kept := []interface{}{map[string]interface{}{"hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/x/foreign-" + key}}}}
 		for _, e := range hooks[key].([]interface{}) {
-			if entryContainsBinarySubstring(e, settings.LabdrianProjectionIdentity) {
+			if entryContainsBinarySubstring(e, settings.ProjectionIdentity) {
 				kept = append(kept, e)
 			}
 		}
@@ -427,7 +427,7 @@ func TestHasProjectionHooks_ReportsMissingAndDriftedParts(t *testing.T) {
 		var kept []interface{}
 		for _, e := range hooks[key].([]interface{}) {
 			em := e.(map[string]interface{})
-			if entryContainsBinarySubstring(e, settings.LabdrianProjectionIdentity) && drop(em) {
+			if entryContainsBinarySubstring(e, settings.ProjectionIdentity) && drop(em) {
 				continue
 			}
 			kept = append(kept, e)
@@ -475,7 +475,7 @@ func TestHasProjectionHooks_ReportsMissingAndDriftedParts(t *testing.T) {
 		}), "drifted"},
 		{"command edited", mutate(func(h map[string]interface{}) {
 			for _, e := range h["UserPromptSubmit"].([]interface{}) {
-				if entryContainsBinarySubstring(e, settings.LabdrianProjectionIdentity) {
+				if entryContainsBinarySubstring(e, settings.ProjectionIdentity) {
 					ih := e.(map[string]interface{})["hooks"].([]interface{})[0].(map[string]interface{})
 					ih["command"] = ih["command"].(string) + " --extra"
 				}
@@ -511,7 +511,7 @@ func TestInstall_RepairsADriftedProjectionFamilyWithoutDuplicates(t *testing.T) 
 	}
 	// A duplicated user-prompt entry is drift too.
 	for _, e := range hooks["UserPromptSubmit"].([]interface{}) {
-		if entryContainsBinarySubstring(e, settings.LabdrianProjectionIdentity) {
+		if entryContainsBinarySubstring(e, settings.ProjectionIdentity) {
 			hooks["UserPromptSubmit"] = append(hooks["UserPromptSubmit"].([]interface{}), e)
 			break
 		}
@@ -539,7 +539,7 @@ func TestInstall_AddsTheProjectionFamilyToAnOlderInstall(t *testing.T) {
 	for _, key := range []string{"UserPromptSubmit", "PreToolUse"} {
 		var kept []interface{}
 		for _, e := range hooks[key].([]interface{}) {
-			if !entryContainsBinarySubstring(e, settings.LabdrianProjectionIdentity) {
+			if !entryContainsBinarySubstring(e, settings.ProjectionIdentity) {
 				kept = append(kept, e)
 			}
 		}
@@ -599,7 +599,7 @@ func withProjectionFamily(root map[string]interface{}, hookCommand string) map[s
 	for _, key := range []string{"UserPromptSubmit", "PreToolUse", "SessionStart", "PostToolUse"} {
 		existing, _ := hooks[key].([]interface{})
 		for _, e := range full["hooks"].(map[string]interface{})[key].([]interface{}) {
-			if entryContainsBinarySubstring(e, settings.LabdrianProjectionIdentity) {
+			if entryContainsBinarySubstring(e, settings.ProjectionIdentity) {
 				existing = append(existing, e)
 			}
 		}

@@ -540,7 +540,7 @@ at the first refusal.
 3. **Prove the index is empty.** `git -C R diff --cached --name-only` must
    print nothing. Any staged path refuses, is named in the refusal, and the
    index is left exactly as it was.
-4. **Plan.** `labdrian skills project-register --dry-run --project-root R --candidate <key> <draft-file>`
+4. **Plan.** `trysm skills project-register --dry-run --project-root R --candidate <key> <draft-file>`
    prints one `plan: <rel>` line per planned path and writes nothing.
 5. **Prove the targets are not ignored.** `git -C R check-ignore -- <plan paths>`
    must print nothing. An ignored target refuses, and `git add -f` is
@@ -552,7 +552,7 @@ at the first refusal.
 8. **Commit with an explicit pathspec.** `git -C R commit -m "<conventional message>" -- <wrote paths>`.
    Messages: `feat(skills): register project skill <id>`, `feat(skills): revise project skill <id>` or `chore(skills): retire project skill <id>`.
    No AI attribution, no `-a`, no `--no-verify`, no amend, no push.
-9. **Confirm ownership.** `labdrian skills project-status --project-root R <id>`
+9. **Confirm ownership.** `trysm skills project-status --project-root R <id>`
    must report `owner:agent`. A commit hook that rewrote the committed bytes
    makes the skill human-owned; that is reported to the user, never
    auto-corrected.
@@ -648,7 +648,7 @@ under the overlay's global `skills/` tree and it MUST NOT set the candidate's
 `Status` to `promoted`. The only global promotion path is the existing human
 `engine skills add` / `AddCore` path, which since Phase 8 also requires a
 typed human approval: the global tier has an approval record, written by
-`labdrian skills approve`, bound to the SHA-256 of the exact `SKILL.md` bytes
+`trysm skills approve`, bound to the SHA-256 of the exact `SKILL.md` bytes
 (step 3). The project tier is unchanged and stays autonomous: no approval
 record applies to it, and `project-register` and `project-revise` need none.
 This procedure adds no further CLI surface, no TTL, and no implicit consent
@@ -672,7 +672,7 @@ manifest row is written.
    `skills/<id>/SKILL.md`; this is the only promotion-time write under
    `skills/`.
 3. **Approve the exact bytes, then run the existing add path.** From the
-   overlay repository, the human first runs `labdrian skills approve --id <id>
+   overlay repository, the human first runs `trysm skills approve --id <id>
    --approver <name>` in a terminal, which records the approval in
    `skills/<id>/.approval.json`, bound to the SHA-256 of the exact `SKILL.md`
    bytes; the record is committed with the skill, and a change to the bytes
@@ -828,7 +828,7 @@ explicit command below; it never derives this invocation from detector output
 without the separate decision:
 
 ```text
-labdrian skills project-retire --project-root R --registry <registry> \
+trysm skills project-retire --project-root R --registry <registry> \
   --reason <RetirementReason> [--absorbed-into B] [--dry-run] <id>
 ```
 

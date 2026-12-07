@@ -6,7 +6,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
 )
 
-// Handoff is the skeleton of the RoleHandoff record that closes a review, for `labdrian roles append
+// Handoff is the skeleton of the RoleHandoff record that closes a review, for `trysm roles append
 // --stdin`: the members the command knows are filled, and the ones only the parent of the chain knows are
 // left as an empty value of their type (ParentFields names them). A record with those left empty is
 // refused by `roles validate`, which names the first one, so a skeleton is never appended by accident.
@@ -41,7 +41,7 @@ type FileRef struct {
 }
 
 // VerifiedHandoff is the skeleton of the record that closes a review the verifier has run on, for the same
-// `labdrian roles append --stdin`. It is the one Handoff makes for the range b binds and the stored result,
+// `trysm roles append --stdin`. It is the one Handoff makes for the range b binds and the stored result,
 // with the stored verdict bound as one more piece of evidence (EvidenceVerifier), and with who is next filled
 // from the outcome of the verdict: the builder when a finding blocks, the verifier when the review is clear.
 // When a check did not run (reviewverdict.Unverified) it says nobody, and the parent fills to_role once the
@@ -59,7 +59,7 @@ func VerifiedHandoff(b reviewresult.Binding, result, verdict FileRef, outcome re
 }
 
 // ExemptionHandoff is the skeleton of the record that closes the exemption of a head from review, for the same
-// `labdrian roles append --stdin`. It fills what the command knows: the verifier as who is next, the kind of the
+// `trysm roles append --stdin`. It fills what the command knows: the verifier as who is next, the kind of the
 // payload (PayloadExemption) and its digest, which is the digest of the stored file; two pieces of evidence, the
 // range that was exempted with the digest of its diff (EvidenceDiff) and the stored file with its digest
 // (EvidenceExemption), which are what the verifier recomputes to trust the record only on equality; the status

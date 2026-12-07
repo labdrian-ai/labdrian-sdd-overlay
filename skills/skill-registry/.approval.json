@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "skill-registry",
-  "sha256": "ed5a6b896aacbd48eb728415efeb9175dda6b003270773ee1a9cfceb211724fa",
-  "approved_at": "2026-11-19T16:40:13Z",
-  "approver": "labdrian-ai"
+  "sha256": "166fac529454b7d0f3c453df00365e2900b0bcff03ccc1b72536f0f908160b08",
+  "approved_at": "2026-12-06T15:26:41Z",
+  "approver": "agent:claude"
 }

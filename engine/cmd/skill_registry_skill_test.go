@@ -21,18 +21,18 @@ func readRepoFile(t *testing.T, rel ...string) string {
 	return string(data)
 }
 
-func TestTheSkillRegistrySkillGeneratesTheRegistryWithLabdrian(t *testing.T) {
+func TestTheSkillRegistrySkillGeneratesTheRegistryWithTrysm(t *testing.T) {
 	text := readRepoFile(t, "skills", "skill-registry", "SKILL.md")
-	if !strings.Contains(text, "labdrian skill-registry refresh --cwd <project>") {
-		t.Errorf("the skill does not say how to generate the registry: labdrian skill-registry refresh --cwd <project>")
+	if !strings.Contains(text, "trysm skill-registry refresh --cwd <project>") {
+		t.Errorf("the skill does not say how to generate the registry: trysm skill-registry refresh --cwd <project>")
 	}
 	for _, banned := range []string{"gentle-ai", "Gentle", "Engram", "engram", "gentleman-programming"} {
 		if strings.Contains(text, banned) {
 			t.Errorf("the skill still names %q", banned)
 		}
 	}
-	if !regexp.MustCompile(`(?m)^  author: labdrian$`).MatchString(text) {
-		t.Errorf("the skill is not authored by labdrian")
+	if !regexp.MustCompile(`(?m)^  author: labdrian-ai$`).MatchString(text) {
+		t.Errorf("the skill is not authored by labdrian-ai")
 	}
 	if !strings.HasPrefix(text, "---\nname: skill-registry\n") {
 		t.Errorf("the skill lost its name in the frontmatter")

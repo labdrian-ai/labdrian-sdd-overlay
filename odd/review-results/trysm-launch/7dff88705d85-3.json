@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b399281f91e5d18f1dc3dc663e0886d3e4d78b12",
+    "head": "7dff88705d85040bc4dfd7b4210b92dd040c4ad9",
+    "diff_sha256": "7b0b9189863e97f84a02018102a7cedd4fcc0f36a044be9dc3ae82ef9c049017",
+    "paths": [
+      "CHANGELOG.md",
+      "bin/lib/apply.sh",
+      "bin/lib/usage.sh",
+      "docs/development.md",
+      "docs/playbook/works/trysm-launch/spec.md",
+      "docs/reference.md",
+      "engine/architecture_stranger_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/output_style_retire.go",
+      "engine/cmd/output_style_retire_test.go",
+      "engine/cmd/settings_hooks.go",
+      "engine/cmd/usage.go",
+      "engine/settings/document.go",
+      "engine/settings/output_style.go",
+      "engine/settings/output_style_test.go",
+      "engine/settings/owned_key.go",
+      "engine/settings/settingsfile/installer.go",
+      "engine/settings/settingsfile/output_style.go",
+      "engine/settings/settingsfile/output_style_test.go",
+      "engine/settings/settingsfile/testdata/former-output-style/13fe6a1953af.md",
+      "engine/settings/settingsfile/testdata/former-output-style/3c556c6f9c51.md",
+      "engine/settings/settingsfile/testdata/former-output-style/f6a0f414d9ad.md",
+      "engine/shelltest/apply_output_style_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b399281f91e5d18f1dc3dc663e0886d3e4d78b12",
+      "head": "7dff88705d85040bc4dfd7b4210b92dd040c4ad9",
+      "diff_sha256": "7b0b9189863e97f84a02018102a7cedd4fcc0f36a044be9dc3ae82ef9c049017"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "bin/lib/apply.sh",
+        "bin/lib/usage.sh",
+        "docs/development.md",
+        "docs/playbook/works/trysm-launch/spec.md",
+        "docs/reference.md",
+        "engine/architecture_stranger_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/output_style_retire.go",
+        "engine/cmd/output_style_retire_test.go",
+        "engine/cmd/settings_hooks.go",
+        "engine/cmd/usage.go",
+        "engine/settings/document.go",
+        "engine/settings/output_style.go",
+        "engine/settings/output_style_test.go",
+        "engine/settings/owned_key.go",
+        "engine/settings/settingsfile/installer.go",
+        "engine/settings/settingsfile/output_style.go",
+        "engine/settings/settingsfile/output_style_test.go",
+        "engine/settings/settingsfile/testdata/former-output-style/13fe6a1953af.md",
+        "engine/settings/settingsfile/testdata/former-output-style/3c556c6f9c51.md",
+        "engine/settings/settingsfile/testdata/former-output-style/f6a0f414d9ad.md",
+        "engine/shelltest/apply_output_style_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/apply.sh:59-70",
+        "claim": "The comment says an engine binary 'older than the verb' only produces a note, but the code checks only that the binary is executable. Apply does not rebuild the engine, so after an upgrade the old binary has no retire-output-style verb. The call then most likely fails with an unknown-command exit, `retire_former_output_style` returns 1, and `cmd_apply` sets runtime_install_failed so apply exits non-zero. That is exactly the upgrade path the spec describes (apply, then install-hooks, then apply), and the first apply would fail. I cannot verify the old binary's exit code from the diff, hence WARNING.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/apply.sh:54-70 (only `-x` is checked; any non-zero exit returns 1)",
+          "bin/lib/apply.sh:206-212 (failure sets runtime_install_failed)"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/settings/settingsfile/output_style.go:68",
+        "claim": "The settings.json path is derived with `filepath.Dir(dir)`. If `--dir` is given with a trailing slash, `Dir` returns the directory itself, so the lookup targets `<styles>/settings.json`. A bare relative name resolves to `./settings.json`. In both cases the file is absent, and an absent settings.json reads as an empty document that does not name the former style. A shipped copy is then deleted even though the real settings.json still names `labdrian`, which leaves the session with no style. The verb is public and the argument is not normalised. apply passes a dirname-cleaned path, so the harm is reachable only by direct invocation.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/settingsfile/output_style.go:68 (`filepath.Join(filepath.Dir(dir), \"settings.json\")`)",
+          "engine/cmd/output_style_retire.go:28-35 (dir is passed through uncleaned)"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff. Checked S1 through S4 against the installer, retire logic, CLI verb, apply.sh hook-in and tests. The Retire path order, the symlink handling, the digest table and the idempotent install look consistent with the criteria. Only the two findings above were found."
+    ]
+  }
+}

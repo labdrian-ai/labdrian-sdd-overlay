@@ -6,7 +6,7 @@ description: "The one sanctioned procedure for bringing external knowledge — a
   long-term memory or the vault."
 license: MIT
 metadata:
-  author: labdrian
+  author: labdrian-ai
   version: "1.0"
 ---
 

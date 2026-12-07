@@ -17,14 +17,14 @@ import (
 // to a test that does not exist. A claim is never upgraded on the strength of
 // a runtime being known to work: only a named, existing test counts.
 //
-// Skills, added in Phase 8: the global tier is deployed by labdrian apply (the overlay script),
+// Skills, added in Phase 8: the global tier is deployed by trysm apply (the overlay script),
 // not by the engine, so the claim says so and says what that tier's tests are.
 var declarations = []Declaration{
 	{
 		Target: TargetClaude,
 		Claims: []Claim{
 			supported(Installation,
-				"Install, update, uninstall, and status of the overlay's lifecycle hook families in Claude Code settings.json, among them the Stop hook that asks for each thing the first commit with unfinished review steps misses, once per session and commit, and the builder guard on the Agent tool that denies a launch without a unit of a work spec (a speed bump), and the removal of the keys older installs wrote (\"agent\": \"foreman\", \"outputStyle\": \""+brand.OutputStyleName+"\"). Install and update report restart_required.",
+				"Install, update, uninstall, and status of the overlay's lifecycle hook families in Claude Code settings.json, among them the Stop hook that asks for each thing the first commit with unfinished review steps misses, once per session and commit, and the builder guard on the Agent tool that denies a launch without a unit of a work spec (a speed bump), and the removal of the keys older installs wrote (\"agent\": \"foreman\", \"outputStyle\": \""+brand.OutputStyleName+"\" or \""+brand.LegacyOutputStyleName+"\"). Install and update report restart_required.",
 				"cmd:TestUninstallHooksRemovesTheOutputStyleKeyOnlyWhenItIs"+brand.OutputStyleTitle,
 				"runtime:TestClaudeInstallWritesLifecycleHooksAndReportsSupportedStatus",
 				"runtime:TestClaudeInstallWritesTheBuilderGuard",

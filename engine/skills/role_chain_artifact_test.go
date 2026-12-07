@@ -108,16 +108,16 @@ func TestRoleChainSweeperTriggerNamesTheSweepAndTheRecords(t *testing.T) {
 		t.Errorf("the Triggers section of role-chain must carry the pointer, exactly:\n%s", pointer)
 	}
 	_, _, body := sweeperSkill(t)
-	const want = "- Sweeper, on the builder's commit (`base` = parent): `labdrian review sweep --feature F --base B --head H` runs T1-T4 (`labdrian --help`); if it fires, launch the sweeper on its candidates, store its report with `labdrian review record --role sweeper`."
+	const want = "- Sweeper, on the builder's commit (`base` = parent): `trysm review sweep --feature F --base B --head H` runs T1-T4 (`trysm --help`); if it fires, launch the sweeper on its candidates, store its report with `trysm review record --role sweeper`."
 	if _, under := roleChainSections(body); !strings.Contains(under["Triggers"], want+"\n") {
 		t.Errorf("the Triggers section of the sweeper skill must carry the sweeper line, exactly:\n%s", want)
 	}
-	const proposals = "- After a pull request of the feature merges: `labdrian review proposals` lists merged branches and stale worktrees; relay each to the owner, and run a proposed command only after the owner confirms it."
+	const proposals = "- After a pull request of the feature merges: `trysm review proposals` lists merged branches and stale worktrees; relay each to the owner, and run a proposed command only after the owner confirms it."
 	if _, under := roleChainSections(body); !strings.Contains(under["Triggers"], want+"\n"+proposals+"\n") {
 		t.Errorf("the Triggers section of the sweeper skill must carry the proposals line right after the sweeper line, exactly:\n%s", proposals)
 	}
 	for _, fragment := range []string{
-		"labdrian review sweep --feature F --base B --head H", "labdrian review record --role sweeper",
+		"trysm review sweep --feature F --base B --head H", "trysm review record --role sweeper",
 	} {
 		if !strings.Contains(body, fragment) {
 			t.Errorf("the role-chain skill must name %q", fragment)
@@ -190,7 +190,7 @@ type roleChainDuty struct {
 func roleChainDuties() []roleChainDuty {
 	return []roleChainDuty{
 		{"Appends", []string{
-			"`labdrian roles append --project P --goal G --chain C --stdin`", "`payload_kind`",
+			"`trysm roles append --project P --goal G --chain C --stdin`", "`payload_kind`",
 			"`progress`, `review-report`, `verify-report`, `close-report`",
 			"`partial` or `blocked`", "`interrupted`", "`resume_reason`",
 		}},
@@ -200,10 +200,10 @@ func roleChainDuties() []roleChainDuty {
 		}},
 		{"Worktrees", []string{roleChainWorktreesPointer}},
 		{"Binding", []string{
-			"`labdrian review bind --base B --head H`", "`base`", "`head` (full SHAs)", "`diff_sha256`", "`worktree`",
+			"`trysm review bind --base B --head H`", "`base`", "`head` (full SHAs)", "`diff_sha256`", "`worktree`",
 			"150 KB", "one launch per commit", "never truncated", "S# criteria",
 			"copied verbatim from `roles/reviewer/rows.json`", "`recall` always",
-			"`labdrian review record --feature F --base B --head H`", "Exit 2",
+			"`trysm review record --feature F --base B --head H`", "Exit 2",
 			"`paths`", "the reviewer's contract breaks", "`references/review-record.md`",
 			"`resume_reason: review not run: <reason>`", "retry once with another `model`",
 			"`odd/review-results/<feature>/<head12>-<n>.json`", "`review-diff`", "`review-result`", "`verifier-report`",
@@ -264,7 +264,7 @@ func TestRoleChainWorktreesRulesLiveInTheReferenceFile(t *testing.T) {
 		t.Errorf("the reference file must start with its own heading, got %q", reference)
 	}
 	for _, fragment := range []string{
-		"- Reviews: `review bind` makes the worktree; any other: `git worktree add --detach ~/labdrian-sdd-overlay-worktrees/<name>`. Never under the repository or the scratchpad; remove after the verdict.",
+		"- Reviews: `review bind` makes the worktree; any other: `git worktree add --detach ~/<repository>-worktrees/<name>`. Never under the repository or the scratchpad; remove after the verdict.",
 		"- The prompt names one path an agent works in; the builder writes only the paths it names. Pass the memorycard `project`.",
 	} {
 		if !strings.Contains(reference, "\n"+fragment+"\n") {
@@ -287,7 +287,7 @@ func TestRoleChainSkillConfinesSpikesAndReviewsOutsideTheRepository(t *testing.T
 		if !strings.Contains(line, "git worktree add") {
 			continue
 		}
-		for _, need := range []string{"--detach", "~/labdrian-sdd-overlay-worktrees/"} {
+		for _, need := range []string{"--detach", "~/<repository>-worktrees/"} {
 			if !strings.Contains(line, need) {
 				t.Errorf("a worktree is added without %q:\n%s", need, line)
 			}
@@ -339,7 +339,8 @@ func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaude(t *testing.T) {
 
 // The convention of the review results (v3 decision D4; reviewer design R sections 3, 4 and 6) says
 // where the parent stores what the reviewer returns, what the stored file is, and what binds it to a
-// record of the chain; it says too what a result is not, so that a labdrian review is never taken for
+// record of the chain (odd/ is history, and its README keeps the former name of the command, which is
+// still an alias); it says too what a result is not, so that a trysm review is never taken for
 // the review authority of gentle-ai, whose receipts are in a directory of their own.
 func TestReviewResultsConventionSaysWhereAResultIsStoredAndWhatBindsItToARecord(t *testing.T) {
 	readme := readRepoFile(t, skillsRepoRoot(t), "odd/review-results/README.md")

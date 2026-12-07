@@ -289,7 +289,7 @@ type memoryRead struct {
 	source memoryscope.Source
 	// what names the read in a reason: "longterm-mem query", "Engram read".
 	what string
-	// unbindTo ends the advice to unbind: "... 'labdrian workflow unbind' to query."
+	// unbindTo ends the advice to unbind: "... 'trysm workflow unbind' to query."
 	unbindTo string
 	check    projectCheck
 }

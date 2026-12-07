@@ -58,6 +58,6 @@ func runtimeConfigFromEnv(getenv func(string) string, userHomeDir func() (string
 		Home:     home,
 		StateDir: getenv("STATE_DIR"),
 		// The checkout the owner rules are read from; the adapter judges it.
-		LabdrianOverlayDir: brand.Env(getenv, brand.OverlayDirVariable),
+		OverlayDir: brand.Env(getenv, brand.OverlayDirVariable),
 	}
 }

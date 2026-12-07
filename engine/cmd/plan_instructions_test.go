@@ -165,10 +165,15 @@ func TestProjectionHookNamesSessionStartAmongTheSupportedEvents(t *testing.T) {
 // --- help and README --------------------------------------------------------------------------
 
 func TestUsageAndReadmeDocumentTheMemoryInstructions(t *testing.T) {
-	readme, err := os.ReadFile("../../README.md")
+	readme, err := os.ReadFile("../../docs/reference.md")
 	if err != nil {
 		t.Fatal(err)
 	}
+	development, err := os.ReadFile("../../docs/development.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	readme = append(append(readme, '\n'), development...)
 	flat := func(s string) string { return strings.Join(strings.Fields(strings.ReplaceAll(s, "`", "")), " ") }
 	for name, tt := range map[string]struct {
 		text string
@@ -182,7 +187,7 @@ func TestUsageAndReadmeDocumentTheMemoryInstructions(t *testing.T) {
 			"appends the memory instructions of the bound workflow to every sub-agent's prompt",
 		}},
 		"README": {flat(string(readme)), []string{
-			"labdrian memory plan --instructions",
+			"trysm memory plan --instructions",
 			"no workflow is bound",
 			"SessionStart",
 			"appends the memory instructions",

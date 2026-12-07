@@ -58,7 +58,7 @@ func TestWrapperUsageOfReviewLaunchSaysWhatTheEngineUsageSays(t *testing.T) {
 }
 
 func TestReadmeDocumentsReviewLaunch(t *testing.T) {
-	readme := readRepositoryFile(t, "README.md")
+	readme := readRepositoryFile(t, "docs/reference.md")
 	section := docSection(t, readme, "    launch --runtime", "    stop-hook\n")
 
 	for _, want := range append([]string{

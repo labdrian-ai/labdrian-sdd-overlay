@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "cognitive-doc-design",
-  "sha256": "eea62df648ba572ef5023aa926f55c3f3ee4fa633be05d397b8d34d4ecce4d00",
-  "approved_at": "2026-11-19T16:40:12Z",
-  "approver": "labdrian-ai"
+  "sha256": "f1e30801ef07bc1aa5f1163eac8b6c5342d80ee0cb457482ee0c8f1130464a47",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

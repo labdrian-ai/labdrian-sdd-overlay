@@ -26,7 +26,7 @@ func normalizeDocText(raw string) string {
 // must do to get it: re-run install-hooks on an existing install and restart
 // Claude Code.
 func TestDocsDescribeTheApproveGuard(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}
@@ -71,7 +71,7 @@ func docSection(t *testing.T, whole, start, end string) string {
 // The install-hooks and uninstall-hooks summaries name every family the verbs
 // manage, and give no count that goes stale each time a family is added.
 func TestInstallHooksSummariesNameEveryFamilyWithoutCounting(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}
@@ -108,7 +108,7 @@ func TestInstallHooksSummariesNameEveryFamilyWithoutCounting(t *testing.T) {
 
 // validate's summary line splits the approved skills by who approved them, and the README says so.
 func TestDocsSayValidateCountsAgentApprovalsApartFromHumanOnes(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}

@@ -91,7 +91,7 @@ func TestOwnerRulesCarryTheSkillLoadingRuleAndPointToTheVoiceInTheirOwnWords(t *
 		"## Skills",
 		`When a request matches an available skill, load that skill before replying. Several can apply at once; match by the files involved and by what is asked.`,
 		"## Voice",
-		`Tone, reply language and teaching style come from the labdrian output style; this file sets rules, not voice.`,
+		`Tone, reply language and teaching style come from the trysm output style; this file sets rules, not voice.`,
 	})
 }
 
@@ -99,7 +99,7 @@ func TestOwnerRulesCarryTheSkillLoadingRuleAndPointToTheVoiceInTheirOwnWords(t *
 func TestOwnerRulesSayWhichLeadsWhenAdhdOutputAndTheStyleDisagree(t *testing.T) {
 	inOrder(t, ownerRulesSourceText(t), []string{
 		"## Voice",
-		"- When `adhd-output` and the labdrian output style disagree on the first line, the style leads with the outcome; the `Next:` line of `adhd-output` goes at the end.",
+		"- When `adhd-output` and the trysm output style disagree on the first line, the style leads with the outcome; the `Next:` line of `adhd-output` goes at the end.",
 		"## CodeGraph",
 	})
 }

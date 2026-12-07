@@ -14,15 +14,15 @@ import "fmt"
 // else.
 
 const (
-	// LabdrianReviewStopIdentity is the hook verb and the dedup/uninstall identity token of the family. Combined with the
+	// ReviewStopIdentity is the hook verb and the dedup/uninstall identity token of the family. Combined with the
 	// installed binary path it names exactly the entry this family owns, so install and uninstall never touch a foreign
 	// Stop entry, even one that runs our binary with another verb or mentions the token while running another program.
-	LabdrianReviewStopIdentity = "review stop-hook"
+	ReviewStopIdentity = "review stop-hook"
 )
 
 // reviewStopFamily is the whole family: one Stop entry. Stop has no matcher.
 var reviewStopFamily = hookFamily{
-	identity: LabdrianReviewStopIdentity,
+	identity: ReviewStopIdentity,
 	specs:    []hookSpec{{event: "Stop"}},
 	build:    buildReviewStopEntry,
 }
@@ -36,7 +36,7 @@ var reviewStopFamily = hookFamily{
 // POSIX redirection, not "&>".
 func buildReviewStopEntry(hookCommand string, _ hookSpec) map[string]interface{} {
 	bin := shellQuote(hookCommand)
-	cmd := fmt.Sprintf(`command -v %s >/dev/null 2>&1 && %s %s || true`, bin, bin, LabdrianReviewStopIdentity)
+	cmd := fmt.Sprintf(`command -v %s >/dev/null 2>&1 && %s %s || true`, bin, bin, ReviewStopIdentity)
 	return map[string]interface{}{
 		"hooks": []interface{}{map[string]interface{}{
 			"type":    "command",

@@ -1,10 +1,10 @@
 # labdrian-sdd-overlay
 
-An end-to-end harness for solo software engineering and product development with AI agents: one person drives a goal from the idea to a merged, reviewed change, role agents do the work, and hooks enforce the rules. It deploys skills, agents and contracts to Claude Code with `labdrian apply`, on top of the playbook plugin `playbook@playbook`; Codex, opencode, Pi and Hermes are retired (playbook-v5-convergence-6, playbook-v5-convergence-7). Owner: labdrian (audit-2026-11-25-2).
+An end-to-end harness for solo software engineering and product development with AI agents: one person drives a goal from the idea to a merged, reviewed change, role agents do the work, and hooks enforce the rules. It deploys skills, agents and contracts to Claude Code with `trysm apply`, on top of the playbook plugin `playbook@playbook`; Codex, opencode, Pi and Hermes are retired (playbook-v5-convergence-6, playbook-v5-convergence-7). Owner: labdrian-ai (audit-2026-11-25-2, trysm-launch-26).
 
 ## Open work
 
-- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U4a done; U4a is on `feat/trysm-u4a`: its push and pull request are approved (trysm-launch-23), its merge is the owner's. Next: U4b, once it is merged; the spec's "What U4b has to handle" says what U4a left to it. Open for U4b: its check, `git grep -i labdrian` finds nothing, would also match `labdrian-ai` (trysm-launch-8, -9).
+- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U4a done and merged (U4a: #803, v3.69.0). U4b is done on `feat/trysm-u4b` and awaits its merge; next is U5, and the spec's "What U5 to U8 have to handle" says what U4b left to it.
 - [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label; merged in #799 (v3.65.0). Next: `close`.
 
 ## Closed works

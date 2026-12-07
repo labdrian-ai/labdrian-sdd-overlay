@@ -49,7 +49,7 @@ func equalStrings(got, want []string) bool {
 func TestBranchPRSkillIsLabdriansAndLeavesNoGentleResidue(t *testing.T) {
 	whole, frontmatter, _ := branchPRSkill(t)
 	assertStringValue(t, parseYAMLScalar(t, frontmatter, "name"), "branch-pr")
-	assertStringValue(t, parseYAMLScalar(t, frontmatter, "author"), "labdrian")
+	assertStringValue(t, parseYAMLScalar(t, frontmatter, "author"), "labdrian-ai")
 	description := parseYAMLScalar(t, frontmatter, "description")
 	if strings.Contains(strings.ToLower(description), "gentle") {
 		t.Errorf("the description names Gentle AI: %q", description)
@@ -83,7 +83,7 @@ func TestBranchPRSkillLeavesPushPullRequestAndMergeToTheOwner(t *testing.T) {
 func TestBranchPRSkillWaitsForTheReviewCheckBeforeAPullRequest(t *testing.T) {
 	_, _, body := branchPRSkill(t)
 	for _, want := range []string{
-		"`labdrian review check --feature <f> --onto <base>`",
+		"`trysm review check --feature <f> --onto <base>`",
 		"to exit 0",
 	} {
 		if !strings.Contains(body, want) {

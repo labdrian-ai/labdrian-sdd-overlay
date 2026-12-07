@@ -160,7 +160,7 @@ func TestRuntimeOwnerRulesComponentRefusesTheTargetAll(t *testing.T) {
 
 // The README says under which names the checkout is read, the one that wins first.
 func TestTheReadmeNamesBothVariablesOfTheCheckout(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

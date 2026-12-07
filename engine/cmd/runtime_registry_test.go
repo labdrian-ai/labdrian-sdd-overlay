@@ -52,7 +52,7 @@ func TestRuntimeConfigFromEnv(t *testing.T) {
 	t.Run("reads each value once, trims the home and leaves ConfigRoot to the command line", func(t *testing.T) {
 		got := runtimeConfigFromEnv(env, failing)
 		want := runtimecore.Config{
-			Home: "/home/p", StateDir: "/state", LabdrianOverlayDir: "  relative/overlay  ",
+			Home: "/home/p", StateDir: "/state", OverlayDir: "  relative/overlay  ",
 		}
 		if got != want {
 			t.Errorf("runtimeConfigFromEnv = %+v, want %+v", got, want)
@@ -62,8 +62,8 @@ func TestRuntimeConfigFromEnv(t *testing.T) {
 	t.Run("the checkout is read under either name of its variable", func(t *testing.T) {
 		for _, name := range []string{"TRYSM_OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR"} {
 			got := runtimeConfigFromEnv(environmentOf(map[string]string{"HOME": "/home/p", name: "/checkout"}), failing)
-			if got.LabdrianOverlayDir != "/checkout" {
-				t.Errorf("with %s set, LabdrianOverlayDir = %q, want /checkout", name, got.LabdrianOverlayDir)
+			if got.OverlayDir != "/checkout" {
+				t.Errorf("with %s set, OverlayDir = %q, want /checkout", name, got.OverlayDir)
 			}
 		}
 	})

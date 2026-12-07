@@ -16,12 +16,12 @@ import "fmt"
 // exactly these entries.
 
 const (
-	// LabdrianApproveGuardIdentity is the guard's hook verb and the
+	// ApproveGuardIdentity is the guard's hook verb and the
 	// dedup/uninstall identity token of the family. Combined with the installed
 	// binary path it names exactly the entries this family owns, so install and
 	// uninstall never touch a foreign entry, even one that shares the event key or
 	// a matcher.
-	LabdrianApproveGuardIdentity = "skills guard-hook"
+	ApproveGuardIdentity = "skills guard-hook"
 	// ApproveGuardBashMatcher is the PreToolUse matcher of the entry that watches
 	// Bash commands for the approve verb.
 	ApproveGuardBashMatcher = "Bash"
@@ -35,7 +35,7 @@ const (
 // per matcher. Both run the same command; the hook tells the tools apart by the
 // tool name in its input.
 var approveGuardFamily = hookFamily{
-	identity: LabdrianApproveGuardIdentity,
+	identity: ApproveGuardIdentity,
 	specs: []hookSpec{
 		{event: "PreToolUse", matcher: ApproveGuardBashMatcher},
 		{event: "PreToolUse", matcher: ApproveGuardFileToolMatcher},
@@ -53,14 +53,14 @@ var approveGuardFamily = hookFamily{
 // documentation, tests, and help text the agent legitimately writes, so a
 // fail-closed fallback would deny ordinary edits whenever the binary is missing.
 // Nothing is lost by failing open: the entry points cannot approve without the
-// binary (the labdrian wrapper stops when this very path is not executable). A
+// binary (the trysm wrapper stops when this very path is not executable). A
 // missing binary is reported by status-hooks, not enforced here. Claude Code runs
 // hooks with "sh -c", so the guard uses POSIX redirection, not "&>".
 func buildApproveGuardEntry(hookCommand string, s hookSpec) map[string]interface{} {
 	bin := shellQuote(hookCommand)
 	cmd := fmt.Sprintf(
 		`command -v %s >/dev/null 2>&1 && %s %s || true`,
-		bin, bin, LabdrianApproveGuardIdentity,
+		bin, bin, ApproveGuardIdentity,
 	)
 	return map[string]interface{}{
 		"matcher": s.matcher,

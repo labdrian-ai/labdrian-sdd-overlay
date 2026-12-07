@@ -30,9 +30,9 @@ func TestBuilderGuardFamilyWritesOneAgentEntryThatNeverBlocks(t *testing.T) {
 // No identity is a piece of another, because the entries are told apart by the binary and the identity alone.
 func TestBuilderGuardIdentityIsItsOwn(t *testing.T) {
 	ids := []string{
-		LabdrianBuilderGuardIdentity, LabdrianReviewStopIdentity, LabdrianApproveGuardIdentity, LabdrianProjectionIdentity,
-		retiredClearanceGuardIdentity, LabdrianReviewReceiptIdentity, LabdrianSyncTriggerIdentity, LabdrianMinimalismIdentity,
-		LabdrianDesignIdentity,
+		BuilderGuardIdentity, ReviewStopIdentity, ApproveGuardIdentity, ProjectionIdentity,
+		retiredClearanceGuardIdentity, ReviewReceiptIdentity, SyncTriggerIdentity, MinimalismIdentity,
+		DesignIdentity,
 	}
 	for i, a := range ids {
 		for j, b := range ids {

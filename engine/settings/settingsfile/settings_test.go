@@ -292,15 +292,15 @@ func TestMerge_Idempotent(t *testing.T) {
 		t.Errorf("PreToolUse: expected exactly 12 entries (minimalism + design + review-receipt + 6 projection + 2 approve guard + builder guard), got %d", n)
 	}
 	// Both pairs must be distinguishable: exactly one entry per identity per key.
-	if n := countOurHooks(root, "UserPromptSubmit", settings.LabdrianDesignIdentity); n != 1 {
+	if n := countOurHooks(root, "UserPromptSubmit", settings.DesignIdentity); n != 1 {
 		t.Errorf("UserPromptSubmit: expected exactly 1 design entry, got %d", n)
 	}
-	if n := countOurHooks(root, "PreToolUse", settings.LabdrianDesignIdentity); n != 1 {
+	if n := countOurHooks(root, "PreToolUse", settings.DesignIdentity); n != 1 {
 		t.Errorf("PreToolUse: expected exactly 1 design entry, got %d", n)
 	}
 	// PreToolUse carries exactly one review-receipt entry; a second Install
 	// adds no more.
-	if n := countOurHooks(root, "PreToolUse", settings.LabdrianReviewReceiptIdentity); n != 1 {
+	if n := countOurHooks(root, "PreToolUse", settings.ReviewReceiptIdentity); n != 1 {
 		t.Errorf("PreToolUse: expected exactly 1 review-receipt entry, got %d", n)
 	}
 	// SessionEnd carries exactly one sync-trigger entry; a second Install adds
@@ -430,7 +430,7 @@ func TestUninstall_PreservesSameBinaryThirdPartyHooksWithoutLabdrianIdentity(t *
 	thirdPartyCommandWithPath := testHookCommand + " --other-arg"
 	ownedMinimalCommand := testHookCommand + " --contract-file /foo/bar/minimalism-contract.md"
 	legacySafetyCommand := testHookCommand + " --embedded-contract skill-discovery-safety"
-	ownedDesignCommand := testHookCommand + " " + settings.LabdrianDesignIdentity
+	ownedDesignCommand := testHookCommand + " " + settings.DesignIdentity
 
 	initial := map[string]interface{}{
 		"hooks": map[string]interface{}{
@@ -475,16 +475,16 @@ func TestUninstall_PreservesSameBinaryThirdPartyHooksWithoutLabdrianIdentity(t *
 
 	root := parseJSON(t, path)
 
-	if countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.LabdrianMinimalismIdentity) != 0 {
+	if countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.MinimalismIdentity) != 0 {
 		t.Errorf("minimalism-owned UserPromptSubmit hook should be removed")
 	}
 	if countLabdrianIdentityEntries(root, "PreToolUse", testHookCommand, "--embedded-contract skill-discovery-safety") != 0 {
 		t.Errorf("legacy safety-owned PreToolUse hook should still be removed")
 	}
-	if countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.LabdrianDesignIdentity) != 0 {
+	if countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.DesignIdentity) != 0 {
 		t.Errorf("design-owned UserPromptSubmit hook should be removed by identity")
 	}
-	if countLabdrianIdentityEntries(root, "PreToolUse", testHookCommand, settings.LabdrianDesignIdentity) != 0 {
+	if countLabdrianIdentityEntries(root, "PreToolUse", testHookCommand, settings.DesignIdentity) != 0 {
 		t.Errorf("design-owned PreToolUse hook should be removed by identity")
 	}
 
@@ -1114,7 +1114,7 @@ func buildRootWithPairs(hookCommand string, includeMinimalism, includeDesign boo
 		addPair("--contract-file /foo/bar/minimalism-contract.md")
 	}
 	if includeDesign {
-		addPair(settings.LabdrianDesignIdentity)
+		addPair(settings.DesignIdentity)
 	}
 
 	return map[string]interface{}{
@@ -1154,7 +1154,7 @@ func withSyncTriggerFamily(root map[string]interface{}, hookCommand string) map[
 	}
 	command := fmt.Sprintf(
 		`command -v %s &>/dev/null && %s %s --event session-end --cwd "${CLAUDE_PROJECT_DIR:-.}" || true`,
-		hookCommand, hookCommand, settings.LabdrianSyncTriggerIdentity,
+		hookCommand, hookCommand, settings.SyncTriggerIdentity,
 	)
 	existing, _ := hooks["SessionEnd"].([]interface{})
 	hooks["SessionEnd"] = append(existing, map[string]interface{}{
@@ -1177,7 +1177,7 @@ func withReviewReceiptFamily(root map[string]interface{}, hookCommand string) ma
 	}
 	command := fmt.Sprintf(
 		`command -v %s >/dev/null 2>&1 || exit 0; %s %s hook --cwd "${CLAUDE_PROJECT_DIR:-$PWD}"`,
-		hookCommand, hookCommand, settings.LabdrianReviewReceiptIdentity,
+		hookCommand, hookCommand, settings.ReviewReceiptIdentity,
 	)
 	existing, _ := hooks["PreToolUse"].([]interface{})
 	hooks["PreToolUse"] = append(existing, map[string]interface{}{
@@ -1370,7 +1370,7 @@ func TestBuildSyncTriggerSessionEndEntry_UsesPwdFallbackAndPosixGuard(t *testing
 		t.Fatalf("Install: %v", err)
 	}
 	root := parseJSON(t, path)
-	entry := findEntry(t, root, "SessionEnd", testHookCommand, settings.LabdrianSyncTriggerIdentity)
+	entry := findEntry(t, root, "SessionEnd", testHookCommand, settings.SyncTriggerIdentity)
 	cmd := extractCommand(t, entry)
 
 	const wantCwdFallback = `${CLAUDE_PROJECT_DIR:-$PWD}`
@@ -1444,8 +1444,8 @@ func TestInstall_UpgradesOnePairToTwo_PreservesExisting(t *testing.T) {
 	// Capture the pre-existing entries verbatim before Install for later
 	// field-for-field comparison.
 	before := parseJSON(t, path)
-	origMinimalismPrompt := findEntry(t, before, "UserPromptSubmit", testHookCommand, settings.LabdrianMinimalismIdentity)
-	origMinimalismPreTool := findEntry(t, before, "PreToolUse", testHookCommand, settings.LabdrianMinimalismIdentity)
+	origMinimalismPrompt := findEntry(t, before, "UserPromptSubmit", testHookCommand, settings.MinimalismIdentity)
+	origMinimalismPreTool := findEntry(t, before, "PreToolUse", testHookCommand, settings.MinimalismIdentity)
 
 	m := installerFor(t, path)
 	if err := m.Install(); err != nil {
@@ -1458,18 +1458,18 @@ func TestInstall_UpgradesOnePairToTwo_PreservesExisting(t *testing.T) {
 	// This is the assertion that proves an already-installed machine actually
 	// acquires the anti-generic-design guard on re-install rather than
 	// silently keeping its one-pair state.
-	if n := countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.LabdrianDesignIdentity); n != 1 {
+	if n := countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.DesignIdentity); n != 1 {
 		t.Errorf("expected exactly 1 design entry under UserPromptSubmit after upgrade install; got %d", n)
 	}
-	if n := countLabdrianIdentityEntries(root, "PreToolUse", testHookCommand, settings.LabdrianDesignIdentity); n != 1 {
+	if n := countLabdrianIdentityEntries(root, "PreToolUse", testHookCommand, settings.DesignIdentity); n != 1 {
 		t.Errorf("expected exactly 1 design entry under PreToolUse after upgrade install; got %d", n)
 	}
 
 	// The seed's minimalism entries are an older command line, so the install
 	// repairs them in place: each becomes the entry this version writes, and a
 	// second install leaves them as they are.
-	newMinimalismPrompt := findEntry(t, root, "UserPromptSubmit", testHookCommand, settings.LabdrianMinimalismIdentity)
-	newMinimalismPreTool := findEntry(t, root, "PreToolUse", testHookCommand, settings.LabdrianMinimalismIdentity)
+	newMinimalismPrompt := findEntry(t, root, "UserPromptSubmit", testHookCommand, settings.MinimalismIdentity)
+	newMinimalismPreTool := findEntry(t, root, "PreToolUse", testHookCommand, settings.MinimalismIdentity)
 
 	if reflect.DeepEqual(origMinimalismPrompt, newMinimalismPrompt) {
 		t.Errorf("minimalism UserPromptSubmit entry was left as the older command line: %v", newMinimalismPrompt)
@@ -1487,10 +1487,10 @@ func TestInstall_UpgradesOnePairToTwo_PreservesExisting(t *testing.T) {
 
 	// Sanity: exactly one minimalism entry remains per key — the upgrade
 	// install must not duplicate the pre-existing pair.
-	if n := countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.LabdrianMinimalismIdentity); n != 1 {
+	if n := countLabdrianIdentityEntries(root, "UserPromptSubmit", testHookCommand, settings.MinimalismIdentity); n != 1 {
 		t.Errorf("expected exactly 1 minimalism entry under UserPromptSubmit; got %d", n)
 	}
-	if n := countLabdrianIdentityEntries(root, "PreToolUse", testHookCommand, settings.LabdrianMinimalismIdentity); n != 1 {
+	if n := countLabdrianIdentityEntries(root, "PreToolUse", testHookCommand, settings.MinimalismIdentity); n != 1 {
 		t.Errorf("expected exactly 1 minimalism entry under PreToolUse; got %d", n)
 	}
 }
@@ -1516,8 +1516,8 @@ func TestInstall_UpgradesTwoFamiliesToThree_PreservesExisting(t *testing.T) {
 	}
 
 	before := parseJSON(t, path)
-	origMinimalismPrompt := findEntry(t, before, "UserPromptSubmit", testHookCommand, settings.LabdrianMinimalismIdentity)
-	origDesignPreTool := findEntry(t, before, "PreToolUse", testHookCommand, settings.LabdrianDesignIdentity)
+	origMinimalismPrompt := findEntry(t, before, "UserPromptSubmit", testHookCommand, settings.MinimalismIdentity)
+	origDesignPreTool := findEntry(t, before, "PreToolUse", testHookCommand, settings.DesignIdentity)
 
 	m := installerFor(t, path)
 	if err := m.Install(); err != nil {
@@ -1533,8 +1533,8 @@ func TestInstall_UpgradesTwoFamiliesToThree_PreservesExisting(t *testing.T) {
 
 	// The seed's pairs are an older command line, so each entry is repaired to
 	// the one this version writes, and still there exactly once.
-	newMinimalismPrompt := findEntry(t, root, "UserPromptSubmit", testHookCommand, settings.LabdrianMinimalismIdentity)
-	newDesignPreTool := findEntry(t, root, "PreToolUse", testHookCommand, settings.LabdrianDesignIdentity)
+	newMinimalismPrompt := findEntry(t, root, "UserPromptSubmit", testHookCommand, settings.MinimalismIdentity)
+	newDesignPreTool := findEntry(t, root, "PreToolUse", testHookCommand, settings.DesignIdentity)
 
 	if reflect.DeepEqual(origMinimalismPrompt, newMinimalismPrompt) {
 		t.Errorf("minimalism UserPromptSubmit entry was left as the older command line: %v", newMinimalismPrompt)
@@ -1623,7 +1623,7 @@ func TestMerge_AddsSessionEndSyncTrigger_CoexistsWithForeign(t *testing.T) {
 	if !containsInnerCommand(root, "Stop", "gentle-ai review-stop") {
 		t.Error("foreign Stop entry (gentle-ai) should be preserved")
 	}
-	if settings.HasLabdrianSyncTriggerHook(root, "Stop", testHookCommand) {
+	if settings.HasSyncTriggerHook(root, "Stop", testHookCommand) {
 		t.Error("the sync-trigger should never be installed on Stop")
 	}
 	if n := countOurHooks(root, "Stop", testHookCommand); n != 1 {

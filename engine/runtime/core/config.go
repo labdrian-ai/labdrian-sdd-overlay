@@ -6,7 +6,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
-// OverlayDirVariable is the name of the environment variable that Config.LabdrianOverlayDir is read
+// OverlayDirVariable is the name of the environment variable that Config.OverlayDir is read
 // from, the name under brand.LegacyEnvPrefix being its alias. The adapters quote it in the messages
 // they give, so the two cannot drift apart.
 const OverlayDirVariable = brand.EnvPrefix + "_" + brand.OverlayDirVariable
@@ -23,11 +23,11 @@ type Config struct {
 	// Home is the home directory of the person the process runs as, empty when it cannot be
 	// determined. An empty home gives an adapter no default location rather than a guessed one.
 	Home string
-	// LabdrianOverlayDir is $TRYSM_OVERLAY_DIR, or its alias $LABDRIAN_OVERLAY_DIR, as set, not trimmed or judged: the overlay
+	// OverlayDir is $TRYSM_OVERLAY_DIR, or its alias under brand.LegacyEnvPrefix, as set, not trimmed or judged: the overlay
 	// checkout whose instructions/owner-rules.md the Claude adapter writes into CLAUDE.md. The
 	// adapter reads it and reports a value that is not an absolute path; empty means the nearest
 	// checkout above the working directory.
-	LabdrianOverlayDir string
+	OverlayDir string
 	// StateDir is $STATE_DIR as set: where the overlay keeps what it deploys.
 	StateDir string
 	// ConfigRoot is the --config-root the caller gave, empty when it gave none. It names the

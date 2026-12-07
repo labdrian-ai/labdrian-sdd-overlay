@@ -71,6 +71,17 @@ func (d *Document) Merge(hookCommand string) (changed bool, err error) {
 	return mergeHooks(d.root, hookCommand), nil
 }
 
+// MigrateOutputStyle changes the "outputStyle" key from the former name of the output style to the current
+// one, only while it holds exactly the former name and only when deployed says the style file of the
+// current name is in place, so the key never points at a file that is not there. It reports whether the
+// document changed. Any other value belongs to the owner and is kept.
+func (d *Document) MigrateOutputStyle(deployed bool) bool {
+	if d.root == nil || !deployed {
+		return false
+	}
+	return outputStyleKey.migrate(d.root)
+}
+
 // Remove takes out exactly the entries the overlay owns for the binary at hookCommand, and the
 // permissions.deny rule, and reports whether the document changed. A foreign entry is never
 // removed, even one that runs the same binary with another verb.

@@ -245,7 +245,7 @@ func TestRunStatusWithNoArgumentsGivesTheFullReport(t *testing.T) {
 
 // The usage text and the README both say the options of status and what the registry check judges.
 func TestStatusOptionsAreDocumentedInTheUsageAndTheREADME(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}

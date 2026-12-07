@@ -38,7 +38,7 @@
 //     because engine/runtime must not be imported by Phase 7 code. A registration
 //     recorded under a --state-dir other than the default is not seen.
 //   - memory:procedural-skills: the project's own lock,
-//     <project root>/.trysm/procedural-skills.lock.json (or under .labdrian/ in
+//     <project root>/.trysm/procedural-skills.lock.json (or under .trysm/ in
 //     a project that keeps it there), asked of the project
 //     through ProjectContext (the skills directories under Home hold every kind of
 //     skill, not procedural ones). Available when the lock is there and valid;

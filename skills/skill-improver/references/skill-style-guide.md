@@ -1,3 +1,5 @@
+<!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
+
 # LLM-first Skill Style Guide
 
 Use this guide when creating or refactoring skills in this repo. A skill is a **runtime instruction contract for an LLM**, not human-facing documentation: it tells the model when to activate, what rules are non-negotiable, how to decide, what to do, and what to return.
@@ -31,9 +33,9 @@ Every `SKILL.md` MUST use this order unless a section is truly irrelevant:
 
 ## Machine-Checked Lint Rules
 
-Run `labdrian skills lint <path>` to check a skill against every rule below, or `labdrian skills lint --rules` to print this table yourself.
+Run `trysm skills lint <path>` to check a skill against every rule below, or `trysm skills lint --rules` to print this table yourself.
 
-<!-- BEGIN GENERATED: skill-lint-rules (source: engine/skills/lint.go; print with `labdrian skills lint --rules`) -->
+<!-- BEGIN GENERATED: skill-lint-rules (source: engine/skills/lint.go; print with `trysm skills lint --rules`) -->
 | ID | Severity | Check |
 |---|---|---|
 | `frontmatter-fence` | hard | The file starts with a `---` line and has a closing `---` line. |
@@ -75,7 +77,7 @@ Run `labdrian skills lint <path>` to check a skill against every rule below, or 
 
 ## Registry Behavior
 
-- `labdrian skill-registry refresh` indexes skills; it does not summarize or rewrite them.
+- `trysm skill-registry refresh` indexes skills; it does not summarize or rewrite them.
 - The registry records `name`, `description` trigger text, scope, and exact `SKILL.md` path.
 - Delegators pass matching paths to subagents, and subagents read the full skill before work.
 - Use `skill-improver` to audit and refactor existing skills against this guide.

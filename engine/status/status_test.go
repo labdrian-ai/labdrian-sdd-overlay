@@ -585,7 +585,7 @@ func TestTheApproveGuardNamesWhatIsMissingOrDriftedAndTheLimitOfAGuard(t *testin
 		"missing": func(root map[string]interface{}) { dropHooks(root, "PreToolUse", "skills guard-hook") },
 		"drifted: the matcher of the file tools guard was changed": func(root map[string]interface{}) {
 			for _, e := range root["hooks"].(map[string]interface{})["PreToolUse"].([]interface{}) {
-				if em := e.(map[string]interface{}); strings.Contains(commandsOf(e), settings.LabdrianApproveGuardIdentity) && em["matcher"] == settings.ApproveGuardFileToolMatcher {
+				if em := e.(map[string]interface{}); strings.Contains(commandsOf(e), settings.ApproveGuardIdentity) && em["matcher"] == settings.ApproveGuardFileToolMatcher {
 					em["matcher"] = "Write"
 				}
 			}
@@ -615,7 +615,7 @@ func TestTheReviewStopHookNamesWhatIsMissingOrDriftedAndAsksForARestart(t *testi
 		},
 		"the entry of another program on Stop is not ours": func(root map[string]interface{}) {
 			root["hooks"].(map[string]interface{})["Stop"] = []interface{}{
-				map[string]interface{}{"hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/usr/bin/other " + settings.LabdrianReviewStopIdentity}}},
+				map[string]interface{}{"hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/usr/bin/other " + settings.ReviewStopIdentity}}},
 			}
 		},
 	} {
@@ -636,7 +636,7 @@ func TestTheRegistryRefreshHookNamesWhatIsMissingOrDriftedAndAsksForARestart(t *
 	refreshEntries := func(root map[string]interface{}) []interface{} {
 		var out []interface{}
 		for _, e := range root["hooks"].(map[string]interface{})["UserPromptSubmit"].([]interface{}) {
-			if strings.Contains(commandsOf(e), settings.LabdrianRegistryRefreshIdentity) {
+			if strings.Contains(commandsOf(e), settings.RegistryRefreshIdentity) {
 				out = append(out, e)
 			}
 		}
@@ -647,7 +647,7 @@ func TestTheRegistryRefreshHookNamesWhatIsMissingOrDriftedAndAsksForARestart(t *
 			hooks := root["hooks"].(map[string]interface{})
 			var kept []interface{}
 			for _, e := range hooks["UserPromptSubmit"].([]interface{}) {
-				if !strings.Contains(commandsOf(e), settings.LabdrianRegistryRefreshIdentity) {
+				if !strings.Contains(commandsOf(e), settings.RegistryRefreshIdentity) {
 					kept = append(kept, e)
 				}
 			}
@@ -660,7 +660,7 @@ func TestTheRegistryRefreshHookNamesWhatIsMissingOrDriftedAndAsksForARestart(t *
 		},
 		"the refresh of gentle-ai is not ours": func(root map[string]interface{}) {
 			for _, e := range refreshEntries(root) {
-				e.(map[string]interface{})["hooks"].([]interface{})[0].(map[string]interface{})["command"] = "gentle-ai skill-" + settings.LabdrianRegistryRefreshIdentity + " --cwd . || true"
+				e.(map[string]interface{})["hooks"].([]interface{})[0].(map[string]interface{})["command"] = "gentle-ai skill-" + settings.RegistryRefreshIdentity + " --cwd . || true"
 			}
 		},
 	} {
@@ -681,7 +681,7 @@ func TestTheBuilderGuardNamesWhatIsMissingOrDriftedAndTheLimitOfAGuard(t *testin
 	agentEntries := func(root map[string]interface{}) []interface{} {
 		var out []interface{}
 		for _, e := range root["hooks"].(map[string]interface{})["PreToolUse"].([]interface{}) {
-			if e.(map[string]interface{})["matcher"] == "Agent" && strings.Contains(commandsOf(e), settings.LabdrianBuilderGuardIdentity) {
+			if e.(map[string]interface{})["matcher"] == "Agent" && strings.Contains(commandsOf(e), settings.BuilderGuardIdentity) {
 				out = append(out, e)
 			}
 		}
@@ -692,7 +692,7 @@ func TestTheBuilderGuardNamesWhatIsMissingOrDriftedAndTheLimitOfAGuard(t *testin
 			hooks := root["hooks"].(map[string]interface{})
 			var kept []interface{}
 			for _, e := range hooks["PreToolUse"].([]interface{}) {
-				if !strings.Contains(commandsOf(e), settings.LabdrianBuilderGuardIdentity) {
+				if !strings.Contains(commandsOf(e), settings.BuilderGuardIdentity) {
 					kept = append(kept, e)
 				}
 			}
@@ -710,7 +710,7 @@ func TestTheBuilderGuardNamesWhatIsMissingOrDriftedAndTheLimitOfAGuard(t *testin
 		},
 		"the entry of another program on the Agent matcher is not ours": func(root map[string]interface{}) {
 			for _, e := range agentEntries(root) {
-				e.(map[string]interface{})["hooks"].([]interface{})[0].(map[string]interface{})["command"] = "/usr/bin/other " + settings.LabdrianBuilderGuardIdentity
+				e.(map[string]interface{})["hooks"].([]interface{})[0].(map[string]interface{})["command"] = "/usr/bin/other " + settings.BuilderGuardIdentity
 			}
 		},
 	} {

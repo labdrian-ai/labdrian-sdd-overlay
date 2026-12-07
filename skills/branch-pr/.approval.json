@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "branch-pr",
-  "sha256": "fe45e5605a44460bc4df7633954d46a52da701392e20ad12bd08699127021242",
-  "approved_at": "2026-11-27T20:00:59Z",
-  "approver": "labdrian"
+  "sha256": "919637d82727672b25a2e42417cf6c39cbf7c4d73aae47fc11eee0b30e5d4a49",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

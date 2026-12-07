@@ -286,10 +286,10 @@ func checkUserPromptSubmitHook(s loadedSettings, binaryPath string) Check {
 	if !settings.HasHooksObject(s.root) {
 		return Check{Label: label, Level: Fail, Note: "hooks key missing in settings.json"}
 	}
-	if settings.HasHookContaining(s.root, "UserPromptSubmit", binaryPath, settings.LabdrianMinimalismIdentity) {
+	if settings.HasHookContaining(s.root, "UserPromptSubmit", binaryPath, settings.MinimalismIdentity) {
 		return Check{Label: label, Level: OK}
 	}
-	return Check{Label: label, Level: Fail, Note: "no UserPromptSubmit entry referencing " + referencing(binaryPath, settings.LabdrianMinimalismIdentity)}
+	return Check{Label: label, Level: Fail, Note: "no UserPromptSubmit entry referencing " + referencing(binaryPath, settings.MinimalismIdentity)}
 }
 
 // checkPreToolUseHook verifies the PreToolUse entry for the Agent tool references the installed
@@ -302,10 +302,10 @@ func checkPreToolUseHook(s loadedSettings, binaryPath string) Check {
 	if !settings.HasHooksObject(s.root) {
 		return Check{Label: label, Level: Fail, Note: "hooks key missing in settings.json"}
 	}
-	if settings.HasMatchedHookContaining(s.root, "PreToolUse", "Agent", binaryPath, settings.LabdrianMinimalismIdentity) {
+	if settings.HasMatchedHookContaining(s.root, "PreToolUse", "Agent", binaryPath, settings.MinimalismIdentity) {
 		return Check{Label: label, Level: OK}
 	}
-	return Check{Label: label, Level: Fail, Note: `no PreToolUse entry with matcher="Agent" referencing ` + referencing(binaryPath, settings.LabdrianMinimalismIdentity)}
+	return Check{Label: label, Level: Fail, Note: `no PreToolUse entry with matcher="Agent" referencing ` + referencing(binaryPath, settings.MinimalismIdentity)}
 }
 
 // checkSessionEndHook verifies the SessionEnd sync-trigger entry references our binary and the
@@ -317,10 +317,10 @@ func checkSessionEndHook(s loadedSettings, binaryPath string) Check {
 	if c, done := s.beforeEntries(label, Warn, "; "+remediation); done {
 		return c
 	}
-	if settings.HasHookContaining(s.root, "SessionEnd", binaryPath, settings.LabdrianSyncTriggerIdentity) {
+	if settings.HasHookContaining(s.root, "SessionEnd", binaryPath, settings.SyncTriggerIdentity) {
 		return Check{Label: label, Level: OK}
 	}
-	return Check{Label: label, Level: Warn, Note: "no SessionEnd entry referencing " + referencing(binaryPath, settings.LabdrianSyncTriggerIdentity) + "; " + remediation}
+	return Check{Label: label, Level: Warn, Note: "no SessionEnd entry referencing " + referencing(binaryPath, settings.SyncTriggerIdentity) + "; " + remediation}
 }
 
 // checkReviewReceiptHook verifies the PreToolUse entry for Bash references our binary and the
@@ -330,10 +330,10 @@ func checkReviewReceiptHook(s loadedSettings, binaryPath string) Check {
 	if c, done := s.beforeEntries(label, Warn, "; "+remediation); done {
 		return c
 	}
-	if settings.HasMatchedHookContaining(s.root, "PreToolUse", "Bash", binaryPath, settings.LabdrianReviewReceiptIdentity) {
+	if settings.HasMatchedHookContaining(s.root, "PreToolUse", "Bash", binaryPath, settings.ReviewReceiptIdentity) {
 		return Check{Label: label, Level: OK}
 	}
-	return Check{Label: label, Level: Warn, Note: `no PreToolUse entry with matcher="Bash" referencing ` + referencing(binaryPath, settings.LabdrianReviewReceiptIdentity) + "; " + remediation}
+	return Check{Label: label, Level: Warn, Note: `no PreToolUse entry with matcher="Bash" referencing ` + referencing(binaryPath, settings.ReviewReceiptIdentity) + "; " + remediation}
 }
 
 // checkProjectionHooks reports whether the projection hook family (the UserPromptSubmit context
@@ -424,7 +424,7 @@ func checkBuilderGuard(s loadedSettings, binaryPath string) Check {
 	return Check{Label: label, Level: OK, Note: "installed; " + speedBump + "; " + restartNote + " if this session started earlier"}
 }
 
-// checkCodegraphPromptHook reports whether the codegraph prompt hook runs through the labdrian wrapper that
+// checkCodegraphPromptHook reports whether the codegraph prompt hook runs through the trysm wrapper that
 // skips task notifications (S19, L87). The entry is written by the codegraph installer, not by the overlay: a
 // settings file with no such entry is fine, and so is the wrapper. The bare `codegraph prompt-hook` command is
 // a warning, because it is what a codegraph reinstall or upgrade writes back; install-hooks wraps it again.

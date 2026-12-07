@@ -290,7 +290,7 @@ func TestUsageReadmeAndWrapperDocumentReviewAnchor(t *testing.T) {
 			"the tree of the merge must equal the tree of the head",
 			"exit 0 verified or no-feature, 1 refused or error",
 		}},
-		{"README.md", file("../../README.md"), []string{
+		{"docs/reference.md", file("../../docs/reference.md"), []string{
 			"anchor --merge <rev> [--cwd <repo>]",
 			"exactly two parents",
 			"exactly one merge base",

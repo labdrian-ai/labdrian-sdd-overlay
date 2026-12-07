@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "adhd-output",
-  "sha256": "bdce941d410194a5fa48e3dc6da49e3db5093b22f2000519608bd336c4a4c394",
-  "approved_at": "2026-11-27T12:54:41Z",
-  "approver": "labdrian"
+  "sha256": "21d8f083b7ad4229e4f7c9599ad4cb4a17a999a249ec6133641784e2a67cbff7",
+  "approved_at": "2026-12-06T15:26:40Z",
+  "approver": "agent:claude"
 }

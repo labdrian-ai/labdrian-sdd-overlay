@@ -1014,7 +1014,7 @@ func TestUsageDocumentsTheProjectionHook(t *testing.T) {
 // still say it is not, and each says what a user must do to get it: re-run
 // install-hooks on an existing install and restart Claude Code.
 func TestDocsSayInstallHooksInstallsTheProjectionHooks(t *testing.T) {
-	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	readme, err := os.ReadFile(filepath.Join("..", "..", "docs", "reference.md"))
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}

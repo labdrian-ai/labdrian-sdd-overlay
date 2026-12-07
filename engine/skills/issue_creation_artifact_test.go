@@ -37,7 +37,7 @@ func TestIssueCreationSkillHasTheFourSectionsInOrder(t *testing.T) {
 func TestIssueCreationSkillIsLabdriansAndLeavesNoGentleResidue(t *testing.T) {
 	whole, frontmatter, _ := issueCreationSkill(t)
 	assertStringValue(t, parseYAMLScalar(t, frontmatter, "name"), "issue-creation")
-	assertStringValue(t, parseYAMLScalar(t, frontmatter, "author"), "labdrian")
+	assertStringValue(t, parseYAMLScalar(t, frontmatter, "author"), "labdrian-ai")
 	lower := strings.ToLower(whole)
 	for _, banned := range []string{
 		"status:approved", "viewerpermission", "gentle", "size:exception",
