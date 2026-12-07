@@ -67,6 +67,16 @@ Read on 2026-12-04 from the pages below, with Claude Code 2.1.337. Check a fact 
 | `claude plugin update <name>@<marketplace>` | Update; applies next session or after `/reload-plugins` |
 | `claude plugin uninstall <name> [--keep-data]` | Uninstall |
 
+## This repository
+
+Read or run on 2026-12-07 with Claude Code 2.1.337.
+
+- The plugin root is `plugins/trysm/`, written by `engine/plugingen` (trysm-launch-33); the marketplace root is the repository root.
+- A plugin output style with `force-for-plugin: true` overrides the user's `outputStyle` while the plugin is enabled (https://code.claude.com/docs/en/output-styles); trysm ships without it (trysm-launch-34), so it is picked as `trysm:trysm`.
+- A plugin's agents and skills are listed as `trysm:<name>`, beside the playbook's `playbook:builder` and `playbook:reviewer` (seen in the `init` message of `claude -p --plugin-dir`).
+- With the playbook marketplace not added, `claude plugin install trysm@trysm` succeeds with a warning and the plugin fails to load; with `andresfrei/playbook` added first, the install brings the dependency.
+- With `--plugin-dir` there is no data folder beside the plugin, so `bin/trysm` says the engine is missing.
+
 ## Gotchas
 
 - Marketplace plugins are copied into the cache; a script that reads `../` outside the plugin root finds nothing.
