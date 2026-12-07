@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "7c9531fd3330f1e7df08aab67efa94bd92cc9396",
+    "head": "ef24f96e4d3e3997acd36bf5233f7cd3b7ec7c13",
+    "diff_sha256": "e7316204e7c0e4dea58c2117bb26e5eea754f755160155ad5286edcfbb93dc63",
+    "paths": [
+      "bin/lib/engine_binary.sh",
+      "bin/lib/hooks.sh",
+      "docs/development.md",
+      "docs/reference.md",
+      "engine/cmd/hook_translate.go",
+      "engine/cmd/plugin_agent_names_test.go",
+      "engine/plugingen/committed_test.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/former_binary_test.go",
+      "engine/settings/merge.go",
+      "engine/shelltest/engine_binary_name_test.go",
+      "engine/shelltest/gentle_ai_optional_test.go",
+      "plugins/trysm/skills/security-audit/validate-coverage-ledger.cjs",
+      "plugins/trysm/skills/security-audit/validate-findings.cjs"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "7c9531fd3330f1e7df08aab67efa94bd92cc9396",
+      "head": "ef24f96e4d3e3997acd36bf5233f7cd3b7ec7c13",
+      "diff_sha256": "e7316204e7c0e4dea58c2117bb26e5eea754f755160155ad5286edcfbb93dc63"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/engine_binary.sh",
+        "bin/lib/hooks.sh",
+        "docs/development.md",
+        "docs/reference.md",
+        "engine/cmd/hook_translate.go",
+        "engine/cmd/plugin_agent_names_test.go",
+        "engine/plugingen/committed_test.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/former_binary_test.go",
+        "engine/settings/merge.go",
+        "engine/shelltest/engine_binary_name_test.go",
+        "engine/shelltest/gentle_ai_optional_test.go",
+        "plugins/trysm/skills/security-audit/validate-coverage-ledger.cjs",
+        "plugins/trysm/skills/security-audit/validate-findings.cjs"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:189-194",
+        "claim": "formerHookCommand now matches the former entries only when they have exactly the same spelling as the current hookCommand. The case the old path.Join form covered now fails. Example: settings.json holds the clean '/home/u/.claude/bin/gentle-ai-overlay' written by an earlier install, and the caller now passes '/home/u//.claude/bin/trysm' (for example, HOME now ends in a slash). Before this change the cleaned former path matched. Now it does not, so Merge adds a second set of hooks and Remove leaves the old set. The fix trades one spelling mismatch for the opposite one. Comparing path.Clean of both the stored command and the derived former path would cover both directions. No test covers this case.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/merge.go:190-194"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:190-192",
+        "claim": "The quoted-command half of 0baf252eab10-3/F2 is still open. A hookCommand that is quoted, or has a trailing quote (for example a home path that contains spaces), splits to a name such as 'trysm\"'. That name is not brand.EngineBinaryName, so no former path is derived, and the gentle-ai-overlay entries survive Merge and Remove. Whether any caller quotes the command is not visible in the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/settings/merge.go:190-192"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "bin/lib/hooks.sh:108-114",
+        "claim": "cd734ffe4e3b-2/F1 is only partly closed. The new engine is built and settings.json still names the former path, whose hooks run through the link. In that state status-hooks still runs the new engine's status, which reports FAIL or missing for every hook family and exits 1, as the new test's stub shows. The only addition is a stderr warning. An install that worked and passed before the rename still fails the health check. The exit status and the FAIL lines are unchanged.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "bin/lib/hooks.sh:109-114"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "bin/lib/engine_binary.sh:139-150",
+        "claim": "Before this change, ensure_engine_binary died when go was missing or the build failed. It now falls back to the former engine and returns 0, and that applies to every caller, not only to read-only forwards. A command such as install-hooks or doctor --fix that goes through ensure_engine_binary now succeeds by running the pre-rename build. That build writes the former path and its own older hook set and contracts into settings.json. The only sign is a stderr warning, so the owner gets success without the requested new engine or the new hooks. Which callers use ensure_engine_binary is not fully visible in the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "bin/lib/engine_binary.sh:141-149",
+          "bin/lib/engine_binary.sh:89-95"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:219-230",
+        "claim": "Only a link at the leaf is handled. If an intermediate directory under plugins/trysm is a symlink, for example plugins/trysm/skills pointing to ../../skills, MkdirAll, os.Remove, WriteFile and Chmod all resolve through it. Generate then deletes and rewrites the source file outside the plugin folder; a SKILL.md gets the agent-names note appended again on every run. The new Remove also means a failing WriteFile leaves the outside source deleted. The symlinked .claude-plugin case from e7d1ef55b431-2/F2 is not addressed either. Lstat-checking every path component under the plugin directory would close this.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:219-230"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:112-120",
+        "claim": "Executable is now taken from the working-tree mode of the source file, so the generated output depends on the checkout. Two failure modes follow. On a checkout with core.fileMode=false, on Windows, or after a local chmod, Generate produces modes that differ from the committed plugin. In the same situations TestTheCommittedPluginIsUpToDate and Check fail even though the content matches. Taking the mode git records in the index would make the result deterministic.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:112-120"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/hook_translate.go:135-139",
+        "claim": "Part (2) of 2afd7120cbc8-3/F2 is still open. Agents of a third-party plugin that is also named 'trysm' still match the prefix and are treated as ours: its 'builder' is denied and its sdd-* agents receive our contracts. The new manifest test only pins our own manifest name.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "engine/cmd/hook_translate.go:136"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/hooks.sh:109-111",
+        "claim": "The former-path warning uses grep -F for 'bin/gentle-ai-overlay' anywhere in $HOME/.claude/settings.json. It fires on an engine of that name in some other directory, or on the string inside an argument or another field, even when no hook of this install names the former path. It also reads only that one settings file, wherever the engine's status actually looks.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/hooks.sh:110"
+        ]
+      }
+    ],
+    "evidence": [
+      "0baf252eab10-2/F2 and the path-cleaning half of 0baf252eab10-3/F2: closed by path.Split plus concatenation (merge.go:190-194), with a test. The quoted-command half remains (F2), and a reverse-spelling regression is introduced (F1).",
+      "cd734ffe4e3b-2/F2: closed for forwards, status-hooks and uninstall-hooks by use_former_engine_binary (engine_binary.sh:89-95, 141-149; hooks.sh:91, 120-122), covered by TestWithoutGoTheFormerEngineStillServes. The fallback reaching write commands is F4.",
+      "cd734ffe4e3b-2/F3 and cd734ffe4e3b-3/F3: closed. The link is made at $former.next and renamed over $former with mv -f (rename(2)), and a correct link is skipped (engine_binary.sh:77-83).",
+      "cd734ffe4e3b-3/F2: closed. When the new engine is absent, status-hooks runs the former engine, which matches the former-path hooks (hooks.sh:91). cd734ffe4e3b-2/F1 is only partly closed (F3).",
+      "2afd7120cbc8-3/F1: closed. CutPrefix leaves the bare prefix 'trysm:' unchanged (hook_translate.go:136-139), with a test.",
+      "2afd7120cbc8-3/F2(1): closed by TestTheManifestNamesThePluginAsTheBrandDoes. Part (2) remains (F7).",
+      "e7d1ef55b431-2/F2 and e7d1ef55b431-3/F1 (leaf link): closed by os.Remove before WriteFile (plugingen.go:223-225), with a test. The intermediate-directory link remains (F5).",
+      "e7d1ef55b431-2/F3 and e7d1ef55b431-3/F2: closed. Executable is taken from the source mode (plugingen.go:112-120), and the committed .cjs files move to 100755. The mode source is non-deterministic (F6)."
+    ]
+  }
+}

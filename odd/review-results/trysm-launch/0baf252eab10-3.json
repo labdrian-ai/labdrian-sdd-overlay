@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "03a420e2488eb2f9a189d77e4c215a5dac11768f",
+    "head": "0baf252eab103d96b0dca809433b3ad3bfa67f1e",
+    "diff_sha256": "8dd6aabb61ca3deadd193618c51bf22035c7af981bea9eca33ce255c7b8d7252",
+    "paths": [
+      "bin/lib/brand.sh",
+      "engine/architecture_brand_test.go",
+      "engine/brand/brand.go",
+      "engine/settings/former_binary_test.go",
+      "engine/settings/merge.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "03a420e2488eb2f9a189d77e4c215a5dac11768f",
+      "head": "0baf252eab103d96b0dca809433b3ad3bfa67f1e",
+      "diff_sha256": "8dd6aabb61ca3deadd193618c51bf22035c7af981bea9eca33ce255c7b8d7252"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/brand.sh",
+        "engine/architecture_brand_test.go",
+        "engine/brand/brand.go",
+        "engine/settings/former_binary_test.go",
+        "engine/settings/merge.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:188-193",
+        "claim": "formerHookCommand checks only that the base name is 'trysm'. It never checks that the directory is <claude home>/bin. Any hook path ending in /trysm therefore gets a sibling 'gentle-ai-overlay' path treated as ours: a user's own /opt/x/trysm, or the bash CLI link ~/.local/bin/trysm, which is a different program named trysm. Merge and Remove then strip entries that run that sibling whenever the family token also matches. This conflicts with S2 ('never an entry the product does not own'). It only happens if a caller passes such a path, and the diff cannot show that one does.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/merge.go:189",
+          "engine/settings/merge.go:192"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:192",
+        "claim": "The former path is rebuilt with path.Join, which cleans the path. An earlier install wrote hookCommand into settings.json exactly as it was given. If that command was uncleaned (for example '/home/x/.claude//bin/gentle-ai-overlay' or '/home/x/.claude/./bin/...'), the cleaned former path does not match it. The former entries then survive, and Merge leaves a second set of hooks, which violates S1. The same mismatch occurs when the stored command is quoted, because path.Base of a quoted command is not 'trysm'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/merge.go:189",
+          "engine/settings/merge.go:192"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:202",
+        "claim": "removeEntries scans only a fixed list of events: UserPromptSubmit, PreToolUse, SessionEnd, SessionStart, PostToolUse and Stop. mergeHooks now relies on it to remove former-name entries. If any installed family registers under another event (for example PreCompact, Notification or SubagentStop), the former-name entries there stay beside the newly written ones. Merge then fails to reach 'exactly what a fresh install writes' (S1), and Remove leaves them behind (S2). The list itself already existed in the base, but this change makes Merge depend on it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "engine/settings/merge.go:72",
+          "engine/settings/merge.go:202"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:197-200",
+        "claim": "The removal loop used to run unconditionally inside removeHooks. It now sits behind 'if hookCommand == \"\" { return false }'. Remove(\"\") therefore no longer removes anything the per-entry ownership check would previously have matched, such as retired-family entries matched by token alone. This is a silent behavior change for an empty input, and no test covers it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/settings/merge.go:171",
+          "engine/settings/merge.go:198-199"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:72",
+        "claim": "Merge now deletes every entry for the former binary path before the families rewrite them under the new path. The new path is only valid if the binary exists under the name 'trysm'. The commit says the rename is still 'about to' happen, and the brand comment claims the script leaves the old path linked to the new one, but nothing in this diff does either. If Merge runs with the new path before the binary is installed under it, the working hooks that run gentle-ai-overlay are replaced by hooks that run a missing file.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/settings/merge.go:72",
+          "engine/brand/brand.go:55-58"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/former_binary_test.go:87-99",
+        "claim": "S3 is tested only through Remove. No test shows that Merge with a path whose base name is not 'trysm' (for example the former path itself) leaves the gentle-ai-overlay entries alone. No test covers Remove on a document holding both current-name and former-name entries. No test covers the edge inputs of formerHookCommand: an empty string, a relative 'trysm', or a quoted path.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/former_binary_test.go:87-99"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/brand.sh:21-22",
+        "claim": "BRAND_ENGINE_BINARY_NAME and BRAND_LEGACY_ENGINE_BINARY_NAME are added, but no script in this diff uses them. They are dead, and the 'old path linked to the new one' behavior described in engine/brand/brand.go:55-58 is not implemented.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/brand.sh:21-22",
+          "engine/brand/brand.go:55-58"
+        ]
+      }
+    ],
+    "evidence": [
+      "merge.go:72 computes changed := removeEntries(hooks, formerHookCommand(hookCommand)) before the families merge.",
+      "merge.go:189-192 derives the former path from the base name and the directory only, using path.Join, which cleans the path.",
+      "merge.go:198 makes an empty hookCommand a no-op; previously the removal loop ran unconditionally inside removeHooks.",
+      "merge.go:202 iterates a fixed list of six event keys.",
+      "former_binary_test.go covers Merge upgrade and idempotence, Remove of former entries, and Remove with another binary path; it does not cover Merge with another path or edge inputs.",
+      "brand.sh adds two variables that only the architecture test reads."
+    ]
+  }
+}

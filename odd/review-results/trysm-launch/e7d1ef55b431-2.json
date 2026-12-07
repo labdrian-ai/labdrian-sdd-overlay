@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+    "head": "e7d1ef55b4310e98ddcfb974dbbd3c0717c56526",
+    "diff_sha256": "5a6c1cb5d17de2bc039fc09f8f69b28e2cc368e8b76448abddbe1ef1ad20c798",
+    "paths": [
+      ".claude-plugin/marketplace.json",
+      "docs/reference.md",
+      "engine/architecture_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/dispatch_routes_test.go",
+      "engine/cmd/plugin_generate.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/command.sh",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "plugins/trysm/.claude-plugin/plugin.json"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+      "head": "e7d1ef55b4310e98ddcfb974dbbd3c0717c56526",
+      "diff_sha256": "5a6c1cb5d17de2bc039fc09f8f69b28e2cc368e8b76448abddbe1ef1ad20c798"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        "docs/reference.md",
+        "engine/architecture_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/dispatch_routes_test.go",
+        "engine/cmd/plugin_generate.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/command.sh",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "plugins/trysm/.claude-plugin/plugin.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".claude-plugin/marketplace.json:7-11",
+        "claim": "The marketplace publishes ./plugins/trysm, but the commit adds only .claude-plugin/plugin.json there. No generated skills, agents, output style, licenses, hooks.json or bin/trysm are committed. Installing from this head gives a plugin with a manifest and a dependency but no harness, and `plugin-generate --check` reports every planned file as missing. The package comment says the folder is generated and committed, yet no test in the diff runs Check against the repository's own plugin folder, so a missing or stale copy goes unnoticed.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".claude-plugin/marketplace.json:7-11",
+          "engine/plugingen/plugingen.go:1-4",
+          "engine/plugingen/plugingen_test.go:164-201"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:209-225",
+        "claim": "Generate writes each planned file with os.WriteFile and os.Chmod, and both follow a symlink already at that path. If a planned file under plugins/trysm is a link, for example to its source SKILL.md, Generate overwrites the link target outside the plugin folder, possibly adding the agent-names note to the source, and leaves the link in place. Check reports such a path as differing and tells the user to run Generate. Separately, a symlinked .claude-plugin is not seen as a directory by committed(), so Generate would remove it as an unplanned file.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:153-163",
+          "engine/plugingen/plugingen.go:195-199",
+          "engine/plugingen/plugingen.go:218-223"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:108-115",
+        "claim": "Files copied from the repository never set Executable, so the source mode is dropped. Any executable script in a shipped skill or in LICENSES would be written as 0644 in the plugin and fail when run directly, and Check would require it to stay non-executable. The diff does not show whether such a script exists today.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:115",
+          "engine/plugingen/plugingen.go:211-214"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin_hooks.go:52-69",
+        "claim": "The plugin's hooks.json repeats the families an install writes into settings.json, and nothing in this change detects an existing install. An owner who installed earlier and then enables the plugin would have both sets run for the same events once the plugin engine is present, giving duplicate gate runs and duplicate contract injection from two possibly different engine versions. Whether a later unit handles this is not visible in the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/settings/plugin_hooks.go:52-69"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen.go:270-271",
+        "claim": "The stale-folder error tells the user to run `OVERLAY_DIR=<repo-root> trysm plugin-generate`. Here `trysm` is the bash CLI, and this change adds no such verb to bin/. The reference added in this commit says to use `go run ./cmd/ plugin-generate` in engine/, so the suggested remedy is likely to fail.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:270-271",
+          "docs/reference.md:648-649"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen.go:94-115",
+        "claim": "Files walks the working tree and copies every regular file under the shipped folders except .approval.json and two contracts. Untracked or ignored files there, such as editor swap files, .DS_Store or local notes, would be written into the published plugin folder.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:94-115"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/plugin_hooks_test.go:75-103",
+        "claim": "No test runs the generated hook commands under sh with the engine absent, or with spaces in CLAUDE_PLUGIN_DATA or CLAUDE_PLUGIN_ROOT. The tests only check substrings, so a command that blocks a tool call, prompt or stop when the engine is missing, or one that is quoted wrongly after the text substitution, would not be caught.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin_hooks_test.go:75-103",
+          "engine/settings/plugin_hooks.go:44-49"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/command.sh:1-19",
+        "claim": "The plugin puts a `trysm` command on the Bash tool's PATH, while earlier installs already have a different `trysm` (the bash CLI) in ~/.local/bin. Depending on PATH order, one shadows the other: bash CLI verbs would reach the engine, or plugin skills would reach the bash CLI. The wrapper only translates `skill-registry refresh` and the diff does not show the PATH order.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/plugingen/command.sh:14-19"
+        ]
+      }
+    ],
+    "evidence": [
+      "Reviewed the frozen diff only; no tools were available and no tests were run.",
+      "Contract and delivery items were inspected first: marketplace.json, plugin.json, hooks.json generation and bin/trysm.",
+      "The relative path in command.sh climbs five levels from <version>/bin to <plugins>, which matches the layout in S4.",
+      "The Skills list has 18 entries and the Agents list has 4, as S1 states.",
+      "The `$$` escaping in pluginCommand yields a literal ${CLAUDE_PLUGIN_ROOT} in the regexp replacement.",
+      "The hook family builders, the shipped skills and agents, and bin/ are not part of the diff, so the behaviour of the generated commands with a missing engine could not be verified."
+    ]
+  }
+}

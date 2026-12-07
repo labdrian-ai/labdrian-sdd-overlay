@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "7cccca61a6779c32d0454586ba89e9b329de90be",
+    "head": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+    "diff_sha256": "eb112740b689de84eb8b736fa18afcc6ddc024259969c4fca6a724ef174eb353",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/hook_translate.go",
+      "engine/cmd/plugin_agent_names_test.go",
+      "engine/cmd/roles_builder_guard.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "7cccca61a6779c32d0454586ba89e9b329de90be",
+      "head": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+      "diff_sha256": "eb112740b689de84eb8b736fa18afcc6ddc024259969c4fca6a724ef174eb353"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/hook_translate.go",
+        "engine/cmd/plugin_agent_names_test.go",
+        "engine/cmd/roles_builder_guard.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/cmd/hook_translate.go:135-137",
+        "claim": "agentRole maps a bare prefix with no agent name, subagent_type \"trysm:\", to the empty string. That empty role then reaches gate.Rewrite at line 154. Before the change, \"trysm:\" was an unknown agent and was passed through. Claude Code treats a missing or empty subagent_type as its default agent. If gate.Rewrite treats \"\" as that default or as a known role, a malformed or foreign name now receives a contract. The diff does not show how gate.Rewrite handles an empty SubagentType. The builder guard is unaffected, because \"\" != builderAgent lets the call through. No test covers the empty-after-trim case.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/hook_translate.go:136",
+          "engine/cmd/hook_translate.go:154"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/cmd/hook_translate.go:136",
+        "claim": "The prefix that marks an agent as ours is brand.Name + \":\". Claude Code namespaces plugin agents by the plugin's manifest name, and nothing in this change ties the manifest name to brand.Name. Two failures follow. (1) If the manifest name differs from brand.Name, or differs in case, the builder guard stays open for the plugin's builder. S1 is then violated, and the cause is not visible in the code. (2) A third-party plugin that is also named \"trysm\", for example one installed from another marketplace, has its agents judged as ours. Its \"builder\" is denied, and its sdd-* agents get our contracts injected. That violates the intent of S3. No test asserts that the manifest name equals brand.Name.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/hook_translate.go:136",
+          "engine/cmd/roles_builder_guard.go:86"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/hook_translate.go:154",
+        "claim": "Only two call sites were switched to agentRole: the builder guard and rewrittenAgentCall. agentGateAnswer (lines 129-130 and above), and any other hook or helper that compares a raw subagent_type against a role name, cannot be seen in the diff. Any such comparison still treats \"trysm:<agent>\" as foreign, so plugin installs get partial coverage. Whether such sites exist is unknown from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/hook_translate.go:154"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/plugin_agent_names_test.go:25-41",
+        "claim": "The new tests cover four inputs: trysm:builder, playbook:builder, trysm:reviewer, and the doubled prefix. Several boundaries are missing. Nothing tests an empty agent after the prefix (\"trysm:\"), a case variant (\"Trysm:builder\"), or a plugin builder through gate-task. The S2 check uses strings.Contains on the exact compact JSON `\"subagent_type\":\"trysm:sdd-apply\"`. That check depends on the encoder's formatting rather than on the decoded updatedInput field. A change to the encoder's spacing would make the test fail even though behavior is correct.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/plugin_agent_names_test.go:34",
+          "engine/cmd/plugin_agent_names_test.go:20"
+        ]
+      }
+    ],
+    "evidence": [
+      "hook_translate.go:135-137 adds agentRole = strings.TrimPrefix(subagentType, brand.Name+\":\"); the trim happens once, is case-sensitive, and an empty remainder is not checked.",
+      "hook_translate.go:154 passes agentRole(call.SubagentType) to gate.Rewrite. The call struct itself is not modified, so the encoded updatedInput keeps the original subagent_type (S2 holds by construction).",
+      "roles_builder_guard.go:86 replaces the exact comparison with agentRole(call.SubagentType) != builderAgent, so trysm:builder is denied like builder (S1). playbook:builder and trysm:trysm:builder stay allowed (S3); the test asserts this at plugin_agent_names_test.go:20-22.",
+      "docs/reference.md:1045 documents trysm:builder as also guarded."
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "verdicts": [
+    {
+      "id": "F1",
+      "result": "not-reproduced",
+      "command": "claude --version; CLAUDE_CONFIG_DIR=<empty dir> claude -p /output-style --plugin-dir plugins/trysm; read https://code.claude.com/docs/en/output-styles; claude -p --plugin-dir plugins/trysm --settings '{\"outputStyle\":\"trysm:trysm\"}'",
+      "output": "2.1.337; /output-style exists: it prints 'Output style: default', lists the built-in styles and 'Usage: /output-style <style>' (in -p mode only built-in styles are listed, as the docs say). The docs page read on 2026-12-07 describes /output-style <style> and /config as the ways to switch and mentions no removal. With outputStyle trysm:trysm the session's prompt carries '# Output Style: trysm:trysm'; with trysm:nothing it carries none. The interactive picker was not driven.",
+      "base_result": "not-run"
+    }
+  ]
+}

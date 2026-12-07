@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "03a420e2488eb2f9a189d77e4c215a5dac11768f",
+    "head": "0baf252eab103d96b0dca809433b3ad3bfa67f1e",
+    "diff_sha256": "8dd6aabb61ca3deadd193618c51bf22035c7af981bea9eca33ce255c7b8d7252",
+    "paths": [
+      "bin/lib/brand.sh",
+      "engine/architecture_brand_test.go",
+      "engine/brand/brand.go",
+      "engine/settings/former_binary_test.go",
+      "engine/settings/merge.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "03a420e2488eb2f9a189d77e4c215a5dac11768f",
+      "head": "0baf252eab103d96b0dca809433b3ad3bfa67f1e",
+      "diff_sha256": "8dd6aabb61ca3deadd193618c51bf22035c7af981bea9eca33ce255c7b8d7252"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/brand.sh",
+        "engine/architecture_brand_test.go",
+        "engine/brand/brand.go",
+        "engine/settings/former_binary_test.go",
+        "engine/settings/merge.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:72",
+        "claim": "The upgrade path in Merge removes former-name entries without first running restoreCodegraphPrompt, which Remove runs before the same removal. If the codegraph prompt hook of a former install is an entry that removeEntries counts as ours, Merge deletes it instead of preserving or rewrapping the user's codegraph hook. If removeEntries does not count it as ours, it can keep running the former binary. Either result breaks S1. The helpers are not visible in the diff, so which happens is unproven. The new tests seed no codegraph prompt hook, so neither case would be caught.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/settings/merge.go:72",
+          "engine/settings/merge.go:168-173",
+          "engine/settings/former_binary_test.go:22-31"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/settings/merge.go:192",
+        "claim": "formerHookCommand builds the former path with path.Join, which cleans the whole path, while hookCommand is used as given. For a non-canonical command path such as /home/u/.claude//bin/trysm (for example, a configured home with a trailing slash), an earlier install would have stored .../.claude//bin/gentle-ai-overlay, but the derived former path is .../.claude/bin/gentle-ai-overlay. Those entries would not match, so Merge would add a second set and Remove would leave the old one. Replacing only the final file name in the original string would avoid this. Whether a caller passes such a path is not visible in the diff.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/merge.go:188-192"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff of the five changed paths. Nothing was executed, and code outside the hunks (families, ownership matching, restoreCodegraphPrompt, the body of the removal loop, callers) was not visible.",
+      "formerHookCommand returns an empty string for an empty path (path.Base gives \".\") and for any base name other than trysm, and removeEntries returns early on an empty path. This is consistent with S3.",
+      "The shell and Go brand constants for the current and former engine binary names match, and the architecture test now compares them."
+    ]
+  }
+}
