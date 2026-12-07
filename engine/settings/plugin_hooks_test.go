@@ -1,0 +1,103 @@
+package settings
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+)
+
+// wantEngine is how every command of the plugin's hooks names the engine.
+const wantEngine = `"${CLAUDE_PLUGIN_DATA}/bin/` + brand.EngineBinaryName + `"`
+
+// pluginCommands are the commands of hooks.json, by event.
+func pluginCommands(t *testing.T) map[string][]string {
+	t.Helper()
+	data, err := PluginHooks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Hooks map[string][]struct {
+			Matcher string
+			Hooks   []struct{ Type, Command string }
+		}
+	}
+	if err := json.Unmarshal(data, &file); err != nil {
+		t.Fatalf("hooks.json is not JSON: %v\n%s", err, data)
+	}
+	out := map[string][]string{}
+	for event, entries := range file.Hooks {
+		for _, entry := range entries {
+			for _, h := range entry.Hooks {
+				if h.Type != "command" {
+					t.Errorf("%s: type %q, want command", event, h.Type)
+				}
+				out[event] = append(out[event], h.Command)
+			}
+		}
+	}
+	return out
+}
+
+// The plugin carries every hook an install puts in settings.json but the SessionEnd one, which syncs
+// longterm-mem, a component the plugin does not carry (trysm-launch-11).
+func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
+	doc, err := Parse([]byte(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.Merge("/h/.claude/bin/" + brand.EngineBinaryName); err != nil {
+		t.Fatal(err)
+	}
+	installed, ok := doc.Root()["hooks"].(map[string]interface{})
+	if !ok {
+		t.Fatal("an install wrote no hooks")
+	}
+
+	plugin := pluginCommands(t)
+
+	for event, entries := range installed {
+		want := len(entries.([]interface{}))
+		if event == "SessionEnd" {
+			want = 0
+		}
+		if got := len(plugin[event]); got != want {
+			t.Errorf("%s: the plugin has %d commands, want %d", event, got, want)
+		}
+	}
+}
+
+// A stranger's machine has nothing under ~/.claude of ours: the engine is in the plugin's data folder and
+// the contracts in the plugin's root.
+func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {
+	for event, commands := range pluginCommands(t) {
+		for _, command := range commands {
+			if !strings.Contains(command, wantEngine) {
+				t.Errorf("%s: the command does not run %s:\n%s", event, wantEngine, command)
+			}
+			for _, forbidden := range []string{"~/", "$HOME", ".claude/bin", ".claude/skills", "&>", "@"} {
+				if strings.Contains(command, forbidden) {
+					t.Errorf("%s: the command holds %q:\n%s", event, forbidden, command)
+				}
+			}
+		}
+	}
+}
+
+func TestPluginHooksHandTheContractsOfThePluginRoot(t *testing.T) {
+	all := ""
+	for _, commands := range pluginCommands(t) {
+		all += strings.Join(commands, "\n") + "\n"
+	}
+	for _, want := range []string{
+		`--contract-file "${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md"`,
+		`--contract-path "${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md"`,
+		`--contract-path "${CLAUDE_PLUGIN_ROOT}/skills/_shared/anti-generic-design.md"`,
+	} {
+		if !strings.Contains(all, want) {
+			t.Errorf("no command has %s:\n%s", want, all)
+		}
+	}
+}

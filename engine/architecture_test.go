@@ -21,7 +21,7 @@ import (
 //   - pathguard, capability, projection, workflow and the like are domain
 //     packages because their pure half is the part that stays; the file system
 //     half is debt below.
-//   - assets, agentgen, synctrigger, filelock, gitprov, statestore and atomicfile are
+//   - assets, agentgen, plugingen, synctrigger, filelock, gitprov, statestore and atomicfile are
 //     adapters: infrastructure the domain reaches only through a port.
 //   - capability/presence is the adapter of the workflow's DependencyProber port:
 //     it stats files and the PATH, and capability itself stays pure.
@@ -167,6 +167,7 @@ import (
 var rings = map[string]archguard.Ring{
 	".":                         archguard.Support,
 	"agentgen":                  archguard.Adapter,
+	"plugingen":                 archguard.Adapter,
 	"assets":                    archguard.Adapter,
 	"atomicfile":                archguard.Adapter,
 	"brand":                     archguard.Domain,

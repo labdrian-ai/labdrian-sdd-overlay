@@ -1,0 +1,13 @@
+{
+  "name": "trysm",
+  "owner": { "name": "labdrian-ai" },
+  "description": "trysm, a harness for solo software development with Claude Code.",
+  "allowCrossMarketplaceDependenciesOn": ["playbook"],
+  "plugins": [
+    {
+      "name": "trysm",
+      "source": "./plugins/trysm",
+      "description": "A harness for solo software development with Claude Code: role agents, review gates, skills and the hooks that enforce the rules."
+    }
+  ]
+}

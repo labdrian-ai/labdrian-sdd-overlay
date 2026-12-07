@@ -645,6 +645,13 @@ engine <verb>
     binary under the new name and makes the hooks run it. Wherever the script builds the binary and the old path is
     still there, the old path becomes a link to the new one, so a hook that has not been installed again keeps working.
 
+engine plugin-generate [--check]
+    Engine verb, for who builds trysm: run it from a checkout as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-generate`
+    in `engine/`. It writes plugins/trysm/, the root of the Claude Code plugin, from the shipped skills and agents, the
+    output style, LICENSE, NOTICE, LICENSES/, the hooks and the command `trysm` of a plugin install. Every file there but
+    .claude-plugin/ is the generator's: it removes what it did not write. --check writes nothing and names each file that
+    is missing, differs or is not part of the plugin (exit 1). Any other argument is a usage error.
+
 engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed]
     Engine verb (Phase 9, B1): there is no `overlay manifest` wrapper, so run it on the installed engine binary,
     ~/.claude/bin/trysm. It decides where each row of overlay.manifest goes, and is what `apply`, `status`,
