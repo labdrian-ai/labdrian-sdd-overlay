@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b7ddbabcf14f84946208bef2cab53464585e731b",
+    "head": "7a8ccc7b5fecfff01abc6e245856d0ea2c620be9",
+    "diff_sha256": "bd87e4cbf0d0ff101decb172d798513bd444d2b2570ff4a19f126ac3b214e5d2",
+    "paths": [
+      ".claude-plugin/marketplace.json",
+      ".github/scripts/publish-release.sh",
+      ".github/workflows/release.yml",
+      "docs/reference.md",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/dispatch_routes_test.go",
+      "engine/cmd/plugin_release.go",
+      "engine/cmd/plugin_release_test.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/fetch_engine_test.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/release.go",
+      "engine/plugingen/release_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "engine/shelltest/publish_release_test.go",
+      "plugins/trysm/hooks/fetch-engine.sh",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b7ddbabcf14f84946208bef2cab53464585e731b",
+      "head": "7a8ccc7b5fecfff01abc6e245856d0ea2c620be9",
+      "diff_sha256": "bd87e4cbf0d0ff101decb172d798513bd444d2b2570ff4a19f126ac3b214e5d2"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        ".github/scripts/publish-release.sh",
+        ".github/workflows/release.yml",
+        "docs/reference.md",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/dispatch_routes_test.go",
+        "engine/cmd/plugin_release.go",
+        "engine/cmd/plugin_release_test.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/fetch_engine_test.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/release.go",
+        "engine/plugingen/release_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "engine/shelltest/publish_release_test.go",
+        "plugins/trysm/hooks/fetch-engine.sh",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/workflows/release.yml:159-163",
+        "claim": "The publish step has no `if` guard, but TAG can be empty. TAG is empty when the check step runs with skip=false and the compute step exits 0 without pushing a tag. That happens if compute has an early-exit path for a push with no release-worthy commits; its body is hidden in this diff. With an empty TAG, publish-release.sh dies with \"want a tag v<x.y.z> or release-test-<n>, not ''\" and the workflow fails on such pushes. Failure mode: red release runs on main for commits that should be no-ops. Guard the step with an `if` that checks TAG is non-empty.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".github/workflows/release.yml:150",
+          ".github/workflows/release.yml:162",
+          ".github/scripts/publish-release.sh:20-29"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "plugins/trysm/hooks/fetch-engine.sh:46-65",
+        "claim": "Under `set -eu`, several steps fail with a status other than 2: mkdir -p, mktemp, sha256sum/shasum (including when neither tool exists), chmod, mv and cp. The script then exits 1 or 127 instead of going through fail(). Claude Code does not show a SessionStart hook's stderr for a non-2 exit, so for a read-only or full data folder, or a missing hash tool, the user is not told why the engine is missing. This contradicts S6 ('tells the user why'). Failure mode: the hooks silently do nothing for the whole session.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/hooks/fetch-engine.sh:6",
+          "plugins/trysm/hooks/fetch-engine.sh:46-48",
+          "plugins/trysm/hooks/fetch-engine.sh:54-58",
+          "plugins/trysm/hooks/fetch-engine.sh:63-65"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": ".github/scripts/publish-release.sh:66",
+        "claim": "The script decides which release is newest from local refs (git for-each-ref refs/tags/v[0-9]*), not from origin. If the runner's checkout does not have every v* tag (shallow clone or fetch-tags off; checkout options are not shown), a re-run of an older release sees itself as newest and force-pushes stable back. That moves every user back to an old version. Query origin (git ls-remote --tags) instead.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".github/scripts/publish-release.sh:66-69"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": ".claude-plugin/marketplace.json:9-14",
+        "claim": "The marketplace on main now takes the plugin from ref 'stable', which does not exist until the first successful publication. Between this commit landing and that publication, or forever if the first publication fails, adding the marketplace or installing the plugin from main fails because the ref is missing. A release-test tag does not create stable either.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".claude-plugin/marketplace.json:9-14",
+          ".github/scripts/publish-release.sh:65-69"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin_hooks.go:26-35",
+        "claim": "The download hook runs in parallel with the plugin's other SessionStart hooks, which is acknowledged in the comment. In the first session after an install those hooks find no engine; after an update they find the previous one. So the first session after an install runs without the plugin's enforcement hooks, and the user is not warned. Neither the docs nor the hook's output say so.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin_hooks.go:26-30",
+          "plugins/trysm/hooks/hooks.json:160-168"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": ".github/workflows/release.yml:98-102",
+        "claim": "A run resumes only the tag at HEAD of the commit it runs for. Suppose vX.Y.Z is tagged and its publication fails, and that run is never re-run. The next push to main tags and publishes a newer version, so vX.Y.Z is left as a GitHub release with binaries but no trysm--vX.Y.Z plugin commit. S4 says 'a failure half way is finished by the next run', which holds only for a re-run of the same commit.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/release.yml:98-102",
+          ".github/workflows/release.yml:162",
+          ".github/scripts/publish-release.sh:38-39"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/release.go:74-82",
+        "claim": "WriteRelease validates everything before writing, but then writes three files in sequence. If writing marketplace.json or engine.release fails, plugin.json has already been rewritten, so the checkout is half-written despite the doc comment's all-or-nothing promise.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/release.go:74-82"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "plugins/trysm/hooks/fetch-engine.sh:12",
+        "claim": "The engine and asset names are hard-coded as 'trysm' in fetch-engine.sh (lines 12 and 39) and in publish-release.sh (trysm-$target, trysm--$tag). Go derives the same names from brand.EngineBinaryName and brand.Name. If the brand constants change, the hook asks for assets that the release file does not name, and nothing ties the two together.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/hooks/fetch-engine.sh:12",
+          "plugins/trysm/hooks/fetch-engine.sh:39",
+          ".github/scripts/publish-release.sh:34",
+          ".github/scripts/publish-release.sh:46"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": ".claude-plugin/marketplace.json:11",
+        "claim": "The git-subdir url is a hard-coded 'owner/repo' shorthand for the old repository name. The publish script uses GITHUB_REPOSITORY for the assets URL instead. Whether this source accepts the shorthand, and how it behaves after the announced rename, relies on GitHub redirects and is untested here; the test only checks that url is non-empty.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".claude-plugin/marketplace.json:11",
+          "engine/plugingen/release_test.go:136"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/release.yml:159-163",
+        "claim": "The tests do not cover the workflow wiring: the TAG selection expression, the check step skipped for tag refs leaving compute skipped, and the re-run path's tag output. A mistake in any of these only shows up in a real release run.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/release.yml:102",
+          ".github/workflows/release.yml:162"
+        ]
+      }
+    ],
+    "evidence": [
+      "publish-release.sh exits via die() when the tag is empty (lines 20-29), and release.yml's publish step has no if-guard (lines 159-163).",
+      "fetch-engine.sh uses set -eu (line 6); only fail() exits 2, and mkdir, mktemp, the hash, chmod, mv and cp are unguarded (lines 46-65).",
+      "publish-release.sh computes newest from local refs with for-each-ref (line 66), then force-pushes stable (line 69).",
+      "The main marketplace now references ref 'stable' (marketplace.json lines 9-14), which only the publish script creates.",
+      "The plugin_hooks.go comment (lines 26-29) acknowledges that the parallel SessionStart hooks may find no engine.",
+      "The skip path outputs only the newest tag at HEAD (release.yml line 102), so earlier failed tags on other commits are not resumed.",
+      "WriteRelease writes plugin.json, marketplace.json and engine.release in sequence (release.go lines 74-82)."
+    ]
+  }
+}

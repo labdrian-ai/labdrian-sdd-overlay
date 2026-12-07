@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b7ddbabcf14f84946208bef2cab53464585e731b",
+    "head": "7a8ccc7b5fecfff01abc6e245856d0ea2c620be9",
+    "diff_sha256": "bd87e4cbf0d0ff101decb172d798513bd444d2b2570ff4a19f126ac3b214e5d2",
+    "paths": [
+      ".claude-plugin/marketplace.json",
+      ".github/scripts/publish-release.sh",
+      ".github/workflows/release.yml",
+      "docs/reference.md",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/dispatch_routes_test.go",
+      "engine/cmd/plugin_release.go",
+      "engine/cmd/plugin_release_test.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/fetch_engine_test.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/release.go",
+      "engine/plugingen/release_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "engine/shelltest/publish_release_test.go",
+      "plugins/trysm/hooks/fetch-engine.sh",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b7ddbabcf14f84946208bef2cab53464585e731b",
+      "head": "7a8ccc7b5fecfff01abc6e245856d0ea2c620be9",
+      "diff_sha256": "bd87e4cbf0d0ff101decb172d798513bd444d2b2570ff4a19f126ac3b214e5d2"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        ".github/scripts/publish-release.sh",
+        ".github/workflows/release.yml",
+        "docs/reference.md",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/dispatch_routes_test.go",
+        "engine/cmd/plugin_release.go",
+        "engine/cmd/plugin_release_test.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/fetch_engine_test.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/release.go",
+        "engine/plugingen/release_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "engine/shelltest/publish_release_test.go",
+        "plugins/trysm/hooks/fetch-engine.sh",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/workflows/release.yml:17-21",
+        "claim": "The new release-test-* tag trigger shares the concurrency group `release-tagging` with pushes to main. GitHub keeps only one pending run per group and cancels the older pending one. If a run is in progress and a main push is waiting, pushing a trial tag cancels that waiting release. The main commit is then not tagged or published until another push or a manual re-run, so a trial can hold back a real release. A later main push can cancel a waiting trial in the same way.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/release.yml:17-18 adds the tag trigger",
+          ".github/workflows/release.yml:20-21 keeps the single concurrency group for both triggers"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/plugingen/fetch-engine.sh:46-65",
+        "claim": "Only the platform, release-file, download and checksum failures go through `fail`. Under `set -eu`, a failure of mkdir, mktemp, sha256sum/shasum (including neither being installed), chmod, mv or cp ends the hook with that tool's status (1 or 127), not 2. In those cases, such as a full or unwritable data folder, the user does not get the trysm explanation that exit 2 shows, and is not told whether the former engine stays. S6 and docs/reference.md promise both when the hook cannot install.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:6 `set -eu`",
+          "engine/plugingen/fetch-engine.sh:46-48 mkdir and mktemp have no `|| fail`",
+          "engine/plugingen/fetch-engine.sh:54-58 hashing has no `|| fail`",
+          "engine/plugingen/fetch-engine.sh:63-65 chmod, mv and cp have no `|| fail`"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/plugingen/fetch-engine.sh:64-65",
+        "claim": "The old record `bin/engine.release` is not removed before the new binary replaces the engine, and the two writes are separate steps. If the hook is stopped or cp fails after mv while updating from R1 to R2, the data folder holds the R2 engine with the R1 record. A rollback to R1 then matches the record and keeps the R2 engine indefinitely. Two sessions of different plugin versions sharing the data folder can interleave mv and cp to the same effect.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:15-17 skips the download when the record equals the release file and an engine exists",
+          "engine/plugingen/fetch-engine.sh:64-65 mv of the engine, then a separate cp of the record, with the old record left in place and no lock"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/publish-release.sh:66-67",
+        "claim": "The newest release is taken from every tag matching `v[0-9]*`, while the script accepts only exact vX.Y.Z as a release. A tag such as v4.0.0-rc1 sorts above v4.0.0 under `-v:refname` without versionsort.suffix. If one exists, publishing v4.0.0 succeeds but silently leaves stable where it was, so users never get the release.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/publish-release.sh:22 accepts only exact vX.Y.Z",
+          ".github/scripts/publish-release.sh:66 selects among all `refs/tags/v[0-9]*`"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff: the publication script, the workflow changes, the download hook (source and generated copy), the release writer, the new verb, the hook generation, the docs and the tests.",
+      "On a release-test tag run, the check step is skipped, so the compute step's `skip == 'false'` condition is false and TAG comes from github.ref_name.",
+      "The plugin tag is pushed only after the asset upload, and a re-run that finds it goes straight to the stable update.",
+      "The workflow's unchanged steps (checkout, tag filtering and the middle of the version computation) are not in the diff, so their interaction with the new publish step was not verified.",
+      "No code or tests were run, as no tools are available."
+    ]
+  }
+}
