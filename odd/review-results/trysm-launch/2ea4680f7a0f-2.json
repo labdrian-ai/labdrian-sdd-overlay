@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "cb2376f1aa76b91fc4064b422f1a5ed3db49b27f",
+    "head": "2ea4680f7a0fdbb80c2a2fdbcc440a6186a9d8eb",
+    "diff_sha256": "2e3e5aeea3743ba9d4116624e5e544e1b7fc018e652a877b2494ff7176c23c74",
+    "paths": [
+      "bin/lib/sync_check.sh",
+      "engine/shelltest/gentle_ai_optional_test.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "cb2376f1aa76b91fc4064b422f1a5ed3db49b27f",
+      "head": "2ea4680f7a0fdbb80c2a2fdbcc440a6186a9d8eb",
+      "diff_sha256": "2e3e5aeea3743ba9d4116624e5e544e1b7fc018e652a877b2494ff7176c23c74"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/sync_check.sh",
+        "engine/shelltest/gentle_ai_optional_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/sync_check.sh:34",
+        "claim": "The new call runs resolve_targets on every invocation, including the default one with no --target, and it now runs before the gentle-ai check. The diff does not show how target_arg is initialised or what resolve_targets does with an empty or default value. If an empty or unset target_arg makes resolve_targets die, a plain `sync-check` with no gentle-ai would fail where it used to exit 0 with \"does not apply\". That would break the valid-call behaviour of trysm-launch-30.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/sync_check.sh:33-34"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/sync_check.sh:34",
+        "claim": "Only stdout is discarded. Whether resolve_targets is free of side effects, and free of dependencies on gentle-ai, cannot be checked from the diff. If it reads gentle-ai state or the deploy directories to expand `all`, or verifies that a target is installed, then valid targets (`claude`, `all`) without gentle-ai may now die or print to stderr before the \"does not apply\" path. Any state it writes, or any stderr warnings it emits, would also now happen on a path that used to have no effects.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/sync_check.sh:34",
+          "bin/lib/sync_check.sh:36-38"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/gentle_ai_optional_test.go:191-206",
+        "claim": "The new test covers only the refusal of an unknown target. This change adds no test that `sync-check`, `sync-check --target claude` and `sync-check --target all` still exit 0 with \"does not apply\" when gentle-ai is absent, now that resolve_targets runs first. A regression of the kind described in F1 or F2 would go undetected unless such tests already exist outside this diff. The test also hard-codes exit status 1, which assumes die exits with 1; that is not visible here.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/gentle_ai_optional_test.go:198-205"
+        ]
+      }
+    ],
+    "evidence": [
+      "The call at bin/lib/sync_check.sh:34 is a plain statement in the current shell. A redirect on a function call does not create a subshell, so if die calls exit, the run ends there before the gentle_ai_present check at line 38.",
+      "Before this change the gentle-ai check came right after the option loop (lines 31-38), so `--target bogus` reached the early return 0. The new call precedes it, which closes the reported finding provided resolve_targets dies on unknown targets as the brief states.",
+      "The new test would fail on the base: without the fix it gets exit 0 with \"does not apply\", which fails both the exit/stderr assertion and the stdout assertion.",
+      "The bodies of resolve_targets, die and the target_arg default are not in the diff, so their behaviour for valid and empty targets is unknown."
+    ]
+  }
+}

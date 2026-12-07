@@ -2,11 +2,13 @@
 
 ```
 overlay bootstrap
-    One-time setup: init repo, seed upstream, create main
+    One-time setup: init repo, seed upstream, create main. Needs gentle-ai on PATH:
+    without it, it stops with exit 1 before it writes anything.
 
 overlay capture [--target claude] [--from-backup <tarball>]
     Refresh upstream from target (default: claude).
     --from-backup reads from a specific backup tarball instead of live files.
+    Needs gentle-ai on PATH: without it, it stops with exit 1 and says so.
 
 overlay apply [--target claude|all]
     Merge upstream into main and deploy to target(s) (default: all). Backs up each
@@ -52,6 +54,8 @@ overlay status [--target claude|all] [--full]
     the usage or command that recovers from it.
 
 overlay sync-check [--target claude|all] [--check-origin|--fetch]
+    Without gentle-ai on PATH there is no sync to validate: it prints that it does not
+    apply, with no VERDICT line, and exits 0. With it:
     Validate gentle-ai sync state: UPSTREAM_CHANGED and OVERLAY_NOT_DEPLOYED per
     target (default: all). Also reports REPO_BEHIND_ORIGIN, REPO_BEHIND_RELEASE,
     RECORDED_VERSION, and DIGEST_MATCH on each VERDICT line. Default is a
@@ -97,12 +101,13 @@ overlay status-hooks
     (install-hooks wraps it again); wrapped, or no such entry, is ok.
 
 overlay doctor [--fix]
-    Read-only host-toolchain preflight: checks go (required), gentle-ai, bat/rg/fd/sd/eza,
+    Read-only host-toolchain preflight: checks go (required), gentle-ai (optional: PASS when
+    it is on PATH, INFO when it is not, never WARN or FAIL), bat/rg/fd/sd/eza,
     the engine binary, the skill registry of the project (judged by the engine, the check
     `status --only registry` makes: absent passes, empty or unreadable fails, one without
     a scoped block warns; with no engine, or one too old to know the question, it warns that it was not checked, and an
     engine that ran and ended with a code it does not give for a report fails doctor), and a per-target release
-    version/digest consistency row. Prints PASS/WARN/FAIL per check; exits non-zero
+    version/digest consistency row. Prints PASS/WARN/FAIL/INFO per check; exits non-zero
     only on a hard FAIL (the version/digest row is WARN-only, never fails the exit
     code). --fix: after the checks, attempt to install any missing discovery tools
     (bat rg fd sd eza) via Homebrew (best-effort, non-fatal), then re-check and

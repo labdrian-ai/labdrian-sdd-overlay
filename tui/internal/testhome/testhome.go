@@ -19,6 +19,7 @@ package testhome
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -26,6 +27,9 @@ import (
 
 // Prefix begins the name of the home directory a run makes, which is how Check knows it.
 const Prefix = "tui-test-home-"
+
+// GentleAIPrefix begins the name of the directory that holds the gentle-ai of the run, which is how Check knows it.
+const GentleAIPrefix = "tui-test-gentle-ai-"
 
 // xdgRoots are the XDG base directories a run moves under the home it makes: the places a program keeps its
 // configuration, state, data and cache when it is not told otherwise. Git reads $XDG_CONFIG_HOME/git/config as
@@ -73,11 +77,18 @@ func Run(m *testing.M) int {
 
 // Enter makes the home of the run and points the process at it: HOME and the four XDG roots go to it, git is
 // pinned to the files of this machine and to no system configuration, and the overrides of the machine's paths
-// are unset. The cleanup removes the home.
+// are unset. A gentle-ai of the run is put first on PATH, so that the verbs the backend runs that need gentle-ai
+// (`capture`, `bootstrap`, `sync-check`: trysm-launch-30) find one whether or not the machine has it; a test that
+// needs it absent builds a PATH of its own. The cleanup removes the home and that directory.
 func Enter() (cleanup func(), err error) {
 	dir, err := os.MkdirTemp("", Prefix)
 	if err != nil {
 		return nil, fmt.Errorf("create the home of the tests: %w", err)
+	}
+	gentleAI, err := putGentleAIOnPath()
+	if err != nil {
+		os.RemoveAll(dir)
+		return nil, err
 	}
 	set := map[string]string{
 		"HOME":            dir,
@@ -92,16 +103,40 @@ func Enter() (cleanup func(), err error) {
 	for name, value := range set {
 		if err := os.Setenv(name, value); err != nil {
 			os.RemoveAll(dir)
+			os.RemoveAll(gentleAI)
 			return nil, fmt.Errorf("set %s for the tests: %w", name, err)
 		}
 	}
 	for _, name := range overridden {
 		if err := os.Unsetenv(name); err != nil {
 			os.RemoveAll(dir)
+			os.RemoveAll(gentleAI)
 			return nil, fmt.Errorf("unset %s for the tests: %w", name, err)
 		}
 	}
-	return func() { os.RemoveAll(dir) }, nil
+	return func() {
+		os.RemoveAll(dir)
+		os.RemoveAll(gentleAI)
+	}, nil
+}
+
+// putGentleAIOnPath makes a directory with a gentle-ai that ends 0 and puts it first on PATH. CI has no gentle-ai
+// and a developer machine may have the real one, and the answer of a test must not depend on which. It returns the
+// directory, for the cleanup.
+func putGentleAIOnPath() (string, error) {
+	dir, err := os.MkdirTemp("", GentleAIPrefix)
+	if err != nil {
+		return "", fmt.Errorf("create the gentle-ai of the tests: %w", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "gentle-ai"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		os.RemoveAll(dir)
+		return "", fmt.Errorf("write the gentle-ai of the tests: %w", err)
+	}
+	if err := os.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH")); err != nil {
+		os.RemoveAll(dir)
+		return "", fmt.Errorf("set PATH for the tests: %w", err)
+	}
+	return dir, nil
 }
 
 // Check proves, for the test binary it runs in, that Run is in force: the home is one a run made, the XDG roots
@@ -127,5 +162,8 @@ func Check(t testing.TB) {
 		if got := os.Getenv(name); got != want {
 			t.Errorf("%s = %q, want %q: git could read the configuration of the machine or reach a remote with the credentials of whoever runs the tests", name, got, want)
 		}
+	}
+	if path, err := exec.LookPath("gentle-ai"); err != nil || !strings.HasPrefix(filepath.Base(filepath.Dir(path)), GentleAIPrefix) {
+		t.Errorf("gentle-ai resolves to %q (%v), want the one of the run, in a directory named %s*: the tests would depend on whether the machine has gentle-ai", path, err, GentleAIPrefix)
 	}
 }

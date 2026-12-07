@@ -145,7 +145,8 @@ doctor_fix_engine_binary() {
 #   FAIL  -> registry empty/whitespace-only or unreadable; go absent; an engine that
 #            ran and ended with a code it does not give for a report
 #   WARN  -> registry without a scoped block, or not checked (no engine to ask);
-#            gentle-ai absent; engine binary absent; fd/eza/bat absent
+#            engine binary absent; fd/eza/bat absent
+#   INFO  -> gentle-ai absent (it is optional)
 #   (a registry that is absent is PASS: a project that does not use the overlay is no problem)
 #   PASS  -> check satisfied
 
@@ -172,13 +173,13 @@ cmd_doctor() {
     fail=1
   fi
 
-  # (b) REQUIRED-with-context: gentle-ai on PATH. The overlay layers onto
-  #     gentle-ai; absence is a loud WARN, not a hard FAIL (overlay can still
-  #     install and run, but propagation/scoping may be inert).
-  if command -v gentle-ai >/dev/null 2>&1; then
+  # (b) OPTIONAL: gentle-ai on PATH (trysm-launch-6, -30). Nothing here needs it; only capture,
+  #     bootstrap and sync-check, which mirror it, do. Absence is information, not a problem:
+  #     INFO, never WARN or FAIL, so a machine without gentle-ai gets a clean report.
+  if gentle_ai_present; then
     echo "PASS  gentle-ai on PATH"
   else
-    echo "WARN  gentle-ai not found on PATH — the overlay layers onto gentle-ai; skill propagation/scoping may be inert until it is installed."
+    echo "INFO  gentle-ai not on PATH (optional): capture, bootstrap and sync-check need it, nothing else does."
   fi
 
   # (c) bat / rg / fd / sd / eza — the full set the persona rule mandates.

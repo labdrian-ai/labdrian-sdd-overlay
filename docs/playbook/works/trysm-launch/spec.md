@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a is merged (#803, v3.69.0). U4b is built on `feat/trysm-u4b` and awaits the owner's push, pull request and merge; next is U5, on a branch from fresh `origin/main` once U4b is merged.
+Status: accepted (trysm-launch-16). U4a (#803) and U4b (#804) are merged. U5 is built on `feat/trysm-u5` and awaits the owner's push, pull request and merge; next is U6, on a branch from fresh `origin/main` once U5 is merged.
 
 ## What and why
 
@@ -41,14 +41,19 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U3 | The brand in one place: `engine/brand/brand.go` and `bin/lib/brand.sh` hold the name, the env prefix, the data folder and the names installations already hold; `LABDRIAN_*` read as aliases of `TRYSM_*`, `TRYSM_*` first (trysm-launch-19, -20). | Tests: setting `LABDRIAN_OVERLAY_DIR` or `TRYSM_OVERLAY_DIR` gives the same value; `TestNoBrandLiteralOutsideTheBrandFiles` counts, on each run, the string literals of the engine's non-test Go files (import paths aside) and the non-comment lines of `bin/labdrian-overlay` and `bin/lib` that spell `labdrian` or `trysm` outside the two files, and finds none but the account name inside the gentle-ai snapshot path of `manifest_routes.sh`. | Done |
 | U4a | Rename, the engine and the shell: command `trysm` with `labdrian` as an alias, `~/.trysm` with the migration of `~/.labdrian-overlay`. | Tests: the migration moves the folder once and keeps its files; `labdrian <verb>` and `trysm <verb>` give the same output. | Done: `bin/trysm`, with `bin/labdrian-overlay` a link to it; the data and state directories move once and leave a link (`engine/homemigration`, `migrate-home`; trysm-launch-22), projects keep `.labdrian/` (trysm-launch-21). `go test ./homemigration` (moves once, keeps the files) and `./shelltest` (`TestLabdrianAndTrysmGiveTheSameOutput`, six invocations) pass |
 | U4b | Rename, the skills, agents, contracts, docs and README; the README is written for a stranger who installs the plugin; each modified Apache-2.0 skill says in its files that it was changed (trysm-launch-18). | A test counts, on each run, the tracked lines of what a stranger sees (trysm-launch-24: skills, agents, roles, instructions, output style, `README.md`, `docs/reference.md`, `docs/development.md`, the wiki pages, `bin/`, the engine's non-test code) that still spell `labdrian` once `labdrian-ai` and `labdrian-sdd-overlay` are removed, and finds none outside its list of aliases, former names and records, each with its reason. | Done: `engine/architecture_stranger_test.go` (`TestWhatAStrangerSeesSpellsNoFormerName`) counts every line of those files, finds none, and fails for an entry of its table of 23 former names that stays no line; `TestTheStrangerScanSeesALineAndAnEntry` shows it sees a line. `README.md` is 56 lines for who installs the plugin (trysm-launch-25), the reference moved to `docs/reference.md` and the clone, TUI and release cycle to `docs/development.md`. The output style is `output-styles/trysm.md`, and an uninstall removes the key under both names. 14 Apache-2.0 skill files say they were changed and `NOTICE` says where (trysm-launch-18); `author` is `labdrian-ai` (trysm-launch-26); 19 skills are approved again by `agent:claude` (`skills validate` counts 23 approved). The output style key and file move by themselves (trysm-launch-27, -28): `install-hooks` changes `"outputStyle": "labdrian"` to `"trysm"` once `trysm.md` is deployed and `apply` removes `labdrian.md` when it is a copy the product shipped (`TestApplyTargetClaudeRetiresTheStyleFileOfTheFormerName`). `go test -count=1 ./...` passes in `engine`, and in the other modules but `longterm-mem` (below). |
-| U5 | gentle-ai optional: `doctor` and the install stop requiring it; `capture` and `upstream` run only when it is present. | Tests with and without gentle-ai on PATH; `doctor` exits 0 without it. | Pending |
+| U5 | gentle-ai optional: `doctor` and the install stop requiring it; `capture` and `upstream` run only when it is present. | Tests with and without gentle-ai on PATH; `doctor` exits 0 without it. | Done: "present" is the `gentle-ai` executable on `PATH`, and the verbs that need it are `capture`, `bootstrap` and `sync-check` (trysm-launch-30). Without it `capture` and `bootstrap` stop with exit 1 and a message before they write anything, `sync-check` says it does not apply and exits 0, `doctor` prints `INFO` and exits 0, and `install-hooks` no longer warns. `engine/shelltest/gentle_ai_optional_test.go` runs each of them with a PATH that has no gentle-ai and with a stub that is one (a gentle-ai installed on the machine changes nothing); four of its tests fail on the code before U5. The review and its fix round are in "Left open by the review of U5" (one warning accepted, trysm-launch-31). The first CI run of the pull request failed in `engine/installer` (30 tests) and `tui/internal/adapters/overlaycli` (7): the owner's machine has gentle-ai on `PATH` and CI has none, so the older tests of `capture`, `bootstrap` and `sync-check` stopped at the new gate, and the local run of `engine` had passed only because of the real gentle-ai. `Enter` of `engine/testhome` and of `tui/internal/testhome` now puts a gentle-ai of the run first on `PATH`, and `Check` requires it, so no test of those modules depends on whether the machine has one; a test that needs it absent builds its own `PATH`, as `engine/shelltest` does. `go test -count=1 ./...` passes in `engine` (78 packages) and `go test -count=1 -tags backend ./...` in `tui`, each with a `PATH` that has no gentle-ai and with the machine's |
 | U6 | The plugin package and marketplace: `plugin.json` (with the `playbook@playbook` dependency), `marketplace.json`, the hooks through `${CLAUDE_PLUGIN_DATA}`, the shipped skills, agents and output style. | `claude plugin validate` passes in CI. | Pending |
 | U7 | Binaries: `release.yml` builds the engine for the four targets with checksums, attaches them to the release, and writes the version into `plugin.json`; the session-start hook downloads and verifies the binary. Release v4.0.0 is cut by the merge of the rename. | A release on a test tag carries the four binaries; the hook on a clean folder downloads the right one and refuses a wrong checksum. | Pending |
 | U8 | Migration of an existing labdrian installation: the old hooks and settings are removed, the plugin is installed, the data is kept. | On a copy of the owner's installation (`CLAUDE_CONFIG_DIR` and `~/.labdrian-overlay` copied), the migration leaves the plugin active, no old hook, and the same data. | Pending |
 | U9 | The acceptance script of the check above, run in CI on Linux and by hand on macOS. | The script passes on both. | Pending |
 | U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Pending |
 
-## What U5 to U8 have to handle
+## What U6 to U8 have to handle
+
+Left open by U5:
+
+- `sync-check` without gentle-ai prints one line and no `VERDICT` line, and the verdicts that do not depend on gentle-ai go with it (`OVERLAY_NOT_DEPLOYED`, `REPO_BEHIND_ORIGIN`, `DIGEST_MATCH`), because the decision was to skip the whole report (trysm-launch-30). The TUI reads those lines and is out of the launch (trysm-launch-11), so it shows no sync state on a machine without gentle-ai; the plugin does not use `sync-check`.
+- `apply` still merges the branch `upstream` into `main` with or without gentle-ai; the plugin (U6) is what replaces that path.
 
 Left open by U4b:
 
@@ -80,6 +85,24 @@ Suggestions:
 - The alias test compares outputs after replacing the literal home only (`33f37fce2245-2` F3).
 
 Delivery: one branch `feat/trysm-<unit>` from a freshly merged `main` per unit, one pull request each, merged before the next (trysm-launch-15).
+
+## Left open by the review of U5
+
+Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. The commit that declares a risk is the code of U5 (`2376a5eed080`, Risk 3), and its fix round is `2ea4680f7a0f`; the other commits declare `Risk: none`.
+
+Fixed: `sync-check --target bogus` exited 0 with no gentle-ai, because the check for gentle-ai came before the check of the target (`2376a5eed080-3` F1, `2376a5eed080-2` F2); the target is resolved first, and `TestSyncCheckStillRefusesAnUnknownTargetWithoutGentleAI` and `TestSyncCheckDoesNotApplyToEachValidTargetWithoutGentleAI` pin it. The fix round found two warnings that were not findings (`2ea4680f7a0f-2` F1, F2): they asked whether `resolve_targets` fails on the default target or has effects, and it does neither (it reads only the list of targets; `sync-check`, with `--target claude` and with `--target all`, ends 0 with nothing on stderr).
+
+Warning not fixed, accepted by the owner (trysm-launch-31):
+
+- `2376a5eed080-2` F1: without gentle-ai `sync-check` prints one line and no report, so the verdicts that do not depend on gentle-ai are not printed, and `--fetch` and `--check-origin` do nothing (see "What U6 to U8 have to handle").
+
+Suggestions:
+
+- No test shows that `bootstrap` still runs with gentle-ai on `PATH`; only `capture` is run past the check (`2376a5eed080-2` F3).
+- `TestInstallHooksSaysNothingAboutGentleAI` does not skip without go, and searches the whole output for the word (`2376a5eed080-2` F4, `2376a5eed080-3` F2).
+- `pathWithoutGentleAI` keeps an empty or relative `PATH` entry that holds gentle-ai as it is, and builds a link for each file of a large directory on every call (`2376a5eed080-2` F5).
+- `trysm doctor` prints a fourth word, `INFO`; no consumer of its lines was found in `tui`, `tools`, `telemetry` or `longterm-mem` (`2376a5eed080-2` F6).
+- The usage text of `doctor` says `INFO` for an absent gentle-ai and not `PASS` for a present one, as `docs/reference.md` does (`2376a5eed080-3` F3).
 
 ## Left open by the review of U4b
 

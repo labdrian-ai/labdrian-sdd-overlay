@@ -24,7 +24,6 @@
 
 cmd_install_hooks() {
   command -v go >/dev/null 2>&1 || die "go is not installed; required to build the engine"
-  command -v gentle-ai >/dev/null 2>&1 || warn "gentle-ai not found on PATH — the overlay layers onto gentle-ai; hooks will install but skill propagation/scoping may be inert until gentle-ai is installed. Run '$BRAND_NAME doctor' for a full preflight."
   [[ -d "$ENGINE_SRC" ]] || die "engine source not found at $ENGINE_SRC"
 
   info "Building engine binary..."

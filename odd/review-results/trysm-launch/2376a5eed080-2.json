@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "60caaa36df1b2b327144caf962a320663075b7c1",
+    "head": "2376a5eed080598a3d30a0495f77cefd5a01641f",
+    "diff_sha256": "91e4419e3dfc7a22cfba735f0547e8b837492f78af516f23b9f29667c69a67fa",
+    "paths": [
+      "bin/lib/bootstrap.sh",
+      "bin/lib/capture.sh",
+      "bin/lib/common.sh",
+      "bin/lib/doctor.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/sync_check.sh",
+      "bin/lib/usage.sh",
+      "docs/development.md",
+      "docs/reference.md",
+      "engine/shelltest/gentle_ai_optional_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "60caaa36df1b2b327144caf962a320663075b7c1",
+      "head": "2376a5eed080598a3d30a0495f77cefd5a01641f",
+      "diff_sha256": "91e4419e3dfc7a22cfba735f0547e8b837492f78af516f23b9f29667c69a67fa"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/bootstrap.sh",
+        "bin/lib/capture.sh",
+        "bin/lib/common.sh",
+        "bin/lib/doctor.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/sync_check.sh",
+        "bin/lib/usage.sh",
+        "docs/development.md",
+        "docs/reference.md",
+        "engine/shelltest/gentle_ai_optional_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/sync_check.sh:33-38",
+        "claim": "Without gentle-ai, sync-check returns 0 right after argument parsing. It drops the parts of the report that do not depend on gentle-ai: REPO_BEHIND_ORIGIN and REPO_BEHIND_RELEASE compare the repository with its own origin and release tags. It also accepts --fetch and --check-origin and then does nothing with them. The stdout line says only that the gentle-ai sync does not apply, not that the requested origin check or fetch was skipped. A user or TUI without gentle-ai therefore loses the signal that trysm itself is behind its release. Decision 30 accepts sync-check not applying, so this is not CRITICAL, but the option is ignored with no notice.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/sync_check.sh:35-37",
+          "bin/lib/usage.sh:76-77"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/sync_check.sh:35-38",
+        "claim": "The early return comes after the option loop but before any later validation of option values, such as an unknown --target name, if that validation happens after the loop. In that case `sync-check --target bogus` with no gentle-ai on PATH now exits 0 instead of reporting the bad target. The diff does not show where the target value is validated, so this cannot be confirmed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/sync_check.sh:30-37"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/gentle_ai_optional_test.go:138-154",
+        "claim": "The comment says both mirror verbs get past the check when gentle-ai is on PATH, but only capture is exercised. No test shows that bootstrap still runs on a machine that has gentle-ai, which is the owner's machine. A wrong condition in the bootstrap guard would go unnoticed.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/gentle_ai_optional_test.go:138",
+          "engine/shelltest/gentle_ai_optional_test.go:140-154",
+          "bin/lib/bootstrap.sh:37"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/gentle_ai_optional_test.go:209-222",
+        "claim": "TestInstallHooksSaysNothingAboutGentleAI does not call requireGo. cmd_install_hooks dies on a missing go before the place where the gentle-ai warning used to be. On a machine without go the test passes without testing anything. The test also relies on ENGINE_SRC being derived from OVERLAY_DIR; otherwise it would go on to build the engine.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/gentle_ai_optional_test.go:209-221",
+          "bin/lib/hooks.sh:26-27"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/gentle_ai_optional_test.go:24-42",
+        "claim": "pathWithoutGentleAI keeps an empty or relative PATH entry when it holds gentle-ai, because os.Stat resolves the entry against the test's working directory. Symlinks built from a relative directory are relative to the farm directory and are left dangling. On machines with such PATH entries, tools in that directory disappear or the check is wrong. Every call also builds one symlink per entry of a large directory such as /usr/bin.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/gentle_ai_optional_test.go:25",
+          "engine/shelltest/gentle_ai_optional_test.go:38"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/doctor.sh:182",
+        "claim": "Doctor now emits a fourth status prefix, INFO. Any consumer that parses doctor lines and expects only PASS, WARN or FAIL may misread or drop the gentle-ai row. No such consumer is visible in the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/doctor.sh:182"
+        ]
+      }
+    ],
+    "evidence": [
+      "common.sh:91-97 adds gentle_ai_present (command -v gentle-ai) and require_gentle_ai, which dies with exit 1 and names the verb.",
+      "capture.sh:12 and bootstrap.sh:37 call require_gentle_ai first, before cd, argument parsing or any write; the test at gentle_ai_optional_test.go:111-136 checks exit 1, the message, empty stdout and that no overlay directory was created.",
+      "sync_check.sh:35-38 returns 0 after the argument loop, so --bogus is still refused, as the test at 178-189 checks.",
+      "doctor.sh:179-183 prints PASS or INFO for gentle-ai and does not set fail; the tests at 72-109 cover both cases.",
+      "hooks.sh removes the gentle-ai warning; the test at 209-222 checks for it only when go is on PATH.",
+      "The 'absent' tests strip gentle-ai from PATH with a symlink farm and the 'present' tests put a stub in front, so the test machine's own gentle-ai does not leak into the runs, except for the relative-PATH edge in F5.",
+      "usage.sh, reference.md and development.md describe exit 1 for capture and bootstrap, 'does not apply' with exit 0 for sync-check, and INFO for doctor, which matches the code."
+    ]
+  }
+}

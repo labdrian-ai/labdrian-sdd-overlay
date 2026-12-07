@@ -29,6 +29,7 @@ func scrub(t *testing.T) {
 	for _, name := range append(append([]string{"HOME", "GIT_ALLOW_PROTOCOL", "GIT_CONFIG_NOSYSTEM"}, xdgRoots...), overridden...) {
 		t.Setenv(name, "kept-by-the-test")
 	}
+	t.Setenv("PATH", os.Getenv("PATH")) // Enter puts a directory in front of it: the test puts it back
 }
 
 // enter runs Enter in a scrubbed environment and removes the home when the test ends.
@@ -101,6 +102,44 @@ func TestEnter_PinsGitToLocalFilesAndNoSystemConfiguration(t *testing.T) {
 	}
 	if got := os.Getenv("GIT_CONFIG_NOSYSTEM"); got != "1" {
 		t.Errorf("GIT_CONFIG_NOSYSTEM = %q, want 1", got)
+	}
+}
+
+// The verbs that mirror gentle-ai stop without it (trysm-launch-30), and CI has none while a developer machine
+// may have the real one. The run therefore puts a gentle-ai of its own first on PATH, ahead of any the machine
+// has, and takes it away with the home.
+func TestEnter_PutsAGentleAIOfTheRunFirstOnThePath(t *testing.T) {
+	machine := t.TempDir()
+	if err := os.WriteFile(filepath.Join(machine, "gentle-ai"), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	before := machine + string(os.PathListSeparator) + os.Getenv("PATH")
+	scrub(t)
+	t.Setenv("PATH", before)
+	cleanup, err := Enter()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	path, err := exec.LookPath("gentle-ai")
+	if err != nil {
+		t.Fatalf("no gentle-ai on PATH after Enter: %v", err)
+	}
+	dir := filepath.Dir(path)
+	if !strings.HasPrefix(filepath.Base(dir), GentleAIPrefix) {
+		t.Errorf("gentle-ai = %q, want one in a directory named %s*, ahead of the machine's", path, GentleAIPrefix)
+	}
+	if out, err := exec.Command(path).CombinedOutput(); err != nil {
+		t.Errorf("the gentle-ai of the run did not end 0: %v\n%s", err, out)
+	}
+	if got := os.Getenv("PATH"); !strings.HasSuffix(got, string(os.PathListSeparator)+before) {
+		t.Errorf("PATH = %q, want the gentle-ai directory in front of %q", got, before)
+	}
+
+	cleanup()
+
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Errorf("the gentle-ai directory %s is still there after the cleanup (%v)", dir, err)
 	}
 }
 
@@ -227,6 +266,14 @@ func TestCheck_ComplainsOfEachWayTheRunIsNotInForce(t *testing.T) {
 		{"an exported overlay directory", func(t *testing.T) { t.Setenv("OVERLAY_DIR", "/x/overlay") }, "OVERLAY_DIR is set"},
 		{"an exported global git configuration", func(t *testing.T) { t.Setenv("GIT_CONFIG_GLOBAL", "/x/gitconfig") }, "GIT_CONFIG_GLOBAL is set"},
 		{"git free to read the system configuration", func(t *testing.T) { t.Setenv("GIT_CONFIG_NOSYSTEM", "0") }, "GIT_CONFIG_NOSYSTEM = "},
+		{"a gentle-ai of the machine ahead of the one of the run", func(t *testing.T) {
+			machine := t.TempDir()
+			if err := os.WriteFile(filepath.Join(machine, "gentle-ai"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("PATH", machine+string(os.PathListSeparator)+os.Getenv("PATH"))
+		}, "gentle-ai resolves to "},
+		{"no gentle-ai on PATH", func(t *testing.T) { t.Setenv("PATH", t.TempDir()) }, "gentle-ai resolves to "},
 		{"git free to reach any transport", func(t *testing.T) { t.Setenv("GIT_ALLOW_PROTOCOL", "ssh:https") }, "GIT_ALLOW_PROTOCOL = "},
 	}
 	for _, tc := range tests {
