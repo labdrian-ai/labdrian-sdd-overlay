@@ -52,8 +52,10 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 
 Left open by U8:
 
-- The owner's own installation is not migrated yet: run `trysm migrate-to-plugin` from the merged checkout, in a shell without `CLAUDE_CONFIG_DIR` for `~/.claude`.
-- `~/.claude-instances/playbook` selects the style `labdrian` through a link to `~/.claude/output-styles/labdrian.md`, which the migration of `~/.claude` removes, so a session there then loads no style until its key is changed or the command is run with `CLAUDE_CONFIG_DIR` set to it.
+- The owner's `~/.claude` was migrated on 2026-12-07, after v4.1.0 ("Migrar, con estilo (Recomendado)"): `trysm@trysm` 4.1.0 and `playbook@playbook` enabled, 60 copies removed, `doctor` OK, no data file changed besides `state.json` and the sync log. Not verified there: the first session of the plugin, which downloads the engine. A copy of the former engine and style, which the command does not back up, is in `~/.trysm/backups/pre-migration-manual-20261207T232134Z/`.
+- `~/.claude-instances/playbook` was not migrated; its `output-styles/labdrian.md`, a link into `~/.claude` before, is now a file of its own.
+- `status` reports `trysm-plugin` as missing there: the skill is newer than the last `apply` (v3.65.0).
+- The codegraph hook there reads `exec codegraph prompt-hook`, which `install-hooks` does not wrap and `status-hooks` calls no codegraph entry; the migration left it as it was.
 - Files that earlier versions deployed and the manifest no longer lists stay: the retired agents `classifier`, `delivery`, `foreman`, `polisher`, `prototyper` and `shaper`, retired skills, and loose reference files.
 - `engine runtime status --target claude` still asks `settings.json` for every hook, so it does not count those the plugin runs.
 
