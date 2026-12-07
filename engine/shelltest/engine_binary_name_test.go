@@ -114,3 +114,79 @@ func TestInstallHooksMovesTheHooksOfTheFormerEngineToTheNewOne(t *testing.T) {
 		t.Errorf("the review stop-hook runs the new path %d times, want 1:\n%s", n, after)
 	}
 }
+
+// withoutGo is env on a machine whose PATH holds no go.
+func withoutGo(t *testing.T, env []string) []string {
+	t.Helper()
+	return append(env, "PATH="+pathWithoutProgram(t, pathWithoutGentleAI(t), "go"))
+}
+
+// Where the new engine cannot be built, a machine from before the rename keeps working with the one it has,
+// as it did before: a forward, a reading of the hooks, and their removal.
+func TestWithoutGoTheFormerEngineStillServes(t *testing.T) {
+	script := overlayScript(t)
+	for _, args := range [][]string{{"skills", "list"}, {"status-hooks"}, {"uninstall-hooks"}} {
+		t.Run(args[0], func(t *testing.T) {
+			env, _, former, current := machineWithTheFormerEngine(t)
+			env = withoutGo(t, env)
+
+			got := overlaytest.Run(t, script, env, "", args...)
+
+			if got.Exit != 0 || !strings.Contains(got.Stdout, "the former engine") {
+				t.Fatalf("%v: exit = %d, want 0 with the former engine run\nstdout: %s\nstderr: %s", args, got.Exit, got.Stdout, got.Stderr)
+			}
+			if !strings.Contains(got.Stderr, former) {
+				t.Errorf("stderr does not say which engine ran:\n%s", got.Stderr)
+			}
+			if _, err := os.Lstat(current); !os.IsNotExist(err) {
+				t.Errorf("something appeared at %s: %v", current, err)
+			}
+		})
+	}
+}
+
+// The first build on such a machine says that the hooks still name the former path; later ones do not.
+func TestTheLinkOverTheFormerEngineIsAnnouncedOnce(t *testing.T) {
+	script := overlayScript(t)
+	requireGo(t)
+	env, _, former, current := machineWithTheFormerEngine(t)
+
+	first := overlaytest.Run(t, script, env, "", "skills", "lint", "--rules")
+	if first.Exit != 0 || !strings.Contains(first.Stderr, "install-hooks") {
+		t.Fatalf("first run: exit = %d, stderr does not name install-hooks:\n%s", first.Exit, first.Stderr)
+	}
+	requireLinkTo(t, former, current)
+
+	if err := os.Remove(current); err != nil {
+		t.Fatal(err)
+	}
+	second := overlaytest.Run(t, script, env, "", "install-hooks")
+	if second.Exit != 0 || strings.Contains(second.Stderr, "now a link") {
+		t.Errorf("second build: exit = %d, announced again:\n%s", second.Exit, second.Stderr)
+	}
+}
+
+// With the new engine built and the settings not yet rewritten, the report below finds no hook: say why.
+func TestStatusHooksSaysThatTheSettingsStillNameTheFormerPath(t *testing.T) {
+	script := overlayScript(t)
+	env, home, former, current := machineWithTheFormerEngine(t)
+	if err := os.WriteFile(current, []byte("#!/bin/sh\necho report\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	settings := filepath.Join(home, ".claude", "settings.json")
+	if err := os.WriteFile(settings, []byte(`{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"`+former+` review stop-hook"}]}]}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	got := overlaytest.Run(t, script, env, "", "status-hooks")
+
+	if !strings.Contains(got.Stderr, "former path") || !strings.Contains(got.Stderr, "install-hooks") {
+		t.Errorf("no remedy on stderr:\n%s", got.Stderr)
+	}
+	if err := os.WriteFile(settings, []byte(`{"hooks":{}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := overlaytest.Run(t, script, env, "", "status-hooks"); strings.Contains(got.Stderr, "former path") {
+		t.Errorf("warned with nothing to move:\n%s", got.Stderr)
+	}
+}

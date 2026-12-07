@@ -109,10 +109,14 @@ func Files(repoRoot string) ([]File, error) {
 			if err != nil {
 				return err
 			}
+			info, err := entry.Info()
+			if err != nil {
+				return err
+			}
 			if path.Base(inRepo) == "SKILL.md" && namesAnAgent.Match(content) {
 				content = append(content, agentNames()...)
 			}
-			files = append(files, File{Path: inRepo, Content: content})
+			files = append(files, File{Path: inRepo, Content: content, Executable: info.Mode()&0o111 != 0})
 			return nil
 		})
 	}
@@ -215,10 +219,14 @@ func Generate(repoRoot string) error {
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 			return fmt.Errorf("plugin: %w", err)
 		}
+		// What stands there goes first, so that a link is replaced and never written through.
+		if err := os.Remove(target); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("plugin: %w", err)
+		}
 		if err := os.WriteFile(target, f.Content, mode); err != nil {
 			return fmt.Errorf("plugin: %w", err)
 		}
-		// WriteFile keeps the mode of a file that exists.
+		// WriteFile creates with the mode less the umask.
 		if err := os.Chmod(target, mode); err != nil {
 			return fmt.Errorf("plugin: %w", err)
 		}

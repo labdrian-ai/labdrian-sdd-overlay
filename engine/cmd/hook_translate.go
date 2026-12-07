@@ -133,7 +133,10 @@ func agentGateAnswer(raw []byte, cfg gate.Config, instructions func(inputDir str
 // the product's own agents (trysm:builder). An agent under another prefix is another plugin's and keeps it.
 // What is sent back to Claude Code still names the agent as it was launched.
 func agentRole(subagentType string) string {
-	return strings.TrimPrefix(subagentType, brand.Name+":")
+	if role, ours := strings.CutPrefix(subagentType, brand.Name+":"); ours && role != "" {
+		return role
+	}
+	return subagentType
 }
 
 // rewrittenAgentCall is the answer that carries the call of raw with the prompt the gate gives it,

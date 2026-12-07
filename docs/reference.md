@@ -93,6 +93,8 @@ overlay uninstall-hooks
 overlay status-hooks
     Check overlay installation health: binary present, hooks wired, contracts readable.
     If the engine binary is missing, exits non-zero and directs users to run `overlay install-hooks`.
+    On a machine that holds the engine only under its former name (gentle-ai-overlay) it runs that one,
+    and when settings.json still names the former path beside the new engine it says so on stderr.
     Exits 0 if all OK, 1 if any check fails, 2 for warnings alone. Safe to run at any time.
     The review stop-hook is checked like the families added after the first two: a missing or
     drifted entry is a warning, with the install-hooks remedy and a note to restart Claude Code.

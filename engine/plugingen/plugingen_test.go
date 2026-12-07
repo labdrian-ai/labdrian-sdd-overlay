@@ -259,3 +259,41 @@ func TestThePluginCommandSaysTheEngineIsMissing(t *testing.T) {
 		t.Errorf("with no engine = %q, %v, want a failure that says where it is looked for and what to do", out, err)
 	}
 }
+
+func TestAScriptOfAShippedSkillStaysAProgram(t *testing.T) {
+	root, plugin := repoWithAPlugin(t)
+	const script = "skills/security-audit/validate-findings.cjs"
+	if err := os.Chmod(filepath.Join(root, filepath.FromSlash(script)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := plugingen.Generate(root); err != nil {
+		t.Fatal(err)
+	}
+
+	info, err := os.Stat(filepath.Join(plugin, filepath.FromSlash(script)))
+	if err != nil || info.Mode()&0o111 == 0 {
+		t.Errorf("%s is not a program in the plugin: %v, %v", script, info, err)
+	}
+}
+
+func TestGenerateNeverWritesThroughALinkInThePluginFolder(t *testing.T) {
+	root, plugin := repoWithAPlugin(t)
+	outside := filepath.Join(t.TempDir(), "mine")
+	write(t, outside, "not the generator's")
+	planted := filepath.Join(plugin, "NOTICE")
+	if err := os.Symlink(outside, planted); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := plugingen.Generate(root); err != nil {
+		t.Fatal(err)
+	}
+
+	if data, err := os.ReadFile(outside); err != nil || string(data) != "not the generator's" {
+		t.Errorf("the target of the link was written: %q, %v", data, err)
+	}
+	if info, err := os.Lstat(planted); err != nil || !info.Mode().IsRegular() {
+		t.Errorf("the link was not replaced by the file: %v, %v", info, err)
+	}
+}

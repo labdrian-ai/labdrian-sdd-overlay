@@ -97,3 +97,24 @@ func TestAnotherBinaryHasNoFormerName(t *testing.T) {
 		t.Errorf("entries of another binary were removed:\n%s", text)
 	}
 }
+
+// The former path is the path as it was written, with the name changed: an install given a path that is
+// not in its shortest form wrote it so.
+func TestTheFormerPathKeepsTheSpellingOfTheHookCommand(t *testing.T) {
+	const dir = "/home/someone//.claude/./bin/"
+	doc, err := Parse([]byte(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.Merge(dir + brand.LegacyEngineBinaryName); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := doc.Merge(dir + brand.EngineBinaryName); err != nil {
+		t.Fatal(err)
+	}
+
+	if text := commandsIn(t, doc); strings.Contains(text, brand.LegacyEngineBinaryName) {
+		t.Errorf("an entry still runs the former binary:\n%s", text)
+	}
+}

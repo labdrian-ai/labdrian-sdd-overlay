@@ -183,13 +183,15 @@ func removeHooks(root map[string]interface{}, hookCommand string) bool {
 }
 
 // formerHookCommand is the path an earlier install wrote for the binary at hookCommand: the file of
-// the former name beside it (brand.LegacyEngineBinaryName). A path that does not name the binary by
-// its current name has none, and neither has the empty string.
+// the former name beside it (brand.LegacyEngineBinaryName), the rest spelled as hookCommand spells it,
+// because the entries are matched by their text. A path that does not name the binary by its current
+// name has none, and neither has the empty string.
 func formerHookCommand(hookCommand string) string {
-	if path.Base(hookCommand) != brand.EngineBinaryName {
+	dir, name := path.Split(hookCommand)
+	if name != brand.EngineBinaryName {
 		return ""
 	}
-	return path.Join(path.Dir(hookCommand), brand.LegacyEngineBinaryName)
+	return dir + brand.LegacyEngineBinaryName
 }
 
 // removeEntries takes out of hooks every entry removable says is ours for the binary at

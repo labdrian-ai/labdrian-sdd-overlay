@@ -39,3 +39,10 @@ func TestGateTaskGivesThePluginsAgentTheContractOfItsRoleAndKeepsItsName(t *test
 		t.Errorf("another plugin's agent got our contract:\n%s", foreign)
 	}
 }
+
+// The prefix alone names no agent, so it is not read as the call that names none.
+func TestThePluginPrefixAloneIsNotARole(t *testing.T) {
+	if got := agentRole(brand.Name + ":"); got != brand.Name+":" {
+		t.Errorf("agentRole(%q) = %q, want it unchanged", brand.Name+":", got)
+	}
+}
