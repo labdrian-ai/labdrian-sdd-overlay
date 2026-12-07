@@ -16,16 +16,14 @@ PLUGIN_MARKETPLACES=(
 )
 
 # install_plugin SETTINGS installs the plugin into the Claude Code home of SETTINGS with the claude CLI,
-# which reads CLAUDE_CONFIG_DIR as this script does. A marketplace the home already declares is kept
-# as it is, whatever its source. It ends the run when SETTINGS does not enable the plugin afterwards.
+# which reads CLAUDE_CONFIG_DIR as this script does. It asks even when SETTINGS enables the plugin
+# already, which does not say that it is installed; the CLI does nothing for one that is. A marketplace
+# the home already declares is kept as it is, whatever its source. It ends the run when SETTINGS does
+# not enable the plugin afterwards.
 install_plugin() {
   local settings="$1" rc=0
   "$ENGINE_BINARY" plugin-enabled --settings "$settings" || rc=$?
-  if [[ "$rc" -eq 0 ]]; then
-    info "The plugin $PLUGIN_ID is already enabled"
-    return 0
-  fi
-  [[ "$rc" -eq 1 ]] || die "cannot tell whether $settings enables the plugin; nothing was changed"
+  [[ "$rc" -le 1 ]] || die "cannot tell whether $settings enables the plugin; nothing was changed"
 
   command -v claude >/dev/null 2>&1 || die "claude is not on PATH, and the plugin is installed with it; nothing was changed"
   local known entry name source
@@ -39,13 +37,17 @@ install_plugin() {
   plugin_enabled "$settings" || die "$settings does not enable $PLUGIN_ID after the install; nothing was removed"
 }
 
-# shipped_copy FILE REPO_REL is true when FILE holds what some commit of this checkout holds at REPO_REL:
-# a copy an apply deployed, at this version or an earlier one. A file that was edited, or is not ours,
-# matches no commit.
+# shipped_copy FILE REPO_REL is true when FILE holds what REPO_REL holds in some commit of main, which
+# is what apply deploys, or of the checked-out one: a copy of this version or an earlier one. A file that
+# was edited, or is not ours, matches none; a stash and a branch that was not merged do not count.
 shipped_copy() {
-  local blob history
+  local blob history ref
+  local -a refs=(HEAD)
+  for ref in refs/heads/main refs/remotes/origin/main; do
+    git -C "$OVERLAY_DIR" rev-parse --verify --quiet "$ref" >/dev/null && refs+=("$ref")
+  done
   blob="$(git -C "$OVERLAY_DIR" hash-object --no-filters -- "$1")" || return 1
-  history="$(git -C "$OVERLAY_DIR" log --all -m --no-renames --format= --raw --no-abbrev -- "$2")" || return 1
+  history="$(git -C "$OVERLAY_DIR" log "${refs[@]}" -m --no-renames --format= --raw --no-abbrev -- "$2")" || return 1
   grep -qF -- " $blob " <<<"$history"
 }
 
@@ -59,6 +61,9 @@ reached_through_a_link() {
   done
   return 1
 }
+
+# How many copies the last remove_deployed_copies took out.
+REMOVED_COPIES=0
 
 # remove_deployed_copies HOME BACKUP removes from the Claude Code home the files the plugin carries that
 # are copies this product shipped, after copying each into BACKUP, and the directories that leaves empty.
@@ -83,6 +88,7 @@ remove_deployed_copies() {
     done
   done < <(manifest_routes_rows)
 
+  REMOVED_COPIES="$removed"
   echo "  removed $removed deployed copies of what the plugin carries"
   if [[ "${#kept[@]}" -gt 0 ]]; then
     echo "  kept ${#kept[@]} files that are not a copy this product shipped (edited, or a link); the plugin has its own:"
@@ -90,14 +96,15 @@ remove_deployed_copies() {
   fi
 }
 
-# record_what_is_deployed writes the digest of what the claude target holds now into the state of the
-# last apply, so status and doctor do not report the removed copies as drift.
-record_what_is_deployed() {
-  local recorded version
+# version_in_sync prints the version of the last apply when the claude target holds what that apply
+# recorded, and nothing otherwise.
+version_in_sync() {
+  local recorded version digest
   recorded="$(state_read_target claude)"
   [[ "$recorded" != "NEVER_DEPLOYED" ]] || return 0
-  IFS=$'\t' read -r version _ <<<"$recorded"
-  state_write_target claude "$version" "$(compute_target_digest claude live)"
+  IFS=$'\t' read -r version digest _ <<<"$recorded"
+  [[ "$digest" == "$(compute_target_digest claude live)" ]] || return 0
+  printf '%s' "$version"
 }
 
 cmd_migrate_to_plugin() {
@@ -120,6 +127,11 @@ cmd_migrate_to_plugin() {
   backup="$(mktemp -d "$backups_dir/$(date -u +%Y%m%dT%H%M%SZ).XXXXXX")"
   [[ ! -f "$settings" ]] || cp -p -- "$settings" "$backup/settings.json"
 
+  # The state of the last apply is that of the default home. It is rewritten, without the removed copies,
+  # only when the home holds what it says: otherwise status goes on reporting the drift.
+  local synced=""
+  [[ "$home" != "$HOME/.claude" ]] || synced="$(version_in_sync)"
+
   install_plugin "$settings"
 
   "$ENGINE_BINARY" merge-settings --settings "$settings" --hook-command "$ENGINE_BINARY" \
@@ -141,12 +153,18 @@ cmd_migrate_to_plugin() {
     echo "  removed the engine under its former name, $former"
   fi
 
-  # The state of the last apply is that of the default home; another home has none.
-  [[ "$home" != "$HOME/.claude" ]] || record_what_is_deployed
+  [[ -z "$synced" ]] || state_write_target claude "$synced" "$(compute_target_digest claude live)"
+
+  local kept_backup="$backup (settings.json as it was, and every removed file)"
+  if [[ "$REMOVED_COPIES" -eq 0 && -f "$backup/settings.json" ]] && cmp -s -- "$backup/settings.json" "$settings"; then
+    rm -- "$backup/settings.json"
+    rmdir -- "$backup"
+    kept_backup="none: nothing changed"
+  fi
 
   echo ""
   echo "migrate-to-plugin complete."
-  echo "  backup: $backup (settings.json as it was, and every removed file)"
+  echo "  backup: $kept_backup"
   echo "  kept  : the skills and agents the plugin does not carry, the owner rules, longterm-mem and the data"
   echo "  note  : only $home was migrated; for another Claude Code home, run it with CLAUDE_CONFIG_DIR set"
   echo "Restart Claude Code to load the plugin."

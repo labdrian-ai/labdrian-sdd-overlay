@@ -76,6 +76,10 @@ func newInstallation(t *testing.T) installation {
 	overlaytest.Git(t, overlay, env, "commit", "-am", "builder: second version")
 
 	write(t, i.path("skills/test-first/SKILL.md"), "test first, as its owner wrote it\n")
+	overlaytest.Git(t, overlay, env, "checkout", "-b", "work-in-progress")
+	write(t, filepath.Join(overlay, "skills", "test-first", "SKILL.md"), "test first, as its owner wrote it\n")
+	overlaytest.Git(t, overlay, env, "commit", "-am", "test-first: a draft")
+	overlaytest.Git(t, overlay, env, "checkout", "main")
 	i.linked = t.TempDir()
 	write(t, filepath.Join(i.linked, "SKILL.md"), "sweeper\n")
 	if err := os.RemoveAll(i.path("skills/sweeper")); err != nil {
@@ -199,7 +203,7 @@ func TestMigrateToPluginLeavesThePluginAndWhatItDoesNotCarry(t *testing.T) {
 	}
 
 	status := i.run(t, nil, "status", "--target", "claude")
-	if status.Exit != 0 || !strings.Contains(status.Stdout, "version: in sync") || strings.Contains(status.Stdout, "role-chain") && strings.Contains(status.Stdout, "MISSING in target") {
+	if status.Exit != 0 || strings.Contains(status.Stdout, "MISSING in target") {
 		t.Errorf("status after the migration (exit %d):\n%s%s", status.Exit, status.Stdout, status.Stderr)
 	}
 
@@ -213,15 +217,59 @@ func TestMigrateToPluginLeavesThePluginAndWhatItDoesNotCarry(t *testing.T) {
 		}
 	}
 
-	if err := os.Remove(i.record); err != nil {
-		t.Fatal(err)
-	}
 	again := i.run(t, nil, "migrate-to-plugin")
 	if again.Exit != 0 || !strings.Contains(again.Stdout, "removed 0 deployed copies") {
 		t.Errorf("a second run (exit %d):\n%s%s", again.Exit, again.Stdout, again.Stderr)
 	}
-	if exists(i.record) {
-		t.Errorf("a second run called claude: %s", read(t, i.record))
+	// backupOf fails on a second backup: a run that changes nothing keeps none.
+	backupOf(t, i.home, "settings.json")
+}
+
+// A settings.json can enable a plugin that is not installed (copied from another machine, a lost cache), so
+// the install is asked for again, and nothing is removed unless it succeeds.
+func TestMigrateToPluginInstallsEvenWhenTheSettingsAlreadyEnableThePlugin(t *testing.T) {
+	i := newInstallation(t)
+	write(t, i.path("settings.json"), `{"enabledPlugins":{"`+brand.Name+"@"+brand.Name+`":true}}`)
+
+	got := i.run(t, []string{"CLAUDE_FAILS=1"}, "migrate-to-plugin")
+
+	if got.Exit == 0 || !exists(i.path("agents/builder.md")) {
+		t.Errorf("exit = %d, builder there = %v, want a failure that removes nothing\n%s%s",
+			got.Exit, exists(i.path("agents/builder.md")), got.Stdout, got.Stderr)
+	}
+}
+
+func TestMigrateToPluginRecordsAnInstallationThatWasInSync(t *testing.T) {
+	i := newInstallation(t)
+	// As apply left it.
+	write(t, i.path("skills/test-first/SKILL.md"), "test first\n")
+
+	if got := i.run(t, nil, "migrate-to-plugin"); got.Exit != 0 {
+		t.Fatalf("migrate-to-plugin: %s%s", got.Stdout, got.Stderr)
+	}
+	if status := i.run(t, nil, "status", "--target", "claude"); !strings.Contains(status.Stdout, "version: in sync") {
+		t.Errorf("the removed copies are reported as drift:\n%s", status.Stdout)
+	}
+}
+
+// A kept file that differed from what the last apply recorded still differs after the migration, and
+// restore says what it leaves to the plugin.
+func TestMigrateToPluginDoesNotRecordADriftAsDeployedAndRestoreNamesThePlugin(t *testing.T) {
+	i := newInstallation(t)
+	write(t, i.path("skills/adhd-output/SKILL.md"), "adhd, as its owner wrote it\n")
+
+	if got := i.run(t, nil, "migrate-to-plugin"); got.Exit != 0 {
+		t.Fatalf("migrate-to-plugin: %s%s", got.Stdout, got.Stderr)
+	}
+	if status := i.run(t, nil, "status", "--target", "claude"); !strings.Contains(status.Stdout, "drift detected") {
+		t.Errorf("the drift of a kept file became what was deployed:\n%s", status.Stdout)
+	}
+	if applied := i.run(t, nil, "apply", "--target", "claude"); applied.Exit != 0 {
+		t.Fatalf("apply: %s%s", applied.Stdout, applied.Stderr)
+	}
+	restored := i.run(t, nil, "restore", "--target", "claude")
+	if restored.Exit != 0 || !strings.Contains(restored.Stdout, "the plugin "+brand.Name+"@"+brand.Name+" carries") {
+		t.Errorf("restore (exit %d) does not say what it leaves to the plugin:\n%s%s", restored.Exit, restored.Stdout, restored.Stderr)
 	}
 }
 
