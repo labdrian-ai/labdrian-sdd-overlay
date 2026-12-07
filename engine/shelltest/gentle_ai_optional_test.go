@@ -188,6 +188,23 @@ func TestSyncCheckStillRefusesAnUnknownOptionWithoutGentleAI(t *testing.T) {
 	}
 }
 
+// An argument that sync-check would refuse is refused with no gentle-ai too: not applying is for a valid call.
+func TestSyncCheckStillRefusesAnUnknownTargetWithoutGentleAI(t *testing.T) {
+	script := overlayScript(t)
+	home := t.TempDir()
+	_, env := overlaytest.NewOverlay(t, home, map[string]string{"overlay.manifest": ""})
+	env = append(env, "PATH="+pathWithoutGentleAI(t), "STATE_DIR="+home+"/state")
+
+	got := overlaytest.Run(t, script, env, "", "sync-check", "--target", "bogus")
+
+	if got.Exit != 1 || !strings.Contains(got.Stderr, "Unknown target: bogus") {
+		t.Fatalf("sync-check --target bogus = exit %d, stderr %q, stdout %q; want the unknown-target error", got.Exit, got.Stderr, got.Stdout)
+	}
+	if strings.Contains(got.Stdout, "does not apply") {
+		t.Errorf("sync-check said it does not apply to a target that does not exist: %q", got.Stdout)
+	}
+}
+
 func TestSyncCheckReportsWhenGentleAIIsOnPath(t *testing.T) {
 	script := overlayScript(t)
 	home := t.TempDir()

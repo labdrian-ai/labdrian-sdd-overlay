@@ -30,6 +30,9 @@ cmd_sync_check() {
     shift || true
   done
 
+  # A target the report would refuse is refused with no gentle-ai too (die ends the run).
+  resolve_targets "$target_arg" >/dev/null
+
   # The whole report compares the targets with what gentle-ai deploys: without it there is no sync
   # to validate, and that is not an error (trysm-launch-30).
   if ! gentle_ai_present; then
