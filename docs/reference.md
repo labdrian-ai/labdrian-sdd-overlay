@@ -93,11 +93,11 @@ overlay migrate-to-plugin
     marketplaces the home does not declare), and only when settings.json then enables it: runs the merge of
     install-hooks, and removes the deployed copies of what the plugin carries (its skills, _shared, agents
     and output style) and the engine under its former name once no settings.json names it. A file is
-    removed only when a commit of main, or of the checked-out one, holds it byte for byte at the same path,
-    so an edited file, and one reached through a link, stays and is named. What the plugin does not carry stays: its
+    removed only when a commit of main, local or of origin, holds it byte for byte at the same path (of what is
+    checked out, where there is no main), so an edited file, and one reached through a link, stays and is named. What the plugin does not carry stays: its
     other skills and agents, the owner rules, longterm-mem and the data. settings.json as it was and every
-    removed file are copied under ~/.trysm/backups/plugin-migration/. Running it again changes nothing and
-    keeps no backup.
+    removed file are copied under ~/.trysm/backups/plugin-migration/; a run that removes no file and leaves
+    settings.json as it was keeps no backup, as running it again does.
     Other Claude Code homes are not touched: run it again with CLAUDE_CONFIG_DIR set for each. To go back,
     `claude plugin uninstall trysm@trysm`, then apply and install-hooks, and set "outputStyle" back by hand.
 

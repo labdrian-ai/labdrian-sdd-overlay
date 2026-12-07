@@ -79,7 +79,7 @@ func newInstallation(t *testing.T) installation {
 	overlaytest.Git(t, overlay, env, "checkout", "-b", "work-in-progress")
 	write(t, filepath.Join(overlay, "skills", "test-first", "SKILL.md"), "test first, as its owner wrote it\n")
 	overlaytest.Git(t, overlay, env, "commit", "-am", "test-first: a draft")
-	overlaytest.Git(t, overlay, env, "checkout", "main")
+	// The checkout stays on that branch: what is checked out was not deployed either.
 	i.linked = t.TempDir()
 	write(t, filepath.Join(i.linked, "SKILL.md"), "sweeper\n")
 	if err := os.RemoveAll(i.path("skills/sweeper")); err != nil {

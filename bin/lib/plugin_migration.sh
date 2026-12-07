@@ -37,15 +37,17 @@ install_plugin() {
   plugin_enabled "$settings" || die "$settings does not enable $PLUGIN_ID after the install; nothing was removed"
 }
 
-# shipped_copy FILE REPO_REL is true when FILE holds what REPO_REL holds in some commit of main, which
-# is what apply deploys, or of the checked-out one: a copy of this version or an earlier one. A file that
-# was edited, or is not ours, matches none; a stash and a branch that was not merged do not count.
+# shipped_copy FILE REPO_REL is true when FILE holds what REPO_REL holds in some commit of main, local
+# or of origin, which is what apply deploys: a copy of this version or an earlier one. A file that was
+# edited, or is not ours, matches none; a stash and a branch that was not merged, checked out or not, do
+# not count. A checkout with no main has only what is checked out to go by.
 shipped_copy() {
   local blob history ref
-  local -a refs=(HEAD)
+  local -a refs=()
   for ref in refs/heads/main refs/remotes/origin/main; do
     git -C "$OVERLAY_DIR" rev-parse --verify --quiet "$ref" >/dev/null && refs+=("$ref")
   done
+  [[ "${#refs[@]}" -gt 0 ]] || refs=(HEAD)
   blob="$(git -C "$OVERLAY_DIR" hash-object --no-filters -- "$1")" || return 1
   history="$(git -C "$OVERLAY_DIR" log "${refs[@]}" -m --no-renames --format= --raw --no-abbrev -- "$2")" || return 1
   grep -qF -- " $blob " <<<"$history"
@@ -159,7 +161,7 @@ cmd_migrate_to_plugin() {
   if [[ "$REMOVED_COPIES" -eq 0 && -f "$backup/settings.json" ]] && cmp -s -- "$backup/settings.json" "$settings"; then
     rm -- "$backup/settings.json"
     rmdir -- "$backup"
-    kept_backup="none: nothing changed"
+    kept_backup="none: no file was removed and settings.json is as it was"
   fi
 
   echo ""
