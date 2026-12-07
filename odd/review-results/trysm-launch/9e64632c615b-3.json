@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "165a4b14235d8746f081401764b662a2fb769270",
+    "head": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+    "diff_sha256": "a61f352bac68ca5d15f3bf1d57a599675dc4c585c6b1a1de1d79d7d8428d8ea7",
+    "paths": [
+      "bin/lib/apply.sh",
+      "bin/lib/bootstrap.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/capture.sh",
+      "bin/lib/engine_binary.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/manifest_routes.sh",
+      "bin/lib/plugin_migration.sh",
+      "bin/lib/usage.sh",
+      "bin/trysm",
+      "docs/reference.md",
+      "engine/architecture_brand_test.go",
+      "engine/brand/brand.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/manifest.go",
+      "engine/cmd/output_style_retire.go",
+      "engine/cmd/plugin_routes_test.go",
+      "engine/cmd/settings_hooks.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/merge.go",
+      "engine/settings/plugin.go",
+      "engine/settings/plugin_test.go",
+      "engine/shelltest/migrate_to_plugin_test.go",
+      "engine/status/plugin_test.go",
+      "engine/status/status.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "165a4b14235d8746f081401764b662a2fb769270",
+      "head": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+      "diff_sha256": "a61f352bac68ca5d15f3bf1d57a599675dc4c585c6b1a1de1d79d7d8428d8ea7"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/apply.sh",
+        "bin/lib/bootstrap.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/capture.sh",
+        "bin/lib/engine_binary.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/manifest_routes.sh",
+        "bin/lib/plugin_migration.sh",
+        "bin/lib/usage.sh",
+        "bin/trysm",
+        "docs/reference.md",
+        "engine/architecture_brand_test.go",
+        "engine/brand/brand.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/manifest.go",
+        "engine/cmd/output_style_retire.go",
+        "engine/cmd/plugin_routes_test.go",
+        "engine/cmd/settings_hooks.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/merge.go",
+        "engine/settings/plugin.go",
+        "engine/settings/plugin_test.go",
+        "engine/shelltest/migrate_to_plugin_test.go",
+        "engine/status/plugin_test.go",
+        "engine/status/status.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "CRITICAL",
+        "location": "bin/lib/plugin_migration.sh:45-50",
+        "claim": "shipped_copy treats a live file as a product copy when its blob appears at that path in any ref, because it searches `git log --all`. That includes stashes, unmerged or WIP local branches and the upstream branch of pristine vendor files, none of which the product shipped. An owner's edit that is only stashed or committed on a side branch, or a vendor original written back over a deployed skill, is classed as shipped and removed. This breaks S3, which says edited and foreign files stay. The file is copied to the backup, but it leaves the home and is not named among the kept files.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:48-49",
+          "bin/lib/plugin_migration.sh:72-78"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:23-27",
+        "claim": "If settings.json already has enabledPlugins[\"trysm@trysm\"]=true, install_plugin returns without installing or checking that the plugin is present. This can happen with a settings.json synced or copied from another machine, or after a lost plugin cache. The migration then removes the hooks and the deployed skills, agents and style, and can leave the home with neither the plugin nor the copies.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:23-27",
+          "bin/lib/plugin_migration.sh:123-133"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:138-141",
+        "claim": "The former engine binary is shared by every home that names it, but it is deleted after checking only the migrated settings.json and ~/.claude/settings.json. Another CLAUDE_CONFIG_DIR home whose hooks still run ~/.claude/bin/gentle-ai-overlay is not inspected. Migrating the default home, or a different named home, then leaves that home's hooks pointing at a missing binary (S7).",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:138-140"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:95-101",
+        "claim": "record_what_is_deployed replaces the recorded digest with a digest of whatever is live now, while keeping the old version. Any drift that existed before the migration in files that stay (for example an edited non-carried skill) becomes the new baseline, so a drift check against the recorded digest no longer reports it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:95-101",
+          "bin/lib/plugin_migration.sh:145"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:118-121",
+        "claim": "Every run creates a new timestamped directory under ~/.trysm/backups/plugin-migration/ and copies settings.json into it, even when there is nothing to migrate. A second run therefore changes the disk, against S4 and the documented \"Running it again changes nothing\". Repeated runs also pile up backups of the already-migrated settings.json beside the original one.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:118-121"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": "engine/cmd/manifest.go:151-164",
+        "claim": "Where the plugin is enabled, carried rows lose their destination for every caller that does not pass --all-destinations. The docs name restore as one of those callers, and it was not given the flag. Restoring a snapshot taken before the migration would therefore skip the carried skills, agents and output style in that snapshot, with nothing in this change telling the user they were left out.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "engine/cmd/manifest.go:159-164",
+          "docs/reference.md:697-699"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:140",
+        "claim": "The former engine binary is removed with rm -f and is not copied into the migration backup, although removed files are meant to be backed up. The documented way back has no copy of it to restore.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:140-141"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:105-106",
+        "claim": "The guard only checks that the checkout is a git repository, not that it has full history. In a shallow clone, copies deployed by earlier versions match no available commit. They are kept and reported as edited, so the plugin's skills and agents end up present twice.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:48",
+          "bin/lib/plugin_migration.sh:105-106"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff, starting with the destructive paths in bin/lib/plugin_migration.sh: shipped_copy, reached_through_a_link, remove_deployed_copies, the former-binary removal and the state rewrite.",
+      "Traced the routing change in engine/cmd/manifest.go to its callers as shown in the diff and docs: apply and capture/bootstrap, with restore named in the docs but not changed.",
+      "Checked the settings merge beside the plugin (engine/settings/plugin.go and merge.go) and the status checks (engine/status/status.go).",
+      "No code or tests were run; only the diff was available. Behaviour of functions outside the diff (restore, retire_former_output_style, compute_target_digest) was not verified."
+    ]
+  }
+}

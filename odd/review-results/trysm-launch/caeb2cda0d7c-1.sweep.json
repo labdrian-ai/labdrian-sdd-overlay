@@ -1,0 +1,62 @@
+{
+  "kind": "sweep",
+  "base": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+  "head": "caeb2cda0d7ce9252baac3b18c3a038804639d6e",
+  "diff_sha256": "311b200a57c4c284f3bf65a6ba67c4e154a9ccfb0c39d4b9dfcd79b2e8106d7c",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [],
+    "removed_names": [
+      {
+        "name": "--all",
+        "hits": [
+          "bin/lib/bootstrap.sh",
+          "bin/lib/capture.sh",
+          "bin/lib/manifest_routes.sh",
+          "bin/overlay",
+          "engine/cmd/manifest.go",
+          "engine/cmd/plugin_routes_test.go",
+          "engine/cmd/review_ci_test.go",
+          "engine/cmd/usage.go",
+          "engine/installer/bootstrap_history_test.go",
+          "engine/installer/routing_pins_world_test.go",
+          "engine/review/app/ci_test.go",
+          "engine/review/gitexec/gitexec.go",
+          "engine/review/gitexec/realgit_test.go",
+          "longterm-mem/cmd/longterm-mem/cmd_promote.go",
+          "longterm-mem/cmd/longterm-mem/cmd_promote_reconcile_test.go",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/index-01-a-vault-never-indexed-is-provisioned-then-refreshed.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/index-02-a-provisioned-vault-is-only-refreshed.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/index-03-rebuild-provisions-again.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/index-04-an-interrupted-provision-is-provisioned-again.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/index-06-a-refresh-that-fails-is-not-a-success.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/index-07-the-second-refresh-that-fails-is-not-a-success.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/index-08-a-vault-without-its-refresh-script.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/retrieval-golden/mcp-18-a-promotion-over-mcp-rebuilds-the-vault-index.golden",
+          "longterm-mem/docs/bridge-probe.md",
+          "longterm-mem/docs/feasibility.md",
+          "longterm-mem/internal/vault/index.go",
+          "longterm-mem/internal/vault/index_test.go",
+          "longterm-mem/internal/vault/indexrebuilder_test.go",
+          "odd/review-receipts/own-rdd/review-57ddb7814a912e00.review-state.json",
+          "odd/review-results/labdrian-orchestrator-opencode/fe79c5bc98ab-1.sweep.json",
+          "odd/review-results/labdrian-orchestrator-opencode/fe79c5bc98ab-3.sweeper.json",
+          "odd/review-results/phase9-store-agnostic-promotion/31567f0d48a8-2.json",
+          "odd/review-results/phase9-store-agnostic-promotion/874c5b951b14-1.sweep.json",
+          "odd/review-results/phase9-store-agnostic-promotion/874c5b951b14-5.sweeper.json",
+          "odd/tasks/consolidation-phase9.md",
+          "odd/tasks/own-rdd.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/apply-progress.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/design.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/tasks.md"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

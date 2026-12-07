@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+    "head": "caeb2cda0d7ce9252baac3b18c3a038804639d6e",
+    "diff_sha256": "311b200a57c4c284f3bf65a6ba67c4e154a9ccfb0c39d4b9dfcd79b2e8106d7c",
+    "paths": [
+      "bin/lib/plugin_migration.sh",
+      "bin/lib/restore.sh",
+      "docs/reference.md",
+      "engine/shelltest/migrate_to_plugin_test.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+      "head": "caeb2cda0d7ce9252baac3b18c3a038804639d6e",
+      "diff_sha256": "311b200a57c4c284f3bf65a6ba67c4e154a9ccfb0c39d4b9dfcd79b2e8106d7c"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/plugin_migration.sh",
+        "bin/lib/restore.sh",
+        "docs/reference.md",
+        "engine/shelltest/migrate_to_plugin_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:45-51",
+        "claim": "The fix for 9e64632c615b-3/F1 is only partial. shipped_copy always searches HEAD, so when the owner has an unmerged branch checked out, every blob committed on it still counts as a shipped copy. An owner edit that was deployed from that branch and is committed only there is still removed. That is the unmerged-branch case the finding names. Only branches that are not checked out, and stashes, are now excluded. The base's --all also covered HEAD, so this remaining case is pre-existing.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:45",
+          "bin/lib/plugin_migration.sh:50"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:26-28",
+        "claim": "The early return for a settings.json that already enables the plugin is gone, so every run, reruns included, now needs claude on PATH and calls the CLI install. Before, a rerun with the plugin enabled and no claude on PATH succeeded. Now it dies. The backup directory and its settings.json copy are made before install_plugin runs (lines 127-128), and the cleanup at lines 159-163 is never reached, so each failed run leaves a backup behind. The doc says a rerun keeps no backup. Also, the comment's claim that the CLI does nothing for an installed plugin is unverified: if `claude plugin install` exits non-zero for an already-installed plugin, every rerun fails.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:26",
+          "bin/lib/plugin_migration.sh:28",
+          "bin/lib/plugin_migration.sh:127-128",
+          "bin/lib/plugin_migration.sh:135",
+          "docs/reference.md:99-100"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:156",
+        "claim": "If any drift existed before the migration, the state of the last apply is left as it was, so it still lists the copies the migration removed. status and doctor would then go on reporting those removed files as drift, indefinitely. The obvious remedy, apply, may redeploy the copies alongside the plugin. The test for the drift case dropped its 'version: in sync' assertion, which is consistent with this. Nothing tests what status reports for the removed copies in that case.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:106",
+          "bin/lib/plugin_migration.sh:133",
+          "bin/lib/plugin_migration.sh:156",
+          "engine/shelltest/migrate_to_plugin_test.go:206"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:158-163",
+        "claim": "The backup is dropped, and the run reported as 'none: nothing changed', whenever no copy was removed and settings.json is byte-identical. That ignores other changes the run made: removal of the engine under its former name, and a CLI install that changed only the plugin cache. If that removal put anything into the backup directory, rmdir fails on a non-empty directory and, under errexit, the completed migration exits non-zero. If it backed nothing up, the backup of a changing run is discarded and the summary is false.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:159",
+          "bin/lib/plugin_migration.sh:161",
+          "bin/lib/plugin_migration.sh:162"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "bin/lib/restore.sh:116-118",
+        "claim": "The restore notice checks $HOME/.claude/settings.json, but migrate-to-plugin honours CLAUDE_CONFIG_DIR, so the notice can disagree with the home in use. It also relies on plugin_enabled, which is the 'enabled means installed' proxy that 9e64632c615b-3/F2 rejected. With a plugin that is enabled but not installed, restore says the plugin carries the files while they are restored nowhere. Any exit other than 0 from plugin_enabled, including 'cannot tell', prints nothing, so in that case the skip stays silent, which is what F6 was about. Whether the actual skip uses the same condition is not visible in the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/restore.sh:116",
+          "bin/lib/restore.sh:117"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:46-48",
+        "claim": "Only refs/heads/main and refs/remotes/origin/main are considered. In a checkout whose primary branch has another name, only HEAD's history counts, so copies from older versions are kept rather than removed, which is the safe direction. The docs (reference.md:96) state 'main' without saying the name is fixed.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:46"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/migrate_to_plugin_test.go:79-82",
+        "claim": "The new fixture commits the owner edit only on a branch that is not checked out. No test covers a stashed edit, an edit on the checked-out unmerged branch (F1), a rerun with the plugin enabled and claude absent (F2), or the backup cleanup when the former engine was removed (F4). The behaviours this fix claims are not fully asserted.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/migrate_to_plugin_test.go:79",
+          "engine/shelltest/migrate_to_plugin_test.go:82"
+        ]
+      }
+    ],
+    "evidence": [
+      "shipped_copy now runs git log over HEAD plus main/origin/main instead of --all (plugin_migration.sh:45-50).",
+      "install_plugin no longer returns early when the plugin is enabled; it continues to the `command -v claude` check (plugin_migration.sh:26-28).",
+      "The backup is created at lines 127-128, before install_plugin at line 135.",
+      "The state is rewritten only when version_in_sync matched before the run (lines 133, 156).",
+      "Backup removal depends only on REMOVED_COPIES and cmp of settings.json (line 159).",
+      "restore checks plugin_enabled on $HOME/.claude/settings.json (restore.sh:116).",
+      "The status assertion for the drift test no longer requires 'version: in sync' (test:206)."
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "sweeper",
+  "base": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+  "head": "caeb2cda0d7ce9252baac3b18c3a038804639d6e",
+  "diff_sha256": "311b200a57c4c284f3bf65a6ba67c4e154a9ccfb0c39d4b9dfcd79b2e8106d7c",
+  "sweep": "caeb2cda0d7c-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 name: --all",
+      "disposition": "live",
+      "evidence": "git show HEAD: the only removed use of --all is in shipped_copy (bin/lib/plugin_migration.sh), `git log --all -m ...`, now `git log HEAD [main] [origin/main]`. git grep -- '--all' (excluding review results and receipts) finds only unrelated uses: bootstrap's `git log --oneline --all` (bin/lib/bootstrap.sh:161, vendored bin/overlay:141), the --all-destinations flag, `git merge-base --all` in review, longterm-mem's contextual-prefix.py --all and its refused `promote reconcile --all`, test helpers, and odd/ and openspec/ records. Grepping for 'all refs', 'any ref', 'any commit', 'some commit', 'commit of this checkout' and migrate-to-plugin mentions found no stale text: docs/reference.md:95-96 and the shipped_copy comment say a commit of main or of the checked-out one, and usage.sh and the wiki say nothing about which refs count."
+    }
+  ]
+}
