@@ -26,6 +26,8 @@ func run(p process, d deps, args []string) {
 		runMergeSettings(p, rest)
 	case "uninstall-hooks":
 		runUninstallHooks(p, rest)
+	case "plugin-enabled":
+		runPluginEnabled(p, rest)
 	case "retire-output-style":
 		runRetireOutputStyle(p, rest)
 	case "status":

@@ -181,6 +181,9 @@ const (
 // absence is a warning; the contract; and, when the request names a directory, the registry of the
 // project there.
 //
+// Where the settings enable the plugin, what it carries is replaced by one check of the plugin
+// (besideThePlugin).
+//
 // Both ports and the blocks are required: a Service without one is a wiring mistake and Check panics
 // saying which, rather than answering a report that hides it.
 func (s Service) Check(req Request) Report {
@@ -198,8 +201,21 @@ func (s Service) Check(req Request) Report {
 	doc, err := s.Settings.Settings(settingsPath)
 	loaded := loadedSettings{path: settingsPath, root: doc.Root(), err: err}
 
-	checks := []Check{
-		checkBinary(binaryPath, s.Files),
+	checks := []Check{checkBinary(binaryPath, s.Files)}
+	if err == nil && settings.PluginEnabled(loaded.root) {
+		checks = append(checks, besideThePlugin(loaded, binaryPath)...)
+	} else {
+		checks = append(checks, s.installed(loaded, binaryPath, contractPath)...)
+	}
+	if req.Cwd != "" {
+		checks = append(checks, s.Registry(req.Cwd))
+	}
+	return Report{Checks: checks}
+}
+
+// installed are the checks of an installation that wires every hook itself.
+func (s Service) installed(loaded loadedSettings, binaryPath, contractPath string) []Check {
+	return []Check{
 		checkUserPromptSubmitHook(loaded, binaryPath),
 		checkPreToolUseHook(loaded, binaryPath),
 		checkSessionEndHook(loaded, binaryPath),
@@ -212,10 +228,21 @@ func (s Service) Check(req Request) Report {
 		checkCodegraphPromptHook(loaded, binaryPath),
 		CheckContract(contractPath, s.Files),
 	}
-	if req.Cwd != "" {
-		checks = append(checks, s.Registry(req.Cwd))
+}
+
+// besideThePlugin are the checks of an installation whose hooks the plugin runs: the plugin itself, and
+// what the plugin does not carry. The hooks and the contract it carries are not looked for.
+func besideThePlugin(loaded loadedSettings, binaryPath string) []Check {
+	plugin := Check{Label: "plugin: " + settings.PluginID, Level: OK, Note: "runs the hooks and carries the contracts"}
+	if settings.PluginEntriesLeft(loaded.root, binaryPath) {
+		plugin.Level = Warn
+		plugin.Note = "settings.json still holds hooks the plugin runs too, so they run twice; run '" + brand.Name + " install-hooks'"
 	}
-	return Report{Checks: checks}
+	return []Check{
+		plugin,
+		checkSessionEndHook(loaded, binaryPath),
+		checkCodegraphPromptHook(loaded, binaryPath),
+	}
 }
 
 // Registry is the check of the registry of the project in dir (dir/.atl/skill-registry.md) and of

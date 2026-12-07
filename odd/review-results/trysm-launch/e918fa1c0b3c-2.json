@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "165a4b14235d8746f081401764b662a2fb769270",
+    "head": "e918fa1c0b3c9e8d69a3a2ac738b2a8e77cd4a12",
+    "diff_sha256": "4d3319ee111db1f3d94bdf4b9e2eeb52747160e90576da3020d24eee813ac265",
+    "paths": [
+      "bin/lib/apply.sh",
+      "bin/lib/bootstrap.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/capture.sh",
+      "bin/lib/engine_binary.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/manifest_routes.sh",
+      "bin/lib/plugin_migration.sh",
+      "bin/lib/restore.sh",
+      "bin/lib/usage.sh",
+      "bin/trysm",
+      "docs/reference.md",
+      "engine/architecture_brand_test.go",
+      "engine/brand/brand.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/manifest.go",
+      "engine/cmd/output_style_retire.go",
+      "engine/cmd/plugin_routes_test.go",
+      "engine/cmd/settings_hooks.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/merge.go",
+      "engine/settings/plugin.go",
+      "engine/settings/plugin_test.go",
+      "engine/shelltest/migrate_to_plugin_test.go",
+      "engine/status/plugin_test.go",
+      "engine/status/status.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "165a4b14235d8746f081401764b662a2fb769270",
+      "head": "e918fa1c0b3c9e8d69a3a2ac738b2a8e77cd4a12",
+      "diff_sha256": "4d3319ee111db1f3d94bdf4b9e2eeb52747160e90576da3020d24eee813ac265"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/apply.sh",
+        "bin/lib/bootstrap.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/capture.sh",
+        "bin/lib/engine_binary.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/manifest_routes.sh",
+        "bin/lib/plugin_migration.sh",
+        "bin/lib/restore.sh",
+        "bin/lib/usage.sh",
+        "bin/trysm",
+        "docs/reference.md",
+        "engine/architecture_brand_test.go",
+        "engine/brand/brand.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/manifest.go",
+        "engine/cmd/output_style_retire.go",
+        "engine/cmd/plugin_routes_test.go",
+        "engine/cmd/settings_hooks.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/merge.go",
+        "engine/settings/plugin.go",
+        "engine/settings/plugin_test.go",
+        "engine/shelltest/migrate_to_plugin_test.go",
+        "engine/status/plugin_test.go",
+        "engine/status/status.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin.go:48-61",
+        "claim": "mergeBesideThePlugin merges only syncTriggerFamily and removes every entry for which removable() holds except the sync. No codegraph prompt-hook family is merged on this path. A bare 'codegraph prompt-hook' that a codegraph reinstall writes back is therefore never wrapped again by install-hooks or migrate-to-plugin. If removable() owns the wrapper entry, carriedByThePlugin also deletes the wrapper. Both outcomes contradict the docs and the install-hooks message, which say settings.json keeps the codegraph wrapper. status still runs checkCodegraphPromptHook beside the plugin, so it can tell the user to run install-hooks, and that cannot fix it. The plugin_test fixture has no codegraph entry, so this path is untested.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin.go:41-43",
+          "engine/settings/plugin.go:48-61",
+          "engine/settings/merge.go:74-83",
+          "engine/status/status.go:234-246",
+          "bin/lib/hooks.sh:44-45"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:150-165",
+        "claim": "The engine under its former name is removed with rm -f and never copied into the backup. S3 says removed files are backed up. The backup is also deleted whenever REMOVED_COPIES is 0 and settings.json is unchanged. On such a run, the former engine (or a style retired by retire_former_output_style) may still have been removed, yet the run prints 'none: no file was removed', which is false.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:152-155",
+          "bin/lib/plugin_migration.sh:161-165",
+          "bin/lib/plugin_migration.sh:148"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:83-85",
+        "claim": "The results of ensure_parent and cp -p into the backup are not checked before rm. If the script does not run under errexit and the copy fails (disk full, permissions on ~/.trysm), the deployed copy is removed without a backup, which violates S3. Git history makes the content recoverable, but the promised backup is missing.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:83-86"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:127-140",
+        "claim": "The backup directory is created and settings.json is copied into it before install_plugin and merge-settings. Each of those paths dies with 'nothing was removed/changed', and every failed run (no claude, install failure, merge failure) leaves a new timestamped backup directory under ~/.trysm/backups/plugin-migration that nothing prunes.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:129-130",
+          "bin/lib/plugin_migration.sh:137",
+          "bin/lib/plugin_migration.sh:139-140"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:51-53",
+        "claim": "shipped_copy searches the history only at the current repo_rel and passes --no-renames. A copy deployed from a version in which the file lived at another repository path matches no blob there and is kept. It then sits beside the plugin's copy as a duplicate skill or agent, which leaves S2 incomplete in that case.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:52"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": "engine/cmd/output_style_retire.go:80",
+        "claim": "Where the plugin is enabled, mergeBesideThePlugin rewrites an owned outputStyle to 'trysm:trysm' whether or not output-styles holds trysm.md. noticeOutputStyleMigrated still picks its branch by whether that file exists. After the migration removes output-styles/trysm.md, the earlier branch can tell the user the style was not migrated or must be fixed by hand, although it was changed to the plugin style.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/output_style_retire.go:77-80",
+          "engine/settings/plugin.go:56-59",
+          "engine/cmd/settings_hooks.go:56-59"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:103-110",
+        "claim": "version_in_sync compares the recorded full digest with compute_target_digest before the install. If settings.json already enables the plugin at that point (a manual plugin install before the migration), the live digest leaves out the carried rows, never equals the recorded one, and the state is not rewritten. status then reports drift that the home did not have until the next apply.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:108",
+          "bin/lib/plugin_migration.sh:135",
+          "engine/cmd/manifest.go:150-166"
+        ]
+      }
+    ],
+    "evidence": [
+      "plugin.go mergeBesideThePlugin merges only syncTriggerFamily; carriedByThePlugin = removable && !sync",
+      "plugin_migration.sh former engine rm -f without a backup copy; backup dir deleted on REMOVED_COPIES==0 with message 'no file was removed'",
+      "remove_deployed_copies: cp -p then rm with no status check",
+      "backup dir created before install_plugin/merge-settings, which can die",
+      "shipped_copy: git log --no-renames -- repo_rel",
+      "placedRoutes drops carried destinations when settings beside skills-root enables the plugin, which affects compute_target_digest"
+    ]
+  }
+}

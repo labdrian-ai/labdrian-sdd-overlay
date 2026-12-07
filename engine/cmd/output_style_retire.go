@@ -77,5 +77,5 @@ func noticeOutputStyleMigrated(p process, settingsPath string, wasFormer bool) {
 			brand.LegacyOutputStyleName, brand.OutputStyleName, filepath.Join(filepath.Dir(settingsPath), "output-styles"), brand.Name)
 		return
 	}
-	fmt.Fprintf(p.stdout, "merge-settings: \"outputStyle\" changed from \"%s\" to \"%s\"\n", brand.LegacyOutputStyleName, brand.OutputStyleName)
+	fmt.Fprintf(p.stdout, "merge-settings: \"outputStyle\" changed from \"%s\" to %s\n", brand.LegacyOutputStyleName, settings.OutputStyleValueJSON(doc.Root()))
 }

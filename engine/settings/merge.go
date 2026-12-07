@@ -64,15 +64,22 @@ func ownedByAFamily(e interface{}, hookCommand string) bool {
 // rule of the retired clearance guard are pruned. Entries an earlier install wrote for the binary
 // under its former name are taken out first (formerHookCommand), so the families write them again.
 //
+// Where the plugin is enabled, only what it does not carry is put in place (mergeBesideThePlugin).
+//
 // Identity matching is entirely by family (hookFamily.owns): dropping a family's support means
 // moving it from installedFamilies to retiredFamilies, and Merge simply stops writing it while
 // Remove still finds it.
 func mergeHooks(root map[string]interface{}, hookCommand string) bool {
 	hooks := ensureHooksMap(root)
-	changed := removeEntries(hooks, formerHookCommand(hookCommand))
-	for _, family := range installedFamilies {
-		if family.merge(hooks, hookCommand) {
-			changed = true
+	var changed bool
+	if PluginEnabled(root) {
+		changed = mergeBesideThePlugin(root, hooks, hookCommand)
+	} else {
+		changed = removeEntries(hooks, formerHookCommand(hookCommand))
+		for _, family := range installedFamilies {
+			if family.merge(hooks, hookCommand) {
+				changed = true
+			}
 		}
 	}
 	if pruneRetiredClearanceGuard(root, hooks, hookCommand) {
@@ -200,6 +207,12 @@ func removeEntries(hooks map[string]interface{}, hookCommand string) bool {
 	if hookCommand == "" {
 		return false
 	}
+	return removeEntriesWhere(hooks, func(event string, e interface{}) bool { return removable(event, e, hookCommand) })
+}
+
+// removeEntriesWhere takes out of the events the overlay writes to every entry out says is to go, and
+// reports whether it took any.
+func removeEntriesWhere(hooks map[string]interface{}, out func(event string, e interface{}) bool) bool {
 	changed := false
 	for _, key := range []string{"UserPromptSubmit", "PreToolUse", "SessionEnd", "SessionStart", "PostToolUse", "Stop"} {
 		entries, ok := hooks[key].([]interface{})
@@ -208,7 +221,7 @@ func removeEntries(hooks map[string]interface{}, hookCommand string) bool {
 		}
 		var filtered []interface{}
 		for _, e := range entries {
-			if removable(key, e, hookCommand) {
+			if out(key, e) {
 				changed = true
 				continue
 			}

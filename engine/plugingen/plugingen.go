@@ -56,6 +56,22 @@ func leftOut(rel string) bool {
 	return path.Base(rel) == ".approval.json"
 }
 
+// Carries reports whether the plugin provides the file the repository holds at repoRel: a deploy leaves it
+// out where the plugin is enabled, so that no skill, agent or style is there twice (trysm-launch-39).
+func Carries(repoRel string) bool {
+	top, rest, _ := strings.Cut(repoRel, "/")
+	switch top {
+	case "skills":
+		skill, _, _ := strings.Cut(rest, "/")
+		return slices.Contains(Skills, skill) && !leftOut(repoRel)
+	case "agents":
+		return slices.Contains(Agents, strings.TrimSuffix(rest, ".md"))
+	case "output-styles":
+		return rest == brand.OutputStyleName+".md"
+	}
+	return false
+}
+
 //go:embed command.sh
 var command []byte
 

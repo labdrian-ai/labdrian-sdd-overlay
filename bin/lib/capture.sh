@@ -119,7 +119,7 @@ cmd_capture() {
   else
     info "Capturing managed files from $target_dir"
     local rel_path rr_src rr_dest src dest
-    manifest_routes_load "$target_arg" managed
+    manifest_routes_load "$target_arg" managed --all-destinations
     while IFS=$'\t' read -r rel_path _ _ rr_src rr_dest; do
       # Live path for the requested target; skip if not applicable (e.g. a native agent)
       [[ -z "$rr_dest" ]] && continue

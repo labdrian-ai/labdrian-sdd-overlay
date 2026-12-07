@@ -113,6 +113,9 @@ cmd_restore() {
   local backup_dir="$backups_dir/$selected"
 
   info "Restoring $target_arg from backup $selected..."
+  if plugin_enabled "$HOME/.claude/settings.json"; then
+    info "the plugin $PLUGIN_ID carries part of what was deployed; those files are not restored (uninstall the plugin first to get them back)"
+  fi
 
   local rr_repo_rel rr_dest src_path
   manifest_routes_load "$target_arg" managed

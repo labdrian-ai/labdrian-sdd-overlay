@@ -67,6 +67,9 @@ const (
 	LegacyProceduralAuthor = "labdrian-overlay procedural"
 )
 
+// Repository is the GitHub repository the plugin's marketplace is added from.
+const Repository = "labdrian-ai/labdrian-sdd-overlay"
+
 // OverlayDirVariable names, without a prefix, the checkout the owner rules are read from.
 const OverlayDirVariable = "OVERLAY_DIR"
 

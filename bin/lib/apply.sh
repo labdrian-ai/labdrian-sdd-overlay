@@ -196,6 +196,9 @@ cmd_apply() {
     done < <(manifest_routes_rows)
 
     echo "  $t: deployed=$deployed in-sync=$in_sync"
+    if plugin_enabled "$HOME/.claude/settings.json"; then
+      echo "  $t: the plugin $PLUGIN_ID carries the other skills, agents and the output style; they are not copied"
+    fi
 
     # overlay-release-state R-001: persist this target's deployed version
     # and content digest so a target with no entry can be reported honestly

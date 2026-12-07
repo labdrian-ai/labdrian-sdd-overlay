@@ -12,7 +12,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/plugingen"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/skills"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/skills/app"
 )
@@ -29,6 +31,10 @@ const (
 	flagSkillsRoot  = "--skills-root"
 	flagAgentsRoot  = "--agents-root"
 	flagManaged     = "--managed"
+	// Where the plugin is enabled, a row it carries has no destination. flagAllDestinations keeps it, for
+	// the verbs that read what is deployed instead of deploying; flagCarried asks for those rows alone.
+	flagAllDestinations = "--all-destinations"
+	flagCarried         = "--carried"
 )
 
 // manifestRoutesArgs is the command line of 'manifest routes', read.
@@ -39,6 +45,9 @@ type manifestRoutesArgs struct {
 	skillsRoot  string
 	agentsRoot  string
 	managedOnly bool
+
+	allDestinations bool
+	carriedOnly     bool
 }
 
 // parseManifestRoutesArgs reads the arguments after the verb. A flag nobody named, a flag that has
@@ -56,6 +65,10 @@ func parseManifestRoutesArgs(args []string) (manifestRoutesArgs, error) {
 		switch value, isValue := values[args[i]]; {
 		case args[i] == flagManaged:
 			out.managedOnly = true
+		case args[i] == flagAllDestinations:
+			out.allDestinations = true
+		case args[i] == flagCarried:
+			out.carriedOnly = true
 		case isValue:
 			if i+1 >= len(args) {
 				return manifestRoutesArgs{}, fmt.Errorf("manifest routes: flag %q requires a value", args[i])
@@ -111,10 +124,45 @@ func runManifestCore(ports app.RoutesPorts, args []string, stdout, stderr io.Wri
 	if result.ManifestMissing {
 		fmt.Fprintf(stderr, "warning: manifest routes: no manifest at %q: it has no row to route\n", parsed.manifest)
 	}
-	for _, route := range result.Routes {
+	for _, route := range placedRoutes(result.Routes, parsed, stderr) {
 		fmt.Fprintf(stdout, "%s\t%s\t%s\t%s\t%s\n", route.Path, route.Route, route.RepoRel, route.RepoSource, route.Dest)
 	}
 	exit(0)
+}
+
+// placedRoutes is routes as the command tells them: as they are, with no destination for what the plugin
+// carries where the plugin is enabled in the Claude Code home of the skills, or, when the carried rows are
+// asked for, those alone with their destinations. A settings.json that cannot be read is said on stderr
+// and read as one without the plugin: the rows keep their destinations, as before there was a plugin.
+func placedRoutes(routes []skills.ResolvedRoute, args manifestRoutesArgs, stderr io.Writer) []skills.ResolvedRoute {
+	carried := func(r skills.ResolvedRoute) bool { return r.Dest != "" && plugingen.Carries(r.RepoRel) }
+	if args.carriedOnly {
+		var out []skills.ResolvedRoute
+		for _, r := range routes {
+			if carried(r) {
+				out = append(out, r)
+			}
+		}
+		return out
+	}
+	if args.allDestinations {
+		return routes
+	}
+	settingsPath := filepath.Join(filepath.Dir(filepath.Clean(args.skillsRoot)), "settings.json")
+	enabled, err := pluginEnabledIn(settingsPath)
+	if err != nil {
+		fmt.Fprintf(stderr, "warning: manifest routes: whether the plugin is enabled is not known: %v\n", err)
+	}
+	if !enabled {
+		return routes
+	}
+	out := slices.Clone(routes)
+	for i := range out {
+		if carried(out[i]) {
+			out[i].Dest = ""
+		}
+	}
+	return out
 }
 
 // refuseManifestRoutes says why the routes could not be told. A row that cannot be placed is said

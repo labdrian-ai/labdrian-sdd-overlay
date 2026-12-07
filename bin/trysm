@@ -48,6 +48,7 @@ _modules=(
   sync_check
   tui
   hooks
+  plugin_migration
   doctor
 )
 for _module in "${_modules[@]}"; do
@@ -93,6 +94,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     install-hooks)   cmd_install_hooks "$@" ;;
     uninstall-hooks) cmd_uninstall_hooks "$@" ;;
     status-hooks)    cmd_status_hooks "$@" ;;
+    migrate-to-plugin) cmd_migrate_to_plugin "$@" ;;
     doctor)          cmd_doctor "$@" ;;
     skill-registry)  cmd_skill_registry "$@" ;;
     tui)             cmd_tui "$@" ;;

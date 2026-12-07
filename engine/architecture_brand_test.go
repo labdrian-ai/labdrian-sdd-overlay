@@ -178,6 +178,7 @@ func TestTheScriptAndTheEngineAgreeOnTheBrand(t *testing.T) {
 		"BRAND_LEGACY_ENV_PREFIX":      brand.LegacyEnvPrefix,
 		"BRAND_STATE_NAMESPACE":        brand.StateNamespace,
 
+		"BRAND_REPOSITORY":                brand.Repository,
 		"BRAND_ENGINE_BINARY_NAME":        brand.EngineBinaryName,
 		"BRAND_LEGACY_ENGINE_BINARY_NAME": brand.LegacyEngineBinaryName,
 	} {

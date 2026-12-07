@@ -8,6 +8,7 @@ import (
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings"
 )
 
 // usage writes the usage text to w.
@@ -20,6 +21,9 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "    does, so the two installed entries never both rewrite a call for the block; without a binding the answer is unchanged")
 	fmt.Fprintln(w, "  engine merge-settings --settings <path> --hook-command <binary-path>")
 	fmt.Fprintln(w, "    writes no \"agent\" key and no \"outputStyle\" key (the playbook plugin owns them), but changes an \"outputStyle\" key that holds \""+brand.LegacyOutputStyleName+"\" to \""+brand.OutputStyleName+"\" once the output-styles directory beside that settings.json holds "+brand.OutputStyleName+".md; a UserPromptSubmit hook whose command is exactly codegraph prompt-hook is replaced in place by a wrapper that skips task notifications (see codegraph-prompt-hook), a bare one beside a wrapper is removed, and a notice on stderr says so")
+	fmt.Fprintln(w, "    where the settings enable the plugin "+settings.PluginID+", the entries the plugin runs are removed, the SessionEnd longterm-mem sync and the codegraph wrapper stay, and an \"outputStyle\" of ours becomes \""+settings.PluginOutputStyle+"\"")
+	fmt.Fprintln(w, "  engine plugin-enabled --settings <path>")
+	fmt.Fprintln(w, "    exit 0 when the settings enable the plugin, 1 when they do not, 2 on a usage error or a file that cannot be read")
 	fmt.Fprintln(w, "  engine uninstall-hooks --settings <path> --hook-command <binary-path>")
 	fmt.Fprintln(w, "    removes the \"agent\" and \"outputStyle\" keys an older install wrote, only while they hold exactly \"foreman\", and \""+brand.OutputStyleName+"\" or its former name \""+brand.LegacyOutputStyleName+"\"; the wrapped codegraph prompt hook is written back as the bare codegraph prompt-hook command, in place")
 	fmt.Fprintln(w, "  engine retire-output-style --dir <output styles directory>")
@@ -64,7 +68,7 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "    writes the Claude Code plugin folder from the repository's skills, agents, output style and hooks; --check writes nothing and names what differs")
 	fmt.Fprintln(w, "  OVERLAY_DIR=<repo-root> "+brand.Name+" plugin-release --version <version> --assets-url <https url> --checksums <file>")
 	fmt.Fprintln(w, "    writes into a checkout what the commit of a release holds: the version in plugin.json, a marketplace that takes the plugin from that commit, and where the engine's binaries are with their sha256")
-	fmt.Fprintln(w, "  engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed]")
+	fmt.Fprintln(w, "  engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed] [--all-destinations] [--carried]")
 	fmt.Fprintln(w, "    read-only: tells what the overlay does with each row of overlay.manifest (default <overlay-root>/overlay.manifest) for one target, a row a line in the order")
 	fmt.Fprintln(w, "    of the manifest, in five columns separated by a tab: the path of the row; its route (skill, claude-skill (Claude Code only), agent, output-style, mcp, non-deployable, or the third column when it is")
 	fmt.Fprintln(w, "    none of these, which takes the skill route under its own name); where its file is in the overlay repository; the absolute path the overlay copies it from; and the")
@@ -74,6 +78,7 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "    of the first row that names it. A manifest that is not there has no row, and a warning on stderr says so. exit 0 success; 1 for a usage error, a manifest that is there and")
 	fmt.Fprintln(w, "    cannot be read, an unknown --target, or a longterm-mem/ row with no route or an unknown one (said as 'route_resolve: longterm-mem row ...' on stderr): nothing is")
 	fmt.Fprintln(w, "    printed on stdout, so a caller never acts on part of a manifest")
+	fmt.Fprintln(w, "    Where the settings.json beside --skills-root enables the plugin, a row the plugin carries has no destination; --all-destinations keeps it, and --carried tells those rows alone")
 	fmt.Fprintln(w, "  engine registry refresh --cwd <dir> [--force] [--quiet] [--skip-if-busy]")
 	fmt.Fprintln(w, "    writes the table of skills into <dir>/.atl/skill-registry.md, as `gentle-ai skill-registry refresh` did: the skills of the project (skills and .claude/skills)")
 	fmt.Fprintln(w, "    and then those of the home (~/.claude/skills), keyed by the name in the frontmatter of each SKILL.md,")

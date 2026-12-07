@@ -20,3 +20,5 @@ BRAND_STATE_NAMESPACE="trysm"
 BRAND_LEGACY_STATE_NAMESPACE="labdrian"
 BRAND_ENGINE_BINARY_NAME="trysm"
 BRAND_LEGACY_ENGINE_BINARY_NAME="gentle-ai-overlay"
+# Where the marketplace of the plugin is added from.
+BRAND_REPOSITORY="labdrian-ai/labdrian-sdd-overlay"

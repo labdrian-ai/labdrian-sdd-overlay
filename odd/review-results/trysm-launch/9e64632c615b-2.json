@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "165a4b14235d8746f081401764b662a2fb769270",
+    "head": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+    "diff_sha256": "a61f352bac68ca5d15f3bf1d57a599675dc4c585c6b1a1de1d79d7d8428d8ea7",
+    "paths": [
+      "bin/lib/apply.sh",
+      "bin/lib/bootstrap.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/capture.sh",
+      "bin/lib/engine_binary.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/manifest_routes.sh",
+      "bin/lib/plugin_migration.sh",
+      "bin/lib/usage.sh",
+      "bin/trysm",
+      "docs/reference.md",
+      "engine/architecture_brand_test.go",
+      "engine/brand/brand.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/manifest.go",
+      "engine/cmd/output_style_retire.go",
+      "engine/cmd/plugin_routes_test.go",
+      "engine/cmd/settings_hooks.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/merge.go",
+      "engine/settings/plugin.go",
+      "engine/settings/plugin_test.go",
+      "engine/shelltest/migrate_to_plugin_test.go",
+      "engine/status/plugin_test.go",
+      "engine/status/status.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "165a4b14235d8746f081401764b662a2fb769270",
+      "head": "9e64632c615b7f7c974478fe5e1275ddcf93a088",
+      "diff_sha256": "a61f352bac68ca5d15f3bf1d57a599675dc4c585c6b1a1de1d79d7d8428d8ea7"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/apply.sh",
+        "bin/lib/bootstrap.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/capture.sh",
+        "bin/lib/engine_binary.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/manifest_routes.sh",
+        "bin/lib/plugin_migration.sh",
+        "bin/lib/usage.sh",
+        "bin/trysm",
+        "docs/reference.md",
+        "engine/architecture_brand_test.go",
+        "engine/brand/brand.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/manifest.go",
+        "engine/cmd/output_style_retire.go",
+        "engine/cmd/plugin_routes_test.go",
+        "engine/cmd/settings_hooks.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/merge.go",
+        "engine/settings/plugin.go",
+        "engine/settings/plugin_test.go",
+        "engine/shelltest/migrate_to_plugin_test.go",
+        "engine/status/plugin_test.go",
+        "engine/status/status.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/apply.sh:199-201",
+        "claim": "The plugin notice sits inside the per-target loop and checks only $HOME/.claude/settings.json. A run of `apply --target all` therefore tells every target, codex and the others included, that the carried skills, agents and output style 'are not copied'. Only the claude target's routes drop them. The engine decides per target from the settings.json beside each skills root, so this message is false for every non-claude target.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/apply.sh:199-201",
+          "engine/cmd/manifest.go:150-154"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin.go:48-61",
+        "claim": "When the plugin is enabled, mergeHooks skips installedFamilies entirely, and mergeBesideThePlugin merges only syncTriggerFamily. The codegraph wrapper family is never merged. As a result, a bare `codegraph prompt-hook` entry (for example after a codegraph reinstall) is no longer wrapped by install-hooks or migrate-to-plugin. The docs, hooks.sh and usage.go all claim settings.json 'keeps the codegraph wrapper'. Also, carriedByThePlugin removes every entry that removable() matches except the sync. If removable() recognises the wrapper, the wrapper itself is deleted.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/merge.go:76-77",
+          "engine/settings/plugin.go:41-43",
+          "engine/settings/plugin.go:53-55",
+          "bin/lib/hooks.sh:44-45"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:136-142",
+        "claim": "Before deleting the former engine binary, the migration checks only the migrated home's settings.json and $HOME/.claude/settings.json. Suppose a third Claude Code home (another CLAUDE_CONFIG_DIR) still has hooks that name bin/gentle-ai-overlay. Migrating a different home deletes that binary, and every hook of the third home then fails. This violates S7 ('does not damage another home').",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:138-140"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "bin/lib/plugin_migration.sh:45-50",
+        "claim": "shipped_copy treats a file as 'a copy the product shipped' when any commit reachable from --all has that blob at the path. --all includes the owner's local branches, refs/stash and captured customisations. So an owner-edited skill or agent that was ever committed or stashed in the checkout (for example by `capture`) counts as shipped and is removed. S3 says an edited file must stay. The file is backed up, but it disappears from the home.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:48-49",
+          "bin/lib/plugin_migration.sh:72"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "bin/lib/manifest_routes.sh:72",
+        "claim": "capture and bootstrap now always pass --all-destinations to `$ENGINE_BINARY manifest routes`. The diff itself expects the engine can be older or under the former name: plugin_enabled says 'older than the question reads as not enabled', and migrate refuses a non-current basename. parseManifestRoutesArgs rejects unknown flags, so with such an engine capture and bootstrap now exit 1 where they worked before. That breaks S6. In the same situation plugin_enabled reads false and an old engine keeps every destination, so apply silently redeploys the removed copies (S5).",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/manifest_routes.sh:72",
+          "bin/lib/capture.sh:122",
+          "bin/lib/bootstrap.sh:130",
+          "bin/lib/engine_binary.sh:174-178"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": "engine/cmd/manifest.go:150-154",
+        "claim": "For every target, not just claude, `manifest routes` now opens the settings.json beside the skills root's parent, for example ~/.gemini/settings.json or an opencode config directory. If that unrelated file is not parseable by settingsfile (comments, JSONC, unreadable), every apply, status and backup run now prints a new 'whether the plugin is enabled is not known' warning on stderr. S6 requires unchanged behaviour where the plugin is not enabled. The check should be limited to the claude target.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/manifest.go:150-154"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "WARNING",
+        "location": "engine/cmd/output_style_retire.go:80",
+        "claim": "The changed line references `doc.Root()` and `settings.OutputStyleValueJSON`. Neither is visible in the diff. The function signature shown takes only (p, settingsPath, wasFormer), no doc is declared in the hunk, no settings import is added, and OutputStyleValueJSON is defined in none of the changed settings files. If these identifiers do not already exist in the base, the engine does not compile. Whether they exist cannot be established from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/output_style_retire.go:80"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "WARNING",
+        "location": "engine/status/status.go:235-246",
+        "claim": "When the plugin is enabled, status drops CheckContract and every hook check except SessionEnd and codegraph. It reports OK purely from enabledPlugins and never verifies that the plugin is actually installed or that the contract the engine's hooks read is reachable. doctor.sh is not among the changed paths, so it is unshown whether `doctor` stops flagging the removed contract and skills, as S5 requires.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/status/status.go:205-206",
+          "engine/status/status.go:235-246"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen_test.go:320-333",
+        "claim": "The comment says Carries and the plugin's files agree 'the other way round, so apply never leaves out a file the plugin does not have'. The test checks only one direction: plugin file implies Carries is true. A repository file for which Carries says yes but the plugin lacks would go undetected. apply would then silently drop that file from the home, which is exactly the failure the comment claims is prevented.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen_test.go:320-333",
+          "engine/plugingen/plugingen.go:59-73"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:118-121",
+        "claim": "Every run, including a no-op second run, creates a new timestamped backup directory under ~/.trysm/backups/plugin-migration with a settings.json copy. It also rewrites the apply state through record_what_is_deployed. So a second run does change state, contrary to S4 and the docs' 'Running it again changes nothing'.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:118-121",
+          "bin/lib/plugin_migration.sh:145"
+        ]
+      },
+      {
+        "id": "F11",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:76-78",
+        "claim": "ensure_parent and `cp -p` into the backup are not checked before `rm`. The deployed copy is lost without a backup if the cp fails (for example a full disk) and errexit is not in effect in this context. That would violate S3's 'removed files are backed up'. Use `cp ... || die` before removing.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:76-78"
+        ]
+      },
+      {
+        "id": "F12",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:33-36",
+        "claim": "The marketplace check is a grep for any \"name\":\"<name>\" anywhere in the JSON. It keeps an existing marketplace named trysm whatever its source, so `claude plugin install trysm@trysm` may install from a fork or a stale source. The grep can also match a non-marketplace name field. If it does, the needed marketplace is never added and the run fails with a misleading install error.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:35-36"
+        ]
+      },
+      {
+        "id": "F13",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:145",
+        "claim": "`home` is path_clean'ed, but it is compared with the raw \"$HOME/.claude\". If HOME has a trailing slash or other non-canonical form, the default home is treated as another home. record_what_is_deployed is then skipped, and status may report the removed copies as drift.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:109",
+          "bin/lib/plugin_migration.sh:145"
+        ]
+      },
+      {
+        "id": "F14",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/plugin_migration.sh:112",
+        "claim": "`mkdir -p \"$home\"` runs before any check. A mistyped CLAUDE_CONFIG_DIR therefore creates a fresh empty Claude Code home and installs the plugin into it, instead of failing on a home that holds no installation.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/plugin_migration.sh:112"
+        ]
+      }
+    ],
+    "evidence": [
+      "bin/lib/apply.sh:199-201 prints the plugin notice per target $t from $HOME/.claude/settings.json",
+      "engine/settings/merge.go:76-77 routes the plugin case to mergeBesideThePlugin, which merges only syncTriggerFamily (plugin.go:53)",
+      "bin/lib/plugin_migration.sh:139 checks only $settings and $HOME/.claude/settings.json before rm of the former engine",
+      "bin/lib/plugin_migration.sh:48 uses `git log --all` to decide what was shipped",
+      "bin/lib/engine_binary.sh comment anticipates an engine 'older than the question'; manifest_routes.sh:72 forwards the new flag unconditionally",
+      "engine/cmd/manifest.go:150 derives settings.json from any target's --skills-root",
+      "engine/cmd/output_style_retire.go:80 references doc and settings.OutputStyleValueJSON, which are not defined in the diff",
+      "engine/plugingen/plugingen_test.go:327-331 checks only plugin->Carries",
+      "bin/lib/plugin_migration.sh:120 creates a new backup dir each run"
+    ]
+  }
+}
