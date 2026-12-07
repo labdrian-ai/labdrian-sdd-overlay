@@ -19,11 +19,14 @@
 # directory beside the agents directory of Claude Code, which the engine derives from the
 # --agents-root given below; no other target takes it.
 #
-# manifest_routes_load <target> [managed]
+# manifest_routes_load <target> [managed] [--all-destinations|--carried]
 #
 # Fills MANIFEST_ROUTES with one line per row of the manifest, in the order it
 # is written (only the rows tagged managed when the second argument is
-# "managed"), in five columns separated by a tab:
+# "managed"), in five columns separated by a tab. Where the plugin is enabled in the
+# target's home, a row the plugin carries has no dest: --all-destinations keeps it, for
+# the commands that read what is deployed instead of deploying, and --carried answers
+# those rows alone. The columns:
 #
 #   <path> <route> <repo_rel> <repo_source> <dest>
 #
@@ -66,6 +69,7 @@ manifest_routes_load() {
   if [[ "${2:-}" == "managed" ]]; then
     args+=(--managed)
   fi
+  [[ -z "${3:-}" ]] || args+=("$3")
   ensure_engine_binary >&2
   MANIFEST_ROUTES="$("$ENGINE_BINARY" "${args[@]}")" || exit $?
 }

@@ -14,6 +14,8 @@ overlay apply [--target claude|all]
     Merge upstream into main and deploy to target(s) (default: all). Backs up each
     target's currently-deployed managed files first (retains last 3, auto-pruned),
     then records the deployed release version + content digest per target.
+    Where ~/.claude/settings.json enables the plugin trysm@trysm, the skills, agents and output style the
+    plugin carries are not copied (see migrate-to-plugin), and apply says so.
 
 overlay self-update
     Fast-forward ONLY local main (never the current branch), then return to the
@@ -80,6 +82,22 @@ overlay install-hooks
     runs codegraph unchanged for every other prompt; a bare entry beside a wrapper is removed, every other
     field of the entry is kept, and the install prints a notice on stderr when it replaced one. A codegraph
     reinstall writes the bare command back: run install-hooks again.
+    Where settings.json enables the plugin trysm@trysm, the plugin runs the hooks: install-hooks removes
+    the entries the plugin runs too, keeps the SessionEnd longterm-mem sync and the codegraph wrapper, and
+    sets an "outputStyle" of ours to "trysm:trysm".
+
+overlay migrate-to-plugin
+    Turn an installation made by apply and install-hooks into one of the plugin, in the Claude Code home of
+    CLAUDE_CONFIG_DIR (default ~/.claude). It installs the plugin with the claude CLI (adding the
+    marketplaces the home does not declare), and only when settings.json then enables it: runs the merge of
+    install-hooks, and removes the deployed copies of what the plugin carries (its skills, _shared, agents
+    and output style) and the engine under its former name once no settings.json names it. A file is
+    removed only when a commit of this checkout holds it, byte for byte, at the same path, so an edited
+    file, and one reached through a link, stays and is named. What the plugin does not carry stays: its
+    other skills and agents, the owner rules, longterm-mem and the data. settings.json as it was and every
+    removed file are copied under ~/.trysm/backups/plugin-migration/. Running it again changes nothing.
+    Other Claude Code homes are not touched: run it again with CLAUDE_CONFIG_DIR set for each. To go back,
+    `claude plugin uninstall trysm@trysm`, then apply and install-hooks, and set "outputStyle" back by hand.
 
 overlay uninstall-hooks
     Remove every overlay hook entry (each family install-hooks wires, projection, approve
@@ -93,6 +111,8 @@ overlay uninstall-hooks
 overlay status-hooks
     Check overlay installation health: binary present, hooks wired, contracts readable.
     If the engine binary is missing, exits non-zero and directs users to run `overlay install-hooks`.
+    Where settings.json enables the plugin trysm@trysm, the hooks and the contract the plugin carries are not
+    looked for: one check says so, and warns while settings.json still holds a hook the plugin runs too.
     On a machine that holds the engine only under its former name (gentle-ai-overlay) it runs that one,
     and when settings.json still names the former path beside the new engine it says so on stderr.
     Exits 0 if all OK, 1 if any check fails, 2 for warnings alone. Safe to run at any time.
@@ -669,7 +689,11 @@ engine plugin-release --version <version> --assets-url <https url> --checksums <
     nothing else. It writes nothing and exits 1 on anything else, on a version or a URL of another form, or without all
     three flags.
 
-engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed]
+engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed] [--all-destinations] [--carried]
+    Where the settings.json beside --skills-root enables the plugin trysm@trysm, a row the plugin carries has no
+    destination, so apply, status, the backups and the digest leave it out; --all-destinations keeps it (capture and
+    bootstrap read what is deployed), and --carried tells those rows alone, with their destinations (the migration).
+    A settings.json that cannot be read is said on stderr and counts as one without the plugin.
     Engine verb (Phase 9, B1): there is no `overlay manifest` wrapper, so run it on the installed engine binary,
     ~/.claude/bin/trysm. It decides where each row of overlay.manifest goes, and is what `apply`, `status`,
     `sync-check`, `capture`, `restore` and `bootstrap` ask. Read-only: it prints one line per
@@ -752,6 +776,10 @@ engine installed-targets retire --state-dir <dir> --binary <path> [--purge]
     behind is ignored). The words are the script's (`ERROR: longterm-mem: ...`, `WARN: longterm-mem: ...`). Exit 0 on success;
     1 on a usage error (including an unknown flag), a lock that stays taken, or a file that cannot be read or written, with the
     record as it was; and 3 from `assess` when the registration record and the binary are kept.
+
+engine plugin-enabled --settings <path>
+    Engine verb: exit 0 when the settings enable the plugin trysm@trysm, 1 when they do not (a file that is not there
+    included), 2 on a usage error or a file that cannot be read. It writes nothing on stdout. The script asks it.
 
 engine status [--only registry] [--cwd <dir>]
     Engine verb: `overlay status-hooks` runs it on the installed engine binary, ~/.claude/bin/trysm. It is the doctor

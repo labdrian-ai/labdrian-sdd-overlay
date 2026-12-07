@@ -102,6 +102,11 @@ Commands:
                                    Also best-effort installs discovery tools (bat rg fd sd
                                    eza) via Homebrew so agents never hit the silent-empty
                                    footgun. Set OVERLAY_SKIP_TOOL_INSTALL=1 to opt out.
+  migrate-to-plugin                Install the plugin in the Claude Code home of CLAUDE_CONFIG_DIR
+                                   (default ~/.claude) and remove what it replaces there: our
+                                   hooks and the deployed copies of what it carries. Keeps what it
+                                   does not carry and the data, and backs up what it removes.
+                                   DESTRUCTIVE; docs/reference.md says how to go back.
   uninstall-hooks                  Remove our hook entries from ~/.claude/settings.json
                                    (the review stop-hook on Stop and the builder guard
                                    on Agent among them),

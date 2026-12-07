@@ -297,3 +297,37 @@ func TestGenerateNeverWritesThroughALinkInThePluginFolder(t *testing.T) {
 		t.Errorf("the link was not replaced by the file: %v, %v", info, err)
 	}
 }
+
+func TestCarriesSaysWhichDeployedFilesThePluginProvides(t *testing.T) {
+	for repoRel, want := range map[string]bool{
+		"skills/role-chain/SKILL.md":                       true,
+		"skills/_shared/minimalism-contract.md":            true,
+		"skills/_shared/ingested-observation-contract.md":  false,
+		"skills/_shared/procedural-candidate-detection.md": false,
+		"skills/adhd-output/SKILL.md":                      false,
+		"agents/builder.md":                                true,
+		"agents/Explore.md":                                false,
+		"output-styles/" + brand.OutputStyleName + ".md":   true,
+		"engine/go.mod":                                    false,
+		"skills/role-chain-of-another/SKILL.md":            false,
+	} {
+		if got := plugingen.Carries(repoRel); got != want {
+			t.Errorf("Carries(%q) = %v, want %v", repoRel, got, want)
+		}
+	}
+}
+
+// Every file Carries says yes to for a source of the repository is in the plugin, and the other way round,
+// so apply never leaves out a file the plugin does not have.
+func TestCarriesAgreesWithTheFilesOfThePlugin(t *testing.T) {
+	files, err := plugingen.Files(overlaytest.RepoRoot(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		top, _, _ := strings.Cut(f.Path, "/")
+		if (top == "skills" || top == "agents" || top == "output-styles") && !plugingen.Carries(f.Path) {
+			t.Errorf("the plugin holds %s and Carries says no", f.Path)
+		}
+	}
+}

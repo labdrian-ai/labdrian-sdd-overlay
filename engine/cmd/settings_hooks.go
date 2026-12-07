@@ -1,6 +1,7 @@
 package main
 
 // The 'merge-settings' and 'uninstall-hooks' subcommands: install and remove the hook entries of a Claude Code settings.json.
+// And 'plugin-enabled', which says whether one enables the plugin.
 
 import (
 	"fmt"
@@ -52,6 +53,9 @@ func runMergeSettings(p process, args []string) {
 		return
 	}
 	fmt.Fprintln(p.stdout, "merge-settings: hooks installed successfully")
+	if enabled, err := pluginEnabledIn(settingsPath); err == nil && enabled {
+		fmt.Fprintf(p.stdout, "merge-settings: the plugin %s is enabled and runs the hooks; %s holds only what it does not carry\n", settings.PluginID, settingsPath)
+	}
 	noticeOutputStyleMigrated(p, settingsPath, wasFormerStyle)
 	noticeCodegraphPromptReplaced(p, settingsPath, wasBare)
 }
@@ -99,4 +103,36 @@ func runUninstallHooks(p process, args []string) {
 		return
 	}
 	fmt.Fprintln(p.stdout, "uninstall-hooks: hooks removed successfully")
+}
+
+// pluginEnabledIn reports whether the settings at settingsPath enable the plugin. A file that is not there
+// enables nothing.
+func pluginEnabledIn(settingsPath string) (bool, error) {
+	doc, _, err := (settingsfile.File{Path: settingsPath}).Read()
+	if err != nil {
+		return false, err
+	}
+	return settings.PluginEnabled(doc.Root()), nil
+}
+
+// runPluginEnabled implements the 'plugin-enabled' subcommand, which the script asks: exit 0 when the
+// settings enable the plugin, 1 when they do not, 2 on a bad command line or a file that cannot be read.
+// It writes nothing on stdout.
+func runPluginEnabled(p process, args []string) {
+	if len(args) != 2 || args[0] != "--settings" || args[1] == "" {
+		fmt.Fprintln(p.stderr, "error: usage: plugin-enabled --settings <path>")
+		p.exit(2)
+		return
+	}
+	enabled, err := pluginEnabledIn(args[1])
+	if err != nil {
+		fmt.Fprintf(p.stderr, "error: plugin-enabled: %v\n", err)
+		p.exit(2)
+		return
+	}
+	if !enabled {
+		p.exit(1)
+		return
+	}
+	p.exit(0)
 }

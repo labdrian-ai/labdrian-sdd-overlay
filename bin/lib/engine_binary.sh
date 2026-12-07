@@ -166,3 +166,13 @@ ensure_engine_binary() {
     return 0
   fi
 }
+
+# The plugin as the enabledPlugins of a settings.json names it.
+# shellcheck disable=SC2034  # read by the other modules
+PLUGIN_ID="$BRAND_NAME@$BRAND_NAME"
+
+# plugin_enabled SETTINGS is true when the settings file enables the plugin. An engine that cannot say
+# (not built, or older than the question) reads as not enabled.
+plugin_enabled() {
+  [[ -x "$ENGINE_BINARY" ]] && "$ENGINE_BINARY" plugin-enabled --settings "$1" >/dev/null 2>&1
+}

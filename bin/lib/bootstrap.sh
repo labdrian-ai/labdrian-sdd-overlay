@@ -127,7 +127,7 @@ cmd_bootstrap() {
   # 10. Copy current customized files from live targets onto main
   info "Layering customized files onto main..."
   local rel_path src
-  manifest_routes_load claude
+  manifest_routes_load claude "" --all-destinations
   while IFS=$'\t' read -r rel_path _ _ rr_src rr_dest; do
     # Source from the claude live location when applicable (bootstrap layers from claude).
     [[ -z "$rr_dest" ]] && continue
