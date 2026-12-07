@@ -3,15 +3,24 @@ name: Release Tagging
 # overlay-release-identity R-002: on every push to main, compute the next
 # semantic version from conventional-commit messages since the last release
 # tag and push a new annotated vX.Y.Z tag -- unless HEAD is already tagged
-# (a re-run for the same commit must never double-tag).
+# (a re-run for the same commit must never double-tag). Then publish that tag
+# (.github/scripts/publish-release.sh): the engine's binaries on its GitHub
+# release, and the plugin of that version on the branch stable.
+#
+# A tag release-test-<n>, pushed by hand, publishes the commit it names as a
+# prerelease and moves no branch: the way to try the publication.
 
 on:
   push:
     branches:
       - main
+    tags:
+      - "release-test-*"
 
+# A group for the branch and one for the trial tags: a group holds one pending run, so a trial sharing
+# it could cancel a release that is waiting.
 concurrency:
-  group: release-tagging
+  group: release-tagging-${{ github.ref_type }}
   cancel-in-progress: false
 
 permissions:
@@ -19,7 +28,7 @@ permissions:
 
 jobs:
   tag-release:
-    name: Cut release tag
+    name: Cut release tag and publish it
     runs-on: ubuntu-latest
 
     steps:
@@ -53,6 +62,7 @@ jobs:
       # looks like a pass is exactly how a silent replacement stays invisible.
       - name: Skip a re-run, refuse a hand-tagged HEAD
         id: check
+        if: github.ref_type == 'branch'
         run: |
           set -euo pipefail
 
@@ -87,10 +97,14 @@ jobs:
             exit 1
           fi
 
-          echo "HEAD is already tagged by this workflow ($(echo "$tags" | tr '\n' ' ')); skipping."
+          # No second tag, but the publication below runs again for the tag that is there, so a run
+          # that tagged and then failed is finished by running it again.
+          echo "HEAD is already tagged by this workflow ($(echo "$tags" | tr '\n' ' ')); not tagging."
           echo "skip=true" >> "$GITHUB_OUTPUT"
+          echo "tag=$(echo "$tags" | sort -V | tail -n 1)" >> "$GITHUB_OUTPUT"
 
       - name: Compute next version and push the tag
+        id: compute
         if: steps.check.outputs.skip == 'false'
         run: |
           set -euo pipefail
@@ -135,3 +149,17 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "$next_tag" -m "Release $next_tag"
           git push origin "$next_tag"
+          echo "tag=$next_tag" >> "$GITHUB_OUTPUT"
+
+      # Not the Go of engine/go.mod: before 1.22 the linker writes no LC_UUID into a macOS binary,
+      # which recent macOS asks for.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+
+      - name: Publish the binaries and the plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || steps.compute.outputs.tag || steps.check.outputs.tag }}
+        run: .github/scripts/publish-release.sh "$TAG"

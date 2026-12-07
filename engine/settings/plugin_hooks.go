@@ -23,6 +23,23 @@ const (
 	pluginRoot        = "${CLAUDE_PLUGIN_ROOT}"
 )
 
+// PluginDownloadScript is the path, under the plugin's root, of the script that downloads the engine,
+// which the plugin carries and an install does not need. Its hook runs it at the start of a session. The
+// hooks of one event run at the same time, so in the first session after an install or an update the
+// other SessionStart hooks may find no engine, or the former one.
+const PluginDownloadScript = "hooks/fetch-engine.sh"
+
+// pluginDownloadSeconds bounds that hook, whose own download gives up sooner.
+const pluginDownloadSeconds = 120
+
+func pluginDownloadEntry() map[string]interface{} {
+	return map[string]interface{}{"hooks": []interface{}{map[string]interface{}{
+		"type":    "command",
+		"command": `sh "` + pluginRoot + "/" + PluginDownloadScript + `"`,
+		"timeout": pluginDownloadSeconds,
+	}}}
+}
+
 // homeContract finds a shared contract an entry names under the home, quoted after $HOME or bare
 // after a tilde.
 var homeContract = regexp.MustCompile(`"?(?:\$HOME|~)/\.claude/(skills/_shared/[A-Za-z0-9._-]+)"?`)
@@ -49,7 +66,7 @@ func pluginCommand(command string) string {
 
 // PluginHooks is the content of the plugin's hooks/hooks.json.
 func PluginHooks() ([]byte, error) {
-	hooks := map[string][]interface{}{}
+	hooks := map[string][]interface{}{"SessionStart": {pluginDownloadEntry()}}
 	for _, family := range pluginFamilies() {
 		for _, spec := range family.specs {
 			entry := family.build(pluginPlaceholder, spec)

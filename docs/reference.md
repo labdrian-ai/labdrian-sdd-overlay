@@ -653,6 +653,21 @@ engine plugin-generate [--check]
     output style, LICENSE, NOTICE, LICENSES/, the hooks and the command `trysm` of a plugin install. Every file there but
     .claude-plugin/ is the generator's: it removes what it did not write. --check writes nothing and names each file that
     is missing, differs or is not part of the plugin (exit 1). Any other argument is a usage error.
+    The plugin it writes downloads its engine: `hooks/fetch-engine.sh`, the first SessionStart hook, puts the binary of
+    this machine (linux or darwin, amd64 or arm64) in the plugin's data folder, after it checks the sha256 that comes
+    with the plugin, and downloads only when the engine there does not have that sha256, as after an update or a rollback. In a checkout, which is of no release, it does nothing. When it cannot (no
+    network, a wrong checksum, another platform) it says why to the user, keeps the engine that was there and exits 2;
+    the session goes on, and without an engine the plugin's hooks do nothing. The hooks of one event run at once, so in the
+    first session after an install the plugin's other SessionStart hook finds no engine; those of later events do.
+
+engine plugin-release --version <version> --assets-url <https url> --checksums <file>
+    Engine verb, for the release workflow, which runs it as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-release` on
+    the checkout it is about to publish. It writes into plugins/trysm/.claude-plugin/plugin.json the version, which is
+    how Claude Code sees an update; into .claude-plugin/marketplace.json a source that takes the plugin from that same
+    commit; and plugins/trysm/.claude-plugin/engine.release, with where the binaries are and their sha256, which the
+    download hook reads. --checksums is what sha256sum printed for trysm-<os>-<arch>, each of the four targets once and
+    nothing else. It writes nothing and exits 1 on anything else, on a version or a URL of another form, or without all
+    three flags.
 
 engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed]
     Engine verb (Phase 9, B1): there is no `overlay manifest` wrapper, so run it on the installed engine binary,

@@ -59,6 +59,11 @@ func leftOut(rel string) bool {
 //go:embed command.sh
 var command []byte
 
+// fetchEngine is the download of the engine, which the plugin's first SessionStart hook runs.
+//
+//go:embed fetch-engine.sh
+var fetchEngine []byte
+
 // namesAnAgent finds a skill that names one of the agents. "sweeper" is also the name of a skill, so it
 // is not what is looked for.
 var namesAnAgent = regexp.MustCompile("`(builder|reviewer|verifier)`")
@@ -138,6 +143,7 @@ func Files(repoRoot string) ([]File, error) {
 	}
 	files = append(files,
 		File{Path: "hooks/hooks.json", Content: hooks},
+		File{Path: settings.PluginDownloadScript, Content: fetchEngine, Executable: true},
 		File{Path: "bin/" + brand.Name, Content: command, Executable: true})
 	slices.SortFunc(files, func(a, b File) int { return strings.Compare(a.Path, b.Path) })
 	return files, nil

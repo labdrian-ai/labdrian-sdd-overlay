@@ -36,7 +36,7 @@ Read on 2026-12-04 from the pages below, with Claude Code 2.1.337. Check a fact 
 
 - `hooks/hooks.json` wraps the event map in a top-level `"hooks"` key; a file with only the event map fails to load.
 - Shell-form commands quote the path: `"command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\""`. Exec form uses `args`.
-- The docs' SessionStart pattern installs into the data folder only when the shipped copy changed: `diff -q "${CLAUDE_PLUGIN_ROOT}/package.json" "${CLAUDE_PLUGIN_DATA}/package.json" || (... install ...)`. Use the same shape for the engine binary, keyed on the version.
+- The docs' SessionStart pattern installs into the data folder only when the shipped copy changed: `diff -q "${CLAUDE_PLUGIN_ROOT}/package.json" "${CLAUDE_PLUGIN_DATA}/package.json" || (... install ...)`. The engine binary follows it: the hook downloads when the installed binary does not have the sha256 that `.claude-plugin/engine.release`, which each release writes, names for the machine.
 - Hooks, MCP and LSP servers keep the old path after an update until `/reload-plugins`.
 
 ## bin/
@@ -53,7 +53,7 @@ Read on 2026-12-04 from the pages below, with Claude Code 2.1.337. Check a fact 
 
 - Location: `.claude-plugin/marketplace.json` at the marketplace root; relative sources resolve from the root.
 - Required: `name`, `owner.name`, `plugins[]`, each with `name` and `source`. The entry name must equal the manifest name.
-- `source` for a plugin in the same repository: `"./plugins/trysm"` (starts with `./`, no `..`). Other forms: `github`, `url`, `git-subdir`, `npm`, `archive`.
+- `source` for a plugin in the same commit as the marketplace: `"./plugins/trysm"` (starts with `./`, no `..`), as in a release commit; the marketplace on `main` uses `git-subdir` (see "This repository's release"). Other forms: `github`, `url`, `git-subdir`, `npm`, `archive`.
 - `strict` (default `true`): entry fields add to `plugin.json`; with `strict: false`, a component field in both fails with `conflicting manifests`.
 
 ## Commands
@@ -76,6 +76,20 @@ Read or run on 2026-12-07 with Claude Code 2.1.337.
 - A plugin's agents and skills are listed as `trysm:<name>`, beside the playbook's `playbook:builder` and `playbook:reviewer` (seen in the `init` message of `claude -p --plugin-dir`).
 - With the playbook marketplace not added, `claude plugin install trysm@trysm` succeeds with a warning and the plugin fails to load; with `andresfrei/playbook` added first, the install brings the dependency.
 - With `--plugin-dir` there is no data folder beside the plugin, so `bin/trysm` says the engine is missing.
+
+## Versions, update and rollback
+
+Read on 2026-12-07 (https://code.claude.com/docs/en/plugins/loading, https://code.claude.com/docs/en/plugins/cli-reference) and run with Claude Code 2.1.337 on a repository served over local HTTP.
+
+- The version that detects an update is the manifest's `version`; new commits with the same version do not reach users.
+- `claude plugin marketplace add <repo>#<ref>` pins the marketplace to a branch or tag, and a relative source follows it. No documented flag installs a given version of a plugin, so a rollback uninstalls, removes the marketplace and adds it at an earlier tag.
+- `claude plugin update` alone brings a new version of a `git-subdir` source; no `marketplace update` is needed first.
+- A marketplace may take its own plugin by `git-subdir` from another branch of the same repository, and `owner/repo` as its `url` clones a public repository with no SSH key.
+- The hooks of one event run at the same time, so a SessionStart hook cannot count on what another one installs (https://code.claude.com/docs/en/hooks); exit 2 shows its stderr to the user.
+
+## This repository's release
+
+`main` is protected, so a release is a commit on top of its tag, tagged `trysm--vX.Y.Z`, that the branch `stable` follows (trysm-launch-37): `.github/scripts/publish-release.sh` makes it with `engine plugin-release`. The marketplace on `main` takes the plugin from `stable`; do not make its source relative. A tag `release-test-<n>` tries the whole publication and moves no branch.
 
 ## Gotchas
 

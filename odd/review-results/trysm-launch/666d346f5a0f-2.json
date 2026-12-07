@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "f224fa890b37f37eecc4b31e7bd5b243cb2c9388",
+    "head": "666d346f5a0f7514a286efa5d173c0781f97684f",
+    "diff_sha256": "17899fb9cb896d47ec5cb13d1bc6e6853819c065c6fb3c358f96208919714c2e",
+    "paths": [
+      ".github/workflows/release.yml",
+      "docs/reference.md",
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/fetch_engine_test.go",
+      "plugins/trysm/hooks/fetch-engine.sh",
+      "skills/trysm-plugin/.approval.json",
+      "skills/trysm-plugin/references/plugin-facts.md"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "f224fa890b37f37eecc4b31e7bd5b243cb2c9388",
+      "head": "666d346f5a0f7514a286efa5d173c0781f97684f",
+      "diff_sha256": "17899fb9cb896d47ec5cb13d1bc6e6853819c065c6fb3c358f96208919714c2e"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/release.yml",
+        "docs/reference.md",
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/fetch_engine_test.go",
+        "plugins/trysm/hooks/fetch-engine.sh",
+        "skills/trysm-plugin/.approval.json",
+        "skills/trysm-plugin/references/plugin-facts.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/workflows/release.yml:20-24",
+        "claim": "Splitting the concurrency group by github.ref_type closes the cancellation finding: a trial tag can no longer replace a pending release. It also removes the serialization between trials and releases. A release-test-<n> run and a main-push release run can now execute at the same time. If the trial computes the same next version with git describe --match 'v*' and creates any shared object, both runs can race on it. Shared objects could include a prerelease or release named after that version, uploaded assets, or a trysm-- tag. The likely failure is a push rejected on a tag that already exists, or one run's assets attached beside the other's. The diff does not show whether the trial namespaces everything it writes, so this cannot be proven here. One test would settle it: assert that a trial run writes no ref or release whose name another run could also write.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          ".github/workflows/release.yml:20-24"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/fetch-engine.sh:41-54",
+        "claim": "The fast path now hashes the whole engine binary at every session start, in parallel with the other SessionStart hooks. Before, it compared two small files. The cost is a full read and SHA-256 of a multi-megabyte binary on each session. This is usually cheap but adds startup latency on slow disks. It is the price of removing the record that could fall out of step. Keeping the hash as the authority is sound; a cheaper pre-check, such as size or mtime, could gate it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:41-54"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/fetch-engine.sh:62",
+        "claim": "sha256_of returns 1 whenever sha256sum or shasum fails. Some causes are a read error or a file removed by a concurrent run. In every case the user sees 'cannot compute a sha256, with neither sha256sum nor shasum', which is false when sha256sum exists. The exit is still 2, so the finding is closed. Only the stated reason can be wrong.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:41-48",
+          "engine/plugingen/fetch-engine.sh:62"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/fetch_engine_test.go:274-283",
+        "claim": "The fix claims that failures of mkdir, mktemp, chmod and mv all exit 2. The new tests cover only the mkdir path (data is a file) and the missing-hash-tool path. No test makes mktemp, chmod or mv fail. A regression that drops '|| fail' on any of them would leave the hook exiting non-2 with no reason shown, and no test would catch it. A cheap fix is a PATH with a stub mv or chmod that exits 1, checking for exit 2 and the reason.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:57-58",
+          "engine/plugingen/fetch-engine.sh:67-68",
+          "engine/plugingen/fetch_engine_test.go:274-283"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "plugins/trysm/hooks/fetch-engine.sh:12",
+        "claim": "The hook no longer writes or reads $data/bin/engine.release, but it never removes one that an earlier hook wrote. A data folder installed by the previous version keeps a stale record file forever. This is harmless to behavior, but it is a leftover the test helper no longer tolerates. The leftovers() check would flag it in a data folder upgraded in place.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/hooks/fetch-engine.sh:12",
+          "engine/plugingen/fetch_engine_test.go:125"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "docs/reference.md:657-658",
+        "claim": "S6 and the previous text said the hook installs the engine 'once per release'. The reference now says it downloads 'only when the engine there does not have that sha256'. The code also re-downloads when the engine is present but not executable (the [ -x ] test), and the docs do not mention this. Strictly, S8 ('as they behave') is incomplete on that case.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/reference.md:657-658",
+          "engine/plugingen/fetch-engine.sh:52"
+        ]
+      }
+    ],
+    "evidence": [
+      "Finding 1 (failures not exiting 2) is closed: mkdir, mktemp, the hash, chmod and mv now each end in '|| fail', and fail exits 2. Covered by TestFetchEngineSaysWhyWhenItCannotWrite and TestFetchEngineSaysWhyWhenNothingCanHash.",
+      "Finding 2 (record out of step) is closed: engine.release beside the engine is removed, and the fast path compares the installed engine's own sha256 to the plugin's expected sha. Covered by TestFetchEngineReplacesAnEngineThatIsNotTheReleases.",
+      "Finding 3 (shared concurrency group) is closed: the group is release-tagging-${{ github.ref_type }}, so trials ('tag') and main pushes ('branch') no longer share one pending slot. The side effect is noted in F1.",
+      "The two copies, engine/plugingen/fetch-engine.sh and plugins/trysm/hooks/fetch-engine.sh, carry the same blob 8d297ff3 on both sides, so the generated copy matches its source.",
+      "The rename stays atomic: mv onto the engine from a temp file in the same folder. A failed download leaves the prior engine, as S6 requires.",
+      "Head line numbers for fetch-engine.sh are counted from the second hunk header @@ -43,23 +38,32 @@."
+    ]
+  }
+}

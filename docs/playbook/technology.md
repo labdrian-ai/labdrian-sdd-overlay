@@ -21,6 +21,6 @@ A change to how the overlay behaves in a session is measured with the benchmark 
 
 ## Delivery
 
-Versioning: never by hand. `.github/workflows/release.yml` is the single writer: it computes semver from conventional commits on every push to `main` and tags `vX.Y.Z`, and it fails a run whose HEAD carries a hand-made tag, so `close` recommends no version and `release` is not used. The version exists only as the tag; `CHANGELOG.md` is not cut per release (audit-2026-11-25-3).
+Versioning: never by hand. `.github/workflows/release.yml` is the single writer: it computes semver from conventional commits on every push to `main` and tags `vX.Y.Z`, and it fails a run whose HEAD carries a hand-made tag, so `close` recommends no version and `release` is not used. The version of the repository exists only as the tag; `CHANGELOG.md` is not cut per release (audit-2026-11-25-3). After tagging, the same workflow runs `.github/scripts/publish-release.sh`: the engine's binaries for linux and darwin, amd64 and arm64, built with Go 1.26 and attached with their checksums to the GitHub release of the tag, and the plugin of that version in a commit on top of the tag, tagged `trysm--vX.Y.Z`, which the branch `stable` follows and where `version` is written (trysm-launch-37). A tag `release-test-<n>` pushed by hand publishes that commit as a prerelease and moves no branch.
 
 Delivery default: a `feat/*` branch, a pull request, a merge commit to `main` with CI green (audit-2026-11-25-3).
