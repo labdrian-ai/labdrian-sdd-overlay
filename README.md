@@ -23,11 +23,22 @@ Without the playbook marketplace trysm installs but does not load.
 
 These commands work from release v4.0.0. Until then, run trysm from a clone: [docs/development.md](docs/development.md).
 
+The first session after an install or an update downloads the engine, which the hooks run, for your machine (Linux or macOS, amd64 or arm64) and checks its sha256.
+
 To update and to remove it:
 
 ```bash
 claude plugin update trysm@trysm      # applies in the next session, or after /reload-plugins
 claude plugin uninstall trysm
+```
+
+To go back to an earlier release, such as v4.0.0, add the marketplace at its tag. It stays on that release until you add `labdrian-ai/trysm` again the same way.
+
+```bash
+claude plugin uninstall trysm
+claude plugin marketplace remove trysm
+claude plugin marketplace add labdrian-ai/trysm#trysm--v4.0.0
+claude plugin install trysm@trysm
 ```
 
 The plugin brings an output style that stays off until you pick it: run `/output-style` and choose `trysm:trysm`.
