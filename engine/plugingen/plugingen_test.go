@@ -1,0 +1,299 @@
+package plugingen_test
+
+import (
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/plugingen"
+)
+
+// planned are the files the plugin of this checkout is to hold, by their path under the plugin root.
+func planned(t *testing.T) map[string]plugingen.File {
+	t.Helper()
+	files, err := plugingen.Files(overlaytest.RepoRoot(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]plugingen.File{}
+	for _, f := range files {
+		out[f.Path] = f
+	}
+	return out
+}
+
+// Every skill and agent of the repository is either shipped or left out on purpose, so adding one makes
+// somebody say which (inventory.md of the work trysm-launch).
+func TestEverySkillAndAgentIsShippedOrLeftOut(t *testing.T) {
+	root := overlaytest.RepoRoot(t)
+	for _, c := range []struct {
+		dir, suffix      string
+		shipped, leftOut []string
+	}{
+		{"skills", "", plugingen.Skills, plugingen.LeftOutSkills},
+		{"agents", ".md", plugingen.Agents, plugingen.LeftOutAgents},
+	} {
+		entries, err := os.ReadDir(filepath.Join(root, c.dir))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var have []string
+		for _, e := range entries {
+			have = append(have, strings.TrimSuffix(e.Name(), c.suffix))
+		}
+		said := append(append([]string{}, c.shipped...), c.leftOut...)
+		slices.Sort(have)
+		slices.Sort(said)
+		if !slices.Equal(have, said) {
+			t.Errorf("%s holds %v, the plugin's lists say %v", c.dir, have, said)
+		}
+	}
+}
+
+func TestThePluginHoldsWhatItShipsAndNothingElse(t *testing.T) {
+	files := planned(t)
+	for _, want := range []string{
+		"LICENSE", "NOTICE", "hooks/hooks.json", "bin/" + brand.Name,
+		"output-styles/" + brand.OutputStyleName + ".md",
+		"skills/_shared/minimalism-contract.md", "skills/role-chain/references/rounds.md",
+		"agents/builder.md", "agents/reviewer.md", "agents/sweeper.md", "agents/verifier.md",
+	} {
+		if _, ok := files[want]; !ok {
+			t.Errorf("the plugin lacks %s", want)
+		}
+	}
+	for path := range files {
+		for _, leftOut := range plugingen.LeftOutSkills {
+			if strings.HasPrefix(path, "skills/"+leftOut+"/") {
+				t.Errorf("the plugin ships %s, of a skill left out", path)
+			}
+		}
+		for _, gone := range []string{".approval.json", "agents/Explore.md", "ingested-observation-contract.md", "procedural-candidate-detection.md", ".claude-plugin/"} {
+			if strings.Contains(path, gone) {
+				t.Errorf("the plugin ships %s", path)
+			}
+		}
+	}
+	// The output style is the owner's to choose (trysm-launch-34).
+	if style := string(files["output-styles/"+brand.OutputStyleName+".md"].Content); strings.Contains(style, "force-for-plugin") {
+		t.Error("the output style forces itself on whoever installs the plugin")
+	}
+}
+
+// A plugin's agents are named <plugin>:<agent>, and the playbook plugin it depends on has a builder and a
+// reviewer of its own, so a skill that names an agent says which one it means.
+func TestASkillThatNamesAnAgentSaysItsPluginName(t *testing.T) {
+	files := planned(t)
+	var noted []string
+	for path, f := range files {
+		if strings.HasSuffix(path, "/SKILL.md") && strings.Contains(string(f.Content), "## Agent names in the plugin") {
+			noted = append(noted, path)
+			if !strings.Contains(string(f.Content), "`"+brand.Name+":reviewer`") {
+				t.Errorf("%s: the note does not name %s:reviewer", path, brand.Name)
+			}
+		}
+	}
+	slices.Sort(noted)
+	if want := []string{"skills/judgment-day/SKILL.md", "skills/role-chain/SKILL.md"}; !slices.Equal(noted, want) {
+		t.Errorf("the note is in %v, want %v", noted, want)
+	}
+}
+
+// repoWithAPlugin is a copy of the sources the generator reads, with the manifest, which is written by hand,
+// in its place.
+func repoWithAPlugin(t *testing.T) (root, plugin string) {
+	t.Helper()
+	source, root := overlaytest.RepoRoot(t), t.TempDir()
+	for _, dir := range []string{"skills", "agents", "output-styles", "LICENSES"} {
+		copyTree(t, filepath.Join(source, dir), filepath.Join(root, dir))
+	}
+	for _, file := range []string{"LICENSE", "NOTICE"} {
+		data, err := os.ReadFile(filepath.Join(source, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, filepath.Join(root, file), string(data))
+	}
+	plugin = filepath.Join(root, filepath.FromSlash(plugingen.Dir))
+	write(t, filepath.Join(plugin, ".claude-plugin", "plugin.json"), `{"name":"`+brand.Name+`"}`)
+	return root, plugin
+}
+
+func copyTree(t *testing.T, from, to string) {
+	t.Helper()
+	err := filepath.WalkDir(from, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(from, path)
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		write(t, filepath.Join(to, rel), string(data))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func write(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCheckPassesAfterGenerateAndNamesWhatDiffers(t *testing.T) {
+	root, plugin := repoWithAPlugin(t)
+	if err := plugingen.Generate(root); err != nil {
+		t.Fatal(err)
+	}
+	if err := plugingen.Check(root); err != nil {
+		t.Fatalf("Check after Generate: %v", err)
+	}
+
+	write(t, filepath.Join(plugin, "agents", "builder.md"), "edited by hand")
+	write(t, filepath.Join(plugin, "skills", "gone", "SKILL.md"), "a skill no longer shipped")
+	if err := os.Remove(filepath.Join(plugin, "NOTICE")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(filepath.Join(plugin, "bin", brand.Name), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err := plugingen.Check(root)
+	if err == nil {
+		t.Fatal("Check passes over a plugin that differs")
+	}
+	for _, want := range []string{"agents/builder.md", "skills/gone/SKILL.md", "NOTICE", "bin/" + brand.Name} {
+		if !strings.Contains(err.Error(), plugingen.Dir+"/"+want) {
+			t.Errorf("Check does not name %s:\n%v", want, err)
+		}
+	}
+
+	if err := plugingen.Generate(root); err != nil {
+		t.Fatal(err)
+	}
+	if err := plugingen.Check(root); err != nil {
+		t.Errorf("Check after generating again: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(plugin, "skills", "gone")); !os.IsNotExist(err) {
+		t.Errorf("the directory of a skill no longer shipped stays: %v", err)
+	}
+	if data, err := os.ReadFile(filepath.Join(plugin, ".claude-plugin", "plugin.json")); err != nil || !strings.Contains(string(data), brand.Name) {
+		t.Errorf("the manifest was touched: %q, %v", data, err)
+	}
+}
+
+// Generate removes what it does not plan, so it writes only into a folder that is a plugin: one that has its
+// manifest.
+func TestGenerateRefusesAFolderWithoutAManifest(t *testing.T) {
+	root, plugin := repoWithAPlugin(t)
+	if err := os.RemoveAll(filepath.Join(plugin, ".claude-plugin")); err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Join(plugin, "mine.txt"), "keep me")
+
+	if err := plugingen.Generate(root); err == nil {
+		t.Error("Generate writes into a folder that has no manifest")
+	}
+	if _, err := os.Stat(filepath.Join(plugin, "mine.txt")); err != nil {
+		t.Errorf("a file was removed: %v", err)
+	}
+}
+
+// installedCommand lays the plugin's command out as an install does, under
+// <plugins>/cache/<marketplace>/<plugin>/<version>/bin, and returns it with where the engine is looked for.
+func installedCommand(t *testing.T) (command, engine string) {
+	t.Helper()
+	plugins := filepath.Join(t.TempDir(), "plugins")
+	command = filepath.Join(plugins, "cache", brand.Name, brand.Name, "4.0.0", "bin", brand.Name)
+	write(t, command, string(planned(t)["bin/"+brand.Name].Content))
+	if err := os.Chmod(command, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return command, filepath.Join(plugins, "data", brand.Name+"-"+brand.Name, "bin", brand.EngineBinaryName)
+}
+
+func TestThePluginCommandRunsTheEngineOfThePluginData(t *testing.T) {
+	command, engine := installedCommand(t)
+	write(t, engine, "#!/bin/sh\nfor a in \"$@\"; do printf '[%s]' \"$a\"; done\n")
+	if err := os.Chmod(engine, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	project := t.TempDir()
+	for _, c := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"review", "check", "--head", "a b"}, "[review][check][--head][a b]"},
+		{[]string{"skill-registry", "refresh"}, "[registry][refresh][--cwd][" + project + "]"},
+		{[]string{"skill-registry", "refresh", "--cwd", "/x"}, "[registry][refresh][--cwd][" + project + "][--cwd][/x]"},
+	} {
+		run := exec.Command(command, c.args...)
+		run.Dir = project
+		out, err := run.CombinedOutput()
+		if err != nil || string(out) != c.want {
+			t.Errorf("%v = %q, %v, want %q", c.args, out, err, c.want)
+		}
+	}
+}
+
+func TestThePluginCommandSaysTheEngineIsMissing(t *testing.T) {
+	command, engine := installedCommand(t)
+	out, err := exec.Command(command, "review").CombinedOutput()
+	if err == nil || !strings.Contains(string(out), "start a new") || !strings.Contains(string(out), filepath.Base(filepath.Dir(filepath.Dir(engine)))) {
+		t.Errorf("with no engine = %q, %v, want a failure that says where it is looked for and what to do", out, err)
+	}
+}
+
+func TestAScriptOfAShippedSkillStaysAProgram(t *testing.T) {
+	root, plugin := repoWithAPlugin(t)
+	const script = "skills/security-audit/validate-findings.cjs"
+	if err := os.Chmod(filepath.Join(root, filepath.FromSlash(script)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := plugingen.Generate(root); err != nil {
+		t.Fatal(err)
+	}
+
+	info, err := os.Stat(filepath.Join(plugin, filepath.FromSlash(script)))
+	if err != nil || info.Mode()&0o111 == 0 {
+		t.Errorf("%s is not a program in the plugin: %v, %v", script, info, err)
+	}
+}
+
+func TestGenerateNeverWritesThroughALinkInThePluginFolder(t *testing.T) {
+	root, plugin := repoWithAPlugin(t)
+	outside := filepath.Join(t.TempDir(), "mine")
+	write(t, outside, "not the generator's")
+	planted := filepath.Join(plugin, "NOTICE")
+	if err := os.Symlink(outside, planted); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := plugingen.Generate(root); err != nil {
+		t.Fatal(err)
+	}
+
+	if data, err := os.ReadFile(outside); err != nil || string(data) != "not the generator's" {
+		t.Errorf("the target of the link was written: %q, %v", data, err)
+	}
+	if info, err := os.Lstat(planted); err != nil || !info.Mode().IsRegular() {
+		t.Errorf("the link was not replaced by the file: %v, %v", info, err)
+	}
+}

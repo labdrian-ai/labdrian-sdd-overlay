@@ -9,7 +9,9 @@ package main
 
 import (
 	"path/filepath"
+	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/gate"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
@@ -127,6 +129,16 @@ func agentGateAnswer(raw []byte, cfg gate.Config, instructions func(inputDir str
 	return hookwire.PassThrough()
 }
 
+// agentRole is the role an Agent call names: its subagent_type without the prefix a plugin install gives
+// the product's own agents (trysm:builder). An agent under another prefix is another plugin's and keeps it.
+// What is sent back to Claude Code still names the agent as it was launched.
+func agentRole(subagentType string) string {
+	if role, ours := strings.CutPrefix(subagentType, brand.Name+":"); ours && role != "" {
+		return role
+	}
+	return subagentType
+}
+
 // rewrittenAgentCall is the answer that carries the call of raw with the prompt the gate gives it,
 // written by encode, and whether there is one: it is not when the input cannot be read, when the
 // gate leaves the call alone, and when the answer cannot be written. The caller says the same
@@ -142,7 +154,7 @@ func rewrittenAgentCall(raw []byte, cfg gate.Config, instructions func(inputDir 
 	if instructions != nil && call.Prompt != "" {
 		cfg.Instructions = instructions(call.Cwd)
 	}
-	prompt, changed := gate.Rewrite(gate.Call{SubagentType: call.SubagentType, Prompt: call.Prompt}, cfg)
+	prompt, changed := gate.Rewrite(gate.Call{SubagentType: agentRole(call.SubagentType), Prompt: call.Prompt}, cfg)
 	if !changed {
 		return nil, false
 	}

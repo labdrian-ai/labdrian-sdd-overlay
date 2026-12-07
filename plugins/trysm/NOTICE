@@ -1,0 +1,88 @@
+trysm
+Copyright (c) 2026 labdrian-ai
+
+trysm is released under the MIT license (see LICENSE). The skills listed below
+keep a different license, or come from third parties. The license that applies to
+each is named here. The text of Apache-2.0 is in LICENSES/Apache-2.0.txt.
+
+================================================================================
+1. Skills derived from gentle-ai
+================================================================================
+
+Source: https://github.com/Gentleman-Programming/gentle-ai
+The license column is what each skill's SKILL.md declares today. The gentle-ai
+repository is itself under the MIT license, reproduced below; both notices are
+kept.
+
+Each file of these skills that was changed starts with a line that says so, as
+section 4(b) of the Apache-2.0 license asks.
+
+Skill (under skills/)     License     Changes made here
+------------------------  ----------  ------------------------------------------
+chained-pr                Apache-2.0  author field and one reference changed
+cognitive-doc-design      Apache-2.0  author field changed
+comment-writer            Apache-2.0  author field changed
+go-testing                Apache-2.0  author field changed
+issue-creation            Apache-2.0  rewritten
+judgment-day              Apache-2.0  modified
+skill-creator             Apache-2.0  modified
+skill-improver            Apache-2.0  modified
+systemic-issue-triage     Apache-2.0  unchanged; author: Alan-TheGentleman
+work-unit-commits         Apache-2.0  author field changed
+_shared (SKILL.md only)   MIT         modified
+branch-pr                 MIT         rewritten
+skill-registry            MIT         modified
+
+gentle-ai license:
+
+MIT License
+
+Copyright (c) 2025 Gentleman Programming
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+2. Other third-party skills
+================================================================================
+
+security-audit (skills/security-audit)
+  License: MIT, Copyright (c) 2025-2026 Cloudflare, Inc.
+  Source: https://github.com/cloudflare/security-audit-skill at commit
+  c1c8a8c1471069fb0e188eeaff69b8e8db6564a8
+  Full text: skills/security-audit/LICENSE
+
+adhd-output (skills/adhd-output)
+  License: MIT, Copyright (c) 2026 Ayoub Ghriss
+  Adapted from: https://github.com/ayghri/i-have-adhd
+  Full text: skills/adhd-output/LICENSE
+
+chat-thread-analyzer (skills/chat-thread-analyzer)
+  License: MIT, as declared in its SKILL.md; author: andresfrei
+  No license file or copyright line came with it.
+
+archify (.agents/skills/archify, a tool for building this repository)
+  License: MIT, Copyright (c) 2026 tt-a1i (Archify), Copyright (c) 2025 Cocoon AI
+  Full text: .agents/skills/archify/LICENSE
+
+================================================================================
+3. Skill of this project under Apache-2.0
+================================================================================
+
+anti-generic-design (skills/anti-generic-design)
+  License: Apache-2.0, as declared in its SKILL.md; author: labdrian-ai

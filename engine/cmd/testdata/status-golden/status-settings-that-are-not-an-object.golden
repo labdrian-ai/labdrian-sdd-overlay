@@ -2,7 +2,7 @@
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
@@ -21,7 +21,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
@@ -40,7 +40,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
@@ -59,7 +59,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — <WORLD>/home/.claude/settings.json absent or empty
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — <WORLD>/home/.claude/settings.json absent or empty
 [WARN] hook: SessionEnd (sync-trigger) — <WORLD>/home/.claude/settings.json absent or empty; run 'trysm uninstall-hooks' then 'trysm install-hooks'
@@ -78,7 +78,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
@@ -97,7 +97,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
@@ -116,7 +116,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
@@ -135,7 +135,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: invalid JSON: <JSON ERROR>
@@ -154,7 +154,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — cannot read <WORLD>/home/.claude/settings.json: read <WORLD>/home/.claude/settings.json: is a directory
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — cannot read <WORLD>/home/.claude/settings.json: read <WORLD>/home/.claude/settings.json: is a directory
 [FAIL] hook: SessionEnd (sync-trigger) — cannot read <WORLD>/home/.claude/settings.json: read <WORLD>/home/.claude/settings.json: is a directory

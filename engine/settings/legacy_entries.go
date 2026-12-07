@@ -49,7 +49,7 @@ func buildDesignEntry(hookCommand string, s hookSpec) map[string]interface{} {
 }
 
 // buildUserPromptSubmitEntry returns the hook entry for propagate.
-// The hook runs 'gentle-ai-overlay propagate' to ensure the scoped block
+// The hook runs 'trysm propagate' to ensure the scoped block
 // exists in the current project's .atl/skill-registry.md.
 //
 // VERIFIED SHAPE (Claude Code docs):

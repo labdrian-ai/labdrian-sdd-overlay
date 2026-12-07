@@ -213,13 +213,13 @@ func whatTheUninstallSays(t *testing.T, unregisterExit string, env map[string]st
 
 const (
 	// engineTooOld is what the script says of an engine that does not have the command.
-	engineTooOld = "WARN: longterm-mem: the engine at $HOME/.claude/bin/gentle-ai-overlay does not know 'installed-targets' (it is older than this overlay), so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Rebuild it with 'trysm doctor --fix' and re-run uninstall.\n"
+	engineTooOld = "WARN: longterm-mem: the engine at $HOME/.claude/bin/trysm does not know 'installed-targets' (it is older than this overlay), so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Rebuild it with 'trysm doctor --fix' and re-run uninstall.\n"
 )
 
 // engineFailed is what the script says of an engine that has the command and ended with a code that is
 // no answer.
 func engineFailed(code string) string {
-	return "WARN: longterm-mem: the engine at $HOME/.claude/bin/gentle-ai-overlay ended with code " + code + " on 'installed-targets assess'; only 0 (the registration record and the shared binary may go) and 3 (they are kept) are answers, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix what it said above, or check the engine with 'trysm doctor', and re-run uninstall.\n"
+	return "WARN: longterm-mem: the engine at $HOME/.claude/bin/trysm ended with code " + code + " on 'installed-targets assess'; only 0 (the registration record and the shared binary may go) and 3 (they are kept) are answers, so whether any runtime still depends on the shared binary is unknown; leaving the registration record and the shared binary untouched. Fix what it said above, or check the engine with 'trysm doctor', and re-run uninstall.\n"
 }
 
 // An engine that has the command and ended with a code that is neither 0 nor 3 (a crash, a kill, a

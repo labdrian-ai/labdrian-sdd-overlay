@@ -127,7 +127,7 @@ func (a ClaudeAdapter) status() core.LifecycleResult {
 }
 
 // configPaths resolves the settings file and the hook command from the Claude root: the file is
-// <root>/settings.json and the binary its hooks run is <root>/bin/gentle-ai-overlay. A root that
+// <root>/settings.json and the binary its hooks run is <root>/bin/<brand.EngineBinaryName>. A root that
 // is blank or not absolute names neither, and an adapter built without its hook installer cannot
 // work at all.
 func (a ClaudeAdapter) configPaths() (settingsPath, hookCommand string, err error) {
@@ -140,7 +140,7 @@ func (a ClaudeAdapter) configPaths() (settingsPath, hookCommand string, err erro
 	if !filepath.IsAbs(a.root) {
 		return "", "", fmt.Errorf("Claude config root must be absolute, got %q", a.root)
 	}
-	return filepath.Join(a.root, "settings.json"), filepath.Join(a.root, "bin", "gentle-ai-overlay"), nil
+	return filepath.Join(a.root, "settings.json"), filepath.Join(a.root, "bin", brand.EngineBinaryName), nil
 }
 
 // ownerRules is the owner rules half of the adapter, over the same root and the source it was given.

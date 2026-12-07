@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "7cccca61a6779c32d0454586ba89e9b329de90be",
+    "head": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+    "diff_sha256": "eb112740b689de84eb8b736fa18afcc6ddc024259969c4fca6a724ef174eb353",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/hook_translate.go",
+      "engine/cmd/plugin_agent_names_test.go",
+      "engine/cmd/roles_builder_guard.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "7cccca61a6779c32d0454586ba89e9b329de90be",
+      "head": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+      "diff_sha256": "eb112740b689de84eb8b736fa18afcc6ddc024259969c4fca6a724ef174eb353"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/hook_translate.go",
+        "engine/cmd/plugin_agent_names_test.go",
+        "engine/cmd/roles_builder_guard.go"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "Risk items 2 and 3 are not defined in the material given, so inspection started with the security and contract surfaces: the builder guard's deny decision and the rewritten Agent call.",
+      "S1, builder guard: engine/cmd/roles_builder_guard.go:86 now compares agentRole(call.SubagentType) with builderAgent, so trysm:builder takes the same path as builder. This assumes brand.Name is \"trysm\"; the brand package is not in the diff.",
+      "S1, gate-task: engine/cmd/hook_translate.go:154 passes the stripped role to gate.Rewrite, so role-based contract selection sees the same name as an installed copy.",
+      "S2: only the gate.Call given to gate.Rewrite is changed and call.SubagentType is not modified. The new test asserts that the answer still names trysm:sdd-apply. The encoding code itself is outside the diff, and no test was run.",
+      "S3: strings.TrimPrefix removes only one leading brand.Name+\":\", so playbook:builder and trysm:trysm:builder are not judged as builder. The new tests cover playbook:builder and playbook:sdd-apply.",
+      "The updated text in docs/reference.md and the header comment in roles_builder_guard.go agree with the code change.",
+      "Review was limited to the diff. Other hooks or consumers of agent names outside the changed files could not be inspected."
+    ]
+  }
+}

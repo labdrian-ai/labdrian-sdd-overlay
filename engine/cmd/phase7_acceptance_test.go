@@ -894,7 +894,7 @@ func phase7Settings(t *testing.T, binary string) {
 	w := newPhase7World(t, binary)
 	claudeDir := filepath.Join(w.home, ".claude")
 	settingsPath := filepath.Join(claudeDir, "settings.json")
-	hookCommand := filepath.Join(claudeDir, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(claudeDir, "bin", "trysm")
 	if err := os.MkdirAll(filepath.Dir(hookCommand), 0o755); err != nil {
 		t.Fatal(err)
 	}

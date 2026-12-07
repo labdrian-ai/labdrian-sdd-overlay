@@ -27,9 +27,7 @@ cmd_install_hooks() {
   [[ -d "$ENGINE_SRC" ]] || die "engine source not found at $ENGINE_SRC"
 
   info "Building engine binary..."
-  mkdir -p "$(dirname "$ENGINE_BINARY")"
-  (cd "$ENGINE_SRC" && go build -o "$ENGINE_BINARY" ./cmd/) \
-    || die "go build failed; binary not deployed"
+  build_engine_binary || die "go build failed; binary not deployed"
   info "Engine binary deployed to: $ENGINE_BINARY"
 
   local settings_path="$HOME/.claude/settings.json"
@@ -90,7 +88,7 @@ cmd_install_hooks() {
 # Read-only by design: no binary builds/writes.
 
 cmd_status_hooks() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
+  if [[ ! -x "$ENGINE_BINARY" ]] && ! use_former_engine_binary "the engine is not built yet"; then
     # 'install-hooks' is no longer the narrowest remedy: doctor --fix rebuilds
     # the binary without also rewriting ~/.claude/settings.json. Hook wiring is
     # still named, because an engine that was never installed needs it too.
@@ -107,21 +105,28 @@ cmd_status_hooks() {
     warn "$(engine_stale_diagnosis)"
   fi
 
+  # The report looks for the hooks by the engine it runs, so say why it finds none after the rename.
+  if [[ "${ENGINE_BINARY##*/}" == "$BRAND_ENGINE_BINARY_NAME" ]] \
+    && grep -qF -- "bin/$BRAND_LEGACY_ENGINE_BINARY_NAME" "$HOME/.claude/settings.json" 2>/dev/null; then
+    warn "settings.json still names the engine's former path, so the report does not count those hooks; '$BRAND_NAME install-hooks' writes the new one"
+  fi
+
   exec "$ENGINE_BINARY" status
 }
 
 cmd_uninstall_hooks() {
   local settings_path="$HOME/.claude/settings.json"
 
-  if [[ ! -f "$ENGINE_BINARY" ]]; then
+  if [[ ! -f "$ENGINE_BINARY" && -x "$(former_engine_binary)" ]]; then
+    # A machine from before the rename: it gets the new engine, or removes with the former one.
+    ensure_engine_binary
+  elif [[ ! -f "$ENGINE_BINARY" ]]; then
     # Binary absent: fall back to a fresh build to run uninstall.
     # If we cannot build, error out — we cannot safely remove entries.
     command -v go >/dev/null 2>&1 || die "engine binary not found at $ENGINE_BINARY and go is not installed; cannot uninstall"
     [[ -d "$ENGINE_SRC" ]] || die "engine source not found at $ENGINE_SRC; cannot build for uninstall"
     info "Engine binary not found; building to perform uninstall..."
-    mkdir -p "$(dirname "$ENGINE_BINARY")"
-    (cd "$ENGINE_SRC" && go build -o "$ENGINE_BINARY" ./cmd/) \
-      || die "go build failed; cannot uninstall hooks"
+    build_engine_binary || die "go build failed; cannot uninstall hooks"
   fi
 
   info "Removing hooks from: $settings_path"

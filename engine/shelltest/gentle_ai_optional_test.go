@@ -20,9 +20,15 @@ import (
 // it holds but gentle-ai.
 func pathWithoutGentleAI(t *testing.T) string {
 	t.Helper()
+	return pathWithoutProgram(t, os.Getenv("PATH"), "gentle-ai")
+}
+
+// pathWithoutProgram is path with program taken out of every directory that holds it.
+func pathWithoutProgram(t *testing.T, path, program string) string {
+	t.Helper()
 	var dirs []string
-	for _, dir := range filepath.SplitList(os.Getenv("PATH")) {
-		if _, err := os.Stat(filepath.Join(dir, "gentle-ai")); err != nil {
+	for _, dir := range filepath.SplitList(path) {
+		if _, err := os.Stat(filepath.Join(dir, program)); err != nil {
 			dirs = append(dirs, dir)
 			continue
 		}
@@ -32,7 +38,7 @@ func pathWithoutGentleAI(t *testing.T) string {
 		}
 		farm := t.TempDir()
 		for _, e := range entries {
-			if e.Name() == "gentle-ai" {
+			if e.Name() == program {
 				continue
 			}
 			if err := os.Symlink(filepath.Join(dir, e.Name()), filepath.Join(farm, e.Name())); err != nil {
@@ -83,8 +89,8 @@ func TestDoctorEndsZeroWithoutGentleAIAndSaysItIsOptional(t *testing.T) {
 		t.Errorf("doctor stdout lacks the INFO line for gentle-ai:\n%s", got.Stdout)
 	}
 	for _, line := range strings.Split(got.Stdout, "\n") {
-		// "gentle-ai-overlay" is the name of the engine binary, which doctor may warn about for its own reason.
-		if strings.HasPrefix(line, "WARN") && strings.Contains(strings.ReplaceAll(line, "gentle-ai-overlay", ""), "gentle-ai") {
+		// "trysm" is the name of the engine binary, which doctor may warn about for its own reason.
+		if strings.HasPrefix(line, "WARN") && strings.Contains(strings.ReplaceAll(line, "trysm", ""), "gentle-ai") {
 			t.Errorf("doctor warns about gentle-ai, which is optional: %q", line)
 		}
 	}

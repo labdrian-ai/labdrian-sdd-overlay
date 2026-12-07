@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "7cc877f43fba4a439e7b26105d652679b5fef0cf",
+    "head": "7da4abc377dbf1e476a53854ee4fd53a4d0f4b0f",
+    "diff_sha256": "47bff00c9c42c9edc2404f56ee1c823052130916a1a81e379101e51510dbd8f8",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "README.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "7cc877f43fba4a439e7b26105d652679b5fef0cf",
+      "head": "7da4abc377dbf1e476a53854ee4fd53a4d0f4b0f",
+      "diff_sha256": "47bff00c9c42c9edc2404f56ee1c823052130916a1a81e379101e51510dbd8f8"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "README.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "CRITICAL",
+        "location": "README.md:33",
+        "claim": "The README tells the user to run `/output-style` to pick `trysm:trysm`, but current Claude Code no longer has that command. It was deprecated in 2.1.73 and later removed (2.1.91, as I recall the changelog) in favor of `/config` > Output style, or the `outputStyle` setting. A stranger on a current release, such as the 2.1.337 this same commit pins in CI, cannot enable the style by following the instruction, so S3 (the README says how to pick it) is not met. The removal comes from knowledge of Claude Code's changelog and docs, not from the diff, so confirm it against 2.1.337.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "README.md:33",
+          "The added line reads: run `/output-style` and choose `trysm:trysm`",
+          "The added CI step installs @anthropic-ai/claude-code@2.1.337, a version later than the removal of /output-style"
+        ]
+      }
+    ],
+    "evidence": [
+      "Inspected the added `plugin` job in .github/workflows/ci.yml: the generator check and both `claude plugin validate` commands run in steps that fail on a non-zero exit. The default `bash -e` shell stops the multi-line step at the first failing command, and neither validation uses --strict, as S1 asks.",
+      "The Claude Code CLI is installed at an exact pinned version, and the job references no secrets in the added lines.",
+      "Inspected the README install steps: the playbook marketplace is added before `claude plugin install trysm@trysm`, and the existing note that the commands work from v4.0.0 is kept.",
+      "The diff does not show the implementation of `plugin-generate --check`, the marketplace and plugin manifests, or the output style file, so their behavior was not verified. No commands were run."
+    ]
+  }
+}

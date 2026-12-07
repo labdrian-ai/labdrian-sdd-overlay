@@ -34,6 +34,8 @@ func run(p process, d deps, args []string) {
 		runRuntime(p, d, rest)
 	case "gadu-generate":
 		runAgentgenGenerate(p, d, rest)
+	case "plugin-generate":
+		runPluginGenerate(p, d, rest)
 	case "skills":
 		runSkills(p, d, rest)
 	case "manifest":

@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "1f5f19f3eaf20f817f8496a8bb6f171936d4dabc",
+    "head": "cd734ffe4e3b3fa47b1c02fd13ddc5d7819d0e8a",
+    "diff_sha256": "39c5fc2ea96d873c0263c87a59930a9815f5d20ac3c3c6b335f53b76b079f4e3",
+    "paths": [
+      "bin/lib/doctor.sh",
+      "bin/lib/engine_binary.sh",
+      "bin/lib/engine_verbs.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/locations.sh",
+      "engine/agentgen/agentgen.go",
+      "engine/agentgen/messages_pin_test.go",
+      "engine/cmd/agentgen.go",
+      "engine/cmd/agentgen_test.go",
+      "engine/cmd/deps_nil_test.go",
+      "engine/cmd/phase7_acceptance_test.go",
+      "engine/cmd/phase8_acceptance_test.go",
+      "engine/cmd/status_callers_test.go",
+      "engine/cmd/status_command_test.go",
+      "engine/cmd/status_golden_test.go",
+      "engine/cmd/testdata/status-golden/status-binary-states.golden",
+      "engine/cmd/testdata/status-golden/status-contract-states.golden",
+      "engine/cmd/testdata/status-golden/status-families-missing-or-drifted.golden",
+      "engine/cmd/testdata/status-golden/status-in-an-empty-home.golden",
+      "engine/cmd/testdata/status-golden/status-of-a-complete-install.golden",
+      "engine/cmd/testdata/status-golden/status-registry-states.golden",
+      "engine/cmd/testdata/status-golden/status-settings-that-are-not-an-object.golden",
+      "engine/cmd/testdata/status-golden/status-settings-without-the-hooks.golden",
+      "engine/cmd/testdata/status-golden/status-with-no-home.golden",
+      "engine/cmd/usage.go",
+      "engine/enginetest/enginetest.go",
+      "engine/installer/bootstrap_engine_test.go",
+      "engine/installer/engine_absent_test.go",
+      "engine/installer/gadu_wrapper_test.go",
+      "engine/installer/longterm_engine_calls_test.go",
+      "engine/installer/registry_doctor_engine_test.go",
+      "engine/installer/registry_doctor_environment_test.go",
+      "engine/runtime/claude.go",
+      "engine/runtime/claude_approve_guard_test.go",
+      "engine/runtime/claude_ports_test.go",
+      "engine/runtime/claude_projection_test.go",
+      "engine/runtime/claude_test.go",
+      "engine/runtime/ownerrules_claude_test.go",
+      "engine/settings/doc.go",
+      "engine/settings/legacy_entries.go",
+      "engine/shelltest/apply_claude_runtime_test.go",
+      "engine/shelltest/engine_binary_name_test.go",
+      "engine/shelltest/gentle_ai_optional_test.go",
+      "engine/shelltest/overlay_dispatch_test.go",
+      "engine/shelltest/overlay_longterm_mem_test.sh",
+      "engine/skills/approve_guard.go",
+      "engine/status/status.go",
+      "engine/status/status_test.go",
+      "tui/internal/adapters/overlaycli/selfupdate_backend_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "1f5f19f3eaf20f817f8496a8bb6f171936d4dabc",
+      "head": "cd734ffe4e3b3fa47b1c02fd13ddc5d7819d0e8a",
+      "diff_sha256": "39c5fc2ea96d873c0263c87a59930a9815f5d20ac3c3c6b335f53b76b079f4e3"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/doctor.sh",
+        "bin/lib/engine_binary.sh",
+        "bin/lib/engine_verbs.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/locations.sh",
+        "engine/agentgen/agentgen.go",
+        "engine/agentgen/messages_pin_test.go",
+        "engine/cmd/agentgen.go",
+        "engine/cmd/agentgen_test.go",
+        "engine/cmd/deps_nil_test.go",
+        "engine/cmd/phase7_acceptance_test.go",
+        "engine/cmd/phase8_acceptance_test.go",
+        "engine/cmd/status_callers_test.go",
+        "engine/cmd/status_command_test.go",
+        "engine/cmd/status_golden_test.go",
+        "engine/cmd/testdata/status-golden/status-binary-states.golden",
+        "engine/cmd/testdata/status-golden/status-contract-states.golden",
+        "engine/cmd/testdata/status-golden/status-families-missing-or-drifted.golden",
+        "engine/cmd/testdata/status-golden/status-in-an-empty-home.golden",
+        "engine/cmd/testdata/status-golden/status-of-a-complete-install.golden",
+        "engine/cmd/testdata/status-golden/status-registry-states.golden",
+        "engine/cmd/testdata/status-golden/status-settings-that-are-not-an-object.golden",
+        "engine/cmd/testdata/status-golden/status-settings-without-the-hooks.golden",
+        "engine/cmd/testdata/status-golden/status-with-no-home.golden",
+        "engine/cmd/usage.go",
+        "engine/enginetest/enginetest.go",
+        "engine/installer/bootstrap_engine_test.go",
+        "engine/installer/engine_absent_test.go",
+        "engine/installer/gadu_wrapper_test.go",
+        "engine/installer/longterm_engine_calls_test.go",
+        "engine/installer/registry_doctor_engine_test.go",
+        "engine/installer/registry_doctor_environment_test.go",
+        "engine/runtime/claude.go",
+        "engine/runtime/claude_approve_guard_test.go",
+        "engine/runtime/claude_ports_test.go",
+        "engine/runtime/claude_projection_test.go",
+        "engine/runtime/claude_test.go",
+        "engine/runtime/ownerrules_claude_test.go",
+        "engine/settings/doc.go",
+        "engine/settings/legacy_entries.go",
+        "engine/shelltest/apply_claude_runtime_test.go",
+        "engine/shelltest/engine_binary_name_test.go",
+        "engine/shelltest/gentle_ai_optional_test.go",
+        "engine/shelltest/overlay_dispatch_test.go",
+        "engine/shelltest/overlay_longterm_mem_test.sh",
+        "engine/skills/approve_guard.go",
+        "engine/status/status.go",
+        "engine/status/status_test.go",
+        "tui/internal/adapters/overlaycli/selfupdate_backend_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/status/status.go:159",
+        "claim": "On an upgraded machine whose settings.json still names ~/.claude/bin/gentle-ai-overlay, status looks only for entries that reference ~/.claude/bin/trysm. After the new binary is built and the former path is linked to it, those hooks still run, but status reports the propagate and gate-task hooks as FAIL (exit 1) and the others as missing. The same install passed before the change. The FAIL lines for the two base hooks do not say that they still run through the link, or that install-hooks is the fix.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/status/status.go:159 binaryIdentity = brand.EngineBinaryName",
+          "engine/status/status_test.go: an entry naming the binary under another path is expected to give Fail for the base hooks",
+          "bin/lib/engine_binary.sh:76-78 links the former path so those hooks keep running"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/engine_binary.sh:83-90",
+        "claim": "A machine that has a working former engine but no go on PATH can no longer use it. require_engine_binary calls ensure_engine_binary, which finds the new path absent and dies with 'go is not installed'. Before the change the forwards (skills, roles, review, memory, workflow, gadu-generate) ran the existing binary. The other callers of ensure_engine_binary change in the same way: a binary with no go used to warn and continue, and now the missing new path is fatal.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/engine_binary.sh:87-90 builds through ensure_engine_binary and requires the new path",
+          "bin/lib/engine_binary.sh ensure_engine_binary absent-binary branch: `command -v go ... || die`",
+          "bin/lib/locations.sh:34 ENGINE_BINARY now names the new file"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/engine_binary.sh:76-78",
+        "claim": "The former path is replaced with `ln -sfn`, which is not guaranteed to be atomic. Where ln unlinks first and then creates the link (BSD/macOS ln), a hook started in that window finds no file. If creating the link fails after the unlink, the former path is gone, while the warning says hooks 'keep the old build'. This runs on every build, including when the link is already correct. Creating a temporary link and renaming it over the former path, or skipping an already correct link, would avoid the gap.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/engine_binary.sh:76-78 `ln -sfn \"$BRAND_ENGINE_BINARY_NAME\" \"$former\" || warn ...`"
+        ]
+      }
+    ],
+    "evidence": [
+      "Inspected the high-risk delivery and migration path first: build_engine_binary links the former path only after a successful build, only when the new file is executable, only when the former path is a file or a link, and only beside ENGINE_BINARY. A fresh machine gets no former path.",
+      "All the go build call sites shown in doctor.sh, engine_binary.sh and hooks.sh now go through build_engine_binary.",
+      "The approve guard keeps brand.LegacyEngineBinaryName, and the new name is covered by brand.Name. The acceptance test now exercises both paths.",
+      "The diff changes no settings matching logic. The new shell test shows install-hooks moving a former-path Stop entry only. How the other hook families and uninstall-hooks treat former-path entries cannot be verified from this diff, so no finding is claimed for them.",
+      "No tests or commands were run; this review is based on the diff alone."
+    ]
+  }
+}

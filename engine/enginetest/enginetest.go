@@ -2,7 +2,7 @@
 // home where the overlay script looks for it.
 //
 // bin/trysm asks the engine (`manifest routes`) where each row of overlay.manifest goes, and
-// looks for it at $HOME/.claude/bin/gentle-ai-overlay; when it is not there the script builds it from
+// looks for it at $HOME/.claude/bin/trysm; when it is not there the script builds it from
 // $OVERLAY_DIR/engine. A test that runs a command which reads the manifest in a home of its own, over an
 // overlay that holds no engine source, puts a binary where the script looks, and one that runs the script
 // over this checkout leaves the script to build it (and pays for it, in output, once). Building the engine
@@ -25,11 +25,13 @@ import (
 	"runtime"
 	"sync"
 	"testing"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // installedName and installedDir are where the script looks for the engine, under a home.
 const (
-	installedName = "gentle-ai-overlay"
+	installedName = brand.EngineBinaryName
 	installedDir  = ".claude/bin"
 )
 

@@ -156,7 +156,7 @@ type Service struct {
 
 // binaryIdentity is the name of the installed binary, used only to build the installed path that
 // the hook checks match (with each family's token), never on its own.
-const binaryIdentity = "gentle-ai-overlay"
+const binaryIdentity = brand.EngineBinaryName
 
 // referencing names what a hook check looks for in one entry: the installed binary and the token of
 // its family.

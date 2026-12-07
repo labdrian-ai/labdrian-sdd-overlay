@@ -46,7 +46,7 @@ func TestACommandRunOverAZeroDepsReadsNoEnvironmentAndEndsAsItShould(t *testing.
 			run:       func(p *capturedProcess) { runStatus(p.process, deps{}, nil) },
 			wantExits: []int{1},
 			stream:    stdoutOf,
-			want:      "[FAIL] binary: .claude/bin/gentle-ai-overlay — not found",
+			want:      "[FAIL] binary: .claude/bin/trysm — not found",
 		},
 		{
 			name:      "gadu-generate",

@@ -16,7 +16,7 @@ import (
 const (
 	home            = "/h"
 	project         = "/p"
-	binaryPath      = "/h/.claude/bin/gentle-ai-overlay"
+	binaryPath      = "/h/.claude/bin/trysm"
 	settingsPath    = "/h/.claude/settings.json"
 	contractPath    = "/h/.claude/skills/_shared/minimalism-contract.md"
 	registryPath    = "/p/.atl/skill-registry.md"
@@ -317,7 +317,7 @@ func TestTheLayoutFollowsTheHomeAsItIsGivenEvenWhenItIsEmpty(t *testing.T) {
 	w := complete(t)
 	report := Service{Files: w.files, Settings: w.settings, Blocks: testBlocks()}.Check(Request{Home: "", Cwd: "rel"})
 	want := []string{
-		"binary: .claude/bin/gentle-ai-overlay",
+		"binary: .claude/bin/trysm",
 		"contract: .claude/skills/_shared/minimalism-contract.md",
 		"registry: rel/.atl/skill-registry.md",
 	}
@@ -454,8 +454,8 @@ func TestTheBaseHooksNeedTheBinaryAndTheMinimalismWordInAnEntryOfTheEventAndAgen
 			"PreToolUse":       []interface{}{entry("Agent", "echo hi")},
 		}, Fail, Fail},
 		{"the binary's name in another path is not the installed binary", map[string]interface{}{
-			"UserPromptSubmit": []interface{}{entry(nil, "/elsewhere/gentle-ai-overlay"+word)},
-			"PreToolUse":       []interface{}{entry("Agent", "gentle-ai-overlay gate-task --contract-file minimalism-contract.md")},
+			"UserPromptSubmit": []interface{}{entry(nil, "/elsewhere/trysm"+word)},
+			"PreToolUse":       []interface{}{entry("Agent", "trysm gate-task --contract-file minimalism-contract.md")},
 		}, Fail, Fail},
 		{"the binary without the family's word", map[string]interface{}{
 			"UserPromptSubmit": []interface{}{entry(nil, binaryPath+" propagate")},
@@ -731,7 +731,7 @@ func TestEveryHookIsMatchedByTheInstalledPathAndNotByTheIdentityAlone(t *testing
 	w := complete(t)
 	w.settings.docs["/other/.claude/settings.json"] = w.settings.docs[settingsPath]
 	report := Service{Files: w.files, Settings: w.settings, Blocks: testBlocks()}.Check(Request{Home: "/other", Cwd: project})
-	// The entries name /h/.claude/bin/gentle-ai-overlay; under another home that is not the binary.
+	// The entries name /h/.claude/bin/trysm; under another home that is not the binary.
 	for label, want := range map[string]Level{labelPrompt: Fail, labelAgent: Fail, labelSession: Warn, labelReceipt: Warn} {
 		if got := report.named(t, label).Level; got != want {
 			t.Errorf("%s of another binary = %v, want %v", label, got, want)

@@ -6,18 +6,19 @@ import (
 	"fmt"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/agentgen"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 )
 
 // overlayRoot resolves the overlay repo root from the OVERLAY_DIR environment
-// variable. The installed binary at ~/.claude/bin/gentle-ai-overlay cannot
+// variable. The installed binary at ~/.claude/bin/trysm cannot
 // reliably locate the repo root via os.Executable() (it resolves to ~, not
 // the overlay repo), so OVERLAY_DIR is required. Returns an error when unset.
 func overlayRoot(getenv func(string) string) (string, error) {
 	if dir := getenv("OVERLAY_DIR"); dir != "" {
 		return dir, nil
 	}
-	return "", fmt.Errorf("OVERLAY_DIR is not set\n" +
-		"  Run: OVERLAY_DIR=<overlay-repo-root> gentle-ai-overlay gadu-generate")
+	return "", fmt.Errorf("OVERLAY_DIR is not set\n"+
+		"  Run: OVERLAY_DIR=<overlay-repo-root> %s gadu-generate", brand.Name)
 }
 
 // runAgentgenGenerate implements the 'gadu-generate [--check]' subcommand.

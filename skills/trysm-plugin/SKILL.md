@@ -25,7 +25,7 @@ Use when a change touches how trysm ships as a Claude Code plugin: the plugin la
 
 | Need | Action |
 |------|--------|
-| A new skill, agent, or output style | Put it in the default folder (`skills/`, `agents/`, `output-styles/`); add no manifest path field |
+| A new skill or agent | Put it in the repository's `skills/` or `agents/`, list it in `engine/plugingen` as shipped or left out, and regenerate; add no manifest path field |
 | Work at session start | A `SessionStart` entry in `hooks/hooks.json`, under the top-level `"hooks"` key |
 | The engine binary on the machine | The session-start hook downloads it into `${CLAUDE_PLUGIN_DATA}` and verifies its checksum (trysm-launch-10) |
 | A command Claude runs by name | An executable in `bin/` (it goes after the user's PATH) |
@@ -35,13 +35,14 @@ Use when a change touches how trysm ships as a Claude Code plugin: the plugin la
 
 1. Read `references/plugin-facts.md`.
 2. Make the change in the plugin layout it describes.
-3. Run `claude plugin validate --strict` on the plugin directory, then on the marketplace root.
-4. Load it for one session with `claude --plugin-dir <plugin dir>` and check the changed component works.
-5. Fix every error and warning before the commit.
+3. After a change to a shipped source, run `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-generate` in `engine/`; never edit `plugins/trysm/` outside `.claude-plugin/`.
+4. Run `claude plugin validate` on `plugins/trysm`, then on the repository root.
+5. Load it for one session with `claude --plugin-dir plugins/trysm` and check the changed component works.
+6. Fix every error and warning before the commit, but the two that stay: no `version` (release.yml writes it) and `bin/` (only claude.ai refuses it).
 
 ## Output Contract
 
-Return the files changed, the `claude plugin validate --strict` result for the plugin and the marketplace, and what the `--plugin-dir` session showed.
+Return the files changed, the `claude plugin validate` result for the plugin and the marketplace, and what the `--plugin-dir` session showed.
 
 ## References
 

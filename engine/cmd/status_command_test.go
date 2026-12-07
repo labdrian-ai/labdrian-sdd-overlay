@@ -77,7 +77,7 @@ func TestStatusCoreWritesTheWholeReportOfTheServiceAndAnswersItsOutcome(t *testi
 		t.Errorf("outcome = %v, want Failed: the settings could not be read", outcome)
 	}
 	const unreadable = " — cannot read /h/.claude/settings.json: boom\n"
-	want := "[OK  ] binary: /h/.claude/bin/gentle-ai-overlay\n"
+	want := "[OK  ] binary: /h/.claude/bin/trysm\n"
 	for _, label := range []string{
 		"hook: UserPromptSubmit (propagate)",
 		`hook: PreToolUse matcher="Agent" (gate-task)`,

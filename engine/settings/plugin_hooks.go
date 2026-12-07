@@ -1,0 +1,78 @@
+package settings
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"strings"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+)
+
+// The hooks of a plugin install: hooks.json of the plugin holds the entries an install puts in
+// settings.json, built by the same families, so the two cannot drift apart. What differs is where
+// things are: Claude Code expands CLAUDE_PLUGIN_DATA, where the engine is kept, and
+// CLAUDE_PLUGIN_ROOT, where the plugin's skills are.
+
+const (
+	// pluginPlaceholder stands for the engine while the families build their entries: every one of
+	// its characters is safe to the shell, so shellQuote leaves it as it is.
+	pluginPlaceholder = "/@engine@"
+	pluginEngine      = `"${CLAUDE_PLUGIN_DATA}/bin/` + brand.EngineBinaryName + `"`
+	pluginRoot        = "${CLAUDE_PLUGIN_ROOT}"
+)
+
+// homeContract finds a shared contract an entry names under the home, quoted after $HOME or bare
+// after a tilde.
+var homeContract = regexp.MustCompile(`"?(?:\$HOME|~)/\.claude/(skills/_shared/[A-Za-z0-9._-]+)"?`)
+
+// pluginFamilies are the installed families a plugin carries: all of them but the SessionEnd sync of
+// longterm-mem, which the plugin does not carry (trysm-launch-11).
+func pluginFamilies() []hookFamily {
+	var out []hookFamily
+	for _, family := range installedFamilies {
+		if family.identity != syncTriggerFamily.identity {
+			out = append(out, family)
+		}
+	}
+	return out
+}
+
+// pluginCommand is command as the plugin writes it. The redirection "&>" is spelled the POSIX way,
+// because a plain sh reads "&>" as running the command in the background.
+func pluginCommand(command string) string {
+	command = strings.ReplaceAll(command, pluginPlaceholder, pluginEngine)
+	command = homeContract.ReplaceAllString(command, `"`+strings.ReplaceAll(pluginRoot, "$", "$$")+`/$1"`)
+	return strings.ReplaceAll(command, "&>/dev/null", ">/dev/null 2>&1")
+}
+
+// PluginHooks is the content of the plugin's hooks/hooks.json.
+func PluginHooks() ([]byte, error) {
+	hooks := map[string][]interface{}{}
+	for _, family := range pluginFamilies() {
+		for _, spec := range family.specs {
+			entry := family.build(pluginPlaceholder, spec)
+			inner, ok := entry["hooks"].([]interface{})
+			if !ok {
+				return nil, fmt.Errorf("settings: the entry of %s holds no hooks", family.label(spec))
+			}
+			for _, h := range inner {
+				hook, ok := h.(map[string]interface{})
+				if !ok {
+					return nil, fmt.Errorf("settings: a hook of %s is not an object", family.label(spec))
+				}
+				hook["command"] = pluginCommand(commandOf(hook))
+			}
+			hooks[spec.event] = append(hooks[spec.event], entry)
+		}
+	}
+	var out bytes.Buffer
+	encoder := json.NewEncoder(&out)
+	encoder.SetEscapeHTML(false)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(map[string]interface{}{"hooks": hooks}); err != nil {
+		return nil, fmt.Errorf("settings: marshal the plugin hooks: %w", err)
+	}
+	return out.Bytes(), nil
+}

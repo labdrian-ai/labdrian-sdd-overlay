@@ -137,6 +137,40 @@ jobs:
           OVERLAY_DIR: ${{ github.workspace }}
         run: go run ./cmd/ gadu-generate --check
 
+  plugin:
+    name: Plugin Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: engine/go.mod
+
+      # plugins/trysm is written by engine/plugingen from the skills, agents, output style and hooks.
+      # This fails when a committed file differs from what the generator writes.
+      - name: Check the generated plugin
+        working-directory: engine
+        env:
+          OVERLAY_DIR: ${{ github.workspace }}
+        run: go run ./cmd/ plugin-generate --check
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Not --strict: two warnings stay on purpose. plugin.json has no version until the release
+      # writes it, and claude.ai refuses a plugin with bin/, which Claude Code loads.
+      - name: Validate the plugin and the marketplace
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.337
+          claude plugin validate plugins/trysm
+          claude plugin validate .
+
   test-entry-contract-validator:
     name: Entry Contract Validator
     runs-on: ubuntu-latest

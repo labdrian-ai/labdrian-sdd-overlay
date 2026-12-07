@@ -1063,7 +1063,8 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 		{"the command", "trysm skills approve --id tidy-notes --approver alice"},
 		{"plain", "labdrian skills approve --id tidy-notes --approver alice"},
 		{"after a cd", "cd /work/overlay && labdrian skills approve --id tidy-notes --approver alice --source-root skills"},
-		{"the installed entry point", "/home/dev/.claude/bin/gentle-ai-overlay skills approve --id tidy-notes --approver alice"},
+		{"the installed entry point", "/home/dev/.claude/bin/trysm skills approve --id tidy-notes --approver alice"},
+		{"the installed entry point under its former name", "/home/dev/.claude/bin/gentle-ai-overlay skills approve --id tidy-notes --approver alice"},
 		{"the overlay wrapper", "labdrian-overlay skills approve --id tidy-notes --approver alice"},
 	} {
 		r := hook("Bash", map[string]any{"command": tc.command})
@@ -1105,7 +1106,7 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 	// leaving every foreign entry as it found it.
 	claudeDir := filepath.Join(w.home, ".claude")
 	settingsPath := filepath.Join(claudeDir, "settings.json")
-	hookCommand := filepath.Join(claudeDir, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(claudeDir, "bin", "trysm")
 	if err := os.MkdirAll(filepath.Dir(hookCommand), 0o755); err != nil {
 		t.Fatal(err)
 	}

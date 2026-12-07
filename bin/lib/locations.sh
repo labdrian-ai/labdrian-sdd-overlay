@@ -31,7 +31,7 @@ STATE_FILE="$STATE_DIR/state.json"
 
 # Path where the engine binary is deployed. Using ~/.claude/bin/ keeps all
 # Claude Code tooling co-located and makes the binary easy to find in hooks.
-ENGINE_BINARY="$HOME/.claude/bin/gentle-ai-overlay"
+ENGINE_BINARY="$HOME/.claude/bin/$BRAND_ENGINE_BINARY_NAME"
 ENGINE_SRC="$OVERLAY_DIR/engine"
 
 # LONGTERM_MEM_BINARY is the fixed, documented, persistent install path for

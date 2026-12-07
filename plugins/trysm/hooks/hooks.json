@@ -1,0 +1,215 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PostToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PostToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PostToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PostToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Skill|Read"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PostToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context|mem_get)$"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" gate-task --contract-file \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Agent"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" gate-task --embedded-contract anti-generic-design --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/anti-generic-design.md\" || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Agent"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 || exit 0; \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" review-receipt hook --cwd \"${CLAUDE_PROJECT_DIR:-$PWD}\"",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Skill|Read"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context|mem_get)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" skills guard-hook || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" skills guard-hook || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit"
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" roles builder-guard || true",
+            "type": "command"
+          }
+        ],
+        "matcher": "Agent"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event SessionStart || true",
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" review stop-hook || true",
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" propagate --registry \"${CLAUDE_PROJECT_DIR:-.}/.atl/skill-registry.md\" --contract-file \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" || true",
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" propagate --registry \"${CLAUDE_PROJECT_DIR:-.}/.atl/skill-registry.md\" --embedded-contract anti-generic-design || true",
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event UserPromptSubmit || true",
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" registry refresh --cwd \"${CLAUDE_PROJECT_DIR:-$PWD}\" --quiet --skip-if-busy || true",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

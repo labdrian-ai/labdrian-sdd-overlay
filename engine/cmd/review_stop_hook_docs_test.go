@@ -27,7 +27,7 @@ func readRepositoryFile(t *testing.T, name string) string {
 // The hook is installed by install-hooks and run by Claude Code on every Stop, so the README says what it asks for,
 // once for what, what counts as reviewed, that it never blocks on an error, and what a user must do to get it.
 func TestDocsDescribeTheReviewStopHook(t *testing.T) {
-	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "gentle-ai-overlay review stop-hook\n", "gentle-ai-overlay roles builder-guard\n")
+	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "engine review stop-hook\n", "engine roles builder-guard\n")
 
 	for _, want := range []string{
 		"review stop-hook",

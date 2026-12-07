@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+    "head": "e7d1ef55b4310e98ddcfb974dbbd3c0717c56526",
+    "diff_sha256": "5a6c1cb5d17de2bc039fc09f8f69b28e2cc368e8b76448abddbe1ef1ad20c798",
+    "paths": [
+      ".claude-plugin/marketplace.json",
+      "docs/reference.md",
+      "engine/architecture_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/dispatch_routes_test.go",
+      "engine/cmd/plugin_generate.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/command.sh",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "plugins/trysm/.claude-plugin/plugin.json"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "2afd7120cbc8b3aa8d319b6e70e9063f46c292bf",
+      "head": "e7d1ef55b4310e98ddcfb974dbbd3c0717c56526",
+      "diff_sha256": "5a6c1cb5d17de2bc039fc09f8f69b28e2cc368e8b76448abddbe1ef1ad20c798"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        "docs/reference.md",
+        "engine/architecture_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/dispatch_routes_test.go",
+        "engine/cmd/plugin_generate.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/command.sh",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "plugins/trysm/.claude-plugin/plugin.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:195-224",
+        "claim": "Generate follows a symlink that already sits at a planned path inside plugins/trysm. A planned path is dropped from `have`, so the link is never removed. os.WriteFile and os.Chmod then follow it and write, and change the mode of, a file outside the plugin folder. This is a path escape on the write side, even though Files refuses links on the read side. Check reports such an entry as 'differs' because the mode is not regular, but Generate never replaces the link. So `plugin-generate` followed by `--check` never converges. Concrete trigger: plugins/trysm/LICENSE committed as a link to ../../LICENSE. Fix: Lstat each target and remove any non-regular entry before writing.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:115",
+        "claim": "Every file copied from a skill, agent or license tree gets Executable=false, and Generate then chmods it to 0644 at line 222. A shipped skill that carries an executable helper script (for example under skills/<name>/scripts/) loses its execute bit in the plugin. A skill that runs it directly then fails with 'permission denied'. Check also treats the stripped bit as correct. The source mode should be carried into File.Executable.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin_hooks.go:44-47",
+        "claim": "pluginCommand pastes the double-quoted `\"${CLAUDE_PLUGIN_DATA}/bin/...\"` text into whatever quoting the family put around the placeholder. If a family wraps the engine inside a single-quoted string (shellQuote, or an `sh -c '...'` body), the variable is not expanded and every hook fails. The tests at plugin_hooks_test.go:75-77 only check strings.Contains, so they pass in that case. Nothing parses the commands with sh or runs them, so the S3 requirement 'correctly quoted for sh' is not verified.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/plugin_hooks.go:28",
+        "claim": "homeContract makes the leading and trailing quote independently optional. An unquoted `~/.claude/skills/_shared/x.md` followed directly by the closing `\"` of an enclosing string consumes that quote and re-emits it as a balanced pair. That corrupts the surrounding quoting. A reference to a contract the plugin leaves out (ingested-observation-contract.md, procedural-candidate-detection.md) is also rewritten to a path under ${CLAUDE_PLUGIN_ROOT} that is not shipped, with no error.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin_hooks.go:51-69",
+        "claim": "Owners who installed earlier have the same families in ~/.claude/settings.json, keyed to ~/.claude/bin/gentle-ai-overlay or ~/.claude/bin/trysm. Installing the plugin adds hooks.json entries keyed to ${CLAUDE_PLUGIN_DATA}/bin/trysm. A family recognises its entries by absolute path plus a token, so it will not see the plugin's entries as its own and nothing dedupes the two. Every gate then runs twice: once per source, possibly from two engine versions. The change gives no migration and no guard.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": []
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:137",
+        "claim": "The plugin puts a command named `trysm` on the Bash tool's PATH. That command forwards its arguments to the engine. The bash CLI `trysm` is a different program, a link in ~/.local/bin. Which one an owner gets depends on PATH order. CLI verbs then reach the engine as unknown subcommands, or engine verbs reach the CLI. The collision is neither documented nor detected.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F7",
+        "severity": "WARNING",
+        "location": "engine/plugingen/plugingen.go:112-115",
+        "claim": "Only hooks.json is rewritten for the plugin. Shipped SKILL.md, reference and agent files are copied verbatim. Any text in them that points at ~/.claude/skills/_shared/..., ~/.claude/bin/trysm or the former gentle-ai-overlay path names files that do not exist on a plugin-only machine. No test checks the shipped prose for home paths, unlike the test for the hooks.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": []
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/command.sh:8",
+        "claim": "The data folder `trysm-trysm` and the binary name `trysm` are hard-coded. hooks.json uses brand.EngineBinaryName, and the test builds the expected path from brand.Name and brand.EngineBinaryName. If either constant changes, the hooks and the command diverge silently. The `../` walk also assumes a physical cache/<marketplace>/<plugin>/<version>/bin layout reached through $0: a symlinked version directory or command breaks it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/command.sh:15-17",
+        "claim": "`trysm skill-registry refresh --cwd /x` becomes `registry refresh --cwd $PWD --cwd /x`, and the test at plugingen_test.go:248 pins this. Whether $PWD or /x wins depends on the engine's flag parser. A duplicated flag may also be rejected. The command neither refuses a user --cwd nor documents which one applies.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen.go:198-224",
+        "claim": "Generate removes every unplanned file before it writes the first planned one. A write error part way through leaves plugins/trysm with files deleted and only some rewritten. The tree must be restored from git. Planned files are also rewritten even when their content is unchanged.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      },
+      {
+        "id": "F11",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/plugin_hooks.go:65",
+        "claim": "PluginHooks mutates the hook maps that family.build returns. If a build reuses package-level maps or slices from its spec, the rewrite to plugin paths leaks into a later Merge in the same process, and settings.json would get ${CLAUDE_PLUGIN_DATA} commands. Copying the hook map before rewriting would remove the dependency on build always allocating.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": []
+      },
+      {
+        "id": "F12",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/plugin_hooks_test.go:46-68",
+        "claim": "The parity test compares only command counts per event, and only for events that are in the installed set. It assumes SessionEnd holds nothing but the longterm-mem sync. S3's 'a missing engine never blocks a tool call, a prompt or a stop' has no test at all. A hook that exits 2 when ${CLAUDE_PLUGIN_DATA}/bin/trysm is absent, before U7 downloads it, would pass.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": []
+      }
+    ],
+    "evidence": [
+      "plugingen.go:195-197 removes planned paths from `have` before the removal loop, so an existing symlink at a planned path survives and os.WriteFile/os.Chmod at 218-224 follow it; Check at 257 flags !mode.IsRegular() as 'differs'.",
+      "plugingen.go:115 builds every source File without Executable; 211-224 force 0644 on all of them.",
+      "plugin_hooks.go:45 replaces the placeholder text without regard to enclosing quotes; plugin_hooks_test.go:75 checks only strings.Contains(command, wantEngine).",
+      "plugin_hooks.go:28 regex `\"?...\"?` has independently optional quotes and no check that the named contract is shipped (plugingen.go:53 leaves two contracts out).",
+      "command.sh:8 hard-codes data/trysm-trysm/bin/trysm while plugin_hooks.go:22 uses brand.EngineBinaryName.",
+      "command.sh:15-17 prepends --cwd \"$PWD\" and keeps the caller's arguments; plugingen_test.go:248 expects both --cwd flags.",
+      "Task context: the bash CLI `trysm` lives in ~/.local/bin and earlier installs keep hooks in settings.json under the former absolute path; plugingen.go:137 ships bin/trysm and PluginHooks adds a second set of the same families."
+    ]
+  }
+}

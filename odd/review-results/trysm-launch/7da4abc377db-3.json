@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "7cc877f43fba4a439e7b26105d652679b5fef0cf",
+    "head": "7da4abc377dbf1e476a53854ee4fd53a4d0f4b0f",
+    "diff_sha256": "47bff00c9c42c9edc2404f56ee1c823052130916a1a81e379101e51510dbd8f8",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "README.md"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "7cc877f43fba4a439e7b26105d652679b5fef0cf",
+      "head": "7da4abc377dbf1e476a53854ee4fd53a4d0f4b0f",
+      "diff_sha256": "47bff00c9c42c9edc2404f56ee1c823052130916a1a81e379101e51510dbd8f8"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "README.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/workflows/ci.yml:170",
+        "claim": "The job pins @anthropic-ai/claude-code@2.1.337, and the diff gives no evidence that this version exists on npm. If it does not exist, npm install fails and the Plugin Package job fails on every pull request, whatever the plugin's state. The pin is also unexplained: nothing says why this version, or when to bump it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/ci.yml:170"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/ci.yml:166-172",
+        "claim": "Without --strict, validation accepts all warnings, not only the two that the comment says are expected (no version, bin/ refused by claude.ai). A new, unintended manifest warning, such as a misspelled field or an unknown key, passes CI silently. This weakens S1's intent. A stricter step could grep the validate output and fail on any warning outside the two expected ones.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/ci.yml:166-172"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/ci.yml:153-159",
+        "claim": "The comment says the check fails when a committed file differs from the generator's output. The diff does not show whether `plugin-generate --check` also fails when plugins/trysm contains extra or stale files that the generator no longer writes. If the check only compares the files it generates, leftover files ship in the plugin unnoticed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".github/workflows/ci.yml:159"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "README.md:17-22",
+        "claim": "The README claims that `claude plugin install trysm@trysm` also installs playbook, and that without the playbook marketplace trysm installs but does not load. The diff does not show that Claude Code resolves a dependency across marketplaces this way. It also does not show that the marketplace added from andresfrei/playbook is named `playbook`, which the README's stated dependency `playbook@playbook` requires. If either assumption is wrong, a stranger following the steps gets a plugin that does not load (S2).",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "README.md:17-19",
+          "README.md:22"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "README.md:34",
+        "claim": "The README names the output style `trysm:trysm`. The diff does not show the generated output style's name, so the name the user must choose in /output-style cannot be checked against the generator. A mismatch leaves S3's instruction unusable.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "README.md:34"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "README.md:30-31",
+        "claim": "The removal steps uninstall trysm only. They leave the playbook plugin and both added marketplaces in place, so the user is not told how to undo the new first install step (marketplace add andresfrei/playbook).",
+        "evidence_class": "inferential",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "README.md:17",
+          "README.md:30-31"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "README.md:14-24",
+        "claim": "The install section does not tell owners who installed earlier that hooks in their ~/.claude/settings.json still name ~/.claude/bin/gentle-ai-overlay, while U6 renames the binary to ~/.claude/bin/trysm. After moving to the plugin, those hooks may point to a stale or missing binary. This commit does not show whether a migration exists elsewhere.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "README.md:14-24"
+        ]
+      }
+    ],
+    "evidence": [
+      "ci.yml head lines 140-172 add the `plugin` job. Its steps are: checkout, setup-go, `go run ./cmd/ plugin-generate --check` with OVERLAY_DIR set, setup-node 22, then `npm install -g @anthropic-ai/claude-code@2.1.337`, `claude plugin validate plugins/trysm` and `claude plugin validate .` in a `run: |` block. The default bash shell runs with -e, so the first failing command fails the step.",
+      "README head lines 17-19 add `claude plugin marketplace add andresfrei/playbook` before the trysm marketplace, and comment that the install also installs playbook. Line 22 says trysm does not load without the playbook marketplace. Line 34 says to pick the output style `trysm:trysm` with /output-style.",
+      "Neither the generator subcommand, the marketplace manifest at the repo root, nor the plugin's output style file appears in the diff, so their names and behavior are unverified."
+    ]
+  }
+}

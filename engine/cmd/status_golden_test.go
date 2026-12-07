@@ -58,7 +58,7 @@ func hideForeignWords(text string) string {
 // Where the installation lives in a world, relative to the world.
 const (
 	worldHome       = "home"
-	worldBinary     = "home/.claude/bin/gentle-ai-overlay"
+	worldBinary     = "home/.claude/bin/trysm"
 	worldSettings   = "home/.claude/settings.json"
 	worldContract   = "home/.claude/skills/_shared/minimalism-contract.md"
 	projectRegistry = ".atl/skill-registry.md"
@@ -377,8 +377,8 @@ func statusGoldenCases() []registryGoldenCase {
 			w.setenv("HOME", "")
 			w.status("HOME is empty and nothing is installed under the project directory")
 			w.mkdir(".claude")
-			w.setupRun(".", "merge-settings", "--settings", ".claude/settings.json", "--hook-command", ".claude/bin/gentle-ai-overlay")
-			w.putMode(".claude/bin/gentle-ai-overlay", "#!/bin/sh\n", 0o755)
+			w.setupRun(".", "merge-settings", "--settings", ".claude/settings.json", "--hook-command", ".claude/bin/trysm")
+			w.putMode(".claude/bin/trysm", "#!/bin/sh\n", 0o755)
 			w.put(".claude/skills/_shared/minimalism-contract.md", statusContract)
 			w.put(projectRegistry, statusRegistryBoth)
 			w.status("HOME is empty and the installation is under the project directory: exit 0")
