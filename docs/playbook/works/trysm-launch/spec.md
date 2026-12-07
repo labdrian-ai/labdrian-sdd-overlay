@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is in a pull request from `feat/trysm-u8`, not merged (trysm-launch-40).
+Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); next is U9, on `feat/trysm-u9` from `origin/main`.
 
 ## What and why
 
