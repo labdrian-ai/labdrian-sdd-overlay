@@ -1,5 +1,11 @@
 package settings
 
+import (
+	"path"
+
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
+)
+
 // installedFamilies are the families Merge puts in settings.json, in install order. The order is
 // the order of the entries a fresh install writes under one event, so it is part of the file's
 // bytes; a family added here goes after the ones that exist.
@@ -55,14 +61,15 @@ func ownedByAFamily(e interface{}, hookCommand string) bool {
 // mergeHooks inserts our hook entries if not already present. Returns true if any change was made.
 // Each family is put in place as its upkeep says, so a family that keeps what is installed adds
 // only what is missing and one that repairs makes itself exact; the entries and the permissions.deny
-// rule of the retired clearance guard are pruned.
+// rule of the retired clearance guard are pruned. Entries an earlier install wrote for the binary
+// under its former name are taken out first (formerHookCommand), so the families write them again.
 //
 // Identity matching is entirely by family (hookFamily.owns): dropping a family's support means
 // moving it from installedFamilies to retiredFamilies, and Merge simply stops writing it while
 // Remove still finds it.
 func mergeHooks(root map[string]interface{}, hookCommand string) bool {
 	hooks := ensureHooksMap(root)
-	changed := false
+	changed := removeEntries(hooks, formerHookCommand(hookCommand))
 	for _, family := range installedFamilies {
 		if family.merge(hooks, hookCommand) {
 			changed = true
@@ -161,7 +168,37 @@ func removeHooks(root map[string]interface{}, hookCommand string) bool {
 	if restoreCodegraphPrompt(hooks) {
 		changed = true
 	}
+	if removeEntries(hooks, hookCommand) {
+		changed = true
+	}
+	if removeEntries(hooks, formerHookCommand(hookCommand)) {
+		changed = true
+	}
+	if removeDenyRule(root, retiredClearanceDenyRule) {
+		changed = true
+	}
 
+	root["hooks"] = hooks
+	return changed
+}
+
+// formerHookCommand is the path an earlier install wrote for the binary at hookCommand: the file of
+// the former name beside it (brand.LegacyEngineBinaryName). A path that does not name the binary by
+// its current name has none, and neither has the empty string.
+func formerHookCommand(hookCommand string) string {
+	if path.Base(hookCommand) != brand.EngineBinaryName {
+		return ""
+	}
+	return path.Join(path.Dir(hookCommand), brand.LegacyEngineBinaryName)
+}
+
+// removeEntries takes out of hooks every entry removable says is ours for the binary at
+// hookCommand, and reports whether it took any. With no path no entry is ours.
+func removeEntries(hooks map[string]interface{}, hookCommand string) bool {
+	if hookCommand == "" {
+		return false
+	}
+	changed := false
 	for _, key := range []string{"UserPromptSubmit", "PreToolUse", "SessionEnd", "SessionStart", "PostToolUse", "Stop"} {
 		entries, ok := hooks[key].([]interface{})
 		if !ok {
@@ -183,12 +220,6 @@ func removeHooks(root map[string]interface{}, hookCommand string) bool {
 			hooks[key] = filtered
 		}
 	}
-
-	if removeDenyRule(root, retiredClearanceDenyRule) {
-		changed = true
-	}
-
-	root["hooks"] = hooks
 	return changed
 }
 

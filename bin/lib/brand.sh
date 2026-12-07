@@ -18,3 +18,5 @@ BRAND_LEGACY_ENV_PREFIX="LABDRIAN"
 # Persisted: an installation or a clone that exists already holds these.
 BRAND_STATE_NAMESPACE="trysm"
 BRAND_LEGACY_STATE_NAMESPACE="labdrian"
+BRAND_ENGINE_BINARY_NAME="trysm"
+BRAND_LEGACY_ENGINE_BINARY_NAME="gentle-ai-overlay"

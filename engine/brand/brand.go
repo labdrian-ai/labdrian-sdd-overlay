@@ -52,6 +52,12 @@ const (
 	OwnerRulesClose       = "<!-- /trysm:owner-rules -->"
 	LegacyOwnerRulesOpen  = "<!-- labdrian:owner-rules -->"
 	LegacyOwnerRulesClose = "<!-- /labdrian:owner-rules -->"
+	// EngineBinaryName is the file of the engine under <claude home>/bin, which every hook entry
+	// of settings.json runs, and LegacyEngineBinaryName what it was called (trysm-launch-32): an
+	// install replaces the entries that run that one, and the script leaves the old path linked to
+	// the new one, so a session that has not installed again keeps its hooks.
+	EngineBinaryName       = "trysm"
+	LegacyEngineBinaryName = "gentle-ai-overlay"
 	// ManagedBy signs the registration record of longterm-mem. Nothing reads it back: install
 	// writes the record whole.
 	ManagedBy = "trysm"
