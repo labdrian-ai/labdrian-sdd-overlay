@@ -654,10 +654,11 @@ engine plugin-generate [--check]
     .claude-plugin/ is the generator's: it removes what it did not write. --check writes nothing and names each file that
     is missing, differs or is not part of the plugin (exit 1). Any other argument is a usage error.
     The plugin it writes downloads its engine: `hooks/fetch-engine.sh`, the first SessionStart hook, puts the binary of
-    this machine (linux or darwin, amd64 or arm64) in the plugin's data folder, once for each release, after it checks
-    the sha256 that comes with the plugin. In a checkout, which is of no release, it does nothing. When it cannot (no
+    this machine (linux or darwin, amd64 or arm64) in the plugin's data folder, after it checks the sha256 that comes
+    with the plugin, and downloads only when the engine there does not have that sha256, as after an update or a rollback. In a checkout, which is of no release, it does nothing. When it cannot (no
     network, a wrong checksum, another platform) it says why to the user, keeps the engine that was there and exits 2;
-    the session goes on, and without an engine the plugin's hooks do nothing.
+    the session goes on, and without an engine the plugin's hooks do nothing. The hooks of one event run at once, so in the
+    first session after an install the plugin's other SessionStart hook finds no engine; those of later events do.
 
 engine plugin-release --version <version> --assets-url <https url> --checksums <file>
     Engine verb, for the release workflow, which runs it as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-release` on

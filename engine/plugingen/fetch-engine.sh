@@ -10,11 +10,6 @@ data=${CLAUDE_PLUGIN_DATA:?}
 [ -f "$release" ] || exit 0
 
 engine=$data/bin/trysm
-installed=$data/bin/engine.release
-# The record of what is installed is the release file itself, so an update or a rollback downloads again.
-if [ -x "$engine" ] && cmp -s "$release" "$installed"; then
-	exit 0
-fi
 
 # Exit 2 makes Claude Code show the message to the user; the session goes on.
 fail() {
@@ -43,23 +38,32 @@ if [ -z "$url" ] || [ -z "$want" ]; then
 	fail "$release does not name $asset"
 fi
 
-mkdir -p "$data/bin"
+sha256_of() {
+	if command -v sha256sum >/dev/null 2>&1; then
+		sum=$(sha256sum "$1") || return 1
+	else
+		sum=$(shasum -a 256 "$1") || return 1
+	fi
+	echo "${sum%% *}"
+}
+
+# The engine that is there is this release's when it hashes to what the plugin carries. Nothing else
+# records what is installed, so an update, a rollback or a stopped install downloads again.
+if [ -x "$engine" ] && [ "$(sha256_of "$engine" 2>/dev/null)" = "$want" ]; then
+	exit 0
+fi
+
 # Beside the engine, so that the rename below replaces it in one step.
-tmp=$(mktemp "$data/bin/.download.XXXXXX")
+mkdir -p "$data/bin" || fail "cannot write in $data/bin"
+tmp=$(mktemp "$data/bin/.download.XXXXXX") || fail "cannot write in $data/bin"
 trap 'rm -f "$tmp"' EXIT
 trap 'exit 2' HUP INT TERM
 # At the worst a retry starts 20 seconds in and runs for 90, within the 120 the hook is given.
 curl -fsSL --retry 2 --retry-max-time 20 --connect-timeout 10 --max-time 90 -o "$tmp" "$url/$asset" ||
 	fail "could not download $url/$asset"
-if command -v sha256sum >/dev/null 2>&1; then
-	got=$(sha256sum "$tmp")
-else
-	got=$(shasum -a 256 "$tmp")
-fi
-got=${got%% *}
+got=$(sha256_of "$tmp") || fail "cannot compute a sha256, with neither sha256sum nor shasum"
 if [ "$got" != "$want" ]; then
 	fail "the checksum of $url/$asset is $got and the plugin expects $want"
 fi
-chmod 755 "$tmp"
-mv -f "$tmp" "$engine"
-cp "$release" "$installed"
+chmod 755 "$tmp" || fail "cannot install the engine in $data/bin"
+mv -f "$tmp" "$engine" || fail "cannot install the engine in $data/bin"

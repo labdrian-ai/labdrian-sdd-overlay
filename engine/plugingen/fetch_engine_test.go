@@ -113,7 +113,7 @@ func (d *download) engine() string {
 	return string(data)
 }
 
-// leftovers are the files of the data folder's bin beside the engine and the record of its release.
+// leftovers are the files of the data folder's bin beside the engine.
 func (d *download) leftovers() []string {
 	d.t.Helper()
 	entries, err := os.ReadDir(filepath.Join(d.data, "bin"))
@@ -122,7 +122,7 @@ func (d *download) leftovers() []string {
 	}
 	var out []string
 	for _, e := range entries {
-		if e.Name() != brand.EngineBinaryName && e.Name() != "engine.release" {
+		if e.Name() != brand.EngineBinaryName {
 			out = append(out, e.Name())
 		}
 	}
@@ -254,6 +254,58 @@ func TestFetchEngineFollowsTheReleaseAndKeepsTheEngineWhenItCannot(t *testing.T)
 	}
 }
 
+// What says the engine is the release's is the engine itself, so one that is not, such as what a stopped
+// or concurrent update left, is replaced.
+func TestFetchEngineReplacesAnEngineThatIsNotTheReleases(t *testing.T) {
+	d := newDownload(t)
+	if code, out := d.run(os.Getenv("PATH")); code != 0 {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	installed := d.engine()
+	write(t, filepath.Join(d.data, "bin", brand.EngineBinaryName), "another engine")
+	if err := os.Chmod(filepath.Join(d.data, "bin", brand.EngineBinaryName), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := d.run(os.Getenv("PATH")); code != 0 || d.engine() != installed {
+		t.Errorf("exit %d, output %q, engine %q: want the release's again", code, out, d.engine())
+	}
+}
+
+// Whatever stops the install, the exit is 2: with another status Claude Code does not show why.
+func TestFetchEngineSaysWhyWhenItCannotWrite(t *testing.T) {
+	d := newDownload(t)
+	// A file where the folder goes: mkdir fails for any user, root included.
+	write(t, d.data, "not a folder")
+	code, out := d.run(os.Getenv("PATH"))
+	if code != 2 || !strings.Contains(out, "trysm: cannot write") {
+		t.Errorf("exit %d, output %q: want 2 and the reason", code, out)
+	}
+}
+
+func TestFetchEngineSaysWhyWhenNothingCanHash(t *testing.T) {
+	d := newDownload(t)
+	code, out := d.run(toolsOnly(t, "curl", "mkdir", "mktemp", "rm", "sed", "awk", "chmod", "mv", "uname"))
+	if code != 2 || !strings.Contains(out, "trysm: cannot compute a sha256") || d.engine() != "" {
+		t.Errorf("exit %d, output %q, engine %q: want 2, the reason and no engine", code, out, d.engine())
+	}
+}
+
+// toolsOnly is a PATH that holds the tools named and nothing else.
+func toolsOnly(t *testing.T, tools ...string) string {
+	t.Helper()
+	bin := t.TempDir()
+	for _, tool := range tools {
+		path, err := exec.LookPath(tool)
+		if err != nil {
+			t.Skipf("no %s on PATH", tool)
+		}
+		if err := os.Symlink(path, filepath.Join(bin, tool)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return bin
+}
+
 // A checkout, which --plugin-dir loads, is of no release: there is nothing to download.
 func TestFetchEngineDoesNothingWithoutAReleaseFile(t *testing.T) {
 	d := newDownload(t)
@@ -271,16 +323,7 @@ func TestFetchEngineDoesNothingWithoutAReleaseFile(t *testing.T) {
 // macOS has shasum and no sha256sum.
 func TestFetchEngineChecksWithShasumWhereThereIsNoSha256sum(t *testing.T) {
 	d := newDownload(t)
-	bin := t.TempDir()
-	for _, tool := range []string{"awk", "chmod", "cmp", "cp", "curl", "mkdir", "mktemp", "mv", "rm", "sed", "shasum", "uname"} {
-		path, err := exec.LookPath(tool)
-		if err != nil {
-			t.Skipf("no %s on PATH", tool)
-		}
-		if err := os.Symlink(path, filepath.Join(bin, tool)); err != nil {
-			t.Fatal(err)
-		}
-	}
+	bin := toolsOnly(t, "awk", "chmod", "curl", "mkdir", "mktemp", "mv", "rm", "sed", "shasum", "uname")
 	if code, out := d.run(bin); code != 0 || d.engine() == "" {
 		t.Errorf("exit %d, output %q, engine %q", code, out, d.engine())
 	}

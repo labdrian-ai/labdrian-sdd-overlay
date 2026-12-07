@@ -17,8 +17,10 @@ on:
     tags:
       - "release-test-*"
 
+# A group for the branch and one for the trial tags: a group holds one pending run, so a trial sharing
+# it could cancel a release that is waiting.
 concurrency:
-  group: release-tagging
+  group: release-tagging-${{ github.ref_type }}
   cancel-in-progress: false
 
 permissions:

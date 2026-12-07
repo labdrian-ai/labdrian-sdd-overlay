@@ -36,7 +36,7 @@ Read on 2026-12-04 from the pages below, with Claude Code 2.1.337. Check a fact 
 
 - `hooks/hooks.json` wraps the event map in a top-level `"hooks"` key; a file with only the event map fails to load.
 - Shell-form commands quote the path: `"command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\""`. Exec form uses `args`.
-- The docs' SessionStart pattern installs into the data folder only when the shipped copy changed: `diff -q "${CLAUDE_PLUGIN_ROOT}/package.json" "${CLAUDE_PLUGIN_DATA}/package.json" || (... install ...)`. The engine binary follows it, keyed on `.claude-plugin/engine.release`, which each release writes.
+- The docs' SessionStart pattern installs into the data folder only when the shipped copy changed: `diff -q "${CLAUDE_PLUGIN_ROOT}/package.json" "${CLAUDE_PLUGIN_DATA}/package.json" || (... install ...)`. The engine binary follows it: the hook downloads when the installed binary does not have the sha256 that `.claude-plugin/engine.release`, which each release writes, names for the machine.
 - Hooks, MCP and LSP servers keep the old path after an update until `/reload-plugins`.
 
 ## bin/
