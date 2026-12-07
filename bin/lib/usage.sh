@@ -15,10 +15,11 @@ usage() {
 Usage: @NAME@ <command> [options]
 
 Commands:
-  bootstrap                        Initialize overlay repo and branches
+  bootstrap                        Initialize overlay repo and branches. Needs gentle-ai on PATH.
   capture [--target claude] [--from-backup DIR]
                                    Capture managed files from target (default: claude).
-                                   Pushes the 'upstream' mirror branch to origin.
+                                   Pushes the 'upstream' mirror branch to origin. Needs gentle-ai
+                                   on PATH.
   apply [--target claude|all]
                                    Merge upstream and deploy to target(s) (default: all).
                                    Pushes 'main' to origin immediately after the merge, so a
@@ -72,6 +73,7 @@ Commands:
                                    (--full: no cut), then the per-file drift.
   sync-check [--target claude|all] [--check-origin|--fetch]
                                    Validate gentle-ai sync state per target (default: all).
+                                   Without gentle-ai on PATH it says it does not apply, and exits 0.
                                    Also reports REPO_BEHIND_ORIGIN=<count|NA> on each VERDICT
                                    line: how many commits local main is behind this repo's own
                                    origin/main. Default is a cached-ref comparison (no network
@@ -112,9 +114,9 @@ Commands:
                                    as is a codegraph prompt hook back to the bare command,
                                    until install-hooks is re-run).
   doctor [--fix]                   Read-only host-toolchain preflight: checks go (required),
-                                   gentle-ai, bat/rg/fd/sd/eza, the engine binary, and the
+                                   gentle-ai (optional), bat/rg/fd/sd/eza, the engine binary, and the
                                    skill-registry of the project, which the engine judges
-                                   (`status --only registry`). Prints PASS/WARN/FAIL per check;
+                                   (`status --only registry`). Prints PASS/WARN/FAIL per check, INFO for gentle-ai when it is absent;
                                    exits non-zero only on a hard FAIL. Safe to run at any time.
                                    --fix: after the checks, attempt to install any missing
                                    discovery tools (bat rg fd sd eza) via Homebrew (best-effort,

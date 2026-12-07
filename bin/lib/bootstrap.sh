@@ -34,6 +34,8 @@ repo_has_commit() {
 }
 
 cmd_bootstrap() {
+  require_gentle_ai bootstrap
+
   # The engine says where each row goes (manifest_routes_load below), and
   # bootstrap writes a repository and commits to it before it asks: make the
   # engine first, so that a machine that cannot (no go, no binary) stops with

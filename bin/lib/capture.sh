@@ -9,6 +9,8 @@
 # variables and does nothing else.
 
 cmd_capture() {
+  require_gentle_ai capture
+
   # shellcheck disable=SC2164  # errexit is on (set -e in bin/trysm): a failed cd ends the run
   cd "$OVERLAY_DIR"
 

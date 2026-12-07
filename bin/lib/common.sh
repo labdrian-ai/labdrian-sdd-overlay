@@ -84,6 +84,17 @@ path_clean() {
 }
 
 die() { echo "ERROR: $*" >&2; exit 1; }
+
+# gentle_ai_present succeeds when the gentle-ai executable is on PATH, the test the engine's
+# capability probe makes too. gentle-ai is optional (trysm-launch-6): what exists only to mirror it
+# (capture, bootstrap, sync-check) asks this first, and nothing else does (trysm-launch-30).
+gentle_ai_present() { command -v gentle-ai >/dev/null 2>&1; }
+
+# require_gentle_ai <verb> dies, naming the verb, when gentle-ai is not on PATH.
+require_gentle_ai() {
+  gentle_ai_present \
+    || die "$1 mirrors what gentle-ai deploys, and gentle-ai is not on PATH. $BRAND_NAME works without it; install gentle-ai to use $1."
+}
 info() { echo "==> $*"; }
 warn() { echo "WARN: $*" >&2; }
 
