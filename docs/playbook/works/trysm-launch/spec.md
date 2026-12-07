@@ -170,7 +170,7 @@ Fixed (`666d346f`): every failure of the install exits 2, so the user sees why; 
 
 Did not hold: that the publish step can get no tag (`7a8ccc7b5fec-2` F1: the step that computes the version always tags or fails); that an older release could look newest for lack of tags (F3: the checkout has `fetch-depth: 0`); that a trial and a release running at once can write the same name (`666d346f5a0f-2` F1: a trial computes no version and writes only names of its own tag).
 
-Warnings not fixed:
+Warnings not fixed, accepted by the owner (trysm-launch-38):
 
 - No install works between the merge and the end of the first publication, and a failed one leaves it so until the run is run again (`7a8ccc7b5fec-2` F4).
 - In the first session after an install, the plugin's other SessionStart hook finds no engine (F5); the hooks of later events do, as `docs/reference.md` says.
