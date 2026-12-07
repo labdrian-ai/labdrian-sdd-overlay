@@ -205,6 +205,25 @@ func TestSyncCheckStillRefusesAnUnknownTargetWithoutGentleAI(t *testing.T) {
 	}
 }
 
+// A valid target is not refused with no gentle-ai: the check of the target runs first and must pass what
+// the report takes.
+func TestSyncCheckDoesNotApplyToEachValidTargetWithoutGentleAI(t *testing.T) {
+	script := overlayScript(t)
+	for _, args := range [][]string{{"--target", "claude"}, {"--target", "all"}} {
+		t.Run(args[1], func(t *testing.T) {
+			home := t.TempDir()
+			_, env := overlaytest.NewOverlay(t, home, map[string]string{"overlay.manifest": ""})
+			env = append(env, "PATH="+pathWithoutGentleAI(t), "STATE_DIR="+home+"/state")
+
+			got := overlaytest.Run(t, script, env, "", append([]string{"sync-check"}, args...)...)
+
+			if got.Exit != 0 || got.Stderr != "" || !strings.Contains(got.Stdout, "does not apply") {
+				t.Fatalf("sync-check %v = exit %d, stderr %q, stdout %q; want exit 0, no stderr and the does-not-apply line", args, got.Exit, got.Stderr, got.Stdout)
+			}
+		})
+	}
+}
+
 func TestSyncCheckReportsWhenGentleAIIsOnPath(t *testing.T) {
 	script := overlayScript(t)
 	home := t.TempDir()
