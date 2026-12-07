@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "60caaa36df1b2b327144caf962a320663075b7c1",
+    "head": "2376a5eed080598a3d30a0495f77cefd5a01641f",
+    "diff_sha256": "91e4419e3dfc7a22cfba735f0547e8b837492f78af516f23b9f29667c69a67fa",
+    "paths": [
+      "bin/lib/bootstrap.sh",
+      "bin/lib/capture.sh",
+      "bin/lib/common.sh",
+      "bin/lib/doctor.sh",
+      "bin/lib/hooks.sh",
+      "bin/lib/sync_check.sh",
+      "bin/lib/usage.sh",
+      "docs/development.md",
+      "docs/reference.md",
+      "engine/shelltest/gentle_ai_optional_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "60caaa36df1b2b327144caf962a320663075b7c1",
+      "head": "2376a5eed080598a3d30a0495f77cefd5a01641f",
+      "diff_sha256": "91e4419e3dfc7a22cfba735f0547e8b837492f78af516f23b9f29667c69a67fa"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/bootstrap.sh",
+        "bin/lib/capture.sh",
+        "bin/lib/common.sh",
+        "bin/lib/doctor.sh",
+        "bin/lib/hooks.sh",
+        "bin/lib/sync_check.sh",
+        "bin/lib/usage.sh",
+        "docs/development.md",
+        "docs/reference.md",
+        "engine/shelltest/gentle_ai_optional_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/sync_check.sh:33-38",
+        "claim": "sync-check returns 0 with 'does not apply' right after the option loop, before any value validation that runs later in the command. The diff only shows the loop rejecting unknown options. A bad value such as `--target bogus` is probably validated after this early return, so without gentle-ai it exits 0 where it used to fail. The test covers only `--bogus`, so the diff does not show this path is covered.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/sync_check.sh:33-38",
+          "engine/shelltest/gentle_ai_optional_test.go:176-186"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/gentle_ai_optional_test.go:212-222",
+        "claim": "TestInstallHooksSaysNothingAboutGentleAI does not call requireGo. cmd_install_hooks dies on a missing `go` before it reaches the engine-source check. On a machine without go the test fails for a different reason, and nothing in the diff shows the test would catch the removed warning being put back in that case. The assertion also searches all output for 'gentle-ai', so a path in an unrelated die message could trip it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/hooks.sh:26-27",
+          "engine/shelltest/gentle_ai_optional_test.go:212-222"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "bin/lib/usage.sh:119",
+        "claim": "The new doctor usage text is one long line, and it says INFO is printed 'for gentle-ai when it is absent' without saying a present gentle-ai prints PASS. docs/reference.md does say that, so the two texts differ slightly.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/usage.sh:119",
+          "docs/reference.md:104-105"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the diff only; no tools were available to run the tests or open the unchanged parts of the scripts.",
+      "require_gentle_ai is the first statement in cmd_capture and cmd_bootstrap, so both stop before any write, as decision 30 requires. A bad argument to either verb is therefore reported as the gentle-ai error first, which matches the owner's description.",
+      "doctor prints INFO instead of WARN for an absent gentle-ai, and install-hooks no longer warns. Both match decision 30.",
+      "The absent-gentle-ai tests build a PATH with gentle-ai removed (a farm of symlinks for any directory that holds it), so the test machine's own gentle-ai does not leak in."
+    ]
+  }
+}
