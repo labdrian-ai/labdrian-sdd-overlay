@@ -1,0 +1,5 @@
+url https://github.com/labdrian-ai/labdrian-sdd-overlay/releases/download/v4.1.0
+4fc75fdddf8af28f4e510ef7135371d46cddc80905a96de28801fc9253252e56  trysm-darwin-amd64
+91dbeec829af5a64ef1f63a4c57f79b4aa38e3c96060f6b83035bd26e06bc147  trysm-darwin-arm64
+bd867f33b2c4762b16c0c178e52dce81bd4299e9941484bd0e36f47a1aaf457b  trysm-linux-amd64
+9dc17a70f2c779520c281e2f8feb95a3abce4100fe828baa83c6d943cb184516  trysm-linux-arm64
