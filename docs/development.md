@@ -197,6 +197,19 @@ To try the publication without releasing, push a tag `release-test-<n>`: the sam
 
 Every `overlay apply` automatically backs up each target's currently-deployed managed files before overwriting them (retains the last 3 per target, auto-pruning older ones). `overlay restore --target claude [--list] [--backup TIMESTAMP]` rolls that target back to one of them.
 
+## Acceptance check
+
+`.github/scripts/acceptance.sh` does, on the releases already published, what the [README](../README.md) tells a user to do: install from GitHub and uninstall; then install the release before the newest one, update, roll back and uninstall, with a local mirror standing in for GitHub so that `stable` can be moved. It counts, for each version it installs, that every skill and agent of the plugin is listed in a session, that no hook fails and that the engine is the one the version carries; and after an uninstall, that no setting, marketplace, hook or data of trysm is left. It needs no login. CI runs it on Linux after each release (`.github/workflows/acceptance.yml`).
+
+By hand, on Linux or macOS, from a clone:
+
+```bash
+.github/scripts/acceptance.sh            # the same as CI
+.github/scripts/acceptance.sh --cycle    # also one define, build and close, in a session where you log in
+```
+
+It writes only under a new temporary directory, which it removes when it passes. Where `claude` on `PATH` is a wrapper that looks under `HOME`, set `CLAUDE_BIN` to the executable itself.
+
 ## Normal update cycle (per target)
 
 After every `gentle-ai sync` or `gentle-ai upgrade`:

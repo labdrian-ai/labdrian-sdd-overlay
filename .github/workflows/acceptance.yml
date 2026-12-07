@@ -1,0 +1,43 @@
+name: Acceptance
+
+# The acceptance check of the plugin, on the releases already published (trysm-launch-12, -41):
+# after each release, on a pull request that changes the check or the marketplace, and by hand. It
+# holds no secret. The cycle that needs a login (--cycle) and the run on macOS are by hand
+# (docs/development.md).
+
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/acceptance.sh"
+      - ".github/workflows/acceptance.yml"
+      - ".claude-plugin/marketplace.json"
+  workflow_run:
+    workflows: ["Release Tagging"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Plugin Acceptance (Linux)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.337
+
+      - name: Install, update, roll back and uninstall
+        run: .github/scripts/acceptance.sh

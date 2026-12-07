@@ -1,0 +1,309 @@
+#!/usr/bin/env bash
+# The acceptance check of the trysm plugin (trysm-launch-12, -41), for Linux and macOS: what a user
+# does with the commands of README.md, on the releases already published.
+#
+#   1. Install from GitHub into an empty Claude home, then uninstall.
+#   2. Install the release before the newest one, update to the newest, roll back, uninstall. A
+#      local mirror stands in for GitHub there, so that the branch stable can be moved from one
+#      release to the next.
+#
+# Nothing here logs in or holds a secret: a session with no login still runs the SessionStart hooks
+# and lists what loaded. With --cycle, run by hand, step 2 also opens a session where you log in and
+# take one change through define, build and close on a sample repository.
+#
+# Everything is written under a new temporary directory: HOME, CLAUDE_CONFIG_DIR and the XDG
+# directories are inside it. It is removed when the check passes and kept when it fails, without
+# the login. Runs with the bash 3.2 of macOS.
+#
+# Environment:
+#   CLAUDE_BIN   the claude executable, when the one on PATH is a wrapper that looks under HOME
+#   ACCEPT_REPO  owner/name on GitHub (default: the one .claude-plugin/marketplace.json names)
+set -euo pipefail
+
+cycle=false
+case "${1:-}" in
+    "") ;;
+    --cycle) cycle=true ;;
+    *)
+        echo "usage: acceptance.sh [--cycle]" >&2
+        exit 2
+        ;;
+esac
+
+fail() {
+    echo "FAIL: $*" >&2
+    exit 1
+}
+ok() { echo "ok: $*"; }
+step() { printf '\n== %s\n' "$*"; }
+
+if $cycle && [ ! -t 0 ]; then
+    fail "--cycle opens a session you drive, so it needs a terminal"
+fi
+
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+repo="${ACCEPT_REPO:-$(sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' "$repo_root/.claude-plugin/marketplace.json")}"
+[ -n "$repo" ] || fail "no repository named in .claude-plugin/marketplace.json"
+
+claude_bin="${CLAUDE_BIN:-$(command -v claude || true)}"
+[ -x "$claude_bin" ] || fail "no claude executable; set CLAUDE_BIN"
+
+work="$(mktemp -d "${TMPDIR:-/tmp}/trysm-acceptance.XXXXXX")"
+finish() {
+    status=$?
+    find "$work" -name .credentials.json -type f -exec rm -f {} +
+    if [ "$status" -eq 0 ]; then
+        rm -rf "$work"
+    else
+        echo "kept for reading: $work" >&2
+    fi
+}
+trap finish EXIT
+
+# A PATH of its own: the machine's may hold a trysm command, which the sample session would run
+# instead of the one the plugin brings.
+mkdir "$work/bin"
+ln -s "$claude_bin" "$work/bin/claude"
+tool_path="$work/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+for tool in git node; do
+    if found="$(command -v "$tool")"; then
+        tool_path="$tool_path:$(dirname "$found")"
+    fi
+done
+
+# claude, inside the home under test and with nothing of the caller's environment.
+claude_in() {
+    env -i \
+        HOME="$box/home" CLAUDE_CONFIG_DIR="$box/claude" \
+        XDG_CONFIG_HOME="$box/config" XDG_STATE_HOME="$box/state" \
+        XDG_DATA_HOME="$box/share" XDG_CACHE_HOME="$box/cache" \
+        PATH="$tool_path" TERM="${TERM:-dumb}" LANG="${LANG:-C.UTF-8}" GIT_TERMINAL_PROMPT=0 \
+        ${DISPLAY:+"DISPLAY=$DISPLAY"} ${WAYLAND_DISPLAY:+"WAYLAND_DISPLAY=$WAYLAND_DISPLAY"} \
+        "$work/bin/claude" "$@"
+}
+
+# Runs a claude command that has to succeed, showing its output only when it does not. Like every
+# claude that is not the session by hand, it gets no stdin, or it would eat what you type.
+must() {
+    local out
+    out="$(claude_in "$@" </dev/null 2>&1)" || fail "claude $*: $out"
+}
+
+new_box() {
+    box="$work/$1"
+    mkdir -p "$box/home" "$box/claude" "$box/sample"
+    git -C "$box/sample" init -q
+    git -C "$box/sample" config user.name acceptance
+    git -C "$box/sample" config user.email acceptance@localhost
+    claude_in --version </dev/null >/dev/null 2>&1 ||
+        fail "claude does not run with an empty home; set CLAUDE_BIN to the executable itself, not a wrapper"
+}
+
+installed_version() {
+    claude_in plugin list --json </dev/null | tr -d ' \n' |
+        sed -n 's/.*"id":"trysm@trysm","version":"\([^"]*\)".*/\1/p'
+}
+
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d' ' -f1
+    else
+        shasum -a 256 "$1" | cut -d' ' -f1
+    fi
+}
+
+engine_asset() {
+    local os arch
+    case "$(uname -s)" in
+        Linux) os=linux ;;
+        Darwin) os=darwin ;;
+        *) fail "the plugin has no engine for $(uname -s)" ;;
+    esac
+    case "$(uname -m)" in
+        x86_64) arch=amd64 ;;
+        arm64 | aarch64) arch=arm64 ;;
+        *) fail "the plugin has no engine for $(uname -m)" ;;
+    esac
+    echo "trysm-$os-$arch"
+}
+
+# One session in the sample repository. With no login it ends with "Not logged in", after the
+# hooks of its start and of the prompt have run.
+session() {
+    rm -rf "$box/sample/.atl"
+    (cd "$box/sample" && claude_in -p hi --output-format stream-json --verbose --include-hook-events </dev/null) \
+        >"$box/session.jsonl" 2>&1 || true
+}
+
+# What counts as "version $1 is installed and its hooks are active".
+check_loaded() {
+    local version="$1" root engine want init name failed
+
+    [ "$(installed_version)" = "$version" ] || fail "installed $(installed_version), want $version"
+    root="$box/claude/plugins/cache/trysm/trysm/$version"
+
+    # The first session downloads the engine; the hooks of the second one find it.
+    session
+    session
+
+    init="$(grep '"subtype":"init"' "$box/session.jsonl" || true)"
+    [ -n "$init" ] || fail "the session did not start: $(head -c 2000 "$box/session.jsonl")"
+    for name in "$root"/skills/*/SKILL.md; do
+        name="$(basename "$(dirname "$name")")"
+        # _shared holds the contracts the skills read; it is not a skill of its own.
+        [ "$name" != _shared ] || continue
+        case "$init" in *"\"trysm:$name\""*) ;; *) fail "the session lists no skill trysm:$name" ;; esac
+    done
+    for name in "$root"/agents/*.md; do
+        name="$(basename "$name" .md)"
+        case "$init" in *"\"trysm:$name\""*) ;; *) fail "the session lists no agent trysm:$name" ;; esac
+    done
+
+    grep -q '"subtype":"hook_response"' "$box/session.jsonl" || fail "the session ran no hook"
+    failed="$(grep '"subtype":"hook_response"' "$box/session.jsonl" | grep -v '"exit_code":0[,}]' || true)"
+    [ -z "$failed" ] || fail "a hook failed: $failed"
+
+    engine="$box/claude/plugins/data/trysm-trysm/bin/trysm"
+    [ -x "$engine" ] || fail "no engine at $engine"
+    want="$(sed -n "s/^\([0-9a-f]*\)  $(engine_asset)\$/\1/p" "$root/.claude-plugin/engine.release")"
+    [ "$(sha256_of "$engine")" = "$want" ] || fail "the engine is not the one $version carries"
+    [ -f "$box/sample/.atl/skill-registry.md" ] || fail "the SessionStart hook did not run the engine"
+
+    ok "$version: installed, its skills and agents listed, no hook failed, its engine downloaded and run"
+}
+
+install() {
+    must plugin marketplace add andresfrei/playbook
+    must plugin marketplace add "$repo"
+    must plugin install trysm@trysm
+}
+
+uninstall_all() {
+    must plugin uninstall trysm@trysm --prune -y
+    must plugin marketplace remove trysm
+    must plugin marketplace remove playbook
+}
+
+# What counts as "nothing left" in the home under test. Claude Code keeps its own cached copy,
+# marked .orphaned_at, until its cleanup; the .atl/ of a project is the project's.
+check_nothing_left() {
+    local file dir left
+
+    for file in settings.json plugins/installed_plugins.json plugins/known_marketplaces.json; do
+        file="$box/claude/$file"
+        [ -f "$file" ] || continue
+        if grep -Eq 'trysm|playbook' "$file"; then
+            fail "$file still names trysm or playbook: $(cat "$file")"
+        fi
+    done
+    if grep -q '"hooks"' "$box/claude/settings.json"; then
+        fail "settings.json holds hooks"
+    fi
+    [ ! -e "$box/claude/plugins/data/trysm-trysm" ] || fail "the plugin's data directory is left"
+    for dir in "$box"/claude/plugins/cache/trysm/trysm/*/; do
+        [ -d "$dir" ] || continue
+        [ -f "$dir.orphaned_at" ] || fail "a cached version is left in use: $dir"
+    done
+    left="$(find "$box/home" "$box/config" "$box/state" "$box/share" -name '*trysm*' 2>/dev/null || true)"
+    [ -z "$left" ] || fail "files left outside the Claude home: $left"
+
+    session
+    if grep '"subtype":"init"' "$box/session.jsonl" | grep -q '"trysm'; then
+        fail "a session still loads trysm"
+    fi
+    [ ! -e "$box/sample/.atl" ] || fail "a hook of trysm still runs"
+
+    ok "uninstalled: no plugin, marketplace, setting, hook or data of trysm left"
+}
+
+# The part by hand (trysm-launch-41).
+run_cycle() {
+    local sample="$box/sample" answer
+
+    rm -rf "$sample/.atl"
+    cat >"$sample/greet.sh" <<'EOS'
+#!/bin/sh
+echo "hello ${1:-world}"
+EOS
+    cat >"$sample/test.sh" <<'EOS'
+#!/bin/sh
+[ "$(sh greet.sh Ada)" = "hello Ada" ] || { echo "FAIL: greet"; exit 1; }
+echo ok
+EOS
+    printf '.atl/\n' >"$sample/.gitignore"
+    git -C "$sample" add .
+    git -C "$sample" commit -qm "chore: sample greeting"
+
+    cat <<'EOF'
+
+A session opens on a sample repository. In it:
+  1. /login
+  2. /playbook:define add a --shout option: `sh greet.sh --shout Ada` prints HELLO ADA
+  3. accept the spec and let it be built and committed
+  4. /playbook:close
+  5. /exit
+
+EOF
+    read -r -p "Press Enter to open it. " answer
+    (cd "$sample" && claude_in) || true
+
+    ls "$sample"/docs/playbook/works/*/spec.md >/dev/null 2>&1 || fail "define left no spec.md"
+    ls "$sample"/docs/playbook/works/*/decisions.md >/dev/null 2>&1 || fail "define left no decisions.md"
+    [ "$(cd "$sample" && sh greet.sh --shout Ada)" = "HELLO ADA" ] || fail "sh greet.sh --shout Ada does not print HELLO ADA"
+    (cd "$sample" && sh test.sh >/dev/null) || fail "the sample's test.sh fails"
+    git -C "$sample" diff --quiet HEAD -- greet.sh || fail "greet.sh is not committed"
+    read -r -p "Did /playbook:close finish and report its result? [y/N] " answer
+    case "$answer" in y | Y) ;; *) fail "close did not finish" ;; esac
+
+    ok "define, build and close on the sample repository"
+}
+
+step "releases of $repo"
+released="$(git ls-remote --tags "https://github.com/$repo.git" 'trysm--v*' |
+    sed -n 's|.*refs/tags/trysm--v\([0-9]*\.[0-9]*\.[0-9]*\)$|\1|p' |
+    sort -t. -k1,1n -k2,2n -k3,3n)"
+[ "$(printf '%s\n' "$released" | grep -c .)" -ge 2 ] || fail "an update needs two published releases"
+newest="$(printf '%s\n' "$released" | tail -n 1)"
+previous="$(printf '%s\n' "$released" | tail -n 2 | head -n 1)"
+ok "newest $newest, previous $previous"
+
+step "install from GitHub"
+new_box published
+install
+check_loaded "$newest"
+uninstall_all
+check_nothing_left
+
+step "install $previous"
+new_box lifecycle
+mirror="$work/mirror.git"
+git clone -q --mirror "https://github.com/$repo.git" "$mirror"
+for url in "https://github.com/$repo.git" "https://github.com/$repo" "git@github.com:$repo.git"; do
+    git config --file "$box/home/.gitconfig" --add "url.file://$mirror.insteadOf" "$url"
+done
+git -C "$mirror" update-ref refs/heads/stable "refs/tags/trysm--v$previous^{commit}"
+install
+check_loaded "$previous"
+
+if $cycle; then
+    step "define, build, close"
+    run_cycle
+fi
+
+step "update to $newest"
+git -C "$mirror" update-ref refs/heads/stable "refs/tags/trysm--v$newest^{commit}"
+must plugin update trysm@trysm
+check_loaded "$newest"
+
+step "roll back to $previous"
+must plugin uninstall trysm@trysm
+must plugin marketplace remove trysm
+must plugin marketplace add "$repo#trysm--v$previous"
+must plugin install trysm@trysm
+check_loaded "$previous"
+
+step "uninstall"
+uninstall_all
+check_nothing_left
+
+printf '\nacceptance passed on %s %s\n' "$(uname -s)" "$(uname -m)"
