@@ -14,9 +14,12 @@ A harness for software engineering with Claude Code. One person drives a goal fr
 You need Claude Code. trysm is a Claude Code plugin that depends on the playbook plugin (`playbook@playbook`).
 
 ```bash
+claude plugin marketplace add andresfrei/playbook   # where the dependency is
 claude plugin marketplace add labdrian-ai/trysm
-claude plugin install trysm@trysm
+claude plugin install trysm@trysm                   # installs playbook too
 ```
+
+Without the playbook marketplace trysm installs but does not load.
 
 These commands work from release v4.0.0. Until then, run trysm from a clone: [docs/development.md](docs/development.md).
 
@@ -26,6 +29,8 @@ To update and to remove it:
 claude plugin update trysm@trysm      # applies in the next session, or after /reload-plugins
 claude plugin uninstall trysm
 ```
+
+The plugin brings an output style that stays off until you pick it: run `/output-style` and choose `trysm:trysm`.
 
 ## Use it
 
