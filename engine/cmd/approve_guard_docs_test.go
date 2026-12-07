@@ -33,7 +33,7 @@ func TestDocsDescribeTheApproveGuard(t *testing.T) {
 	// Each document's own description of the hook, not the rest of the text: the
 	// projection hook's paragraph says the same about restarting Claude Code.
 	sections := map[string]string{
-		"README":  docSection(t, string(readme), "gentle-ai-overlay skills guard-hook\n", "overlay --help\n"),
+		"README":  docSection(t, string(readme), "engine skills guard-hook\n", "overlay --help\n"),
 		"usage()": docSection(t, captureUsage(t), "  engine skills guard-hook\n", "  engine sync-trigger"),
 	}
 	for name, text := range sections {

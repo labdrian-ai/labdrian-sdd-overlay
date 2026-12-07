@@ -49,7 +49,7 @@ func TestDocsDescribeTheUnitTheBuilderGuardRequires(t *testing.T) {
 	wrapper := strings.Join(strings.Fields(readRepositoryFile(t, "bin/lib/usage.sh")), " ")
 	for _, doc := range []struct{ name, text, want string }{
 		{"the engine usage of the builder guard", docSection(t, engine, "engine roles builder-guard", "engine memory plan --profile"), "The launch is not held to a workflow."},
-		{"the README section of the builder guard", docSection(t, readme, "gentle-ai-overlay roles builder-guard", "overlay --help"), "The launch is not held to a workflow."},
+		{"the README section of the builder guard", docSection(t, readme, "engine roles builder-guard", "overlay --help"), "The launch is not held to a workflow."},
 		{"the wrapper help", wrapper, "Spec: docs/playbook/works/<work>/spec.md, U<n>"},
 	} {
 		if !strings.Contains(doc.text, doc.want) {
@@ -66,7 +66,7 @@ func TestDocsDescribeTheUnitTheBuilderGuardRequires(t *testing.T) {
 // The guard is installed by install-hooks and run by Claude Code on every Agent call, so the README says what it
 // denies, what the prompt must cite, where a unit is defined, what it cannot do, and what a user must do to get it.
 func TestDocsDescribeTheBuilderGuard(t *testing.T) {
-	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "gentle-ai-overlay roles builder-guard\n", "overlay --help\n")
+	section := docSection(t, readRepositoryFile(t, "docs/reference.md"), "engine roles builder-guard\n", "overlay --help\n")
 
 	for _, want := range []string{
 		"roles builder-guard",

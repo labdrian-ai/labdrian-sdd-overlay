@@ -416,7 +416,7 @@ func TestRegistryRefreshIsDocumentedInTheUsageAndTheREADME(t *testing.T) {
 		t.Fatalf("read README.md: %v", err)
 	}
 	for name, text := range map[string]string{
-		"README":  docSection(t, string(readme), "gentle-ai-overlay registry refresh", "gentle-ai-overlay installed-targets record"),
+		"README":  docSection(t, string(readme), "engine registry refresh", "engine installed-targets record"),
 		"usage()": docSection(t, captureUsage(t), "  engine registry refresh", "  engine skills <verb>"),
 	} {
 		for _, want := range []string{"--cwd <dir>", "[--force]", "[--quiet]", "<registry>.lock", "propagate", "0644", "Last updated", "cache-hit", "no-project-marker", "refreshed (<n> skills)", "gentle-ai skill-registry refresh", "whole"} {

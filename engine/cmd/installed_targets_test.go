@@ -697,7 +697,7 @@ func TestInstalledTargetsIsDocumentedInTheUsageAndTheREADME(t *testing.T) {
 		t.Fatalf("read README.md: %v", err)
 	}
 	for name, text := range map[string]string{
-		"README":  docSection(t, string(readme), "gentle-ai-overlay installed-targets", "gentle-ai-overlay status [--only registry]"),
+		"README":  docSection(t, string(readme), "engine installed-targets", "engine status [--only registry]"),
 		"usage()": docSection(t, captureUsage(t), "  engine installed-targets", "  engine skills <verb>"),
 	} {
 		for _, want := range []string{

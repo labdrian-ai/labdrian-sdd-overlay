@@ -263,7 +263,7 @@ overlay roles <verb>
                                                                                   whose exemption no longer holds)
     builder-guard                                                                not run by a person: the Claude Code PreToolUse hook on the Agent tool that
                                                                                   `install-hooks` wires (the builder guard, described below as
-                                                                                  `gentle-ai-overlay roles builder-guard`). It denies launching the builder
+                                                                                  `engine roles builder-guard`). It denies launching the builder
                                                                                   when its prompt cites no unit of a work spec. Exit 0 always, 1 usage error
 
 overlay review <verb>
@@ -496,7 +496,7 @@ overlay review <verb>
         configured`. Nothing is stored. Exit 0 no CI configured, 1 refusal, usage error or any other failure.
     stop-hook
         Not run by a person: the Claude Code Stop hook that `install-hooks` wires (the review stop-hook, described
-        below as `gentle-ai-overlay review stop-hook`). It asks the agent for what the first commit with unfinished
+        below as `engine review stop-hook`). It asks the agent for what the first commit with unfinished
         review steps misses, each thing once for each session and commit. Exit 0 always, 1
         usage error.
 
@@ -638,9 +638,16 @@ overlay workflow <verb>
     the git binary or any other subprocess, and any part it cannot read is left empty rather
     than failing the operation.
 
-gentle-ai-overlay manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed]
+engine <verb>
+    The sections that follow are verbs of the installed engine binary, ~/.claude/bin/trysm, which was
+    ~/.claude/bin/gentle-ai-overlay. It has the command's name but not all its verbs: `engine status` checks the
+    installed hooks, and `overlay status` the deployed targets. After an update, `overlay install-hooks` builds the
+    binary under the new name and makes the hooks run it. Wherever the script builds the binary and the old path is
+    still there, the old path becomes a link to the new one, so a hook that has not been installed again keeps working.
+
+engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed]
     Engine verb (Phase 9, B1): there is no `overlay manifest` wrapper, so run it on the installed engine binary,
-    ~/.claude/bin/gentle-ai-overlay. It decides where each row of overlay.manifest goes, and is what `apply`, `status`,
+    ~/.claude/bin/trysm. It decides where each row of overlay.manifest goes, and is what `apply`, `status`,
     `sync-check`, `capture`, `restore` and `bootstrap` ask. Read-only: it prints one line per
     row, in the order of the manifest, in five columns separated by a tab: the row's path; its route (`skill`, `claude-skill` (Claude Code only), `agent`, `output-style`, `mcp`,
     `non-deployable`, or the third column when it is none of these, which takes the skill route under its own name);
@@ -660,9 +667,9 @@ gentle-ai-overlay manifest routes --overlay-root <dir> --target <name> --skills-
     read it). Exit 0 on success; 1 on a usage error (including an unknown flag) or a refusal, with nothing on stdout,
     so a caller never acts on part of a manifest.
 
-gentle-ai-overlay registry refresh --cwd <dir> [--force] [--quiet] [--skip-if-busy]
+engine registry refresh --cwd <dir> [--force] [--quiet] [--skip-if-busy]
     Engine verb (T30, S17): there is no `overlay registry` wrapper, so run it on the installed
-    engine binary, ~/.claude/bin/gentle-ai-overlay. It writes the table of skills that `gentle-ai skill-registry refresh` used
+    engine binary, ~/.claude/bin/trysm. It writes the table of skills that `gentle-ai skill-registry refresh` used
     to write into `<dir>/.atl/skill-registry.md`, so that trysm does not need the gentle-ai binary to keep it current. The
     skills are listed in this order of sources: the directories of the project (`skills` and `.claude/skills`), then the
     directory of the home that exists (`~/.claude/skills`), and the registry names each source it
@@ -688,12 +695,12 @@ gentle-ai-overlay registry refresh --cwd <dir> [--force] [--quiet] [--skip-if-bu
     runs with it) tries the lock once: a registry whose lock another process holds is left alone at once, silently, with exit 0,
     instead of waiting up to 2 seconds and failing. A cache-hit run takes a few milliseconds.
 
-gentle-ai-overlay installed-targets record|release --state-dir <dir> --target <name>
-gentle-ai-overlay installed-targets list --state-dir <dir>
-gentle-ai-overlay installed-targets assess --state-dir <dir> [--purge] [--unregister-failed]
-gentle-ai-overlay installed-targets retire --state-dir <dir> --binary <path> [--purge]
+engine installed-targets record|release --state-dir <dir> --target <name>
+engine installed-targets list --state-dir <dir>
+engine installed-targets assess --state-dir <dir> [--purge] [--unregister-failed]
+engine installed-targets retire --state-dir <dir> --binary <path> [--purge]
     Engine verbs (Phase 9, B3): there is no `overlay installed-targets` wrapper, so run them on the installed engine binary,
-    ~/.claude/bin/gentle-ai-overlay. They are what `overlay longterm-mem install` and `uninstall` ask. longterm-mem is one
+    ~/.claude/bin/trysm. They are what `overlay longterm-mem install` and `uninstall` ask. longterm-mem is one
     binary, deployed once at `<state dir>/bin/longterm-mem` and shared by every runtime it is registered with, and the overlay
     keeps a record of the runtimes it registered it with: the file `<dir>/longterm-mem/installed-targets`, one name a line. It
     is the only thing that says whether a runtime still depends on the binary, and the binary goes when it is empty and not
@@ -722,8 +729,8 @@ gentle-ai-overlay installed-targets retire --state-dir <dir> --binary <path> [--
     1 on a usage error (including an unknown flag), a lock that stays taken, or a file that cannot be read or written, with the
     record as it was; and 3 from `assess` when the registration record and the binary are kept.
 
-gentle-ai-overlay status [--only registry] [--cwd <dir>]
-    Engine verb: `overlay status-hooks` runs it on the installed engine binary, ~/.claude/bin/gentle-ai-overlay. It is the doctor
+engine status [--only registry] [--cwd <dir>]
+    Engine verb: `overlay status-hooks` runs it on the installed engine binary, ~/.claude/bin/trysm. It is the doctor
     of an installation: one line per check -- the binary, the hook families and guards in Claude Code's settings.json, the
     minimalism contract and the skill registry of the project -- as `[OK  ]`, `[WARN]` or `[FAIL]` with the words that say why.
     Exit 0 when every check is OK, 1 when one failed, 2 when none failed and one warns. `--cwd` names the directory whose
@@ -740,7 +747,7 @@ gentle-ai-overlay status [--only registry] [--cwd <dir>]
     degraded report. The callers in this repository are the overlay script's `status-hooks` (no argument) and its `doctor`
     (`--only registry --cwd <dir>`), and a test holds both.
 
-gentle-ai-overlay runtime install|update|uninstall|status --target claude
+engine runtime install|update|uninstall|status --target claude
     Besides the hooks of ~/.claude/settings.json, the Claude adapter keeps the owner's rules
     (`instructions/owner-rules.md`) in `<claude root>/CLAUDE.md` (~/.claude/CLAUDE.md), between the lines
     `<!-- trysm:owner-rules -->` and `<!-- /trysm:owner-rules -->`. A block an earlier install wrote between the
@@ -778,9 +785,9 @@ gentle-ai-overlay runtime install|update|uninstall|status --target claude
     `settings.local.json` that still sets `"outputStyle": "labdrian"` is not, and a session there loads no style once
     the file is gone.
 
-gentle-ai-overlay runtime capabilities [--target claude|all]
+engine runtime capabilities [--target claude|all]
     Engine verb (Phase 7): there is no `overlay runtime` wrapper, so run it on the installed engine
-    binary, ~/.claude/bin/gentle-ai-overlay. Read-only and declarative: it prints, as JSON, what
+    binary, ~/.claude/bin/trysm. Read-only and declarative: it prints, as JSON, what
     each runtime adapter declares it supports (default --target all; a single target prints one
     declaration). A declaration has one claim per capability -- installation, projection, dispatch,
     cancellation, persistence, restart, authentication, memory-enforcement, skills -- each supported,
@@ -807,7 +814,7 @@ gentle-ai-overlay runtime capabilities [--target claude|all]
     session's projected context lists every capability that is not supported, so it now lists skills=partial
     with the others.
 
-gentle-ai-overlay runtime probe [--target claude|all]
+engine runtime probe [--target claude|all]
     Engine verb (Phase 7), run on the installed engine binary like runtime capabilities. Read-only: it
     prints, as JSON ({"version":1,"observations":[...]}), one observation per signal, from the
     real HOME and PATH: whether each selected runtime's credentials file is present (credentials:claude-code;
@@ -824,11 +831,11 @@ gentle-ai-overlay runtime probe [--target claude|all]
     at the default state directory only (~/.trysm), not under a custom --state-dir. Exit 0 on success,
     2 on an unknown --target value, 1 on a usage error (including an unknown flag).
 
-gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostToolUse
+engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostToolUse
     Internal hook command (Phase 7): Claude Code is meant to run it before each prompt (UserPromptSubmit),
     before each tool call (PreToolUse), when a session starts (SessionStart) and after a memory read has run (PostToolUse); a person does
     not. There is no `overlay projection` wrapper, so it runs on the installed engine binary,
-    ~/.claude/bin/gentle-ai-overlay. `install-hooks` installs it into Claude Code settings.json
+    ~/.claude/bin/trysm. `install-hooks` installs it into Claude Code settings.json
     (one UserPromptSubmit entry and five PreToolUse entries: the file-edit tools, the longterm-mem query tool, the
     longterm-mem get tool, the Engram reads mem_search, mem_context, mem_get_observation and mem_timeline, and
     the Skill and Read tools; plus one SessionStart entry, and four PostToolUse entries with the same memory-read
@@ -953,9 +960,9 @@ gentle-ai-overlay projection hook --event UserPromptSubmit|PreToolUse|SessionSta
     interrupted: the gate acts at the next tool call. Like the projection, it does nothing until you re-run
     `install-hooks` and restart Claude Code.
 
-gentle-ai-overlay skills guard-hook
+engine skills guard-hook
     Internal hook command: Claude Code is meant to run it before each Bash and file-edit tool call; a person does
-    not. It runs on the installed engine binary, ~/.claude/bin/gentle-ai-overlay. `install-hooks` installs it into Claude
+    not. It runs on the installed engine binary, ~/.claude/bin/trysm. `install-hooks` installs it into Claude
     Code settings.json (two PreToolUse entries, one for Bash and one for Write, Edit, MultiEdit, and NotebookEdit);
     on an existing install, re-run `install-hooks` and restart Claude Code to load it, because Claude Code reads
     hooks only at start and `status-hooks` reports degraded until the entries are in place.
@@ -965,8 +972,8 @@ gentle-ai-overlay skills guard-hook
     form it may run after reading every file of the skill, `trysm skills approve --id <id> --approver agent:<name>`, and gives the
     human the command to run in their own terminal: `trysm skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
     contents that merely mention the verb are never denied.
-    It is a speed bump, not a security boundary. It matches text only: the entry point (trysm, labdrian, labdrian-overlay, or
-    gentle-ai-overlay, with or without a path) followed by `skills approve` anywhere in a Bash command, including after
+    It is a speed bump, not a security boundary. It matches text only: the entry point (trysm, which names the command and the engine
+    binary, labdrian, labdrian-overlay, or gentle-ai-overlay, the binary's former name, with or without a path) followed by `skills approve` anywhere in a Bash command, including after
     `cd x &&` and inside `sh -c '...'`, or a file tool whose target file is named `.approval.json` (the last path component
     is compared, case-insensitively, in any directory; a longer name that merely ends in it is not matched). It is not a shell parser, so
     it can be bypassed (an alias under another name, a variable that holds the entry point, a script written to a file
@@ -987,9 +994,9 @@ gentle-ai-overlay skills guard-hook
     not look like one that allowed; the full error goes to stderr. It is never a permission decision. With the engine binary missing the hook does nothing, and `status-hooks` reports it.
     Exit 0 always, except 1 on a command line it does not understand.
 
-gentle-ai-overlay review stop-hook
+engine review stop-hook
     Internal hook command: Claude Code is meant to run it each time the agent is about to stop; a person does not.
-    It runs on the installed engine binary, ~/.claude/bin/gentle-ai-overlay. `install-hooks` installs it into Claude
+    It runs on the installed engine binary, ~/.claude/bin/trysm. `install-hooks` installs it into Claude
     Code settings.json (one entry, on Stop); on an existing install, re-run `install-hooks` and restart Claude Code to
     load it, because Claude Code reads hooks only at start and `status-hooks` reports degraded until the entry is in
     place. `uninstall-hooks` removes that entry and, on Stop, no other: an entry of another program stays.
@@ -1027,9 +1034,9 @@ gentle-ai-overlay review stop-hook
     (an error is one line on stderr). With the engine binary missing the hook does nothing, and `status-hooks` reports it.
     Exit 0 always, except 1 on a command line it does not understand.
 
-gentle-ai-overlay roles builder-guard
+engine roles builder-guard
     Internal hook command: Claude Code is meant to run it before every Agent call; a person does not. It runs on the
-    installed engine binary, ~/.claude/bin/gentle-ai-overlay. `install-hooks` installs it into Claude Code settings.json
+    installed engine binary, ~/.claude/bin/trysm. `install-hooks` installs it into Claude Code settings.json
     (one PreToolUse entry on the Agent tool, beside the minimalism and design entries of gate-task, which it neither
     claims nor changes); on an existing install, re-run `install-hooks` and restart Claude Code to load it, because
     Claude Code reads hooks only at start and `status-hooks` reports it as a warning, and `runtime status --target

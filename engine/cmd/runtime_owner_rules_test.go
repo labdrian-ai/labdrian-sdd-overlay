@@ -164,7 +164,7 @@ func TestTheReadmeNamesBothVariablesOfTheCheckout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	section := docSection(t, string(readme), "gentle-ai-overlay runtime install|update|uninstall|status --target claude", "`install` and `update` append")
+	section := docSection(t, string(readme), "engine runtime install|update|uninstall|status --target claude", "`install` and `update` append")
 	names := brand.EnvNames(brand.OverlayDirVariable)
 	want := normalizeDocText("in `" + names[0] + "`, or its alias `" + names[1] + "` (the first wins when both are set)")
 	if !strings.Contains(section, want) {
