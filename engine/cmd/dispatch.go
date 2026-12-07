@@ -36,6 +36,8 @@ func run(p process, d deps, args []string) {
 		runAgentgenGenerate(p, d, rest)
 	case "plugin-generate":
 		runPluginGenerate(p, d, rest)
+	case "plugin-release":
+		runPluginRelease(p, d, rest)
 	case "skills":
 		runSkills(p, d, rest)
 	case "manifest":

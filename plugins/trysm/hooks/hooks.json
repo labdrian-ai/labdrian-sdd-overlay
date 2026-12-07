@@ -161,6 +161,15 @@
       {
         "hooks": [
           {
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/fetch-engine.sh\"",
+            "timeout": 120,
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
             "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event SessionStart || true",
             "type": "command"
           }

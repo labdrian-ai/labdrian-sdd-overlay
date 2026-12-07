@@ -63,6 +63,9 @@ func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
 		if event == "SessionEnd" {
 			want = 0
 		}
+		if event == "SessionStart" {
+			want++ // the download of the engine, which is the plugin's own
+		}
 		if got := len(plugin[event]); got != want {
 			t.Errorf("%s: the plugin has %d commands, want %d", event, got, want)
 		}
@@ -74,7 +77,7 @@ func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
 func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {
 	for event, commands := range pluginCommands(t) {
 		for _, command := range commands {
-			if !strings.Contains(command, wantEngine) {
+			if command != wantDownload && !strings.Contains(command, wantEngine) {
 				t.Errorf("%s: the command does not run %s:\n%s", event, wantEngine, command)
 			}
 			for _, forbidden := range []string{"~/", "$HOME", ".claude/bin", ".claude/skills", "&>", "@"} {
@@ -83,6 +86,26 @@ func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// wantDownload is the one command that does not run the engine: it is what puts it there.
+const wantDownload = `sh "${CLAUDE_PLUGIN_ROOT}/hooks/fetch-engine.sh"`
+
+func TestPluginHooksDownloadTheEngineAtTheStartOfASession(t *testing.T) {
+	var downloads int
+	for event, commands := range pluginCommands(t) {
+		for _, command := range commands {
+			if command == wantDownload {
+				downloads++
+				if event != "SessionStart" {
+					t.Errorf("the download is under %s", event)
+				}
+			}
+		}
+	}
+	if downloads != 1 {
+		t.Errorf("%d commands download the engine, want 1", downloads)
 	}
 }
 

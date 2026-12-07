@@ -28,6 +28,7 @@ func TestRunRoutesEachSubcommandThroughTheProcessItWasHanded(t *testing.T) {
 		{"runtime", "stderr", "error: runtime requires an action\nUsage:\n", []int{1}},
 		{"gadu-generate", "stderr", "gadu-generate: OVERLAY_DIR is not set\n", []int{1}},
 		{"plugin-generate", "stderr", "plugin-generate: OVERLAY_DIR is not set\n", []int{1}},
+		{"plugin-release", "stderr", "plugin-release: want --version, --assets-url and --checksums, and nothing else\n", []int{1}},
 		{"skills", "stderr", "error: skills requires a verb: list, status, ", []int{1}},
 		{"manifest", "stderr", "error: manifest requires a verb: routes\n", []int{1}},
 		{"registry", "stderr", "error: registry requires a verb: refresh\n", []int{1}},

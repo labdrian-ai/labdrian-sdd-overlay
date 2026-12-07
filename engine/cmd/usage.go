@@ -62,6 +62,8 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "  OVERLAY_DIR=<repo-root> "+brand.Name+" gadu-generate [--check]")
 	fmt.Fprintln(w, "  OVERLAY_DIR=<repo-root> "+brand.Name+" plugin-generate [--check]")
 	fmt.Fprintln(w, "    writes the Claude Code plugin folder from the repository's skills, agents, output style and hooks; --check writes nothing and names what differs")
+	fmt.Fprintln(w, "  OVERLAY_DIR=<repo-root> "+brand.Name+" plugin-release --version <version> --assets-url <https url> --checksums <file>")
+	fmt.Fprintln(w, "    writes into a checkout what the commit of a release holds: the version in plugin.json, a marketplace that takes the plugin from that commit, and where the engine's binaries are with their sha256")
 	fmt.Fprintln(w, "  engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> [--agents-root <dir>] [--manifest <file>] [--managed]")
 	fmt.Fprintln(w, "    read-only: tells what the overlay does with each row of overlay.manifest (default <overlay-root>/overlay.manifest) for one target, a row a line in the order")
 	fmt.Fprintln(w, "    of the manifest, in five columns separated by a tab: the path of the row; its route (skill, claude-skill (Claude Code only), agent, output-style, mcp, non-deployable, or the third column when it is")

@@ -6,7 +6,12 @@
   "plugins": [
     {
       "name": "trysm",
-      "source": "./plugins/trysm",
+      "source": {
+        "source": "git-subdir",
+        "url": "labdrian-ai/labdrian-sdd-overlay",
+        "path": "plugins/trysm",
+        "ref": "stable"
+      },
       "description": "A harness for solo software development with Claude Code: role agents, review gates, skills and the hooks that enforce the rules."
     }
   ]
