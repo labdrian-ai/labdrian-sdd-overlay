@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is built on `feat/trysm-u8`, not delivered.
+Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is in a pull request from `feat/trysm-u8`, not merged (trysm-launch-40).
 
 ## What and why
 
@@ -171,7 +171,7 @@ Suggestions:
 
 ## Left open by the review of U8
 
-Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. The commits that declare a risk are the unit (`9e64632c615b`) and its two fix rounds (`caeb2cda0d7c`, `e918fa1c0b3c`, whose review is of the whole unit), each Risk 1,3,5.
+Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. The warnings not fixed are accepted (trysm-launch-40). The commits that declare a risk are the unit (`9e64632c615b`) and its two fix rounds (`caeb2cda0d7c`, `e918fa1c0b3c`, whose review is of the whole unit), each Risk 1,3,5.
 
 Fixed: a deployed file was judged ours when any ref held it, a stash or an unmerged branch included (`9e64632c615b-3` F1, critical, reproduced by a failing test; `9e64632c615b-2` F4; `caeb2cda0d7c-3` F1 for the checked-out branch); a `settings.json` that enables the plugin was taken as the plugin being installed (`9e64632c615b-3` F2); drift from before the migration was recorded as deployed (F4); a run that changed nothing kept a backup (F5); `restore` did not say what it leaves out (F6).
 
