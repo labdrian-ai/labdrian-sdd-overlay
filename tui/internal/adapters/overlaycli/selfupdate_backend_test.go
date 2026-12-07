@@ -137,12 +137,12 @@ var builtEngine struct {
 }
 
 // provisionEngine puts the engine where the script looks for it in a home
-// ($HOME/.claude/bin/gentle-ai-overlay). The script asks the engine where each
+// ($HOME/.claude/bin/trysm). The script asks the engine where each
 // manifest row goes (`manifest routes`), and a scratch overlay has no engine
 // source to build it from.
 func provisionEngine(t *testing.T, home string) {
 	t.Helper()
-	dst := filepath.Join(home, ".claude", "bin", "gentle-ai-overlay")
+	dst := filepath.Join(home, ".claude", "bin", "trysm")
 	if _, err := os.Stat(dst); err == nil {
 		return // a home that has it keeps it: the script may be running it
 	}
@@ -153,7 +153,7 @@ func provisionEngine(t *testing.T, home string) {
 			builtEngine.err = err
 			return
 		}
-		builtEngine.path = filepath.Join(dir, "gentle-ai-overlay")
+		builtEngine.path = filepath.Join(dir, "trysm")
 		cmd := exec.Command("go", "build", "-o", builtEngine.path, "./cmd")
 		cmd.Dir = filepath.Join(root, "engine")
 		if out, err := cmd.CombinedOutput(); err != nil {

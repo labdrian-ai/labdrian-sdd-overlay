@@ -86,7 +86,7 @@ func TestBootstrapSaysWhatItDoesToTheEngineOnStderrAndGoesOn(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newBootstrapWorld(t)
 			log := w.installFakeGo()
-			engine := filepath.Join(w.home, ".claude", "bin", "gentle-ai-overlay")
+			engine := filepath.Join(w.home, ".claude", "bin", "trysm")
 			tc.prepare(t, w, engine)
 
 			run := w.run("bootstrap")
@@ -108,7 +108,7 @@ func TestBootstrapSaysWhatItDoesToTheEngineOnStderrAndGoesOn(t *testing.T) {
 			if len(calls) != tc.wantBuilds {
 				t.Fatalf("go was called %d times, want %d: %q", len(calls), tc.wantBuilds, calls)
 			}
-			if tc.wantBuilds == 1 && calls[0] != "build -o $HOME/.claude/bin/gentle-ai-overlay ./cmd/" {
+			if tc.wantBuilds == 1 && calls[0] != "build -o $HOME/.claude/bin/trysm ./cmd/" {
 				t.Errorf("go was called as %q, want a build of the engine where the script looks for it", calls[0])
 			}
 			if info, err := os.Stat(engine); err != nil || info.Mode()&0o111 == 0 {

@@ -80,7 +80,7 @@ func copyFileTo(from, to string) error {
 func TestGaduGenerateNeedsTheOverlayDirectory(t *testing.T) {
 	p := agentgenRun(t, nil)
 
-	want := "gadu-generate: OVERLAY_DIR is not set\n  Run: OVERLAY_DIR=<overlay-repo-root> gentle-ai-overlay gadu-generate\n"
+	want := "gadu-generate: OVERLAY_DIR is not set\n  Run: OVERLAY_DIR=<overlay-repo-root> trysm gadu-generate\n"
 	if p.err.String() != want || len(p.exits) != 1 || p.exits[0] != 1 || p.out.Len() != 0 {
 		t.Errorf("stderr %q, exits %v, stdout %q; want %q, [1], nothing", p.err.String(), p.exits, p.out.String(), want)
 	}

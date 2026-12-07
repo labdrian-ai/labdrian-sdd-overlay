@@ -39,6 +39,17 @@ work_root="$(mktemp -d "${TMPDIR:-/tmp}/overlay-shelltest.XXXXXX")"
 cleanup() { rm -rf "$work_root"; }
 trap cleanup EXIT
 
+# The script under test works on $HOME, and this harness is run by hand too: it gets a home of its
+# own, never the one of whoever runs it. go keeps its caches where they were.
+if command -v go >/dev/null 2>&1; then
+  GOCACHE="$(go env GOCACHE)"
+  GOPATH="$(go env GOPATH)"
+  export GOCACHE GOPATH
+fi
+export HOME="$work_root/home"
+export XDG_STATE_HOME="$HOME/.local/state"
+mkdir -p "$XDG_STATE_HOME"
+
 # new_case_dir prints a fresh, empty working directory for one case.
 new_case_dir() {
   local dir="$work_root/$1"
@@ -860,14 +871,14 @@ run_ensure_engine_binary() {
     ENGINE_SRC="$3"
     ensure_engine_binary
     echo "ENSURE-STATUS=$?"
-  ' _ "$OVERLAY" "$dir/binary/gentle-ai-overlay" "$dir/engine" 2>&1
+  ' _ "$OVERLAY" "$dir/binary/trysm" "$dir/engine" 2>&1
 }
 
 case_binary_older_than_engine_source_is_rebuilt() {
   local dir out
   dir="$(new_case_dir engine-stale-go)"
   write_fake_engine_tree "$dir"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
+  write_stale_binary "$dir/binary/trysm"
 
   out="$(run_ensure_engine_binary "$dir" FAKE_BUILD_TAG=rebuilt-by-go-change)"
 
@@ -875,7 +886,7 @@ case_binary_older_than_engine_source_is_rebuilt() {
     fail "stale binary: ensure_engine_binary did not succeed" "$out"
     return
   fi
-  if ! grep -q -F -e "rebuilt-by-go-change" "$dir/binary/gentle-ai-overlay"; then
+  if ! grep -q -F -e "rebuilt-by-go-change" "$dir/binary/trysm"; then
     fail "a binary older than a .go source was not rebuilt" "$out"
     return
   fi
@@ -889,12 +900,12 @@ case_binary_older_than_go_mod_is_rebuilt() {
   dir="$(new_case_dir engine-stale-gomod)"
   write_fake_engine_tree "$dir"
   touch -t 200001010000 "$dir/engine/cmd/main.go" "$dir/engine/go.sum"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
+  write_stale_binary "$dir/binary/trysm"
   touch "$dir/engine/go.mod"
 
   out="$(run_ensure_engine_binary "$dir" FAKE_BUILD_TAG=rebuilt-by-gomod)"
 
-  if ! grep -q -F -e "rebuilt-by-gomod" "$dir/binary/gentle-ai-overlay"; then
+  if ! grep -q -F -e "rebuilt-by-gomod" "$dir/binary/trysm"; then
     fail "a binary older than go.mod was not rebuilt" "$out"
     return
   fi
@@ -906,12 +917,12 @@ case_binary_older_than_go_sum_is_rebuilt() {
   dir="$(new_case_dir engine-stale-gosum)"
   write_fake_engine_tree "$dir"
   touch -t 200001010000 "$dir/engine/cmd/main.go" "$dir/engine/go.mod"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
+  write_stale_binary "$dir/binary/trysm"
   touch "$dir/engine/go.sum"
 
   out="$(run_ensure_engine_binary "$dir" FAKE_BUILD_TAG=rebuilt-by-gosum)"
 
-  if ! grep -q -F -e "rebuilt-by-gosum" "$dir/binary/gentle-ai-overlay"; then
+  if ! grep -q -F -e "rebuilt-by-gosum" "$dir/binary/trysm"; then
     fail "a binary older than go.sum was not rebuilt" "$out"
     return
   fi
@@ -925,12 +936,12 @@ case_binary_newer_than_every_source_is_not_rebuilt() {
   dir="$(new_case_dir engine-fresh)"
   write_fake_engine_tree "$dir"
   touch -t 200001010000 "$dir/engine/cmd/main.go" "$dir/engine/go.mod" "$dir/engine/go.sum"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
-  touch "$dir/binary/gentle-ai-overlay"
-  before="$(cat "$dir/binary/gentle-ai-overlay")"
+  write_stale_binary "$dir/binary/trysm"
+  touch "$dir/binary/trysm"
+  before="$(cat "$dir/binary/trysm")"
 
   out="$(run_ensure_engine_binary "$dir" FAKE_BUILD_TAG=should-not-happen)"
-  after="$(cat "$dir/binary/gentle-ai-overlay")"
+  after="$(cat "$dir/binary/trysm")"
 
   if ! grep -q -F -e "ENSURE-STATUS=0" <<<"$out"; then
     fail "fresh binary: ensure_engine_binary did not succeed" "$out"
@@ -955,11 +966,11 @@ case_absent_binary_is_still_built() {
     fail "absent binary: ensure_engine_binary did not succeed" "$out"
     return
   fi
-  if [[ ! -x "$dir/binary/gentle-ai-overlay" ]]; then
+  if [[ ! -x "$dir/binary/trysm" ]]; then
     fail "an absent binary was not built" "$out"
     return
   fi
-  if ! grep -q -F -e "built-from-absent" "$dir/binary/gentle-ai-overlay"; then
+  if ! grep -q -F -e "built-from-absent" "$dir/binary/trysm"; then
     fail "an absent binary was not built from source" "$out"
     return
   fi
@@ -988,8 +999,8 @@ case_stale_binary_without_go_warns_and_continues() {
   dir="$(new_case_dir engine-stale-no-go)"
   write_fake_engine_tree "$dir"
   rm -f "$dir/bin/go"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
-  before="$(cat "$dir/binary/gentle-ai-overlay")"
+  write_stale_binary "$dir/binary/trysm"
+  before="$(cat "$dir/binary/trysm")"
 
   # A PATH with no `go` on it at all. It carries symlinks to the few
   # utilities the staleness probe itself needs, so "go is missing" is the
@@ -1008,9 +1019,9 @@ case_stale_binary_without_go_warns_and_continues() {
       ENGINE_SRC="$3"
       ensure_engine_binary
       echo "ENSURE-STATUS=$?"
-    ' _ "$OVERLAY" "$dir/binary/gentle-ai-overlay" "$dir/engine" 2>&1
+    ' _ "$OVERLAY" "$dir/binary/trysm" "$dir/engine" 2>&1
   )"
-  after="$(cat "$dir/binary/gentle-ai-overlay")"
+  after="$(cat "$dir/binary/trysm")"
 
   if ! grep -q -F -e "ENSURE-STATUS=0" <<<"$out"; then
     fail "stale binary without go: the command did not continue" "$out"
@@ -1028,11 +1039,11 @@ case_stale_binary_with_failing_build_warns_and_continues() {
   local dir out before after
   dir="$(new_case_dir engine-stale-build-fails)"
   write_fake_engine_tree "$dir"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
-  before="$(cat "$dir/binary/gentle-ai-overlay")"
+  write_stale_binary "$dir/binary/trysm"
+  before="$(cat "$dir/binary/trysm")"
 
   out="$(run_ensure_engine_binary "$dir" FAKE_GO_BUILD_FAILS=1)"
-  after="$(cat "$dir/binary/gentle-ai-overlay")"
+  after="$(cat "$dir/binary/trysm")"
 
   if ! grep -q -F -e "ENSURE-STATUS=0" <<<"$out"; then
     fail "stale binary with a failing build: the command did not continue" "$out"
@@ -1068,7 +1079,7 @@ run_doctor() {
     ENGINE_SRC="$src"
     cmd_doctor "$@"
     echo "DOCTOR-STATUS=$?"
-  ' _ "$OVERLAY" "$dir/binary/gentle-ai-overlay" "$dir/engine" "$@" 2>&1
+  ' _ "$OVERLAY" "$dir/binary/trysm" "$dir/engine" "$@" 2>&1
 }
 
 # engine_doctor_line prints doctor's engine-binary line(s) only, so a case can
@@ -1092,7 +1103,7 @@ case_doctor_reports_a_stale_engine_binary() {
   local dir out line
   dir="$(new_case_dir doctor-stale)"
   write_fake_engine_tree "$dir"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
+  write_stale_binary "$dir/binary/trysm"
 
   out="$(run_doctor "$dir" "$dir/bin:/usr/bin:/bin")"
   line="$(engine_doctor_line "$out")"
@@ -1143,8 +1154,8 @@ case_doctor_reports_a_current_engine_binary_as_healthy() {
   dir="$(new_case_dir doctor-healthy)"
   write_fake_engine_tree "$dir"
   touch -t 200001010000 "$dir/engine/cmd/main.go" "$dir/engine/go.mod" "$dir/engine/go.sum"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
-  touch "$dir/binary/gentle-ai-overlay"
+  write_stale_binary "$dir/binary/trysm"
+  touch "$dir/binary/trysm"
 
   out="$(run_doctor "$dir" "$dir/bin:/usr/bin:/bin")"
   line="$(engine_doctor_line "$out")"
@@ -1169,12 +1180,12 @@ case_doctor_fix_rebuilds_a_stale_engine_binary() {
   local dir out
   dir="$(new_case_dir doctor-fix-stale)"
   write_fake_engine_tree "$dir"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
+  write_stale_binary "$dir/binary/trysm"
 
   out="$(FAKE_BUILD_TAG=rebuilt-by-doctor-fix run_doctor "$dir" "$dir/bin:/usr/bin:/bin" --fix)"
 
   # Proven by CONTENT, not by log text.
-  if ! grep -q -F -e "rebuilt-by-doctor-fix" "$dir/binary/gentle-ai-overlay"; then
+  if ! grep -q -F -e "rebuilt-by-doctor-fix" "$dir/binary/trysm"; then
     fail "doctor --fix did not rebuild a stale engine binary" "$out"
     return
   fi
@@ -1186,12 +1197,12 @@ case_doctor_fix_without_go_does_not_claim_a_repair() {
   dir="$(new_case_dir doctor-fix-no-go)"
   write_fake_engine_tree "$dir"
   rm -f "$dir/bin/go"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
-  before="$(cat "$dir/binary/gentle-ai-overlay")"
+  write_stale_binary "$dir/binary/trysm"
+  before="$(cat "$dir/binary/trysm")"
   nogo="$(no_go_bindir "$dir")"
 
   out="$(run_doctor "$dir" "$nogo" --fix)"
-  after="$(cat "$dir/binary/gentle-ai-overlay")"
+  after="$(cat "$dir/binary/trysm")"
 
   if [[ "$before" != "$after" ]]; then
     fail "doctor --fix without go: the existing binary was disturbed" "$out"
@@ -1214,7 +1225,7 @@ case_status_hooks_surfaces_a_stale_engine_binary() {
   local dir out hits
   dir="$(new_case_dir status-hooks-stale)"
   write_fake_engine_tree "$dir"
-  write_stale_binary "$dir/binary/gentle-ai-overlay"
+  write_stale_binary "$dir/binary/trysm"
 
   out="$(
     env PATH="$dir/bin:/usr/bin:/bin" bash -c '
@@ -1224,7 +1235,7 @@ case_status_hooks_surfaces_a_stale_engine_binary() {
       ENGINE_BINARY="$binary"
       ENGINE_SRC="$src"
       cmd_status_hooks
-    ' _ "$OVERLAY" "$dir/binary/gentle-ai-overlay" "$dir/engine" 2>&1
+    ' _ "$OVERLAY" "$dir/binary/trysm" "$dir/engine" 2>&1
   )"
 
   hits="$(grep -c -i -F -e "stale" <<<"$out")"

@@ -2,7 +2,7 @@
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -21,7 +21,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -40,7 +40,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -59,7 +59,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -78,7 +78,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -97,7 +97,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -116,7 +116,7 @@ exit: 1
 $ status
 exit: 0
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -135,7 +135,7 @@ exit: 0
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -154,7 +154,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)

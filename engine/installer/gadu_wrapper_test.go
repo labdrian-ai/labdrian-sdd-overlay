@@ -89,8 +89,8 @@ func TestStatusHooks_IsReadOnlyAndFailLoudOnMissingBinary(t *testing.T) {
 		t.Fatalf("expected install-hooks guidance, got: %s", out)
 	}
 
-	if _, err := os.Stat(filepath.Join(home, ".claude", "bin", "gentle-ai-overlay")); err == nil {
-		t.Fatalf("status-hooks should not write or build binary at %s", filepath.Join(home, ".claude", "bin", "gentle-ai-overlay"))
+	if _, err := os.Stat(filepath.Join(home, ".claude", "bin", "trysm")); err == nil {
+		t.Fatalf("status-hooks should not write or build binary at %s", filepath.Join(home, ".claude", "bin", "trysm"))
 	}
 }
 

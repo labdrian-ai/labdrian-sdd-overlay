@@ -2,7 +2,7 @@
 $ status
 exit: 1
 --- stdout ---
-[FAIL] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay — not found
+[FAIL] binary: <WORLD>/home/.claude/bin/trysm — not found
 [FAIL] hook: UserPromptSubmit (propagate) — <WORLD>/home/.claude/settings.json absent or empty
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — <WORLD>/home/.claude/settings.json absent or empty
 [WARN] hook: SessionEnd (sync-trigger) — <WORLD>/home/.claude/settings.json absent or empty; run 'trysm uninstall-hooks' then 'trysm install-hooks'

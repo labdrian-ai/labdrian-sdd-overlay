@@ -171,7 +171,7 @@ func TestApplyTargetClaudeWritesTheOwnerRulesBlockAndLeavesSettingsAlone(t *test
 	if sumOf(t, claudeMd) != before {
 		t.Errorf("the second apply changed %s", claudeMd)
 	}
-	engine := exec.Command(filepath.Join(root, "bin", "gentle-ai-overlay"), "runtime", "status", "--component", "owner-rules", "--target", "claude")
+	engine := exec.Command(filepath.Join(root, "bin", "trysm"), "runtime", "status", "--component", "owner-rules", "--target", "claude")
 	engine.Env = []string{"HOME=" + home, "PATH=" + os.Getenv("PATH"), "LABDRIAN_OVERLAY_DIR=" + checkout}
 	if status, err := engine.CombinedOutput(); err != nil {
 		t.Errorf("runtime status --component owner-rules --target claude: %v\n%s", err, status)

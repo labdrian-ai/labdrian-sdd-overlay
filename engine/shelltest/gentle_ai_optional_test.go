@@ -83,8 +83,8 @@ func TestDoctorEndsZeroWithoutGentleAIAndSaysItIsOptional(t *testing.T) {
 		t.Errorf("doctor stdout lacks the INFO line for gentle-ai:\n%s", got.Stdout)
 	}
 	for _, line := range strings.Split(got.Stdout, "\n") {
-		// "gentle-ai-overlay" is the name of the engine binary, which doctor may warn about for its own reason.
-		if strings.HasPrefix(line, "WARN") && strings.Contains(strings.ReplaceAll(line, "gentle-ai-overlay", ""), "gentle-ai") {
+		// "trysm" is the name of the engine binary, which doctor may warn about for its own reason.
+		if strings.HasPrefix(line, "WARN") && strings.Contains(strings.ReplaceAll(line, "trysm", ""), "gentle-ai") {
 			t.Errorf("doctor warns about gentle-ai, which is optional: %q", line)
 		}
 	}

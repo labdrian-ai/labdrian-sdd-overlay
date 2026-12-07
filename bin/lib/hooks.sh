@@ -27,9 +27,7 @@ cmd_install_hooks() {
   [[ -d "$ENGINE_SRC" ]] || die "engine source not found at $ENGINE_SRC"
 
   info "Building engine binary..."
-  mkdir -p "$(dirname "$ENGINE_BINARY")"
-  (cd "$ENGINE_SRC" && go build -o "$ENGINE_BINARY" ./cmd/) \
-    || die "go build failed; binary not deployed"
+  build_engine_binary || die "go build failed; binary not deployed"
   info "Engine binary deployed to: $ENGINE_BINARY"
 
   local settings_path="$HOME/.claude/settings.json"
@@ -119,9 +117,7 @@ cmd_uninstall_hooks() {
     command -v go >/dev/null 2>&1 || die "engine binary not found at $ENGINE_BINARY and go is not installed; cannot uninstall"
     [[ -d "$ENGINE_SRC" ]] || die "engine source not found at $ENGINE_SRC; cannot build for uninstall"
     info "Engine binary not found; building to perform uninstall..."
-    mkdir -p "$(dirname "$ENGINE_BINARY")"
-    (cd "$ENGINE_SRC" && go build -o "$ENGINE_BINARY" ./cmd/) \
-      || die "go build failed; cannot uninstall hooks"
+    build_engine_binary || die "go build failed; cannot uninstall hooks"
   fi
 
   info "Removing hooks from: $settings_path"

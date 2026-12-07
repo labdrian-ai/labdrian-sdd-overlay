@@ -36,13 +36,13 @@ func (f *fakeHooks) Inspect(path, hookCommand string) (bool, bool, error) {
 }
 
 // The adapter names the settings file and the binary from its root, and nothing else: the port is
-// handed <root>/settings.json and <root>/bin/gentle-ai-overlay for every step.
+// handed <root>/settings.json and <root>/bin/trysm for every step.
 func TestClaudeAdapterHandsThePortTheFileAndTheBinaryOfItsRoot(t *testing.T) {
 	root := t.TempDir()
 	hooks := &fakeHooks{found: true, owned: true}
 	adapter := engineRuntime.NewClaudeAdapter(root, hooks)
 	file := filepath.Join(root, "settings.json")
-	binary := filepath.Join(root, "bin", "gentle-ai-overlay")
+	binary := filepath.Join(root, "bin", "trysm")
 
 	adapter.Install()
 	adapter.Update()

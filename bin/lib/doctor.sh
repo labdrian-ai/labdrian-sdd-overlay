@@ -119,8 +119,7 @@ doctor_fix_engine_binary() {
   fi
 
   echo "Rebuilding the $reason engine binary from $ENGINE_SRC..."
-  mkdir -p "$(dirname "$ENGINE_BINARY")"
-  if (cd "$ENGINE_SRC" && go build -o "$ENGINE_BINARY" ./cmd/); then
+  if build_engine_binary; then
     echo "Engine binary rebuilt: $ENGINE_BINARY"
   else
     echo "COULD NOT REPAIR the $reason engine binary at $ENGINE_BINARY: go build failed (see the build output above)."

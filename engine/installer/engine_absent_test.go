@@ -61,7 +61,7 @@ func (w *pinWorld) withoutEngineOrGo() {
 	w.changePath(func(string) string { return path })
 }
 
-const engineNotFound = "ERROR: engine binary not found at $HOME/.claude/bin/gentle-ai-overlay and go is not installed; cannot continue\n"
+const engineNotFound = "ERROR: engine binary not found at $HOME/.claude/bin/trysm and go is not installed; cannot continue\n"
 
 // headOf is the commit a branch is at.
 func (w *pinWorld) headOf(ref string) string {

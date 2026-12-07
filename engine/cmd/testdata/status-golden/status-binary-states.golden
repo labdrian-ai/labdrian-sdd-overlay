@@ -2,7 +2,7 @@
 $ status
 exit: 1
 --- stdout ---
-[FAIL] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay — exists but not executable
+[FAIL] binary: <WORLD>/home/.claude/bin/trysm — exists but not executable
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -21,7 +21,7 @@ exit: 1
 $ status
 exit: 0
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -40,7 +40,7 @@ exit: 0
 $ status
 exit: 0
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -59,7 +59,7 @@ exit: 0
 $ status
 exit: 0
 --- stdout ---
-[OK  ] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay
+[OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -78,7 +78,7 @@ exit: 0
 $ status
 exit: 1
 --- stdout ---
-[FAIL] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay — not found
+[FAIL] binary: <WORLD>/home/.claude/bin/trysm — not found
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -97,7 +97,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[FAIL] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay — stat <WORLD>/home/.claude/bin/gentle-ai-overlay: not a directory
+[FAIL] binary: <WORLD>/home/.claude/bin/trysm — stat <WORLD>/home/.claude/bin/trysm: not a directory
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -116,7 +116,7 @@ exit: 1
 $ status
 exit: 1
 --- stdout ---
-[FAIL] binary: <WORLD>/home/.claude/bin/gentle-ai-overlay — not found
+[FAIL] binary: <WORLD>/home/.claude/bin/trysm — not found
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)

@@ -32,7 +32,7 @@ const doctorWithoutDiscoveryTools = "trysm doctor — host-toolchain preflight\n
 	"      Run 'trysm doctor --fix' to auto-install via Homebrew (if available).\n" +
 	"      Skill discovery MUST use the registry (.atl/skill-registry.md or engram),\n" +
 	"      never a bare filesystem scan. An empty result is INCONCLUSIVE, not zero skills.\n" +
-	"PASS  engine binary present and current at $HOME/.claude/bin/gentle-ai-overlay\n" +
+	"PASS  engine binary present and current at $HOME/.claude/bin/trysm\n" +
 	"WARN  registry: $HOME/proj/.atl/skill-registry.md — present but scoped block(s) missing: anti-generic-design-scope\n" +
 	"\n" +
 	"doctor: OK — required checks passed (review any WARN above).\n"

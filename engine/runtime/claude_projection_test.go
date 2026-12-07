@@ -47,7 +47,7 @@ func writeClaudeSettings(t *testing.T, path string, root map[string]interface{})
 func TestClaudeInstallWritesTheProjectionHookFamily(t *testing.T) {
 	root := t.TempDir()
 	adapter := newClaudeAdapter(root)
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -75,7 +75,7 @@ func TestClaudeInstallWritesTheProjectionHookFamily(t *testing.T) {
 func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheProjectionFamily(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -133,7 +133,7 @@ func TestClaudeStatusIsPartialWhenAProjectionEntryDrifted(t *testing.T) {
 func TestClaudeUninstallRemovesTheProjectionFamilyAndKeepsForeignEntries(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	foreign := map[string]interface{}{"matcher": settings.ProjectionEditToolMatcher, "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/edit-guard"}}}
 	writeClaudeSettings(t, settingsPath, map[string]interface{}{"hooks": map[string]interface{}{"PreToolUse": []interface{}{foreign}}})

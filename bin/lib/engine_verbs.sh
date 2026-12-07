@@ -13,9 +13,7 @@
 # `trysm skills list` / `trysm skills validate` work from any cwd.
 # Flags already supplied by the caller are never overridden.
 cmd_skills() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
-  fi
+  require_engine_binary
 
   local has_registry=0 has_manifest=0 has_source_root=0
   for arg in "$@"; do
@@ -38,9 +36,7 @@ cmd_skills() {
 # are data only: no verb launches an agent, dispatches work, or grants
 # execution authority.
 cmd_roles() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
-  fi
+  require_engine_binary
   exec "$ENGINE_BINARY" roles "$@"
 }
 
@@ -50,9 +46,7 @@ cmd_roles() {
 # launches an agent or dispatches work, and the exit codes (0, 2 a reply that
 # is refused, 1) reach the caller.
 cmd_review() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
-  fi
+  require_engine_binary
   exec "$ENGINE_BINARY" review "$@"
 }
 
@@ -60,9 +54,7 @@ cmd_review() {
 # Memory plans are read-only data: no verb queries or writes memory; query
 # execution belongs to a runtime adapter outside this overlay (Phase 7).
 cmd_memory() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
-  fi
+  require_engine_binary
   exec "$ENGINE_BINARY" memory "$@"
 }
 
@@ -72,15 +64,11 @@ cmd_memory() {
 # a runtime, memory, or auth, and no verb executes a workflow step or check
 # (that is Phase 7).
 cmd_workflow() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
-  fi
+  require_engine_binary
   exec "$ENGINE_BINARY" workflow "$@"
 }
 
 cmd_gadu_generate() {
-  if [[ ! -x "$ENGINE_BINARY" ]]; then
-    die "engine binary not found at $ENGINE_BINARY; run '$BRAND_NAME install-hooks' first"
-  fi
+  require_engine_binary
   exec env OVERLAY_DIR="$OVERLAY_DIR" "$ENGINE_BINARY" gadu-generate "$@"
 }

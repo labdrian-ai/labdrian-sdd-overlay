@@ -2,7 +2,7 @@
 $ status
 exit: 1
 --- stdout ---
-[FAIL] binary: .claude/bin/gentle-ai-overlay — not found
+[FAIL] binary: .claude/bin/trysm — not found
 [FAIL] hook: UserPromptSubmit (propagate) — .claude/settings.json absent or empty
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — .claude/settings.json absent or empty
 [WARN] hook: SessionEnd (sync-trigger) — .claude/settings.json absent or empty; run 'trysm uninstall-hooks' then 'trysm install-hooks'
@@ -21,7 +21,7 @@ exit: 1
 $ status
 exit: 0
 --- stdout ---
-[OK  ] binary: .claude/bin/gentle-ai-overlay
+[OK  ] binary: .claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)
@@ -40,7 +40,7 @@ exit: 0
 $ status
 exit: 0
 --- stdout ---
-[OK  ] binary: .claude/bin/gentle-ai-overlay
+[OK  ] binary: .claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
 [OK  ] hook: SessionEnd (sync-trigger)

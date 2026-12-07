@@ -11,7 +11,7 @@ import (
 )
 
 // The overlay forwards the verbs of memory, roles, review and workflow to the engine binary
-// verbatim: `trysm <command> <verb> ...` runs `gentle-ai-overlay <command> <verb> ...`. Each
+// verbatim: `trysm <command> <verb> ...` runs `trysm <command> <verb> ...`. Each
 // command is a row of the table, and every row is held to the same four things, each run through the
 // real entrypoint under a throwaway HOME whose engine binary is a fake that records its argv, so
 // nothing real is touched:

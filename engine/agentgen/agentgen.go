@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	vocabulary "github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
 )
 
@@ -138,14 +139,14 @@ func Check(repoRoot string) error {
 		committed, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(a.Path)))
 		if err != nil {
 			if os.IsNotExist(err) {
-				errs = append(errs, fmt.Sprintf("%s: missing (not yet generated — run: gentle-ai-overlay gadu-generate)", a.Path))
+				errs = append(errs, fmt.Sprintf("%s: missing (not yet generated — run: %s gadu-generate)", a.Path, brand.Name))
 				continue
 			}
 			errs = append(errs, fmt.Sprintf("%s: cannot read committed file: %v", a.Path, err))
 			continue
 		}
 		if string(committed) != a.Content {
-			errs = append(errs, fmt.Sprintf("%s: stale — committed content diverges from generator output (run: gentle-ai-overlay gadu-generate)", a.Path))
+			errs = append(errs, fmt.Sprintf("%s: stale — committed content diverges from generator output (run: %s gadu-generate)", a.Path, brand.Name))
 		}
 	}
 	for _, p := range problems {

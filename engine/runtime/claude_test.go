@@ -32,7 +32,7 @@ func TestClaudeInstallWritesLifecycleHooksAndReportsSupportedStatus(t *testing.T
 	// anti-generic-design-runtime-wiring chain) — no test-fixture workaround
 	// needed anymore.
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 
 	status := adapter.Status()
 	if status.Status != core.CapabilitySupported {
@@ -96,7 +96,7 @@ func TestClaudeUninstallRemovesOwnedHooksAndReturnsUnhealthyStatus(t *testing.T)
 
 	settingsPath := filepath.Join(root, "settings.json")
 	rootSettings := parseClaudeSettingsFile(t, settingsPath)
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	if hasAnyOwnedClaudeHooks(rootSettings, "UserPromptSubmit", hookCommand) || hasAnyOwnedClaudeHooks(rootSettings, "PreToolUse", hookCommand) {
 		t.Fatalf("owned hooks should be removed after uninstall, got %#v", rootSettings["hooks"])
 	}
@@ -141,7 +141,7 @@ func TestClaudeExplicitRootIsolatedFromDefaultHOME(t *testing.T) {
 func TestClaudeStatusRequiresFullLifecycleState(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
@@ -186,7 +186,7 @@ func TestClaudeStatusPartialMessageNamesRemediationCommands(t *testing.T) {
 	// directly — the same "pre-upgrade machine" shape the SessionEnd
 	// requirement's status scenario covers.
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	if err := os.MkdirAll(filepath.Dir(settingsPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -365,7 +365,7 @@ func reviewStopEntries(root map[string]interface{}, hookCommand string) []interf
 func TestClaudeInstallWritesTheReviewStopHook(t *testing.T) {
 	root := t.TempDir()
 	adapter := newClaudeAdapter(root)
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -389,7 +389,7 @@ func TestClaudeInstallWritesTheReviewStopHook(t *testing.T) {
 func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheReviewStopHook(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -421,7 +421,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheReviewStopHook(t *te
 func TestClaudeStatusIsPartialWhenTheReviewStopHookEntryDrifted(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -450,7 +450,7 @@ func TestClaudeStatusIsPartialWhenTheReviewStopHookEntryDrifted(t *testing.T) {
 func TestClaudeUninstallRemovesTheReviewStopHookAndKeepsForeignStopEntries(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	foreign := map[string]interface{}{"hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/stop-hook"}}}
 	writeClaudeSettings(t, settingsPath, map[string]interface{}{"hooks": map[string]interface{}{"Stop": []interface{}{foreign}}})
@@ -492,7 +492,7 @@ func builderGuardEntries(root map[string]interface{}, hookCommand string) []inte
 func TestClaudeInstallWritesTheBuilderGuard(t *testing.T) {
 	root := t.TempDir()
 	adapter := newClaudeAdapter(root)
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -516,7 +516,7 @@ func TestClaudeInstallWritesTheBuilderGuard(t *testing.T) {
 func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheBuilderGuard(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -548,7 +548,7 @@ func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheBuilderGuard(t *test
 func TestClaudeStatusIsPartialWhenTheBuilderGuardEntryDrifted(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -577,7 +577,7 @@ func TestClaudeStatusIsPartialWhenTheBuilderGuardEntryDrifted(t *testing.T) {
 func TestClaudeUninstallRemovesTheBuilderGuardAndKeepsForeignAgentEntries(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	foreign := map[string]interface{}{"matcher": "Agent", "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/agent-hook"}}}
 	writeClaudeSettings(t, settingsPath, map[string]interface{}{"hooks": map[string]interface{}{"PreToolUse": []interface{}{foreign}}})

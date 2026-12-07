@@ -111,7 +111,7 @@ func TestDoctorSaysTheRegistryWasNotCheckedWhenTheEngineCannotAnswer(t *testing.
 	endedWith := func(binary, code string) string {
 		return "FAIL  registry not checked: the engine at " + binary + " ended with code " + code + " on 'status --only registry'; only 0 (ok), 2 (a warning) and 1 (a failure) are answers. Rebuild it with 'trysm doctor --fix'."
 	}
-	const binary = "$HOME/.claude/bin/gentle-ai-overlay"
+	const binary = "$HOME/.claude/bin/trysm"
 	const aLine = "[FAIL] registry: r — present but EMPTY"
 	for _, tc := range []struct {
 		name  string

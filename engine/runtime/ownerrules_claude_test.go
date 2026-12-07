@@ -162,7 +162,7 @@ func TestClaudeInstallWithAnUnreadableSourceKeepsTheHooksAndClaudeMD(t *testing.
 	if got := readFileText(t, claudeMD(root)); got != liveShapedFile {
 		t.Errorf("CLAUDE.md changed to %q", got)
 	}
-	if found, owned, err := (settingsfile.Installer{}).Inspect(settingsPathOf(root), filepath.Join(root, "bin", "gentle-ai-overlay")); err != nil || !found || !owned {
+	if found, owned, err := (settingsfile.Installer{}).Inspect(settingsPathOf(root), filepath.Join(root, "bin", "trysm")); err != nil || !found || !owned {
 		t.Errorf("the hooks are not installed: %v %v %v", found, owned, err)
 	}
 }

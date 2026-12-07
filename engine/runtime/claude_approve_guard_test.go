@@ -31,7 +31,7 @@ func approveGuardCommands(root map[string]interface{}, hookCommand string) map[s
 func TestClaudeInstallWritesTheApproveGuard(t *testing.T) {
 	root := t.TempDir()
 	adapter := newClaudeAdapter(root)
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -53,7 +53,7 @@ func TestClaudeInstallWritesTheApproveGuard(t *testing.T) {
 func TestClaudeStatusIsPartialUntilInstallHooksIsRerunForTheApproveGuard(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
 		t.Fatalf("Install() = %#v", result)
@@ -109,7 +109,7 @@ func TestClaudeStatusIsPartialWhenAnApproveGuardEntryDrifted(t *testing.T) {
 func TestClaudeUninstallRemovesTheApproveGuardAndKeepsForeignEntries(t *testing.T) {
 	root := t.TempDir()
 	settingsPath := filepath.Join(root, "settings.json")
-	hookCommand := filepath.Join(root, "bin", "gentle-ai-overlay")
+	hookCommand := filepath.Join(root, "bin", "trysm")
 	adapter := newClaudeAdapter(root)
 	foreign := map[string]interface{}{"matcher": settings.ApproveGuardBashMatcher, "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/bash-guard"}}}
 	writeClaudeSettings(t, settingsPath, map[string]interface{}{"hooks": map[string]interface{}{"PreToolUse": []interface{}{foreign}}})

@@ -23,7 +23,7 @@ func allPaths() []string {
 	return paths
 }
 
-const regenerate = "run: gentle-ai-overlay gadu-generate"
+const regenerate = "run: trysm gadu-generate"
 
 // A root with nothing in it has no artifact and no source of a role: Check names the source of each
 // role, in the order of the table, then the tier table of the models, and nothing else. A role whose source is missing has no files
