@@ -199,7 +199,7 @@ Suggestions:
 
 The fix of the install without SSH (`1d94c2e3cdbd`, Risk 3,5) had one fix round (`76e8e36dc258`, Risk 5): a pull request from a fork is skipped, because its marketplace was never the one tried (`1d94c2e3cdbd-3` F2, `1d94c2e3cdbd-2` F1). Did not hold: that a rollback needs SSH (`1d94c2e3cdbd-3` F1: a release's source is relative); that the skip lets through what a required check would stop (`76e8e36dc258-2` F1: the only required check is "Merge Lands A Reviewed Tree"). Suggestions: the test asks for `https://` and the script for a URL of github.com (`1d94c2e3cdbd-3` F3); a branch whose name holds `#` is not refused (F4); `ACCEPT_REF` trusts the condition of the job (`76e8e36dc258-2` F2).
 
-The fix of the cycle (`dd010f951762`, Risk 2,5,6) had two reviews; the one of the risk line (`dd010f951762-2`) found nothing. Warnings not fixed:
+The fix of the cycle (`dd010f951762`, Risk 2,5,6) had two reviews; the one of the risk line (`dd010f951762-2`) found nothing. Warnings not fixed, accepted by the owner (trysm-launch-44):
 
 - On macOS a failed logout could leave the login in the Keychain, which no file name matches (`dd010f951762-3` F1; as `97f7261b04da-3` F11, not run on macOS).
 - The kept directory of a failed `--cycle` holds the session's transcript, which names the account: its e-mail and id, no token or key (`dd010f951762-3` F2, checked on the directory of the failed run; it was so before this fix). The directory is readable by its owner only, and the transcript is what a failure is read from.
