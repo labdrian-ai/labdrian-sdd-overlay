@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "9155c467976c624bea1cc2a01440830cd946c989",
+    "head": "dd010f951762ea476792d5b75e8b0534a26a4250",
+    "diff_sha256": "029afdd8e2e4b63f4cbb56be57dae19d675cb8b315529144d23912ba85a74419",
+    "paths": [
+      ".github/scripts/acceptance.sh"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "9155c467976c624bea1cc2a01440830cd946c989",
+      "head": "dd010f951762ea476792d5b75e8b0534a26a4250",
+      "diff_sha256": "029afdd8e2e4b63f4cbb56be57dae19d675cb8b315529144d23912ba85a74419"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "Cleanup: the globs '.credentials.json*' and '.claude.json*' still match the exact names and also the suffixed copies, including the `.claude.json.backup.<number>` files the brief reports. `find \"$work\"` with `-type f` and no -L stays inside $work and does not follow symlinks.",
+      "Sample: the added files are docs/playbook/README.md, docs/playbook/technology.md, CLAUDE.local.md and a .gitignore entry. None creates a works/*/spec.md or decisions.md or adds --shout behavior, so by the checks the brief describes, a session that did nothing still fails.",
+      "Printed steps: they ask for the spec and decisions, a build and commit, and /playbook:close, which matches the post-session requirements listed in the brief.",
+      "Shell: the new heredocs have quoted delimiters, so their backticks are not expanded. `mkdir -p`, `cat` redirections and `printf` use nothing beyond bash 3.2, and the parent directory is created before the files are written.",
+      "Limits: this was a static reading of the diff only. The post-session checks and the dependency plugin's skills were taken from the brief, nothing was executed, and the brief says `--cycle` was not tried on macOS."
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "9155c467976c624bea1cc2a01440830cd946c989",
+    "head": "dd010f951762ea476792d5b75e8b0534a26a4250",
+    "diff_sha256": "029afdd8e2e4b63f4cbb56be57dae19d675cb8b315529144d23912ba85a74419",
+    "paths": [
+      ".github/scripts/acceptance.sh"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "9155c467976c624bea1cc2a01440830cd946c989",
+      "head": "dd010f951762ea476792d5b75e8b0534a26a4250",
+      "diff_sha256": "029afdd8e2e4b63f4cbb56be57dae19d675cb8b315529144d23912ba85a74419"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:82-84",
+        "claim": "Criterion 2 requires the cleanup to work on macOS, but the new cleanup still only matches '.credentials.json*' and '.claude.json*'. On macOS, Claude Code keeps the OAuth login in the Keychain, not in .credentials.json. HOME is redirected into $work, so the keychain may resolve to $work/Library/Keychains/*.keychain-db. That file holds the login and no pattern matches it. It could instead be the user's real login keychain outside $work, which the find cannot reach. Either way, if `claude auth logout` fails (it is only warned about), the login survives in a kept directory or in the user's keychain. The macOS --cycle run was never tried, so this is unverified.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:84 find \"$work\" \\( -name '.credentials.json*' -o -name '.claude.json*' \\) -type f -exec rm -f {} +",
+          ".github/scripts/acceptance.sh:80 claude_in auth logout ... || echo \"could not log out of $box/claude\" >&2"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:84",
+        "claim": "Criterion 2 asks for every file that can hold an account to be removed, but the cleanup is still a name allowlist. Claude Code writes other files under the config dir that can carry account identity or secrets, and none of them match. Examples: session transcripts (projects/*.jsonl, which record /login output and the account email), the statsig/telemetry cache (account UUID and email in the user object), and shell-snapshots (which can capture an exported ANTHROPIC_API_KEY). Any of these stays in a kept $work after a failed run. The base had the same narrow approach; the change widened it only to the backup copies.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:82-84 comment claims coverage of 'The files that can hold a login, an account or an API key' while matching only two name prefixes"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:319-322",
+        "claim": "The cycle now passes only if the person tells define to override its own 'do not use it for a small change' rule, and intervenes again when it stops ('ask for it if it stops'). The required spec.md/decisions.md therefore come from manual steering, not from the plugin's normal path. A run where the human skips that wording fails with 'define left no spec.md', which again looks like a plugin defect. A sample change large enough to warrant a work would test define's real behaviour without the override.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:319 2. /playbook:define ... Write its spec and decisions even though it is small",
+          ".github/scripts/acceptance.sh:321 4. let it build and commit (ask for it if it stops)"
+        ]
+      }
+    ],
+    "evidence": [
+      "Hunk 1 (head 79-87): the find pattern changed from exact names to '.credentials.json*' and '.claude.json*'. It is still -type f under \"$work\" with no -L, so it does not follow symlinks and removes nothing outside $work.",
+      "Hunk 2 (head 283-326): the sample now ships docs/playbook/README.md, technology.md (Delivery default, Versioning: never) and a gitignored CLAUDE.local.md with 'Build mode: main'. Nothing under docs/playbook/works/, no decisions.md and no --shout behaviour is seeded, so the post-session checks cannot pass for a session that did nothing.",
+      "The printed steps (head 317-323) match the post-session requirements: spec/decisions via define, build and commit, close, and the 'did close finish' answer.",
+      "No new bash-3.2-incompatible constructs: quoted globs in find, quoted heredocs, printf, mkdir -p."
+    ]
+  }
+}
