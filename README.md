@@ -21,8 +21,6 @@ claude plugin install trysm@trysm                   # installs playbook too
 
 Without the playbook marketplace trysm installs but does not load.
 
-These commands work once the repository takes the name `labdrian-ai/trysm`, the last step of the launch. Until then, run trysm from a clone: [docs/development.md](docs/development.md).
-
 The first session after an install or an update downloads the engine, which the hooks run, for your machine's architecture and checks its sha256.
 
 To update:

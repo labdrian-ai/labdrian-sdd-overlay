@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "236221d803c45b64ee87ca0bfe70c652678fc1d7",
+    "head": "ab165f5a727885df16e53d1cf11f52150cdb01c4",
+    "diff_sha256": "8ce100fc866d37f6e679bb4dd3c1164112d7d0a225e57e76135d7aebe0d5909f",
+    "paths": [
+      ".claude-plugin/marketplace.json",
+      "README.md",
+      "bin/lib/brand.sh",
+      "docs/development.md",
+      "engine/brand/brand.go",
+      "engine/plugingen/release_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "236221d803c45b64ee87ca0bfe70c652678fc1d7",
+      "head": "ab165f5a727885df16e53d1cf11f52150cdb01c4",
+      "diff_sha256": "8ce100fc866d37f6e679bb4dd3c1164112d7d0a225e57e76135d7aebe0d5909f"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        "README.md",
+        "bin/lib/brand.sh",
+        "docs/development.md",
+        "engine/brand/brand.go",
+        "engine/plugingen/release_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/brand/brand.go:71",
+        "claim": "brand.Repository and BRAND_REPOSITORY now hold labdrian-ai/trysm. A user who already added the marketplace under labdrian-ai/labdrian-sdd-overlay may run migrate-to-plugin again. If migrate-to-plugin decides whether the marketplace is present by comparing its recorded source with this constant, it would not recognize the old-name entry. It could then add a second marketplace or fail on a name collision. The diff does not show how migrate-to-plugin checks for an existing marketplace, so neither the trigger nor the harm can be confirmed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/brand/brand.go:71",
+          "bin/lib/brand.sh:24"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/release_test.go:155-156",
+        "claim": "The README check requires the exact substring 'claude plugin marketplace add labdrian-ai/trysm' followed directly by a newline. The neighbouring install line in README.md carries a trailing comment ('# installs playbook too'). If someone later annotates the marketplace-add line the same way, or the file uses CRLF line endings, the test fails even though the command is still correct. Matching the line by prefix, or trimming the trailing comment and whitespace before comparing, would make the test less brittle. The test passes today.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/release_test.go:155-156",
+          "README.md:21"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/release_test.go:152-154",
+        "claim": "The test asserts that brand.Repository equals the same literal that brand.go:71 defines. This duplicates the constant, so the test adds no protection beyond the source itself. It must also be edited in lockstep with any future rename. Its decision tag (trysm-launch-47) records why the value was chosen but does not check any behavior.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/release_test.go:152-154",
+          "engine/brand/brand.go:71"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "docs/development.md:10-13",
+        "claim": "The clone commands now use ~/trysm, while the decision keeps the Go module paths as labdrian-sdd-overlay. The hunks visible here are consistent. Other parts of docs/development.md fall outside the diff context and may still refer to ~/labdrian-sdd-overlay as the clone directory, for example in PATH or symlink setup steps. If so, users following the new clone command would be given stale paths. Completeness cannot be verified from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "docs/development.md:10-13"
+        ]
+      }
+    ],
+    "evidence": [
+      "marketplace.json source.url changed to https://github.com/labdrian-ai/trysm.git with ref stable, path plugins/trysm; the https form avoids the SSH clone failure the test comment describes.",
+      "brand.go:71 and brand.sh:24 both switch to labdrian-ai/trysm, matching decision trysm-launch-47.",
+      "README.md drops the pre-rename caveat; this is correct now that the repository is public under the new name and the README commands were verified in an empty Claude home.",
+      "release_test.go:137-138 tightens the url check from an https prefix to an exact match derived from brand.Repository, coupling marketplace.json to the brand constant.",
+      "Go module paths are untouched, as the decision requires.",
+      "No change-caused defect with observable harm was found; all findings are WARNING or SUGGESTION."
+    ]
+  }
+}
