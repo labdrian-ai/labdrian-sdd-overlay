@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4b23fa73536fdf88f98c2a7d421235060ba6a3c4",
+    "head": "8022cf6b18c4beb47180b55775e2ecac20f7ffbe",
+    "diff_sha256": "247a9064af5405e299a02d4d473695bd9c3fa068408ea0914cc3e4c3747e0921",
+    "paths": [
+      ".github/scripts/acceptance.sh",
+      ".github/scripts/publish-release.sh",
+      ".github/workflows/acceptance.yml",
+      ".github/workflows/release.yml",
+      "README.md",
+      "docs/development.md",
+      "docs/reference.md",
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/fetch_engine_test.go",
+      "engine/plugingen/release.go",
+      "engine/plugingen/release_test.go",
+      "plugins/trysm/hooks/fetch-engine.sh"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4b23fa73536fdf88f98c2a7d421235060ba6a3c4",
+      "head": "8022cf6b18c4beb47180b55775e2ecac20f7ffbe",
+      "diff_sha256": "247a9064af5405e299a02d4d473695bd9c3fa068408ea0914cc3e4c3747e0921"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh",
+        ".github/scripts/publish-release.sh",
+        ".github/workflows/acceptance.yml",
+        ".github/workflows/release.yml",
+        "README.md",
+        "docs/development.md",
+        "docs/reference.md",
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/fetch_engine_test.go",
+        "engine/plugingen/release.go",
+        "engine/plugingen/release_test.go",
+        "plugins/trysm/hooks/fetch-engine.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/plugingen/fetch-engine.sh:24-25",
+        "claim": "A macOS machine that installed an earlier release and then updates to this one keeps its old darwin engine. The new hook stops on Darwin before it compares or replaces the engine, and docs/reference.md says a failed fetch keeps the engine that was there. The updated plugin's hooks would therefore keep running the previous release's binary against the new plugin content, although the user is told that trysm runs on Linux only. Before this change, the update replaced the engine with the matching one.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:24-25",
+          "plugins/trysm/hooks/fetch-engine.sh:24-25",
+          "engine/plugingen/release.go:30"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/fetch-engine.sh:38-40",
+        "claim": "Removing the shasum fallback also affects Linux. A Linux system that has shasum but no sha256sum on the hook's PATH could install the engine before, and now fails with 'cannot compute a sha256 with sha256sum'. Such a system is unlikely, and the diff does not show one.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:38-40",
+          "engine/plugingen/fetch-engine.sh:57"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff covering all 12 changed paths. No tools were available, so nothing outside the diff was inspected or run.",
+      "release.go Targets, the publish-release.sh build loop and the release_test.go expectations all name the same two targets, linux-amd64 and linux-arm64.",
+      "The download hook on Darwin calls fail before it reads engine.release or calls curl, and the message says trysm runs on Linux only. The changed tests assert this for x86_64 and arm64.",
+      "The README.md lines changed in the diff no longer offer macOS. README.md lines outside the diff were not visible.",
+      "The two copies of fetch-engine.sh have identical hunks and the same blob ids (8d297ff3..70a16b1b)."
+    ]
+  }
+}
