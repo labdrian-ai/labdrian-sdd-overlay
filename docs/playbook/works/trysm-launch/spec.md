@@ -52,7 +52,7 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 
 Left open by U9:
 
-- After an uninstall, a project keeps the `.atl/` with its skill registry (a plugin runs nothing when it is removed), and Claude Code keeps its cached copy of the plugin, marked `.orphaned_at`, until its own cleanup. The script counts neither as left; `README.md` says both.
+- After an uninstall, a project keeps the `.atl/` with its skill registry (a plugin runs nothing when it is removed), and Claude Code keeps its cached copy of the plugin, marked `.orphaned_at`, until its own cleanup. The script counts neither as left, an exception the owner accepted for `.atl/` (trysm-launch-42); `README.md` says both.
 - Until U10 renames the repository, the script installs from the name in `.claude-plugin/marketplace.json`, `labdrian-ai/labdrian-sdd-overlay`, not the one `README.md` writes.
 - On macOS nothing was run: neither the script nor the login of `--cycle` with a `HOME` of its own, which the Keychain may not accept.
 
@@ -185,7 +185,7 @@ Fixed: the check passed when no session ran and never read the hooks of the firs
 
 Did not hold: that a release can be accepted before it is published (`b9d0c6c603cc-3` F12: one workflow does both); that CI's pinned Claude Code was never tried (`97f7261b04da-3` F4: 2.1.337 passes); that the first session can end before the engine is downloaded (`c01f7ddda287-2` F1: the hook is not asynchronous); that `--cycle` shares the Keychain entry of your own login (F6: it is keyed to `CLAUDE_CONFIG_DIR`, https://code.claude.com/docs/en/authentication, read 2026-12-08).
 
-Warnings not fixed:
+Warnings not fixed, accepted by the owner (trysm-launch-42):
 
 - The PATH of the sessions holds only `claude`, `git`, `node` and the system directories, so a tool a hook needs that lives elsewhere is not found (`c01f7ddda287-2` F2); none on Linux, macOS not run.
 - With `ACCEPT_REPO` set the script still reads `.claude-plugin/marketplace.json` (F3).
