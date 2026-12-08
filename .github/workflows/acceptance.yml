@@ -1,8 +1,8 @@
 name: Acceptance
 
 # The acceptance check of the plugin, on the releases already published (trysm-launch-12, -41):
-# after each release, on a pull request that changes the check or the marketplace, and by hand. It
-# holds no secret. The cycle that needs a login (--cycle) and the run on macOS are by hand
+# after each release, on a pull request that changes the check itself, and by hand. It holds no
+# secret. The cycle that needs a login (--cycle) and the run on macOS are by hand
 # (docs/development.md).
 
 on:
@@ -10,7 +10,6 @@ on:
     paths:
       - ".github/scripts/acceptance.sh"
       - ".github/workflows/acceptance.yml"
-      - ".claude-plugin/marketplace.json"
   workflow_run:
     workflows: ["Release Tagging"]
     types: [completed]
@@ -30,6 +29,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The job runs the hooks of the plugins it installs: leave them no token to read.
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
