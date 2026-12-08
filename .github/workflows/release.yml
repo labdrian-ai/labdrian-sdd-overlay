@@ -151,8 +151,8 @@ jobs:
           git push origin "$next_tag"
           echo "tag=$next_tag" >> "$GITHUB_OUTPUT"
 
-      # Not the Go of engine/go.mod: before 1.22 the linker writes no LC_UUID into a macOS binary,
-      # which recent macOS asks for.
+      # Not the Go of engine/go.mod, which is past support: the binaries that ship carry the standard
+      # library of the Go that builds them.
       - name: Set up Go
         uses: actions/setup-go@v5
         with:

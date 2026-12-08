@@ -185,7 +185,7 @@ ACTION:claude: gentle-ai sync detected: run 'overlay capture --target claude' th
 
 The upstream/main model above is what makes your customizations survive a `gentle-ai` sync — that's unchanged. On top of it, the overlay repo itself now ships **named releases**: CI cuts an annotated semver tag (`vX.Y.Z`) on every push to `main` (conventional-commit bump — `feat:` → minor, `!`/`BREAKING CHANGE:` → major, else patch; skips if `HEAD` is already tagged; bootstraps `v1.0.0` on the very first tag), the same model `gentle-ai` itself uses for its own releases.
 
-After the tag, the workflow runs `.github/scripts/publish-release.sh`, which publishes what the plugin installs. It attaches to the GitHub release of the tag the engine's binaries, `trysm-<os>-<arch>` for linux and darwin on amd64 and arm64, and `checksums.txt`. Then it commits, on top of the tag and outside `main`, which is protected, the version into `plugins/trysm/.claude-plugin/plugin.json`, a marketplace source that takes the plugin from that commit, and `engine.release` with where the binaries are and their sha256; it tags that commit `trysm--vX.Y.Z` and moves the branch `stable` to it, only for the newest release. The marketplace on `main` takes the plugin from `stable`. A run again for the same tag does what is missing and changes nothing published.
+After the tag, the workflow runs `.github/scripts/publish-release.sh`, which publishes what the plugin installs. It attaches to the GitHub release of the tag the engine's binaries, `trysm-linux-amd64` and `trysm-linux-arm64`, and `checksums.txt`. Then it commits, on top of the tag and outside `main`, which is protected, the version into `plugins/trysm/.claude-plugin/plugin.json`, a marketplace source that takes the plugin from that commit, and `engine.release` with where the binaries are and their sha256; it tags that commit `trysm--vX.Y.Z` and moves the branch `stable` to it, only for the newest release. The marketplace on `main` takes the plugin from `stable`. A run again for the same tag does what is missing and changes nothing published.
 
 To try the publication without releasing, push a tag `release-test-<n>`: the same steps run on that commit, as a prerelease, and `stable` does not move. `claude plugin marketplace add <repository>#trysm--release-test-<n>` installs it.
 
@@ -201,7 +201,7 @@ Every `overlay apply` automatically backs up each target's currently-deployed ma
 
 `.github/scripts/acceptance.sh` does, on the releases already published, what the [README](../README.md) tells a user to do: install from GitHub and uninstall; then install the release before the newest one, update, roll back and uninstall, with a local mirror standing in for GitHub so that `stable` can be moved. It counts, for each version it installs, that every skill and agent of the plugin is listed in a session, that no hook fails and that the engine is the one the version carries; and after an uninstall, that no setting, marketplace, hook or data of trysm is left. It needs no login, and `claude` cannot use SSH in it, since whoever installs may have no key. CI runs it on Linux after each release, and on a pull request that changes it or the marketplace (`.github/workflows/acceptance.yml`); `ACCEPT_REF=<branch>` takes the marketplace from that branch.
 
-By hand, on Linux or macOS, from a clone:
+By hand, on Linux, from a clone:
 
 ```bash
 .github/scripts/acceptance.sh            # the same as CI

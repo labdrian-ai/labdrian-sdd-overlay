@@ -14,7 +14,7 @@ import (
 
 const assetsURL = "https://github.example/owner/repo/releases/download/v4.0.0"
 
-// checksums is what sha256sum prints for the four binaries of a release, in no particular order.
+// checksums is what sha256sum prints for the binaries of a release, in no particular order.
 func checksums(targets ...string) []byte {
 	var out strings.Builder
 	for i, target := range targets {
@@ -23,7 +23,7 @@ func checksums(targets ...string) []byte {
 	return []byte(out.String())
 }
 
-var allTargets = []string{"linux-arm64", "linux-amd64", "darwin-arm64", "darwin-amd64"}
+var allTargets = []string{"linux-arm64", "linux-amd64"}
 
 // releaseRepo holds the two manifests a release writes, as main has them.
 func releaseRepo(t *testing.T) string {
@@ -79,8 +79,6 @@ func TestWriteReleaseWritesWhatTheDownloadHookReads(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "url " + assetsURL + "\n" +
-		strings.Repeat("d", 64) + "  " + brand.Name + "-darwin-amd64\n" +
-		strings.Repeat("c", 64) + "  " + brand.Name + "-darwin-arm64\n" +
 		strings.Repeat("b", 64) + "  " + brand.Name + "-linux-amd64\n" +
 		strings.Repeat("a", 64) + "  " + brand.Name + "-linux-arm64\n"
 	if string(data) != want {
@@ -100,9 +98,10 @@ func TestWriteReleaseRefusesWhatItCannotPublishAndWritesNothing(t *testing.T) {
 		"a version that is a path": {"4.0.0/..", assetsURL, good},
 		"a url that is not https":  {"4.0.0", "http://example/x", good},
 		"a url with a space":       {"4.0.0", "https://example/x y", good},
-		"a binary missing":         {"4.0.0", assetsURL, checksums(allTargets[:3]...)},
+		"a binary missing":         {"4.0.0", assetsURL, checksums(allTargets[:1]...)},
 		"a binary twice":           {"4.0.0", assetsURL, checksums(append(allTargets, "linux-amd64")...)},
 		"a file of no target":      {"4.0.0", assetsURL, checksums(append(allTargets, "windows-amd64")...)},
+		"a macOS binary":           {"4.0.0", assetsURL, checksums(append(allTargets, "darwin-arm64")...)},
 		"a sum that is not sha256": {"4.0.0", assetsURL, []byte("abc  " + brand.Name + "-linux-amd64\n")},
 	} {
 		t.Run(name, func(t *testing.T) {

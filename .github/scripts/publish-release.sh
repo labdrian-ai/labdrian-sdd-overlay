@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes the release of a tag that is on origin: the engine's binaries for the four targets and their
+# Publishes the release of a tag that is on origin: the engine's binaries for the two Linux targets and their
 # checksums on its GitHub release, and the plugin of that version in a commit of its own on top of the tag,
 # tagged trysm--<tag>, which the branch stable follows (main is protected, trysm-launch-37). release.yml runs
 # it on a checkout of the tag.
@@ -41,7 +41,7 @@ if [[ -z $published ]]; then
 
   dist=$(mktemp -d)
   trap 'rm -rf "$dist"' EXIT
-  for target in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64; do
+  for target in linux-amd64 linux-arm64; do
     (cd engine && CGO_ENABLED=0 GOOS=${target%-*} GOARCH=${target#*-} \
       go build -trimpath -ldflags='-s -w' -o "$dist/trysm-$target" ./cmd/)
   done

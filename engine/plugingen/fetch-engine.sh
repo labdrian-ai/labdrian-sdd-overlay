@@ -21,17 +21,14 @@ fail() {
 	exit 2
 }
 
-case $(uname -s) in
-Linux) os=linux ;;
-Darwin) os=darwin ;;
-*) fail "there is no engine for $(uname -s)" ;;
-esac
+system=$(uname -s)
+[ "$system" = Linux ] || fail "there is no engine for $system, trysm runs on Linux only"
 case $(uname -m) in
 x86_64 | amd64) arch=amd64 ;;
 aarch64 | arm64) arch=arm64 ;;
 *) fail "there is no engine for $(uname -m)" ;;
 esac
-asset=trysm-$os-$arch
+asset=trysm-linux-$arch
 url=$(sed -n 's/^url //p' "$release")
 want=$(awk -v asset="$asset" '$2 == asset { print $1 }' "$release")
 if [ -z "$url" ] || [ -z "$want" ]; then
@@ -39,11 +36,7 @@ if [ -z "$url" ] || [ -z "$want" ]; then
 fi
 
 sha256_of() {
-	if command -v sha256sum >/dev/null 2>&1; then
-		sum=$(sha256sum "$1") || return 1
-	else
-		sum=$(shasum -a 256 "$1") || return 1
-	fi
+	sum=$(sha256sum "$1") || return 1
 	echo "${sum%% *}"
 }
 
@@ -61,7 +54,7 @@ trap 'exit 2' HUP INT TERM
 # At the worst a retry starts 20 seconds in and runs for 90, within the 120 the hook is given.
 curl -fsSL --retry 2 --retry-max-time 20 --connect-timeout 10 --max-time 90 -o "$tmp" "$url/$asset" ||
 	fail "could not download $url/$asset"
-got=$(sha256_of "$tmp") || fail "cannot compute a sha256, with neither sha256sum nor shasum"
+got=$(sha256_of "$tmp") || fail "cannot compute a sha256 with sha256sum"
 if [ "$got" != "$want" ]; then
 	fail "the checksum of $url/$asset is $got and the plugin expects $want"
 fi

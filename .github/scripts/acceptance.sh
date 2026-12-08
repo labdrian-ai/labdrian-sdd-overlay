@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The acceptance check of the trysm plugin (trysm-launch-12, -41), for Linux and macOS: what a user
+# The acceptance check of the trysm plugin (trysm-launch-12, -41), for Linux: what a user
 # does with the commands of README.md, on the releases already published.
 #
 #   1. Install from GitHub into an empty Claude home, then uninstall. With --cycle, take a change
@@ -17,8 +17,7 @@
 #
 # Everything is written under a new temporary directory: HOME, CLAUDE_CONFIG_DIR and the XDG
 # directories are inside it. It is removed when the check passes and kept when it fails. The login
-# of --cycle is logged out after its session, which also takes it out of the macOS Keychain. Runs
-# with the bash 3.2 of macOS.
+# of --cycle is logged out after its session.
 #
 # Environment:
 #   CLAUDE_BIN   the claude executable, when the one on PATH is a wrapper that looks under HOME
@@ -54,7 +53,6 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY G
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
-# In two steps: bash 3.2 misreads quotes nested inside ${...:-$(...)}.
 named="$(sed -n 's|.*"url": *"https://github\.com/\([^"]*\)".*|\1|p' "$repo_root/.claude-plugin/marketplace.json" | head -n 1)"
 named="${named%.git}"
 repo="${ACCEPT_REPO:-$named}"
@@ -137,26 +135,18 @@ installed_version() {
 }
 
 sha256_of() {
-    if command -v sha256sum >/dev/null 2>&1; then
-        sha256sum "$1" | cut -d' ' -f1
-    else
-        shasum -a 256 "$1" | cut -d' ' -f1
-    fi
+    sha256sum "$1" | cut -d' ' -f1
 }
 
 engine_asset() {
-    local os arch
-    case "$(uname -s)" in
-        Linux) os=linux ;;
-        Darwin) os=darwin ;;
-        *) fail "the plugin has no engine for $(uname -s)" ;;
-    esac
+    local arch
+    [ "$(uname -s)" = Linux ] || fail "the plugin has no engine for $(uname -s)"
     case "$(uname -m)" in
         x86_64) arch=amd64 ;;
         arm64 | aarch64) arch=arm64 ;;
         *) fail "the plugin has no engine for $(uname -m)" ;;
     esac
-    echo "trysm-$os-$arch"
+    echo "trysm-linux-$arch"
 }
 
 # One session in the sample repository. With no login it ends with "Not logged in", after the

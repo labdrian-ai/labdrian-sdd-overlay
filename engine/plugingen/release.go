@@ -27,7 +27,7 @@ const StableBranch = "stable"
 const ReleaseFile = manifestDir + "/engine.release"
 
 // Targets are the platforms a release builds the engine for, as <GOOS>-<GOARCH>, in order.
-var Targets = []string{"darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64"}
+var Targets = []string{"linux-amd64", "linux-arm64"}
 
 var (
 	versionForm = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$`)
