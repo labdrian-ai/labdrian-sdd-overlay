@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); U9 is merged (#809, v4.1.1); its cycle by hand passed on Linux on 2026-12-08 after a fix of the script. The launch is Linux only (trysm-launch-45): U9 is done, and U9b takes macOS out.
+Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); U9 is merged (#809, v4.1.1); its cycle by hand passed on Linux on 2026-12-08 after a fix of the script. The launch is Linux only (trysm-launch-45): U9 is done, and U9b, which takes macOS out, is built on `feat/trysm-u9b`. Next: U10.
 
 ## What and why
 
@@ -16,7 +16,7 @@ labdrian-sdd-overlay launches publicly as **trysm**, a product of kadiacompany, 
 ## Technology
 
 - A Claude Code plugin `trysm` in a marketplace of the same repository, with `playbook@playbook` as a dependency (needs `allowCrossMarketplaceDependenciesOn`). Install: `claude plugin marketplace add labdrian-ai/trysm`, `claude plugin install trysm@trysm`. Facts read 2026-12-04 at https://code.claude.com/docs/en/plugins/ (trysm-launch-10).
-- The Go binaries built by `release.yml` with `go build` for linux, amd64 and arm64 (trysm-launch-45; darwin too until U9b), attached to the GitHub release; a session-start hook downloads the one for the machine into `${CLAUDE_PLUGIN_DATA}` and checks the checksum the plugin carries. The version is written in a commit of its own on top of the tag, tagged `trysm--vX.Y.Z`, that the branch `stable` follows and the marketplace on `main` takes the plugin from (trysm-launch-37). No GoReleaser: monorepo support is Pro-only (https://goreleaser.com/customization/monorepo/, read 2026-12-04).
+- The Go binaries built by `release.yml` with `go build` for linux, amd64 and arm64 (trysm-launch-45), attached to the GitHub release; a session-start hook downloads the one for the machine into `${CLAUDE_PLUGIN_DATA}` and checks the checksum the plugin carries. The version is written in a commit of its own on top of the tag, tagged `trysm--vX.Y.Z`, that the branch `stable` follows and the marketplace on `main` takes the plugin from (trysm-launch-37). No GoReleaser: monorepo support is Pro-only (https://goreleaser.com/customization/monorepo/, read 2026-12-04).
 
 ## Skills
 
@@ -46,7 +46,7 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U7 | Binaries: `release.yml` builds the engine for the four targets with checksums, attaches them to the release, and writes the version into `plugin.json`; the session-start hook downloads and verifies the binary. Release v4.0.0 is cut by the merge of this unit (trysm-launch-35). | A release on a test tag carries the four binaries; the hook on a clean folder downloads the right one and refuses a wrong checksum. | Done (#807, v4.0.0): `.github/scripts/publish-release.sh`, `engine plugin-release` and `engine/plugingen/fetch-engine.sh`. `go test ./plugingen/` shows the hook picks each of the four targets and refuses a wrong checksum, and `./shelltest/` runs the publication against a local origin. The hook downloaded a real engine in a Claude Code session with `--plugin-dir`, from a local server. Reviewed, with one fix round (see "Left open by the review of U7"). The tag `release-test-1` published a prerelease with the four binaries and `checksums.txt` and no branch `stable`; an install from `#trysm--release-test-1` into an empty folder downloaded the linux amd64 engine, and refused it once the plugin expected another checksum. After the merge the release run published v4.0.0 and `stable`, and an install of the marketplace of `main` into an empty folder got 4.0.0 and its engine |
 | U8 | Migration of an existing labdrian installation: the old hooks, settings and deployed copies of what the plugin ships are removed, the plugin is installed, and what it does not carry and the data are kept; `apply` stops copying what the plugin ships (trysm-launch-39). | On a copy of the owner's installation (`CLAUDE_CONFIG_DIR` and `~/.labdrian-overlay` copied), the migration leaves the plugin active, no old hook, and the same data. | Done: `trysm migrate-to-plugin` ([reference](../../../reference.md)). On a copy of the owner's installation (the Claude home without credentials or transcripts, `~/.trysm` and the state home, with the paths into the live home rewritten) it leaves `trysm@trysm` 4.0.0 enabled, of the product's hooks only the SessionEnd longterm-mem sync, which the plugin does not carry, 60 deployed copies removed and backed up, none kept as edited, no file of `~/.trysm` or the state home changed besides `state.json`, the logs and the new backup, and the live installation's files identical. `go test -count=1 ./...` passes in `engine` |
 | U9 | The acceptance script of the check above, run in CI on Linux and by hand on macOS. | The script passes on both. | Done on Linux; macOS is not checked (trysm-launch-45). `.github/scripts/acceptance.sh` and the workflow "Acceptance" ([development](../../../development.md)). It passes on Linux x86_64 on this machine, with Claude Code 2.1.337 and 2.1.339, on the releases 4.0.0 and 4.1.0. Reviewed, with two fix rounds (see "Left open by the review of U9"). Its first run in CI (#809) found that the published plugin cannot be installed without an SSH key at GitHub, fixed in the same pull request (trysm-launch-43). Merged as #809 (v4.1.1): CI passed on the pull request and again on `main` after the release, updating 4.1.0 to 4.1.1. The first `--cycle` with a real session, on 2026-12-08, failed with "define left no spec.md": the sample had no wiki and its change is small, which `define` and `close` leave without a work. Fixed in #810 (v4.1.2): the sample comes adopted, the second step asks for the spec, and the cleanup removes the backups of `.claude.json`. With the fix `--cycle` passed on Linux x86_64. |
-| U9b | Take macOS out of what the launch offers (trysm-launch-45): the darwin binaries of a release, the download hook, the acceptance script, `README.md` and the docs. | A release carries the two Linux binaries; the hook on Darwin downloads nothing and says that trysm runs on Linux only; no line of `README.md` offers macOS. | Pending |
+| U9b | Take macOS out of what the launch offers (trysm-launch-45): the darwin binaries of a release, the download hook, the acceptance script, `README.md` and the docs. | A release carries the two Linux binaries; the hook on Darwin downloads nothing and says that trysm runs on Linux only; no line of `README.md` offers macOS. | Done on `feat/trysm-u9b`: `plugingen.Targets` and `publish-release.sh` build `linux-amd64` and `linux-arm64` (`go test ./plugingen/ ./shelltest/`, the latter publishing against a local origin); the hook on Darwin exits 2, downloads nothing and says that trysm runs on Linux only; `grep -ciE "macos\|darwin" README.md` counts 0 lines. The changed `acceptance.sh` passes on Linux x86_64 on the releases 4.1.1 and 4.1.2. The first release with two binaries is the one the merge cuts |
 | U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Pending |
 
 ## What U6 to U8 have to handle
@@ -206,6 +206,20 @@ The fix of the cycle (`dd010f951762`, Risk 2,5,6) had two reviews; the one of th
 - The kept directory of a failed `--cycle` holds the session's transcript, which names the account: its e-mail and id, no token or key (`dd010f951762-3` F2, checked on the directory of the failed run; it was so before this fix). The directory is readable by its owner only, and the transcript is what a failure is read from.
 
 Suggestion: the cycle passes only because the person asks `define` for a spec of a small change; a sample change large enough to need a work would try `define` as it behaves on its own (`dd010f951762-3` F3).
+
+## Left open by the review of U9b
+
+Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. The commits that declare a risk are the unit (`8022cf6b18c4`) and its one fix round (`3d960a935033`), each Risk 3,5.
+
+Fixed (`3d960a935033`): the unit had also removed the `shasum` fallback of the download hook, which left a Linux without `sha256sum` with no engine (`8022cf6b18c4-2` F2, `8022cf6b18c4-3` F2).
+
+Did not hold: that the restored test of the fallback fails where there is no `shasum` (`3d960a935033-2` F1: it skips there, as before U9b); that no test covers a machine with neither tool (F2: `TestFetchEngineSaysWhyWhenNothingCanHash`).
+
+Warning not fixed:
+
+- A macOS machine that installed v4.0.0 to v4.1.2 keeps that engine after an update, and the newer plugin's hooks run it, while the hook says that trysm runs on Linux only (`8022cf6b18c4-2` F1, `8022cf6b18c4-3` F1). No such install is known: read 2026-12-08, each darwin binary of a release has at most one download, as `linux-arm64` has, and those of v4.1.2 none.
+
+Suggestion: the reference no longer says how to recompute a skill's digest on macOS, for who runs the engine from a clone there (`8022cf6b18c4-3` F3).
 
 ## Left open by the review of U8
 
