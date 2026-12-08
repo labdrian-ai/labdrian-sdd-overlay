@@ -215,7 +215,7 @@ Fixed (`3d960a935033`): the unit had also removed the `shasum` fallback of the d
 
 Did not hold: that the restored test of the fallback fails where there is no `shasum` (`3d960a935033-2` F1: it skips there, as before U9b); that no test covers a machine with neither tool (F2: `TestFetchEngineSaysWhyWhenNothingCanHash`).
 
-Warning not fixed:
+Warning not fixed, accepted by the owner (trysm-launch-46):
 
 - A macOS machine that installed v4.0.0 to v4.1.2 keeps that engine after an update, and the newer plugin's hooks run it, while the hook says that trysm runs on Linux only (`8022cf6b18c4-2` F1, `8022cf6b18c4-3` F1). No such install is known: read 2026-12-08, each darwin binary of a release has at most one download, as `linux-arm64` has, and those of v4.1.2 none.
 
