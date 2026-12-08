@@ -199,7 +199,7 @@ Every `overlay apply` automatically backs up each target's currently-deployed ma
 
 ## Acceptance check
 
-`.github/scripts/acceptance.sh` does, on the releases already published, what the [README](../README.md) tells a user to do: install from GitHub and uninstall; then install the release before the newest one, update, roll back and uninstall, with a local mirror standing in for GitHub so that `stable` can be moved. It counts, for each version it installs, that every skill and agent of the plugin is listed in a session, that no hook fails and that the engine is the one the version carries; and after an uninstall, that no setting, marketplace, hook or data of trysm is left. It needs no login. CI runs it on Linux after each release (`.github/workflows/acceptance.yml`).
+`.github/scripts/acceptance.sh` does, on the releases already published, what the [README](../README.md) tells a user to do: install from GitHub and uninstall; then install the release before the newest one, update, roll back and uninstall, with a local mirror standing in for GitHub so that `stable` can be moved. It counts, for each version it installs, that every skill and agent of the plugin is listed in a session, that no hook fails and that the engine is the one the version carries; and after an uninstall, that no setting, marketplace, hook or data of trysm is left. It needs no login, and `claude` cannot use SSH in it, since whoever installs may have no key. CI runs it on Linux after each release, and on a pull request that changes it or the marketplace (`.github/workflows/acceptance.yml`); `ACCEPT_REF=<branch>` takes the marketplace from that branch.
 
 By hand, on Linux or macOS, from a clone:
 

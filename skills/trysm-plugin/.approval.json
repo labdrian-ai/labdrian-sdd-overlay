@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "trysm-plugin",
-  "sha256": "19b81b9fe9d0ae856751abce927dc599f0fc480acdface4f64c3e99b89176d80",
-  "approved_at": "2026-12-07T20:50:36Z",
+  "sha256": "57a5d39c56c7309bdb6f40442b107a19c9ded32df16bd97ae5f7f5dc25b05db7",
+  "approved_at": "2026-12-08T00:31:53Z",
   "approver": "agent:claude"
 }

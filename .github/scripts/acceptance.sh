@@ -8,6 +8,9 @@
 #      local mirror stands in for GitHub there, so that the branch stable can be moved from one
 #      release to the next.
 #
+# claude cannot use SSH here: ssh reads the keys of your account whatever HOME says, and whoever
+# installs may have none.
+#
 # Nothing here logs in or holds a secret: a session with no login still runs the SessionStart hooks
 # and lists what loaded. --cycle is run by hand: it opens a session on a sample repository, where
 # you log in.
@@ -20,6 +23,8 @@
 # Environment:
 #   CLAUDE_BIN   the claude executable, when the one on PATH is a wrapper that looks under HOME
 #   ACCEPT_REPO  owner/name on GitHub (default: the one .claude-plugin/marketplace.json names)
+#   ACCEPT_REF   take the marketplace from this branch or tag of it, to try an entry before it is
+#                on the default branch
 set -euo pipefail
 
 cycle=false
@@ -50,7 +55,8 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 # In two steps: bash 3.2 misreads quotes nested inside ${...:-$(...)}.
-named="$(sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' "$repo_root/.claude-plugin/marketplace.json" | head -n 1)"
+named="$(sed -n 's|.*"url": *"https://github\.com/\([^"]*\)".*|\1|p' "$repo_root/.claude-plugin/marketplace.json" | head -n 1)"
+named="${named%.git}"
 repo="${ACCEPT_REPO:-$named}"
 case "$repo" in
     *:* | */*/*) fail "$repo is not owner/name on GitHub" ;;
@@ -101,7 +107,7 @@ claude_in() {
         XDG_CONFIG_HOME="$box/config" XDG_STATE_HOME="$box/state" \
         XDG_DATA_HOME="$box/share" XDG_CACHE_HOME="$box/cache" TMPDIR="$box/tmp" \
         PATH="$tool_path" TERM="${TERM:-dumb}" LANG="${LANG:-C.UTF-8}" GIT_TERMINAL_PROMPT=0 \
-        DISABLE_AUTOUPDATER=1 \
+        DISABLE_AUTOUPDATER=1 GIT_SSH_COMMAND=false \
         ${DISPLAY:+"DISPLAY=$DISPLAY"} ${WAYLAND_DISPLAY:+"WAYLAND_DISPLAY=$WAYLAND_DISPLAY"} \
         "$work/bin/claude" "$@"
 }
@@ -217,7 +223,7 @@ check_loaded() {
 
 install() {
     must plugin marketplace add andresfrei/playbook
-    must plugin marketplace add "$repo"
+    must plugin marketplace add "$repo${ACCEPT_REF:+#$ACCEPT_REF}"
     must plugin install trysm@trysm
 }
 

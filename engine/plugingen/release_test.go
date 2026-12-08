@@ -131,8 +131,12 @@ func TestTheCommittedMarketplaceTakesThePluginFromTheStableBranch(t *testing.T) 
 	if !ok {
 		t.Fatalf("the source is %v, want a git-subdir object", entry["source"])
 	}
-	if source["source"] != "git-subdir" || source["ref"] != plugingen.StableBranch || source["path"] != plugingen.Dir || source["url"] == "" {
+	if source["source"] != "git-subdir" || source["ref"] != plugingen.StableBranch || source["path"] != plugingen.Dir {
 		t.Errorf("source = %v", source)
+	}
+	// A git-subdir url written owner/name is cloned over SSH, which fails for whoever has no key there.
+	if url, _ := source["url"].(string); !strings.HasPrefix(url, "https://") {
+		t.Errorf("url = %q, want an https:// URL", url)
 	}
 	manifest := readJSON(t, filepath.Join(overlaytest.RepoRoot(t), filepath.FromSlash(plugingen.Dir), ".claude-plugin", "plugin.json"))
 	if v, ok := manifest["version"]; ok {
