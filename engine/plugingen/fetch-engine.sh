@@ -21,17 +21,14 @@ fail() {
 	exit 2
 }
 
-case $(uname -s) in
-Linux) os=linux ;;
-Darwin) os=darwin ;;
-*) fail "there is no engine for $(uname -s)" ;;
-esac
+system=$(uname -s)
+[ "$system" = Linux ] || fail "there is no engine for $system, trysm runs on Linux only"
 case $(uname -m) in
 x86_64 | amd64) arch=amd64 ;;
 aarch64 | arm64) arch=arm64 ;;
 *) fail "there is no engine for $(uname -m)" ;;
 esac
-asset=trysm-$os-$arch
+asset=trysm-linux-$arch
 url=$(sed -n 's/^url //p' "$release")
 want=$(awk -v asset="$asset" '$2 == asset { print $1 }' "$release")
 if [ -z "$url" ] || [ -z "$want" ]; then

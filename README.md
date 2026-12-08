@@ -11,7 +11,7 @@ A harness for software engineering with Claude Code. One person drives a goal fr
 
 ## Install
 
-You need Claude Code. trysm is a Claude Code plugin that depends on the playbook plugin (`playbook@playbook`).
+You need Claude Code on Linux (amd64 or arm64). trysm is a Claude Code plugin that depends on the playbook plugin (`playbook@playbook`).
 
 ```bash
 claude plugin marketplace add andresfrei/playbook   # where the dependency is
@@ -23,7 +23,7 @@ Without the playbook marketplace trysm installs but does not load.
 
 These commands work once the repository takes the name `labdrian-ai/trysm`, the last step of the launch. Until then, run trysm from a clone: [docs/development.md](docs/development.md).
 
-The first session after an install or an update downloads the engine, which the hooks run, for your machine (Linux or macOS, amd64 or arm64) and checks its sha256.
+The first session after an install or an update downloads the engine, which the hooks run, for your machine's architecture and checks its sha256.
 
 To update:
 

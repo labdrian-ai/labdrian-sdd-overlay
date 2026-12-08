@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4b23fa73536fdf88f98c2a7d421235060ba6a3c4",
+    "head": "8022cf6b18c4beb47180b55775e2ecac20f7ffbe",
+    "diff_sha256": "247a9064af5405e299a02d4d473695bd9c3fa068408ea0914cc3e4c3747e0921",
+    "paths": [
+      ".github/scripts/acceptance.sh",
+      ".github/scripts/publish-release.sh",
+      ".github/workflows/acceptance.yml",
+      ".github/workflows/release.yml",
+      "README.md",
+      "docs/development.md",
+      "docs/reference.md",
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/fetch_engine_test.go",
+      "engine/plugingen/release.go",
+      "engine/plugingen/release_test.go",
+      "plugins/trysm/hooks/fetch-engine.sh"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4b23fa73536fdf88f98c2a7d421235060ba6a3c4",
+      "head": "8022cf6b18c4beb47180b55775e2ecac20f7ffbe",
+      "diff_sha256": "247a9064af5405e299a02d4d473695bd9c3fa068408ea0914cc3e4c3747e0921"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh",
+        ".github/scripts/publish-release.sh",
+        ".github/workflows/acceptance.yml",
+        ".github/workflows/release.yml",
+        "README.md",
+        "docs/development.md",
+        "docs/reference.md",
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/fetch_engine_test.go",
+        "engine/plugingen/release.go",
+        "engine/plugingen/release_test.go",
+        "plugins/trysm/hooks/fetch-engine.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/plugingen/fetch-engine.sh:24-25",
+        "claim": "A macOS user who already installed v4.0.0–v4.1.2 still has a darwin engine in the plugin's data folder. On the first update to a release built after this change, the platform check fails before the hook compares the engine's sha256, and the hook keeps the engine that was there (docs/reference.md). The newer plugin's hooks then keep running the stale older engine instead of running no engine. Before this change, such an update replaced the engine with the matching version. The 'no engine, hooks do nothing' state that the docs describe is never reached for these users, and a mismatched engine/plugin pair can misbehave. Removing or invalidating the existing engine on a non-Linux system would avoid this. The same applies to the generated copy at plugins/trysm/hooks/fetch-engine.sh:24-25.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:24-25 fails on non-Linux before url/want/sha comparison",
+          "docs/reference.md:673-677 says that on failure the hook keeps the engine that was there"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/plugingen/fetch-engine.sh:38-41",
+        "claim": "The shasum fallback was removed for every system, not only for macOS. A Linux machine that has shasum but no sha256sum (a minimal image without coreutils' sha256sum) could download the engine before this change. Now the hook fails with 'cannot compute a sha256 with sha256sum' and that machine gets no engine. This is a regression for a Linux setup that the launch still offers, although it is likely rare. The same applies to the generated copy at plugins/trysm/hooks/fetch-engine.sh:38-41.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:38-41 now calls only sha256sum",
+          "engine/plugingen/fetch_engine_test.go: TestFetchEngineChecksWithShasumWhereThereIsNoSha256sum removed"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "docs/reference.md:212-215",
+        "claim": "The shasum recipe for computing a skill approval hash was removed from the `overlay skills` reference. That recipe is about the overlay engine, whose Go code deliberately keeps its darwin build tags; it is not about the launched plugin's downloads. A developer who builds and runs the overlay on macOS no longer has a documented way to compute the hash, because macOS has no sha256sum. This goes beyond 'what is offered' by the launch.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/reference.md hunk @@ -212,12 +212,6 @@ removes the 'On macOS, which has no sha256sum, use shasum' block"
+        ]
+      }
+    ],
+    "evidence": [
+      "The diff adds a Linux-only check in fetch-engine.sh (both copies). This check runs before the release file is read and before any comparison with the existing engine.",
+      "Targets in release.go and the publish-release.sh loop now cover only linux-amd64 and linux-arm64, and the new 'a macOS binary' test case shows that darwin entries are refused.",
+      "The README Install line now says Linux (amd64 or arm64), and the download sentence no longer names macOS.",
+      "The rollback to v4.0.0–v4.1.2 uses those releases' own hook and engine.release, so the change does not affect the darwin behaviour of a rollback.",
+      "The acceptance.sh changes are consistent with the stated Linux run against 4.1.1 and 4.1.2."
+    ]
+  }
+}

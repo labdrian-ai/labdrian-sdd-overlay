@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "8022cf6b18c4beb47180b55775e2ecac20f7ffbe",
+    "head": "3d960a935033ec0b83dfc20fa2afddee09884cc7",
+    "diff_sha256": "34d8202e4206138fa4bcee5bfd7fcd57b5b8a060feb25041992f77d1009a7bc4",
+    "paths": [
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/fetch_engine_test.go",
+      "plugins/trysm/hooks/fetch-engine.sh"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "8022cf6b18c4beb47180b55775e2ecac20f7ffbe",
+      "head": "3d960a935033ec0b83dfc20fa2afddee09884cc7",
+      "diff_sha256": "34d8202e4206138fa4bcee5bfd7fcd57b5b8a060feb25041992f77d1009a7bc4"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/fetch_engine_test.go",
+        "plugins/trysm/hooks/fetch-engine.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/plugingen/fetch_engine_test.go:334",
+        "claim": "The new test needs a shasum binary on the test host, and on Linux that is a Perl script. The diff does not show whether toolsOnly skips or fails when a named tool is missing. If it fails, the test breaks on minimal Linux CI images that lack shasum or perl. If it skips silently, the fallback goes untested there.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/plugingen/fetch_engine_test.go:334"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/fetch-engine.sh:39-43",
+        "claim": "No test covers the case where neither sha256sum nor shasum exists. The changed message 'cannot compute a sha256, with neither sha256sum nor shasum' and the non-zero exit come from shasum's command-not-found status (127) taking the `|| return 1` branch, and no test checks that path.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/fetch-engine.sh:42",
+          "engine/plugingen/fetch-engine.sh:61"
+        ]
+      }
+    ],
+    "evidence": [
+      "Fix status for 8022cf6b18c4-3 F2 / 8022cf6b18c4-2 F2: fixed. At engine/plugingen/fetch-engine.sh:39-43 sha256_of uses sha256sum when `command -v` finds it and otherwise calls `shasum -a 256`. Both print 'hash  file', so `${sum%% *}` takes the hash out the same way in both cases.",
+      "plugins/trysm/hooks/fetch-engine.sh has the same blob (657fe4a5) as engine/plugingen/fetch-engine.sh in the diff index lines, so the generated hook matches its source.",
+      "The new test at engine/plugingen/fetch_engine_test.go:332-338 leaves sha256sum out of the allowed tools and passes only if the engine is installed. Installation requires the checksum to match, so a passing test means the shasum path ran correctly.",
+      "If neither tool exists, `shasum` returns 127, sha256_of returns 1, and the script reaches fail() with the new message (line 61). It does not continue with an empty checksum.",
+      "As instructed, the macOS 'keeps the engine it had' warning is out of scope and is not reported again here."
+    ]
+  }
+}

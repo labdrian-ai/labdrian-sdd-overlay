@@ -167,8 +167,6 @@ func TestFetchEngineAsksForTheTargetOfTheMachine(t *testing.T) {
 	for _, tc := range []struct{ system, arch, target string }{
 		{"Linux", "x86_64", "linux-amd64"},
 		{"Linux", "aarch64", "linux-arm64"},
-		{"Darwin", "x86_64", "darwin-amd64"},
-		{"Darwin", "arm64", "darwin-arm64"},
 	} {
 		t.Run(tc.target, func(t *testing.T) {
 			d := newDownload(t)
@@ -182,17 +180,28 @@ func TestFetchEngineAsksForTheTargetOfTheMachine(t *testing.T) {
 	}
 }
 
-// Exit 2 is what makes Claude Code show the message of a SessionStart hook to the user.
+// Exit 2 is what makes Claude Code show the message of a SessionStart hook to the user. trysm runs on
+// Linux only (trysm-launch-45).
 func TestFetchEngineSaysThereIsNoEngineForAnotherMachine(t *testing.T) {
-	for _, tc := range []struct{ system, arch, names string }{
-		{"MINGW64_NT-10.0", "x86_64", "MINGW64_NT-10.0"},
-		{"Linux", "riscv64", "riscv64"},
+	for _, tc := range []struct {
+		system, arch string
+		says         []string
+	}{
+		{"Darwin", "x86_64", []string{"Darwin", "trysm runs on Linux only"}},
+		{"Darwin", "arm64", []string{"Darwin", "trysm runs on Linux only"}},
+		{"MINGW64_NT-10.0", "x86_64", []string{"MINGW64_NT-10.0", "trysm runs on Linux only"}},
+		{"Linux", "riscv64", []string{"riscv64"}},
 	} {
-		t.Run(tc.names, func(t *testing.T) {
+		t.Run(tc.system+"-"+tc.arch, func(t *testing.T) {
 			d := newDownload(t)
 			code, out := d.run(machine(t, tc.system, tc.arch))
-			if code != 2 || !strings.Contains(out, tc.names) {
-				t.Errorf("exit %d, output %q: want 2 and a message that names %s", code, out, tc.names)
+			if code != 2 {
+				t.Errorf("exit %d, output %q: want 2", code, out)
+			}
+			for _, says := range tc.says {
+				if !strings.Contains(out, says) {
+					t.Errorf("output %q: want a message that says %q", out, says)
+				}
 			}
 			if d.engine() != "" || len(d.requests) != 0 {
 				t.Errorf("engine %q, requests %v: want neither", d.engine(), d.requests)
@@ -320,7 +329,7 @@ func TestFetchEngineDoesNothingWithoutAReleaseFile(t *testing.T) {
 	}
 }
 
-// macOS has shasum and no sha256sum.
+// A Linux with shasum and no sha256sum still installs the engine.
 func TestFetchEngineChecksWithShasumWhereThereIsNoSha256sum(t *testing.T) {
 	d := newDownload(t)
 	bin := toolsOnly(t, "awk", "chmod", "curl", "mkdir", "mktemp", "mv", "rm", "sed", "shasum", "uname")
