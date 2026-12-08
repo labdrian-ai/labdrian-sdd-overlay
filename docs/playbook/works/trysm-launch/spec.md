@@ -1,6 +1,6 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); U9 is merged (#809, v4.1.1); its cycle by hand passed on Linux on 2026-12-08 after a fix of the script. The launch is Linux only (trysm-launch-45): U9 is done, and U9b, which takes macOS out, is merged (#811, v4.2.0). Next: U10.
+Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); U9 is merged (#809, v4.1.1); its cycle by hand passed on Linux on 2026-12-08 after a fix of the script. The launch is Linux only (trysm-launch-45): U9 is done, and U9b, which takes macOS out, is merged (#811, v4.2.0). The owner renamed the repository to `labdrian-ai/trysm` on 2026-12-08, and U10 is built on `feat/trysm-u10`.
 
 ## What and why
 
@@ -47,7 +47,7 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U8 | Migration of an existing labdrian installation: the old hooks, settings and deployed copies of what the plugin ships are removed, the plugin is installed, and what it does not carry and the data are kept; `apply` stops copying what the plugin ships (trysm-launch-39). | On a copy of the owner's installation (`CLAUDE_CONFIG_DIR` and `~/.labdrian-overlay` copied), the migration leaves the plugin active, no old hook, and the same data. | Done: `trysm migrate-to-plugin` ([reference](../../../reference.md)). On a copy of the owner's installation (the Claude home without credentials or transcripts, `~/.trysm` and the state home, with the paths into the live home rewritten) it leaves `trysm@trysm` 4.0.0 enabled, of the product's hooks only the SessionEnd longterm-mem sync, which the plugin does not carry, 60 deployed copies removed and backed up, none kept as edited, no file of `~/.trysm` or the state home changed besides `state.json`, the logs and the new backup, and the live installation's files identical. `go test -count=1 ./...` passes in `engine` |
 | U9 | The acceptance script of the check above, run in CI on Linux and by hand on macOS. | The script passes on both. | Done on Linux; macOS is not checked (trysm-launch-45). `.github/scripts/acceptance.sh` and the workflow "Acceptance" ([development](../../../development.md)). It passes on Linux x86_64 on this machine, with Claude Code 2.1.337 and 2.1.339, on the releases 4.0.0 and 4.1.0. Reviewed, with two fix rounds (see "Left open by the review of U9"). Its first run in CI (#809) found that the published plugin cannot be installed without an SSH key at GitHub, fixed in the same pull request (trysm-launch-43). Merged as #809 (v4.1.1): CI passed on the pull request and again on `main` after the release, updating 4.1.0 to 4.1.1. The first `--cycle` with a real session, on 2026-12-08, failed with "define left no spec.md": the sample had no wiki and its change is small, which `define` and `close` leave without a work. Fixed in #810 (v4.1.2): the sample comes adopted, the second step asks for the spec, and the cleanup removes the backups of `.claude.json`. With the fix `--cycle` passed on Linux x86_64. |
 | U9b | Take macOS out of what the launch offers (trysm-launch-45): the darwin binaries of a release, the download hook, the acceptance script, `README.md` and the docs. | A release carries the two Linux binaries; the hook on Darwin downloads nothing and says that trysm runs on Linux only; no line of `README.md` offers macOS. | Done (#811, v4.2.0): `plugingen.Targets` and `publish-release.sh` build `linux-amd64` and `linux-arm64` (`go test ./plugingen/ ./shelltest/`, the latter publishing against a local origin); the hook on Darwin exits 2, downloads nothing and says that trysm runs on Linux only; `grep -ciE "macos\|darwin" README.md` counts 0 lines. The changed `acceptance.sh` passes on Linux x86_64 on the releases 4.1.1 and 4.1.2. The release v4.2.0 carries `checksums.txt` and the two Linux binaries, `stable` is its plugin commit, and Acceptance passed on `main` |
-| U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Pending |
+| U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Built on `feat/trysm-u10`: the repository is `labdrian-ai/trysm` and the URLs a user uses name it (trysm-launch-47). On 2026-12-08 the three commands of `README.md`, in an empty Claude home with no SSH key, installed trysm 4.2.0 with playbook and the engine downloaded. v4.0.0 had been published by U7 (trysm-launch-35) |
 
 ## What U6 to U8 have to handle
 
@@ -55,7 +55,6 @@ Left open by U9:
 
 - Until #809, the marketplace on `main` wrote the plugin's repository as `owner/name`, which Claude Code clones over SSH: an install failed for whoever had no key at GitHub. The releases' tags were not affected, their source being relative. The checks of U7 and U8 passed on a machine that has a key.
 - After an uninstall, a project keeps the `.atl/` with its skill registry (a plugin runs nothing when it is removed), and Claude Code keeps its cached copy of the plugin, marked `.orphaned_at`, until its own cleanup. The script counts neither as left, an exception the owner accepted for `.atl/` (trysm-launch-42); `README.md` says both.
-- Until U10 renames the repository, the script installs from the name in `.claude-plugin/marketplace.json`, `labdrian-ai/labdrian-sdd-overlay`, not the one `README.md` writes.
 - On macOS nothing was run, and the launch does not offer it (trysm-launch-45).
 
 Left open by U8:
@@ -69,7 +68,6 @@ Left open by U8:
 
 Left open by U7:
 
-- The marketplace on `main` names the repository `labdrian-ai/labdrian-sdd-overlay`; U10 changes it to `labdrian-ai/trysm` with the rename (GitHub redirects the old name meanwhile).
 - In a project with no `.atl/`, the two `propagate` hooks run beside `registry refresh`, which makes the folder, and fail once (exit 0; the next prompt succeeds). It is not new with U7; it was seen in the plugin session.
 - Not run: macOS (U9), and an update and a rollback between two published releases (U9).
 - The trial left on GitHub the tags `release-test-1` and `trysm--release-test-1` and its prerelease.
@@ -206,6 +204,16 @@ The fix of the cycle (`dd010f951762`, Risk 2,5,6) had two reviews; the one of th
 - The kept directory of a failed `--cycle` holds the session's transcript, which names the account: its e-mail and id, no token or key (`dd010f951762-3` F2, checked on the directory of the failed run; it was so before this fix). The directory is readable by its owner only, and the transcript is what a failure is read from.
 
 Suggestion: the cycle passes only because the person asks `define` for a spec of a small change; a sample change large enough to need a work would try `define` as it behaves on its own (`dd010f951762-3` F3).
+
+## Left open by U10
+
+Records in `odd/review-results/trysm-launch/`, cited as `<record> <finding>`. The commit that declares a risk is `ab165f5a7278` (Risk 3,5).
+
+Did not hold: that `migrate-to-plugin` could add a second marketplace over one of the former name (`ab165f5a7278-3` F1: it finds a marketplace by its name and keeps its source); that `docs/development.md` still names the former directory (F4).
+
+Suggestions: the test of `README.md` asks for the whole line (`ab165f5a7278-3` F2) and for the value of `brand.Repository` (F3).
+
+Not changed: a clone's `origin` can keep the former name, which GitHub redirects. memorycard names a project after its remote, so changing it moves the owner's memories to a project `trysm`; the owner's was left as it was.
 
 ## Left open by the review of U9b
 
