@@ -328,3 +328,12 @@ func TestFetchEngineDoesNothingWithoutAReleaseFile(t *testing.T) {
 		t.Errorf("data folder %v, requests %v: want neither", err, d.requests)
 	}
 }
+
+// A Linux with shasum and no sha256sum still installs the engine.
+func TestFetchEngineChecksWithShasumWhereThereIsNoSha256sum(t *testing.T) {
+	d := newDownload(t)
+	bin := toolsOnly(t, "awk", "chmod", "curl", "mkdir", "mktemp", "mv", "rm", "sed", "shasum", "uname")
+	if code, out := d.run(bin); code != 0 || d.engine() == "" {
+		t.Errorf("exit %d, output %q, engine %q", code, out, d.engine())
+	}
+}

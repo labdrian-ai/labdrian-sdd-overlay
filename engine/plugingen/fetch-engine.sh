@@ -36,7 +36,11 @@ if [ -z "$url" ] || [ -z "$want" ]; then
 fi
 
 sha256_of() {
-	sum=$(sha256sum "$1") || return 1
+	if command -v sha256sum >/dev/null 2>&1; then
+		sum=$(sha256sum "$1") || return 1
+	else
+		sum=$(shasum -a 256 "$1") || return 1
+	fi
 	echo "${sum%% *}"
 }
 
@@ -54,7 +58,7 @@ trap 'exit 2' HUP INT TERM
 # At the worst a retry starts 20 seconds in and runs for 90, within the 120 the hook is given.
 curl -fsSL --retry 2 --retry-max-time 20 --connect-timeout 10 --max-time 90 -o "$tmp" "$url/$asset" ||
 	fail "could not download $url/$asset"
-got=$(sha256_of "$tmp") || fail "cannot compute a sha256 with sha256sum"
+got=$(sha256_of "$tmp") || fail "cannot compute a sha256, with neither sha256sum nor shasum"
 if [ "$got" != "$want" ]; then
 	fail "the checksum of $url/$asset is $got and the plugin expects $want"
 fi
