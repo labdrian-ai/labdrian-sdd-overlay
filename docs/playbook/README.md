@@ -4,7 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
-- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U8 done and merged (U5: #805, U6: #806, U7: #807, which released v4.0.0 with the engine's binaries, U8: #808, v4.1.0, `trysm migrate-to-plugin`). U9, the acceptance script, is merged (#809, v4.1.1) and passes in CI. Its cycle by hand passed on Linux on 2026-12-08, after a fix of the script on `feat/trysm-u10`. Next: deliver that fix, then, by the owner on macOS, `.github/scripts/acceptance.sh --cycle`. Then U10; the spec's "What U6 to U8 have to handle" says what is open.
+- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin of kadiacompany. U1–U8 done and merged (U5: #805, U6: #806, U7: #807, which released v4.0.0 with the engine's binaries, U8: #808, v4.1.0, `trysm migrate-to-plugin`). U9, the acceptance script, is merged (#809, v4.1.1) and passes in CI. Its cycle by hand passed on Linux on 2026-12-08, after a fix of the script on `feat/trysm-u10`. The launch is Linux only (trysm-launch-45). Next: merge that fix (#810), then U9b, which takes macOS out of what is offered, then U10; the spec's "What U6 to U8 have to handle" says what is open.
 - [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label; merged in #799 (v3.65.0). Next: `close`.
 
 ## Closed works
