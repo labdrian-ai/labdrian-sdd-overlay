@@ -79,8 +79,9 @@ finish() {
         box="$login_box"
         claude_in auth logout </dev/null >/dev/null 2>&1 || echo "could not log out of $box/claude" >&2
     fi
-    # The files that can hold a login, an account or an API key, with the copies Claude Code makes
-    # of them under backups/.
+    # The files that can hold a login or an API key, with the copies Claude Code makes of them under
+    # backups/. The transcript of a --cycle session stays and names the account: it is what a failed
+    # run is read from, in a directory only you can read.
     find "$work" \( -name '.credentials.json*' -o -name '.claude.json*' \) -type f -exec rm -f {} +
     if [ "$status" -eq 0 ]; then
         rm -rf "$work"
