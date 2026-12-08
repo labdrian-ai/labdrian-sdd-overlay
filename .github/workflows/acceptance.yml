@@ -2,7 +2,8 @@ name: Acceptance
 
 # The acceptance check of the plugin, on the releases already published (trysm-launch-12, -41):
 # after each release, on a pull request that changes the check or the marketplace, whose entry it
-# then takes from the branch, and by hand. It holds no secret. The cycle that needs a login (--cycle) and the run on macOS are by hand
+# then takes from the branch, and by hand. It holds no secret. A pull request from a fork is
+# skipped: its branch is not in this repository, so a pass would not be of its change. The cycle that needs a login (--cycle) and the run on macOS are by hand
 # (docs/development.md).
 
 on:
@@ -23,7 +24,9 @@ permissions:
 jobs:
   linux:
     name: Plugin Acceptance (Linux)
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -44,6 +47,6 @@ jobs:
 
       - name: Install, update, roll back and uninstall
         env:
-          # The branch of a pull request, when it is one of this repository: a fork's is not there.
-          ACCEPT_REF: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
+          # The branch of a pull request; empty, the default branch, for the other events.
+          ACCEPT_REF: ${{ github.head_ref }}
         run: .github/scripts/acceptance.sh
