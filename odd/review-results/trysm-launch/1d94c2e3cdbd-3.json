@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "531df485adeacf6630ce5d1d6989cd86e8e4477c",
+    "head": "1d94c2e3cdbd06a2d5da4fb1a0be4985afc4e469",
+    "diff_sha256": "8a71d09ce2079c9a5adf6796e1626bb300e60f1d77d629d0892f52c7c61db430",
+    "paths": [
+      ".claude-plugin/marketplace.json",
+      ".github/scripts/acceptance.sh",
+      ".github/workflows/acceptance.yml",
+      "docs/development.md",
+      "docs/playbook/technology.md",
+      "engine/plugingen/release_test.go",
+      "skills/trysm-plugin/.approval.json",
+      "skills/trysm-plugin/references/plugin-facts.md"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "531df485adeacf6630ce5d1d6989cd86e8e4477c",
+      "head": "1d94c2e3cdbd06a2d5da4fb1a0be4985afc4e469",
+      "diff_sha256": "8a71d09ce2079c9a5adf6796e1626bb300e60f1d77d629d0892f52c7c61db430"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        ".github/scripts/acceptance.sh",
+        ".github/workflows/acceptance.yml",
+        "docs/development.md",
+        "docs/playbook/technology.md",
+        "engine/plugingen/release_test.go",
+        "skills/trysm-plugin/.approval.json",
+        "skills/trysm-plugin/references/plugin-facts.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".claude-plugin/marketplace.json:11",
+        "claim": "S1 asks that a user with no SSH key can roll back. The documented rollback (plugin-facts.md:85) removes the marketplace and adds it again at an earlier tag, and that reads the marketplace.json committed at that tag. Only the default branch is fixed here. Every release tagged before this commit (for example 4.0.0 and 4.1.0) still has the owner/name url, so rolling back to one of them clones over SSH. That fails with no key. The acceptance run hides this because its update and rollback leg uses a local mirror, not GitHub. Nothing in the diff shows the tags being rewritten or the rollback being limited to releases carrying the https entry.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".claude-plugin/marketplace.json:11",
+          ".github/scripts/acceptance.sh:226",
+          "skills/trysm-plugin/references/plugin-facts.md:87"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": ".github/workflows/acceptance.yml:13-48",
+        "claim": "The workflow now runs on any pull request that touches .claude-plugin/marketplace.json, including pull requests from forks. For a fork, ACCEPT_REF is '' (line 48), so the script installs from the default branch's marketplace and never reads the file the pull request changed. A fork that rewrites the entry back to an SSH form still gets a green Acceptance check that never ran on its change. This works against S3's 'passes only on checks that ran'. Possible fixes: skip the job for forks, or report that the branch entry was not tried.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:13",
+          ".github/workflows/acceptance.yml:47-48",
+          ".github/scripts/acceptance.sh:226"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/release_test.go:138-139",
+        "claim": "The test accepts any url starting with https://. The acceptance script, however, only pulls owner/name out of an 'https://github.com/...' url (acceptance.sh:59). Any other https form passes the Go test but breaks the script's default repo: another host, a trailing slash, or a path ending in '/' or '.git/'. With no match, `named` is empty, and the empty string is not rejected by the `*:* | */*/*` guard visible at lines 62-63. Owner/name with a trailing slash instead fails as */*/*. The test should pin the same https://github.com/<owner>/<name>[.git] shape that the script parses, or the script should fail explicitly when `named` is empty.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/release_test.go:138-139",
+          ".github/scripts/acceptance.sh:59-63"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:226",
+        "claim": "ACCEPT_REF is appended as `$repo#$ACCEPT_REF` with no validation. It comes from github.head_ref, a branch name the pull request author chooses. Git allows '#' and other unusual characters in branch names, so a branch containing '#' produces an ambiguous `owner/name#a#b` argument, and the marketplace may be taken from the wrong ref or fail. This is not shell injection, because the value goes through env and is quoted. It would still help to reject refs containing '#' or whitespace, failing with a clear message.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:226",
+          ".github/workflows/acceptance.yml:48"
+        ]
+      }
+    ],
+    "evidence": [
+      "marketplace.json:11 changes url from owner/name to https://github.com/labdrian-ai/labdrian-sdd-overlay.git on the default branch only; the diff does not touch release tags.",
+      "plugin-facts.md:85 (context) documents rollback as re-adding the marketplace at an earlier tag.",
+      "acceptance.yml:48 sets ACCEPT_REF only when head.repo.full_name == github.repository, otherwise ''; line 13 adds marketplace.json to the pull_request paths filter for all pull requests.",
+      "acceptance.sh:59-60 extracts owner/name only from an https://github.com/ url and strips a single .git suffix; release_test.go:138 checks only the https:// prefix.",
+      "acceptance.sh:110 adds GIT_SSH_COMMAND=false to claude's environment, which satisfies the no-SSH part of S3.",
+      "ACCEPT_REF is passed via env, not interpolated into run:, so S4 holds for that value; no secret is referenced."
+    ]
+  }
+}

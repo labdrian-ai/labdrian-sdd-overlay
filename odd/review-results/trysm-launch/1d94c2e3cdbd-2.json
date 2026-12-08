@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "531df485adeacf6630ce5d1d6989cd86e8e4477c",
+    "head": "1d94c2e3cdbd06a2d5da4fb1a0be4985afc4e469",
+    "diff_sha256": "8a71d09ce2079c9a5adf6796e1626bb300e60f1d77d629d0892f52c7c61db430",
+    "paths": [
+      ".claude-plugin/marketplace.json",
+      ".github/scripts/acceptance.sh",
+      ".github/workflows/acceptance.yml",
+      "docs/development.md",
+      "docs/playbook/technology.md",
+      "engine/plugingen/release_test.go",
+      "skills/trysm-plugin/.approval.json",
+      "skills/trysm-plugin/references/plugin-facts.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "531df485adeacf6630ce5d1d6989cd86e8e4477c",
+      "head": "1d94c2e3cdbd06a2d5da4fb1a0be4985afc4e469",
+      "diff_sha256": "8a71d09ce2079c9a5adf6796e1626bb300e60f1d77d629d0892f52c7c61db430"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".claude-plugin/marketplace.json",
+        ".github/scripts/acceptance.sh",
+        ".github/workflows/acceptance.yml",
+        "docs/development.md",
+        "docs/playbook/technology.md",
+        "engine/plugingen/release_test.go",
+        "skills/trysm-plugin/.approval.json",
+        "skills/trysm-plugin/references/plugin-facts.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/acceptance.yml:46-48",
+        "claim": "A pull request from a fork that changes .claude-plugin/marketplace.json now triggers Acceptance, but ACCEPT_REF is empty, so the marketplace added is the one on the default branch, not the proposed one. The check can pass without having tried the changed entry. The workflow comment mentions forks, but a green check on such a pull request does not say the entry went untested, and docs/development.md and docs/playbook/technology.md describe the pull request run without this exception.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:13",
+          ".github/workflows/acceptance.yml:46-48",
+          ".github/scripts/acceptance.sh:226"
+        ]
+      }
+    ],
+    "evidence": [
+      "The marketplace entry url changed from owner/name to https://github.com/labdrian-ai/labdrian-sdd-overlay.git. The script's new sed expression extracts owner/name from that line and strips the .git suffix.",
+      "ACCEPT_REF reaches the shell only through env and is expanded inside double quotes in `marketplace add`. The shown workflow change interpolates no pull-request value into run and adds no secret. For events without a pull_request payload the expression yields an empty string.",
+      "GIT_SSH_COMMAND=false is added to the environment that claude_in builds for claude.",
+      "The new test assertion rejects any git-subdir url that does not start with https://, including the owner/name and git@ forms.",
+      "The sed expression and the ${ACCEPT_REF:+#$ACCEPT_REF} expansion use nothing specific to GNU tools or newer bash, as far as reading the diff shows.",
+      "Review was from the diff only. The parts of acceptance.sh outside the hunks (mirror setup, rollback) and the imports of release_test.go were not visible, and nothing was executed."
+    ]
+  }
+}
