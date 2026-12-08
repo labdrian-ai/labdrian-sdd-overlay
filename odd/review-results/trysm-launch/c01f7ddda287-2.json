@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "97f7261b04dae7942982aa62215fa1524d1156ec",
+    "head": "c01f7ddda287a037d64e5c9e131d88f3ce2b417b",
+    "diff_sha256": "e91bcd363fcfc4314240b08aa7004ab26d4f409e80a3f7a6399185899e60d593",
+    "paths": [
+      ".github/scripts/acceptance.sh",
+      "docs/development.md"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "97f7261b04dae7942982aa62215fa1524d1156ec",
+      "head": "c01f7ddda287a037d64e5c9e131d88f3ce2b417b",
+      "diff_sha256": "e91bcd363fcfc4314240b08aa7004ab26d4f409e80a3f7a6399185899e60d593"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh",
+        "docs/development.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:192-194",
+        "claim": "The engine is now checked right after the first session instead of after the second. That only holds if the SessionStart hook finishes the download before `claude -p` returns. If the hook starts the download in the background, or claude stops waiting for a slow hook, `[ -x \"$engine\" ]` fails on a correct install, for example on a slow network or a cold macOS runner. The check is then flaky. The second session can also replace or fix the engine, but its result is no longer checked against the sha256. The final engine state is unverified, although S2 asks for the engine of each installed version.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:186-195 (diff: engine/sha256 assertions moved between the two `session` calls; removed from former base lines 203-209)"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:90-95",
+        "claim": "The sessions' PATH now drops /usr/local/bin and the directories of git and node. Only the git and node executables are linked. A hook, the engine download or claude itself may need npm, npx, or tools that live only in /usr/local/bin, such as jq, sha256sum or GNU tools on some runners, or Homebrew tools on Intel macOS. Those calls now fail with command not found. Hook failures or a missing engine would then fail check_loaded, but only on machines where those tools are not in /usr/bin. CI on Linux and nothing on macOS was observed. This is an S5 portability risk.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:92 (ln -s \"$found\" replaces adding dirname)",
+          ".github/scripts/acceptance.sh:95 (tool_path no longer contains /usr/local/bin)"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:54-55",
+        "claim": "The sed over marketplace.json now runs even when ACCEPT_REPO is set. Before, `${ACCEPT_REPO:-$(...)}` did not evaluate the substitution in that case. If the script uses `set -o pipefail` and marketplace.json is missing or unreadable, a run with an explicit ACCEPT_REPO used to work. It now aborts at the assignment under set -e, with no fail message.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:54 (named=\"$(sed ... marketplace.json | head -n 1)\" evaluated unconditionally)",
+          ".github/scripts/acceptance.sh:55"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:327-332",
+        "claim": "With --cycle, uninstall_all and check_nothing_left now run in a box where a person has logged in and taken a change through define, build and close. Before, step 1 ran them only on sessions with no login. The cycle can leave things that check_nothing_left may count as trysm data: committed files in the sample repository, review or state files the plugin writes, transcripts that mention trysm. --cycle could then fail on a correct release. The login also stays in this box through the uninstall checks and the whole of step 2. Any later failure keeps the box, and the login with it, on disk, unless finish removes the login, which the diff does not show (S4).",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:327-330 (run_cycle moved into step 1 before uninstall_all)",
+          ".github/scripts/acceptance.sh:331-332"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:102",
+        "claim": "TMPDIR is now a deep path: the mktemp dir, then the box name, then tmp. macOS limits a Unix socket path to 104 bytes, and /var/folders/.../T/ is already about 49 characters. A socket claude or a hook creates under TMPDIR can then fail with ENAMETOOLONG on macOS only. Nothing was run on macOS.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:102 (TMPDIR=\"$box/tmp\")",
+          ".github/scripts/acceptance.sh:118"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:329",
+        "claim": "On macOS, Claude Code keeps an OAuth login in the user's login Keychain, not under CLAUDE_CONFIG_DIR. The --cycle login may then read or overwrite the caller's own credentials, against S4, and stay after the temporary directory is removed. Nothing in the diff isolates the Keychain. The cycle existed before this commit, so this is pre-existing.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": []
+      }
+    ],
+    "evidence": [
+      "Hunk @@ -180,8 +183,15 @@ moves the engine existence and sha256 checks between the first and second `session` and deletes them after hook_response.",
+      "Hunk @@ -80,23 +83,23 @@ replaces the directory-based tool_path with symlinks of git and node and drops /usr/local/bin. claude_in adds TMPDIR=\"$box/tmp\".",
+      "Hunk @@ -48,7 +49,9 @@ splits the ACCEPT_REPO default into an unconditional `named=$(sed ...)`.",
+      "Hunks @@ -320,6 +323,10 @@ and @@ -332,11 +339,6 @@ move run_cycle from after check_loaded \"$previous\" into step 1, before uninstall_all and check_nothing_left.",
+      "docs/development.md:209 only updates the description of --cycle and agrees with the script."
+    ]
+  }
+}

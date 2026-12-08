@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "69893e771aea929934c1318cd99a06c01f96bd05",
+    "head": "97f7261b04dae7942982aa62215fa1524d1156ec",
+    "diff_sha256": "db37c30907314fcb501bea3b77156011ff56a46c7350e7784c15dcae6eaf5ff2",
+    "paths": [
+      ".github/scripts/acceptance.sh",
+      ".github/workflows/acceptance.yml",
+      "README.md",
+      "docs/development.md",
+      "docs/playbook/technology.md"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "69893e771aea929934c1318cd99a06c01f96bd05",
+      "head": "97f7261b04dae7942982aa62215fa1524d1156ec",
+      "diff_sha256": "db37c30907314fcb501bea3b77156011ff56a46c7350e7784c15dcae6eaf5ff2"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh",
+        ".github/workflows/acceptance.yml",
+        "README.md",
+        "docs/development.md",
+        "docs/playbook/technology.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:95-104",
+        "claim": "S4 is not held for temporary files. claude_in runs claude under `env -i` and sets HOME, CLAUDE_CONFIG_DIR and the XDG variables, but it never sets TMPDIR to a path inside $work. Claude Code, node and the plugin hooks then fall back to /tmp for temporary files, for example the per-uid /tmp/claude-<uid> directories that the caller's live sessions also use. So the check writes outside the new temporary directory, may touch state shared with the caller's own installation, and leaves those files after rm -rf \"$work\". docs/development.md (`It writes only under a new temporary directory`) and the script header both claim the opposite. A concrete failure: after a passing run, entries created by the test sessions remain under /tmp/claude-*.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:96-103",
+          ".github/scripts/acceptance.sh:14-15"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:184-201",
+        "claim": "The first session after an install or update only has to emit no failing hook_response. It does not have to emit any hook event. The `grep -q hook_response` presence check runs only on the second session's file, and a hook of any plugin satisfies it, including playbook's. If trysm's hooks do not load in the first session after install, the second session downloads the engine and writes .atl, and the check passes. README promises that the first session downloads the engine, so this is a regression in that behavior that the check cannot detect. Likewise, nothing proves that trysm's UserPromptSubmit hook ran.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:184-185",
+          ".github/scripts/acceptance.sh:201",
+          ".github/scripts/acceptance.sh:210"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:83-92",
+        "claim": "The isolated PATH can re-admit the caller's tools. tool_path always includes /usr/local/bin and appends the directories of the caller's git and node. On a machine where node lives in ~/.local/bin, the directory the comment says to exclude, or where a trysm binary sits in /usr/local/bin (for example Intel Homebrew), the sample session and its hooks resolve the caller's trysm instead of the plugin's. The result checks the wrong binary and touches the caller's installation (S4, S1).",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:87-92"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": ".github/workflows/acceptance.yml:42",
+        "claim": "CI installs Claude Code 2.1.337, but the only observed passing run used 2.1.339. The script depends on version-specific CLI surface: `--include-hook-events`, the hook_response exit_code shape, `plugin uninstall --prune -y`, `plugin list --json` key order, and `.orphaned_at` cache markers. The pinned CI version has never been shown to pass, and a difference there turns into a spurious CI failure or a different behavior.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:42"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:51",
+        "claim": "S5 is unverified because nothing was run on macOS. This line nests a command substitution, whose sed program holds single quotes around double quotes, inside `${ACCEPT_REPO:-...}` inside double quotes. Bash 3.2 is known to mis-parse quotes in that nesting. If it does, the script fails at parse time or computes a wrong repo on macOS. Assigning the sed result to a variable first would avoid the risk.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:51"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:95-104",
+        "claim": "`env -i` drops the script's GIT_CONFIG_NOSYSTEM=1. The git that Claude Code runs for marketplace and plugin clones therefore still reads the machine's /etc/gitconfig, including any insteadOf, credential helper or hooks, and the mirror substitution can be overridden. Passing GIT_CONFIG_NOSYSTEM=1 into claude_in would close this.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:48",
+          ".github/scripts/acceptance.sh:96-101"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/acceptance.yml:8-12",
+        "claim": "The pull_request path filter covers only the script and the workflow. A README.md change to the install, update, uninstall or rollback commands, which the check claims to mirror (S1), does not re-run it, so the two can drift unnoticed.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:10-12"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:215-219",
+        "claim": "Both boxes add the third-party marketplace andresfrei/playbook straight from GitHub at its moving head, even in the mirrored lifecycle. The acceptance of an older trysm release therefore depends on today's playbook, which makes the result non-deterministic. It also runs unpinned third-party hooks on the maintainer's machine under the caller's uid.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:216"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:335-338",
+        "claim": "With --cycle, define, build and close run while the previous release is installed, before the update. The release being launched (newest) never goes through the cycle.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:331-337"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:230-260",
+        "claim": "check_nothing_left reads only settings.json, installed_plugins.json and known_marketplaces.json, plus file names under the other homes. It never inspects $box/claude/.claude.json or the project-level settings in $box/sample/.claude/. A trysm setting left there passes the S2 'no setting left' check.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:234-251"
+        ]
+      },
+      {
+        "id": "F11",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:67-80",
+        "claim": "On macOS, `claude auth logout` is the only thing that removes the login from the Keychain. If logout fails in finish, the script prints a note and then deletes the CLAUDE_CONFIG_DIR the Keychain entry is keyed to. The orphaned credential then stays in the Keychain with nothing left to find or remove it. S4 requires that no login be left.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:69-76"
+        ]
+      }
+    ],
+    "evidence": [
+      "acceptance.sh:95-104 claim_in uses env -i and sets HOME/CLAUDE_CONFIG_DIR/XDG_* but no TMPDIR and no GIT_CONFIG_NOSYSTEM.",
+      "acceptance.sh:184-185,201 two sessions, hook_response presence checked only once, after the second, for any plugin.",
+      "acceptance.sh:87-92 tool_path includes /usr/local/bin and caller's git/node directories.",
+      "acceptance.yml:42 pins @anthropic-ai/claude-code@2.1.337; observed passing run used 2.1.339.",
+      "acceptance.sh:51 nested quoting inside ${:-$(...)} in double quotes, untested on bash 3.2.",
+      "acceptance.yml:8-12 pull_request paths exclude README.md.",
+      "acceptance.sh:216 andresfrei/playbook added unpinned from GitHub in both boxes.",
+      "acceptance.sh:331-337 cycle runs before the update to newest.",
+      "acceptance.sh:234-251 leftover checks limited to three JSON files and file names.",
+      "acceptance.sh:69-76 Keychain removal depends solely on auth logout succeeding."
+    ]
+  }
+}

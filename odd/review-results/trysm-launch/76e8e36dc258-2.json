@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "1d94c2e3cdbd06a2d5da4fb1a0be4985afc4e469",
+    "head": "76e8e36dc25842bc3898b0a488a2af699c857957",
+    "diff_sha256": "34d840757963d89b85a9369595809ce41c82d7c0c5b5cc05412aedf7163ca82e",
+    "paths": [
+      ".github/workflows/acceptance.yml"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "1d94c2e3cdbd06a2d5da4fb1a0be4985afc4e469",
+      "head": "76e8e36dc25842bc3898b0a488a2af699c857957",
+      "diff_sha256": "34d840757963d89b85a9369595809ce41c82d7c0c5b5cc05412aedf7163ca82e"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/acceptance.yml"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/workflows/acceptance.yml:27-29",
+        "claim": "For a fork pull request, the job is now skipped by a job-level `if`. GitHub reports a job skipped by its `if` as 'Skipped', and branch protection treats that as satisfying a required status check. If 'Plugin Acceptance (Linux)' is a required check, a fork PR that changes the check or the marketplace can still be merged with the gate green and the change never tried. That is the outcome the original warning described, now as a skip instead of a vacuous pass. Nothing marks the PR as needing a manual run: no failing or neutral step, no annotation. Failure mode: a fork PR edits the marketplace entry, the check shows skipped/passing, and it merges untested. Fix: keep a job that runs for forks and emits a visible notice or a neutral or failing result, or document that maintainers must run it by hand (workflow_dispatch) before merging fork PRs.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:27-29",
+          ".github/workflows/acceptance.yml:6-7"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/acceptance.yml:51",
+        "claim": "ACCEPT_REF is now the unconditional `github.head_ref`. The step-level same-repository guard was removed, so the job-level `if` on lines 27-29 is the only barrier between a fork's branch name and the script. That `if` matches only event_name == 'pull_request'. If a `pull_request_target` trigger is added later (the `on:` block is not in the diff), or the condition is relaxed, `github.head_ref` would carry a fork-controlled branch name into ACCEPT_REF with no check. The value goes in through env, not interpolated into `run`, so it is not shell code here. How acceptance.sh uses it (for example eval, an unquoted expansion, or a URL) cannot be seen. Keeping the old guarded expression would cost nothing as defense in depth.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:51",
+          ".github/workflows/acceptance.yml:29"
+        ]
+      }
+    ],
+    "evidence": [
+      "Head line numbers count from the hunk headers @@ -2,7 +2,8 (lines 2-9), @@ -23,7 +24,9 (lines 24-32) and @@ -44,6 +47,6 (lines 47-52).",
+      "Job condition (lines 27-29): (event != workflow_run || conclusion == success) && (event != pull_request || head.repo.full_name == github.repository). It runs for a same-repo pull_request, a successful workflow_run and workflow_dispatch, and skips a fork pull_request. This matches the stated criteria. A null head.repo (deleted fork) compares false and skips, which is safe.",
+      "github.head_ref is empty for workflow_run and workflow_dispatch, so ACCEPT_REF is empty there, as the comment on line 50 says.",
+      "ACCEPT_REF is passed through `env:` and `run` does not use any `${{ }}` expression, so no PR-controlled value is spliced into the shell script text by this workflow. The criterion is met at the workflow level. The script's own handling is outside the diff.",
+      "The `on:` triggers and .github/scripts/acceptance.sh are not in the diff. Whether pull_request_target is configured, and how the script uses ACCEPT_REF, cannot be verified."
+    ]
+  }
+}

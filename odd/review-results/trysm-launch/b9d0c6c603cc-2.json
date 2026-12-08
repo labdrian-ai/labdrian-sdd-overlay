@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "69893e771aea929934c1318cd99a06c01f96bd05",
+    "head": "b9d0c6c603cc2f87213b11465d45a13483ab65d9",
+    "diff_sha256": "d6dcc8709f23f1c13e33449672b847291748d7cb0d38221afdf4edfaf7609694",
+    "paths": [
+      ".github/scripts/acceptance.sh",
+      ".github/workflows/acceptance.yml",
+      "README.md",
+      "docs/development.md",
+      "docs/playbook/technology.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "69893e771aea929934c1318cd99a06c01f96bd05",
+      "head": "b9d0c6c603cc2f87213b11465d45a13483ab65d9",
+      "diff_sha256": "d6dcc8709f23f1c13e33449672b847291748d7cb0d38221afdf4edfaf7609694"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh",
+        ".github/workflows/acceptance.yml",
+        "README.md",
+        "docs/development.md",
+        "docs/playbook/technology.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "CRITICAL",
+        "location": ".github/scripts/acceptance.sh:210-214",
+        "claim": "The post-uninstall session check passes when no session ran. `session` swallows claude's exit status with `|| true`, and check_nothing_left never requires an init event. If claude crashes, rejects a flag or prints nothing, the `grep init | grep -q '\"trysm'` test is false and `.atl` is absent. The script then reports that the uninstall left nothing, passing on a check that did not run (violates S1).",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:132-135",
+          ".github/scripts/acceptance.sh:210-216"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "CRITICAL",
+        "location": ".github/scripts/acceptance.sh:145-147",
+        "claim": "Hook failures in the first session after an install, update or rollback are never inspected. Each `session` call truncates session.jsonl with `>`, so only the second session is checked. A hook that fails only while the engine is being downloaded or is not yet there still yields 'no hook failed', although S2 requires no hook failing for each installed version.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:134-135",
+          ".github/scripts/acceptance.sh:145-147",
+          ".github/scripts/acceptance.sh:162-164"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:54",
+        "claim": "Removing only files named .credentials.json does not guarantee that no login is left. With --cycle, a failed run keeps $work. A Console-account /login stores an API key in $CLAUDE_CONFIG_DIR/.claude.json (primaryApiKey), which stays on disk. On macOS, Claude Code stores logins in the Keychain, outside the temporary directory, and nothing removes that entry even when the run passes.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:52-59"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:95-97",
+        "claim": "The script's own git calls (init, config, add and commit on the sample, ls-remote, clone) run with the caller's environment and global git config, not in the sandbox. A global core.hooksPath or init.templateDir runs the caller's hooks on the sample commit, which can write outside $work or fail the run. commit.gpgsign=true makes the --cycle commit use the caller's key. An inherited GIT_DIR redirects config, add and commit to the caller's repository.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:95-97",
+          ".github/scripts/acceptance.sh:233-234"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:192-197",
+        "claim": "The 'nothing left' grep for `trysm|playbook` also matches the script's own temporary path (trysm-acceptance.XXXXXX), which Claude Code records as installLocation or installPath for any other entry. An interactive --cycle session that auto-adds another marketplace, such as the official one, leaves an entry in known_marketplaces.json under that path. The final uninstall check would then fail although nothing of trysm is left.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:51",
+          ".github/scripts/acceptance.sh:192-197"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:207",
+        "claim": "The search for leftover trysm data covers home, config, state and share but not $box/cache, which the script sets as XDG_CACHE_HOME. Anything trysm leaves in the cache directory passes the 'no data of trysm left' check.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:79",
+          ".github/scripts/acceptance.sh:207-208"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:155-159",
+        "claim": "Skills and agents are looked for as the string \"trysm:<name>\" anywhere in the init line, not in their own lists. An agent that failed to load still passes if a skill or slash command has the same name (and the reverse for a skill).",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:149-160"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:182",
+        "claim": "The script does not run the uninstall command README gives. README says `claude plugin uninstall trysm --prune`, with a bare name and no -y; the script runs `plugin uninstall trysm@trysm --prune -y`. A bare-name resolution failure or a different confirmation behavior in the documented command would pass acceptance (S1 asks for the README's commands).",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "README.md:36",
+          ".github/scripts/acceptance.sh:182"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:76-82",
+        "claim": "The auto-updater is not disabled for the sandboxed claude, including the interactive --cycle session. With an npm-global Claude Code, an update acts on the caller's real installation, outside the temporary directory, and can also change the version under test partway through the run.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:76-82"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:66",
+        "claim": "A relative CLAUDE_BIN passes the `-x` test, but the symlink in $work/bin resolves relative to that directory and dangles. new_box then fails with a misleading message blaming a wrapper.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:48-49",
+          ".github/scripts/acceptance.sh:66"
+        ]
+      },
+      {
+        "id": "F11",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:134",
+        "claim": "After --cycle the lifecycle box stays logged in, so the later `claude -p hi` sessions (update, rollback, after uninstall) send real model requests on the person's account. They no longer end at 'Not logged in', and they run in a different mode from the one the checks were written and observed for.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:132-135",
+          ".github/scripts/acceptance.sh:282-290"
+        ]
+      },
+      {
+        "id": "F12",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:67-71",
+        "claim": "The restricted PATH still includes /usr/local/bin and the directories holding the caller's git and node. A trysm command installed in any of them remains reachable by the sample session, despite the comment saying this PATH avoids that.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:63-71"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole fenced diff for all five changed paths; no tools were available and nothing was executed.",
+      "Traced session(), check_loaded() and check_nothing_left(): the output file is overwritten on each session, and the post-uninstall check does not require an init event.",
+      "Checked credential cleanup, environment isolation, git calls outside claude_in, and the workflow's permissions (contents: read, no secrets).",
+      "The claims about Claude Code's login storage, marketplace auto-add and auto-updater are inferences that the diff does not show."
+    ]
+  }
+}

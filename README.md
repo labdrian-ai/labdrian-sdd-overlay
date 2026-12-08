@@ -25,12 +25,21 @@ These commands work once the repository takes the name `labdrian-ai/trysm`, the 
 
 The first session after an install or an update downloads the engine, which the hooks run, for your machine (Linux or macOS, amd64 or arm64) and checks its sha256.
 
-To update and to remove it:
+To update:
 
 ```bash
 claude plugin update trysm@trysm      # applies in the next session, or after /reload-plugins
-claude plugin uninstall trysm
 ```
+
+To remove it:
+
+```bash
+claude plugin uninstall trysm --prune        # and the playbook it installed
+claude plugin marketplace remove trysm
+claude plugin marketplace remove playbook    # only if you added it for trysm: it removes playbook
+```
+
+The `.atl/` folder with the skill registry stays in each project you used it in; delete it by hand. Claude Code keeps its cached copy of the plugin until its own cleanup.
 
 To go back to an earlier release, such as v4.0.0, add the marketplace at its tag. It stays on that release until you add `labdrian-ai/trysm` again the same way.
 

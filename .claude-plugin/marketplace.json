@@ -8,7 +8,7 @@
       "name": "trysm",
       "source": {
         "source": "git-subdir",
-        "url": "labdrian-ai/labdrian-sdd-overlay",
+        "url": "https://github.com/labdrian-ai/labdrian-sdd-overlay.git",
         "path": "plugins/trysm",
         "ref": "stable"
       },

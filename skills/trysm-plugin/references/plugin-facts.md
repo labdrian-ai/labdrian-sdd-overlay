@@ -84,7 +84,7 @@ Read on 2026-12-07 (https://code.claude.com/docs/en/plugins/loading, https://cod
 - The version that detects an update is the manifest's `version`; new commits with the same version do not reach users.
 - `claude plugin marketplace add <repo>#<ref>` pins the marketplace to a branch or tag, and a relative source follows it. No documented flag installs a given version of a plugin, so a rollback uninstalls, removes the marketplace and adds it at an earlier tag.
 - `claude plugin update` alone brings a new version of a `git-subdir` source; no `marketplace update` is needed first.
-- A marketplace may take its own plugin by `git-subdir` from another branch of the same repository, and `owner/repo` as its `url` clones a public repository with no SSH key.
+- A marketplace may take its own plugin by `git-subdir` from another branch of the same repository. Write its `url` as `https://`: `owner/repo` is cloned over SSH and fails for whoever has no key at GitHub (seen 2026-12-08, Claude Code 2.1.337 and 2.1.339; `ssh` reads the account's keys whatever `HOME` says, so try it with `GIT_SSH_COMMAND=false`).
 - The hooks of one event run at the same time, so a SessionStart hook cannot count on what another one installs (https://code.claude.com/docs/en/hooks); exit 2 shows its stderr to the user.
 
 ## This repository's release
