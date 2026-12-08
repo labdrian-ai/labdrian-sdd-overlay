@@ -79,8 +79,10 @@ finish() {
         box="$login_box"
         claude_in auth logout </dev/null >/dev/null 2>&1 || echo "could not log out of $box/claude" >&2
     fi
-    # The files that can hold a login or an API key.
-    find "$work" \( -name .credentials.json -o -name .claude.json \) -type f -exec rm -f {} +
+    # The files that can hold a login or an API key, with the copies Claude Code makes of them under
+    # backups/. The transcript of a --cycle session stays and names the account: it is what a failed
+    # run is read from, in a directory only you can read.
+    find "$work" \( -name '.credentials.json*' -o -name '.claude.json*' \) -type f -exec rm -f {} +
     if [ "$status" -eq 0 ]; then
         rm -rf "$work"
     else
@@ -282,18 +284,44 @@ EOS
 [ "$(sh greet.sh Ada)" = "hello Ada" ] || { echo "FAIL: greet"; exit 1; }
 echo ok
 EOS
-    printf '.atl/\n' >"$sample/.gitignore"
+    # define offers to adopt a repository that has code and no wiki, and stops on a no: the sample
+    # comes adopted, with the lines it would otherwise ask for.
+    mkdir -p "$sample/docs/playbook"
+    cat >"$sample/docs/playbook/README.md" <<'EOS'
+# greet
+
+A shell script that prints a greeting. Owner: acceptance.
+
+## Open work
+
+None.
+
+## Pages
+
+- [technology.md](technology.md): how a change is checked and delivered.
+EOS
+    cat >"$sample/docs/playbook/technology.md" <<'EOS'
+# Technology
+
+- A POSIX shell script. `sh test.sh` checks it.
+- Delivery default: commits on the current branch; there is no remote.
+- Versioning: never.
+EOS
+    printf 'Build mode: main\n' >"$sample/CLAUDE.local.md"
+    printf '.atl/\nCLAUDE.local.md\n' >"$sample/.gitignore"
     git -C "$sample" add .
     git -C "$sample" commit -qm "chore: sample greeting"
 
+    # The change is small, which define and close leave without a work: the spec is asked for.
     cat <<'EOF'
 
 A session opens on a sample repository. In it:
   1. /login
-  2. /playbook:define add a --shout option: `sh greet.sh --shout Ada` prints HELLO ADA
-  3. accept the spec and let it be built and committed
-  4. /playbook:close
-  5. /exit
+  2. /playbook:define add a --shout option: `sh greet.sh --shout Ada` prints HELLO ADA. Write its spec and decisions even though it is small
+  3. accept the spec; when it offers to continue in a clean session, say no
+  4. let it build and commit (ask for it if it stops)
+  5. /playbook:close, and say no to what it offers afterwards
+  6. /exit
 
 EOF
     read -r -p "Press Enter to open it. " answer
