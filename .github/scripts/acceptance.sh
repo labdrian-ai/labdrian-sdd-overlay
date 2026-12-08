@@ -2,14 +2,15 @@
 # The acceptance check of the trysm plugin (trysm-launch-12, -41), for Linux and macOS: what a user
 # does with the commands of README.md, on the releases already published.
 #
-#   1. Install from GitHub into an empty Claude home, then uninstall.
+#   1. Install from GitHub into an empty Claude home, then uninstall. With --cycle, take a change
+#      through define, build and close in between, on the newest release.
 #   2. Install the release before the newest one, update to the newest, roll back, uninstall. A
 #      local mirror stands in for GitHub there, so that the branch stable can be moved from one
 #      release to the next.
 #
 # Nothing here logs in or holds a secret: a session with no login still runs the SessionStart hooks
-# and lists what loaded. With --cycle, run by hand, step 2 also opens a session where you log in and
-# take one change through define, build and close on a sample repository.
+# and lists what loaded. --cycle is run by hand: it opens a session on a sample repository, where
+# you log in.
 #
 # Everything is written under a new temporary directory: HOME, CLAUDE_CONFIG_DIR and the XDG
 # directories are inside it. It is removed when the check passes and kept when it fails. The login
@@ -48,7 +49,9 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY G
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
-repo="${ACCEPT_REPO:-$(sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' "$repo_root/.claude-plugin/marketplace.json" | head -n 1)}"
+# In two steps: bash 3.2 misreads quotes nested inside ${...:-$(...)}.
+named="$(sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' "$repo_root/.claude-plugin/marketplace.json" | head -n 1)"
+repo="${ACCEPT_REPO:-$named}"
 case "$repo" in
     *:* | */*/*) fail "$repo is not owner/name on GitHub" ;;
     */*) ;;
@@ -80,23 +83,23 @@ finish() {
 }
 trap finish EXIT
 
-# A PATH of its own, without ~/.local/bin: a trysm command of a clone there would be run by the
-# sample session instead of the one the plugin brings.
+# A PATH of its own: a trysm command of a clone on yours would be run by the sample session instead
+# of the one the plugin brings. claude, git and node come one by one, not with their directories.
 mkdir "$work/bin"
 ln -s "$claude_bin" "$work/bin/claude"
-tool_path="$work/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 for tool in git node; do
     if found="$(command -v "$tool")"; then
-        tool_path="$tool_path:$(dirname "$found")"
+        ln -s "$found" "$work/bin/$tool"
     fi
 done
+tool_path="$work/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # claude, inside the home under test and with nothing of the caller's environment.
 claude_in() {
     env -i \
         HOME="$box/home" CLAUDE_CONFIG_DIR="$box/claude" \
         XDG_CONFIG_HOME="$box/config" XDG_STATE_HOME="$box/state" \
-        XDG_DATA_HOME="$box/share" XDG_CACHE_HOME="$box/cache" \
+        XDG_DATA_HOME="$box/share" XDG_CACHE_HOME="$box/cache" TMPDIR="$box/tmp" \
         PATH="$tool_path" TERM="${TERM:-dumb}" LANG="${LANG:-C.UTF-8}" GIT_TERMINAL_PROMPT=0 \
         DISABLE_AUTOUPDATER=1 \
         ${DISPLAY:+"DISPLAY=$DISPLAY"} ${WAYLAND_DISPLAY:+"WAYLAND_DISPLAY=$WAYLAND_DISPLAY"} \
@@ -112,7 +115,7 @@ must() {
 
 new_box() {
     box="$work/$1"
-    mkdir -p "$box/home" "$box/claude" "$box/sample"
+    mkdir -p "$box/home" "$box/claude" "$box/sample" "$box/tmp"
     git -C "$box/sample" init -q
     git -C "$box/sample" config user.name acceptance
     git -C "$box/sample" config user.email acceptance@localhost
@@ -180,8 +183,15 @@ check_loaded() {
 
     [ "$(installed_version)" = "$version" ] || fail "installed $(installed_version), want $version"
 
-    # The first session downloads the engine; the hooks of the second one find it.
+    # The first session downloads the engine, as README says; the hooks of the second one find it.
+    engine="$box/claude/plugins/data/trysm-trysm/bin/trysm"
+    asset="$(engine_asset)"
+    want="$(git -C "$mirror" show "trysm--v$version:plugins/trysm/.claude-plugin/engine.release" |
+        sed -n "s/^\([0-9a-f]*\)  $asset\$/\1/p")"
+    [ -n "$want" ] || fail "the release $version names no checksum for $asset"
     session
+    [ -x "$engine" ] || fail "the first session downloaded no engine to $engine"
+    [ "$(sha256_of "$engine")" = "$want" ] || fail "the engine is not the one $version carries"
     session
 
     # _shared holds the contracts the skills read; it is not a skill of its own.
@@ -200,13 +210,6 @@ check_loaded() {
 
     grep -q '"subtype":"hook_response"' "$box/session.jsonl" || fail "the session ran no hook"
 
-    engine="$box/claude/plugins/data/trysm-trysm/bin/trysm"
-    [ -x "$engine" ] || fail "no engine at $engine"
-    asset="$(engine_asset)"
-    want="$(git -C "$mirror" show "trysm--v$version:plugins/trysm/.claude-plugin/engine.release" |
-        sed -n "s/^\([0-9a-f]*\)  $asset\$/\1/p")"
-    [ -n "$want" ] || fail "the release $version names no checksum for $asset"
-    [ "$(sha256_of "$engine")" = "$want" ] || fail "the engine is not the one $version carries"
     [ -f "$box/sample/.atl/skill-registry.md" ] || fail "the SessionStart hook did not run the engine"
 
     ok "$version: installed, its skills and agents listed, no hook failed, its engine downloaded and run"
@@ -320,6 +323,10 @@ step "install from GitHub"
 new_box published
 install
 check_loaded "$newest"
+if $cycle; then
+    step "define, build, close"
+    run_cycle
+fi
 uninstall_all
 check_nothing_left
 
@@ -331,11 +338,6 @@ done
 git -C "$mirror" update-ref refs/heads/stable "refs/tags/trysm--v$previous^{commit}"
 install
 check_loaded "$previous"
-
-if $cycle; then
-    step "define, build, close"
-    run_cycle
-fi
 
 step "update to $newest"
 git -C "$mirror" update-ref refs/heads/stable "refs/tags/trysm--v$newest^{commit}"

@@ -205,7 +205,7 @@ By hand, on Linux or macOS, from a clone:
 
 ```bash
 .github/scripts/acceptance.sh            # the same as CI
-.github/scripts/acceptance.sh --cycle    # also one define, build and close, in a session where you log in
+.github/scripts/acceptance.sh --cycle    # also one define, build and close on the newest release, in a session where you log in
 ```
 
 It writes only under a new temporary directory, which it removes when it passes. Where `claude` on `PATH` is a wrapper that looks under `HOME`, set `CLAUDE_BIN` to the executable itself.
