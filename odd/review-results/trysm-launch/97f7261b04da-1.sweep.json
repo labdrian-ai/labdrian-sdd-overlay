@@ -1,0 +1,29 @@
+{
+  "kind": "sweep",
+  "base": "b9d0c6c603cc2f87213b11465d45a13483ab65d9",
+  "head": "97f7261b04dae7942982aa62215fa1524d1156ec",
+  "diff_sha256": "777f666be700e908bd8ed2cf83f9983710696c9963e479c4dca1b8b3a4286ed8",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [],
+    "removed_names": [
+      {
+        "name": "--tags",
+        "hits": [
+          ".github/scripts/publish-release.sh",
+          ".github/workflows/release.yml",
+          "odd/review-results/trysm-launch/7a8ccc7b5fec-2.json",
+          "odd/tasks/consolidation-phase9.md",
+          "openspec/changes/archive/2026-10-31-overlay-versioned-releases/exploration.md",
+          "tui/backend_tag_test.go"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "sweeper",
+  "base": "b9d0c6c603cc2f87213b11465d45a13483ab65d9",
+  "head": "97f7261b04dae7942982aa62215fa1524d1156ec",
+  "diff_sha256": "777f666be700e908bd8ed2cf83f9983710696c9963e479c4dca1b8b3a4286ed8",
+  "sweep": "97f7261b04da-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 name: --tags",
+      "disposition": "live",
+      "evidence": "--tags is a flag of git, not a name this repository declares: the commit replaced one git ls-remote --tags call in acceptance.sh with git tag --list, and the other mentions are git calls of their own (git grep -n -- --tags)."
+    }
+  ]
+}

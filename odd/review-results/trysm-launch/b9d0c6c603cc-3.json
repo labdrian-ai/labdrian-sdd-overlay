@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "69893e771aea929934c1318cd99a06c01f96bd05",
+    "head": "b9d0c6c603cc2f87213b11465d45a13483ab65d9",
+    "diff_sha256": "d6dcc8709f23f1c13e33449672b847291748d7cb0d38221afdf4edfaf7609694",
+    "paths": [
+      ".github/scripts/acceptance.sh",
+      ".github/workflows/acceptance.yml",
+      "README.md",
+      "docs/development.md",
+      "docs/playbook/technology.md"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "69893e771aea929934c1318cd99a06c01f96bd05",
+      "head": "b9d0c6c603cc2f87213b11465d45a13483ab65d9",
+      "diff_sha256": "d6dcc8709f23f1c13e33449672b847291748d7cb0d38221afdf4edfaf7609694"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/scripts/acceptance.sh",
+        ".github/workflows/acceptance.yml",
+        "README.md",
+        "docs/development.md",
+        "docs/playbook/technology.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:146-147",
+        "claim": "check_loaded runs session twice, and each session overwrites $box/session.jsonl. The hook-failure check (lines 162-164) therefore sees only the second session. A hook that fails in the first session after an install or update goes unreported. That first session is the one that downloads the engine, so a download or timeout failure there would not be caught. The script passes although S2 requires that no hook fails, and README says users see this first session.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:132-136",
+          ".github/scripts/acceptance.sh:146-147",
+          ".github/scripts/acceptance.sh:162-164"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:210-214",
+        "claim": "After an uninstall, the check that 'a session still loads trysm' greps the init event, and session() discards the exit status. If the session never starts (no init line), the grep finds nothing and the check passes. The .atl absence check also passes trivially, because no hook ran at all. This contradicts S1's rule that the script never passes on a check that did not run. check_loaded asserts init exists (line 150), but check_nothing_left does not.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:135",
+          ".github/scripts/acceptance.sh:210-214"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:54",
+        "claim": "Login cleanup only deletes .credentials.json files under $work. On macOS, Claude Code stores the /login token in the Keychain, not in a file. That Keychain item is outside the temporary directory and is never removed. It may also be shared with, or overwrite, the caller's own Claude Code credential. With --cycle on macOS this would violate S4 ('leaves no login on disk', 'never reads or changes the caller's own installation'). Nothing was run on macOS.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:52-61",
+          ".github/scripts/acceptance.sh:240",
+          ".github/scripts/acceptance.sh:248"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:45",
+        "claim": "The repository is read from marketplace.json with a sed that prints every line containing \"url\". If the file has more than one url (for example a homepage or another source), repo becomes multi-line. If the url is a full git URL rather than owner/name, the script builds https://github.com/https://... at lines 262 and 280 and fails. The [ -n ] guard catches neither case.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:45-46",
+          ".github/scripts/acceptance.sh:262",
+          ".github/scripts/acceptance.sh:280"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:182",
+        "claim": "S1 says the script uses the commands README.md gives a user. README tells users `claude plugin uninstall trysm --prune`, but the script runs `plugin uninstall trysm@trysm --prune -y`. The -y flag skips any confirmation the README command would show. The plugin is also named differently. The README's own command is therefore never exercised: if `trysm` without @trysm, or --prune without -y, fails or blocks, the acceptance check still passes.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:181-185",
+          "README.md:37"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": ".github/scripts/acceptance.sh:151-168",
+        "claim": "The expected skills, agents and engine sha256 are all read from the installed cache copy ($root) instead of from the release tag trysm--v$version. The check is circular. If the install loses a skill directory, an agent file or engine.release, the expected set shrinks with it and nothing fails. S2 asks for every skill and agent, and for the sha256 the version carries; these could be read from the tag in the mirror or by ls-remote.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:143",
+          ".github/scripts/acceptance.sh:151-160",
+          ".github/scripts/acceptance.sh:168-169"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "WARNING",
+        "location": ".github/workflows/acceptance.yml:9-13",
+        "claim": "The workflow runs on pull requests that change .claude-plugin/marketplace.json, but the script installs from GitHub's published default branch, stable and tags, not from the PR. A PR that breaks the marketplace entry can pass this job and only break the published install after merge. The gate is misleading, and the docs (technology.md) present it as a check of such PRs.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:9-13",
+          ".github/scripts/acceptance.sh:176-177",
+          ".github/scripts/acceptance.sh:262"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/acceptance.yml:31-32",
+        "claim": "actions/checkout persists the GITHUB_TOKEN in the workspace .git/config by default. The job then runs hooks from third-party code fetched live (marketplace andresfrei/playbook and the published plugin). Those hooks can read the workspace by absolute path, even though env -i is used. The token is read-only, but setting persist-credentials: false would remove the exposure.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:31-32",
+          ".github/scripts/acceptance.sh:176"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:199",
+        "claim": "The '\"hooks\"' grep reads settings.json without checking that it exists, unlike the loop just above. When the file is absent, grep prints 'No such file' to stderr and the check passes silently. Also, settings.local.json is not checked for hooks.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:192-201"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:207",
+        "claim": "The search for leftover files covers home, config, state and share, but not $box/cache (XDG_CACHE_HOME). Under $box/claude it only checks the data directory and the plugin cache. Data the plugin or its engine leaves in XDG cache, or elsewhere in the Claude home, would go undetected, against S2's 'no data of trysm left'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:79",
+          ".github/scripts/acceptance.sh:202-208"
+        ]
+      },
+      {
+        "id": "F11",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:66",
+        "claim": "A relative CLAUDE_BIN (for example ./claude) passes the -x test but is symlinked into $work/bin as a dangling relative link. new_box then fails with the misleading message that claude is a wrapper.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:48-49",
+          ".github/scripts/acceptance.sh:66",
+          ".github/scripts/acceptance.sh:98-99"
+        ]
+      },
+      {
+        "id": "F12",
+        "severity": "SUGGESTION",
+        "location": ".github/workflows/acceptance.yml:14-17",
+        "claim": "The job is triggered when the 'Release Tagging' workflow completes. If the engine assets are published, or stable is moved, by a later or separate workflow, the newest tag can exist before its engine download is available. The acceptance run would then fail spuriously on a race.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".github/workflows/acceptance.yml:14-17",
+          ".github/scripts/acceptance.sh:262-267"
+        ]
+      },
+      {
+        "id": "F13",
+        "severity": "SUGGESTION",
+        "location": ".github/scripts/acceptance.sh:288-303",
+        "claim": "With --cycle, the login made at line 240 stays in $box/claude until exit. The later update and rollback check sessions (`claude -p hi`) therefore run logged in and make real API calls. This contradicts the 'no login' path described at lines 130-131, so the hooks-without-login behavior is not what those checks exercise.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".github/scripts/acceptance.sh:130-135",
+          ".github/scripts/acceptance.sh:288-303"
+        ]
+      }
+    ],
+    "evidence": [
+      "acceptance.sh lines 132-136: session() writes to a single file with > and ignores the exit status (|| true); check_loaded calls it twice at 146-147.",
+      "acceptance.sh lines 210-214: no assertion that the init event exists before concluding that trysm is not loaded.",
+      "acceptance.sh line 54: cleanup removes only files named .credentials.json.",
+      "acceptance.sh line 182 uses `trysm@trysm --prune -y`, while README.md line 37 tells users `uninstall trysm --prune`.",
+      "acceptance.sh lines 143, 151-169: the expected skills, agents and engine.release come from the installed cache root.",
+      "acceptance.yml lines 9-13 trigger on marketplace.json changes in PRs, while the script installs only published GitHub content.",
+      "Line numbers counted from the @@ +start of each head-side hunk."
+    ]
+  }
+}
