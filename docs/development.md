@@ -7,10 +7,10 @@ How to run trysm from a clone of its repository instead of the plugin: the `trys
 The goal: clone the repo, install one global command, and from **any** directory run `trysm tui` to see whether your skills are out of date and update them on the spot.
 
 ```bash
-# 1. Clone to any directory you like (~/labdrian-sdd-overlay is a sensible default,
+# 1. Clone to any directory you like (~/trysm is a sensible default,
 #    but the tool resolves its own location — any path works).
-git clone https://github.com/labdrian-ai/labdrian-sdd-overlay.git ~/labdrian-sdd-overlay
-cd ~/labdrian-sdd-overlay
+git clone https://github.com/labdrian-ai/trysm.git ~/trysm
+cd ~/trysm
 
 # 2. Materialize the upstream branch locally.
 #    A fresh clone only checks out `main`; sync-check / the TUI need a local `upstream` ref.
@@ -268,7 +268,7 @@ ACTION:claude: gentle-ai sync detected: run 'overlay capture --target claude' th
 
 ```bash
 # Clone or copy this repo anywhere, then cd into it:
-cd labdrian-sdd-overlay   # the directory you cloned into
+cd trysm   # the directory you cloned into
 chmod +x bin/trysm
 bin/trysm bootstrap
 ```

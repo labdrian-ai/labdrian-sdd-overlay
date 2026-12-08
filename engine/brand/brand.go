@@ -68,7 +68,7 @@ const (
 )
 
 // Repository is the GitHub repository the plugin's marketplace is added from.
-const Repository = "labdrian-ai/labdrian-sdd-overlay"
+const Repository = "labdrian-ai/trysm"
 
 // OverlayDirVariable names, without a prefix, the checkout the owner rules are read from.
 const OverlayDirVariable = "OVERLAY_DIR"

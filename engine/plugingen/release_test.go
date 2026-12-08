@@ -134,11 +134,25 @@ func TestTheCommittedMarketplaceTakesThePluginFromTheStableBranch(t *testing.T) 
 		t.Errorf("source = %v", source)
 	}
 	// A git-subdir url written owner/name is cloned over SSH, which fails for whoever has no key there.
-	if url, _ := source["url"].(string); !strings.HasPrefix(url, "https://") {
-		t.Errorf("url = %q, want an https:// URL", url)
+	if want := "https://github.com/" + brand.Repository + ".git"; source["url"] != want {
+		t.Errorf("url = %q, want %q", source["url"], want)
 	}
 	manifest := readJSON(t, filepath.Join(overlaytest.RepoRoot(t), filepath.FromSlash(plugingen.Dir), ".claude-plugin", "plugin.json"))
 	if v, ok := manifest["version"]; ok {
 		t.Errorf("the manifest of main has the version %v: only a release writes one", v)
+	}
+}
+
+// A stranger adds the marketplace by the repository's name, which is the one migrate-to-plugin adds.
+func TestTheReadmeAddsTheRepositoryOfTheBrand(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(overlaytest.RepoRoot(t), "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if brand.Repository != "labdrian-ai/trysm" {
+		t.Errorf("brand.Repository = %q, want labdrian-ai/trysm (trysm-launch-47)", brand.Repository)
+	}
+	if want := "claude plugin marketplace add " + brand.Repository + "\n"; !strings.Contains(string(data), want) {
+		t.Errorf("README.md holds no line %q", want)
 	}
 }
