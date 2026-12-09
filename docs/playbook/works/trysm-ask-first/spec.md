@@ -28,3 +28,10 @@ trysm, installed as `README.md` says (playbook comes with it, no owner rules, ou
 Cost, estimated from the 54 cells of T7 and T8 (26.18 USD): about 9 USD for each pass of 18 cells.
 
 Delivery: a `feat/*` branch, a pull request, a merge commit to `main` with CI green.
+
+## Left open, outside the units
+
+Found on 2026-12-09 while rewriting `README.md` (#813); none is decided.
+
+- The descriptions of `plugins/trysm/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, which `/plugin` shows, and the first paragraph of [docs/playbook/README.md](../../README.md) still carry the earlier definition.
+- The builder guard and the two contracts act on `trysm:builder` and `builder`, not on `playbook:builder`.
