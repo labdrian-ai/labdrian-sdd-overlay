@@ -16,7 +16,14 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 	text := strings.Join(strings.Fields(readRepoFile(t, repoRoot, "skills/procedure-learning/SKILL.md")), " ")
 	for _, want := range []string{
 		"name: procedure-learning",
-		"`docs/playbook/works/`",
+		"Find repetitions only inside `docs/playbook/works/`",
+		"read `CLAUDE.md`, `.claude/rules/` and the skills only to check whether a piece already covers a repetition",
+		"Adjusting that piece instead of a new one",
+		"An ID is a decision ID, or, for spec text, the work, `spec.md:<line>` and the unit",
+		"With none pending, say so in one line and hand over to `audit-learning`",
+		"Run the reading in a subagent",
+		"Drop a pair whose quotes do not say the same thing",
+		"A skill, written with `skill-creator`",
 		"Left open by the review of U<n>",
 		"`decisions.md`",
 		"two different works, at least one of them pending",
@@ -34,9 +41,18 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 			t.Errorf("procedure-learning does not say %q", want)
 		}
 	}
-	for _, gone := range []string{"memorycard", "odd/review-results", "Learned: <date>` in"} {
+	for _, gone := range []string{"memorycard", "odd/review-results", "what `audit-learning` already returns"} {
 		if strings.Contains(text, gone) {
 			t.Errorf("procedure-learning names %q", gone)
 		}
+	}
+	// The mark appears only where the skill refuses to write it or reads its absence: any other
+	// mention could be an instruction to write it.
+	rest := text
+	for _, allowed := range []string{"Never write `Learned:`", "no `Learned:` line"} {
+		rest = strings.ReplaceAll(rest, allowed, "")
+	}
+	if strings.Contains(rest, "Learned:") {
+		t.Error("procedure-learning names `Learned:` outside the refusal to write it and the test of a pending work")
 	}
 }
