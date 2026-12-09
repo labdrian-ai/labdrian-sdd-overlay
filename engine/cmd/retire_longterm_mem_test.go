@@ -140,6 +140,7 @@ func TestTheDocsSayWhatRetireLongtermMemDoes(t *testing.T) {
 		{"docs/reference.md (the lock file)", reference, "~/.trysm/.installed-targets.flock"},
 		{"docs/reference.md (a stray archive)", reference, "sets an archive the manifest has no entry for aside as <name>.unrecorded-<n> and archives the vault again"},
 		{"docs/reference.md (the binary an entry runs)", reference, "of an entry named longterm-mem which stays reaches, whatever way it spells the path; a command named longterm-mem"},
+		{"docs/reference.md (a command that is not a path)", reference, "that is not an absolute path keeps the binary too, and the report says so"},
 		{"docs/reference.md (a key twice)", reference, "a longterm-mem key inside it, written twice in ~/.claude.json stops the"},
 		{"docs/reference.md (a file that changed)", reference, "a ~/.claude.json that is not the same when it is read again just before its replacement is not written"},
 		{"docs/reference.md (which file)", reference, "the ~/.claude.json of the home directory, where longterm-mem registered it, whatever CLAUDE_CONFIG_DIR says"},

@@ -97,19 +97,28 @@ func TestAnEntryThatStaysKeepsTheBinaryItReachesThroughAnUncleanOrLinkedPath(t *
 // longterm-mem it may be our binary, and a build product that stays does less harm than one an entry still runs and is gone.
 func TestAnEntryThatStaysAndNamesLongtermMemByARelativePathKeepsTheBinary(t *testing.T) {
 	for _, command := range []string{"longterm-mem", "./bin/longterm-mem"} {
-		t.Run(command, func(t *testing.T) {
-			w := newWorld(t)
-			w.mcpConfig(`{"type": "stdio", "command": "` + command + `", "args": ["mcp"], "env": {"X": "1"}}`)
+		for _, dry := range []bool{false, true} {
+			t.Run(command+map[bool]string{false: "", true: " (dry run)"}[dry], func(t *testing.T) {
+				w := newWorld(t)
+				former := filepath.Join(w.former, "bin", "longterm-mem")
+				w.write(former, "#!/bin/sh\n", 0o755)
+				w.mcpConfig(`{"type": "stdio", "command": "` + command + `", "args": ["mcp"], "env": {"X": "1"}}`)
 
-			report := run(t, w, false)
+				report := run(t, w, dry)
 
-			if !w.exists(filepath.Join(w.data, "bin", "longterm-mem")) || report.BinaryRemoved {
-				t.Fatalf("the entry that stays runs %q, which may be this binary, so it must stay; report: %v", command, report.Lines)
-			}
-			if want := "which this run cannot resolve to a file"; !strings.Contains(strings.Join(report.Lines, "\n"), want) {
-				t.Fatalf("the report must say why the binary stays (%q): %v", want, report.Lines)
-			}
-		})
+				if report.BinaryRemoved {
+					t.Fatalf("the entry that stays runs %q, which may be this binary, so none goes; report: %v", command, report.Lines)
+				}
+				for _, binary := range []string{filepath.Join(w.data, "bin", "longterm-mem"), former} {
+					if !w.exists(binary) {
+						t.Fatalf("%s was removed; report: %v", binary, report.Lines)
+					}
+					if want := "the binary " + binary + " stays: an entry of ~/.claude.json that stays runs " + `"` + command + `"` + ", which this run cannot resolve to a file"; !strings.Contains(strings.Join(report.Lines, "\n"), want) {
+						t.Fatalf("the report must say why the binary stays (%q): %v", want, report.Lines)
+					}
+				}
+			})
+		}
 	}
 }
 
@@ -124,6 +133,9 @@ func TestAnEntryThatStaysAndRunsSomethingElseKeepsNoBinaryAndStopsNoRun(t *testi
 
 			if report.MCPEntryKept == "" || !report.BinaryRemoved {
 				t.Fatalf("the entry stays, and the binary it does not run goes; report: %v", report.Lines)
+			}
+			if w.exists(filepath.Join(w.data, "bin", "longterm-mem")) {
+				t.Fatalf("the report says the binary was removed and the file is there; report: %v", report.Lines)
 			}
 		})
 	}

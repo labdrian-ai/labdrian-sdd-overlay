@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "a096ee18105420f49408221829bbc213963ce6a7",
+    "head": "0a321b6b6048ca3b11b80b84f38c477e1cf9331d",
+    "diff_sha256": "7c55b723fc7267e6b2694fad2163b8c07cbcb2a74311fd3633bd85f27fa8ffee",
+    "paths": [
+      "docs/reference.md",
+      "edd/review-results/remove-longterm-mem/89f9d9d341f4-1.sweep.json",
+      "edd/review-results/remove-longterm-mem/89f9d9d341f4-2.json",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/retirelongterm/retirelongterm.go",
+      "engine/retirelongterm/review_round2_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "a096ee18105420f49408221829bbc213963ce6a7",
+      "head": "0a321b6b6048ca3b11b80b84f38c477e1cf9331d",
+      "diff_sha256": "7c55b723fc7267e6b2694fad2163b8c07cbcb2a74311fd3633bd85f27fa8ffee"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "edd/review-results/remove-longterm-mem/89f9d9d341f4-1.sweep.json",
+        "edd/review-results/remove-longterm-mem/89f9d9d341f4-2.json",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/retirelongterm/retirelongterm.go",
+        "engine/retirelongterm/review_round2_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:597-601",
+        "claim": "Any entry that stays and whose command has a base name of longterm-mem and is not absolute sets run.unresolved. removeBinary then keeps every existing binary, in both the current and the former directory, with no other check. Suppose the entry runs a different program called longterm-mem, such as one found earlier on PATH (/usr/local/bin/longterm-mem) or a ./bin/longterm-mem relative to another working directory. Then this product's binary is never removed, on this run or on any later run, though nothing runs it. The report gives the reason, but it gives no way out. The run could try to resolve a bare name with exec.LookPath against its own PATH and compare the result with sameAsOneOf before giving up. It could also tell the user how to remove the binary by hand. This is a design trade-off the doc accepts, so it is not a regression. Its effect is that a build product is left behind, not that data is lost.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:597-601",
+          "engine/retirelongterm/retirelongterm.go:879-882"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:598",
+        "claim": "The match is the exact, case-sensitive string compare filepath.Base(command) == binaryName. A relative command that reaches the binary under another spelling sets nothing, so the binary is deleted while the kept entry still runs it. Examples are 'Longterm-Mem' on a case-insensitive filesystem (default APFS on macOS) or a relative alias or link with another name. The doc only promises this for 'a command named longterm-mem', so the remaining gap is narrow.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:598",
+          "docs/reference.md:125-126"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:590-604",
+        "claim": "Two things this behaviour depends on are not in the diff. First, it needs keepTheBinaryItNames to run before removeBinary on a dry run as well as on a real run. Second, it is only called for the entry named longterm-mem. If the dry-run path of removeMCPEntry returns before calling it, --dry-run says the binary would be removed while a real run keeps it. An entry under another name whose command is ~/.trysm/bin/longterm-mem (or a bare longterm-mem) keeps nothing, so its binary is deleted. No test runs the unresolved case with dryRun=true.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:879-882",
+          "engine/retirelongterm/review_round2_test.go:98-115"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/review_round2_test.go:98-115",
+        "claim": "The relative-path test checks only the binary under w.data/bin and only a real run. Two parts of the new behaviour are untested: the former-directory binary, which the unresolved branch also keeps, and a dry run, where the report should say the same thing. A regression that keeps only one of the two paths, or that only a dry run shows, would pass.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/review_round2_test.go:105-111",
+          "engine/retirelongterm/retirelongterm.go:879-882"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/review_round2_test.go:117-130",
+        "claim": "The 'runs something else' test asserts only report.BinaryRemoved. It never checks that the file ~/.trysm/bin/longterm-mem is actually gone. A report flag that is set while the file stays would pass.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/review_round2_test.go:125-127"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/retire_longterm_mem_test.go:142",
+        "claim": "The pinned phrase stops at 'a command named longterm-mem'. It does not cover the new promise 'that is not an absolute path keeps the binary too, and the report says so'. That sentence could be removed or changed and the docs test would still pass.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/retire_longterm_mem_test.go:142",
+          "docs/reference.md:125-126"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff and counted head-side line numbers from the @@ headers. The edd/review-results JSON files were not reviewed for content, as instructed.",
+      "The docs sentence on the second read now matches the earlier description of the code: the re-read is compared with the first read, and the instant before the write is unguarded. Both pinned phrases are present verbatim on single lines of docs/reference.md (121 and 125).",
+      "The new two-projects test globs vaults/* and requires the .tar.gz suffix and exactly 2 files, so it would now fail on a name set aside. The subtest builder now takes the subtest's t. The three duplicate-key cases cover ours-first, neither-ours and a duplicated mcpServers.",
+      "Not seen: removeMCPEntry's call order and dry-run path, removeBinary outside the hunk, sameAsOneOf, notOurs, removeMember, or the test helpers. No tests or commands were run."
+    ]
+  }
+}
