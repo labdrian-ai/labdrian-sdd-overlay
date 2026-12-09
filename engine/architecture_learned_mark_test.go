@@ -24,8 +24,8 @@ var (
 )
 
 // learnedMarkProblems lists what is wrong with the marks of one spec.md: a mark that is not the
-// format of the line, a second mark, and a mark below the first section, where audit-learning does
-// not look for it. A spec.md with no mark is pending and has no problem.
+// format of the line, a second mark, and a mark below the first section, where neither skill writes
+// it (both write it under Status: or the title). A spec.md with no mark is pending and has no problem.
 func learnedMarkProblems(spec string) []string {
 	var problems []string
 	firstSection := -1
