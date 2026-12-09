@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "e964e24cadb41b3fd07582a19b096ed77cb5876d",
+    "head": "f749268e96171835b4cc26f05339f2bd38cd93d3",
+    "diff_sha256": "c8b3255f901c728796fc7f94f939c21490c07ae3ca4b9dedd6a518e790e874f2",
+    "paths": [
+      "CHANGELOG.md",
+      "README.md",
+      "bin/lib/usage.sh",
+      "docs/playbook/README.md",
+      "docs/playbook/works/edd-rename/spec.md",
+      "engine/skills/role_chain_artifact_test.go",
+      "plugins/trysm/skills/_shared/actuals-record.schema.json",
+      "plugins/trysm/skills/_shared/pre-sdd-contracts.md",
+      "plugins/trysm/skills/role-chain/SKILL.md",
+      "skills/_shared/actuals-record.schema.json",
+      "skills/_shared/pre-sdd-contracts.md",
+      "skills/role-chain/.approval.json",
+      "skills/role-chain/SKILL.md",
+      "tools/actuals-record-validator/main.go",
+      "tools/review-bench/run-ours.sh"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "e964e24cadb41b3fd07582a19b096ed77cb5876d",
+      "head": "f749268e96171835b4cc26f05339f2bd38cd93d3",
+      "diff_sha256": "c8b3255f901c728796fc7f94f939c21490c07ae3ca4b9dedd6a518e790e874f2"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "README.md",
+        "bin/lib/usage.sh",
+        "docs/playbook/README.md",
+        "docs/playbook/works/edd-rename/spec.md",
+        "engine/skills/role_chain_artifact_test.go",
+        "plugins/trysm/skills/_shared/actuals-record.schema.json",
+        "plugins/trysm/skills/_shared/pre-sdd-contracts.md",
+        "plugins/trysm/skills/role-chain/SKILL.md",
+        "skills/_shared/actuals-record.schema.json",
+        "skills/_shared/pre-sdd-contracts.md",
+        "skills/role-chain/.approval.json",
+        "skills/role-chain/SKILL.md",
+        "tools/actuals-record-validator/main.go",
+        "tools/review-bench/run-ours.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "docs/playbook/works/edd-rename/spec.md:81",
+        "severity": "SUGGESTION",
+        "claim": "The note says 'U2 to U3 took five fix rounds', but the table on lines 73-74 puts all five fix-round commits (c639fea5, 427e8def, 110931af, 2ba7a8ed, 7265c4e4) under U2 and gives U3 a single commit (9ec288e0). Someone who was not in this conversation cannot tell whether U3 had any fix rounds, or whether the rounds covered the range from U2 to U3. The note and the table should name the rounds the same way.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/edd-rename/spec.md:73-74",
+          "docs/playbook/works/edd-rename/spec.md:81"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "tools/review-bench/run-ours.sh:35",
+        "severity": "SUGGESTION",
+        "claim": "The bench driver now looks for new result files only under $repo/edd/review-results/review-bench. The record itself is written by whatever `labdrian` binary is first on PATH (lines 42, 51 and 63). A `labdrian` binary built before edd-rename writes to odd/review-results, so the driver finds no new file and reports 'no result recorded' (exit 4) without saying the binary is too old. Nothing in the script checks the binary's version or also looks in the legacy folder.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "tools/review-bench/run-ours.sh:35",
+          "tools/review-bench/run-ours.sh:62-74",
+          "engine/review/review.go:74-78"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "CHANGELOG.md:13",
+        "severity": "SUGGESTION",
+        "claim": "The entry says 'The flow is Evidence-Driven Development (edd-rename)' but never says what it was called before. 'edd-rename' is an internal work id. A reader of the changelog sees `odd/` paths and an `odd` alias without the former name they stand for, so it is hard to see why `odd/tasks/`, `odd/goals/` and `odd/reports/` keep the old name.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "CHANGELOG.md:13"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the bound diff (15 paths).",
+      "Ran the spec's U7 grep on the head tree: every remaining hit is a legacy constant, a line that names the legacy read, a legacy-tree test golden, or tools/review-bench history. None names odd/ as where results or receipts are written.",
+      "Checked the changed text against engine/review/review.go, engine/review/fsstore/union.go, engine/review/app/lenses.go, tools/actuals-record-validator/main.go:296 and engine/reviewreceipt/fsstore/store.go: accurate.",
+      "Checked the spec's U7 note: CLAUDE.md, product.md and skills.md name only odd/tasks/.",
+      "Checked skills/role-chain/references/rounds.md:17: two fix rounds at most, as the spec note says.",
+      "edd/review-results/edd-rename/7265c4e45191-1.json holds F1 as a WARNING, as the spec cites.",
+      "Not run: the approval sha256 was not recomputed; nothing was executed."
+    ]
+  }
+}
