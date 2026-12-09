@@ -1,0 +1,25 @@
+{
+  "kind": "sweep",
+  "base": "1089e2532c9a9814f08edecd8a5ad3b7669d0092",
+  "head": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+  "diff_sha256": "a4c9ff4f2954d7513864a6cf5e88d472cae46abf4f43fee23a0ef7da27eb20a6",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [],
+    "removed_names": []
+  },
+  "t2": [
+    {
+      "tool": "nilerr",
+      "module": "engine",
+      "new": [
+        "engine/reviewreceipt/fsstore/store.go: error is not nil but it returns nil"
+      ]
+    }
+  ],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}
