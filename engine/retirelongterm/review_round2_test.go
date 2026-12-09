@@ -50,25 +50,26 @@ func TestTwoProjectsWithTheSameSafeNameAndTheSameVaultHaveTheirOwnArchives(t *te
 
 	run(t, w, false)
 
-	files, err := filepath.Glob(filepath.Join(w.data, "archive", "longterm-mem", "vaults", "*.tar.gz"))
+	// Every file of the directory of the archives, so that a name set aside (which does not end in .tar.gz) is seen too.
+	files, err := filepath.Glob(filepath.Join(w.data, "archive", "longterm-mem", "vaults", "*"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(files) != 2 {
-		t.Fatalf("each project has an archive of its own, got %d: %v", len(files), files)
+		t.Fatalf("each project has an archive of its own and nothing was set aside, got %d files: %v", len(files), files)
 	}
 	for _, f := range files {
-		if strings.Contains(f, "unrecorded") {
-			t.Fatalf("an archive was set aside: %v", files)
+		if !strings.HasSuffix(f, ".tar.gz") {
+			t.Fatalf("a file that is not an archive: %v", files)
 		}
 	}
 }
 
 // F3: an entry that stays runs the file its command reaches, whatever the way the command spells the path.
 func TestAnEntryThatStaysKeepsTheBinaryItReachesThroughAnUncleanOrLinkedPath(t *testing.T) {
-	for name, command := range map[string]func(w world) string{
-		"a path with a ..": func(w world) string { return filepath.Join(w.data, "bin") + "/../bin/longterm-mem" },
-		"a link to the directory": func(w world) string {
+	for name, command := range map[string]func(t *testing.T, w world) string{
+		"a path with a ..": func(_ *testing.T, w world) string { return filepath.Join(w.data, "bin") + "/../bin/longterm-mem" },
+		"a link to the directory": func(t *testing.T, w world) string {
 			link := filepath.Join(w.home, "linked-bin")
 			if err := os.Symlink(filepath.Join(w.data, "bin"), link); err != nil {
 				t.Fatal(err)
@@ -78,7 +79,7 @@ func TestAnEntryThatStaysKeepsTheBinaryItReachesThroughAnUncleanOrLinkedPath(t *
 	} {
 		t.Run(name, func(t *testing.T) {
 			w := newWorld(t)
-			w.mcpConfig(`{"type": "stdio", "command": "` + command(w) + `", "args": ["mcp"], "env": {"X": "1"}}`)
+			w.mcpConfig(`{"type": "stdio", "command": "` + command(t, w) + `", "args": ["mcp"], "env": {"X": "1"}}`)
 
 			report := run(t, w, false)
 
@@ -92,20 +93,69 @@ func TestAnEntryThatStaysKeepsTheBinaryItReachesThroughAnUncleanOrLinkedPath(t *
 	}
 }
 
-// F4: the document says a key written twice stops the run; it did so only when the last one was ours.
-func TestAnEntryWrittenTwiceStopsTheRunWhicheverOneIsOurs(t *testing.T) {
-	w := newWorld(t)
-	owned := ownedEntry(filepath.Join(w.data, "bin", "longterm-mem"))
-	w.write(w.mcp, `{"mcpServers": {"longterm-mem": `+owned+`, "longterm-mem": {"type": "http", "url": "x"}}}`, 0o600)
-	before := w.read(w.mcp)
+// A command that is not an absolute path is looked up on a PATH or in a directory this run does not know: when it names
+// longterm-mem it may be our binary, and a build product that stays does less harm than one an entry still runs and is gone.
+func TestAnEntryThatStaysAndNamesLongtermMemByARelativePathKeepsTheBinary(t *testing.T) {
+	for _, command := range []string{"longterm-mem", "./bin/longterm-mem"} {
+		t.Run(command, func(t *testing.T) {
+			w := newWorld(t)
+			w.mcpConfig(`{"type": "stdio", "command": "` + command + `", "args": ["mcp"], "env": {"X": "1"}}`)
 
-	_, err := retirelongterm.Run(w.paths(), false)
+			report := run(t, w, false)
 
-	if err == nil || !strings.Contains(err.Error(), "twice") {
-		t.Fatalf("Run must say that the entry is written twice, got: %v", err)
+			if !w.exists(filepath.Join(w.data, "bin", "longterm-mem")) || report.BinaryRemoved {
+				t.Fatalf("the entry that stays runs %q, which may be this binary, so it must stay; report: %v", command, report.Lines)
+			}
+			if want := "which this run cannot resolve to a file"; !strings.Contains(strings.Join(report.Lines, "\n"), want) {
+				t.Fatalf("the report must say why the binary stays (%q): %v", want, report.Lines)
+			}
+		})
 	}
-	if w.read(w.mcp) != before {
-		t.Fatal("~/.claude.json changed")
+}
+
+// A command that is another program, by a relative or a missing path, keeps nothing and stops nothing.
+func TestAnEntryThatStaysAndRunsSomethingElseKeepsNoBinaryAndStopsNoRun(t *testing.T) {
+	for _, command := range []string{"node", "/opt/gone/server", "/usr"} {
+		t.Run(command, func(t *testing.T) {
+			w := newWorld(t)
+			w.mcpConfig(`{"type": "stdio", "command": "` + command + `", "args": ["mcp"], "env": {"X": "1"}}`)
+
+			report := run(t, w, false)
+
+			if report.MCPEntryKept == "" || !report.BinaryRemoved {
+				t.Fatalf("the entry stays, and the binary it does not run goes; report: %v", report.Lines)
+			}
+		})
+	}
+}
+
+// F4: the document says a key written twice stops the run; it did so only when the last one was ours.
+func TestAKeyWrittenTwiceStopsTheRunWhicheverOneIsOursOrWhetherAnyIs(t *testing.T) {
+	for name, document := range map[string]func(w world) string{
+		"the first longterm-mem is ours": func(w world) string {
+			return `{"mcpServers": {"longterm-mem": ` + ownedEntry(filepath.Join(w.data, "bin", "longterm-mem")) + `, "longterm-mem": {"type": "http", "url": "x"}}}`
+		},
+		"neither longterm-mem is ours": func(w world) string {
+			return `{"mcpServers": {"longterm-mem": {"type": "http", "url": "x"}, "longterm-mem": {"type": "http", "url": "y"}}}`
+		},
+		"mcpServers is written twice": func(w world) string {
+			return `{"mcpServers": {"other": {}}, "mcpServers": {"longterm-mem": ` + ownedEntry(filepath.Join(w.data, "bin", "longterm-mem")) + `}}`
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w := newWorld(t)
+			w.write(w.mcp, document(w), 0o600)
+			before := w.read(w.mcp)
+
+			_, err := retirelongterm.Run(w.paths(), false)
+
+			if err == nil || !strings.Contains(err.Error(), "twice") {
+				t.Fatalf("Run must say that a key is written twice, got: %v", err)
+			}
+			if w.read(w.mcp) != before {
+				t.Fatal("~/.claude.json changed")
+			}
+		})
 	}
 }
 

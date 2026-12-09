@@ -118,11 +118,12 @@ overlay retire-longterm-mem [--dry-run]
     any other entry of that name stays, with its reason, and a mcpServers that is not an object is said and left as it
     is), the entry being the one in the ~/.claude.json of the home directory, where longterm-mem registered it, whatever
     CLAUDE_CONFIG_DIR says; a mcpServers key, or a longterm-mem key inside it, written twice in ~/.claude.json stops the
-    run, and a ~/.claude.json that changed between its second read and its replacement is not written over (the
-    window that is left is the instant of the replacement itself, so close Claude Code first). It removes the SessionEnd hook command that runs sync-trigger from settings.json (a hook
+    run, and a ~/.claude.json that is not the same when it is read again just before its replacement is not written
+    over (a change in the instant between that read and the replacement is not seen, so close Claude Code first). It removes the SessionEnd hook command that runs sync-trigger from settings.json (a hook
     item that is not an object stays), each file copied first under ~/.trysm/archive/longterm-mem/backups/; and it
     removes the binary ~/.trysm/bin/longterm-mem, and the one of the former directory, but it keeps the file that the command
-    of an entry named longterm-mem which stays reaches, whatever way the command spells its path. Nothing is deleted but the binary, which is a build product: the only way back is the
+    of an entry named longterm-mem which stays reaches, whatever way it spells the path; a command named longterm-mem
+    that is not an absolute path keeps the binary too, and the report says so. Nothing is deleted but the binary, which is a build product: the only way back is the
     archive. --dry-run says each step it would take and changes nothing. A second run finds nothing to do and says so.
     Close Claude Code first: it rewrites ~/.claude.json while it runs. No other command runs it.
 

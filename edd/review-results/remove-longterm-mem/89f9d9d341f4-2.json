@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "7e96fdab76611790f224f1db11303527ae897445",
+    "head": "89f9d9d341f42169834c858e5531110a647d90ca",
+    "diff_sha256": "77bdf2a4e7a340a24a2b72ec85f225315964df05288fbbfab2571043dfdfacab",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/retirelongterm/export_test.go",
+      "engine/retirelongterm/retirelongterm.go",
+      "engine/retirelongterm/review_round2_test.go",
+      "engine/retirelongterm/review_round_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "7e96fdab76611790f224f1db11303527ae897445",
+      "head": "89f9d9d341f42169834c858e5531110a647d90ca",
+      "diff_sha256": "77bdf2a4e7a340a24a2b72ec85f225315964df05288fbbfab2571043dfdfacab"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/retirelongterm/export_test.go",
+        "engine/retirelongterm/retirelongterm.go",
+        "engine/retirelongterm/review_round2_test.go",
+        "engine/retirelongterm/review_round_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "docs/reference.md:121-122",
+        "claim": "The reference now names the wrong window. It says a ~/.claude.json 'that changed between its second read and its replacement is not written over'. The code compares the second read (again) with the first read (raw), then writes. So a change made between the first and second reads is caught. A change made between the second read and writeKeepingMode is written over. That second window is the gap the next clause calls 'the instant of the replacement itself', so the two clauses contradict each other. engine/cmd/retire_longterm_mem_test.go:144 pins the wrong sentence as required text, so the test keeps the error in place.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:568-576",
+          "docs/reference.md:121-122",
+          "engine/cmd/retire_longterm_mem_test.go:144"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "docs/reference.md:124-125",
+        "claim": "The reference promises to keep the file an entry that stays reaches 'whatever way the command spells its path'. keepTheBinaryItNames returns early for any command that is not absolute. Examples are a bare 'longterm-mem' resolved through PATH (e.g. with ~/.trysm/bin on PATH) or a relative './bin/longterm-mem'. For such an entry nothing is added to run.keep, so removeBinary deletes the binary the kept entry still runs, and the reference says it would not.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:590-593",
+          "docs/reference.md:124-125"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:593",
+        "claim": "run.keep used to hold only the two exact binary paths. It now holds the command of any entry that stays, as long as it is absolute. That includes paths that do not exist, directories, and links to unrelated programs. Whether the F3 fix works depends on removeBinary, which this diff does not change. The comment says removeBinary compares files, but if it still compares strings, the '..' and linked spellings are not kept. If removeBinary stats each keep entry and treats an error as fatal, an entry with a missing absolute command (e.g. /opt/gone/server) now stops a run that succeeded before. No test covers a nonexistent, directory, or link-to-file command, or the former-directory binary.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:583-593"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:317-318",
+        "claim": "archiveName now hashes the project together with the path, so every archive file name differs from the one the previous build computed. Suppose a run of the earlier build stopped halfway. Its archives, and any manifest entries that tie a project to an archive name, no longer match the name the new build computes for the same project. A stray archive under the old name is not looked up, so it is not set aside as unrecorded. The vault is archived again under the new name, and the old file is left orphaned. Whether the manifest lookup also misses depends on code not in the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:318"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:546-557",
+        "claim": "removeMember now runs before notOurs. Any error it returns therefore stops the whole run, even when the entry would have stayed and nothing would have been spliced. That covers more than duplicate keys. If the splicer works on raw keys while the lookup uses json.Unmarshal (which decodes escapes), a key written as \"longterm\\u002dmem\" is found as the entry but may not be found by the splice. Previously such an entry that was not ours was kept and the run went on. Now the run stops. removeMember is not in the diff, so the exact error set is unchecked.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:548-551",
+          "engine/retirelongterm/retirelongterm.go:552-557"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/review_round2_test.go:53-63",
+        "claim": "The check that no archive was set aside can never fail. Aside names have the form <file>.unrecorded-<n>, which does not end in .tar.gz, so the glob vaults/*.tar.gz never returns one, and strings.Contains(f, \"unrecorded\") is always false.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/review_round2_test.go:53",
+          "engine/retirelongterm/retirelongterm.go:276"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/review_round2_test.go:73-74",
+        "claim": "The 'a link to the directory' builder is called inside t.Run but closes over the outer t. If Symlink fails, it calls t.Fatal on the parent test from the subtest's goroutine, which the testing package does not support.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/review_round2_test.go:69-81"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/review_round2_test.go:95-110",
+        "claim": "The reference now says a duplicated mcpServers key also stops the run. Only a duplicated longterm-mem key with ours first is tested. Two other cases are untested: a duplicated mcpServers key, and duplicates where neither entry is ours, which the reordering now also stops.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/reference.md:120-121",
+          "engine/retirelongterm/retirelongterm.go:548-551"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:274-285",
+        "claim": "No test reaches the maxAside cap. In practice it is reachable only with 1000 existing <file>.unrecorded-<n> names. Lstat finding a free name and the later os.Rename are not atomic, and Rename replaces an existing target on Linux. The search therefore does not guarantee the name is still free when the rename runs.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:274-285",
+          "engine/retirelongterm/retirelongterm.go:245-246"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff; head-side line numbers were counted from the @@ headers.",
+      "Not seen or checked: removeBinary, removeMember, notOurs, the manifest lookup in archiveVault, or the test helpers (newWorld, run, ownedEntry, mcpConfig). No tests were run.",
+      "asideName now returns the Lstat error for ENOTDIR instead of looping. The F1 test exercises this.",
+      "The F9 split in the code (read error vs. changed content) is correct, and its test asserts the new message."
+    ]
+  }
+}

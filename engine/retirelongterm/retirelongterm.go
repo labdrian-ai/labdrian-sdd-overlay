@@ -95,8 +95,10 @@ type runner struct {
 	p      Paths
 	dryRun bool
 	r      Report
-	// keep are the binaries an MCP entry that stays still runs.
+	// keep are the files that the command of an MCP entry that stays reaches.
 	keep []string
+	// unresolved is the command of an entry that stays when it names longterm-mem by a path that is not absolute.
+	unresolved string
 }
 
 // Run is the migration. With dryRun it changes nothing and reports what it would do.
@@ -582,12 +584,20 @@ func (run *runner) removeMCPEntry() error {
 
 // keepTheBinaryItNames records the program the entry that stays runs, so that removeBinary does not remove that file: it
 // compares files, not spellings, so a command written with a .. or through a link is still the binary it reaches. A command
-// that is not an absolute path is looked up on a PATH this run does not know, and keeps nothing.
+// that is not an absolute path is looked up on a PATH, or in a directory, that this run does not know: when it names
+// longterm-mem it may be this product's binary, and it is kept (run.unresolved says so), because a build product that
+// stays does less harm than one that an entry still runs and is gone. Any other command keeps nothing.
 func (run *runner) keepTheBinaryItNames(entry json.RawMessage) {
 	var fields struct {
 		Command string `json:"command"`
 	}
-	if json.Unmarshal(entry, &fields) != nil || !filepath.IsAbs(fields.Command) {
+	if json.Unmarshal(entry, &fields) != nil || fields.Command == "" {
+		return
+	}
+	if !filepath.IsAbs(fields.Command) {
+		if filepath.Base(fields.Command) == binaryName && run.unresolved == "" {
+			run.unresolved = fields.Command
+		}
 		return
 	}
 	run.keep = append(run.keep, fields.Command)
@@ -864,6 +874,10 @@ func (run *runner) removeBinary() error {
 		}
 		path := filepath.Join(dir, "bin", binaryName)
 		if _, err := os.Lstat(path); err != nil {
+			continue
+		}
+		if run.unresolved != "" {
+			run.say("the binary %s stays: an entry of ~/.claude.json that stays runs %q, which this run cannot resolve to a file", path, run.unresolved)
 			continue
 		}
 		if info, err := os.Stat(path); err == nil {
