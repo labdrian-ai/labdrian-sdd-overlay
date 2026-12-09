@@ -13,7 +13,7 @@ import (
 // reads every file git tracks, hidden folders such as .github/ included, and fails on a line that
 // names the skill or the contract again, so nothing can still deploy, ship, inject or pin them.
 // Untracked files are not read, so a scratch file never fails it. History keeps the words: odd/,
-// openspec/, docs/architecture/, the works and pages of docs/playbook/, and the CHANGELOG describe
+// edd/ (the stored reviews and receipts, odd/ before edd-rename), openspec/, docs/architecture/, the works and pages of docs/playbook/, and the CHANGELOG describe
 // what was decided and shipped then.
 var retiredProceduralCandidates = "procedural-" + "candidate"
 
@@ -23,7 +23,7 @@ func guardedByTheProceduralCandidatesGuard(rel string) bool {
 	if rel == "CHANGELOG.md" {
 		return false
 	}
-	for _, history := range []string{"odd/", "openspec/", "docs/architecture/", "docs/playbook/"} {
+	for _, history := range []string{"odd/", "edd/", "openspec/", "docs/architecture/", "docs/playbook/"} {
 		if strings.HasPrefix(rel, history) {
 			return false
 		}
@@ -39,11 +39,13 @@ func TestTheProceduralCandidatesGuardReadsEveryTrackedFileOutsideTheHistory(t *t
 		"engine/cmd/usage.go":                               true,
 		"skills/memory-plan/SKILL.md":                       true,
 		"odd/review-results/procedural-memory/x.json":       false,
+		"edd/review-results/procedural-memory/x.json":       false,
+		"edd/review-receipts/consolidation-phase9/x.json":   false,
 		"openspec/specs/procedural-skill-drafting/spec.md":  false,
 		"docs/architecture/adr-c23-m10-skill-candidates.md": false,
 		"docs/playbook/works/procedural-memory/spec.md":     false,
-		"CHANGELOG.md":                                      false,
-		"docs/playbookish.md":                               true,
+		"CHANGELOG.md":        false,
+		"docs/playbookish.md": true,
 	} {
 		if got := guardedByTheProceduralCandidatesGuard(rel); got != want {
 			t.Errorf("guarded(%q) = %v, want %v", rel, got, want)
