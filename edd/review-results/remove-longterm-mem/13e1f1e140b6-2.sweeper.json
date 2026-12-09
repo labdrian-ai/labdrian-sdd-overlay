@@ -1,0 +1,560 @@
+{
+  "kind": "sweeper",
+  "base": "d815a10f265bf6266cbda11e71c56041b3a36085",
+  "head": "13e1f1e140b6b3985f120ef514ed266fe1b91bb5",
+  "diff_sha256": "d07e9858e8f861162a48ac01d79910e9f65bd961784105b5c494925914e4e0f5",
+  "sweep": "13e1f1e140b6-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/cmd/sync_trigger.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/sync_trigger_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/synctrigger_golden_helpers_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/synctrigger_golden_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/a-longterm-mem-that-cannot-run-is-reported.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/a-relative-cwd-is-made-absolute.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/an-unknown-event-is-a-usage-line-on-stderr.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/archive-runs-the-sync-in-the-project.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/no-cwd-is-a-usage-line-on-stderr.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/no-event-is-a-usage-line-on-stderr.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/no-home-and-no-state-directory-writes-nothing.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/no-longterm-mem-is-skipped.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/session-end-runs-the-sync-in-the-project.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-child-reports-a-usage-error.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-child-reports-a-vault-failure.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-child-reports-any-other-exit.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-child-reports-no-project.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-child-reports-no-vault.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-child-reports-store-unavailable.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-child-without-an-event-never-runs-the-sync.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/synctrigger-golden/the-state-directory-defaults-to-the-home.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/boundary_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/cwd_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/hardening_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/osproc/osproc.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/osproc/osproc_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/osproc/world_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/ports.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/synctrigger.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/synctrigger_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 path: engine/synctrigger/usage_pin_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit together with the sync-trigger verb (U5) and does not exist at head. The words that still name the removed package or verb are the code that keeps the way out for an install that holds the entry (engine/settings, engine/status, engine/retirelongterm), the docs that say so, and, to be handled by the unit named or kept as history: docs/architecture/hexagonal-target.md (architecture history, which keeps its text), tools/review-bench/corpus.json (benchmark history), longterm-mem/** (U7), openspec/specs/longterm-mem-sync-triggers and runtime-lifecycle (U9)."
+    },
+    {
+      "candidate": "T1 name: --bogus",
+      "disposition": "live",
+      "evidence": "Not a leftover: A test placeholder flag that many unrelated tests pass to prove a refusal. (engine/cmd/hook_golden_cases_test.go, engine/cmd/memory_test.go, engine/cmd/retire_longterm_mem_test.go and 12 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: --child",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: --flag",
+      "disposition": "live",
+      "evidence": "Not a leftover: A placeholder flag of engine/cmd/phase7_acceptance_test.go and engine/skills/approve_guard.go. (engine/cmd/phase7_acceptance_test.go, engine/skills/approve_guard.go). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: --project",
+      "disposition": "live",
+      "evidence": "Not a leftover: A flag of many other verbs (bin/lib/usage.sh, engine/cmd), not only of the sync trigger. (bin/lib/usage.sh, docs/architecture/adr-c23-m10-skill-candidates.md, docs/architecture/adr-c23-m2-project-identity.md and 526 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: --state",
+      "disposition": "live",
+      "evidence": "Not a leftover: Another flag in the issue-creation skill's procedure and its test. (engine/skills/issue_creation_artifact_test.go, plugins/trysm/skills/issue-creation/references/procedure.md, skills/issue-creation/references/procedure.md). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: --state-dir",
+      "disposition": "live",
+      "evidence": "Not a leftover: A flag that remains: it belongs to `engine runtime --component longterm-mem` and to `engine installed-targets`, which U6 removes; the sync-trigger usage line that carried it is gone from engine/cmd/usage.go. (bin/lib/locations.sh, docs/architecture/hexagonal-target.md, engine/cmd/doc.go and 28 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: Detach",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: Executable",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (engine/cmd/agentgen.go, engine/cmd/process_boundary_test.go, engine/plugingen/plugingen.go and 13 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: Options",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (archguard/archguard.go, archguard/pure_modules_test.go, docs/architecture/hexagonal-target.md and 51 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: Outcome",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (docs/architecture/hexagonal-target.md, engine/cmd/registry.go, engine/cmd/review.go and 61 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: Result",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (docs/architecture/role-design/per-role-reviewer.md, docs/playbook/works/peer-benchmark/report.md, docs/playbook/works/peer-benchmark/spec.md and 89 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: Run",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/scripts/publish-release.sh, agents/sweeper.md, agents/verifier.md and 687 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: RunChild",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: Runner",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/workflows/ci.yml, docs/architecture/hexagonal-target.md, engine/cmd/codegraph_prompt_hook.go and 41 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: String",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (archguard/archguard.go, archguard/rules.go, engine/agentgen/artifacts_test.go and 210 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: TestALogHoldsTheChildsLineOnlyOnceItIsComplete",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestALogOpenedBeforeARotationWritesItsLinesToTheRotatedFile",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestARotationThatCannotShiftAnOlderFileDropsNothing",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestAnAttemptKilledBeforeTheScriptWroteItsPidsIsRepeatedWithTwiceTheTime",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestAnAttemptWhoseRecordOfPidsIsPartialIsRepeated",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestBuildSyncTriggerSessionEndEntry_UsesPwdFallbackAndPosixGuard",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestInstall_UpgradesTwoFamiliesToThree_PreservesExisting",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestMerge_AddsSessionEndSyncTrigger_CoexistsWithForeign",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestRunChildKillsEverythingTheSyncStartedWhenItOutlivesItsTime",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestRunChild_ConcurrentTriggersRotateAFullLogOnce",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestRunReportsHowTheProgramEnded",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestRunSaysWhyAProgramCouldNotBeRun",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestRunSyncTriggerCore_NoArgs_ExitsZero",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestRunSyncTriggerCore_WithADepsThatGivesNeitherUsesTheMachinesOwn",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestRun_UnwritableLogDir_ErrorLog",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestTheTriggerStartsNoProgramAndReadsNoClockItself",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: TestUninstall_RemovesSessionEndSyncTrigger_LeavesForeign",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: Write",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/scripts/acceptance.sh, agents/builder.md, agents/reviewer.md and 168 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: absoluteCwd",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: appendLog",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: boundedBuffer",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: buildSyncTriggerSessionEndEntry",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: checkSessionEndHook",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: child",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (docs/architecture/hexagonal-target.md, docs/architecture/role-design/per-role-design-v3.md, docs/architecture/role-design/per-role-prototyper.md and 36 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: classify",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (engine/cmd/phase6_acceptance_test.go, engine/cmd/profile_golden_test.go, engine/cmd/roles_bound_test.go and 40 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: epoch",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: exampleChildArgv",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: fakeRunner",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (engine/cmd/procedural_presence_test.go, engine/cmd/session_availability_test.go, engine/review/claudeprint/claudeprint_test.go and 6 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: full",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (agents/sweeper.md, bin/lib/backups.sh, bin/lib/doctor.sh and 251 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: logField",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: logHoldsAChildLine",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: logPath",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (engine/cmd/phase6_acceptance_test.go, engine/cmd/phase7_acceptance_test.go, engine/cmd/state_stores_test.go and 5 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: maskPaths",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: memory",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/ISSUE_TEMPLATE/feature.yml, CLAUDE.md, bin/lib/engine_verbs.sh and 684 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: noRunner",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: now",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (bin/lib/deploy_state.sh, bin/lib/engine_binary.sh, bin/lib/release.sh and 338 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: openLog",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: options",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/ISSUE_TEMPLATE/feature.yml, archguard/archguard.go, bin/lib/discovery_tools.sh and 38 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: parent",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (agents/sweeper.md, agents/verifier.md, bin/lib/common.sh and 177 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: parseSyncTriggerArgs",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: pathsNest",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: report",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/scripts/acceptance.sh, .github/workflows/ci.yml, agents/Explore.md and 455 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: reportFailure",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: reportUsage",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: rotateLog",
+      "disposition": "live",
+      "evidence": "Not a leftover: Named only in the text of tools/review-bench/corpus.json, which describes past defects of engine/synctrigger/synctrigger.go as benchmark history; no code names it. (tools/review-bench/corpus.json). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: run",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/scripts/acceptance.sh, .github/scripts/publish-release.sh, .github/workflows/acceptance.yml and 971 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: runCall",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (tui/internal/ui/fakes_test.go). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: runSyncTrigger",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: runSyncTriggerCore",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: runner",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/workflows/ci.yml, .gitignore, bin/lib/tool_runners.sh and 93 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: script",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/scripts/acceptance.sh, .github/workflows/ci.yml, bin/lib/backups.sh and 203 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: sessionOf",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: stamp",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (engine/cmd/projection_hook_test.go, engine/skills/project_lock.go, engine/skills/project_lock_test.go and 16 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: stderr",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/workflows/ci.yml, bin/lib/manifest_routes.sh, bin/lib/release.sh and 997 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: step",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.github/scripts/acceptance.sh, .github/workflows/ci.yml, .github/workflows/release.yml and 205 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: stepClock",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (engine/workflow/lifecycle_snapshot_test.go, engine/workflow/lifecycle_test.go, engine/workflow/lifecycle_v3_test.go and 1 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: syncTriggerChildArgv",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: syncTriggerFamily",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: syncTriggerRunner",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: text",
+      "disposition": "live",
+      "evidence": "Not a leftover: A word or identifier that other files define and use for their own purposes (.gitattributes, LICENSES/Apache-2.0.txt, NOTICE and 625 more). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: waitDelay",
+      "disposition": "live",
+      "evidence": "Not a leftover: A field of longterm-mem/internal/vault/runner.go, in the module that U7 deletes; not the trigger's. (longterm-mem/internal/vault/runner.go). It is not a reference to what this commit deleted: the engine builds, vets and passes its tests at head, so no Go code names a definition that went."
+    },
+    {
+      "candidate": "T1 name: waitForFile",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: waitForLog",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    },
+    {
+      "candidate": "T1 name: withSyncTriggerFamily",
+      "disposition": "live",
+      "evidence": "Not a leftover: the name was defined or used only by files this commit deleted or rewrote. At head the only files that hold it are history: edd/ and odd/ (stored reviews), openspec/changes/archive/ (archived changes)."
+    }
+  ]
+}
