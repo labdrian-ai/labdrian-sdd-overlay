@@ -221,11 +221,13 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	// Inspect every Markdown document under the memory skill, not just its
 	// SKILL.md, so a newly nested reference is covered: each shared contract it
 	// cites exists, so no citation points at a retired one (procedural-memory U3).
+	walked := 0
 	err = filepath.WalkDir(filepath.Join(root, "skills", "memory-plan"), func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".md") {
+			walked++
 			data, err := os.ReadFile(path)
 			if err != nil {
 				return err
@@ -240,6 +242,9 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if walked == 0 {
+		t.Fatal("no Markdown document of skills/memory-plan was read")
 	}
 	type claim struct {
 		status capability.Status
