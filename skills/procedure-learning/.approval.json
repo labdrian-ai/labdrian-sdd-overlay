@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "procedure-learning",
-  "sha256": "1e3a47a6da9c8b3621343f06415da2bbf61933926659455750a5311b77757cbd",
-  "approved_at": "2026-12-09T12:35:00Z",
+  "sha256": "1b59312f73ce65e275b879f5631392004cd5570f1026309242b8f2eccfdcc38e",
+  "approved_at": "2026-12-09T12:37:39Z",
   "approver": "agent:claude"
 }

@@ -16,6 +16,11 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 	text := strings.Join(strings.Fields(readRepoFile(t, repoRoot, "skills/procedure-learning/SKILL.md")), " ")
 	for _, want := range []string{
 		"name: procedure-learning",
+		"description: \"Trigger: learn from the works, repeated failure recovery, before audit-learning.",
+		"its brief lists the paths of the pending works",
+		"and any line of `CLAUDE.md`, `.claude/rules/` or a skill that already covers it",
+		"the unit or section; the quote is the evidence",
+		"(no `Learned:` line in `spec.md`)",
 		"Find repetitions only inside `docs/playbook/works/`",
 		"read `CLAUDE.md`, `.claude/rules/` and the skills only to check whether a piece already covers a repetition",
 		"Adjusting that piece instead of a new one",
@@ -49,7 +54,7 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 	// The mark appears only where the skill refuses to write it or reads its absence: any other
 	// mention could be an instruction to write it.
 	rest := text
-	for _, allowed := range []string{"Never write `Learned:`", "no `Learned:` line"} {
+	for _, allowed := range []string{"Never write `Learned:`;", "(no `Learned:` line in `spec.md`)"} {
 		rest = strings.ReplaceAll(rest, allowed, "")
 	}
 	if strings.Contains(rest, "Learned:") {
