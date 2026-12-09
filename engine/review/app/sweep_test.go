@@ -440,19 +440,22 @@ func TestSweepT3IsTheStatusOfTheWorkingTreeWithoutTheRecordsWaitingForTheirCommi
 	s := newSweepRig(t)
 	s.git.status = []string{
 		" M a.txt",
-		"?? odd/review-results/own-rdd/abc123456789-1.json",
+		"?? edd/review-results/own-rdd/abc123456789-1.json",
+		"?? odd/review-results/own-rdd/abc123456789-2.json",
+		"?? edd/review-results-extra/x.json",
 		"?? odd/review-results-extra/x.json",
+		`?? "edd/review-results/caf\303\251/x.json"`,
 		`?? "odd/review-results/caf\303\251/x.json"`,
 		"?? b.txt",
 	}
 
 	got := s.mustSweep()
 
-	want := []string{" M a.txt", "?? odd/review-results-extra/x.json", "?? b.txt"}
+	want := []string{" M a.txt", "?? edd/review-results-extra/x.json", "?? odd/review-results-extra/x.json", "?? b.txt"}
 	if t3 := s.stored().Findings.T3; !reflect.DeepEqual(t3, want) {
 		t.Errorf("stored t3 = %q, want %q", t3, want)
 	}
-	if !reflect.DeepEqual(got.Candidates, []string{"T3:  M a.txt", "T3: ?? odd/review-results-extra/x.json", "T3: ?? b.txt"}) {
+	if !reflect.DeepEqual(got.Candidates, []string{"T3:  M a.txt", "T3: ?? edd/review-results-extra/x.json", "T3: ?? odd/review-results-extra/x.json", "T3: ?? b.txt"}) {
 		t.Errorf("Candidates = %q", got.Candidates)
 	}
 }

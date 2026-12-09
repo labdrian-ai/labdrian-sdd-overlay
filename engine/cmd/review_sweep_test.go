@@ -84,7 +84,7 @@ func TestReviewSweepStoresACleanSweepAndPrintsItsOutcomePathAndDigest(t *testing
 		t.Fatalf("the sweep is not stored at %s: %v", storedPath, err)
 	}
 	got := decodeSwept(t, stdout)
-	if got.Outcome != "clean" || got.Path != "odd/review-results/own-rdd/"+w.head[:12]+"-1.sweep.json" || got.SHA256 != sum(stored) || len(got.Candidates) != 0 {
+	if got.Outcome != "clean" || got.Path != "edd/review-results/own-rdd/"+w.head[:12]+"-1.sweep.json" || got.SHA256 != sum(stored) || len(got.Candidates) != 0 {
 		t.Errorf("stdout = %+v, want clean, the path of the record, its digest and no candidates", got)
 	}
 	if !strings.Contains(stderr, "review sweep: stored "+got.Path+" (sha256 "+got.SHA256+")") {
@@ -130,7 +130,7 @@ func TestReviewSweepRunsTheAnalyzersOnCopiesKeptUnderTheStateHome(t *testing.T) 
 	if got.Outcome != "fired" || len(got.Candidates) != 1 || !strings.HasPrefix(got.Candidates[0], "T2 shellcheck .: ") {
 		t.Errorf("stdout = %+v, want fired with one T2 candidate of shellcheck", got)
 	}
-	if !strings.HasPrefix(got.Path, "odd/review-results/own-rdd/"+head[:12]+"-1.sweep") {
+	if !strings.HasPrefix(got.Path, "edd/review-results/own-rdd/"+head[:12]+"-1.sweep") {
 		t.Errorf("path = %q, want the sweep of the head", got.Path)
 	}
 	headCopies, _ := filepath.Glob(filepath.Join(state, "trysm", "review-sweep", "*", "head", "bad.sh"))

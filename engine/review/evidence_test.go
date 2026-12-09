@@ -96,7 +96,7 @@ func TestEvidenceOfAKindIsTheOnePieceTheRecordCarries(t *testing.T) {
 }
 
 // The ref of the result is a path relative to the repository, and it is read as exactly one file of the results
-// directory: odd/review-results/<feature>/<head12>-<n>.json. Nothing else is a ref the engine reads, so no ref
+// directory: edd/review-results/<feature>/<head12>-<n>.json (or the legacy odd/, below). Nothing else is a ref the engine reads, so no ref
 // leaves the directory, goes through a link of a path it composed, or names a verdict, a temporary file or a
 // file of another kind. The refusal is by shape, before any file is looked at.
 func TestResultRefNamesOnlyAResultStoredInTheResultsDirectory(t *testing.T) {
@@ -151,6 +151,42 @@ func TestResultRefNamesOnlyAResultStoredInTheResultsDirectory(t *testing.T) {
 	_, _, err = review.ResultRef(roles.Evidence{Kind: review.EvidenceResult, Ref: "odd/review-results/own-rdd/notes.json"})
 	if !errors.Is(err, review.ErrInvalidResultName) {
 		t.Errorf("a name that is not <head12>-<n>.json: error = %v, want one that wraps ErrInvalidResultName too", err)
+	}
+}
+
+// A ref of a stored record may start with the folder the engine writes to (edd/review-results/) or with the legacy one
+// (odd/review-results/): it names a feature and a file, and the store finds the file in either folder (edd-rename-2).
+// The rest of the shape is the same under both, and a folder that is neither is refused.
+func TestStoredRefsAcceptEitherResultsFolder(t *testing.T) {
+	for _, folder := range []string{"edd/review-results", "odd/review-results"} {
+		t.Run(folder, func(t *testing.T) {
+			result := roles.Evidence{Kind: review.EvidenceResult, Ref: folder + "/own-rdd/222222222222-1.json", SHA256: storedSHA}
+			if feature, name, err := review.ResultRef(result); err != nil || feature != "own-rdd" || name != "222222222222-1.json" {
+				t.Errorf("ResultRef(%q) = %q, %q, %v; want own-rdd, 222222222222-1.json and no error", result.Ref, feature, name, err)
+			}
+			exemption := roles.Evidence{Kind: review.EvidenceExemption, Ref: folder + "/own-rdd/222222222222-1.exempt.json", SHA256: storedSHA}
+			if feature, name, err := review.ExemptionRef(exemption); err != nil || feature != "own-rdd" || name != "222222222222-1.exempt.json" {
+				t.Errorf("ExemptionRef(%q) = %q, %q, %v; want own-rdd, 222222222222-1.exempt.json and no error", exemption.Ref, feature, name, err)
+			}
+			verdict := roles.Evidence{Kind: review.EvidenceVerifier, Ref: folder + "/own-rdd/222222222222-1.verifier.json", SHA256: storedSHA}
+			if name, err := review.VerdictRef(verdict, "own-rdd", "222222222222-1.json"); err != nil || name != "222222222222-1.verifier.json" {
+				t.Errorf("VerdictRef(%q) = %q, %v; want 222222222222-1.verifier.json and no error", verdict.Ref, name, err)
+			}
+			// The shape under the folder is as strict as ever.
+			if _, _, err := review.ResultRef(roles.Evidence{Kind: review.EvidenceResult, Ref: folder + "/own-rdd/222222222222-1.verifier.json"}); !errors.Is(err, review.ErrEvidenceRef) {
+				t.Errorf("a verdict named as a result under %s: error = %v, want ErrEvidenceRef", folder, err)
+			}
+		})
+	}
+	for _, ref := range []string{"eddd/review-results/own-rdd/222222222222-1.json", "edd/review-receipts/own-rdd/222222222222-1.json", "docs/edd/review-results/own-rdd/222222222222-1.json"} {
+		if _, _, err := review.ResultRef(roles.Evidence{Kind: review.EvidenceResult, Ref: ref}); !errors.Is(err, review.ErrEvidenceRef) {
+			t.Errorf("ResultRef(%q) error = %v, want ErrEvidenceRef", ref, err)
+		}
+	}
+	// The error says what the engine writes.
+	_, _, err := review.ResultRef(roles.Evidence{Kind: review.EvidenceResult, Ref: "elsewhere/own-rdd/222222222222-1.json"})
+	if err == nil || !strings.Contains(err.Error(), "want edd/review-results/<feature>/<head12>-<n>.json") {
+		t.Errorf("error = %v, want the shape under edd/review-results", err)
 	}
 }
 

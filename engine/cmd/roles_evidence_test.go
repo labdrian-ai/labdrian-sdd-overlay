@@ -156,7 +156,7 @@ func rolesAt(t *testing.T, chain string) string {
 // being asked.
 func TestRolesAppendAsksTheEvidenceCheckBeforeItStoresTheRecord(t *testing.T) {
 	record := rolesHandoffJSON(1, "", "builder", "reviewer", "completed", "")
-	refusal := errors.New(`evidence review-result "odd/review-results/own-rdd/222222222222-1.json": differs from the stored file`)
+	refusal := errors.New(`evidence review-result "edd/review-results/own-rdd/222222222222-1.json": differs from the stored file`)
 	for _, tc := range []struct {
 		name       string
 		verdict    error

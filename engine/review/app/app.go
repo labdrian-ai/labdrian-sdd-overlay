@@ -213,15 +213,16 @@ var (
 
 // Features is what a working tree says of the features whose reviews it keeps, as the stop hook asks (own-rdd T6a, S6).
 type Features struct {
-	// Tracked says that the tree keeps features at all: odd/review-results is a directory in it. The
+	// Tracked says that the tree keeps features at all: edd/review-results or the legacy odd/review-results is a directory in it. The
 	// stop hook is installed for every repository of the machine and has nothing to say in one that is not.
 	Tracked bool
 	// Names are the features that have a results directory, sorted: every one of them holds reviews of the branch.
 	Names []string
 }
 
-// Results is the directory where the results of the reviews of a feature are stored, odd/review-results/
-// <feature>/, under the root of a working tree.
+// Results is the directory where the results of the reviews of a feature are stored, edd/review-results/
+// <feature>/, under the root of a working tree, and the legacy odd/review-results/<feature>/ that the adapter also
+// reads. The use cases know one directory: how the two are joined is the adapter's.
 type Results interface {
 	// Names lists the names in the directory of the feature, none when there is none. It refuses a path that
 	// leads outside the results directory.
@@ -240,7 +241,7 @@ type Results interface {
 	Lock(root, feature string) (unlock func(), err error)
 	// Features says whether the working tree under root keeps features and which of them have a results directory.
 	// It makes nothing, follows no link, and lists only the directories whose names are a feature
-	// (review.CheckFeature); a link or a file where odd or odd/review-results should be a directory gives an error.
+	// (review.CheckFeature); a link or a file where edd, edd/review-results, odd or odd/review-results should be a directory gives an error.
 	Features(root string) (Features, error)
 }
 

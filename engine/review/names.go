@@ -203,6 +203,12 @@ func ResultPath(feature, name string) string {
 	return path.Join(ResultsDir, feature, name)
 }
 
+// LegacyResultPath is ResultPath under LegacyResultsDir: the path a ref of a record stored before the folder was
+// renamed may carry. The engine writes no file there.
+func LegacyResultPath(feature, name string) string {
+	return path.Join(LegacyResultsDir, feature, name)
+}
+
 // maxNumberDigits bounds a launch number that NextNumber counts, so that a name a person or another tool
 // put in the directory cannot make the next number overflow: nine digits is a billion launches of one head.
 const maxNumberDigits = 9

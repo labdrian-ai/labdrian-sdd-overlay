@@ -716,7 +716,7 @@ func TestRepoThatIsNotTheRootOfARepositoryExitsSeven(t *testing.T) {
 	repo := storeResults(t, newRepo(t), "sample-change", []string{"default", "readability"}, []string{"default"})
 	cases := []struct{ name, dir string }{
 		{"a directory that holds no repository", t.TempDir()},
-		{"a subdirectory of the repository that holds the results", filepath.Join(repo, "odd")},
+		{"a subdirectory of the repository that holds the results", filepath.Join(repo, "edd")},
 	}
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
@@ -750,11 +750,44 @@ func TestRepoThatIsALinkedWorktreeRootIsAccepted(t *testing.T) {
 	}
 }
 
+// A repository installed before the rename keeps its results in the legacy odd/review-results/, and the count is the
+// rows of both folders (edd-rename-2): results moved there are counted as they were, and beside a new one in edd.
+func TestResultsInTheLegacyFolderAreCountedWithThoseOfEdd(t *testing.T) {
+	repo := storeResults(t, newRepo(t), "sample-change", []string{"default", "readability"})
+	if err := os.MkdirAll(filepath.Join(repo, "odd"), 0o755); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	if err := os.Rename(filepath.Join(repo, "edd", "review-results"), filepath.Join(repo, "odd", "review-results")); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+
+	code, output := validateRecordIn(t, lensRecord(2), repo)
+
+	if want := `review_lens_count: 2 equals the 2 rows recorded in 1 stored review results of "sample-change"`; code != exitOK || !strings.Contains(output, want) {
+		t.Errorf("legacy only: exit code = %d, output = %q; want %d and %q", code, output, exitOK, want)
+	}
+
+	if err := os.Rename(filepath.Join(repo, "odd", "review-results", "sample-change"), filepath.Join(t.TempDir(), "moved")); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	storeResults(t, repo, "sample-change", []string{"default"})
+	if err := os.Rename(filepath.Join(repo, "edd", "review-results", "sample-change"), filepath.Join(repo, "odd", "review-results", "sample-change")); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	storeResults(t, repo, "sample-change", []string{"default"}, []string{"default", "readability"})
+
+	code, output = validateRecordIn(t, lensRecord(3), repo)
+
+	if want := `review_lens_count: 3 equals the 3 rows recorded in 2 stored review results of "sample-change"`; code != exitOK || !strings.Contains(output, want) {
+		t.Errorf("both folders: exit code = %d, output = %q; want %d and %q", code, output, exitOK, want)
+	}
+}
+
 // A file named like a stored result that is not one cannot be counted, and the count is refused whether the record
 // claims a number or omits it: the check runs either way.
 func TestStoredResultThatIsNotAResultExitsSevenNamingTheFile(t *testing.T) {
 	repo := storeResults(t, newRepo(t), "sample-change", []string{"default"})
-	broken := filepath.Join(repo, "odd", "review-results", "sample-change", "aaaaaaaaaaaa-1.json")
+	broken := filepath.Join(repo, "edd", "review-results", "sample-change", "aaaaaaaaaaaa-1.json")
 	if err := os.WriteFile(broken, []byte(`{"version": 1}`), 0o644); err != nil {
 		t.Fatalf("write: %v", err)
 	}
@@ -765,7 +798,7 @@ func TestStoredResultThatIsNotAResultExitsSevenNamingTheFile(t *testing.T) {
 			if code != exitUnreadableResults {
 				t.Fatalf("exit code = %d, want %d; output=%q", code, exitUnreadableResults, output)
 			}
-			if want := "odd/review-results/sample-change/aaaaaaaaaaaa-1.json"; !strings.Contains(output, want) {
+			if want := "edd/review-results/sample-change/aaaaaaaaaaaa-1.json"; !strings.Contains(output, want) {
 				t.Errorf("output %q does not name the file %q that is not a stored result", output, want)
 			}
 		})

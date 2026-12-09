@@ -84,7 +84,7 @@ func (w *reviewWorld) worktree(head string) string {
 }
 
 func (w *reviewWorld) results(feature string) string {
-	return filepath.Join(w.root, "odd", "review-results", feature)
+	return filepath.Join(w.root, "edd", "review-results", feature)
 }
 
 // run runs `review <args>` in-process, with the working directory and the environment of the world, and
@@ -474,7 +474,7 @@ func TestRecordStoresTheReplyUnderTheNextFreeNumberAndPrintsTheSkeletonOfTheReco
 	if err := json.Unmarshal([]byte(stdout), &skeleton); err != nil {
 		t.Fatalf("stdout is not the skeleton of a RoleHandoff: %v\n%s", err, stdout)
 	}
-	ref := "odd/review-results/own-rdd/" + short + "-1.json"
+	ref := "edd/review-results/own-rdd/" + short + "-1.json"
 	if skeleton.Version != 1 || skeleton.FromRole != roles.RoleReviewer || skeleton.PayloadKind != "review-report" ||
 		skeleton.PayloadSHA256 != sum(stored) || skeleton.Status != roles.StatusCompleted {
 		t.Errorf("skeleton = %+v, want version 1, from the reviewer, a review-report with the digest of the stored file, completed", skeleton)
@@ -549,7 +549,7 @@ func TestRecordReadsTheRepositoryFromCwdAndARelativeResultFromTheWorkingDirector
 	if got, want := listNames(t, w.results("own-rdd")), []string{w.head[:12] + "-1.json"}; strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Errorf("the repository --cwd names holds %q, want %q", got, want)
 	}
-	if _, err := os.Stat(filepath.Join(w.parent, "odd")); err == nil {
+	if _, err := os.Stat(filepath.Join(w.parent, "edd")); err == nil {
 		t.Error("the results were stored in the working directory, not in the repository --cwd names")
 	}
 
@@ -630,7 +630,7 @@ func TestRecordRefusesAReplyThatDoesNotHoldAndWritesNothing(t *testing.T) {
 			if want := "error: review record: the reply is refused and nothing was stored: "; !strings.HasPrefix(stderr, want) || !strings.Contains(stderr, tc.want) {
 				t.Errorf("stderr = %q, want it to begin %q and name %q", stderr, want, tc.want)
 			}
-			if _, err := os.Stat(filepath.Join(w.root, "odd")); err == nil {
+			if _, err := os.Stat(filepath.Join(w.root, "edd")); err == nil {
 				t.Error("a refused reply made the results directory")
 			}
 		})
@@ -657,7 +657,7 @@ func TestRecordLeavesTheStoredResultsAsTheyAreWhenAReplyIsRefused(t *testing.T) 
 }
 
 // The feature is one safe segment of a path and nothing else: whatever else a command line gives cannot
-// lead outside odd/review-results/.
+// lead outside edd/review-results/.
 func TestRecordRefusesAFeatureThatIsNotOneSafePathSegment(t *testing.T) {
 	w := newReviewWorld(t)
 	b := w.bind()
@@ -671,7 +671,7 @@ func TestRecordRefusesAFeatureThatIsNotOneSafePathSegment(t *testing.T) {
 			if stdout != "" || !equalInts(exits, []int{1}) || !strings.Contains(stderr, "not a single safe path segment") {
 				t.Errorf("stdout = %q, exits = %v, stderr = %q; want nothing, [1] and a feature refused as unsafe", stdout, exits, stderr)
 			}
-			if _, err := os.Stat(filepath.Join(w.root, "odd")); err == nil {
+			if _, err := os.Stat(filepath.Join(w.root, "edd")); err == nil {
 				t.Error("a feature that was refused made the results directory")
 			}
 			if after := listNames(t, w.parent); strings.Join(after, ",") != strings.Join(before, ",") {
@@ -688,9 +688,12 @@ func TestRecordWritesNothingThroughASymbolicLink(t *testing.T) {
 		link string // the path inside the repository that becomes a link
 		make string // the directory that must exist before the link is made
 	}{
-		{"odd", "odd", ""},
-		{"the results directory", "odd/review-results", "odd"},
-		{"the directory of the feature", "odd/review-results/own-rdd", "odd/review-results"},
+		{"edd", "edd", ""},
+		{"the results directory", "edd/review-results", "edd"},
+		{"the directory of the feature", "edd/review-results/own-rdd", "edd/review-results"},
+		{"the legacy odd", "odd", ""},
+		{"the legacy results directory", "odd/review-results", "odd"},
+		{"the legacy directory of the feature", "odd/review-results/own-rdd", "odd/review-results"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newReviewWorld(t)
@@ -749,7 +752,7 @@ func TestRecordFailsWithExit1WhenTheRepositoryOrTheReplyCannotBeRead(t *testing.
 			if stdout != "" || !equalInts(exits, []int{1}) || !strings.Contains(stderr, tc.want) {
 				t.Errorf("stdout = %q, exits = %v, stderr = %q; want nothing, [1] and %q", stdout, exits, stderr, tc.want)
 			}
-			if _, err := os.Stat(filepath.Join(w.root, "odd")); err == nil {
+			if _, err := os.Stat(filepath.Join(w.root, "edd")); err == nil {
 				t.Error("a record that failed made the results directory")
 			}
 		})
@@ -768,7 +771,7 @@ func TestRecordFailsWithExit1AndSaysWhereTheResultIsWhenTheHandoffCannotBeWritte
 
 	w.runOn(p, "record", "--feature", "own-rdd", "--base", w.base, "--head", w.head, "--rows", "default")
 
-	ref := "odd/review-results/own-rdd/" + w.head[:12] + "-1.json"
+	ref := "edd/review-results/own-rdd/" + w.head[:12] + "-1.json"
 	want := "error: review record: the result is stored at " + ref + ", but the handoff could not be written: write to stdout: broken pipe\n"
 	if !equalInts(p.exits, []int{1}) || !strings.HasSuffix(p.err.String(), want) || p.out.Len() != 0 {
 		t.Errorf("exits = %v, stderr = %q, stdout = %q; want [1], an error that ends with %q, and nothing on stdout", p.exits, p.err.String(), p.out.String(), want)
@@ -818,7 +821,7 @@ func TestRecordWaitsOnTheClockOfTheMachineBetweenTriesForANumber(t *testing.T) {
 
 	recorded, err := service.Record(w.root, "own-rdd", w.base, w.head, "default", []byte(reply(t, b, nil)))
 
-	if want := "odd/review-results/own-rdd/" + w.head[:12] + "-4.json"; err != nil || recorded.Path != want {
+	if want := "edd/review-results/own-rdd/" + w.head[:12] + "-4.json"; err != nil || recorded.Path != want {
 		t.Fatalf("Record() = %q, %v; want the result stored under the fourth number, %q", recorded.Path, err, want)
 	}
 	if len(results.waits) != 3 {
@@ -840,7 +843,7 @@ func TestUsageDocumentsTheReviewVerbs(t *testing.T) {
 		"engine review bind --base <rev> --head <rev> [--cwd <repo>]",
 		"engine review record --feature <name> --base <rev> --head <rev> --rows <id,id> [--result <file>|-] [--cwd <repo>]",
 		"diff_sha256", "over_limit", "-worktrees/review-<head12>",
-		"odd/review-results/<feature>/<head12>-<n>.json", "never over an existing file",
+		"edd/review-results/<feature>/<head12>-<n>.json", "never over an existing file",
 		"exit 0 stored, 2 reply refused", "--rows is required", "roles/reviewer/rows.json",
 		"exit 0 bound, 1 usage error, refusal or a binding that could not be written",
 		fmt.Sprintf("A diff over %d bytes is bound all the same", review.DiffLimitBytes),
@@ -883,7 +886,7 @@ func TestReviewVerbsOfTheBuiltProgramBindStoreAndHandOffARecordTheChainAccepts(t
 	ok := reply(t, b, nil)
 
 	out, errText, code = run(ok, "review", "record", "--feature", "own-rdd", "--base", "HEAD~1", "--head", "HEAD", "--rows", "default")
-	if code != 0 || !strings.Contains(errText, "odd/review-results/own-rdd/"+w.head[:12]+"-1.json") {
+	if code != 0 || !strings.Contains(errText, "edd/review-results/own-rdd/"+w.head[:12]+"-1.json") {
 		t.Fatalf("review record: exit %d, stderr %q; want 0 and the stored path named", code, errText)
 	}
 	var skeleton roles.RoleHandoff
@@ -965,7 +968,7 @@ func TestRecordSaysAStoredResultWasNotFlushedAndStillHandsTheSkeleton(t *testing
 	var stdout, stderr bytes.Buffer
 	code := -1
 	p := process{stdout: &stdout, stderr: &stderr, exit: func(c int) { code = c }}
-	recorded := reviewapp.Recorded{Path: "odd/review-results/own-rdd/222222222222-1.json", SHA256: "abc",
+	recorded := reviewapp.Recorded{Path: "edd/review-results/own-rdd/222222222222-1.json", SHA256: "abc",
 		NotFlushed: fmt.Errorf("%w: sync: input/output error", reviewapp.ErrNotFlushed)}
 
 	reportRecorded(p, recorded)
@@ -1061,7 +1064,7 @@ func TestVerifyStoresTheVerdictBesideTheResultAndPrintsTheDecisionAndTheSkeleton
 	if err := json.Unmarshal([]byte(stdout), &skeleton); err != nil {
 		t.Fatalf("stdout is not the skeleton of a RoleHandoff: %v\n%s", err, stdout)
 	}
-	dir := "odd/review-results/own-rdd/"
+	dir := "edd/review-results/own-rdd/"
 	wantEvidence := []roles.Evidence{
 		{Kind: "review-diff", Ref: w.base + ".." + w.head, SHA256: b.DiffSHA256},
 		{Kind: "review-result", Ref: dir + stored, SHA256: sum(result)},
@@ -1107,7 +1110,7 @@ func TestVerifyReportsTheDecisionAndNamesWhatTheParentFills(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			code := -1
 			p := process{stdout: &stdout, stderr: &stderr, exit: func(c int) { code = c }}
-			tc.v.Path, tc.v.SHA256 = "odd/review-results/own-rdd/222222222222-1.verifier.json", "abc"
+			tc.v.Path, tc.v.SHA256 = "edd/review-results/own-rdd/222222222222-1.verifier.json", "abc"
 
 			reportVerified(p, tc.v)
 

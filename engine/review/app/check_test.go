@@ -91,7 +91,7 @@ func TestCheckAnswersEveryResultOfTheHeadInTheOrderOfTheirLaunches(t *testing.T)
 	for _, r := range got.Results {
 		names = append(names, r.Result)
 	}
-	want := []string{"odd/review-results/own-rdd/222222222222-2.json", "odd/review-results/own-rdd/222222222222-10.json"}
+	want := []string{"edd/review-results/own-rdd/222222222222-2.json", "edd/review-results/own-rdd/222222222222-10.json"}
 	if err != nil || !reflect.DeepEqual(names, want) {
 		t.Errorf("Check() = results %q, %v; want %q and no error", names, err, want)
 	}
@@ -185,7 +185,7 @@ func TestCheckRefusesTheHeadAndStoresNothingWhenNoStoredResultClearsIt(t *testin
 		}, nil, []string{wantFirstPath, "resolve base"}},
 		{"the store cannot list the results of the feature", func(t *testing.T, _ *fakeGit, store *fakeResults) {
 			store.fail["Names"] = boom
-		}, []error{boom}, []string{"list odd/review-results/own-rdd"}},
+		}, []error{boom}, []string{"list edd/review-results/own-rdd"}},
 		{"the store cannot read the result", func(t *testing.T, _ *fakeGit, store *fakeResults) {
 			reviewed(t, store, baseSHA, headSHA, 1)
 			store.fail["Read 222222222222-1.json"] = boom

@@ -50,7 +50,7 @@ func TestRecordRoleSweeperStoresTheReportAndPrintsThePathAndTheDigest(t *testing
 	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
 		t.Fatalf("stdout is not JSON: %v\n%s", err, stdout)
 	}
-	path := "odd/review-results/own-rdd/" + short + "-2.sweeper.json"
+	path := "edd/review-results/own-rdd/" + short + "-2.sweeper.json"
 	if got.Path != path || got.SHA256 != sum(stored) || strings.Contains(stdout, "payload_kind") {
 		t.Errorf("stdout = %s, want only the path %s and the digest of the stored file, and no role-handoff skeleton", stdout, path)
 	}

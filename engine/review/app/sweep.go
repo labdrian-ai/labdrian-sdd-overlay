@@ -51,7 +51,7 @@ type Swept struct {
 //     over the changed .sh files, each on a copy of the base and on a copy of the head; a finding is new when its
 //     normalized line occurs more times at the head (review.NewFindings). A check that cannot run is an error wrapping
 //     ErrToolDidNotRun, and nothing is stored (S1);
-//   - T3: the lines of git status of the working tree as it is, but for the records waiting under odd/review-results/;
+//   - T3: the lines of git status of the working tree as it is, but for the records waiting under edd/review-results/ or the legacy odd/review-results/;
 //   - T4: the changed paths ending .orig or .bak that the commit does not delete (review.Leftovers), and the test
 //     fixtures of the packages the commit changes that no .go file of their package names at the head and did at the
 //     base (review.OrphanedFixtures).
@@ -425,8 +425,8 @@ func (s Service) fillCopy(repo Repository, side, commit string) (string, error) 
 }
 
 // sweepT3 is the third check: what git says of the working tree when the sweep runs, but for the untracked or changed
-// records under odd/review-results/, which wait for the commit that holds them (L41, D6). It is a property of the tree at
-// that moment and is stored as it was seen.
+// records under edd/review-results/ and the legacy odd/review-results/, which wait for the commit that holds them (L41,
+// D6). It is a property of the tree at that moment and is stored as it was seen.
 func (s Service) sweepT3(repo Repository) ([]string, error) {
 	lines, err := s.git.Status(repo)
 	if err != nil {
@@ -435,10 +435,15 @@ func (s Service) sweepT3(repo Repository) ([]string, error) {
 	var kept []string
 	for _, line := range lines {
 		// `XY path`: git quotes a path with unusual characters, and the quote is not part of the directory.
-		if len(line) > 3 && strings.HasPrefix(strings.TrimPrefix(line[3:], `"`), review.ResultsDir+"/") {
+		if len(line) > 3 && waitsForItsCommit(strings.TrimPrefix(line[3:], `"`)) {
 			continue
 		}
 		kept = append(kept, line)
 	}
 	return kept, nil
+}
+
+// waitsForItsCommit says whether path, as git status names it, is under either results folder.
+func waitsForItsCommit(path string) bool {
+	return strings.HasPrefix(path, review.ResultsDir+"/") || strings.HasPrefix(path, review.LegacyResultsDir+"/")
 }

@@ -100,7 +100,7 @@ func TestCheckExemptionRefusesABindingThatNamesNoCandidateBeforeTheRiskAndTheRep
 }
 
 func exemptionOf(n int) review.Exempted {
-	return review.Exempted{Exemption: fmt.Sprintf("odd/review-results/own-rdd/222222222222-%d.exempt.json", n)}
+	return review.Exempted{Exemption: fmt.Sprintf("edd/review-results/own-rdd/222222222222-%d.exempt.json", n)}
 }
 
 // A head is cleared by what is stored for it. With no result, an exemption clears it, one is enough. With a
@@ -110,7 +110,7 @@ func exemptionOf(n int) review.Exempted {
 // not reviewed.
 func TestClearedClearsAHeadByItsResultsOrByAnExemptionAndAResultThatBlocksWins(t *testing.T) {
 	clear1 := resultOf(1, "", reviewverdict.Decision{Outcome: reviewverdict.Clear})
-	blocks3 := resultOf(3, "odd/review-results/own-rdd/222222222222-3.verifier.json", reviewverdict.Decision{Outcome: reviewverdict.Blocks, Blocking: []string{"F1", "F2"}})
+	blocks3 := resultOf(3, "edd/review-results/own-rdd/222222222222-3.verifier.json", reviewverdict.Decision{Outcome: reviewverdict.Blocks, Blocking: []string{"F1", "F2"}})
 	unchecked4 := resultOf(4, "", reviewverdict.Decision{Outcome: reviewverdict.Unverified, Unverified: []string{"F3"}})
 	undecided5 := resultOf(5, "", reviewverdict.Decision{})
 

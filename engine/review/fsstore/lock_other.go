@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/app"
 )
 
@@ -19,7 +18,7 @@ func (s Store) Lock(root, feature string) (func(), error) {
 	case err != nil:
 		return nil, err
 	case !found:
-		return nil, fmt.Errorf("%w: %s", app.ErrNotFound, filepath.Join(root, review.ResultsDir, feature))
+		return nil, fmt.Errorf("%w: %s", app.ErrNotFound, filepath.Join(root, s.folder(), feature))
 	}
 	return func() {}, nil
 }

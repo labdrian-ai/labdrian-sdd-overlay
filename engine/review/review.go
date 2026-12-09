@@ -13,7 +13,7 @@
 //
 // Names, all of them pure functions of a Candidate:
 //
-//   - the stored result of a launch is odd/review-results/<feature>/<head12>-<n>.json, where <head12>
+//   - the stored result of a launch is edd/review-results/<feature>/<head12>-<n>.json, where <head12>
 //     is the first 12 characters of the head and <n> counts the launches stored for that head, from 1;
 //   - the detached worktree a reviewer reads is <repo-parent>/<repo-name>-worktrees/review-<head12>, beside
 //     the main checkout of the repository and never inside it;
@@ -71,7 +71,11 @@ import (
 const (
 	// ResultsDir is where the results are stored, relative to the root of the working tree of the
 	// repository, in a directory per feature.
-	ResultsDir = "odd/review-results"
+	ResultsDir = "edd/review-results"
+
+	// LegacyResultsDir is where the results of a repository were stored before ResultsDir. The engine writes
+	// nothing there and still reads it (edd-rename-2).
+	LegacyResultsDir = "odd/review-results"
 
 	// DiffLimitBytes is the size above which a diff is not sent to one reviewer whole: the planning rule
 	// of skills/role-chain/SKILL.md is "up to 150 KB, else one launch per commit". It is 150,000 bytes,

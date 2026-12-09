@@ -36,7 +36,7 @@ func TestCheckClearsTheHeadOfAStoredExemptionAndPrintsTheFileItUsed(t *testing.T
   "results": [],
   "exemptions": [
     {
-      "exemption": "odd/review-results/own-rdd/%s-1.exempt.json",
+      "exemption": "edd/review-results/own-rdd/%s-1.exempt.json",
       "base": %q,
       "diff_sha256": %q
     }
@@ -126,19 +126,19 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndAHeadThatWasNeverExempted(t 
 			w.exempt(verifierReport, "none")
 			edit(w, `"risk": "none"`, `"risk": "2"`)
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"odd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "never exempt from review", "2 (security)"}
+			return []string{"edd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "never exempt from review", "2 (security)"}
 		}},
 		{"the report was edited so that a check failed", func(w *reviewWorld) {
 			w.exempt(verifierReport, "none")
 			edit(w, `"result": "pass"`, `"result": "fail"`)
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"odd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "the report is not clear", "is fail"}
+			return []string{"edd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "the report is not clear", "is fail"}
 		}},
 		{"the diff is not the one the exemption was made on", func(w *reviewWorld) {
 			w.exempt(verifierReport, "none")
 			edit(w, w.bind().DiffSHA256, zeros)
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"odd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "the stored binding differs from the candidate git gives", "diff_sha256 is " + zeros}
+			return []string{"edd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "the stored binding differs from the candidate git gives", "diff_sha256 is " + zeros}
 		}},
 		{"the stored file is no longer an exemption", func(w *reviewWorld) {
 			w.exempt(verifierReport, "none")
@@ -147,7 +147,7 @@ func TestCheckRefusesAnExemptionThatNoLongerHoldsAndAHeadThatWasNeverExempted(t 
 				w.t.Fatal(err)
 			}
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"odd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "invalid stored file"}
+			return []string{"edd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json", "invalid stored file"}
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -264,7 +264,7 @@ func TestReviewExemptOfTheBuiltProgramClearsAnExemptedHeadAndRefusesAnEditedOne(
 		t.Fatalf("check of an exempted head: exit %d, stderr %q, stdout %q (%v); want 0, nothing on stderr and a JSON object", code, errText, out, err)
 	}
 	if cleared.Head != w.head || cleared.Outcome != "clear" || cleared.Results == nil || len(cleared.Results) != 0 || len(cleared.Exemptions) != 1 ||
-		cleared.Exemptions[0].Exemption != "odd/review-results/own-rdd/"+w.head[:12]+"-1.exempt.json" || cleared.Exemptions[0].Base != w.base {
+		cleared.Exemptions[0].Exemption != "edd/review-results/own-rdd/"+w.head[:12]+"-1.exempt.json" || cleared.Exemptions[0].Base != w.base {
 		t.Errorf("check = %+v, want the head %s cleared by exemption 1 of the base %s and no result", cleared, w.head, w.base)
 	}
 
