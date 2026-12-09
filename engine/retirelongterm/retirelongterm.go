@@ -237,7 +237,10 @@ func (run *runner) archiveVault(project, path string) error {
 		// A file of the name of this archive that the manifest does not record is what a run that stopped between the link
 		// of the archive and the write of the manifest leaves. Nothing says what it holds, so it is kept under another
 		// name, never read as the archive and never written over, and the vault is archived again.
-		aside := asideName(final)
+		aside, err := asideName(final)
+		if err != nil {
+			return fmt.Errorf("retirelongterm: %w", err)
+		}
 		run.did("set aside %s, which the manifest has no entry for, as %s", "set aside %s, which the manifest has no entry for, as %s", final, aside)
 		if !run.dryRun {
 			if err := os.Rename(final, aside); err != nil {
@@ -262,14 +265,24 @@ func (run *runner) archiveVault(project, path string) error {
 	return run.writeManifest(current)
 }
 
-// asideName is the first name of the form <file>.unrecorded-<n> that nothing has.
-func asideName(file string) string {
-	for n := 1; ; n++ {
+// maxAside is how many names asideName tries: a directory holding that many files set aside from one archive is
+// not one this run can make sense of.
+const maxAside = 1000
+
+// asideName is the first name of the form <file>.unrecorded-<n> that nothing has. A name it cannot try, for a reason
+// other than there being nothing there, stops it with that reason.
+func asideName(file string) (string, error) {
+	for n := 1; n <= maxAside; n++ {
 		name := fmt.Sprintf("%s.unrecorded-%d", file, n)
-		if _, err := os.Lstat(name); errors.Is(err, fs.ErrNotExist) {
-			return name
+		_, err := os.Lstat(name)
+		if errors.Is(err, fs.ErrNotExist) {
+			return name, nil
+		}
+		if err != nil {
+			return "", fmt.Errorf("look for a name to set %s aside: %w", file, err)
 		}
 	}
+	return "", fmt.Errorf("%s has %d files set aside already; move them away and run this again", file, maxAside)
 }
 
 // resolveExisting is path with the links of the part of it that exists followed: the directory the archive will be
@@ -301,7 +314,8 @@ func archiveName(project, path string) string {
 	if safe == "" {
 		safe = "vault"
 	}
-	sum := sha256.Sum256([]byte(path))
+	// Two projects can read the same once made safe and name the same vault: the project is in the hash, so each has its own file.
+	sum := sha256.Sum256([]byte(project + "\x00" + path))
 	return safe + "-" + hex.EncodeToString(sum[:4]) + ".tar.gz"
 }
 
@@ -529,16 +543,17 @@ func (run *runner) removeMCPEntry() error {
 	if !ok {
 		return nil
 	}
+	// The splice is made before anything is said or written, so that a dry run takes the decision a real run takes, and
+	// before the entry is judged, so that a key written twice stops the run whichever of the two is ours.
+	edited, err := removeMember(raw, "mcpServers", mcpServerName)
+	if err != nil {
+		return fmt.Errorf("retirelongterm: %s: %w", path, err)
+	}
 	if reason := run.notOurs(entry); reason != "" {
 		run.r.MCPEntryKept = reason
 		run.say("the %s entry of %s stays: %s", mcpServerName, path, reason)
 		run.keepTheBinaryItNames(entry)
 		return nil
-	}
-	// The splice is made before anything is said or written, so that a dry run takes the decision a real run takes.
-	edited, err := removeMember(raw, "mcpServers", mcpServerName)
-	if err != nil {
-		return fmt.Errorf("retirelongterm: %s: %w", path, err)
 	}
 	run.did("removed the %s entry of %s", "remove the %s entry of %s", mcpServerName, path)
 	run.r.MCPEntryRemoved = true
@@ -551,7 +566,11 @@ func (run *runner) removeMCPEntry() error {
 	// Claude Code rewrites this file while it runs. A change made since the read above is not written over: the
 	// file is read again, and a run that finds it different stops, with the binary the entry names still there.
 	beforeClaudeJSONWrite()
-	if again, err := os.ReadFile(path); err != nil || !bytes.Equal(again, raw) {
+	again, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("retirelongterm: %s could not be read again before it was written, and was not written over: %w; close Claude Code and run this again", path, err)
+	}
+	if !bytes.Equal(again, raw) {
 		return fmt.Errorf("retirelongterm: %s changed while this run was editing it, and was not written over; close Claude Code and run it again", path)
 	}
 	if err := writeKeepingMode(path, edited); err != nil {
@@ -561,19 +580,17 @@ func (run *runner) removeMCPEntry() error {
 	return nil
 }
 
-// keepTheBinaryItNames records that the entry that stays runs this product's binary, so that the binary stays too.
+// keepTheBinaryItNames records the program the entry that stays runs, so that removeBinary does not remove that file: it
+// compares files, not spellings, so a command written with a .. or through a link is still the binary it reaches. A command
+// that is not an absolute path is looked up on a PATH this run does not know, and keeps nothing.
 func (run *runner) keepTheBinaryItNames(entry json.RawMessage) {
 	var fields struct {
 		Command string `json:"command"`
 	}
-	if json.Unmarshal(entry, &fields) != nil || fields.Command == "" {
+	if json.Unmarshal(entry, &fields) != nil || !filepath.IsAbs(fields.Command) {
 		return
 	}
-	for _, dir := range []string{run.p.DataDir, run.p.FormerDataDir} {
-		if path := filepath.Join(dir, "bin", binaryName); dir != "" && fields.Command == path {
-			run.keep = append(run.keep, path)
-		}
-	}
+	run.keep = append(run.keep, fields.Command)
 }
 
 // notOurs says why an entry is not the one this product registered, or is empty when it is: exactly

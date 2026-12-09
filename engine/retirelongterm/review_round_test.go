@@ -104,8 +104,8 @@ func TestAnEntryThatNamesOurBinaryButIsNotExactlyOursKeepsTheBinary(t *testing.T
 	if !w.exists(binary) || report.BinaryRemoved {
 		t.Fatalf("the entry that stays runs %s, so the binary must stay; report: %v", binary, report.Lines)
 	}
-	if !strings.Contains(strings.Join(report.Lines, "\n"), "stays") {
-		t.Fatalf("the report must say that the binary stays and why: %v", report.Lines)
+	if want := "the binary " + binary + " stays: an entry of ~/.claude.json that stays still runs it"; !strings.Contains(strings.Join(report.Lines, "\n"), want) {
+		t.Fatalf("the report must say that the binary stays and why (%q): %v", want, report.Lines)
 	}
 }
 
