@@ -1,13 +1,25 @@
 # trysm
 
-A harness for software engineering with Claude Code. One person drives a goal from the idea to a merged, reviewed change; role agents do the work, a work's spec holds the requirements, and hooks enforce the rules mechanically instead of trusting a prompt.
+trysm is a Claude Code plugin for one developer, on top of the [playbook](https://github.com/andresfrei/playbook) plugin. playbook defines a change before it is built and records your decisions. trysm adds agents that build and review it, a stored review for each commit, and hooks that check some of the steps.
 
-## What you get
+## What it does
 
-- **Role agents with one job each.** Four execution roles (builder, sweeper, reviewer, verifier) come from one source, `roles/<role>/body.md`. The main session defines the work; the builder implements one unit of an accepted spec; the reviewer and the verifier check. See [How work flows](#how-work-flows).
-- **Plans in works.** Every substantial change lives in `docs/playbook/works/<work>/`: a `spec.md` with its units and a `decisions.md` with the owner's words.
-- **A review for each commit.** `trysm review bind`, `record`, `exempt` and `check` review each commit on its own and store every result under `odd/review-results/`, and a Stop hook asks for the next commit no review covers. A commit's `Risk:` line decides whether a second, blind reviewer and an independent verifier run.
-- **Mechanical guards in hooks.** The builder guard denies a builder launch that cites no unit of a work spec; gate-task injects the minimalism, OO-quality and anti-generic-design contracts into the agents that write code; the approve guard lets an agent approve a skill only under an `agent:` approver label, so the record says who approved.
+Once installed, with nothing else to do:
+
+- **Indexes your skills.** On each prompt it writes `.atl/skill-registry.md` in the project: the skills there are and when each applies.
+- **Holds its builder to a spec.** Launching `trysm:builder` is denied unless the prompt cites a unit of a work spec.
+- **Briefs its builder.** It adds the minimalism and anti-generic-design contracts to the prompt of `trysm:builder`, and of no other agent.
+- **Asks for a missing review.** On a branch of a repository that already holds reviews (`odd/review-results/`), it stops the agent from finishing, once for each thing a commit lacks, and says which command answers it.
+- **Marks who approved a skill.** An agent can approve a skill only under an `agent:` approver label.
+
+When you ask for it:
+
+- **Build and review with separate agents:** builder, sweeper, reviewer and verifier, with `/trysm:role-chain`. See [How work flows](#how-work-flows).
+- **Review each commit:** `trysm review bind`, `record`, `exempt` and `check` store every result under `odd/review-results/`.
+- **Skills** for test-first work, commits and pull requests, security review, dual blind review, and writing skills.
+- **An output style**, off until you pick it.
+
+What it does not do: it adds no rules to your sessions, so how the agent talks and when it asks come from playbook and your own `CLAUDE.md`. Its hooks catch skipped steps; they are not a security boundary, and without the engine they do nothing.
 
 ## Install
 
@@ -52,11 +64,11 @@ The plugin brings an output style that stays off until you pick it: run `/output
 
 ## Use it
 
-Define a change with the playbook skill `/playbook:define`, build it, and close it with `/playbook:close`. A risky unit goes through the role chain below, which you turn on with the line `Build mode: builder` in `~/.claude/CLAUDE.md` or in `CLAUDE.local.md`.
+Define a change with the playbook skill `/playbook:define`, build it, and close it with `/playbook:close`. To have the role agents build a risky unit, set playbook's line `Build mode: builder` in `~/.claude/CLAUDE.md` or in `CLAUDE.local.md` and type `/trysm:role-chain`: the line alone does not load the skill.
 
 ## How work flows
 
-A risky unit of an accepted spec runs through the role chain (`skills/role-chain/SKILL.md`), the `builder` build mode:
+A risky unit of an accepted spec runs through the role chain (`skills/role-chain/SKILL.md`), which `/trysm:role-chain` loads:
 
 ```
 builder → [sweeper] → reviewer → verifier
@@ -64,8 +76,8 @@ builder → [sweeper] → reviewer → verifier
 
 1. **Builder** implements one unit test-first (RED, GREEN, refactor) from a brief, commits it with a `Risk:` line, and records its evidence. The main session verifies it with the tests and the diff.
 2. **Sweeper** (optional) removes what the commit left dead: removed names still mentioned, new analyzer findings, untracked files.
-3. **Reviewer** reads one commit in a detached worktree (`trysm review bind`) and returns findings as JSON, which `trysm review record` stores. A commit whose `Risk:` line names a high-risk item gets a second, blind reviewer on another model and an independent **verifier** that reproduces the checks in a scratch copy. Docs-only commits are exempted with `trysm review exempt`, and `trysm review check` says whether every commit of a branch is covered. A reviewer may send the work back to the builder (rework).
-4. **Verifier** checks the approved change against its spec and ends the chain; push, pull request and merge stay the owner's decisions.
+3. **Reviewer** reads one commit in a detached worktree (`trysm review bind`) and returns findings as JSON, which `trysm review record` stores. A commit whose `Risk:` line names a high-risk item gets a second, blind reviewer on another model. Docs-only commits are exempted with `trysm review exempt`, and `trysm review check` says whether every commit of a branch is covered. A reviewer may send the work back to the builder (rework).
+4. **Verifier** runs the checks it is given, reproduces the findings it is sent, and ends the chain; push, pull request and merge stay your decisions.
 
 Every finding is resolved: a warning is fixed before delivery, a suggestion is carried to the next batch, and a fix that needs design goes back to the owner.
 
