@@ -59,8 +59,8 @@ func TestClaudeInstallWritesTheProjectionHookFamily(t *testing.T) {
 		t.Errorf("UserPromptSubmit projection commands = %v", ups)
 	}
 	pre := projectionCommands(got, "PreToolUse", hookCommand)
-	if len(pre) != 6 {
-		t.Fatalf("PreToolUse projection commands = %v, want 6", pre)
+	if len(pre) != 4 {
+		t.Fatalf("PreToolUse projection commands = %v, want 4: the edit tools, Engram, Skill and Read, memorycard", pre)
 	}
 	for _, c := range pre {
 		if !strings.Contains(c, hookCommand+" projection hook --event PreToolUse") {
@@ -113,8 +113,8 @@ func TestClaudeStatusIsPartialWhenAProjectionEntryDrifted(t *testing.T) {
 	}
 	drifted := parseClaudeSettingsFile(t, settingsPath)
 	for _, e := range drifted["hooks"].(map[string]interface{})["PreToolUse"].([]interface{}) {
-		if em := e.(map[string]interface{}); em["matcher"] == settings.ProjectionMemoryQueryMatcher {
-			em["matcher"] = "mcp__longterm-mem__query" // narrower than the gate
+		if em := e.(map[string]interface{}); em["matcher"] == settings.ProjectionEngramReadMatcher {
+			em["matcher"] = "mcp__engram__mem_search" // narrower than the gate
 		}
 	}
 	writeClaudeSettings(t, settingsPath, drifted)
@@ -127,6 +127,55 @@ func TestClaudeStatusIsPartialWhenAProjectionEntryDrifted(t *testing.T) {
 	}
 	if status := adapter.Status(); status.Status != core.CapabilitySupported {
 		t.Errorf("status after Update = %#v, want supported", status)
+	}
+}
+
+// TestClaudeStatusIsPartialForAnInstallThatHoldsTheLongtermMemMatchers: an install made before
+// remove-longterm-mem-5 holds two PreToolUse entries for the tools of longterm-mem. Nothing runs them
+// now, so they are drifted entries: status says partial and names install-hooks, and Update removes them.
+func TestClaudeStatusIsPartialForAnInstallThatHoldsTheLongtermMemMatchers(t *testing.T) {
+	root := t.TempDir()
+	settingsPath := filepath.Join(root, "settings.json")
+	adapter := newClaudeAdapter(root)
+	if result := adapter.Install(); result.Status != core.CapabilityRestartRequired {
+		t.Fatalf("Install() = %#v", result)
+	}
+	older := parseClaudeSettingsFile(t, settingsPath)
+	hooks := older["hooks"].(map[string]interface{})
+	pre := hooks["PreToolUse"].([]interface{})
+	for _, e := range pre {
+		em := e.(map[string]interface{})
+		if em["matcher"] != settings.ProjectionEngramReadMatcher {
+			continue
+		}
+		for _, retired := range []string{`^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$`, `^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$`} {
+			entry := map[string]interface{}{}
+			for k, v := range em {
+				entry[k] = v
+			}
+			entry["matcher"] = retired
+			pre = append(pre, entry)
+		}
+		break
+	}
+	hooks["PreToolUse"] = pre
+	writeClaudeSettings(t, settingsPath, older)
+
+	status := adapter.Status()
+	if status.Status != core.CapabilityPartial || !strings.Contains(status.Message, "trysm install-hooks") {
+		t.Fatalf("status with the retired entries = %#v, want partial naming install-hooks", status)
+	}
+	if result := adapter.Update(); result.Status != core.CapabilityRestartRequired {
+		t.Fatalf("Update() = %#v", result)
+	}
+	if status := adapter.Status(); status.Status != core.CapabilitySupported {
+		t.Errorf("status after Update = %#v, want supported", status)
+	}
+	after := parseClaudeSettingsFile(t, settingsPath)["hooks"].(map[string]interface{})
+	for _, e := range after["PreToolUse"].([]interface{}) {
+		if matcher, _ := e.(map[string]interface{})["matcher"].(string); strings.Contains(matcher, "longterm-mem") {
+			t.Errorf("a PreToolUse entry after Update still has the matcher %q", matcher)
+		}
 	}
 }
 

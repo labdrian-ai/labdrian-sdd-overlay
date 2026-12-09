@@ -13,24 +13,15 @@ const (
 	// runs the paused-workflow edit gate. It lists the same file-edit tools the
 	// approve guard lists.
 	ProjectionEditToolMatcher = "Write|Edit|MultiEdit|NotebookEdit"
-	// ProjectionMemoryQueryMatcher is the PreToolUse matcher of the entry that
-	// runs the longterm-mem project gate. Claude Code reads a matcher holding
-	// characters outside letters, digits, underscore, and pipe as a regular
-	// expression, so this is the gate's own tool-name pattern: it covers
-	// install-specific prefixes such as mcp__plugin_x_longterm-mem__query, and it
-	// is not narrower than what the hook itself re-checks.
-	ProjectionMemoryQueryMatcher = `^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$`
-	// ProjectionMemoryGetMatcher is the PreToolUse matcher of the entry that
-	// runs the memory gate for a longterm-mem get, a read by id that passes only
-	// when the plan includes longterm-mem (C23 M4). Like the query matcher, it is
-	// the gate's own tool-name pattern.
-	ProjectionMemoryGetMatcher = `^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$`
 	// ProjectionEngramReadMatcher is the PreToolUse matcher of the entry that
 	// runs the memory gate for the Engram reads (C23 M4): mem_search and
 	// mem_context, which must name the workflow's project, and
 	// mem_get_observation and mem_timeline, which read by id. It is the union
 	// of the gate's two Engram patterns, with a plugin prefix such as
-	// mcp__plugin_engram_engram__mem_search allowed, and no Engram write.
+	// mcp__plugin_engram_engram__mem_search allowed, and no Engram write. Claude
+	// Code reads a matcher holding characters outside letters, digits,
+	// underscore, and pipe as a regular expression, so this is the gate's own
+	// tool-name pattern: it is not narrower than what the hook itself re-checks.
 	ProjectionEngramReadMatcher = `^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$`
 	// ProjectionProceduralSkillMatcher is the PreToolUse matcher of the entry
 	// that runs the memory gate for the tools that can use a procedural skill
@@ -56,18 +47,19 @@ const (
 // install made before them gains them at the end and keeps the rest; the
 // PreToolUse and PostToolUse entries of the memorycard reads were added after
 // them, and come last for the same reason.
+//
+// The family has no entry for a tool of longterm-mem (remove-longterm-mem-5): the gate has none. An
+// install made before holds a PreToolUse and a PostToolUse entry for the longterm-mem query and for
+// its get, which are entries of this family that match none of its specs, so they are drifted: a
+// merge takes them out, an uninstall too, and status reports them until the install is run again.
 var projectionFamily = hookFamily{
 	identity: ProjectionIdentity,
 	specs: []hookSpec{
 		{event: "UserPromptSubmit"},
 		{event: "PreToolUse", matcher: ProjectionEditToolMatcher},
-		{event: "PreToolUse", matcher: ProjectionMemoryQueryMatcher},
-		{event: "PreToolUse", matcher: ProjectionMemoryGetMatcher},
 		{event: "PreToolUse", matcher: ProjectionEngramReadMatcher},
 		{event: "PreToolUse", matcher: ProjectionProceduralSkillMatcher},
 		{event: "SessionStart"},
-		{event: "PostToolUse", matcher: ProjectionMemoryQueryMatcher},
-		{event: "PostToolUse", matcher: ProjectionMemoryGetMatcher},
 		{event: "PostToolUse", matcher: ProjectionEngramReadMatcher},
 		{event: "PostToolUse", matcher: ProjectionProceduralSkillMatcher},
 		{event: "PreToolUse", matcher: ProjectionMemorycardReadMatcher},

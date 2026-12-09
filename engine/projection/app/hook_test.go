@@ -382,7 +382,7 @@ func TestOnToolCallReadsTheLockOnlyForACallThatCanUseASkill(t *testing.T) {
 			t.Errorf("Read %q: OnToolCall = %+v, want it undecided", path, got)
 		}
 	}
-	for _, name := range []string{"Edit", "mcp__longterm-mem__query", "Bash"} {
+	for _, name := range []string{"Edit", "mcp__engram__mem_search", "Bash"} {
 		w.service.OnToolCall(toolCall(name))
 	}
 	if len(lock.asked) != 0 {

@@ -69,6 +69,39 @@ func TestASnapshotGivesTheProfileBackWithAllItsTypedData(t *testing.T) {
 	}
 }
 
+// remove-longterm-mem-5: a workflow created before the source was retired recorded a profile whose
+// memory default lists "longterm-mem". That snapshot is still well formed (the profile it was taken
+// of has drifted from the catalog's, which is a report and not a refusal), so the log still loads.
+func TestASnapshotThatListsTheRetiredLongtermMemSourceIsStillValid(t *testing.T) {
+	p, err := Resolve("odd")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.MemoryDefault.Sources = []MemorySource{MemorySourceEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills}
+	snapshot := p.Snapshot()
+	data, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `"sources":["engram","longterm-mem","procedural-skills"]`) {
+		t.Fatalf("test bug: the encoding does not list the retired source: %s", data)
+	}
+	var back Snapshot
+	if err := json.Unmarshal(data, &back); err != nil {
+		t.Fatal(err)
+	}
+	if err := back.Validate(); err != nil {
+		t.Errorf("Validate() of a snapshot that lists longterm-mem = %v, want it valid", err)
+	}
+	current, err := Resolve("odd")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := back.DifferingFields(current.Snapshot()); len(got) != 1 || got[0] != "memory_default" {
+		t.Errorf("the recorded profile differs from the catalog's in %v, want only memory_default", got)
+	}
+}
+
 func TestASnapshotSurvivesItsOwnEncoding(t *testing.T) {
 	for _, p := range builtInProfiles(t) {
 		t.Run(p.Name, func(t *testing.T) {

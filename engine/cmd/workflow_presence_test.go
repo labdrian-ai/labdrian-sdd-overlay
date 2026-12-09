@@ -17,9 +17,10 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
 
-// presenceWorld makes a home holding the Engram database and the longterm-mem
-// registration record (and no credentials), and a PATH directory holding
-// gentle-ai, and points the process at them.
+// presenceWorld makes a home holding the Engram database and, left over from an install that was
+// retired, the longterm-mem registration record (and no credentials), and a PATH directory holding
+// gentle-ai, and points the process at them. No workflow looks for the registration record now
+// (remove-longterm-mem-5), which the first test proves by the observations it records.
 func presenceWorld(t *testing.T) (stateHome string) {
 	t.Helper()
 	home, stateHome := phase6IsolatedHome(t)
@@ -67,7 +68,6 @@ func TestWorkflowRecordsWhatThePresenceProberFindsInTheHomeAndPath(t *testing.T)
 	}
 	want := map[string]string{
 		"memory:engram":            workflow.ObservationAvailable,
-		"memory:longterm-mem":      workflow.ObservationAvailable,
 		"memory:procedural-skills": workflow.ObservationUnavailable,
 		"gentle-ai-review":         workflow.ObservationAvailable,
 	}

@@ -584,9 +584,8 @@ overlay memory <verb>
         Print that plan as the memory instructions an agent follows (C23 M6), the same block the
         SessionStart hook puts into a session and gate-task appends to a sub-agent's prompt:
         the sources to read from, the project each source is read with (Engram by the name it
-        gives the workflow's identity, longterm-mem by the plan's project), under scope goal the
-        goal to pass to every longterm-mem query and the `goal:<id>/` topic_key prefix of a goal's
-        Engram records, that writes are not limited, and the T1/T2 procedural-candidate contract;
+        gives the workflow's identity), under scope goal the `goal:<id>/` topic_key prefix of a
+        goal's Engram records, that writes are not limited, and the T1/T2 procedural-candidate contract;
         under scope none it says to read no memory. With --project and --workflow it is that
         workflow's; without them, `trysm memory plan --instructions` reads the binding of the
         repository of the working directory, and when no workflow is bound it prints that no
@@ -606,7 +605,7 @@ overlay workflow <verb>
     a runtime, memory, or auth to be present: a declared dependency that is
     unavailable is recorded as an "unavailable" observation on the event, never hidden; a
     dependency is recorded "available" only when its file or binary is seen by stat (the Engram
-    database, the longterm-mem registration record, gentle-ai on PATH), never opened, run, or
+    database, gentle-ai on PATH), never opened, run, or
     trusted, and the detail says what presence does not prove. No verb here executes a workflow step or check; that is a runtime adapter's
     responsibility outside this overlay (Phase 7).
     create --project <id> --workflow <id> --goal <path> --profile <name> [--role-chain <id>]
@@ -617,7 +616,7 @@ overlay workflow <verb>
         memory_directive of a Goal v3, the directive of the role chain's head record (a role
         handoff v2 that carries one). A directive that widens the plan
         (a scope above the running one, or a source not in it) is refused with its name, for
-        example "the role handoff memory directive widens the plan: adds source longterm-mem not
+        example "the role handoff memory directive widens the plan: adds source procedural-skills not
         present in the current scope", and nothing is written.
     start | pause | resume --project <id> --workflow <id>
         Advance the workflow's status (created -> running -> paused -> running -> ...).
@@ -881,8 +880,8 @@ engine runtime capabilities [--target claude|all]
     unsupported, with the limit written. It reads no configuration, HOME, or file and starts no
     session. Exit 0 on success, 2 on an unknown --target value, 1 on a usage error (including an unknown flag).
     Claude Code memory-enforcement is partial: the PreToolUse gate denies a memory read of a source the plan
-    excludes (Engram reads, longterm-mem query and get, a procedural skill of the project lock), and every read
-    with no project; queries and Engram searches must name the plan's project, goal-scoped queries its goal. Not
+    excludes (Engram and memorycard reads, a procedural skill of the project lock), and every read
+    with no project; Engram and memorycard searches must name the plan's project. Not
     enforced: a skill file read through Bash, and the project of a read by id. Writes are never blocked.
     The skills claim (Phase 8) says what carrying the overlay's governed skills into a runtime's skill
     directories is proven to do, and it is partial. The project tier -- skills install
@@ -901,7 +900,7 @@ engine runtime probe [--target claude|all]
     prints, as JSON ({"version":1,"observations":[...]}), one observation per signal, from the
     real HOME and PATH: whether each selected runtime's credentials file is present (credentials:claude-code;
     default --target all) and, on every run, whether the Engram database
-    (memory:engram), the longterm-mem registration record (memory:longterm-mem), and the gentle-ai binary on
+    (memory:engram) and the gentle-ai binary on
     PATH (gentle-ai-review) are present, stat only; and whether the project's procedural skills lock can be read
     (memory:procedural-skills), the one file it reads, through the same reader session start uses, so a lock that
     is present but invalid is unavailable with the reason. It never opens, reads, hashes, or prints the contents
@@ -909,8 +908,9 @@ engine runtime probe [--target claude|all]
     names a path in its output, so "available" says a file or binary is present and nothing else: a present
     credentials file is not proof that the runtime is authenticated, a present database is not a healthy one, and
     a binary on PATH has not been run (each detail says so, and a test parses the prober's source to forbid opening
-    files). The workflow verbs record the same observations on their events. The longterm-mem record is looked for
-    at the default state directory only (~/.trysm), not under a custom --state-dir. Exit 0 on success,
+    files). The workflow verbs record the same observations on their events. The probe asks nothing of longterm-mem,
+    which is no memory source any more (remove-longterm-mem-5): a workflow log that recorded memory:longterm-mem
+    still reads, and the observation it holds stays what it was. Exit 0 on success,
     2 on an unknown --target value, 1 on a usage error (including an unknown flag).
 
 engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostToolUse
@@ -918,16 +918,19 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
     before each tool call (PreToolUse), when a session starts (SessionStart) and after a memory read has run (PostToolUse); a person does
     not. There is no `overlay projection` wrapper, so it runs on the installed engine binary,
     ~/.claude/bin/trysm. `install-hooks` installs it into Claude Code settings.json
-    (one UserPromptSubmit entry and five PreToolUse entries: the file-edit tools, the longterm-mem query tool, the
-    longterm-mem get tool, the Engram reads mem_search, mem_context, mem_get_observation and mem_timeline, and
-    the Skill and Read tools; plus one SessionStart entry, and four PostToolUse entries with the same memory-read
-    matchers: the longterm-mem query, the longterm-mem get, the Engram reads, and Skill and Read); removing the hooks removes all of them;
+    (one UserPromptSubmit entry and four PreToolUse entries: the file-edit tools, the Engram reads mem_search,
+    mem_context, mem_get_observation and mem_timeline, the Skill and Read tools, and the memorycard reads
+    mem_search, mem_context and mem_get; plus one SessionStart entry, and three PostToolUse entries with the same
+    memory-read matchers: the Engram reads, Skill and Read, and the memorycard reads); removing the hooks removes all of them;
     on an existing install, re-run `install-hooks` and restart Claude Code to load it, because Claude Code reads
-    hooks only at start and `status-hooks` reports degraded until the entries are in place. Its tests feed it hook JSON.
+    hooks only at start and `status-hooks` reports degraded until the entries are in place. An install made
+    before longterm-mem was taken out holds two more PreToolUse entries and two more PostToolUse entries, for
+    its query and get tools: nothing runs them now, so `status-hooks` reports them as drifted entries,
+    and `install-hooks` removes them. Its tests feed it hook JSON.
     UserPromptSubmit, PreToolUse, SessionStart and PostToolUse are the events supported.
     PostToolUse (C23 M7, docs/architecture/adr-c23-m7-read-evidence.md): after a memory read the PreToolUse
-    gate checks has run (an Engram mem_search, mem_context, mem_get_observation or mem_timeline; a longterm-mem
-    query or get; the Skill tool for a procedural skill of the lock, or a Read of its SKILL.md), while an open
+    gate checks has run (an Engram mem_search, mem_context, mem_get_observation or mem_timeline; a memorycard
+    mem_search, mem_context or mem_get; the Skill tool for a procedural skill of the lock, or a Read of its SKILL.md), while an open
     workflow is bound, append one line to `<state home>/trysm/workflows/<project>/<workflow>.memory.jsonl`
     (0600, its own lock; the workflow log is never touched): the tool, the source, the project and goal or
     the id or skill the call named, the call and session ids, and the SHA-256 and length of tool_response,
@@ -943,14 +946,15 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
     first opens it, so its reads find nothing until a record is saved." for engram when memorycard's store
     does not exist or is empty, "Do not call the memorycard tools: memorycard is unavailable in this
     session (<reason>), though the plan allows its reads and does not limit its writes." for engram
-    otherwise and "Do not read <source>: it is unavailable in this session (<reason>)." for longterm-mem
-    and procedural-skills, without " (<reason>)" when the probe gives no reason: for engram it checks that
+    otherwise and "Do not read <source>: it is unavailable in this session (<reason>)." for
+    procedural-skills, without " (<reason>)" when the probe gives no reason: for engram it checks that
     memorycard's store (`MEMORYCARD_DB`, else `~/.memorycard/memory.db`) is a regular file that is not
     empty and only then runs `memorycard list`, so it runs nothing on a missing or empty store and never
     runs `engram` (best-effort: a store removed between the check and the run is created by memorycard);
-    it runs the longterm-mem binary and looks for a longterm-mem MCP entry in any
-    runtime and for the project's procedural skills lock, each with a three-second deadline, all at once. The line
-    only informs; the gate is unchanged. Silent when no workflow is bound, and for a binding or
+    for procedural-skills it reads the project's procedural skills lock, with a three-second deadline. A source
+    the probe has no check for, such as longterm-mem in a plan recorded before it was taken out, gets the same
+    "Do not read <source>" line with the reason that no availability check exists for it, and nothing is run for it.
+    The line only informs; the gate is unchanged. Silent when no workflow is bound, and for a binding or
     workflow it cannot follow, a closed one, a store it cannot read, or input it cannot use (the next
     prompt warns about those); it never removes a binding. When the input names a session it also
     records that the session's context was cut, so the next UserPromptSubmit of the session adds its block
@@ -1001,22 +1005,20 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
         reliably), a read, or any other tool.
       - Memory gate, for a created, running, or paused workflow, against the workflow's memory plan (the
         plan the context states: the profile ceiling narrowed by the directives the log stored). It checks
-        the memory reads: the longterm-mem `query` and `get` tools, and the Engram `mem_search`,
-        `mem_context`, `mem_get_observation` and `mem_timeline` tools, each by its MCP name, bare
-        (mcp__longterm-mem__query, mcp__engram__mem_search) or plugin-prefixed
-        (mcp__<plugin>_longterm-mem__query, mcp__plugin_engram_engram__mem_search); a lookalike server
-        name (mcp__engramx__mem_search) is not one. A plan with no project (scope none, the
+        the memory reads: the Engram `mem_search`, `mem_context`, `mem_get_observation` and
+        `mem_timeline` tools, and the memorycard `mem_search`, `mem_context` and `mem_get` tools (memorycard
+        reads are of source engram), each by its MCP name, bare (mcp__engram__mem_search) or
+        plugin-prefixed (mcp__plugin_engram_engram__mem_search); a lookalike server
+        name (mcp__engramx__mem_search) is not one. No tool of longterm-mem is a memory read, whatever
+        project it names (remove-longterm-mem-5). A plan with no project (scope none, the
         standalone-minimal profile) permits no read at all, and a read of a source the plan does not
-        include is denied (the sdd profile's plan holds engram alone, so a longterm-mem query or get is
-        denied; the reason names the source and the profile and says to unbind). Then a `query` is
-        denied when its `project` argument is missing, not a string, empty, or different from the plan's
-        project (the reason names both projects and says to query the plan's project or unbind), or,
-        under scope goal, when its `goal` argument is missing, not a string, empty, or different from
-        the plan's goal (the reason names the plan's goal and says to query the plan's goal or unbind), and a
+        include is denied (a Goal that narrows a plan to procedural-skills alone leaves out engram, so an
+        Engram read is denied; the reason names the source and the profile and says to unbind). Then a
         `mem_search` or `mem_context` is denied when its `project` is missing, not a string, empty, or
         other than the name Engram gives the workflow's identity (its last path segment:
-        github.com/acme/proj-1 is proj-1), or when it sets `all_projects` to true. A read by id (`get`,
-        `mem_get_observation`, `mem_timeline`) passes once its source is in the plan. A workflow that
+        github.com/acme/proj-1 is proj-1), or when it sets `all_projects` to true; under scope goal it
+        checks no goal, since no tool of a plan names one. A read by id (`mem_get_observation`,
+        `mem_timeline`, a memorycard `mem_get`) passes once its source is in the plan. A workflow that
         recorded no project identity (created before workflows recorded one) has its project checks
         skipped with one warning. The project's procedural skills are of source `procedural-skills`: the
         Skill tool for a skill the project's procedural skills lock records
@@ -1035,7 +1037,7 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
     {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"..."}},
     with exit 0 (the JSON decides; exit 2 is never used). An allow prints nothing, or only a
     {"systemMessage":"..."} warning when the gate had something to check and could not (a memory plan it
-    cannot compute, a query or Engram read whose input is not an object, a procedural skills lock it cannot read, a recovered internal error, which also goes to
+    cannot compute, an Engram or memorycard read whose input is not an object, a procedural skills lock it cannot read, a recovered internal error, which also goes to
     stderr in full); it never prints permissionDecision "allow", which would bypass Claude Code's normal
     permission flow. It stays silent for a binding or workflow it cannot follow, because it runs on every
     tool call and UserPromptSubmit already warns once per prompt. An in-flight tool call cannot be

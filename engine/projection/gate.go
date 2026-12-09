@@ -17,26 +17,26 @@ package projection
 //     (a shell command cannot be classified reliably), and neither is anything
 //     that only reads.
 //   - The memory gate (C23 M4, docs/architecture/adr-c23-m4-memory-gate.md). A
-//     memory read is checked against the workflow's memory plan: the longterm-mem
-//     query and get, and the Engram mem_search, mem_context, mem_get_observation
-//     and mem_timeline, and the memorycard mem_search, mem_context and mem_get,
-//     which are of source engram (memorycard replaced Engram and names a project
-//     as Engram does). A plan with no project (scope none) permits no read at
-//     all, and a plan that does not include the read's source denies it. Then a
-//     longterm-mem query must name the plan's project, which is the shared
-//     identity the workflow recorded at create (C23 M2). An Engram mem_search or
-//     mem_context must name the project Engram knows that identity by (the
-//     caller's GateInput.EngramName) and must not ask for every project. A read
-//     by id (get, mem_get_observation, mem_timeline) names no project and passes
+//     memory read is checked against the workflow's memory plan: the Engram
+//     mem_search, mem_context, mem_get_observation and mem_timeline, and the
+//     memorycard mem_search, mem_context and mem_get, which are of source engram
+//     (memorycard replaced Engram and names a project as Engram does). A plan
+//     with no project (scope none) permits no read at all, and a plan that does
+//     not include the read's source denies it. Then an Engram or memorycard
+//     mem_search or mem_context must name the project Engram knows the shared
+//     identity the workflow recorded at create (C23 M2) by (the caller's
+//     GateInput.EngramName) and must not ask for every project. A read by id
+//     (mem_get_observation, mem_timeline, mem_get) names no project and passes
 //     once its source is in the plan. A workflow that recorded no identity
 //     (created before M2) does not say which project the stores know it by, so
-//     its reads pass, with a warning. Every write (promote, every Engram write)
-//     and every other tool are never touched: the plan grants no write, and it
-//     does not forbid one.
-//   - The goal of a query (C23 M5, docs/architecture/adr-c23-m5-goal-filter.md).
-//     Under scope goal, a longterm-mem query must also name the plan's goal; its
-//     goal argument is checked after its project, and under any other scope it is
-//     never looked at.
+//     its reads pass, with a warning. Every write (every Engram and memorycard
+//     write) and every other tool are never touched: the plan grants no write,
+//     and it does not forbid one.
+//   - No tool of longterm-mem is a memory read (remove-longterm-mem-5). The source
+//     name still parses in a plan a recorded log carries, but the gate has no tool
+//     that reads it, so a call of the longterm-mem server is a call the gate has no
+//     opinion about, whatever the plan lists. The goal a query names (C23 M5) is
+//     checked nowhere: only the longterm-mem query carried one.
 //
 //     The project's procedural skills (C23 M4 decision 5) are of source
 //     procedural-skills too: the Skill tool for a skill the procedural skills lock
@@ -120,8 +120,8 @@ type ToolCall struct {
 	Name string
 	// ReadQuery reads what the call names as the project of a memory read. Reading the
 	// arguments of a call is the caller's work and costs a decode of its whole input, so Gate
-	// calls it only for a read whose project it checks (a longterm-mem query, an Engram
-	// mem_search or mem_context), at most once, and never for any other call. It is nil for a
+	// calls it only for a read whose project it checks (an Engram or memorycard mem_search or
+	// mem_context), at most once, and never for any other call. It is nil for a
 	// caller with no way to read them, which is read as arguments that are not named.
 	ReadQuery func() QueryArguments
 	// ReadSkill reads the skill a Skill call names, and ReadFilePath the file a Read call names:
@@ -154,8 +154,10 @@ type QueryArguments struct {
 	// AllProjects is true when the "all_projects" argument is the JSON value true: the read asks
 	// for every project. Any other value, or none, is false.
 	AllProjects bool
-	// Goal is the goal the query names (C23 M5): empty when it names none, which is the case when
-	// the argument is missing, null, not text, or empty.
+	// Goal is the goal the query names: empty when it names none, which is the case when the
+	// argument is missing, null, not text, or empty. The gate checks no goal (the longterm-mem
+	// query that carried one is retired, remove-longterm-mem-5); the evidence of a read keeps it
+	// (the "goal" of a line of the memory-read evidence, an on-disk format that stays).
 	Goal string
 }
 
@@ -184,9 +186,8 @@ func (r GateResult) Explanation() string {
 
 // GateRelevant reports whether Gate can ever have an opinion about a tool: a
 // file-edit tool of editTools (paused edit gate) or a memory read (memory gate:
-// the longterm-mem query and get, the Engram mem_search, mem_context,
-// mem_get_observation and mem_timeline, and the memorycard mem_search,
-// mem_context and mem_get). It is decided from the name alone, so a
+// the Engram mem_search, mem_context, mem_get_observation and mem_timeline, and
+// the memorycard mem_search, mem_context and mem_get). It is decided from the name alone, so a
 // caller can answer for every other tool without reading the binding or the
 // workflow. Gate itself denies or warns only for tools this reports true for.
 func GateRelevant(editTools []string, toolName string) bool {
@@ -262,14 +263,12 @@ func readArg(read func() string) string {
 // The MCP names of the memory reads, each matched as strictly as the others and
 // nothing looser: "mcp__", an optional plugin prefix made of one or more
 // [A-Za-z0-9-] segments each followed by a single underscore, the server name,
-// and the tool. So "mcp__longterm-mem__query", "mcp__plugin_x_longterm-mem__query"
+// and the tool. So "mcp__engram__mem_search", "mcp__plugin_x_engram__mem_search"
 // and "mcp__plugin_engram_engram__mem_search" match, and
-// "mcp__longterm-memx__query", "mcp__a__longterm-mem__query",
-// "mcp__engramx__mem_search", "longterm-mem__query", and every write
-// ("mcp__longterm-mem__promote", "mcp__engram__mem_save") do not.
+// "mcp__engramx__mem_search", "mcp__a__engram__mem_search",
+// "engram__mem_search", and every write ("mcp__engram__mem_save") do not. No tool
+// of longterm-mem matches (remove-longterm-mem-5).
 var (
-	longtermQueryTool = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$`)
-	longtermGetTool   = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$`)
 	// engramProjectReadTool reads name a project; engramIDReadTool reads look an
 	// observation up by its id.
 	engramProjectReadTool = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context)$`)
@@ -287,7 +286,7 @@ var (
 // reads, how a sentence names it, and the project check it carries.
 type memoryRead struct {
 	source memoryscope.Source
-	// what names the read in a reason: "longterm-mem query", "Engram read".
+	// what names the read in a reason: "Engram read", "memorycard read".
 	what string
 	// unbindTo ends the advice to unbind: "... 'trysm workflow unbind' to query."
 	unbindTo string
@@ -301,8 +300,6 @@ const (
 	// checkSourceOnly is a read by id: it names no project, so its source is all
 	// there is to check (C23 M4, decision 4).
 	checkSourceOnly projectCheck = iota
-	// checkLongtermProject compares the project argument with the plan's project.
-	checkLongtermProject
 	// checkEngramProject compares the project argument with the Engram name of the
 	// workflow's identity, and refuses every project (C23 M4, decision 3).
 	checkEngramProject
@@ -313,8 +310,6 @@ var memoryReads = []struct {
 	tool *regexp.Regexp
 	read memoryRead
 }{
-	{longtermQueryTool, memoryRead{source: memoryscope.SourceLongtermMem, what: "longterm-mem query", unbindTo: "query", check: checkLongtermProject}},
-	{longtermGetTool, memoryRead{source: memoryscope.SourceLongtermMem, what: "longterm-mem get", unbindTo: "read it", check: checkSourceOnly}},
 	{engramProjectReadTool, memoryRead{source: memoryscope.SourceEngram, what: "Engram read", unbindTo: "read it", check: checkEngramProject}},
 	{engramIDReadTool, memoryRead{source: memoryscope.SourceEngram, what: "Engram read", unbindTo: "read it", check: checkSourceOnly}},
 	{memorycardProjectReadTool, memoryRead{source: memoryscope.SourceEngram, what: "memorycard read", unbindTo: "read it", check: checkEngramProject}},
@@ -467,67 +462,7 @@ func memoryGate(in GateInput, s workflow.State, read memoryRead) GateResult {
 		return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " names no project although its scope is " +
 			strconv.Quote(sanitizeLine(string(plan.Scope))) + ", so this " + read.what + " was not checked against it."}
 	}
-	if read.check == checkEngramProject {
-		return engramProjectGate(b, read.what, in.EngramName, s.ProjectIdentity, in.Call)
-	}
-	return longtermProjectGate(b, plan, in.Call)
-}
-
-// longtermProjectGate checks the project a longterm-mem query names against the
-// plan's project, which is the workflow's shared identity (C23 M2): another
-// project, or none, is denied. Under scope goal the goal it names is checked
-// next (longtermGoalGate).
-func longtermProjectGate(b Binding, plan memoryscope.Plan, call ToolCall) GateResult {
-	planProject := plan.Filters.ProjectID
-	query := call.query()
-	if !query.Named {
-		return GateResult{Warning: brand.Name + ": the input of this longterm-mem query is not a JSON object, so its project was not checked against the memory plan of " +
-			workflowRef(b) + "."}
-	}
-	given := query.Project
-	if given == "" {
-		// Absent, null, not text, or empty: the query names no project.
-		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query names no project (the project argument is missing, not a string, or empty), " +
-			"but the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(planProject)) + ". " + queryAdvice(planProject)}
-	}
-	if given != planProject {
-		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query asks for project " + quoteValue(given) +
-			", but the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(planProject)) + ". " + queryAdvice(planProject)}
-	}
-	if plan.Scope == memoryscope.ScopeGoal {
-		return longtermGoalGate(b, plan, query.Goal)
-	}
-	return GateResult{}
-}
-
-// longtermGoalGate checks the goal a longterm-mem query names against the plan's
-// goal under scope goal (C23 M5 decision 3, docs/architecture/adr-c23-m5-goal-filter.md):
-// another goal, or none, is denied, as another project or none is. Under any other
-// scope the goal is never looked at.
-func longtermGoalGate(b Binding, plan memoryscope.Plan, given string) GateResult {
-	planProject, planGoal := plan.Filters.ProjectID, plan.Filters.GoalID
-	if planGoal == "" {
-		// A plan of scope goal always has a goal; this cannot be reached through
-		// Resolve, and the gate does not deny on what it cannot explain.
-		return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " names no goal although its scope is " +
-			strconv.Quote(string(memoryscope.ScopeGoal)) + ", so the goal of this longterm-mem query was not checked against it."}
-	}
-	if given == "" {
-		// Absent, null, not text, or empty: the query names no goal.
-		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query names no goal (the goal argument is missing, not a string, or empty), " +
-			"but the memory plan of " + workflowRef(b) + " permits only goal " + strconv.Quote(sanitizeLine(planGoal)) + ". " + goalAdvice(planProject, planGoal)}
-	}
-	if given != planGoal {
-		return GateResult{Deny: true, Reason: brand.Name + ": this longterm-mem query asks for goal " + quoteValue(given) +
-			", but the memory plan of " + workflowRef(b) + " permits only goal " + strconv.Quote(sanitizeLine(planGoal)) + ". " + goalAdvice(planProject, planGoal)}
-	}
-	return GateResult{}
-}
-
-// goalAdvice tells the model and the user how to go on after a query denied for its goal.
-func goalAdvice(planProject, planGoal string) string {
-	return "Query project " + strconv.Quote(sanitizeLine(planProject)) + " with goal " + strconv.Quote(sanitizeLine(planGoal)) +
-		", or stop following this workflow with '" + brand.Name + " workflow unbind'."
+	return engramProjectGate(b, read.what, in.EngramName, s.ProjectIdentity, in.Call)
 }
 
 // engramProjectGate checks the project an Engram or memorycard mem_search or
@@ -575,9 +510,4 @@ func engramAdvice(want string) string {
 // as "proj-1".
 func quoteValue(s string) string {
 	return strconv.Quote(clip(strings.ToValidUTF8(s, ""), maxDetailRunes))
-}
-
-// queryAdvice tells the model and the user how to go on after a denied query.
-func queryAdvice(planProject string) string {
-	return "Query project " + strconv.Quote(sanitizeLine(planProject)) + ", or stop following this workflow with '" + brand.Name + " workflow unbind'."
 }

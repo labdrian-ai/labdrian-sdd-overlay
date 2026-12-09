@@ -694,16 +694,16 @@ func TestRunMergeSettings_Idempotent(t *testing.T) {
 	}
 	// Two pairs install (minimalism + anti-generic-design) → 2 entries under
 	// UserPromptSubmit; PreToolUse additionally carries the review-receipt
-	// entry → 3. The projection family adds one UserPromptSubmit entry and six
-	// PreToolUse entries → 3 and 9, the approve guard adds two more PreToolUse
-	// entries → 11, and the builder guard one more (matcher Agent) → 12. The
+	// entry → 3. The projection family adds one UserPromptSubmit entry and four
+	// PreToolUse entries (the edit tools, Engram, Skill and Read, memorycard) → 3 and 7, the approve
+	// guard adds two more PreToolUse entries → 9, and the builder guard one more (matcher Agent) → 10. The
 	// registry refresh adds one more UserPromptSubmit entry → 4.
 	// merge-settings run twice stays at these counts (idempotent).
 	if n := countEntries("UserPromptSubmit"); n != 4 {
 		t.Errorf("UserPromptSubmit: expected 4 entries, got %d", n)
 	}
-	if n := countEntries("PreToolUse"); n != 12 {
-		t.Errorf("PreToolUse: expected 12 entries, got %d", n)
+	if n := countEntries("PreToolUse"); n != 10 {
+		t.Errorf("PreToolUse: expected 10 entries, got %d", n)
 	}
 }
 

@@ -285,8 +285,8 @@ func checkGoldenFile(t *testing.T, doc goldenDocument, root, label, path string,
 		t.Errorf("%s is missing", label)
 		return
 	}
-	text = withoutEntriesAddedSinceTheRecording(t, label, text, merged)
-	wantText := withoutTheRetiredClearanceGuard(t, label, strings.ReplaceAll(doc.Blobs[want.Blob], "$W", root))
+	text = withoutTheRetiredLongtermQueryEntry(t, label, withoutEntriesAddedSinceTheRecording(t, label, text, merged))
+	wantText := withoutTheRetiredLongtermQueryEntry(t, label, withoutTheRetiredClearanceGuard(t, label, strings.ReplaceAll(doc.Blobs[want.Blob], "$W", root)))
 	if strings.HasSuffix(path, ".bak") {
 		// A backup holds the file as it was before the step, which may still hold the guard.
 		text = withoutTheRetiredClearanceGuard(t, label, text)
@@ -301,13 +301,67 @@ func checkGoldenFile(t *testing.T, doc goldenDocument, root, label, path string,
 
 // THE MEMORY GATE OF C23 M4 adds PreToolUse entries to the projection family, which the recording
 // does not hold, and this file says so in code and leaves the recorded data as it was: wherever the
-// program writes the family's longterm-mem query entry it now writes one entry per matcher of
+// program writes the family's edit-tool entry it now writes one entry per matcher of
 // addedProjectionMatchers too, which withoutEntriesAddedSinceTheRecording takes out of what the
 // program wrote before it is compared with the recording, after checking, for a file a merge just
-// wrote, that each is there as often as the query entry (a starting file, or its backup, predates
+// wrote, that each is there as often as the edit-tool entry (a starting file, or its backup, predates
 // them). Everything else must still be byte for byte what was recorded.
-var addedProjectionMatchers = []string{settings.ProjectionMemoryGetMatcher, settings.ProjectionEngramReadMatcher, settings.ProjectionProceduralSkillMatcher,
+var addedProjectionMatchers = []string{settings.ProjectionEngramReadMatcher, settings.ProjectionProceduralSkillMatcher,
 	settings.ProjectionMemorycardReadMatcher}
+
+// THE RETIRED LONGTERM-MEM SOURCE (remove-longterm-mem-5) took the entry of its query out of the family:
+// the recording holds it, in the family it recorded, and the program no longer writes it, and takes
+// it out of an install that has it. This file says so in code and leaves the recorded data as it was:
+// withoutTheRetiredLongtermQueryEntry takes the entry, whichever binary it runs, out of a recorded
+// text and out of what the program wrote (where it is there only in a file or a backup the program
+// left as it found it), and the two are compared without it. The matcher is
+// retiredLongtermQueryMatcher (projection_test.go).
+
+// withoutTheRetiredLongtermQueryEntry is text without the PreToolUse entries of the projection family
+// of the retired longterm-mem query matcher.
+func withoutTheRetiredLongtermQueryEntry(t *testing.T, label, text string) string {
+	t.Helper()
+	text, _ = withoutOwnedEntriesOfMatcher(t, label, text, retiredLongtermQueryMatcher)
+	return text
+}
+
+// withoutOwnedEntriesOfMatcher is text, a settings.json, without every entry of the projection
+// family whose matcher is matcher, and how many it took out. An entry sits at an indent of six
+// spaces in the program's output, and is cut with the comma that separates it from its neighbor, so
+// the list reads as the program wrote it before. An entry of the matcher that carries no projection
+// identity is another program's, and stays.
+func withoutOwnedEntriesOfMatcher(t *testing.T, label, text, matcher string) (string, int) {
+	t.Helper()
+	const open, close = "\n      {", "\n      }"
+	removed := 0
+	for from := 0; ; {
+		i := strings.Index(text[from:], `"matcher": "`+matcher+`"`)
+		if i < 0 {
+			return text, removed
+		}
+		i += from
+		start := strings.LastIndex(text[:i], open)
+		end := strings.Index(text[i:], close)
+		if start < 0 || end < 0 || !strings.Contains(text[start:i], settings.ProjectionIdentity) {
+			from = i + 1
+			continue
+		}
+		end += i + len(close)
+		switch {
+		case end < len(text) && text[end] == ',':
+			text = text[:start] + text[end+1:]
+		case start > 0 && text[start-1] == ',':
+			text = text[:start-1] + text[end:]
+		default:
+			t.Fatalf("%s: the entry of matcher %q is neither followed nor preceded by a comma", label, matcher)
+		}
+		removed++
+		from = start - 1
+		if from < 0 {
+			from = 0
+		}
+	}
+}
 
 // startsFromAnInstallBeforeTheMemoryReadMatchers reports whether a case merges, first, into a
 // settings.json that already holds the projection family as it was recorded, without the matchers
@@ -321,7 +375,7 @@ func startsFromAnInstallBeforeTheMemoryReadMatchers(doc goldenDocument, c golden
 		return false
 	}
 	text := doc.Blobs[c.Before.Settings.Blob]
-	if !strings.Contains(text, settings.ProjectionIdentity) || !strings.Contains(text, settings.ProjectionMemoryQueryMatcher) {
+	if !strings.Contains(text, settings.ProjectionIdentity) || !strings.Contains(text, retiredLongtermQueryMatcher) {
 		return false
 	}
 	for _, matcher := range addedProjectionMatchers {
@@ -399,59 +453,22 @@ func withoutEntriesAddedSinceTheRecording(t *testing.T, label, text string, merg
 	// The PostToolUse entries of C23 M7 repeat the memory-read matchers, so they go first, before
 	// the PreToolUse entries are counted by matcher.
 	text, posts := withoutTheEventEntries(t, label, "PostToolUse", eventCommand("PostToolUse"), text)
-	const open, close = "\n      {", "\n      }"
-	owned := func(block string) bool { return strings.Contains(block, settings.ProjectionIdentity) }
-	count := func(matcher string) int {
-		n := 0
-		for rest := text; ; {
-			i := strings.Index(rest, `"matcher": "`+matcher+`"`)
-			if i < 0 {
-				return n
-			}
-			start := strings.LastIndex(rest[:i], open)
-			if start >= 0 && owned(rest[start:i]) {
-				n++
-			}
-			rest = rest[i+1:]
-		}
-	}
-	queries := count(settings.ProjectionMemoryQueryMatcher)
+	// The families the program wrote are counted by their edit-tool entry, which the recording holds and
+	// the program writes once per family.
+	_, families := withoutOwnedEntriesOfMatcher(t, label, text, settings.ProjectionEditToolMatcher)
 	for _, matcher := range addedProjectionMatchers {
-		removed := 0
-		for from := 0; ; {
-			i := strings.Index(text[from:], `"matcher": "`+matcher+`"`)
-			if i < 0 {
-				break
-			}
-			i += from
-			start := strings.LastIndex(text[:i], open)
-			end := strings.Index(text[i:], close)
-			if start < 0 || end < 0 || !owned(text[start:i]) {
-				from = i + 1
-				continue
-			}
-			end += i + len(close)
-			switch {
-			case end < len(text) && text[end] == ',':
-				text = text[:start] + text[end+1:]
-			case start > 0 && text[start-1] == ',':
-				text = text[:start-1] + text[end:]
-			default:
-				t.Fatalf("%s: the entry of matcher %q is neither followed nor preceded by a comma", label, matcher)
-			}
-			removed++
-			from = start - 1
-		}
-		if merged && removed != queries {
-			t.Errorf("%s: %d projection entries of matcher %q, want one per query entry (%d)", label, removed, matcher, queries)
+		var removed int
+		text, removed = withoutOwnedEntriesOfMatcher(t, label, text, matcher)
+		if merged && removed != families {
+			t.Errorf("%s: %d projection entries of matcher %q, want one per edit-tool entry (%d)", label, removed, matcher, families)
 		}
 	}
 	text, removed := withoutTheEventEntries(t, label, "SessionStart", eventCommand("SessionStart"), text)
-	if merged && removed != queries {
-		t.Errorf("%s: %d SessionStart projection entries, want one per query entry (%d)", label, removed, queries)
+	if merged && removed != families {
+		t.Errorf("%s: %d SessionStart projection entries, want one per edit-tool entry (%d)", label, removed, families)
 	}
-	if want := (1 + len(addedProjectionMatchers)) * queries; merged && posts != want {
-		t.Errorf("%s: %d PostToolUse projection entries, want one per memory-read matcher per query entry (%d)", label, posts, want)
+	if want := len(addedProjectionMatchers) * families; merged && posts != want {
+		t.Errorf("%s: %d PostToolUse projection entries, want one per memory-read matcher per edit-tool entry (%d)", label, posts, want)
 	}
 	// The Stop entry of the review stop-hook (own-rdd T6a) is not in the recording either: a file a merge just wrote holds
 	// it once, and the Stop entries of other programs stay as they were.

@@ -34,7 +34,7 @@ func loadedWorkflow(profile string, status workflow.Status, stages ...string) *w
 			}},
 			{Kind: workflow.KindStarted, At: "2026-09-29T10:05:00Z", Observations: []workflow.Observation{
 				{Capability: "memory:engram", Status: workflow.ObservationUnavailable, Detail: "not probed"},
-				{Capability: "memory:longterm-mem", Status: workflow.ObservationAvailable},
+				{Capability: "memory:procedural-skills", Status: workflow.ObservationAvailable},
 				{Capability: "gentle-ai-review", Status: workflow.ObservationUnavailable},
 			}},
 		},
@@ -534,8 +534,8 @@ func TestProjectContextStatesTheMemoryPlanOfTheProfile(t *testing.T) {
 		wantPlan    string
 		wantOmitted string // "" when the plan omits nothing
 	}{
-		{"odd", "scope=project sources=engram,longterm-mem,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
-		{"maintenance", "scope=project sources=engram,longterm-mem,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
+		{"odd", "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
+		{"maintenance", "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
 		{"sdd", "scope=project sources=engram project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
 		{"incident-recovery", "scope=goal sources=engram,procedural-skills project_id=proj-1 goal_id=goal-1 write=none", ""},
 		{"standalone-minimal", "scope=none sources=none project_id=none goal_id=none write=none", "omitted filters: project_id, goal_id"},
@@ -562,14 +562,14 @@ func TestProjectContextStatesTheProjectIdentityTheWorkflowRecorded(t *testing.T)
 	w := loadedWorkflow("odd", workflow.StatusRunning)
 	w.State.ProjectIdentity = "github.com/acme/proj-1"
 	ctx := project(ownedBinding(), w).Context
-	if want := preface + "scope=project sources=engram,longterm-mem,procedural-skills project_id=github.com/acme/proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
+	if want := preface + "scope=project sources=engram,procedural-skills project_id=github.com/acme/proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
 		t.Errorf("no memory plan line %q in:\n%s", want, ctx)
 	}
 
 	old := loadedWorkflow("odd", workflow.StatusRunning)
 	old.State.ProjectIdentity = ""
 	ctx = project(ownedBinding(), old).Context
-	if want := preface + "scope=project sources=engram,longterm-mem,procedural-skills project_id=proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
+	if want := preface + "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
 		t.Errorf("a workflow with no identity: no memory plan line %q in:\n%s", want, ctx)
 	}
 }
@@ -601,7 +601,7 @@ func TestProjectContextListsOnlyTheUnavailableObservationsOfTheLastEvent(t *test
 	if !hasLine(ctx, "unavailable dependencies at the last recorded event: memory:engram, gentle-ai-review") {
 		t.Errorf("wrong unavailable-dependencies line in:\n%s", ctx)
 	}
-	for _, leaked := range []string{"early-only", "memory:longterm-mem", "not probed"} {
+	for _, leaked := range []string{"early-only", "memory:procedural-skills", "not probed"} {
 		if strings.Contains(ctx, leaked) {
 			t.Errorf("the context leaks %q: only the names of the last event's unavailable observations belong in it:\n%s", leaked, ctx)
 		}

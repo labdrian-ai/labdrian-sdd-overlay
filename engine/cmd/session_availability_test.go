@@ -46,16 +46,14 @@ func (f fakeLock) Load(string) projection.ProceduralSkills { return f.lock }
 
 func succeeds(context.Context, []string) error { return nil }
 
-// probeOf is a probe over runner whose longterm-mem binary is "longterm-mem" and whose memorycard
-// store is the path given ("" when none can be located).
-func probeOf(runner *fakeRunner, store string, registered bool, lock projection.ProceduralSkills) sessionAvailability {
+// probeOf is a probe over runner whose memorycard store is the path given ("" when none can be
+// located).
+func probeOf(runner *fakeRunner, store string, lock projection.ProceduralSkills) sessionAvailability {
 	return sessionAvailability{
 		runner:          runner,
 		timeout:         200 * time.Millisecond,
 		memorycardStore: store,
 		stat:            os.Stat,
-		longtermBinary:  "longterm-mem",
-		entryRegistered: func() bool { return registered },
 		procedural:      fakeLock{lock},
 	}
 }
@@ -90,7 +88,7 @@ func byName(got []projection.SourceAvailability) map[memoryscope.Source]projecti
 	return m
 }
 
-var allSources = []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceLongtermMem, memoryscope.SourceProceduralSkills}
+var allSources = []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
 
 func TestEverySourceThatAnswersIsAvailable(t *testing.T) {
 	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{
@@ -104,15 +102,9 @@ func TestEverySourceThatAnswersIsAvailable(t *testing.T) {
 			}
 			return nil
 		},
-		"longterm-mem": func(_ context.Context, args []string) error {
-			if strings.Join(args, " ") != "status" {
-				t.Errorf("longterm-mem was run with %v, want status", args)
-			}
-			return nil
-		},
 	}}
-	got := probeOf(runner, storeFile(t), true, projection.ProceduralSkills{Locked: true}).Probe("/repo", allSources)
-	if len(got) != 3 {
+	got := probeOf(runner, storeFile(t), projection.ProceduralSkills{Locked: true}).Probe("/repo", allSources)
+	if len(got) != 2 {
 		t.Fatalf("Probe gave %d answers, want one per source: %+v", len(got), got)
 	}
 	for i, a := range got {
@@ -132,32 +124,24 @@ func TestASourceThatFailsIsUnavailableWithTheReason(t *testing.T) {
 	underAFile := func(t *testing.T) string { return filepath.Join(storeFile(t), "memory.db") }
 	absent := func(t *testing.T) string { return filepath.Join(t.TempDir(), "memory.db") }
 	cases := []struct {
-		name       string
-		runner     map[string]func(context.Context, []string) error
-		store      func(*testing.T) string // nil: no store can be located
-		noMemcard  bool                    // the probe must not run anything for the source
-		registered bool
-		lock       projection.ProceduralSkills
-		source     memoryscope.Source
-		want       string // <store> stands for the path store gives
-		uncreated  bool   // the answer says memorycard has no store yet
+		name      string
+		runner    map[string]func(context.Context, []string) error
+		store     func(*testing.T) string // nil: no store can be located
+		noMemcard bool                    // the probe must not run anything for the source
+		lock      projection.ProceduralSkills
+		source    memoryscope.Source
+		want      string // <store> stands for the path store gives
+		uncreated bool   // the answer says memorycard has no store yet
 	}{
-		{"no store can be located", map[string]func(context.Context, []string) error{"memorycard": succeeds}, nil, true, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store cannot be located: MEMORYCARD_DB is unset or empty and no home directory is known", false},
-		{"the store does not exist", map[string]func(context.Context, []string) error{"memorycard": succeeds}, absent, true, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> does not exist", true},
-		{"the store is empty", map[string]func(context.Context, []string) error{"memorycard": succeeds}, emptyStoreFile, true, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> is empty", true},
-		{"the store is a directory", map[string]func(context.Context, []string) error{"memorycard": succeeds}, dir, true, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> is not a regular file", false},
-		{"the store is under a regular file", map[string]func(context.Context, []string) error{"memorycard": succeeds}, underAFile, true, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> cannot be read: ", false},
-		{"memorycard is not on PATH", nil, storeFile, false, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard program was not found", false},
-		{"memorycard fails", failing("exit status 1"), storeFile, false, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard program failed: exit status 1", false},
-		{"longterm-mem has no binary", nil, nil, false, true, projection.ProceduralSkills{}, memoryscope.SourceLongtermMem, "the longterm-mem program was not found", false},
-		{"longterm-mem fails", map[string]func(context.Context, []string) error{
-			"longterm-mem": func(context.Context, []string) error { return errors.New("exit status 2") },
-		}, nil, false, true, projection.ProceduralSkills{}, memoryscope.SourceLongtermMem, "the longterm-mem program failed: exit status 2", false},
-		{"longterm-mem answers but no runtime has its entry", map[string]func(context.Context, []string) error{
-			"longterm-mem": succeeds,
-		}, nil, false, false, projection.ProceduralSkills{}, memoryscope.SourceLongtermMem, "no longterm-mem MCP entry is registered in Claude Code", false},
-		{"there is no procedural lock", nil, nil, false, true, projection.ProceduralSkills{}, memoryscope.SourceProceduralSkills, "no procedural skills lock: none installed", false},
-		{"the procedural lock is unreadable", nil, nil, false, true, projection.ProceduralSkills{Unreadable: "unsupported version 2"}, memoryscope.SourceProceduralSkills, "the procedural skills lock cannot be read: unsupported version 2", false},
+		{"no store can be located", map[string]func(context.Context, []string) error{"memorycard": succeeds}, nil, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store cannot be located: MEMORYCARD_DB is unset or empty and no home directory is known", false},
+		{"the store does not exist", map[string]func(context.Context, []string) error{"memorycard": succeeds}, absent, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> does not exist", true},
+		{"the store is empty", map[string]func(context.Context, []string) error{"memorycard": succeeds}, emptyStoreFile, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> is empty", true},
+		{"the store is a directory", map[string]func(context.Context, []string) error{"memorycard": succeeds}, dir, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> is not a regular file", false},
+		{"the store is under a regular file", map[string]func(context.Context, []string) error{"memorycard": succeeds}, underAFile, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> cannot be read: ", false},
+		{"memorycard is not on PATH", nil, storeFile, false, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard program was not found", false},
+		{"memorycard fails", failing("exit status 1"), storeFile, false, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard program failed: exit status 1", false},
+		{"there is no procedural lock", nil, nil, false, projection.ProceduralSkills{}, memoryscope.SourceProceduralSkills, "no procedural skills lock: none installed", false},
+		{"the procedural lock is unreadable", nil, nil, false, projection.ProceduralSkills{Unreadable: "unsupported version 2"}, memoryscope.SourceProceduralSkills, "the procedural skills lock cannot be read: unsupported version 2", false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -166,7 +150,7 @@ func TestASourceThatFailsIsUnavailableWithTheReason(t *testing.T) {
 				store = tc.store(t)
 			}
 			runner := &fakeRunner{known: tc.runner}
-			got := probeOf(runner, store, tc.registered, tc.lock).Probe("/repo", []memoryscope.Source{tc.source})
+			got := probeOf(runner, store, tc.lock).Probe("/repo", []memoryscope.Source{tc.source})
 			want := strings.ReplaceAll(tc.want, "<store>", store)
 			if len(got) != 1 || got[0].Source != tc.source || got[0].Available || got[0].Uncreated != tc.uncreated {
 				t.Fatalf("Probe = %+v, want %s unavailable, uncreated %v", got, tc.source, tc.uncreated)
@@ -229,11 +213,10 @@ func TestTheMemorycardStoreIsMEMORYCARD_DBElseTheDefault(t *testing.T) {
 	}
 }
 
-// Any runtime's entry makes longterm-mem available (the owner's decision 3); the lock is read for the
-// directory of the session.
+// The lock is read for the directory of the session.
 func TestTheLockIsReadForTheDirectoryOfTheSession(t *testing.T) {
 	var asked string
-	p := probeOf(&fakeRunner{}, "", true, projection.ProceduralSkills{})
+	p := probeOf(&fakeRunner{}, "", projection.ProceduralSkills{})
 	p.procedural = lockSpy{asked: &asked}
 	p.Probe("/the/repo", []memoryscope.Source{memoryscope.SourceProceduralSkills})
 	if asked != "/the/repo" {
@@ -249,7 +232,8 @@ func (s lockSpy) Load(dir string) projection.ProceduralSkills {
 }
 
 // A source that never answers costs the deadline, not more, and the others are not held back: all are
-// asked at the same time.
+// asked at the same time. The probe asks for each source it is given, so the same source twice stands
+// here for two sources whose programs hang, beside the procedural lock.
 func TestASourceThatNeverAnswersIsUnavailableWithinTheDeadline(t *testing.T) {
 	var running, most atomic.Int32
 	hang := func(ctx context.Context, _ []string) error {
@@ -263,18 +247,20 @@ func TestASourceThatNeverAnswersIsUnavailableWithinTheDeadline(t *testing.T) {
 		<-ctx.Done()
 		return ctx.Err()
 	}
-	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{"memorycard": hang, "longterm-mem": hang}}
+	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{"memorycard": hang}}
 	start := time.Now()
-	got := byName(probeOf(runner, storeFile(t), true, projection.ProceduralSkills{Locked: true}).Probe("/repo", allSources))
+	asked := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
+	answers := probeOf(runner, storeFile(t), projection.ProceduralSkills{Locked: true}).Probe("/repo", asked)
+	got := byName(answers)
 	if most.Load() != 2 {
 		t.Errorf("at most %d hung sources were being asked at once, want both (2): the sources must be asked at the same time", most.Load())
 	}
 	if elapsed := time.Since(start); elapsed > 1500*time.Millisecond {
 		t.Errorf("the probe took %v with two hung sources and a 200ms deadline each", elapsed)
 	}
-	for _, s := range []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceLongtermMem} {
-		if a := got[s]; a.Available || !strings.Contains(a.Detail, "did not answer within 200ms") {
-			t.Errorf("%s = %+v, want unavailable because it did not answer within 200ms", s, a)
+	for _, a := range answers[:2] {
+		if a.Source != memoryscope.SourceEngram || a.Available || !strings.Contains(a.Detail, "did not answer within 200ms") {
+			t.Errorf("%+v, want engram unavailable because it did not answer within 200ms", a)
 		}
 	}
 	if !got[memoryscope.SourceProceduralSkills].Available {
@@ -284,9 +270,24 @@ func TestASourceThatNeverAnswersIsUnavailableWithinTheDeadline(t *testing.T) {
 
 // A source the plan could name that the probe has no check for is unavailable, never silently fine.
 func TestASourceWithNoCheckIsUnavailable(t *testing.T) {
-	got := probeOf(&fakeRunner{}, "", true, projection.ProceduralSkills{}).Probe("/repo", []memoryscope.Source{"something-else"})
+	got := probeOf(&fakeRunner{}, "", projection.ProceduralSkills{}).Probe("/repo", []memoryscope.Source{"something-else"})
 	if len(got) != 1 || got[0].Available || got[0].Detail == "" {
 		t.Errorf("Probe = %+v, want the unknown source unavailable with a reason", got)
+	}
+}
+
+// A recorded plan can still list the retired source longterm-mem (remove-longterm-mem-5). The probe
+// has no check for it, so it says so as it does for any source it has no check for, and it runs nothing:
+// neither the binary the source used to ask nor any other program.
+func TestTheRetiredLongtermMemSourceHasNoAvailabilityCheck(t *testing.T) {
+	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{"longterm-mem": succeeds, "memorycard": succeeds}}
+	got := probeOf(runner, storeFile(t), projection.ProceduralSkills{Locked: true}).Probe("/repo", []memoryscope.Source{memoryscope.SourceLongtermMem})
+	want := projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Detail: "no availability check exists for this source"}
+	if len(got) != 1 || got[0] != want {
+		t.Errorf("Probe = %+v, want %+v", got, want)
+	}
+	if n := runner.ran.Load(); n != 0 {
+		t.Errorf("the probe ran %d programs for a source it has no check for, want none", n)
 	}
 }
 
@@ -295,7 +296,7 @@ func TestAProbeThatPanicsMakesItsSourceUnavailable(t *testing.T) {
 	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{
 		"memorycard": func(context.Context, []string) error { panic("boom") },
 	}}
-	got := probeOf(runner, storeFile(t), true, projection.ProceduralSkills{Locked: true}).Probe("/repo", []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills})
+	got := probeOf(runner, storeFile(t), projection.ProceduralSkills{Locked: true}).Probe("/repo", []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills})
 	if got[0].Available || !strings.Contains(got[0].Detail, "boom") || !got[1].Available {
 		t.Errorf("Probe = %+v, want engram unavailable with the panic and procedural-skills answered", got)
 	}
@@ -324,10 +325,10 @@ func TestSessionStartSaysWhichSourcesOfThePlanCannotBeRead(t *testing.T) {
 	e.running(t, "proj-1", "wf-1", "odd")
 	d := e.deps
 	d.sourceProber = func() app.SourceAvailabilityProber {
-		return fixedProber{unavailable: map[memoryscope.Source]string{memoryscope.SourceLongtermMem: "down in the test"}}
+		return fixedProber{unavailable: map[memoryscope.Source]string{memoryscope.SourceProceduralSkills: "down in the test"}}
 	}
 	r := runProjectionArgsWith(d, []string{"hook", "--event", "SessionStart"}, sessionStartInput(t, e.repo, "startup"), e.dir)
-	want := "- Do not read longterm-mem: it is unavailable in this session (down in the test)."
+	want := "- Do not read procedural-skills: it is unavailable in this session (down in the test)."
 	if len(r.codes) != 1 || r.codes[0] != 0 || !strings.Contains(r.stdout, want) || strings.Contains(r.stdout, "Do not call the memorycard tools") {
 		t.Errorf("exits %v, stdout %s, want exit 0 and exactly the line %q", r.codes, r.stdout, want)
 	}
@@ -343,9 +344,9 @@ func TestSessionStartSaysWhichSourcesOfThePlanCannotBeRead(t *testing.T) {
 
 // The help of 'projection hook' and the README describe the degradation lines the hook gives: each
 // line the SessionStart hook gives with every source unavailable is in both texts, each followed by
-// the sources it is for (the source of the generic line stands for longterm-mem and
-// procedural-skills), and the lines the hook gives with no reason are those lines without " (<reason>)",
-// which both texts say.
+// the sources it is for (the source of the generic line stands for procedural-skills, the one source
+// that has it), and the lines the hook gives with no reason are those lines without " (<reason>)",
+// which both texts say. Neither text names longterm-mem as a source the probe asks.
 func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 	// degradationLinesWith renders the SessionStart block with every source unavailable for reason.
 	degradationLinesWith := func(reason string) []string {
@@ -355,7 +356,6 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 		d.sourceProber = func() app.SourceAvailabilityProber {
 			return fixedProber{unavailable: map[memoryscope.Source]string{
 				memoryscope.SourceEngram:           reason,
-				memoryscope.SourceLongtermMem:      reason,
 				memoryscope.SourceProceduralSkills: reason,
 			}}
 		}
@@ -374,8 +374,8 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 				lines = append(lines, line)
 			}
 		}
-		if len(lines) != 3 {
-			t.Fatalf("the hook gave %d lines starting %q, want one for each of the three sources: %q", len(lines), "- Do not", lines)
+		if len(lines) != 2 {
+			t.Fatalf("the hook gave %d lines starting %q, want one for each of the two sources: %q", len(lines), "- Do not", lines)
 		}
 		return lines
 	}
@@ -386,10 +386,10 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 	}
 	flat := func(s string) string { return strings.Join(strings.Fields(strings.ReplaceAll(s, "`", "")), " ") }
 	texts := map[string]string{"usage()": flat(captureUsage(t)), "README": flat(string(readme))}
-	generic := strings.NewReplacer("Do not read longterm-mem", "Do not read <source>", "Do not read procedural-skills", "Do not read <source>")
+	generic := strings.NewReplacer("Do not read procedural-skills", "Do not read <source>")
 	for _, line := range lines {
 		want := generic.Replace(strings.TrimPrefix(line, "- "))
-		forSources := `" for longterm-mem and procedural-skills`
+		forSources := `" for procedural-skills`
 		if strings.HasPrefix(line, "- Do not call the memorycard tools") {
 			forSources = `" for engram`
 		}

@@ -28,9 +28,12 @@ var (
 	openStatuses = []workflow.Status{workflow.StatusCreated, workflow.StatusRunning, workflow.StatusPaused}
 )
 
+// queryTool and pluginQueryTool are memory reads that name a project and are checked against the
+// plan's: an Engram mem_search, bare and through a plugin prefix. (They were the longterm-mem query
+// until remove-longterm-mem-5 retired that source.)
 const (
-	queryTool       = "mcp__longterm-mem__query"
-	pluginQueryTool = "mcp__plugin_x_longterm-mem__query"
+	queryTool       = "mcp__engram__mem_search"
+	pluginQueryTool = "mcp__plugin_x_engram__mem_search"
 )
 
 // named is what a memory query names as its project: the arguments are named, and project is
@@ -97,8 +100,8 @@ func denied(t *testing.T, label string, got projection.GateResult, wantIn ...str
 // decided from its name alone, so the hook never touches the stores for it.
 func TestGateRelevantSelectsOnlyTheToolsTheGateChecks(t *testing.T) {
 	for _, tool := range []string{
-		"Write", "Edit", "MultiEdit", "NotebookEdit", "mcp__longterm-mem__query", "mcp__plugin_x_longterm-mem__query",
-		"mcp__longterm-mem__get", "mcp__engram__mem_search", "mcp__plugin_engram_engram__mem_get_observation",
+		"Write", "Edit", "MultiEdit", "NotebookEdit", queryTool, pluginQueryTool,
+		"mcp__memorycard__mem_get", "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_get_observation",
 		"Skill", "Read",
 	} {
 		if !projection.GateRelevant(editTools, tool) {
@@ -107,7 +110,7 @@ func TestGateRelevantSelectsOnlyTheToolsTheGateChecks(t *testing.T) {
 	}
 	for _, tool := range []string{
 		"", "Bash", "skill", "read", "Grep", "Glob", "Task", "WebFetch", "TodoWrite", "write", "Writer",
-		"mcp__longterm-mem__promote", "mcp__longterm-memx__query", "mcp__engram__mem_save",
+		"mcp__engramx__mem_search", "mcp__memorycard__mem_save", "mcp__engram__mem_save",
 	} {
 		if projection.GateRelevant(editTools, tool) {
 			t.Errorf("GateRelevant(%q) = true, want false", tool)
@@ -117,11 +120,11 @@ func TestGateRelevantSelectsOnlyTheToolsTheGateChecks(t *testing.T) {
 
 // TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery: reading the arguments of a call costs the
 // caller a decode of the whole input, which for a file edit is the file, so the gate asks for
-// them only for the tools whose project it checks (a longterm-mem query, an Engram mem_search or
+// them only for the tools whose project it checks (an Engram or memorycard mem_search or
 // mem_context), and at most once. It is the gate that decides that, and not its caller, who would
 // have to know which tool it is.
 func TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery(t *testing.T) {
-	tools := append(append([]string{}, editTools...), "Bash", "Read", "mcp__longterm-mem__get", "mcp__engram__mem_get_observation", queryTool, pluginQueryTool, "mcp__engram__mem_search", "mcp__plugin_engram_engram__mem_context")
+	tools := append(append([]string{}, editTools...), "Bash", "Read", "mcp__memorycard__mem_get", "mcp__engram__mem_get_observation", queryTool, pluginQueryTool, "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_context", "mcp__memorycard__mem_search")
 	for _, status := range []workflow.Status{workflow.StatusCreated, workflow.StatusRunning, workflow.StatusPaused, workflow.StatusClosed} {
 		for _, tool := range tools {
 			t.Run(string(status)+"/"+tool, func(t *testing.T) {
@@ -134,7 +137,7 @@ func TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery(t *testing.T) {
 					}},
 				})
 				want := 0
-				projectRead := tool == queryTool || tool == pluginQueryTool || tool == "mcp__engram__mem_search" || tool == "mcp__plugin_engram_engram__mem_context"
+				projectRead := slices.Contains([]string{queryTool, pluginQueryTool, "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_context", "mcp__memorycard__mem_search"}, tool)
 				if projectRead && status != workflow.StatusClosed {
 					want = 1
 				}
@@ -157,7 +160,7 @@ func TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery(t *testing.T) {
 	}
 	// A caller that gives no way to read them has a query whose arguments are not named.
 	running := loadedWorkflow("odd", workflow.StatusRunning)
-	withNone := projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: running, EditTools: editTools, Call: projection.ToolCall{Name: queryTool}})
+	withNone := projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: running, EditTools: editTools, EngramName: lastSegment, Call: projection.ToolCall{Name: queryTool}})
 	if withNone != gate(running, queryTool, unnamed) || withNone.Warning == "" {
 		t.Errorf("a query with no reader = %+v, want what arguments that are not named give: %+v", withNone, gate(running, queryTool, unnamed))
 	}
@@ -183,7 +186,7 @@ func TestTheEditToolsAreTheCallers(t *testing.T) {
 	}
 	// The memory gate does not depend on the list.
 	denied(t, "a memory query with no list", projection.Gate(projection.GateInput{
-		Binding: ownedBinding(), Workflow: loadedWorkflow("odd", workflow.StatusRunning), Call: projection.ToolCall{Name: queryTool, ReadQuery: reading(named("other"))},
+		Binding: ownedBinding(), Workflow: loadedWorkflow("odd", workflow.StatusRunning), EngramName: lastSegment, Call: projection.ToolCall{Name: queryTool, ReadQuery: reading(named("other"))},
 	}), `"other"`)
 }
 
@@ -279,7 +282,7 @@ func TestGateNeverDeniesAnyOtherToolOfAPausedWorkflow(t *testing.T) {
 		"Writer", "Editor", "MultiEdits", "NotebookEdit2", "NotebookRead",
 		"Write ", " Edit", "Write\n", "Write\x00", "",
 		"Bash", "Read", "Grep", "Glob", "Task", "Agent", "WebFetch", "TodoWrite",
-		"mcp__engram__mem_save", "mcp__longterm-mem__promote", "mcp__longterm-mem__get",
+		"mcp__engram__mem_save", "mcp__memorycard__mem_save", "mcp__engram__mem_get_observation",
 		"mcp__fs__Write", "mcp__fs__Edit", "Edit__Write",
 	} {
 		allowed(t, fmt.Sprintf("paused/%q", tool), gate(w, tool, unnamed))
@@ -314,45 +317,46 @@ func TestGateNamesTheWorkflowOfThePausedDenial(t *testing.T) {
 
 // --- rule 5: the memory gate -------------------------------------------------
 
-func TestGateRecognizesOnlyTheLongtermMemQueryToolName(t *testing.T) {
-	// A wrong project, so a recognized query is denied and anything else is not.
+func TestGateRecognizesOnlyTheEngramSearchToolName(t *testing.T) {
+	// A wrong project, so a recognized search is denied and anything else is not.
 	// Every open status applies.
 	for _, tool := range []struct {
 		name  string
 		query bool
 	}{
-		{"mcp__longterm-mem__query", true},
-		{"mcp__plugin_x_longterm-mem__query", true},
-		{"mcp__plugin_labdrian_longterm-mem__query", true},
-		{"mcp__a_b_c_longterm-mem__query", true},
-		{"mcp__my-plugin_longterm-mem__query", true},
-		{"mcp__longterm-mem__get", false},
-		{"mcp__longterm-mem__promote", false},
-		{"mcp__longterm-mem__queries", false},
-		{"mcp__longterm-mem__query_all", false},
-		{"mcp__longterm-mem__Query", false},
-		{"mcp__longterm-memx__query", false},
-		{"mcp__xlongterm-mem__query", false},
-		{"mcp__plugin_xlongterm-mem__query", false},
-		{"mcp__plugin_x_longterm-mem_y__query", false},
-		{"mcp__engram__query", false},
-		{"mcp__other__query", false},
-		{"longterm-mem__query", false},
-		{"mcp_longterm-mem__query", false},
-		{"mcp__longterm-mem_query", false},
-		{"mcp__longterm-mem__query__extra", false},
-		{"mcp____longterm-mem__query", false},
-		{"mcp__a____longterm-mem__query", false},
-		{"mcp__a__longterm-mem__query", false},
-		{"mcp___longterm-mem__query", false},
-		{"mcp__longterm-mem__", false},
-		{"mcp__query", false},
-		{"query", false},
+		{"mcp__engram__mem_search", true},
+		{"mcp__plugin_x_engram__mem_search", true},
+		{"mcp__plugin_labdrian_engram__mem_search", true},
+		{"mcp__a_b_c_engram__mem_search", true},
+		{"mcp__my-plugin_engram__mem_search", true},
+		{"mcp__memorycard__mem_search", true},
+		{"mcp__plugin_x_memorycard__mem_search", true},
+		{"mcp__engram__mem_save", false},
+		{"mcp__engram__mem_searches", false},
+		{"mcp__engram__mem_search_all", false},
+		{"mcp__engram__Mem_search", false},
+		{"mcp__engramx__mem_search", false},
+		{"mcp__xengram__mem_search", false},
+		{"mcp__plugin_xengram__mem_search", false},
+		{"mcp__plugin_x_engram_y__mem_search", false},
+		{"mcp__engram__search", false},
+		{"mcp__other__mem_search", false},
+		{"engram__mem_search", false},
+		{"mcp_engram__mem_search", false},
+		{"mcp__engram_mem_search", false},
+		{"mcp__engram__mem_search__extra", false},
+		{"mcp____engram__mem_search", false},
+		{"mcp__a____engram__mem_search", false},
+		{"mcp__a__engram__mem_search", false},
+		{"mcp___engram__mem_search", false},
+		{"mcp__engram__", false},
+		{"mcp__mem_search", false},
+		{"mem_search", false},
 		{"", false},
-		{"MCP__longterm-mem__query", false},
-		{" mcp__longterm-mem__query", false},
-		{"mcp__longterm-mem__query ", false},
-		{"mcp__longterm-mem__query\n", false},
+		{"MCP__engram__mem_search", false},
+		{" mcp__engram__mem_search", false},
+		{"mcp__engram__mem_search ", false},
+		{"mcp__engram__mem_search\n", false},
 	} {
 		for _, status := range openStatuses {
 			t.Run(fmt.Sprintf("%q/%s", tool.name, status), func(t *testing.T) {
@@ -368,7 +372,7 @@ func TestGateRecognizesOnlyTheLongtermMemQueryToolName(t *testing.T) {
 }
 
 func TestGateComparesTheQueryProjectWithThePlanProject(t *testing.T) {
-	// odd is scope project: the plan's project is the binding's, proj-1. A query that names no
+	// odd is scope project: the plan's project is the binding's, proj-1. A read that names no
 	// project (missing, null, empty, not text: the adapter reads them all as "") is denied; one
 	// whose arguments could not be read as named arguments is allowed with a warning.
 	w := loadedWorkflow("odd", workflow.StatusRunning)
@@ -381,7 +385,7 @@ func TestGateComparesTheQueryProjectWithThePlanProject(t *testing.T) {
 	}{
 		{name: "equal", query: named("proj-1")},
 		{name: "different", query: named("proj-2"), deny: true,
-			wantIn: []string{`"proj-2"`, `"proj-1"`, "Query project", "trysm workflow unbind"}},
+			wantIn: []string{`"proj-2"`, `"proj-1"`, "Name project", "trysm workflow unbind"}},
 		{name: "different only in case", query: named("PROJ-1"), deny: true, wantIn: []string{`"PROJ-1"`, `"proj-1"`}},
 		{name: "different by whitespace", query: named("proj-1 "), deny: true, wantIn: []string{`"proj-1 "`, `"proj-1"`}},
 		{name: "a prefix of the plan project", query: named("proj"), deny: true, wantIn: []string{`"proj"`}},
@@ -405,18 +409,19 @@ func TestGateComparesTheQueryProjectWithThePlanProject(t *testing.T) {
 	}
 }
 
-// The gate compares a query's project with the shared identity the workflow recorded at create, not
-// with the slug that keys its directory (C23, decision 2 of M2), by exact equality.
-func TestGateComparesTheQueryProjectWithTheWorkflowsProjectIdentity(t *testing.T) {
+// The gate compares a read's project with the name the stores give the shared identity the workflow
+// recorded at create (the last segment, which the caller's naming rule gives), not with the slug
+// that keys its directory (C23, decision 2 of M2), by exact equality.
+func TestGateComparesTheReadProjectWithTheNameOfTheWorkflowsProjectIdentity(t *testing.T) {
 	w := loadedWorkflow("odd", workflow.StatusRunning)
-	w.State.ProjectIdentity = "github.com/acme/proj-1"
+	w.State.ProjectIdentity = "github.com/acme/renamed"
 
-	allowed(t, "the identity", gate(w, queryTool, named("github.com/acme/proj-1")))
-	allowed(t, "the identity, through a plugin prefix", gate(w, pluginQueryTool, named("github.com/acme/proj-1")))
-	denied(t, "the slug", gate(w, queryTool, named("proj-1")), `"proj-1"`, `"github.com/acme/proj-1"`, "trysm workflow unbind")
-	denied(t, "the last segment", gate(w, queryTool, named("proj-1")), `"github.com/acme/proj-1"`)
-	denied(t, "another project", gate(w, queryTool, named("github.com/acme/other")), `"github.com/acme/other"`, `"github.com/acme/proj-1"`)
-	denied(t, "no project", gate(w, queryTool, named("")), "no project", `"github.com/acme/proj-1"`)
+	allowed(t, "the name of the identity", gate(w, queryTool, named("renamed")))
+	allowed(t, "the name of the identity, through a plugin prefix", gate(w, pluginQueryTool, named("renamed")))
+	denied(t, "the slug", gate(w, queryTool, named("proj-1")), `"proj-1"`, `"renamed"`, "trysm workflow unbind")
+	denied(t, "the identity itself", gate(w, queryTool, named("github.com/acme/renamed")), `"github.com/acme/renamed"`, `permits only project "renamed"`)
+	denied(t, "another project", gate(w, queryTool, named("other")), `"other"`, `"renamed"`)
+	denied(t, "no project", gate(w, queryTool, named("")), "no project", `"renamed"`)
 }
 
 // A workflow created before M2 recorded no identity: the gate does not know the project, so a query
@@ -450,7 +455,7 @@ func TestGateDeniesEveryQueryWhenThePlanHasNoProject(t *testing.T) {
 	}
 	// The writes stay open, and so is every edit tool while running. The other memory reads are
 	// denied too (gate_memory_test.go).
-	for _, tool := range []string{"mcp__longterm-mem__promote", "mcp__engram__mem_save", "Bash", "Edit", "Write"} {
+	for _, tool := range []string{"mcp__memorycard__mem_save", "mcp__engram__mem_save", "Bash", "Edit", "Write"} {
 		allowed(t, "scope none/"+tool, gate(w, tool, unnamed))
 	}
 }
@@ -482,7 +487,7 @@ func TestGateUsesTheProfilesPlanForEveryProfile(t *testing.T) {
 					sources = value
 				}
 			}
-			permitted = permitted && slices.Contains(strings.Split(sources, ","), "longterm-mem")
+			permitted = permitted && slices.Contains(strings.Split(sources, ","), "engram")
 
 			right := gate(w, queryTool, named("proj-1"))
 			wrong := gate(w, queryTool, named("proj-2"))
@@ -511,7 +516,7 @@ func TestGateAllowsAndWarnsWhenThePlanCannotBeComputed(t *testing.T) {
 		}
 	}
 	// Nothing but the memory reads is affected, and nothing else warns.
-	for _, tool := range []string{"Bash", "Edit", "mcp__longterm-mem__promote"} {
+	for _, tool := range []string{"Bash", "Edit", "mcp__engram__mem_save"} {
 		allowed(t, "unresolvable profile/"+tool, gate(w, tool, unnamed))
 	}
 	// A paused workflow with such a profile still gates its edit tools: the paused

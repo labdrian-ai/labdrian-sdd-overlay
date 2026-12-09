@@ -49,7 +49,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	}
 
 	// A single bound workflow supplies every proof. sdd includes Engram and
-	// excludes longterm-mem, without editing any stored workflow data.
+	// excludes procedural-skills, without editing any stored workflow data.
 	goalText := memoryTestGoalJSON("proj-1", "goal-1")
 	goal := writeMemoryTestFile(t, w.dir, "goal.json", goalText)
 	// The CLI reports the canonical Goal digest, not the authored JSON's hash.
@@ -110,8 +110,9 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	denied := func(t *testing.T) {
 		t.Helper()
 		before := w.stateSnapshot()
-		reason := "trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"longterm-mem\", so this longterm-mem get is denied. Stop following this workflow with 'trysm workflow unbind' to read it."
-		check(t, "excluded source", w.toolHook(w.repo, "mcp__longterm-mem__get", map[string]any{"id": "obs-1"}),
+		writeProceduralLock(t, w.repo)
+		reason := "trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"procedural-skills\", so this use of procedural skill \"deploy-checks\" is denied. Stop following this workflow with 'trysm workflow unbind' to use it."
+		check(t, "excluded source", w.toolHook(w.repo, "Skill", map[string]any{"skill": "deploy-checks"}),
 			`{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":`+strconv.Quote(reason)+"}}\n")
 		unchanged(t, before)
 	}

@@ -96,7 +96,9 @@ func names(obs []workflow.Observation) []string {
 
 const probeSecret = "PROBE-SECRET-CONTENT"
 
-// probeFixture returns a home holding every signal and a PATH holding gentle-ai.
+// probeFixture returns a home holding every signal and a PATH holding gentle-ai. It also holds the
+// registration record longterm-mem left, which the probe does not look for any more
+// (remove-longterm-mem-5): the tests below list the capabilities it does report.
 func probeFixture(t *testing.T) (home, path string) {
 	t.Helper()
 	home = t.TempDir()
@@ -131,7 +133,7 @@ func TestRuntimeProbeDefaultsToAllTargetsAndReportsPresenceOnly(t *testing.T) {
 	if rep.Version != 1 {
 		t.Errorf("version = %d, want 1", rep.Version)
 	}
-	want := []string{"credentials:claude-code", "memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review"}
+	want := []string{"credentials:claude-code", "memory:engram", "memory:procedural-skills", "gentle-ai-review"}
 	if got := names(rep.Observations); !reflect.DeepEqual(got, want) {
 		t.Fatalf("capabilities = %v, want %v", got, want)
 	}
@@ -158,7 +160,7 @@ func TestRuntimeProbeTargetSelectsTheCredentialsSignalAndKeepsTheOthers(t *testi
 	home, path := probeFixture(t)
 	for target, credentials := range map[string]string{"claude": "credentials:claude-code"} {
 		rep := decodeProbe(t, runProbeTest(home, path, "--target", target))
-		want := []string{credentials, "memory:engram", "memory:longterm-mem", "memory:procedural-skills", "gentle-ai-review"}
+		want := []string{credentials, "memory:engram", "memory:procedural-skills", "gentle-ai-review"}
 		if got := names(rep.Observations); !reflect.DeepEqual(got, want) {
 			t.Errorf("--target %s: capabilities = %v, want %v", target, got, want)
 		}

@@ -46,7 +46,10 @@ func TestPostToolUseReadsTheSkillTheFileAndTheID(t *testing.T) {
 		{`{"file_path":"/x/SKILL.md"}`, "", "/x/SKILL.md", ""},
 		{`{"id":4216}`, "", "", "4216"},
 		{`{"observation_id":17}`, "", "", "17"},
-		{`{"engram_id":"42"}`, "", "", "42"},
+		// longterm-mem's get named its record "engram_id"; the source is retired (remove-longterm-mem-5), so
+		// no read by id is looked up by that argument.
+		{`{"engram_id":"42"}`, "", "", ""},
+		{`{"id":"memorycard-42"}`, "", "", "memorycard-42"},
 		{`{"id":true}`, "", "", ""},
 		{`"not an object"`, "", "", ""},
 	}
@@ -64,7 +67,7 @@ func TestPostToolUseReadsTheSkillTheFileAndTheID(t *testing.T) {
 
 func TestPostToolUseHashesAResponseOverTheEnvelopeBound(t *testing.T) {
 	response := `"` + strings.Repeat("a", hookwire.MaxEnvelopeBytes+10) + `"`
-	in := `{"tool_name":"mcp__longterm-mem__get","tool_input":{"engram_id":1},"tool_response":` + response + `}`
+	in := `{"tool_name":"mcp__engram__mem_get_observation","tool_input":{"id":1},"tool_response":` + response + `}`
 	got, err := hookwire.DecodePostToolUse(strings.NewReader(in))
 	if err != nil {
 		t.Fatalf("DecodePostToolUse: %v", err)

@@ -115,15 +115,6 @@ $ projection hook --event PreToolUse
 --- stderr ---
 
 $ projection hook --event PreToolUse
-# mcp__longterm-mem__get, a read by id passes
---- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__longterm-mem__get","tool_input":{"id":42,"project":"proj-2","all_projects":true},"tool_use_id":"toolu_01"}
---- exit ---
-0
---- stdout ---
---- stderr ---
-
-$ projection hook --event PreToolUse
 # an Engram write is never touched
 --- stdin ---
 {"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_engram_engram__mem_save","tool_input":{"title":"t","project":"proj-2"},"tool_use_id":"toolu_01"}

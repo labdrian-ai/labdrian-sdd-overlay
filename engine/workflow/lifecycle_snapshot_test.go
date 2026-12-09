@@ -238,6 +238,31 @@ func TestAVersion2WorkflowObservesTheDependenciesOfItsSnapshot(t *testing.T) {
 	for _, o := range w.events()[1].Observations {
 		got = append(got, o.Capability)
 	}
+	want := []string{"memory:engram", "memory:procedural-skills", gentleAIReviewCapability}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("observed %v, want %v: those of the snapshot", got, want)
+	}
+}
+
+// remove-longterm-mem-5: a workflow created while longterm-mem was a default source recorded a
+// snapshot that lists it, and goes on from that snapshot: its events still ask the prober for
+// memory:longterm-mem (the prober has no check for it now, so the answer is unavailable, recorded as
+// any other).
+func TestAVersion2WorkflowWhoseSnapshotListsLongtermMemStillObservesIt(t *testing.T) {
+	w := newSnapshotWorld(t)
+	old := builtIn(t, "maintenance")
+	old.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem, workflowprofile.MemorySourceProceduralSkills}
+	if _, err := w.lifecycle(catalogOf(old)).Create("proj-1", "wf-1", "github.com/acme/proj-1", w.g, "maintenance", ""); err != nil {
+		t.Fatalf("Create() with a profile that lists longterm-mem = %v, want nil", err)
+	}
+	lc := w.lifecycle(builtInProfiles)
+	if _, err := lc.Start("proj-1", "wf-1"); err != nil {
+		t.Fatalf("Start() of a workflow whose snapshot lists longterm-mem = %v, want nil", err)
+	}
+	var got []string
+	for _, o := range w.events()[1].Observations {
+		got = append(got, o.Capability)
+	}
 	want := []string{"memory:engram", "memory:longterm-mem", "memory:procedural-skills", gentleAIReviewCapability}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("observed %v, want %v: those of the snapshot", got, want)
@@ -260,8 +285,8 @@ func TestAnAbandonedCloseOfAVersion2WorkflowObservesItsDependenciesWhenTheCatalo
 			t.Errorf("observation %+v: a version 2 close has no profile observation to make", o)
 		}
 	}
-	if len(closed.Observations) != 4 {
-		t.Errorf("observations = %+v, want the four dependencies of odd", closed.Observations)
+	if len(closed.Observations) != 3 {
+		t.Errorf("observations = %+v, want the three dependencies of odd", closed.Observations)
 	}
 }
 

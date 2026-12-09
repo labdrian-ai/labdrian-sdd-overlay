@@ -222,7 +222,7 @@ type WorkflowEvent struct {
 	// ProjectIdentity is the shared identity of the project (identity/resolve, C23 M2) where the
 	// workflow was created: a declared name, a normalized origin remote or the main checkout's name.
 	// ProjectID stays the key of the workflow's directory; this is what the memory gate compares a
-	// longterm-mem query's project with. A log written before M2 has none, and the gate reads that
+	// Engram or memorycard read's project with. A log written before M2 has none, and the gate reads that
 	// as unknown.
 	ProjectIdentity string `json:"project_identity,omitempty"`
 	// ProfileSnapshot is the profile named by Profile as it was when the workflow was created, and

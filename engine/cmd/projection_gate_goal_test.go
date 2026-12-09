@@ -1,13 +1,26 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
+
+// The goal of a read. The gate checked a goal (C23 M5 decision 3) for the longterm-mem query alone,
+// which remove-longterm-mem-5 retired. Under scope goal it now holds a read of Engram to the plan's
+// project, as under any scope, and checks no goal: no tool of a plan names one.
 
 // runningUnderGoal creates a running odd workflow whose Goal (version 3) narrows its plan to scope
-// goal over longterm-mem, goal goal-1 of project, and binds the repository to it.
+// goal over engram, goal goal-1 of project, and binds the repository to it.
 func (e hookEnv) runningUnderGoal(t *testing.T, project, wf string) {
 	t.Helper()
-	goal := writeMemoryTestFile(t, e.dir, project+"-"+wf+"-goal.json",
-		memoryTestGoalV3JSON(project, "goal-1", directiveJSONOf("goal", "longterm-mem")))
+	e.runningNarrowedBy(t, project, wf, directiveJSONOf("goal", "engram"))
+}
+
+// runningNarrowedBy creates a running odd workflow whose Goal (version 3) carries the memory directive
+// given as JSON, and binds the repository to it.
+func (e hookEnv) runningNarrowedBy(t *testing.T, project, wf, directive string) {
+	t.Helper()
+	goal := writeMemoryTestFile(t, e.dir, project+"-"+wf+"-goal.json", memoryTestGoalV3JSON(project, "goal-1", directive))
 	phase6MustExitZeroWith(t, e.deps, "create", []string{"create", "--project", project, "--workflow", wf, "--goal", goal, "--profile", "odd"}, e.dir)
 	e.step(t, project, wf, "start")
 	mustBindOK(t, e.repo, project, wf)
@@ -22,31 +35,35 @@ func queryArgsWithGoal(project, goal any) map[string]any {
 	return in
 }
 
-// TestPreToolUseChecksTheGoalOfALongtermMemQueryUnderScopeGoal: under scope goal a query must name the
-// plan's goal as well as its project (C23 M5 decision 3); the project check comes first.
-func TestPreToolUseChecksTheGoalOfALongtermMemQueryUnderScopeGoal(t *testing.T) {
+// TestPreToolUseChecksNoGoalOfAnEngramSearchUnderScopeGoal: a search of the plan's project passes
+// whatever goal it names, or none, and a search of another project is denied for its project alone.
+func TestPreToolUseChecksNoGoalOfAnEngramSearchUnderScopeGoal(t *testing.T) {
 	for _, tool := range queryTools {
 		t.Run(tool, func(t *testing.T) {
 			e := newHookEnv(t)
 			e.runningUnderGoal(t, "proj-1", "wf-1")
-			assertSilent(t, "the plan's project and goal", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", "goal-1")))
-			assertDenied(t, "no goal", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", nil)),
-				"names no goal", `"goal-1"`, `Query project "proj-1" with goal "goal-1"`, "trysm workflow unbind")
-			assertDenied(t, "another goal", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", "goal-2")),
-				`asks for goal "goal-2"`, `permits only goal "goal-1"`)
-			assertDenied(t, "a goal of the wrong type", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", 7)), "names no goal")
-			assertDenied(t, "another project", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-2", "goal-1")),
-				`"proj-2"`, `"proj-1"`, "Query project", "trysm workflow unbind")
+			for _, goal := range []any{"goal-1", "goal-2", nil, 7} {
+				assertSilent(t, "the plan's project", e.gate(t, e.repo, tool, queryArgsWithGoal("proj-1", goal)))
+			}
+			reason := decodeDeny(t, e.gate(t, e.repo, tool, queryArgsWithGoal("proj-2", "goal-1")))
+			for _, want := range []string{`"proj-2"`, `"proj-1"`, "trysm workflow unbind"} {
+				if !strings.Contains(reason, want) {
+					t.Errorf("reason %q does not contain %q", reason, want)
+				}
+			}
+			if strings.Contains(reason, "goal") {
+				t.Errorf("reason %q speaks of a goal, want the project denial alone", reason)
+			}
 		})
 	}
 }
 
-// TestPreToolUseNeverChecksTheGoalOfAQueryUnderScopeProject: odd is scope project, so the goal
+// TestPreToolUseNeverChecksTheGoalOfASearchUnderScopeProject: odd is scope project, so the goal
 // argument passes unchecked.
-func TestPreToolUseNeverChecksTheGoalOfAQueryUnderScopeProject(t *testing.T) {
+func TestPreToolUseNeverChecksTheGoalOfASearchUnderScopeProject(t *testing.T) {
 	e := newHookEnv(t)
 	e.running(t, "proj-1", "wf-1", "odd")
 	for _, goal := range []any{nil, "goal-2", "goal-1", 7} {
-		assertSilent(t, "scope project", e.gate(t, e.repo, "mcp__longterm-mem__query", queryArgsWithGoal("proj-1", goal)))
+		assertSilent(t, "scope project", e.gate(t, e.repo, "mcp__engram__mem_search", queryArgsWithGoal("proj-1", goal)))
 	}
 }

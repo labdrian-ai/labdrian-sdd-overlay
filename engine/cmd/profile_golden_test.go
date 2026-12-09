@@ -151,7 +151,7 @@ func newProfileWorld(t *testing.T, bin string, equipped bool) *profileWorld {
 	}
 	w.places[w.home], w.places[w.state], w.places[w.path], w.places[w.dir] = "<HOME>", "<STATE>", "<BIN>", "<DIR>"
 	if equipped {
-		for _, rel := range [][]string{{".engram", "engram.db"}, {".trysm", "longterm-mem-registration.json"}} {
+		for _, rel := range [][]string{{".engram", "engram.db"}} {
 			w.put(filepath.Join(append([]string{w.home}, rel...)...), "x", 0o600)
 		}
 		name := "gentle-ai"

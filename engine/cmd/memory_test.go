@@ -183,10 +183,18 @@ func TestMemoryPlanNarrowsWithTheDirectiveOfAGoalV3(t *testing.T) {
 		t.Errorf("plan = %+v, want the Goal's scope goal with engram only, for proj-1/goal-1", plan)
 	}
 
-	wideningPath := writeMemoryTestFile(t, dir, "widening.json", memoryTestDirectiveJSON("goal", "engram", "longterm-mem"))
+	wideningPath := writeMemoryTestFile(t, dir, "widening.json", memoryTestDirectiveJSON("goal", "engram", "procedural-skills"))
 	r = runMemoryTest([]string{"plan", "--profile", "odd", "--goal", goalPath, "--goal-directive", wideningPath})
-	if r.code != 2 || r.stdout != "" || r.stderr != "error: memory plan: narrower[1] adds source longterm-mem not present in the current scope\n" {
+	if r.code != 2 || r.stdout != "" || r.stderr != "error: memory plan: narrower[1] adds source procedural-skills not present in the current scope\n" {
 		t.Errorf("code=%d stdout=%q stderr=%q, want exit 2 refusing the widening --goal-directive", r.code, r.stdout, r.stderr)
+	}
+
+	// The retired source still parses, so a directive that lists it is read, and what refuses it is the
+	// plan: no profile's plan holds longterm-mem any more (remove-longterm-mem-5).
+	retiredPath := writeMemoryTestFile(t, dir, "retired.json", memoryTestDirectiveJSON("goal", "engram", "longterm-mem"))
+	r = runMemoryTest([]string{"plan", "--profile", "odd", "--goal", goalPath, "--goal-directive", retiredPath})
+	if r.code != 2 || r.stdout != "" || r.stderr != "error: memory plan: narrower[1] adds source longterm-mem not present in the current scope\n" {
+		t.Errorf("code=%d stdout=%q stderr=%q, want exit 2 refusing a --goal-directive that lists longterm-mem as a source the plan lacks", r.code, r.stdout, r.stderr)
 	}
 }
 

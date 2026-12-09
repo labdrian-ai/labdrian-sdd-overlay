@@ -13,11 +13,10 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
 
 const (
-	getTool             = "mcp__longterm-mem__get"
-	pluginGetTool       = "mcp__plugin_x_longterm-mem__get"
 	searchTool          = "mcp__plugin_engram_engram__mem_search"
 	bareSearchTool      = "mcp__engram__mem_search"
 	contextTool         = "mcp__plugin_engram_engram__mem_context"
@@ -31,12 +30,11 @@ var (
 	// engramProjectReads name a project; engramIDReads look an observation up by its id.
 	engramProjectReads = []string{searchTool, bareSearchTool, contextTool, "mcp__engram__mem_context"}
 	engramIDReads      = []string{observationTool, timelineTool, "mcp__engram__mem_get_observation", "mcp__engram__mem_timeline"}
-	longtermReads      = []string{queryTool, pluginQueryTool, getTool, pluginGetTool}
 	// memoryWrites are never gated, whatever the plan says.
 	memoryWrites = []string{
 		"mcp__plugin_engram_engram__mem_save", "mcp__plugin_engram_engram__mem_update", "mcp__plugin_engram_engram__mem_session_summary",
 		"mcp__plugin_engram_engram__mem_save_prompt", "mcp__plugin_engram_engram__mem_judge", "mcp__engram__mem_save",
-		"mcp__longterm-mem__promote", "mcp__plugin_x_longterm-mem__promote",
+		"mcp__memorycard__mem_save", "mcp__memorycard__mem_update", "mcp__memorycard__mem_session",
 	}
 )
 
@@ -67,9 +65,9 @@ func warned(t *testing.T, label string, got projection.GateResult, wantIn ...str
 
 // --- which tools are memory reads ----------------------------------------------
 
-// TestGateRecognizesTheMemoryReadsByTheirNamesAndNothingLooser: the Engram reads and longterm-mem
-// get are recognized as strictly as the query (a plugin prefix is allowed, a lookalike server name
-// is not), and a write never is. Under scope none every recognized read is denied.
+// TestGateRecognizesTheMemoryReadsByTheirNamesAndNothingLooser: the Engram and memorycard reads
+// are recognized strictly (a plugin prefix is allowed, a lookalike server name is not), and a write
+// never is. Under scope none every recognized read is denied.
 func TestGateRecognizesTheMemoryReadsByTheirNamesAndNothingLooser(t *testing.T) {
 	for _, tool := range []struct {
 		name string
@@ -84,9 +82,9 @@ func TestGateRecognizesTheMemoryReadsByTheirNamesAndNothingLooser(t *testing.T) 
 		{"mcp__plugin_engram_engram__mem_get_observation", true},
 		{"mcp__plugin_engram_engram__mem_timeline", true},
 		{"mcp__my-plugin_engram__mem_search", true},
-		{"mcp__longterm-mem__get", true},
-		{"mcp__plugin_x_longterm-mem__get", true},
-		{"mcp__a-b_c_longterm-mem__get", true},
+		{"mcp__memorycard__mem_get", true},
+		{"mcp__plugin_x_memorycard__mem_get", true},
+		{"mcp__a-b_c_memorycard__mem_get", true},
 		{"mcp__engramx__mem_search", false},
 		{"mcp__xengram__mem_search", false},
 		{"mcp__plugin_xengram__mem_search", false},
@@ -103,13 +101,13 @@ func TestGateRecognizesTheMemoryReadsByTheirNamesAndNothingLooser(t *testing.T) 
 		{"mcp_engram__mem_search", false},
 		{"mcp__engram__mem_search ", false},
 		{"mcp__engram__mem_search\n", false},
-		{"mcp__longterm-memx__get", false},
-		{"mcp__xlongterm-mem__get", false},
-		{"mcp__longterm-mem__getx", false},
-		{"mcp__longterm-mem__Get", false},
-		{"mcp__a__longterm-mem__get", false},
-		{"mcp__longterm-mem__promote", false},
-		{"mcp__plugin_x_longterm-mem__promote", false},
+		{"mcp__memorycardx__mem_get", false},
+		{"mcp__xmemorycard__mem_get", false},
+		{"mcp__memorycard__mem_getx", false},
+		{"mcp__memorycard__Mem_get", false},
+		{"mcp__a__memorycard__mem_get", false},
+		{"mcp__memorycard__mem_save", false},
+		{"mcp__plugin_x_memorycard__mem_save", false},
 	} {
 		t.Run(fmt.Sprintf("%q", tool.name), func(t *testing.T) {
 			if got := projection.GateRelevant(editTools, tool.name); got != tool.read {
@@ -125,57 +123,95 @@ func TestGateRecognizesTheMemoryReadsByTheirNamesAndNothingLooser(t *testing.T) 
 	}
 }
 
+// retiredLongtermTools are the tools of the longterm-mem server, in the forms the gate used to
+// recognize (a bare server name and a plugin prefix): its query and get were memory reads of source
+// longterm-mem until remove-longterm-mem-5 retired the source, and its promote never was.
+var retiredLongtermTools = []string{
+	"mcp__longterm-mem__query", "mcp__plugin_x_longterm-mem__query", "mcp__plugin_labdrian_longterm-mem__query",
+	"mcp__longterm-mem__get", "mcp__plugin_x_longterm-mem__get",
+	"mcp__longterm-mem__promote", "mcp__plugin_x_longterm-mem__promote",
+}
+
+// TestNoToolOfLongtermMemIsAMemoryRead (remove-longterm-mem-5): a call of the longterm-mem server is not
+// a memory read: the gate has no opinion about it (GateRelevant is false and it never reads its
+// arguments), and it is a plain allow in every profile of the catalog and every open status, under
+// scope none, for a workflow that cannot be followed, and for a workflow whose recorded profile
+// snapshot still lists the source longterm-mem (a log written before the source was retired).
+func TestNoToolOfLongtermMemIsAMemoryRead(t *testing.T) {
+	legacy := withSnapshot(loadedWorkflow("", workflow.StatusRunning), snapshotProfile())
+	legacy.State.ProjectIdentity = engramIdentity
+	legacy.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem}
+	if got := project(ownedBinding(), legacy).Context; !hasLine(got, planPrefix+"scope=goal sources=engram,longterm-mem project_id="+engramIdentity+" goal_id=goal-1 write=none") {
+		t.Fatalf("test bug: the legacy snapshot does not give a plan that lists longterm-mem:\n%s", got)
+	}
+	for _, tool := range retiredLongtermTools {
+		t.Run(tool, func(t *testing.T) {
+			if projection.GateRelevant(editTools, tool) || projection.GateRelevantCall(editTools, projection.ToolCall{Name: tool}) {
+				t.Errorf("GateRelevant(%q) = true, want false: the gate has no tool of longterm-mem", tool)
+			}
+			for _, profile := range []string{"standalone-minimal", "sdd", "odd", "maintenance", "incident-recovery"} {
+				for _, status := range openStatuses {
+					w := engramWorkflow(profile)
+					w.State.Status = status
+					allowed(t, profile+"/"+string(status), gate(w, tool, engramRead("other", true)))
+				}
+			}
+			allowed(t, "a workflow whose snapshot lists longterm-mem", gate(legacy, tool, engramRead("other", true)))
+			allowed(t, "a legacy workflow, no arguments", gate(legacy, tool, unnamed))
+			reads := 0
+			got := projection.Gate(projection.GateInput{
+				Binding: ownedBinding(), Workflow: legacy, EditTools: editTools, EngramName: lastSegment,
+				Call: projection.ToolCall{Name: tool, ReadQuery: func() projection.QueryArguments { reads++; return engramRead("other", true) }},
+			})
+			allowed(t, "arguments", got)
+			if reads != 0 {
+				t.Errorf("the arguments of a longterm-mem call were read %d times, want 0", reads)
+			}
+		})
+	}
+}
+
 // --- decision 1: the sources are enforced -------------------------------------
 
-// TestGateDeniesAReadOfASourceThePlanExcludes: sdd's plan holds engram alone, so every longterm-mem
-// read is denied, naming the source and the profile and advising unbind, while the Engram reads of
-// the right project pass. A plan narrowed to longterm-mem denies every Engram read, by id too.
+// TestGateDeniesAReadOfASourceThePlanExcludes: sdd's plan holds engram, so the Engram reads of the
+// right project pass, and a plan narrowed to procedural-skills denies every Engram read, by id too,
+// naming the source and the profile and advising unbind.
 func TestGateDeniesAReadOfASourceThePlanExcludes(t *testing.T) {
-	sdd := engramWorkflow("sdd")
-	for _, tool := range longtermReads {
-		denied(t, "sdd/"+tool, gate(sdd, tool, named(engramIdentity)),
-			`does not include source "longterm-mem"`, `profile "sdd"`, "workflow wf-1 of project proj-1", "trysm workflow unbind")
-	}
-	for _, tool := range engramProjectReads {
-		allowed(t, "sdd/"+tool, gate(sdd, tool, engramRead(engramNameOfProject, false)))
-	}
-	for _, tool := range engramIDReads {
-		allowed(t, "sdd/"+tool, gate(sdd, tool, unnamed))
+	for _, profile := range []string{"sdd", "incident-recovery"} {
+		w := engramWorkflow(profile)
+		for _, tool := range engramProjectReads {
+			allowed(t, profile+"/"+tool, gate(w, tool, engramRead(engramNameOfProject, false)))
+		}
+		for _, tool := range engramIDReads {
+			allowed(t, profile+"/"+tool, gate(w, tool, unnamed))
+		}
 	}
 
-	// incident-recovery is scope goal with engram and procedural-skills: no longterm-mem either.
-	incident := engramWorkflow("incident-recovery")
-	denied(t, "incident-recovery/query", gate(incident, queryTool, named(engramIdentity)), `"longterm-mem"`, `profile "incident-recovery"`)
-	denied(t, "incident-recovery/get", gate(incident, getTool, unnamed), `"longterm-mem"`)
-
-	onlyLongterm := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceLongtermMem), nil, nil)
-	onlyLongterm.State.ProjectIdentity = engramIdentity
+	onlyProcedural := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceProceduralSkills), nil, nil)
+	onlyProcedural.State.ProjectIdentity = engramIdentity
 	for _, tool := range append(append([]string{}, engramProjectReads...), engramIDReads...) {
-		denied(t, "narrowed/"+tool, gate(onlyLongterm, tool, engramRead(engramNameOfProject, false)),
-			`does not include source "engram"`, `profile "odd"`, "Engram read", "trysm workflow unbind")
+		denied(t, "narrowed/"+tool, gate(onlyProcedural, tool, engramRead(engramNameOfProject, false)),
+			`does not include source "engram"`, `profile "odd"`, "Engram read", "workflow wf-1 of project proj-1", "trysm workflow unbind")
 	}
-	allowed(t, "narrowed/query", gate(onlyLongterm, queryTool, named(engramIdentity)))
-	allowed(t, "narrowed/get", gate(onlyLongterm, getTool, unnamed))
 }
 
 // TestGateDeniesEveryMemoryReadWhenThePlanHasNoProject: scope none has no sources, so each gated
 // read is denied with the scope none wording the query always had.
 func TestGateDeniesEveryMemoryReadWhenThePlanHasNoProject(t *testing.T) {
 	w := loadedWorkflow("standalone-minimal", workflow.StatusRunning)
-	for _, tool := range append(append(append([]string{}, longtermReads...), engramProjectReads...), engramIDReads...) {
+	for _, tool := range append(append([]string{}, engramProjectReads...), engramIDReads...) {
 		denied(t, tool, gate(w, tool, engramRead("proj-1", false)), "standalone-minimal", "permits no project", "(scope none)", "trysm workflow unbind")
 	}
 	denied(t, "Engram wording", gate(w, searchTool, unnamed), "every Engram read is denied")
-	denied(t, "get wording", gate(w, getTool, unnamed), "every longterm-mem get is denied")
-	denied(t, "query wording", gate(w, queryTool, unnamed), "every longterm-mem query is denied", "to query.")
+	denied(t, "memorycard wording", gate(w, "mcp__memorycard__mem_get", unnamed), "every memorycard read is denied", "to read it.")
 }
 
-// TestGateLetsAReadByIDThroughWhenThePlanIncludesItsSource: longterm-mem get, mem_get_observation
+// TestGateLetsAReadByIDThroughWhenThePlanIncludesItsSource: memorycard mem_get, mem_get_observation
 // and mem_timeline name no project; they pass whatever they carry and their arguments are never
 // read (decision 4).
 func TestGateLetsAReadByIDThroughWhenThePlanIncludesItsSource(t *testing.T) {
 	w := engramWorkflow("odd")
-	for _, tool := range append([]string{getTool, pluginGetTool}, engramIDReads...) {
+	for _, tool := range append([]string{"mcp__memorycard__mem_get", "mcp__plugin_x_memorycard__mem_get"}, engramIDReads...) {
 		reads := 0
 		got := projection.Gate(projection.GateInput{
 			Binding: ownedBinding(), Workflow: w, EditTools: editTools, EngramName: lastSegment,
@@ -241,13 +277,10 @@ func TestTheEngramProjectCheckUsesTheCallersNamingRule(t *testing.T) {
 	allowed(t, "the name the rule gives", with(marked, engramRead("engram:"+engramIdentity, false)))
 	denied(t, "another name", with(marked, engramRead(engramNameOfProject, false)), `"engram:github.com/acme/proj-1"`)
 	warned(t, "no rule", with(nil, engramRead("other", false)), "Engram read", "not checked")
-	// The longterm-mem query does not depend on it.
-	denied(t, "a query with no rule", projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: w, EditTools: editTools,
-		Call: projection.ToolCall{Name: queryTool, ReadQuery: reading(named("other"))}}), `"other"`)
 }
 
-// TestGateAllowsTheEngramReadOfAWorkflowThatRecordedNoIdentity: as for longterm-mem, a workflow
-// created before M2 does not say which project Engram knows it by.
+// TestGateAllowsTheEngramReadOfAWorkflowThatRecordedNoIdentity: a workflow created before M2 does
+// not say which project Engram knows it by.
 func TestGateAllowsTheEngramReadOfAWorkflowThatRecordedNoIdentity(t *testing.T) {
 	w := loadedWorkflow("odd", workflow.StatusRunning)
 	w.State.ProjectIdentity = ""
@@ -264,7 +297,7 @@ func TestGateAllowsTheEngramReadOfAWorkflowThatRecordedNoIdentity(t *testing.T) 
 // TestGateWarnsOnceForAnEngramReadWhenThePlanCannotBeComputed: an unknown is an allow.
 func TestGateWarnsOnceForAnEngramReadWhenThePlanCannotBeComputed(t *testing.T) {
 	w := loadedWorkflow("no-such-profile", workflow.StatusRunning)
-	for _, tool := range append(append([]string{getTool}, engramProjectReads...), engramIDReads...) {
+	for _, tool := range append(append([]string{"mcp__memorycard__mem_get"}, engramProjectReads...), engramIDReads...) {
 		warned(t, tool, gate(w, tool, engramRead("other", true)), "no-such-profile", "not checked")
 	}
 }
@@ -273,10 +306,15 @@ func TestGateWarnsOnceForAnEngramReadWhenThePlanCannotBeComputed(t *testing.T) {
 func TestTheMemoryReadsAreGatedInEveryOpenStatusAndOnlyThen(t *testing.T) {
 	for _, status := range openStatuses {
 		w := loadedWorkflow("sdd", status)
-		denied(t, string(status)+"/get", gate(w, getTool, unnamed), `"longterm-mem"`)
+		w.State.ProjectIdentity = engramIdentity
+		onlyProcedural := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceProceduralSkills), nil, nil)
+		onlyProcedural.State.Status = status
+		denied(t, string(status)+"/get", gate(onlyProcedural, observationTool, unnamed), `"engram"`)
 		denied(t, string(status)+"/search", gate(w, searchTool, engramRead("other", false)), `"other"`)
 	}
 	closed := loadedWorkflow("sdd", workflow.StatusClosed)
-	allowed(t, "closed/get", gate(closed, getTool, unnamed))
+	closedProcedural := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceProceduralSkills), nil, nil)
+	closedProcedural.State.Status = workflow.StatusClosed
+	allowed(t, "closed/get", gate(closedProcedural, observationTool, unnamed))
 	allowed(t, "closed/search", gate(closed, searchTool, engramRead("other", false)))
 }

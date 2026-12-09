@@ -1,8 +1,8 @@
 // Package memoryscope defines a typed MemoryDirective and resolves one or
 // more directives into a read-only query plan. It executes nothing: the
 // actual memory query or write belongs to a runtime adapter outside this
-// package (Phase 7). This package never imports longterm-mem internals,
-// keeping the memory-layer boundary intact.
+// package (Phase 7). This package imports no memory store, keeping the
+// memory-layer boundary intact.
 package memoryscope
 
 import (
@@ -42,7 +42,11 @@ var scopeOrder = map[Scope]int{
 type Source string
 
 const (
-	SourceEngram           Source = "engram"
+	SourceEngram Source = "engram"
+	// SourceLongtermMem was retired with the component of its name (remove-longterm-mem-1) and stays
+	// in the closed set so that a workflow log, a goal record or a directive written while it was
+	// granted still parses (remove-longterm-mem-5). No profile default grants it, no tool of the
+	// memory gate reads it, and the memory instructions carry no line about it.
 	SourceLongtermMem      Source = "longterm-mem"
 	SourceProceduralSkills Source = "procedural-skills"
 )

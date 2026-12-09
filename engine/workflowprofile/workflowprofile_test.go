@@ -141,7 +141,7 @@ func TestUnknownProfileFailsClosed(t *testing.T) {
 // Each built-in profile carries, as typed data, how far its memory read reaches by default and
 // whether it relies on Gentle AI's review, so that no consumer decides either by the profile's name.
 func TestBuiltinsCarryTheirMemoryDefaultAndReviewDependencyAsTypedData(t *testing.T) {
-	all := []MemorySource{MemorySourceEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills}
+	all := []MemorySource{MemorySourceEngram, MemorySourceProceduralSkills}
 	for _, tc := range []struct {
 		profile     string
 		scope       MemoryScope
@@ -190,12 +190,28 @@ func TestTheReviewDependencyAgreesWithTheReviewPolicy(t *testing.T) {
 	}
 }
 
+// remove-longterm-mem-5: the value "longterm-mem" is still a memory source that parses, but no
+// profile of the catalog grants it, and no memory policy says a profile may read from it.
+func TestNoCatalogProfileListsLongtermMem(t *testing.T) {
+	for _, name := range []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
+		profile, err := Resolve(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if slices.Contains(profile.MemoryDefault.Sources, MemorySourceLongtermMem) {
+			t.Errorf("profile %q grants source %q by default: %v", name, MemorySourceLongtermMem, profile.MemoryDefault.Sources)
+		}
+		if lower := strings.ToLower(profile.MemoryPolicy); strings.Contains(lower, "long-term") || strings.Contains(lower, "longterm") {
+			t.Errorf("profile %q: its memory_policy still names the retired source: %q", name, profile.MemoryPolicy)
+		}
+	}
+}
+
 // Every non-Engram source a profile's memory default grants is named by that profile's own
 // memory_policy prose, so the typed ceiling is derived from the policy text and not independently
 // interpreted.
 func TestTheMemoryDefaultSourcesAreNamedByTheMemoryPolicy(t *testing.T) {
 	aliases := map[MemorySource]string{
-		MemorySourceLongtermMem:      "long-term memory",
 		MemorySourceProceduralSkills: "procedural skills",
 	}
 	for _, name := range []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {

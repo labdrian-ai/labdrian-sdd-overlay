@@ -86,7 +86,7 @@ func TestOnToolResultKeepsTheCallAndSessionIDsOnOneBoundedLine(t *testing.T) {
 
 func TestOnToolResultRecordsNothingForAnotherToolWithoutTouchingAnyStore(t *testing.T) {
 	w, log := evidenceWorld(workflow.StatusRunning)
-	for _, tool := range []string{"Edit", "Bash", "mcp__engram__mem_save", "mcp__longterm-mem__promote"} {
+	for _, tool := range []string{"Edit", "Bash", "mcp__engram__mem_save", "mcp__memorycard__mem_save"} {
 		if got := w.service.OnToolResult(resultRequest(tool)); got.Warning != "" {
 			t.Errorf("%s: warned %q", tool, got.Warning)
 		}

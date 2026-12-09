@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -54,6 +55,25 @@ func documentV3With(t *testing.T, changes map[string]any) []byte {
 		t.Fatalf("encode test document: %v", err)
 	}
 	return data
+}
+
+// remove-longterm-mem-5: a goal written while longterm-mem was a memory source lists it in its
+// directive, and still loads, though no profile of the catalog grants the source any more.
+func TestAGoalV3ThatListsTheRetiredLongtermMemSourceStillLoads(t *testing.T) {
+	fixture, err := os.ReadFile("testdata/v3.json")
+	if err != nil {
+		t.Fatalf("read v3 fixture: %v", err)
+	}
+	if !strings.Contains(string(fixture), `"longterm-mem"`) {
+		t.Fatal("test bug: the fixture of a goal v3 no longer lists the retired source, so it pins nothing")
+	}
+	got, err := Parse(fixture)
+	if err != nil {
+		t.Fatalf("Parse(a goal v3 that lists longterm-mem): %v", err)
+	}
+	if got.MemoryDirective == nil || !slices.Contains(got.MemoryDirective.Sources, memoryscope.SourceLongtermMem) {
+		t.Errorf("the directive of the parsed goal = %+v, want it to still list %q", got.MemoryDirective, memoryscope.SourceLongtermMem)
+	}
 }
 
 func TestVersionThreeFixtureParsesAndMarshalsCanonically(t *testing.T) {

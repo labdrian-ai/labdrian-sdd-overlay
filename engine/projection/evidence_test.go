@@ -13,6 +13,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
 
 // evidenceCall is a call naming query as its arguments, skill, file and id as the hook adapter
@@ -46,10 +47,10 @@ func TestEvidenceRecordsEveryMemoryReadTheGateChecks(t *testing.T) {
 			projection.ReadEvidence{Tool: "mcp__engram__mem_get_observation", Source: memoryscope.SourceEngram, IDs: []string{"4216"}}},
 		{evidenceCall("mcp__engram__mem_timeline", q, "", "", "17"),
 			projection.ReadEvidence{Tool: "mcp__engram__mem_timeline", Source: memoryscope.SourceEngram, IDs: []string{"17"}}},
-		{evidenceCall(queryTool, q, "", "", ""),
-			projection.ReadEvidence{Tool: queryTool, Source: memoryscope.SourceLongtermMem, Project: "p", Goal: "g"}},
-		{evidenceCall("mcp__longterm-mem__get", q, "", "", "42"),
-			projection.ReadEvidence{Tool: "mcp__longterm-mem__get", Source: memoryscope.SourceLongtermMem, IDs: []string{"42"}}},
+		{evidenceCall("mcp__memorycard__mem_search", q, "", "", ""),
+			projection.ReadEvidence{Tool: "mcp__memorycard__mem_search", Source: memoryscope.SourceEngram, Project: "p", Goal: "g"}},
+		{evidenceCall("mcp__memorycard__mem_get", q, "", "", "42"),
+			projection.ReadEvidence{Tool: "mcp__memorycard__mem_get", Source: memoryscope.SourceEngram, IDs: []string{"42"}}},
 		{evidenceCall("Skill", q, "deploy", "", ""),
 			projection.ReadEvidence{Tool: "Skill", Source: memoryscope.SourceProceduralSkills, Skill: "deploy"}},
 		{evidenceCall("Read", q, "", "/repo/.claude/skills/deploy/SKILL.md", ""),
@@ -73,7 +74,6 @@ func TestEvidenceRecordsNoOtherCall(t *testing.T) {
 	lock := projection.ProceduralSkills{Skills: []projection.ProceduralSkill{{ID: "deploy"}}}
 	for _, call := range []projection.ToolCall{
 		evidenceCall("mcp__engram__mem_save", q, "", "", ""),
-		evidenceCall("mcp__longterm-mem__promote", q, "", "", ""),
 		evidenceCall("mcp__engramx__mem_search", q, "", "", ""),
 		evidenceCall("Write", q, "", "", ""),
 		evidenceCall("Bash", q, "", "", ""),
@@ -83,6 +83,22 @@ func TestEvidenceRecordsNoOtherCall(t *testing.T) {
 	} {
 		if got, ok := evidenceOf(loadedWorkflow("sdd", workflow.StatusRunning), call, lock); ok {
 			t.Errorf("%s: recorded %+v", call.Name, got)
+		}
+	}
+}
+
+// TestEvidenceRecordsNoCallOfLongtermMem (remove-longterm-mem-5): the evidence is exactly the memory
+// reads the gate checks, and a call of the longterm-mem server is none of them, in a workflow of the
+// catalog or in one whose recorded profile snapshot still lists the retired source.
+func TestEvidenceRecordsNoCallOfLongtermMem(t *testing.T) {
+	legacy := withSnapshot(loadedWorkflow("", workflow.StatusRunning), snapshotProfile())
+	legacy.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem}
+	q := projection.QueryArguments{Named: true, Project: "p", Goal: "g"}
+	for _, w := range []*workflow.Loaded{loadedWorkflow("sdd", workflow.StatusRunning), loadedWorkflow("odd", workflow.StatusPaused), legacy} {
+		for _, tool := range retiredLongtermTools {
+			if got, ok := evidenceOf(w, evidenceCall(tool, q, "", "", "42"), projection.ProceduralSkills{}); ok {
+				t.Errorf("%s, %s: recorded %+v", w.State.Profile, tool, got)
+			}
 		}
 	}
 }

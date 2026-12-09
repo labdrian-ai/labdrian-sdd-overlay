@@ -9,7 +9,6 @@ import (
 	"runtime"
 	"strconv"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/capability"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
@@ -24,7 +23,6 @@ import (
 // belong to the prober and not to engine/capability's vocabulary.
 const (
 	CapabilityMemoryEngram      = "memory:engram"
-	CapabilityMemoryLongtermMem = "memory:longterm-mem"
 	CapabilityMemoryProcedural  = "memory:procedural-skills"
 	CapabilityGentleAIReview    = "gentle-ai-review"
 	CapabilityCredentialsClaude = "credentials:claude-code"
@@ -123,11 +121,6 @@ var fileChecks = map[string]presenceCheck{
 		rel:     []string{".engram", "engram.db"},
 		subject: "the Engram database file",
 		limit:   "not opened, so its contents and health are unverified",
-	},
-	CapabilityMemoryLongtermMem: {
-		rel:     []string{brand.DataDirName, "longterm-mem-registration.json"},
-		subject: "the longterm-mem registration record",
-		limit:   "not opened; whether a runtime has the MCP server loaded is unverified",
 	},
 	CapabilityCredentialsClaude: {
 		rel:     []string{".claude", ".credentials.json"},

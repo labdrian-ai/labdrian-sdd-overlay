@@ -72,6 +72,19 @@ func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
 	}
 }
 
+// The plugin's hooks hold no matcher or command for a tool of longterm-mem (remove-longterm-mem-5):
+// the plugin never carried the component, and its gate matchers no longer name one. hooks.json is
+// generated from the same families, so this is the check of the file the plugin ships.
+func TestPluginHooksNameNoToolOfLongtermMem(t *testing.T) {
+	data, err := PluginHooks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := string(data); strings.Contains(strings.ToLower(text), "longterm") {
+		t.Errorf("the plugin's hooks name longterm-mem:\n%s", text)
+	}
+}
+
 // A stranger's machine has nothing under ~/.claude of ours: the engine is in the plugin's data folder and
 // the contracts in the plugin's root.
 func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {

@@ -14,8 +14,8 @@ package main
 // input, calls the use case, and says the result (engine/hookwire reads the input
 // and writes the answer; hook_translate.go maps between it and the policy).
 // PreToolUse gates a tool call against the same two: engine/projection's Gate
-// denies the file-edit tools while the workflow is paused and checks a
-// longterm-mem query's project against the workflow's memory plan. SessionStart
+// denies the file-edit tools while the workflow is paused and checks a memory
+// read of Engram or memorycard against the workflow's memory plan. SessionStart
 // (C23 M6) puts into the session the memory instructions of the bound workflow
 // (engine/projection's Instructions), once per start, resume, clear or compact,
 // and is silent otherwise. The contract with Claude Code:
@@ -39,7 +39,7 @@ package main
 //     workflow it cannot follow and for a binding store it cannot open: it runs
 //     on every tool call, and UserPromptSubmit already warns once per prompt.
 //     It also answers, without reading either store, for every tool it never
-//     checks: only a file-edit tool or a longterm-mem query needs the binding.
+//     checks: only a file-edit tool, a memory read or a procedural skill use needs the binding.
 //   - A binding, or a bound workflow, that cannot be followed is one visible
 //     warning (systemMessage) with nothing projected, and is never resolved by
 //     removing anything. So is a binding store that cannot be opened or read
@@ -335,8 +335,8 @@ func preToolUse(d deps, stdin io.Reader, processCwd string) []byte {
 		return nil
 	}
 	// The use case decides relevance first, from the tool name alone: the gate
-	// runs on every tool call, and only a file-edit tool or a longterm-mem query
-	// is ever checked against the workflow. Any other tool is allowed there,
+	// runs on every tool call, and only a file-edit tool, a memory read or a
+	// procedural skill use is ever checked against the workflow. Any other tool is allowed there,
 	// without reading the binding or the workflow log.
 	outcome := d.gateHook().OnToolCall(app.ToolCallRequest{InputDir: in.Cwd, ProcessDir: processCwd, Call: gateCall(in)})
 	if !outcome.Decided {

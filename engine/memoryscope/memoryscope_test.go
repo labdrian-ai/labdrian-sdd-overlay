@@ -31,7 +31,7 @@ func TestParseDirectiveAcceptsValidRecords(t *testing.T) {
 			wantWrite:   "none",
 		},
 		{
-			name:        "scope project with every source",
+			name:        "scope project with every source that parses, the retired longterm-mem among them (remove-longterm-mem-5)",
 			json:        `{"version":1,"scope":"project","sources":["engram","longterm-mem","procedural-skills"],"write":"none"}`,
 			wantScope:   ScopeProject,
 			wantSources: []Source{SourceEngram, SourceLongtermMem, SourceProceduralSkills},
@@ -145,9 +145,15 @@ func TestParseDirectiveRejectsInvalidRecords(t *testing.T) {
 	}
 }
 
+// retiredSources are the members of the closed set that no profile default grants any more, and
+// that still parse, so a record written while they were granted still loads
+// (remove-longterm-mem-5).
+var retiredSources = map[Source]bool{SourceLongtermMem: true}
+
 // Narrowers can only narrow, so a source or scope absent from every
 // profile default is unreachable from any request. Every member of the
-// closed set must be granted by at least one default.
+// closed set must be granted by at least one default, but the retired
+// ones, which no default may grant.
 func TestEverySourceAndScopeIsReachableFromSomeDefault(t *testing.T) {
 	reachedSources := map[Source]bool{}
 	reachedScopes := map[Scope]bool{}
@@ -162,7 +168,10 @@ func TestEverySourceAndScopeIsReachableFromSomeDefault(t *testing.T) {
 		}
 	}
 	for s := range knownSources {
-		if !reachedSources[s] {
+		switch {
+		case retiredSources[s] && reachedSources[s]:
+			t.Errorf("source %q is retired, and a profile default still grants it", s)
+		case !retiredSources[s] && !reachedSources[s]:
 			t.Errorf("source %q is not granted by any profile default, so no request can reach it", s)
 		}
 	}
@@ -190,10 +199,10 @@ func TestDefaultForKnownProfiles(t *testing.T) {
 		wantScope   Scope
 		wantSources []Source
 	}{
-		{"odd", ScopeProject, []Source{SourceEngram, SourceLongtermMem, SourceProceduralSkills}},
+		{"odd", ScopeProject, []Source{SourceEngram, SourceProceduralSkills}},
 		{"sdd", ScopeProject, []Source{SourceEngram}},
 		{"standalone-minimal", ScopeNone, nil},
-		{"maintenance", ScopeProject, []Source{SourceEngram, SourceLongtermMem, SourceProceduralSkills}},
+		{"maintenance", ScopeProject, []Source{SourceEngram, SourceProceduralSkills}},
 		{"incident-recovery", ScopeGoal, []Source{SourceEngram, SourceProceduralSkills}},
 	}
 	for _, tt := range tests {

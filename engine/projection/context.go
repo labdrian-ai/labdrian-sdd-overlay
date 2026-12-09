@@ -145,9 +145,10 @@ func builtInWorkflowProfile(state workflow.State) (workflowprofile.WorkflowProfi
 //
 // The plan's project is the shared identity the workflow recorded at create
 // (C23 M2: a declared name, a normalized origin remote or the main checkout's
-// name), the name longterm-mem gives the project; projectID, the slug that keys
-// the workflow's directory, stands in only for a workflow created before it,
-// whose identity is unknown (and whose queries the gate does not check).
+// name), from which the stores derive the name they know the project by;
+// projectID, the slug that keys the workflow's directory, stands in only for a
+// workflow created before it, whose identity is unknown (and whose reads the
+// gate does not check).
 func resolvePlan(state workflow.State, projectID string) (memoryscope.Plan, error) {
 	profile, err := builtInWorkflowProfile(state)
 	if err != nil {

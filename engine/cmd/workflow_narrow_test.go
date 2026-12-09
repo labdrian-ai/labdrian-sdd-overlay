@@ -46,14 +46,14 @@ func directiveJSONOf(scope string, sources ...string) string {
 func TestWorkflowCreateRecordsTheGoalDirective(t *testing.T) {
 	workflowTestStateHome(t)
 	dir := t.TempDir()
-	goalPath := writeMemoryTestFile(t, dir, "goal.json", memoryTestGoalV3JSON("proj-1", "goal-1", `{"version": 1, "scope": "project", "sources": ["engram", "longterm-mem"], "write": "none"}`))
+	goalPath := writeMemoryTestFile(t, dir, "goal.json", memoryTestGoalV3JSON("proj-1", "goal-1", `{"version": 1, "scope": "project", "sources": ["engram", "procedural-skills"], "write": "none"}`))
 
 	r := runWorkflowTest([]string{"create", "--project", "proj-1", "--workflow", "wf-1", "--goal", goalPath, "--profile", "odd"}, dir)
 	if r.code != 0 || r.stderr != "" {
 		t.Fatalf("create: code=%d stderr=%q, want exit 0 and nothing on stderr", r.code, r.stderr)
 	}
 	log, _ := workflowLog(t, "proj-1", "wf-1")
-	for _, want := range []string{`"goal_directive":` + directiveJSONOf("project", "engram", "longterm-mem"), `{"version":3,`} {
+	for _, want := range []string{`"goal_directive":` + directiveJSONOf("project", "engram", "procedural-skills"), `{"version":3,`} {
 		if !strings.Contains(log, want) {
 			t.Errorf("the log lacks %s:\n%s", want, log)
 		}
@@ -91,7 +91,7 @@ func appendRole(t *testing.T, record string) {
 func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 	workflowTestStateHome(t)
 	dir := t.TempDir()
-	goalPath := writeMemoryTestFile(t, dir, "goal.json", memoryTestGoalV3JSON("proj-1", "goal-1", `{"version": 1, "scope": "project", "sources": ["engram", "longterm-mem"], "write": "none"}`))
+	goalPath := writeMemoryTestFile(t, dir, "goal.json", memoryTestGoalV3JSON("proj-1", "goal-1", `{"version": 1, "scope": "project", "sources": ["engram"], "write": "none"}`))
 	r1 := rolesHandoffJSON(1, "", "builder", "sweeper", "completed", "")
 	appendRole(t, r1)
 	flags := []string{"--project", "proj-1", "--workflow", "wf-1"}
@@ -106,7 +106,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 		}
 		return m.stdout
 	}
-	if got := plan(); !strings.Contains(got, `"scope": "project"`) || !strings.Contains(got, `"longterm-mem"`) || strings.Contains(got, "procedural-skills") {
+	if got := plan(); !strings.Contains(got, `"scope": "project"`) || !strings.Contains(got, `"engram"`) || strings.Contains(got, "procedural-skills") {
 		t.Errorf("the plan after create is %s, want the goal's directive over the ceiling", got)
 	}
 
@@ -134,7 +134,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 	if len(events) != 2 || last.Kind != workflow.KindNarrowed || last.Narrowed.RoleChainHead != head || last.Narrowed.MemoryDirective == nil {
 		t.Fatalf("the log is %+v, want created then one narrowed event of head %s with its directive", events, head)
 	}
-	if got := plan(); !strings.Contains(got, `"scope": "goal"`) || !strings.Contains(got, `"goal_id": "goal-1"`) || strings.Contains(got, "longterm-mem") {
+	if got := plan(); !strings.Contains(got, `"scope": "goal"`) || !strings.Contains(got, `"goal_id": "goal-1"`) || !strings.Contains(got, `"engram"`) || strings.Contains(got, "procedural-skills") {
 		t.Errorf("the plan after narrow is %s, want the role's goal [engram]", got)
 	}
 
