@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// maxSlugBytes is the maximum length of a normalized slug segment, per the
-// procedural-candidate-detection contract document.
+// maxSlugBytes is the maximum length of a normalized slug segment, as the
+// retired detector contract set it (ADR C23 M10).
 const maxSlugBytes = 48
 
 // NormalizeSlug returns the canonical identity form of s: lowercase ASCII,

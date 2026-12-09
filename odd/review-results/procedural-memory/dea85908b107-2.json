@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+    "head": "dea85908b1078d2edde6a06719c0d449e38fee58",
+    "diff_sha256": "1aa428491225010b0c22aff40fa575c02e503d4337912d1f63ab6d662e361de7",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+      "head": "dea85908b1078d2edde6a06719c0d449e38fee58",
+      "diff_sha256": "1aa428491225010b0c22aff40fa575c02e503d4337912d1f63ab6d662e361de7"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/plugingen/memory_optional_test.go:50-98",
+        "severity": "SUGGESTION",
+        "claim": "The test treats the plugin's hooks and agents as optional use. The shipped agents' prose disagrees. builder.md and sweeper.md say a missing required locator is a blocker, and they name a memorycard topic via mem_search as a locator. An agent handed such a locator without memorycard would stop. The tests cannot see this soft dependency.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "plugins/trysm/agents/builder.md:9",
+          "plugins/trysm/agents/sweeper.md:9",
+          "plugins/trysm/agents/verifier.md:9"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/plugingen/memory_optional_test.go:50-72",
+        "severity": "SUGGESTION",
+        "claim": "memorycardHookCommands inspects only the command field. A hook of another type that carries its target in another field would not be seen. The plugin has no such hook today.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/memory_optional_test.go:54-60"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "skills/procedure-learning/.approval.json:4-5",
+        "severity": "SUGGESTION",
+        "claim": "The approval is by agent:claude while Open question 2 is unanswered. It is therefore provisional, and must be redone if the owner decides otherwise.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/.approval.json:4-5",
+          "docs/playbook/works/procedural-memory/spec.md:8"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "skills/procedure-learning/SKILL.md:35-37",
+        "severity": "SUGGESTION",
+        "claim": "The skill does not say who defines each pending work's subject. The recorded hand run's subagent had no shell, so the grep clause was not exercised.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/procedural-memory/spec.md:10"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff.",
+      "Grepped memorycard in plugins/trysm.",
+      "The detached worktree was denied, so the main checkout was read at the same head.",
+      "No tests were run."
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "a4ca82c520be0ef81cf5b5bbaad9c489fbd370eb",
+    "head": "70b524b76c102e476f08156c0671405f2e46114a",
+    "diff_sha256": "d9c71c968ea897ce74a6c6f34607e2997b2747f882b342927604561719308c14",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "a4ca82c520be0ef81cf5b5bbaad9c489fbd370eb",
+      "head": "70b524b76c102e476f08156c0671405f2e46114a",
+      "diff_sha256": "d9c71c968ea897ce74a6c6f34607e2997b2747f882b342927604561719308c14"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:18-35",
+        "severity": "WARNING",
+        "claim": "The new 'Already covered by a piece' row and the permission to read CLAUDE.md, .claude/rules/ and the skills exist only as a Hard Rule and a table row. No Execution Step tells the subagent or the agent to run that check, and the step 2 return list omits the covering line that audit-learning's brief asks for ('any line of CLAUDE.md, .claude/rules/, or a skill that already covers it'). An agent that follows the steps never performs the check, and it can propose a duplicate rule or skill. The test pins only the wording of the rule and the row, so the behaviour could be absent or dropped with no failure. The reviewed 'covering piece' fix is therefore not wired into the procedure.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:18",
+          "skills/procedure-learning/SKILL.md:28",
+          "skills/procedure-learning/SKILL.md:33",
+          "audit-learning/SKILL.md:26",
+          "engine/skills/procedure_learning_skill_test.go:20-21"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/skills/procedure_learning_skill_test.go:17-43",
+        "severity": "WARNING",
+        "claim": "The test uses whole-text substring pins, so a phrase passes wherever it sits. 'Write nothing without the owner's yes', 'Never write `Learned:`', 'Drop a pair whose quotes...' and 'Run the reading in a subagent' keep passing if they are moved out of Hard Rules or the steps, or are weakened by a following 'unless' clause. The Learned: guard removes the two allowed phrases and then rejects any other 'Learned:'. It does not require 'no `Learned:` line' to be present, so step 1 can drop the pending-work definition and still pass. It also does not catch 'Never write `Learned:` unless ...'. The behaviours that matter (no write before the yes, no mark, the covering check, the handover) are pinned only as strings, not as the step that carries them.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/procedure_learning_skill_test.go:34",
+          "engine/skills/procedure_learning_skill_test.go:37",
+          "engine/skills/procedure_learning_skill_test.go:51-57"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "skills/procedure-learning/SKILL.md:2-4",
+        "severity": "SUGGESTION",
+        "claim": "The frontmatter `description` ('Trigger: learn from the works, repeated failure recovery, before audit-learning...') decides when an agent activates the skill, and the test does not pin it. Only `name:` is checked. A regression in the trigger text would change when the skill runs and no test would fail.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/skills/procedure_learning_skill_test.go:18"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "skills/procedure-learning/SKILL.md:19",
+        "severity": "SUGGESTION",
+        "claim": "The new rule makes the ID of a spec-text quote `spec.md:<line>`. Line numbers move whenever a spec is edited, so a stored or cited ID can stop pointing at the quoted text. The quote does not drift, but the ID, which the skill treats as the evidence key, can. The rule gives no instruction to prefer the quote or the unit when the line has moved.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:19",
+          "docs/playbook/works/procedural-memory/spec.md U5 row (spec.md:32 and spec.md:94 cited)"
+        ]
+      },
+      {
+        "id": "F5",
+        "location": "skills/procedure-learning/.approval.json:5",
+        "severity": "SUGGESTION",
+        "claim": "The re-approval timestamp '2026-12-09T12:35:00Z' is a round value. The previous value, 12:29:55Z, looked machine-generated, so this one may have been written by hand. I could not run the approval command to check, and no test in this diff pins the timestamp or ties it to the approval verb. If the file was edited by hand, the approval record may not come from `trysm skills approve`. The sha256 does change with the new SKILL.md.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "skills/procedure-learning/.approval.json:4-6"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff /home/labdrian/trysm-procedural/.review-scratch/u5-fix.diff.",
+      "Read the head versions of skills/procedure-learning/SKILL.md and engine/skills/procedure_learning_skill_test.go in /home/labdrian/trysm-procedural, because the review worktree path was denied.",
+      "Read the upstream audit-learning SKILL.md and compared its step 1 (pending works), step 2 (subagent brief and return list), step 3 (proposal table and 'adjust the covering piece') and steps 4-6.",
+      "The skills/ and plugins/trysm/skills copies of SKILL.md have the same blob hash in the diff (index ...0ce9142b), so the two copies match.",
+      "Not run: tests, the approval verb and plugin generation."
+    ]
+  }
+}

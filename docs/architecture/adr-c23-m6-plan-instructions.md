@@ -58,8 +58,9 @@ trysm memory instructions (workflow <wf>, scope goal):
 - Engram and memorycard reads (mem_search, mem_context) name project "<engram name>"; longterm-mem query and get name project "<project id>".
 - Under goal "<goal id>": pass goal "<goal id>" to every longterm-mem query, and give every Engram record you create for this goal a topic_key that begins with "goal:<goal id>/", for example "goal:<goal id>/architecture/auth".
 - Memory writes (mem_save, promote) are not limited by the plan.
-- Procedural candidates: T1 right after a proactive mem_save of type bugfix, pattern, discovery or decision; T2 at session close, beside mem_session (skills/_shared/procedural-candidate-detection.md, section 5). Load skills/procedural-candidates/SKILL.md for the procedure; run `skills candidates` before creating or updating a candidate.
 ```
+
+The block's last line, on procedural candidates, was removed with the skill it pointed to (procedural-memory U3); the T1/T2 text above is history.
 
 The goal line appears only under scope goal. Under scope none the second line says to read no
 memory, because the plan permits no source. A plan that cannot be computed gives one line saying

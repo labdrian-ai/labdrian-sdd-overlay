@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "ba777032c433e52c611fff3ce17cfa8868f93727",
+    "head": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+    "diff_sha256": "47044589fb3364e181b18ea8e431b742cfbfa65b7e922ba624f3611ea368020c",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "ba777032c433e52c611fff3ce17cfa8868f93727",
+      "head": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+      "diff_sha256": "47044589fb3364e181b18ea8e431b742cfbfa65b7e922ba624f3611ea368020c"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/plugingen/memory_optional_test.go:34-57",
+        "severity": "WARNING",
+        "claim": "The dependency detector is a substring match on the lowercase word \"memorycard\" over `dependencies` decoded as `[]string` and over `mcpServers` decoded as a map. A dependency written another way would pass, or would stop the test with a decode error instead of a verdict. Examples are an object entry such as {\"name\":...}, an alias or a marketplace name without that word, or `mcpServers` given as a path string or array. A server named for the product but launched through a wrapper would also pass. The test therefore proves that today's two manifests are clean, not that a dependency cannot arrive through the manifest's other forms. The spec row's intent (\"the plugin does not depend on memorycard\") is only partly pinned.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/memory_optional_test.go:38-57",
+          "plugins/trysm/.claude-plugin/plugin.json:10"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/plugingen/memory_optional_test.go:80-107",
+        "severity": "WARNING",
+        "claim": "The guard never reads the plugin's agents or hooks, which are routes the plugin ships to consumers. Agents builder, sweeper and verifier list `mcp__memorycard__*` in their `tools:` frontmatter. Their bodies tell the agent to read a \"memorycard topic via mem_search\" and treat a missing locator as a blocker. hooks.json carries four memorycard matchers. A user who installs the plugin without memorycard gets agents whose tool lists name absent tools, and a builder that cannot read a memorycard-located artifact. The spec row waves this off as \"optional use, not a dependency\", but nothing pins that claim. A new `mcpServers` key, a new required tool or a new memorycard-only instruction in an agent would pass this test. The commit's \"no dependency\" claim is therefore unguarded for the routes consumers actually see.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/agents/builder.md:5",
+          "plugins/trysm/agents/builder.md:9",
+          "plugins/trysm/agents/verifier.md:5",
+          "plugins/trysm/hooks/hooks.json:47",
+          "plugins/trysm/hooks/hooks.json:130",
+          "engine/plugingen/memory_optional_test.go:103-142"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/plugingen/memory_optional_test.go:108-129",
+        "severity": "SUGGESTION",
+        "claim": "Only the `procedure-learning` skill is scanned for memorycard and for `mem_*` tools. The file at /home/labdrian/trysm-procedural/plugins/trysm/skills/role-chain/references/worktrees.md:4 already tells a reader to \"Pass the memorycard `project`\", and other shipped skills could name the product freely. The `skills.registry.yaml` and `overlay.manifest` check is a bare substring on the whole file. That makes it brittle, because any prose mention fails it, and it is also blind to a dependency declared under another name.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/skills/role-chain/references/worktrees.md:4",
+          "engine/plugingen/memory_optional_test.go:108-116"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff at /home/labdrian/trysm-procedural/.review-scratch/u6.diff.",
+      "Read plugins/trysm/.claude-plugin/plugin.json. It declares only dependencies [\"playbook@playbook\"].",
+      "Read plugins/trysm/hooks/hooks.json. Memorycard matchers are present in PostToolUse and PreToolUse.",
+      "Globbed plugins/trysm. There is no .mcp.json.",
+      "Grepped plugins/trysm for memorycard, mcpServers and mem_. Hits are the three agents' tools and bodies, hooks.json, worktrees.md and procedure-learning step 3.",
+      "Read engine/plugingen/plugingen.go lines 20-160. Skills and Agents lists include procedure-learning, and Files copies agents and skills.",
+      "The SKILL.md in the plugin and in skills/ show the same diff hunks. I did not read committed_test.go.",
+      "I ran no commands or tests."
+    ]
+  }
+}

@@ -172,8 +172,8 @@ skills:
         - claude
     lifecycle:
       updateStrategy: overlay-only
-  - id: procedural-candidates
-    path: procedural-candidates
+  - id: procedure-learning
+    path: procedure-learning
     source:
       type: custom
     install:

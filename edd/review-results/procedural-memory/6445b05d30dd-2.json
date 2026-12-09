@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "c279cf5efca320aeb846cd90121e2ecede49c02f",
+    "head": "6445b05d30dd105536da63b34877229fc494c8fa",
+    "diff_sha256": "abcf2a42c4498b2337d61d81da4cf5c01914177381f472029442a317160b5f4c",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "c279cf5efca320aeb846cd90121e2ecede49c02f",
+      "head": "6445b05d30dd105536da63b34877229fc494c8fa",
+      "diff_sha256": "abcf2a42c4498b2337d61d81da4cf5c01914177381f472029442a317160b5f4c"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "docs/playbook/works/procedural-memory/spec.md:78",
+        "severity": "SUGGESTION",
+        "claim": "The U6 row still says 'the reading step (now step 3) bounds the subagent's brief'. After this round's renumbering the reading step is step 2, and the same row calls it step 2, so 'now step 3' is false at head.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33",
+          "docs/playbook/works/procedural-memory/spec.md:78",
+          "docs/playbook/works/procedural-memory/spec.md:87"
+        ]
+      }
+    ],
+    "evidence": [
+      "The worktree was denied, so the main checkout was read at the same head.",
+      "F1 closed: step 2's subagent takes the subjects out, then searches memory (SKILL.md:33).",
+      "F2 closed: step 4 says 'Propose each pair by the rows above' (SKILL.md:35).",
+      "F3 closed as recorded: the U6 row records an auditor subagent that grepped itself, with no memory tool.",
+      "The plugin copy is identical. All pins match, and Learned appears twice.",
+      "No commands were run."
+    ]
+  }
+}

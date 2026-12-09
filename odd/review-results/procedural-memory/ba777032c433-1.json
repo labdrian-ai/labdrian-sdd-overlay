@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "70b524b76c102e476f08156c0671405f2e46114a",
+    "head": "ba777032c433e52c611fff3ce17cfa8868f93727",
+    "diff_sha256": "e78898706c263ff9dd2526d7020197f07d4c60bcee9b9db4efd15f4cd78f2099",
+    "paths": [
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "70b524b76c102e476f08156c0671405f2e46114a",
+      "head": "ba777032c433e52c611fff3ce17cfa8868f93727",
+      "diff_sha256": "e78898706c263ff9dd2526d7020197f07d4c60bcee9b9db4efd15f4cd78f2099"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "severity": "WARNING",
+        "claim": "Step 2 now tells the main agent to put 'everything below' into the subagent's brief. 'Below' is not bounded to the rest of step 2. Read literally, it also covers steps 3 and 4 (propose, show, write on the yes and record the answer). A subagent that cannot see the conversation cannot get the owner's yes, so the brief could hand it the write step and conflict with the hard rule 'Write nothing without the owner's yes' (line 16). Saying 'the rest of this step' and 'return only, write nothing' would close this.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "/home/labdrian/trysm-procedural/.review-scratch/u5-fix2.diff:86",
+          "skills/procedure-learning/SKILL.md:16",
+          "skills/procedure-learning/SKILL.md:35"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "severity": "SUGGESTION",
+        "claim": "Step 2 adds the covering-piece check only as something the subagent returns ('any line of CLAUDE.md, .claude/rules/ or a skill that already covers it'). The subagent's reading list in that step still names only spec.md, decisions.md and a git grep limited to docs/playbook/works. It is never told to search CLAUDE.md, .claude/rules/ or the skills, and 'a skill' does not say which skill roots count (the repo's skills/, .claude/skills/, plugin or user-global skills). A subagent working only from its brief can return no covering line without having looked. So the claimed fix depends on the subagent inferring the search, and the 'Already covered by a piece' gate (line 28) can be missed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "/home/labdrian/trysm-procedural/.review-scratch/u5-fix2.diff:86",
+          "skills/procedure-learning/SKILL.md:18",
+          "skills/procedure-learning/SKILL.md:28"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/skills/procedure_learning_skill_test.go:56-62",
+        "severity": "SUGGESTION",
+        "claim": "The narrowed Learned: guard still removes allowed phrases with strings.ReplaceAll, and it matches only the literal 'Learned:'. A second copy of an allowed phrase anywhere in the skill passes. So does an instruction to write the mark that does not spell 'Learned:', for example 'add the `Learned` mark'. Before this change the guard accepted any 'no `Learned:` line', so the fix narrows the hole but does not close it. Counting each allowed phrase exactly once, and also rejecting the bare word 'Learned', would pin it.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "/home/labdrian/trysm-procedural/.review-scratch/u5-fix2.diff:21-25"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read /home/labdrian/trysm-procedural/.review-scratch/u5-fix2.diff whole (95 lines, 4 files).",
+      "The worktree /home/labdrian/labdrian-sdd-overlay-worktrees/review-ba777032c433 could not be read (Read permission denied). I used the named fallback /home/labdrian/trysm-procedural, which is at the same head, for the SKILL.md files and the test.",
+      "Plugin copy equals source: the diff gives the same blob transition 0ce9142b..9b3e5c91 for both copies, and the two files read at head match line for line. Parity appears to come from plugingen (not run).",
+      "Covering-piece claim confirmed, with the gaps in F1 and F2.",
+      "Unit-or-section claim confirmed; test line 22 pins it.",
+      "Learned: guard claim confirmed, with the residual hole in F3.",
+      "Description claim confirmed for the source copy only.",
+      "Owner gate and no-record rule unchanged; no hunk adds a count, level, threshold, write before the yes, or an instruction to write Learned:.",
+      "Not run: the .approval.json sha256 check, go test, plugingen drift checks.",
+      "Not read: the playbook audit-learning skill."
+    ]
+  }
+}

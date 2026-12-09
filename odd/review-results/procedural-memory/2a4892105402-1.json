@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "029320c33e4ac7449032443020295b80fe0b87e5",
+    "head": "2a48921054026a27e0ac449404267e9ae77cc0cc",
+    "diff_sha256": "ffded41de1deb7e0bf533535b1476347f42e17bd1c95cb01cb9eca8a86839e7c",
+    "paths": [
+      "CHANGELOG.md",
+      "engine/architecture_retired_procedural_candidates_test.go",
+      "engine/cmd/memory_acceptance_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "029320c33e4ac7449032443020295b80fe0b87e5",
+      "head": "2a48921054026a27e0ac449404267e9ae77cc0cc",
+      "diff_sha256": "ffded41de1deb7e0bf533535b1476347f42e17bd1c95cb01cb9eca8a86839e7c"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "engine/architecture_retired_procedural_candidates_test.go",
+        "engine/cmd/memory_acceptance_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/cmd/memory_acceptance_test.go:224-248",
+        "severity": "SUGGESTION",
+        "claim": "The F5 fix is only partial. The new `walked` counter shows that the walk opened at least one Markdown file. It does not show that the citation check ran. At head, no file under skills/memory-plan matches `skills/_shared/[A-Za-z0-9_.-]+\\.md`, so the citation loop runs zero times. If the regex or the path join were broken, the test would still pass. A minimum count of matched citations, or a test that runs the check on a known citation, would close this gap. Today this costs little: the engine guard test already fails on any file that names the retired contract.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "Grep pattern skills/_shared/[A-Za-z0-9_.-]+\\.md in /home/labdrian/trysm-procedural/skills/memory-plan: No matches found"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "CHANGELOG.md:16",
+        "severity": "SUGGESTION",
+        "claim": "The new F3 note lists only the copies under ~/.claude/skills/. docs/reference.md:696-701 says a `skill` route row is copied to the skills root of each --target. The current --target values are only claude and all, so the note is right for current targets. This review did not check whether an earlier `apply` with a non-Claude target (Codex, OpenCode or Pi) ever deployed these two rows. If one did, those copies also stay, and the note does not mention them.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "docs/reference.md:696-701",
+          "docs/reference.md:13"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff /home/labdrian/trysm-procedural/.review-scratch/u3-fix.diff.",
+      "The review worktree /home/labdrian/labdrian-sdd-overlay-worktrees/review-2a4892105402 could not be read (permission denied), so I read the same paths in /home/labdrian/trysm-procedural, which is at the same head, as instructed.",
+      "F1 fix holds: engine/architecture_retired_procedural_candidates_test.go lists files with `git ls-files -z`, so hidden folders are no longer skipped. It skips the history prefixes and CHANGELOG.md, skips files missing from the working tree and anything that is not a regular file, and fails when it reads no file. The table test covers .github/, .claude-plugin/ and a docs/playbookish.md near-miss. Other engine tests also run git (13 test files), so the git dependency is not new.",
+      "A case-insensitive search for 'procedural-candidate' outside odd/, openspec/, docs/architecture/ and docs/playbook/ found only CHANGELOG.md and untracked files in .review-scratch/. Searches of .github/ and .claude-plugin/ found nothing, so the stricter guard should not fail on the current tree. No tests were run.",
+      "The guard file builds the search term by concatenation, so it does not match itself.",
+      "F5 fix: memory_acceptance_test.go lines 224-248 read; see F1.",
+      "F3 fix: the CHANGELOG line agrees with docs/reference.md:860 ('a global skill is retired by hand') and with CHANGELOG.md:26 ('apply never deletes'). The plugin claim ('The plugin never shipped them') was not checked."
+    ]
+  }
+}

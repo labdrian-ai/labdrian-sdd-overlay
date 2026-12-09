@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "70b524b76c102e476f08156c0671405f2e46114a",
+    "head": "ba777032c433e52c611fff3ce17cfa8868f93727",
+    "diff_sha256": "e78898706c263ff9dd2526d7020197f07d4c60bcee9b9db4efd15f4cd78f2099",
+    "paths": [
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "70b524b76c102e476f08156c0671405f2e46114a",
+      "head": "ba777032c433e52c611fff3ce17cfa8868f93727",
+      "diff_sha256": "e78898706c263ff9dd2526d7020197f07d4c60bcee9b9db4efd15f4cd78f2099"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/skills/procedure_learning_skill_test.go",
+        "skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "plugins/trysm/skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:19",
+        "severity": "WARNING",
+        "claim": "The new ID rule ends with the clause 'the line only where it was read'. This loosens the ID: the `spec.md:<line>` part of an ID can now be left out when the line was not read. The test pins only the earlier part, 'the unit or section; the quote is the evidence'. It also keeps the older pin 'An ID is a decision ID, or, for spec text, the work, `spec.md:<line>` and the unit'. Deleting the clause, or putting the old always-cite-the-line wording back, passes the test. The reading subagent's citation format is the evidence the owner checks each proposal against. It could change with no test failing. The clause is also vague about who 'read' the line: the reading subagent, or the owner.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:19",
+          "engine/skills/procedure_learning_skill_test.go:22",
+          "engine/skills/procedure_learning_skill_test.go:27"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "severity": "WARNING",
+        "claim": "Step 2 now says the subagent's brief 'says everything below'. 'Below' covers steps 3 and 4 and the Output Contract. Those are the parent's duties: dropping pairs, proposing, asking the owner and writing. A literal reading would pass the subagent the whole propose-and-write flow. The subagent could then propose or write without the owner's yes. The test pins only 'its brief lists the paths of the pending works'. It does not pin the 'says everything below' wording, and no test bounds what the brief must contain or exclude. The same step also ends 'returns ... and any line of CLAUDE.md, .claude/rules/ or a skill that already covers it' on a long sentence. The upstream audit-learning brief limits what the subagent returns ('Nothing else.'). This skill does not.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33",
+          "/home/labdrian/claude-scratch/playbook-upstream-5.10.0/plugins/playbook/skills/audit-learning/SKILL.md:22-26",
+          "engine/skills/procedure_learning_skill_test.go:20"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "skills/procedure-learning/SKILL.md:43",
+        "severity": "SUGGESTION",
+        "claim": "The Reference changed from 'step 1, steps 3 to 5; its step 6 writes the mark' to 'steps 1 to 5'. It no longer says that audit-learning step 6 writes `Learned:`. Hard Rule line 20 still carries that fact, so the cut loses little. However, 'steps 1 to 5' also covers step 2, which this skill reuses only for its method. Step 2 of upstream audit-learning reads only `decisions.md`, so the two skills' readings differ. Nothing pins the References line. The Reference and the test's step references ('steps 3 to 5 of `audit-learning`') could drift apart from upstream renumbering with no failure.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:43",
+          "/home/labdrian/claude-scratch/playbook-upstream-5.10.0/plugins/playbook/skills/audit-learning/SKILL.md:21-40"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "engine/skills/procedure_learning_skill_test.go:19",
+        "severity": "SUGGESTION",
+        "claim": "The description pin covers only a prefix, up to 'before audit-learning.'. The sentence 'Proposes a rule for a failure recovered the same way in two works.' is unpinned. It is the text an agent uses to decide whether to load the skill. It also understates the skill: the Decision Gates also propose a skill, and adjusting an existing piece. Other unpinned behaviours: step 3's 'Leave the other kinds to `audit-learning`', step 4's 'Propose, show, and record each answer', the exact `git grep` command, and the Output Contract's 'then hand over to `audit-learning`'. Changing any of them fails no test.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "engine/skills/procedure_learning_skill_test.go:17-44",
+          "skills/procedure-learning/SKILL.md:3"
+        ]
+      },
+      {
+        "id": "F5",
+        "location": "plugins/trysm/skills/procedure-learning/SKILL.md:1-44",
+        "severity": "SUGGESTION",
+        "claim": "The test reads only skills/procedure-learning/SKILL.md. The plugin copy in plugins/trysm/skills/ is identical now (same blob 9b3e5c91). I found no test in engine/skills that reads or compares the plugin copy. The plugingen package references the skill, so a drift check may exist there, but I did not confirm it. If none exists, a later edit to one copy would go untested. The risk trailer 'no test would catch a regression' also applies to .approval.json, which holds a new sha256 and a new approver timestamp. I did not verify whether the approval hash is recomputed by a test.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "plugins/trysm/skills/procedure-learning/SKILL.md:1-44",
+          "skills/procedure-learning/.approval.json:1-7"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff /home/labdrian/trysm-procedural/.review-scratch/u5-fix2.diff",
+      "Read upstream /home/labdrian/claude-scratch/playbook-upstream-5.10.0/plugins/playbook/skills/audit-learning/SKILL.md in full",
+      "Read /home/labdrian/trysm-procedural/skills/procedure-learning/SKILL.md and engine/skills/procedure_learning_skill_test.go at head. The review worktree path was denied, so I used the primary checkout, which the prompt says is at the same head.",
+      "Grepped for references to plugins/trysm/skills in engine: no matches. Listed files that mention procedure-learning: plugingen.go, plugingen/memory_optional_test.go (the untracked file the prompt said to ignore), overlay.manifest and skills.registry.yaml. I did not read their contents.",
+      "I did not run any test or command, so no check was run."
+    ]
+  }
+}

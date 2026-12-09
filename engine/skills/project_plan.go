@@ -10,9 +10,8 @@ import (
 type ProjectTarget struct{ Name, Dir string }
 
 // projectTargets is the FIXED, ordered target table (design.md, "Fixed
-// table"; contract section 10). No code branches on the target name.
-// TestProjectTargetsMatchContractTable pins these rows against the contract
-// document.
+// table"). No code branches on the target name.
+// TestProjectTargetsMatchTheReference pins it against docs/reference.md.
 var projectTargets = []ProjectTarget{
 	{"claude", ".claude/skills"},
 }

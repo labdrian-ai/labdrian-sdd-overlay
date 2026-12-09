@@ -163,8 +163,6 @@ overlay skills <verb>
     Manage the skills registry (skills.registry.yaml) and overlay.manifest.
     list         [--registry <path>]                                               print sorted registry entries (id, source type, update strategy, targets)
     status       [--registry <path>]                                               print count summary (total / core / custom)
-    candidates   [--project-root <abs>] [--status <status>]... [--kind <kind>] [--drafts] [--json]
-                 read-only Engram candidate and draft listing with reconciliation anomalies; source failures exit 2
     validate     [--registry <path>] [--manifest <path>] --source-root <path>      cross-check registry vs manifest and skills/ on disk vs manifest, and that every global skill has a valid approval record of all its files (see "What the approval digest covers"); none is excused, and the summary line counts the skills approved, and how many of them an agent approved (approver label starts with `agent:`) and how many a human; exit 1 on any divergence
     install      [--registry <path>] [--source-root <path>] [--project-id <id>]   install the project-scoped skills admitted for the project into <cwd>/.claude/skills/, replacing only what it installed and left unmodified (see below)
     adopt        [--registry <path>] [--source-root <path>] [--project-id <id>]   record skill directories already in the project as installed by `skills install`, only when they are exactly the current source
@@ -560,7 +558,7 @@ overlay memory <verb>
         the sources to read from, the project each source is read with (Engram by the name it
         gives the workflow's identity, longterm-mem by the plan's project), under scope goal the
         goal to pass to every longterm-mem query and the `goal:<id>/` topic_key prefix of a goal's
-        Engram records, that writes are not limited, and the T1/T2 procedural-candidate contract;
+        Engram records, and that writes are not limited;
         under scope none it says to read no memory. With --project and --workflow it is that
         workflow's; without them, `trysm memory plan --instructions` reads the binding of the
         repository of the working directory, and when no workflow is bound it prints that no

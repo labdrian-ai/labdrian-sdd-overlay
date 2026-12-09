@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "a4ca82c520be0ef81cf5b5bbaad9c489fbd370eb",
+    "head": "70b524b76c102e476f08156c0671405f2e46114a",
+    "diff_sha256": "d9c71c968ea897ce74a6c6f34607e2997b2747f882b342927604561719308c14",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "a4ca82c520be0ef81cf5b5bbaad9c489fbd370eb",
+      "head": "70b524b76c102e476f08156c0671405f2e46114a",
+      "diff_sha256": "d9c71c968ea897ce74a6c6f34607e2997b2747f882b342927604561719308c14"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "severity": "WARNING",
+        "claim": "The fix adds a 'covered' row (line 28) and a hard rule that allows reading CLAUDE.md, .claude/rules/ and the skills to check for a covering piece (line 18), but no step does that check. The new subagent brief in step 2 returns only the failure or procedure, the two IDs and their quotes. audit-learning's step 2 brief also returns 'any line of CLAUDE.md, .claude/rules/, or a skill that already covers it', and this brief leaves that out. So the 'Already covered by a piece' row has no input. If the check is done at all, it happens in the main conversation, which works against the reason step 2 gives for using a subagent. The U5 row says the review round 'made that check explicit', but the skill only permits the check; it never orders it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:18",
+          "skills/procedure-learning/SKILL.md:28",
+          "skills/procedure-learning/SKILL.md:33",
+          "/home/labdrian/claude-scratch/playbook-upstream-5.10.0/plugins/playbook/skills/audit-learning/SKILL.md:26",
+          "docs/playbook/works/procedural-memory/spec.md:77"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "skills/procedure-learning/SKILL.md:19",
+        "severity": "SUGGESTION",
+        "claim": "The new ID rule says that for spec text an ID is 'the work, spec.md:<line> and the unit'. Spec text outside any unit has no unit. The hand run recorded in the U5 row cites one such line: trysm-launch spec.md:94 sits in the section 'What U6 to U8 have to handle' (baseline.md:29). The row gives that ID with no unit, so the rule either leaves this case undefined or the row's own evidence breaks it. One way to fix it is to say 'the unit or section'.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:19",
+          "docs/playbook/works/procedural-memory/baseline.md:29",
+          "docs/playbook/works/trysm-launch/spec.md:94",
+          "docs/playbook/works/procedural-memory/spec.md:77"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/skills/procedure_learning_skill_test.go:51-57",
+        "severity": "SUGGESTION",
+        "claim": "The Learned: guard works: the skill's only two mentions (lines 20 and 32) are the two allowed phrases, and any other mention fails the test. But the allowed phrase 'no `Learned:` line' is removed wherever it appears, so a sentence that orders a write through that phrase would pass, for example 'add one where there is no `Learned:` line'. A tighter allowed string would close this: the full step-1 parenthetical '(no `Learned:` line in `spec.md`)'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/procedure_learning_skill_test.go:52",
+          "skills/procedure-learning/SKILL.md:32"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "severity": "SUGGESTION",
+        "claim": "Step 2 now uses a subagent 'as step 2 of audit-learning does', but it leaves out the caution in audit-learning that the subagent 'does not see the conversation, so give it everything below'. It also does not say the brief must list the pending works' paths. Without that, a brief may lean on context the subagent cannot see.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33",
+          "/home/labdrian/claude-scratch/playbook-upstream-5.10.0/plugins/playbook/skills/audit-learning/SKILL.md:22-23"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff at /home/labdrian/trysm-procedural/.review-scratch/u5-fix.diff.",
+      "Reading the worktree /home/labdrian/labdrian-sdd-overlay-worktrees/review-70b524b76c10 was denied, so I used the fallback /home/labdrian/trysm-procedural, which the prompt says is at the same head.",
+      "Read skills/procedure-learning/SKILL.md and engine/skills/procedure_learning_skill_test.go at head.",
+      "Read playbook 5.10.0 audit-learning/SKILL.md, steps 1 to 6.",
+      "Plugin copy matches the source: both diff hunks show the same blob change, index 480301dc..0ce9142b.",
+      "Claimed fixes 1 to 6 hold, with the gaps in F1, F2 and F4.",
+      "Learned: guard is not vacuous: after removing the two allowed phrases, the head skill has no 'Learned:' left, and any other mention would fail the test.",
+      "The skill adds no count, level or threshold. It writes only on the owner's yes and never writes Learned:.",
+      "U5 row rg claim checked: in skills/ only skills/go-testing matches 'golden'; CLAUDE.md has no match; .claude/rules/ does not exist; nothing about a newer Go. The claim is true.",
+      "The quoted lines trysm-efficiency spec.md:32 and trysm-launch spec.md:94 exist with the quoted Go 1.27.3 text.",
+      "Not run: the approval sha256 recompute, go test, and plugin-generate."
+    ]
+  }
+}

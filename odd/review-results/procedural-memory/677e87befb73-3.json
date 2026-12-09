@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "dea85908b1078d2edde6a06719c0d449e38fee58",
+    "head": "677e87befb734323c01f7d1443eaa982eca2182a",
+    "diff_sha256": "3ae5bb1e67981f7acb66ac19f68dd8c8e681b70325406064c2c0af39789916be",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "dea85908b1078d2edde6a06719c0d449e38fee58",
+      "head": "677e87befb734323c01f7d1443eaa982eca2182a",
+      "diff_sha256": "3ae5bb1e67981f7acb66ac19f68dd8c8e681b70325406064c2c0af39789916be"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:32-34",
+        "severity": "WARNING",
+        "claim": "No step says who pulls the subjects out of the works, or when. Step 2 searches each subject before any reading, and step 3's brief does not list subjects, yet the subagent greps for each subject.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:32-34"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "skills/procedure-learning/SKILL.md:36",
+        "severity": "WARNING",
+        "claim": "Step 5 no longer points to the skill's own Decision Gates rows. audit-learning has no row for a recovery, so the one row U5 adds is no longer reached.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:26",
+          "skills/procedure-learning/SKILL.md:36",
+          "docs/playbook/works/procedural-memory/spec.md:77"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "docs/playbook/works/procedural-memory/spec.md:78",
+        "severity": "WARNING",
+        "claim": "The account of the run without memory says the subagent had Grep, then that it could not search, with no reason given. It also records that the session, not the subagent, grepped, so step 3 was not followed as written.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/procedural-memory/spec.md:78",
+          "skills/procedure-learning/SKILL.md:34"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "skills/procedure-learning/SKILL.md:34",
+        "severity": "SUGGESTION",
+        "claim": "'each failure with its recovery, or procedure found only in those sections' is ambiguous: 'found only in those sections' could be read as limiting recoveries too.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:34",
+          "docs/playbook/works/procedural-memory/spec.md:74"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the skill, the plugin copy, both tests, .approval.json, spec.md and decisions.md in the main checkout. The worktree was denied.",
+      "The definition of a repetition is fixed and pinned. The test comment is fixed.",
+      "No tests were run."
+    ]
+  }
+}

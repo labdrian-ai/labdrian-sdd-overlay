@@ -474,50 +474,20 @@ func TestPlanProjectRegister_RefusesDestinationUnderSkillsDir(t *testing.T) {
 	}
 }
 
-// TestProjectTargetsMatchContractTable parses section 10 of the
-// procedural-candidate-detection contract and fails unless its Directory rows
-// equal the Go projectTargets rows exactly, in order (design.md, "Fixed table"). Only the
-// Directory column is compared: Runtime(s), Status and Evidence are prose.
-func TestProjectTargetsMatchContractTable(t *testing.T) {
+// TestProjectTargetsMatchTheReference fails unless docs/reference.md, where the usage of
+// project-register says what it writes, names the one directory the Go projectTargets
+// rows hold. The detector contract that used to carry this table is retired
+// (procedural-memory U3); the reference is where a reader now learns the target.
+func TestProjectTargetsMatchTheReference(t *testing.T) {
 	repoRoot := ooQualityContractRepoRoot(t)
-	content := readRepoFile(t, repoRoot, "skills/_shared/procedural-candidate-detection.md")
+	content := readRepoFile(t, repoRoot, "docs/reference.md")
 
-	const heading = "## 10. Runtime targets"
-	idx := strings.Index(content, heading)
-	if idx < 0 {
-		t.Fatalf("contract section %q not found", heading)
+	if len(projectTargets) != 1 {
+		t.Fatalf("Go has %d project target directories; the reference names one", len(projectTargets))
 	}
-	section := content[idx+len(heading):]
-	if next := strings.Index(section, "\n## "); next >= 0 {
-		section = section[:next]
-	}
-
-	var dirs []string
-	rowIdx := 0
-	for _, line := range strings.Split(section, "\n") {
-		line = strings.TrimSpace(line)
-		if !strings.HasPrefix(line, "|") {
-			continue
-		}
-		rowIdx++
-		if rowIdx <= 2 { // header row, then the |---|---| alignment row
-			continue
-		}
-		cells := strings.Split(strings.Trim(line, "|"), "|")
-		if len(cells) != 4 {
-			t.Fatalf("contract row %d has %d cells, want 4: %s", rowIdx, len(cells), line)
-		}
-		dir := strings.TrimSuffix(strings.Trim(strings.TrimSpace(cells[0]), "`"), "/")
-		dirs = append(dirs, dir)
-	}
-
-	if len(dirs) != len(projectTargets) {
-		t.Fatalf("contract lists %d target directories, Go has %d", len(dirs), len(projectTargets))
-	}
-	for i, dir := range dirs {
-		if dir != projectTargets[i].Dir {
-			t.Errorf("row %d: contract %q != Go %q", i, dir, projectTargets[i].Dir)
-		}
+	want := "register an agent-owned, project-tier procedural skill: write <root>/" + projectTargets[0].Dir + " and the project lock"
+	if !strings.Contains(content, want) {
+		t.Errorf("docs/reference.md must say %q", want)
 	}
 }
 

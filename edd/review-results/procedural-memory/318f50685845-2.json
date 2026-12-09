@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "e1da97fdde2a0476263b7b61e6418e46891248fb",
+    "head": "318f50685845af7982d02cc3a473eb2acc31721e",
+    "diff_sha256": "3d37dcd56d01013e7c9dff630666bbbbbd444c4fbecdab44a2e52f206865a65f",
+    "paths": [
+      "engine/architecture_learned_mark_test.go",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "overlay.manifest",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "plugins/trysm/skills/procedure-learning/references/reading.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/references/reading.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "e1da97fdde2a0476263b7b61e6418e46891248fb",
+      "head": "318f50685845af7982d02cc3a473eb2acc31721e",
+      "diff_sha256": "3d37dcd56d01013e7c9dff630666bbbbbd444c4fbecdab44a2e52f206865a65f"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/architecture_learned_mark_test.go",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "overlay.manifest",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "plugins/trysm/skills/procedure-learning/references/reading.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/references/reading.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "skills/procedure-learning/SKILL.md:36",
+        "claim": "Step 5 marks only works whose spec.md and decisions.md 'the reading read in full'. The reading subagent is told to return only repetitions with IDs and quotes (reading.md and step 2), and nothing in the brief asks it to report which works it read in full. The main agent cannot apply the guard. It will mark every pending work, or none, or guess. A work with no decisions.md can never be marked, although audit-learning would mark it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33",
+          "skills/procedure-learning/SKILL.md:36",
+          "skills/procedure-learning/references/reading.md:9"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "skills/procedure-learning/SKILL.md:36",
+        "claim": "Step 5 says the skill ends here 'because ... playbook is not loaded', then orders it to 'run playbook's check-wiki.sh docs/playbook'. That script is unavailable when playbook is not loaded, so the agent either claims a check that did not run or fails the step. The skill also never says when or how it learns that the owner stops after it. Step 5 is reached after step 4 with no point at which the hand-over decision is made, so an agent may mark works and then hand over anyway. Those works are then no longer pending for audit-learning, which silently skips them.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:36",
+          "skills/procedure-learning/SKILL.md:19"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "claim": "The brief is defined as 'the paths of the pending works and `references/reading.md`', a path relative to the skill directory. A subagent started with that brief may not resolve or read the file, and then runs without the reading instructions. The brief should carry the text or an absolute path. The definition of an ID was also moved out of SKILL.md into reading.md. The main agent still needs it for the output contract's 'both IDs and quotes'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33",
+          "skills/procedure-learning/references/reading.md:9"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/procedure_learning_skill_test.go:37-40",
+        "claim": "The tests concatenate SKILL.md and reading.md before checking. They cannot fail if a guard sentence (such as the 'only in step 5' rule or the hand-over rule) moves into the reference. They also do not pin that the reading reports which works it read in full, which is the premise of the step 5 guard. The mark-format test accepts the bare `Learned:` anywhere, so it does not constrain where the mark is written.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/procedure_learning_skill_test.go:19-20",
+          "engine/skills/procedure_learning_skill_test.go:77-78"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the diff only; the audit-learning facts were taken from the task statement.",
+      "The step 5 guard 'the reading read in full' has no source: reading.md asks only for repetitions, IDs and quotes.",
+      "Step 5 ties 'playbook is not loaded' to running playbook's check-wiki.sh, which is a contradiction.",
+      "The Go guard test cases were traced against the regexes and the expected problem counts hold.",
+      "The Learned-format loop in the skill test passes on the current text."
+    ]
+  }
+}

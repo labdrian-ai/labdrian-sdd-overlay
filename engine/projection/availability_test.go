@@ -50,7 +50,6 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 		instructionsMemorycard,
 		`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
 		instructionsWrites,
-		instructionsProcedural,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("InstructionsBlock() lines =\n%q\nwant\n%q", got, want)
@@ -84,7 +83,6 @@ func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
 			instructionsMemorycard,
 			`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
 			instructionsWrites,
-			instructionsProcedural,
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: InstructionsBlock() lines =\n%q\nwant\n%q", name, got, want)
@@ -120,7 +118,6 @@ func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 			instructionsMemorycard,
 			`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
 			instructionsWrites,
-			instructionsProcedural,
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: InstructionsBlock() lines =\n%q\nwant\n%q", name, got, want)
