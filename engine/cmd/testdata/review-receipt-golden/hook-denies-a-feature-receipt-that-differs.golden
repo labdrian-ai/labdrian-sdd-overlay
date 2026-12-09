@@ -6,7 +6,10 @@ exit: 2
 --- stderr ---
 reviewreceipt: multiple active changes (change-a, change-b); run `review-receipt capture --change <name>` or `review-receipt capture --feature <name>` before acknowledging
 
-=== odd after ===
+=== after (edd) ===
+(no edd directory)
+
+=== after (odd) ===
 dir  odd
 dir  odd/review-receipts
 dir  odd/review-receipts/consolidation-phase9
