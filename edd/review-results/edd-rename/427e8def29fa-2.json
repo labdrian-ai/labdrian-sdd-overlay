@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "1089e2532c9a9814f08edecd8a5ad3b7669d0092",
+    "head": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+    "diff_sha256": "a4c9ff4f2954d7513864a6cf5e88d472cae46abf4f43fee23a0ef7da27eb20a6",
+    "paths": [
+      "engine/cmd/review_legacy_results_test.go",
+      "engine/review/app/app.go",
+      "engine/review/app/resultpath_lint_test.go",
+      "engine/review/app/verify.go",
+      "engine/review/fsstore/union.go",
+      "engine/review/fsstore/union_test.go",
+      "engine/reviewreceipt/feature_test.go",
+      "engine/reviewreceipt/fsstore/feature_test.go",
+      "engine/reviewreceipt/fsstore/store.go",
+      "engine/reviewreceipt/reviewreceipt.go",
+      "engine/reviewreceipt/service.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "1089e2532c9a9814f08edecd8a5ad3b7669d0092",
+      "head": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+      "diff_sha256": "a4c9ff4f2954d7513864a6cf5e88d472cae46abf4f43fee23a0ef7da27eb20a6"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/cmd/review_legacy_results_test.go",
+        "engine/review/app/app.go",
+        "engine/review/app/resultpath_lint_test.go",
+        "engine/review/app/verify.go",
+        "engine/review/fsstore/union.go",
+        "engine/review/fsstore/union_test.go",
+        "engine/reviewreceipt/feature_test.go",
+        "engine/reviewreceipt/fsstore/feature_test.go",
+        "engine/reviewreceipt/fsstore/store.go",
+        "engine/reviewreceipt/reviewreceipt.go",
+        "engine/reviewreceipt/service.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/app/resultpath_lint_test.go:37",
+        "severity": "WARNING",
+        "claim": "The new lint counts the text `review.ResultPath(` per file, so it cannot see the defect this commit fixes in verify.go. At base, verify.go already had exactly one call (line 104, `verdictPath := review.ResultPath(...)`), and the wrong path came from reusing the variable `verdictPath` in the ErrExists refusal. Reverting line 112 to `verdictPath` keeps the count at 1 and the lint passes; only the single cmd test catches that one site. The same blind spot holds for any file in the allowed map: a read-side message that reuses the variable of a write (service.go `path`, exempt.go `path`) passes the lint. The header comment claims 'a new read that names its record with review.ResultPath fails here', which holds only for a new call expression, not for a reused value.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "diff engine/review/app/verify.go hunk @@ -108,7 +108,8: the removed line used the variable verdictPath, not a call",
+          "engine/review/app/verify.go:104 (unchanged, the only review.ResultPath call in the file at base and at head)",
+          "engine/review/app/resultpath_lint_test.go:18-24 allowed map, verify.go: 1"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/reviewreceipt/fsstore/store.go:359-363",
+        "severity": "WARNING",
+        "claim": "Read now reads the legacy file even when edd holds the receipt, and returns the legacy error for anything but absence. A receipt that edd holds and base read successfully is now refused when the legacy path cannot be read: `odd` or `odd/review-receipts/<feature>` is a regular file (ENOTDIR is not IsNotExist), the legacy name is a directory, or permission is denied. Through `unpersisted` that turns into a hook denial of an acknowledgement, or a failed capture, for a receipt already persisted byte for byte in edd. Fail-closed matches Union.Read, but no test pins the branch: deleting `case legacyErr != nil` passes every test in the diff. I could not show a realistic repository that reaches the trigger.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "diff engine/reviewreceipt/fsstore/store.go hunk @@ -326,27 +338,35: base returned edd's bytes without reading legacy when edd's read succeeded",
+          "engine/reviewreceipt/fsstore/store.go:373-381 readReceipt maps only os.IsNotExist to notPersisted",
+          "engine/reviewreceipt/service.go:198-204 unpersisted returns any non-ErrNotPersisted error"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/reviewreceipt/fsstore/store.go:280-284",
+        "severity": "SUGGESTION",
+        "claim": "Location's legacy test changed from `err == nil` to `!errors.Is(err, fs.ErrNotExist)`, so it now names the legacy path when the legacy folder cannot be looked at. The same change in Union.Path got a doc sentence and a test (union_test.go:85-89); here neither exists. The doc comment at lines 264-266 still says 'and the legacy folder has one', and feature_test.go covers only the Lstat-to-Stat half through the dangling link. Reverting to `err == nil` passes every test.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "diff engine/reviewreceipt/fsstore/store.go hunk @@ -271,22 +273,32",
+          "engine/reviewreceipt/fsstore/feature_test.go:155-168 (only cases: legacy present, edd present, neither)"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "engine/reviewreceipt/fsstore/feature_test.go:155-159",
+        "severity": "SUGGESTION",
+        "claim": "The comment says the dangling link in edd is followed 'as Read follows it', but the test asserts only Location after creating the link. The Read assertions for review-old.json ran before the link existed, so the agreement between Read and Location for a dangling edd link, which is fix (2), is checked on one side only. A `s.Read(dest, \"review-old.json\")` assertion after the symlink would pin it.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/reviewreceipt/fsstore/feature_test.go:128-130 Read of review-old.json precedes the symlink at line 157"
+        ]
+      },
+      {
+        "id": "F5",
+        "location": "engine/reviewreceipt/service.go:268",
+        "severity": "SUGGESTION",
+        "claim": "The commit changes what the hook observably does: the denial text of the passed-over note, and a new denial when a feature receipt is held by both folders with different bytes. The diff touches neither docs/reference.md nor a docs test, which the project rule requires in the same commit as a hook behaviour change. Whether reference.md has a section that describes this text or behaviour was not checked, because the file is outside the readable paths.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "diff file list: no docs/ path among the 11 changed paths",
+          "diff engine/reviewreceipt/service.go hunk @@ -265,7 +265,7"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff (353 lines).",
+      "Fix 1 to Fix 7 traced and judged correct; see findings for the gaps.",
+      "Risk line: no new exec or net imports (only `bytes` added), no permission or mode change, no new write or delete path; Write still goes to edd only.",
+      "Not run: no tests or commands were executed (read-only review)."
+    ]
+  }
+}
