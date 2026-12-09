@@ -257,6 +257,39 @@ func TestAnEntryThatIsNotExactlyOursStaysAndIsSaid(t *testing.T) {
 	}
 }
 
+func TestAnMCPServersValueThatIsNotAnObjectIsSaidAndLeftAlone(t *testing.T) {
+	w := newWorld(t)
+	w.write(w.mcp, "{\n  \"numStartups\": 12,\n  \"mcpServers\": \"broken\"\n}\n", 0o600)
+	before := w.read(w.mcp)
+
+	report := run(t, w, false)
+
+	if report.MCPEntryRemoved {
+		t.Fatal("nothing can be removed from a mcpServers that is not an object")
+	}
+	if got := w.read(w.mcp); got != before {
+		t.Fatalf("~/.claude.json changed:\n%s", got)
+	}
+	said := strings.Join(report.Lines, "\n")
+	if !strings.Contains(said, "mcpServers") || !strings.Contains(said, "not an object") {
+		t.Fatalf("the report must say that mcpServers is not an object, got: %v", report.Lines)
+	}
+}
+
+func TestAHomeWhoseClaudeJSONHoldsNoMCPServersSaysNothingOfIt(t *testing.T) {
+	w := newWorld(t)
+	w.write(w.mcp, "{\n  \"numStartups\": 12\n}\n", 0o600)
+
+	report := run(t, w, false)
+
+	if report.MCPEntryRemoved || report.MCPEntryKept != "" {
+		t.Fatalf("a file with no mcpServers has no entry to remove or to keep, got: %v", report.Lines)
+	}
+	if strings.Contains(strings.Join(report.Lines, "\n"), "mcpServers") {
+		t.Fatalf("a missing mcpServers is not worth a line, got: %v", report.Lines)
+	}
+}
+
 func TestRemovesTheSessionEndSyncAndKeepsEveryOtherHook(t *testing.T) {
 	w := newWorld(t)
 	other := `{"hooks": [{"type": "command", "command": "their-session-end"}]}`
@@ -630,7 +663,7 @@ func walkTar(t *testing.T, path string, each func(*tar.Header, []byte)) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	gz, err := gzip.NewReader(f)
 	if err != nil {
 		t.Fatalf("%s is not gzip: %v", path, err)

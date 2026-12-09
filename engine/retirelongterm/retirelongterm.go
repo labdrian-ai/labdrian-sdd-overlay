@@ -322,8 +322,8 @@ func writeArchive(final, root, top string) (size int64, sum string, err error) {
 		if err != nil {
 			return err
 		}
-		defer f.Close()
 		_, err = io.CopyN(tw, f, header.Size)
+		_ = f.Close() // a read-only handle: its close says nothing the copy did not
 		return err
 	})
 	if walkErr != nil {
@@ -467,8 +467,13 @@ func (run *runner) removeMCPEntry() error {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		return fmt.Errorf("retirelongterm: %s is not a JSON object, and is left as it is: %w", path, err)
 	}
+	rawServers, ok := doc["mcpServers"]
+	if !ok {
+		return nil
+	}
 	var servers map[string]json.RawMessage
-	if json.Unmarshal(doc["mcpServers"], &servers) != nil {
+	if err := json.Unmarshal(rawServers, &servers); err != nil {
+		run.say("the mcpServers of %s is not an object, so it is left as it is: %v", path, err)
 		return nil
 	}
 	entry, ok := servers[mcpServerName]

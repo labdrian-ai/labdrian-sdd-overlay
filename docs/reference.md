@@ -112,7 +112,7 @@ overlay retire-longterm-mem [--dry-run]
     was installed for) and ~/.trysm/longterm-mem-registration.json under ~/.trysm/archive/longterm-mem/state/, and
     refuses to write over a file that is there; it removes the longterm-mem entry of ~/.claude.json only when it is
     exactly the one this product registered (type stdio, args mcp, command the binary under ~/.trysm or under the directory it was called before the rename;
-    any other entry of that name stays, with its reason) and removes the SessionEnd hook command that runs sync-trigger
+    any other entry of that name stays, with its reason, and a mcpServers that is not an object is said and left as it is) and removes the SessionEnd hook command that runs sync-trigger
     from settings.json, each file copied first under ~/.trysm/archive/longterm-mem/backups/; and it removes the binary
     ~/.trysm/bin/longterm-mem. Nothing is deleted but the binary, which is a build product: the only way back is the
     archive. --dry-run says each step it would take and changes nothing. A second run finds nothing to do and says so.
