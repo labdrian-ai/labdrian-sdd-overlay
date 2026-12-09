@@ -1,0 +1,25 @@
+{
+  "kind": "sweeper",
+  "base": "761b820dd93f33784bae95ad6ff9f65ed126e433",
+  "head": "8b700181ad01c705a02d151db8a480ccb765ee9d",
+  "diff_sha256": "e84a12601ab5cf99fc5c06176915e2b1cc5680b063ca9412b7ac2eab67bb175b",
+  "sweep": "8b700181ad01-1.sweep.json",
+  "commit": "cbf680735373fb8d38f9831b1997e401a042bece",
+  "candidates": [
+    {
+      "candidate": "T2 errcheck engine: retirelongterm/retirelongterm.go: unchecked error: defer f.Close()",
+      "disposition": "corrected",
+      "evidence": "The handle in writeArchive's walk is read-only; the copy's own error is returned and the Close is now explicit with its result dropped on purpose (`_ = f.Close()`), so errcheck no longer lists it. cbf68073."
+    },
+    {
+      "candidate": "T2 errcheck engine: retirelongterm/retirelongterm_test.go: unchecked error: defer f.Close()",
+      "disposition": "corrected",
+      "evidence": "walkTar's handle is read-only in a test helper; it is closed with `defer func() { _ = f.Close() }()`. cbf68073."
+    },
+    {
+      "candidate": "T2 nilerr engine: engine/retirelongterm/retirelongterm.go: error is not nil but it returns nil",
+      "disposition": "corrected",
+      "evidence": "removeMCPEntry returned nil when json.Unmarshal of mcpServers failed, which also hid a mcpServers that is not an object. It now returns nil silently only when the key is absent and says 'the mcpServers of <path> is not an object, so it is left as it is' otherwise; TestAnMCPServersValueThatIsNotAnObjectIsSaidAndLeftAlone was seen failing before the change, and TestAHomeWhoseClaudeJSONHoldsNoMCPServersSaysNothingOfIt pins the absent case. cbf68073."
+    }
+  ]
+}

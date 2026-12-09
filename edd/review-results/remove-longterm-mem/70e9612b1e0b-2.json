@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "db4bda4995a4bb531b917c121ab43340bbe63d8d",
+    "head": "70e9612b1e0b186011a8770391df491b537853a4",
+    "diff_sha256": "4910d5007a95656b69a4267bd8c836aa8167fba47b3337602126cb94a005ad2e",
+    "paths": [
+      "docs/playbook/works/remove-longterm-mem/spec.md",
+      "docs/reference.md",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/retirelongterm/export_test.go",
+      "engine/retirelongterm/retirelongterm.go",
+      "engine/retirelongterm/review_round_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "db4bda4995a4bb531b917c121ab43340bbe63d8d",
+      "head": "70e9612b1e0b186011a8770391df491b537853a4",
+      "diff_sha256": "4910d5007a95656b69a4267bd8c836aa8167fba47b3337602126cb94a005ad2e"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/remove-longterm-mem/spec.md",
+        "docs/reference.md",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/retirelongterm/export_test.go",
+        "engine/retirelongterm/retirelongterm.go",
+        "engine/retirelongterm/review_round_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:266-273",
+        "claim": "asideName loops forever unless Lstat returns ErrNotExist. Any other persistent error, such as ENAMETOOLONG, makes the run hang. ENAMETOOLONG is reached when final's base name is within ~13 bytes of NAME_MAX, so `<name>.unrecorded-<n>` is too long for every n. Lstat(final) has already succeeded at that point, so the directory is reachable. Only the longer aside name fails, and it fails the same way for every n. The run spins instead of returning an error. The loop should stop on an error other than ErrNotExist, and should cap n.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:269",
+          "engine/retirelongterm/retirelongterm.go:240"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:236-247",
+        "claim": "The old refusal for 'a file at final that the manifest has no entry for' is now a rename and a re-archive. Suppose the manifest lookup above line 234 is keyed by project and archiveName(project, path) can give the same file name for two projects. Then the archive the manifest records for the first project is moved to `.unrecorded-<n>`, and the second project's archive is written at final. The first project's manifest entry then points at the other vault's bytes: a later verify fails, and the recorded archive no longer sits at its recorded path. The old code refused this case. The lookup and archiveName are not in the diff, so this cannot be confirmed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:236-246"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:565-577",
+        "claim": "keepTheBinaryItNames keeps a binary only when the entry's command string is byte-equal to filepath.Join(dir, \"bin\", binaryName). An entry that stays and runs the same binary under another spelling has that binary removed by removeBinary while the entry keeps pointing at it. Examples are an uncleaned path (`.../.trysm//bin/longterm-mem`, `.../.trysm/./bin/longterm-mem`) or a path through a link to the data directory. Only the longterm-mem-named entry is consulted, so any other mcpServers entry (or a project-scoped one) that runs the binary is also ignored. That contradicts the docs: \"keeps the binary that an entry which stays still runs\". At minimum, clean the command and compare with os.SameFile.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:573",
+          "engine/retirelongterm/retirelongterm.go:831-835",
+          "docs/reference.md:123-124"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "docs/reference.md:120",
+        "claim": "The docs and spec say 'a key written twice in ~/.claude.json stops the run'. The code stops only when removeMember runs: the last longterm-mem entry decoded is ours, and the duplicate is mcpServers or longterm-mem. When the last duplicate is foreign, notOurs returns early (lines 532-536), the run says the entry stays and continues. Duplicates of any other key never stop the run. The behaviour is safe, but the documented guarantee is stronger than the code.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:532-536",
+          "engine/retirelongterm/retirelongterm.go:649-656",
+          "docs/playbook/works/remove-longterm-mem/spec.md:30"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:548-556",
+        "claim": "The new 'changed while this run was editing it' stop happens after run.backUp has already written the backup of ~/.claude.json. The docs make it the expected path while Claude Code runs, and the message asks for a rerun. If backUp refuses to write over an existing backup (backUp is not in the diff), every rerun stops at backUp until the owner removes the backup by hand. The re-read could be done before the backup to avoid this. Not verified.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:548",
+          "engine/retirelongterm/retirelongterm.go:554-555"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:539",
+        "claim": "removeMember matches the container key exactly (\"mcpServers\"). If removeMCPEntry finds the entry by unmarshalling into a struct with a `json:\"mcpServers\"` tag, encoding/json matches that key case-insensitively and takes the last match. Example document: an exact \"mcpServers\" holding a foreign longterm-mem, followed by \"MCPServers\" holding ours. The check then judges ours, while removeMember counts one container and splices out the foreign entry. This is the class F9 meant to close. The decode target is outside the diff, so this cannot be confirmed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:609-612",
+          "engine/retirelongterm/retirelongterm.go:625"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "WARNING",
+        "location": "docs/reference.md:114-115",
+        "claim": "The docs, the spec and a new docs-test pin now say the lock file ~/.trysm/.installed-targets.flock is moved under state/. The diff does not touch moveState or its file list, and the commit's change list does not name it. If base moveState does not already move that file, the docs describe behaviour the code lacks, and the docs test pins the claim without testing it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/retire_longterm_mem_test.go:140",
+          "docs/playbook/works/remove-longterm-mem/spec.md:29"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:553-559",
+        "claim": "The guard narrows the window but does not close it: a write by Claude Code between the re-read at line 554 and writeKeepingMode at 557 is still written over. The docs state without qualification that 'a ~/.claude.json that changed while it ran is not written over'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:554",
+          "engine/retirelongterm/retirelongterm.go:557",
+          "docs/reference.md:121"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:554-555",
+        "claim": "A read error on the re-read (permission, I/O) is swallowed and reported as 'changed while this run was editing it; close Claude Code'. That misleads the owner; the error should be wrapped and reported separately.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:554-555"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:277-288",
+        "claim": "resolveExisting treats every EvalSymlinks error (EACCES, ELOOP, a dangling link) as 'does not exist' and walks up. A link in the unresolvable part is then joined literally instead of followed. The guard at line 219 can then compare against a path that is not where the archive lands.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:280-286",
+          "engine/retirelongterm/retirelongterm.go:219"
+        ]
+      },
+      {
+        "id": "F11",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:831-835",
+        "claim": "An os.Stat error on a kept path is dropped, so that path is not protected. If Stat fails for a reason other than absence, the binary the staying entry runs is removed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:832"
+        ]
+      },
+      {
+        "id": "F12",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/review_round_test.go:107-109",
+        "claim": "The assertion that 'the report must say that the binary stays and why' is vacuous. The entry-stays line (retirelongterm.go:534) already contains 'stays', so the test passes even if the binary-stays line at 854 is never emitted. Assert on the binary line itself.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/review_round_test.go:107",
+          "engine/retirelongterm/retirelongterm.go:534",
+          "engine/retirelongterm/retirelongterm.go:854"
+        ]
+      },
+      {
+        "id": "F13",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:504",
+        "claim": "beforeClaudeJSONWrite is a mutable package-level variable in production code, swapped by tests through SetBeforeClaudeJSONWrite. Any test in the package that uses t.Parallel with Run races on it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/export_test.go:5-8",
+          "engine/retirelongterm/retirelongterm.go:553"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff of all six changed paths. Head line numbers were counted from each @@ header.",
+      "removeMember (606-658): the closing brace of the container is consumed at 645. memberStart plus IndexByte gives the right start for the first, middle, last and only member. Keys after the container are read by the unchanged skip branch. No defect found in the splice offsets.",
+      "removeBinary (828-864): the seen/kept SameFile logic dedups a former directory that is a link to the data directory, in both dry and real runs. On a real run the second path's Lstat fails after the first removal.",
+      "dropSyncHooks (795-796): indexing a nil map after the failed type assertion is safe in Go, so the panic is gone.",
+      "Not checked (not visible in the diff): how removeMCPEntry decodes the entry, the manifest lookup and archiveName above line 234, backUp's overwrite policy, moveState's file list, how root is computed at line 215, and NothingToDo. Nothing was compiled or run."
+    ]
+  }
+}

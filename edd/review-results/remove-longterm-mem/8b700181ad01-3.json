@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "761b820dd93f33784bae95ad6ff9f65ed126e433",
+    "head": "8b700181ad01c705a02d151db8a480ccb765ee9d",
+    "diff_sha256": "e84a12601ab5cf99fc5c06176915e2b1cc5680b063ca9412b7ac2eab67bb175b",
+    "paths": [
+      "bin/lib/longterm_retirement.sh",
+      "bin/lib/usage.sh",
+      "bin/trysm",
+      "docs/playbook/README.md",
+      "docs/playbook/works/remove-longterm-mem/spec.md",
+      "docs/reference.md",
+      "engine/architecture_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/retire_longterm_mem.go",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/cmd/usage.go",
+      "engine/retirelongterm/retirelongterm.go",
+      "engine/retirelongterm/retirelongterm_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "761b820dd93f33784bae95ad6ff9f65ed126e433",
+      "head": "8b700181ad01c705a02d151db8a480ccb765ee9d",
+      "diff_sha256": "e84a12601ab5cf99fc5c06176915e2b1cc5680b063ca9412b7ac2eab67bb175b"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/longterm_retirement.sh",
+        "bin/lib/usage.sh",
+        "bin/trysm",
+        "docs/playbook/README.md",
+        "docs/playbook/works/remove-longterm-mem/spec.md",
+        "docs/reference.md",
+        "engine/architecture_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/retire_longterm_mem.go",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/cmd/usage.go",
+        "engine/retirelongterm/retirelongterm.go",
+        "engine/retirelongterm/retirelongterm_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:696",
+        "claim": "dropSyncHooks panics on a settings.json whose SessionEnd entry holds a hook item that is not an object, for example null or a string in an entry's \"hooks\" array. In `command, _ := h.(map[string]interface{})[\"command\"].(string)` the inner assertion is the single-value form, and only the outer .(string) is comma-ok. The engine then crashes with a Go panic instead of a reported error. Steps 1 and 2 (archive and state move) have already run, so the migration stops halfway with a stack trace. No test covers a non-object hook item.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:695-696",
+          "engine/retirelongterm/retirelongterm.go:688-693"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:230-247",
+        "claim": "The archive is hard-linked into place (writeArchive, os.Link) before the manifest records it. If writeManifest fails at line 247, or the process dies between the two, the archive file exists with no manifest entry. Every later run then returns ErrArchiveMismatch at lines 230-231 ('the manifest has no entry for it') and stops. This contradicts the package doc and the spec's claim that a run which stops at a failure can be run again: recovery needs manual removal of the archive.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:242-247",
+          "engine/retirelongterm/retirelongterm.go:230-231",
+          "engine/retirelongterm/retirelongterm.go:345-347"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:478-481",
+        "claim": "An MCP entry that names this product's own binary is kept when it differs from the exact three-field shape (for example it has an extra \"env\" field, as entries written by `claude mcp add` commonly do). The run then continues and removeBinary deletes the very binary that entry's command names. Claude Code is left with an MCP server pointing at a missing file. This breaks the documented promise that a stop at any step leaves an installation that still works, and the order rationale that the binary goes last because the MCP entry names it. The test case 'an extra field' exercises exactly this input but asserts only that the entry stays, not that the binary is kept.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:507-509",
+          "engine/retirelongterm/retirelongterm.go:478-481",
+          "engine/retirelongterm/retirelongterm.go:728-745"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "bin/lib/longterm_retirement.sh:23-30",
+        "claim": "The shell verb honours CLAUDE_CONFIG_DIR only for settings.json. The engine always edits <home>/.claude.json, using the home from userHomeDir. When CLAUDE_CONFIG_DIR is set, Claude Code keeps its .claude.json inside that directory, so the user-scope longterm-mem entry there is never found. No 'stays' line is printed either, because ~/.claude.json is absent or has no entry. The binary is still removed, leaving a dangling MCP entry. This is inferred from Claude Code's behaviour; the spec says it works 'for the Claude Code home (CLAUDE_CONFIG_DIR, else ~/.claude)'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/longterm_retirement.sh:24-30",
+          "engine/cmd/retire_longterm_mem.go:79-84",
+          "engine/retirelongterm/retirelongterm.go:458"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:488-495",
+        "claim": "~/.claude.json is read at line 459, spliced, and atomically replaced at line 495. Nothing guards against a running Claude Code, which rewrites that file often. A concurrent write by Claude Code between the read and the replace is lost, or Claude Code later writes back the removed entry. The only mitigation is a sentence in docs/reference.md ('Close Claude Code first'); neither the shell verb nor the engine checks for it, although risk 5 names this environment.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:459",
+          "engine/retirelongterm/retirelongterm.go:495",
+          "bin/lib/longterm_retirement.sh:13-31"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:728-745",
+        "claim": "The dry run and the real run decide differently when FormerDataDir is a link to DataDir, which is what migrate-home leaves behind. In a dry run both Lstat calls succeed on the same file, so it reports 'would remove' twice and counts 2 changes. The real run removes through DataDir first, then finds the former path gone and reports 1.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:734-741"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:427",
+        "claim": "moveState also moves <data dir>/.installed-targets.flock. The spec's step 2, docs/reference.md and the usage texts list only vaults.json, longterm-mem/ and longterm-mem-registration.json. A lock file at the data-dir root is moved under a name the contract does not give, and from the diff it cannot be shown that only longterm-mem owns it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:52",
+          "engine/retirelongterm/retirelongterm.go:427"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:471-473",
+        "claim": "When ~/.claude.json has an mcpServers value that is not an object, the unmarshal error is discarded and the step returns nil with no line said. The run then goes on to remove the binary.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:471-473"
+        ]
+      },
+      {
+        "id": "F9",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:534-558",
+        "claim": "With duplicate keys, the entry that is checked and the entry that is removed differ. The check uses encoding/json map semantics, where the last duplicate wins, for both mcpServers (line 471) and the longterm-mem member. removeMember splices the first occurrence. With duplicates it can therefore remove an entry that notOurs never examined. If the member is missing from the first mcpServers, the container's closing brace is never consumed and the run reports 'not found' after having said it removed the entry.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:471",
+          "engine/retirelongterm/retirelongterm.go:534-559"
+        ]
+      },
+      {
+        "id": "F10",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:433-449",
+        "claim": "The 'never over a file' check and the move are separate steps. os.Rename at line 448 silently replaces a regular file that appears at the destination between the Lstat at line 434 and the rename, so the archive could be written over despite ErrArchiveHasIt.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:434-436",
+          "engine/retirelongterm/retirelongterm.go:448"
+        ]
+      },
+      {
+        "id": "F11",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:213",
+        "claim": "The 'vault holds the archive directory' guard compares the symlink-resolved vault root with an unresolved archiveDir. If the data dir is reached through a link that lands inside a vault, the guard misses it. WalkDir would then walk the archive directory, including the temporary archive being written.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:209",
+          "engine/retirelongterm/retirelongterm.go:213"
+        ]
+      },
+      {
+        "id": "F12",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:365",
+        "claim": "verifyArchive reads a whole vault archive into memory with os.ReadFile to hash it. A large vault makes a second run allocate the full archive size; a streaming hash would avoid this.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:365-369"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff of all 13 changed paths; head-side line numbers of retirelongterm.go were counted from the @@ -0,0 +1,747 header.",
+      "Checked by reading: the byte-splice in removeMember/spliceOut for first, middle, last and only member, strings containing braces (handled by tokens), and escaped keys (start found at the key's opening quote). It is correct for single-key, well-formed JSON; duplicate keys are noted in F9.",
+      "Checked: notOurs refuses null, non-object, missing or null fields, extra fields, other args and other commands.",
+      "Checked: the run order is archive, move, MCP, hooks, binary. A second run after a stop past moveState recovers.",
+      "Checked: writeArchive removes its temp file on every error path through the named err result.",
+      "Not checked: settingsfile.File.Write formatting (whether 'nothing else of the file' holds byte for byte), atomicfile semantics, the value of STATE_DIR, path_clean and ensure_engine_binary in the shell, brand constants, and how longterm-mem's register actually wrote its entry.",
+      "No tests were run; nothing was executed."
+    ]
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "kind": "sweeper",
+  "base": "70e9612b1e0b186011a8770391df491b537853a4",
+  "head": "d4d51b444e5a0e420ffac27f01e410904a3f8ad1",
+  "diff_sha256": "0ebf302238e7665febf7960bda9af0fa8550aa2c8730d7fd530f2429ff28ac17",
+  "sweep": "d4d51b444e5a-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: bin/lib/longterm_mem.sh",
+      "disposition": "live",
+      "evidence": "Outside the recorded history (edd/, odd/, openspec/changes/archive/, none of which is edited, remove-longterm-mem-9), the head names the file only in the U3 row of docs/playbook/works/remove-longterm-mem/spec.md, which says the unit removes it. Nothing loads it: the _modules list of bin/trysm and docs/development.md no longer hold longterm_mem."
+    },
+    {
+      "candidate": "T1 path: engine/installer/longterm_engine_calls_test.go",
+      "disposition": "live",
+      "evidence": "No test, doc or script of the head names this file. The deleted installer tests are mentioned, outside the recorded history, only in comments of files that U6 and U7 delete: engine/runtime/ownership/app/app_test.go:757 (the golden longterm_pins.golden) and longterm-mem/internal/register/writer.go:74 (overlay_longterm_mem_test.sh). They are left for those units."
+    },
+    {
+      "candidate": "T1 path: engine/installer/longterm_install_test.go",
+      "disposition": "live",
+      "evidence": "Same as longterm_engine_calls_test.go; its row of overlay.manifest was removed in this commit."
+    },
+    {
+      "candidate": "T1 path: engine/installer/longterm_pins_install_test.go",
+      "disposition": "live",
+      "evidence": "Same: the only mention left is the comment of app_test.go:757 about the golden, in a file U6 deletes."
+    },
+    {
+      "candidate": "T1 path: engine/installer/longterm_pins_uninstall_test.go",
+      "disposition": "live",
+      "evidence": "Same: the only mention left is the comment of a file U6 deletes."
+    },
+    {
+      "candidate": "T1 path: engine/installer/longterm_pins_world_test.go",
+      "disposition": "live",
+      "evidence": "Same: no live reference at the head."
+    },
+    {
+      "candidate": "T1 path: engine/installer/longterm_script_calls_test.go",
+      "disposition": "live",
+      "evidence": "Same: no live reference at the head."
+    },
+    {
+      "candidate": "T1 path: engine/installer/longterm_uninstall_test.go",
+      "disposition": "live",
+      "evidence": "Same: no live reference at the head; its row of overlay.manifest was removed in this commit."
+    },
+    {
+      "candidate": "T1 path: engine/installer/testdata/longterm_pins.golden",
+      "disposition": "live",
+      "evidence": "Its embed and its entry in recordedPins were removed in this commit (routing_pins_golden_test.go); the one mention left is the comment of engine/runtime/ownership/app/app_test.go:757, a file U6 deletes."
+    },
+    {
+      "candidate": "T1 path: engine/shelltest/overlay_binary_path_test.go",
+      "disposition": "live",
+      "evidence": "No reference at the head to the file. The test it held compared the shell's and the engine's longterm-mem binary path, and LONGTERM_MEM_BINARY is gone from bin/lib/locations.sh."
+    },
+    {
+      "candidate": "T1 path: engine/shelltest/overlay_longterm_mem_test.sh",
+      "disposition": "live",
+      "evidence": "Its Go driver TestOverlayLongtermMemShellHarness was removed in this commit; the one mention left outside the recorded history is the comment of longterm-mem/internal/register/writer.go:74, in the module U7 deletes."
+    },
+    {
+      "candidate": "T1 name: --abbrev-ref",
+      "disposition": "live",
+      "evidence": "A git flag the shell still uses: `git rev-parse --abbrev-ref` in bin/lib/apply.sh and bin/lib/self_update.sh."
+    },
+    {
+      "candidate": "T1 name: --binary",
+      "disposition": "live",
+      "evidence": "Still a flag of `engine installed-targets retire --binary` (engine/cmd/installed_targets.go, engine/cmd/doc.go and its tests), which U6 removes. The shell's use of it was in the deleted module."
+    },
+    {
+      "candidate": "T1 name: --bogus",
+      "disposition": "live",
+      "evidence": "A word the engine tests use as an unknown flag: engine/cmd/hook_golden_cases_test.go:328, memory_test.go:80, review_anchor_test.go:200, retire_longterm_mem_test.go:113. It was not a flag of the removed script."
+    },
+    {
+      "candidate": "T1 name: --component",
+      "disposition": "live",
+      "evidence": "Still the option of `engine runtime --component` (engine/cmd/runtime.go and its goldens), which U6 changes; the deleted module was one caller."
+    },
+    {
+      "candidate": "T1 name: --count",
+      "disposition": "live",
+      "evidence": "`git rev-list --count` in bin/lib/apply.sh:237 and bin/lib/release.sh:141,213."
+    },
+    {
+      "candidate": "T1 name: --cwd",
+      "disposition": "live",
+      "evidence": "Used by engine verbs that remain (review, memory, skills, projection hook) and by `sync-trigger --cwd` (U5); bin/lib/skill_registry.sh and doctor.sh pass it."
+    },
+    {
+      "candidate": "T1 name: --event",
+      "disposition": "live",
+      "evidence": "Still the flag of `engine sync-trigger --event` (engine/cmd/deps_nil_test.go:60) and of `projection hook --event` (engine/cmd/hook_golden_cases_test.go:322, engine/capability/declarations.go:47); U5 removes the first. The deleted script only forwarded it."
+    },
+    {
+      "candidate": "T1 name: --ff-only",
+      "disposition": "live",
+      "evidence": "`git merge --ff-only` in bin/lib/self_update.sh and bin/lib/apply.sh."
+    },
+    {
+      "candidate": "T1 name: --fix",
+      "disposition": "live",
+      "evidence": "`doctor --fix` in bin/lib/doctor.sh and bin/lib/engine_binary.sh."
+    },
+    {
+      "candidate": "T1 name: --porcelain",
+      "disposition": "live",
+      "evidence": "`git status --porcelain` in bin/lib/self_update.sh, capture.sh and apply.sh."
+    },
+    {
+      "candidate": "T1 name: --purge",
+      "disposition": "live",
+      "evidence": "Still a flag of `engine installed-targets assess|retire --purge` (engine/cmd/installed_targets.go, usage.go, docs/reference.md), which U6 removes. Nothing of the shell passes it any more."
+    },
+    {
+      "candidate": "T1 name: --state-dir",
+      "disposition": "live",
+      "evidence": "Used by remaining shell and engine code: bin/lib/doctor.sh, bin/lib/skill_registry.sh and the engine verbs installed-targets, runtime and sync-trigger."
+    },
+    {
+      "candidate": "T1 name: --target",
+      "disposition": "live",
+      "evidence": "The target option of apply, capture, restore, status, sync-check and install-hooks (bin/lib/targets.sh and the usage text)."
+    },
+    {
+      "candidate": "T1 name: --unregister-failed",
+      "disposition": "live",
+      "evidence": "Still a flag of `engine installed-targets assess --unregister-failed` (engine/cmd/installed_targets.go and its tests, docs/reference.md); U6 removes it with the verb."
+    },
+    {
+      "candidate": "T1 name: --untracked-files",
+      "disposition": "live",
+      "evidence": "`git status --untracked-files` in bin/lib/self_update.sh and apply.sh."
+    },
+    {
+      "candidate": "T1 name: TestApply_InvokesLongtermMemInstallOnceForMcpRow",
+      "disposition": "live",
+      "evidence": "`git grep -w` at the head finds the name only in the recorded history: edd/, odd/ and openspec/changes/archive/2026-09-02-longterm-mem/ (apply-progress.md), none of which is edited (remove-longterm-mem-9). No live file names it."
+    },
+    {
+      "candidate": "T1 name: TestInstall_BinaryPathStableAcrossInspections",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, 2026-09-11-pi-runtime-target/, edd/, odd/); the other TestInstall_* tests of engine/skills are different functions."
+    },
+    {
+      "candidate": "T1 name: TestInstall_BinaryPersistsAfterProcessExits",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, edd/, odd/)."
+    },
+    {
+      "candidate": "T1 name: TestInstall_BuildsCopiesThenReportsPerRuntimeStatus",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, edd/, odd/)."
+    },
+    {
+      "candidate": "T1 name: TestInstall_UninstallRoundTripRemovesTheMcpEntry",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, edd/, odd/)."
+    },
+    {
+      "candidate": "T1 name: TestOverlayLongtermMemShellHarness",
+      "disposition": "live",
+      "evidence": "The function was removed with its harness; only the recorded history (edd/, odd/) names it."
+    },
+    {
+      "candidate": "T1 name: TestStatusUninstall_SkipBuildStep",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, edd/, odd/)."
+    },
+    {
+      "candidate": "T1 name: TestUninstall_HardFailureKeepsTrackingAndSharedBinary",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, edd/, odd/)."
+    },
+    {
+      "candidate": "T1 name: TestUninstall_MissingBinaryStillConverges",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, edd/, odd/)."
+    },
+    {
+      "candidate": "T1 name: TestUninstall_VersionSkewStillConverges",
+      "disposition": "live",
+      "evidence": "Only the recorded history names it (openspec/changes/archive/2026-09-02-longterm-mem/, edd/, odd/)."
+    },
+    {
+      "candidate": "T1 name: buildEnv",
+      "disposition": "live",
+      "evidence": "No Go or shell file of the head defines or uses it; the sweep's match is in the recorded history (edd/, odd/), which is not edited."
+    },
+    {
+      "candidate": "T1 name: case_a_second_apply_runs_the_install_again",
+      "disposition": "live",
+      "evidence": "A case function of the deleted harness; only the recorded history (edd/, odd/, openspec/changes/archive/) names it."
+    },
+    {
+      "candidate": "T1 name: case_apply_gates_the_install_on_the_mcp_row_alone",
+      "disposition": "live",
+      "evidence": "A case function of the deleted harness; only the recorded history names it."
+    },
+    {
+      "candidate": "T1 name: case_sync_trigger_does_not_block_on_a_wedged_engine",
+      "disposition": "live",
+      "evidence": "A case function of the deleted harness; only the recorded history (openspec/changes/archive/2026-09-10-longterm-mem-sync-triggers/, edd/, odd/) names it. What it pinned, that the SessionEnd sync never blocks, belongs to engine sync-trigger, which U5 removes."
+    },
+    {
+      "candidate": "T1 name: case_sync_trigger_forwards_event_and_cwd",
+      "disposition": "live",
+      "evidence": "A case function of the deleted harness; only the recorded history names it."
+    },
+    {
+      "candidate": "T1 name: cleanup",
+      "disposition": "live",
+      "evidence": "A common identifier: other tests and scripts define their own cleanup; it is not the removed harness's function."
+    },
+    {
+      "candidate": "T1 name: cmd_longterm_mem",
+      "disposition": "live",
+      "evidence": "The function is gone from bin/lib. Outside the recorded history (openspec/changes/archive/, edd/, odd/) the head names it nowhere but the retired-verbs test of this commit, which asserts the verb is unknown."
+    },
+    {
+      "candidate": "T1 name: copyTree",
+      "disposition": "live",
+      "evidence": "The matches at the head are other functions of the same name: engine/cmd/registry_refresh_parity_test.go:47 and engine/plugingen/plugingen_test.go:128, each defined in its own package. The installer helper was deleted with its tests."
+    },
+    {
+      "candidate": "T1 name: fail",
+      "disposition": "live",
+      "evidence": "A common identifier (fail helpers of other harnesses and tests); not the removed harness's function."
+    },
+    {
+      "candidate": "T1 name: holdLock",
+      "disposition": "live",
+      "evidence": "The matches at the head are another function: engine/cmd/registry_test.go:32 `holdLock(t, registry)` and its callers in registry_refresh_test.go, which take the registry's lock. The installer helper of the same name was deleted with its tests."
+    },
+    {
+      "candidate": "T1 name: lines",
+      "disposition": "live",
+      "evidence": "A common identifier used throughout the engine and the shell; not a symbol of the removed code."
+    },
+    {
+      "candidate": "T1 name: longtermmem_install_step",
+      "disposition": "live",
+      "evidence": "Removed with bin/lib/longterm_mem.sh and its one caller in bin/lib/apply.sh; the head names it nowhere outside the recorded history."
+    },
+    {
+      "candidate": "T1 name: longtermmem_targets",
+      "disposition": "live",
+      "evidence": "Removed with bin/lib/longterm_mem.sh; the head names it nowhere outside the recorded history."
+    },
+    {
+      "candidate": "T1 name: pass",
+      "disposition": "live",
+      "evidence": "A common identifier (pass helpers of other harnesses and the word in docs); not the removed harness's function."
+    },
+    {
+      "candidate": "T1 name: pinSkipped",
+      "disposition": "live",
+      "evidence": "A helper of the deleted installer pins; the head names it nowhere outside the recorded history."
+    },
+    {
+      "candidate": "T1 name: placeBinary",
+      "disposition": "live",
+      "evidence": "The match at the head is a different method: `func (w targetsWorld) placeBinary` in engine/cmd/installed_targets_test.go:79, a test of the installed-targets verb that U6 removes. The installer helper of the same name was deleted."
+    },
+    {
+      "candidate": "T1 name: runLongterm",
+      "disposition": "live",
+      "evidence": "A helper of the deleted installer tests; the head names it nowhere outside the recorded history."
+    },
+    {
+      "candidate": "T1 name: state",
+      "disposition": "live",
+      "evidence": "A common identifier (state variables and the word in many files); not a symbol of the removed code."
+    },
+    {
+      "candidate": "T1 name: stateDir",
+      "disposition": "live",
+      "evidence": "Different symbols at the head: the parameter and variable of engine/cmd/installed_targets.go (lines 43-53, 280-294), installed_targets_test.go and longtermmem_statedir_test.go. The helper of the deleted installer tests was a local variable."
+    }
+  ]
+}
