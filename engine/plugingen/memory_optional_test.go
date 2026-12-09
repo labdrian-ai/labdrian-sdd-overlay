@@ -199,7 +199,7 @@ func TestThePluginDoesNotDependOnMemorycard(t *testing.T) {
 		"A hint found twice is not a repetition until two works say it",
 		"A memory entry is never evidence",
 		"and memory only for hints",
-		"the hints of step 2",
+		"and memory only for hints (step 2)",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("procedure-learning does not say %q", want)
