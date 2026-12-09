@@ -15,6 +15,7 @@ Read this before you open a fix round, brief its builder or reviewer, or ask the
 - The commit names the finding ids it fixes in one `Review-Fix:` trailer, so the gates know it is a fix round.
 - One reviewer. Its brief says "correctness only, skip style", sends `recall` as its only row, and asks it to check that the fix closes the finding and breaks nothing. No blind second launch. The sweep still runs.
 - Two fix rounds at most. What is left after the second goes to the owner. Once the cap is spent, redefine the unit with `/playbook:define` instead of patching.
+- A delegation to decide technical questions does not lift the cap: stop and report what is left.
 
 ## Once per batch
 
