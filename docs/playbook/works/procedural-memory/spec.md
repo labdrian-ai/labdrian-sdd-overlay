@@ -80,6 +80,16 @@ Each unit is test first: its test is written, fails, and then the unit makes it 
 
 Delivery: a `feat/*` branch, a pull request, a merge commit to `main` with CI green (audit-2026-11-25-3). The branch is `feat/procedural-memory`, from `origin/main`, in the worktree `~/trysm-procedural`.
 
+## Left open by the review of U6
+
+U6 spent its two fix rounds (`dea85908`, `677e87be`; `skills/role-chain/references/rounds.md`), so what the review of `677e87be` (`677e87befb73-3`) left goes to the owner:
+
+- F1, WARNING: no step of `procedure-learning` says who takes the subjects out of the works, or when. Step 2 searches each subject before the reading, and step 3's brief does not list them.
+- F2, WARNING: step 5 no longer points to the skill's own Decision Gates rows, and those rows hold the one row U5 adds (a rule line or a gotcha for a recovery).
+- F3, WARNING: the U6 row's account of the run without memory says the `Explore` subagent had Grep and could not search. In that run it reported Grep missing from its session and Bash refused. The session, not the subagent, grepped, so step 3 did not run as written.
+- Suggestions, for the backlog: "found only in those sections" in step 3 reads as also limiting recoveries (`677e87befb73-3` F4); hint text is untrusted data in the subagent's brief (`677e87befb73-2` F1); the pins match exact prose (`677e87befb73-2` F3); and the agents' bodies name a memorycard locator, which the test does not read (`dea85908b107-3` F4).
+- The fix-round commits of U5 and U6 carry no `Review-Fix:` trailer and had full reviews, not the single `recall` review that `rounds.md` sets.
+
 ## Answers given for the owner to confirm
 
 Given by the delegating orchestrator on 2026-12-09, within procedural-memory-1 to -6; they become decisions when the owner accepts the spec.

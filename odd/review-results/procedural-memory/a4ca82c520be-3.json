@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "509b3e4022c4f6886a2e0b3f4772b5019adee546",
+    "head": "a4ca82c520be0ef81cf5b5bbaad9c489fbd370eb",
+    "diff_sha256": "3e7428b7dcf76691f66729114cbb309ec554ba1a8c8443e572680a9e72a60cf6",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/plugingen.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "overlay.manifest",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills.registry.yaml",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "509b3e4022c4f6886a2e0b3f4772b5019adee546",
+      "head": "a4ca82c520be0ef81cf5b5bbaad9c489fbd370eb",
+      "diff_sha256": "3e7428b7dcf76691f66729114cbb309ec554ba1a8c8443e572680a9e72a60cf6"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/plugingen.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "overlay.manifest",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills.registry.yaml",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:20",
+        "severity": "WARNING",
+        "claim": "The skill contradicts itself on what it may read. Its hard rule says 'Read only inside `docs/playbook/works/`'. Its Decision Gates row asks for 'a gotcha of the skill that covers its procedure', and step 4 sends the agent to audit-learning step 3, which says 'When a piece already covers it, propose adjusting that piece'. Both need the agent to read skills/, CLAUDE.md or .claude/rules/, which are outside the works. Unlike audit-learning step 2, the skill also never asks the agent to check whether a CLAUDE.md line or rule already covers a recovery. An agent that obeys the hard rule cannot tell a rule line from a gotcha, and it cannot tell a new proposal from a change to an existing one. The hand run says 'No skill covers the procedure, so no gotcha'. Either that check broke the read rule, or it was never made.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:20 'Read only inside `docs/playbook/works/`.'",
+          "skills/procedure-learning/SKILL.md:27 'A rule line, or a gotcha of the skill that covers its procedure'",
+          "playbook-upstream-5.10.0/plugins/playbook/skills/audit-learning/SKILL.md:26 (returns 'any line of CLAUDE.md, .claude/rules/, or a skill that already covers it') and :37",
+          "docs/playbook/works/procedural-memory/spec.md:77 hand run 'No skill covers the procedure, so no gotcha.'"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "skills/procedure-learning/SKILL.md:35",
+        "severity": "WARNING",
+        "claim": "Step 3 says to drop 'what `audit-learning` already returns', but the Activation Contract runs this skill before audit-learning, so audit-learning has returned nothing yet. The agent can only follow the instruction by guessing, or by running audit-learning step 2 first. That repeats audit-learning's work, which the owner's constraint forbids ('point to its steps, not restate them').",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:13 'Run before `audit-learning`, over the same pending works'",
+          "skills/procedure-learning/SKILL.md:35 'Drop a pair whose quotes do not say the same thing, and what `audit-learning` already returns.'"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "docs/playbook/works/procedural-memory/spec.md:3",
+        "severity": "WARNING",
+        "claim": "This commit marks U5 Built, but the spec's Status line was not updated. It still says the spec is 'Proposed, not accepted' and that only 'U2 to U4, which none of them affects, are built' before the owner's acceptance. U5 depends on Open question 2 (who approves) and Open question 3 (runs before audit-learning, never writes Learned:), and neither is answered. The skill was nevertheless approved under agent:claude and fixed to run before audit-learning. A reader of the Status line does not learn that U5 was built ahead of those answers.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/procedural-memory/spec.md:3 'U2 to U4, which none of them affects, are built on the delegating orchestrator's instruction'",
+          "docs/playbook/works/procedural-memory/spec.md:77 U5 'Built (2026-12-09) ... approved under `agent:claude` (Open question 2 not yet answered)'",
+          "docs/playbook/works/procedural-memory/spec.md:95-96 Open questions 2 and 3 'Not chosen yet'"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "docs/playbook/works/procedural-memory/spec.md:77",
+        "severity": "WARNING",
+        "claim": "The U5 row says 'Built', yet its own Check is not met. The Check requires that the hand run 'ends in a proposal the owner answers', and the row says 'The proposal waits for the owner's answer'. The spec's done-check at line 65 likewise requires the proposal to be answered. The status claims more than the evidence in the row shows.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/procedural-memory/spec.md:77 Check column 'ends in a proposal the owner answers' vs Status column 'The proposal waits for the owner's answer; nothing was written.'",
+          "docs/playbook/works/procedural-memory/spec.md:65"
+        ]
+      },
+      {
+        "id": "F5",
+        "location": "skills/procedure-learning/SKILL.md:35-41",
+        "severity": "SUGGESTION",
+        "claim": "The skill requires 'both IDs with their quotes', but the only gap it exists for (baseline.md:41) has evidence only in spec text, which has no decision ID. The skill never says what counts as an ID for spec text. The hand run improvised 'trysm-efficiency `spec.md:32`, U5'. The spec's done-check (line 65) still asks for 'two decision ids from two works', which the gap cannot supply. Saying that a spec location (work, file:line, unit) serves as the ID would make the output contract consistent.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/procedural-memory/baseline.md:29,41 (evidence is spec text, not decisions.md)",
+          "docs/playbook/works/procedural-memory/spec.md:65 'with two decision ids from two works'"
+        ]
+      },
+      {
+        "id": "F6",
+        "location": "engine/skills/procedure_learning_skill_test.go:49-73",
+        "severity": "SUGGESTION",
+        "claim": "The docs test checks phrases one at a time, not the rules they belong to. The read rule is pinned only by the token '`docs/playbook/works/`', not by the words 'Read only inside'. The forbidden list blocks only 'memorycard', not the 'mem_' tool names that U6 will govern. It also blocks 'Learned: <date>` in', not a 'Learned:' instruction worded differently. A rewrite that drops 'Read only' or adds a positive Learned: instruction in other words would pass, and the commit's risk 6 trailer (no test would catch a regression) admits this gap.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/procedure_learning_skill_test.go:51,69"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff /home/labdrian/trysm-procedural/.review-scratch/u5.diff. The source and plugin SKILL.md share blob 480301dc in the diff index lines, so the copies are byte-identical (deterministic). The skill names no builder, reviewer or verifier agent.",
+      "The review worktree /home/labdrian/labdrian-sdd-overlay-worktrees/review-a4ca82c520be was denied by permission, so every repository read used the fallback /home/labdrian/trysm-procedural, which is at the same head. Full 40-character SHAs could not be read, so the short forms are copied from the prompt.",
+      "Read the audit-learning 5.10.0 SKILL.md: the skill points to step 1 and steps 3-5 without restating them, and its recovery row is the one row added to the step 3 table.",
+      "Read procedural-memory spec.md (U1-U7, Open questions, done-check), decisions.md and baseline.md. The skill adds no count, level or threshold beyond 'two different works, at least one of them pending', writes nothing before the owner's yes, never writes Learned:, and names no memory tool (U6 is not built).",
+      "Hand-run quotes checked: trysm-efficiency spec.md:32 and trysm-launch spec.md:94 match the quoted text. trysm-efficiency has 'Learned: 2026-12-02' (not pending) and trysm-launch has no Learned: line (pending), so 'at least one pending' holds. The pending works listed in the hand run (procedural-memory, skills-approval-gate, trysm-launch) match the specs that lack a Learned: line.",
+      "Registry entry, overlay.manifest line and plugingen.Skills entry match their neighbours. The plugin ships no .approval.json for other custom skills either. The frontmatter (license MIT, author labdrian-ai, a Trigger in the description) matches memory-plan, role-chain, sweeper and test-first. plugingen_test.go checks the Skills and LeftOut lists against the skills directory. TestTheCommittedPluginIsUpToDate calls plugingen.Check.",
+      "readRepoFile calls t.Fatalf when the file is missing, so the docs test fails while the skill is absent, as the U5 Check requires.",
+      "No command was run; nothing was edited."
+    ]
+  }
+}

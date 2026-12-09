@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "ba777032c433e52c611fff3ce17cfa8868f93727",
+    "head": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+    "diff_sha256": "47044589fb3364e181b18ea8e431b742cfbfa65b7e922ba624f3611ea368020c",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "ba777032c433e52c611fff3ce17cfa8868f93727",
+      "head": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+      "diff_sha256": "47044589fb3364e181b18ea8e431b742cfbfa65b7e922ba624f3611ea368020c"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "severity": "WARNING",
+        "claim": "Step 2 now limits the subagent's brief to 'the rest of this step', and it no longer tells the subagent to read the sections \"Left open by the review of U<n>\". The old text did, and took a procedure 'from those sections'; the new text says only 'or procedure'. So the subagent may skip those sections, or may return procedures found anywhere, which overlaps audit-learning. The test does not catch this, because the phrase still appears elsewhere in the file.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33",
+          "engine/skills/procedure_learning_skill_test.go:33"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/plugingen/memory_optional_test.go:67-72",
+        "severity": "WARNING",
+        "claim": "The loop over plugingen.Files that collects a 'generated' plugin.json or .mcp.json is dead code: Files never produces either file. So only the committed plugin.json is checked, although the U6 row says the test checks 'the generated and committed plugin.json'.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:143-164",
+          "engine/plugingen/plugingen.go:179-181",
+          "docs/playbook/works/procedural-memory/spec.md:78"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "docs/playbook/works/procedural-memory/spec.md:78",
+        "severity": "WARNING",
+        "claim": "U6's Check asks for the hand run to be repeated with no memory tool loaded, giving the same findings. The row counts U5's earlier run instead, on the grounds that no memory tool was called. 'Not called' is not 'not loaded'. That run also used the old skill text, before this commit changed step 2, so the current text has never been run.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/procedural-memory/spec.md:78"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "skills/procedure-learning/SKILL.md:34",
+        "severity": "WARNING",
+        "claim": "Step 3 keeps a memory hint only when a work confirms it, but it runs after the reading subagent has returned. The skill does not say who checks the hint against the works. If the main agent does it, the work files enter the conversation, which step 2 exists to avoid.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33-34"
+        ]
+      },
+      {
+        "id": "F5",
+        "location": "skills/procedure-learning/SKILL.md:34",
+        "severity": "SUGGESTION",
+        "claim": "U6 requires that the evidence of a proposal is always work IDs, never a memory entry. The skill only implies this, and nothing pins it.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/memory_optional_test.go:111-118"
+        ]
+      },
+      {
+        "id": "F6",
+        "location": "skills/procedure-learning/SKILL.md:18",
+        "severity": "SUGGESTION",
+        "claim": "Hard Rule line 18 says that outside the works the skill reads only CLAUDE.md, the rules and the skills, and only for covering pieces. Step 3 also consults a memory search tool, which contradicts that rule.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:18",
+          "skills/procedure-learning/SKILL.md:34"
+        ]
+      },
+      {
+        "id": "F7",
+        "location": "engine/plugingen/memory_optional_test.go:21",
+        "severity": "SUGGESTION",
+        "claim": "mcpServers is decoded as a map and dependencies as []string, so a manifest of another shape stops the test with a decode error instead of a memorycard verdict.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/memory_optional_test.go:19-25"
+        ]
+      },
+      {
+        "id": "F8",
+        "location": "engine/plugingen/memory_optional_test.go:89-97",
+        "severity": "SUGGESTION",
+        "claim": "The registry and manifest check fails on any mention of memorycard, including prose, which is broader than the rule 'no memorycard dependency'.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/memory_optional_test.go:89-97"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff in .review-scratch/u6.diff.",
+      "The review worktree was denied, so the fallback /home/labdrian/trysm-procedural was read, at the same head.",
+      "Read the SKILL.md, procedure_learning_skill_test.go, plugingen.go:95-244, release.go:40-84 and plugin.json.",
+      "Grepped the registry and the manifest for memorycard.",
+      "No tests were run."
+    ]
+  }
+}

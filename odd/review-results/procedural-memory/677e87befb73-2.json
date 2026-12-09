@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "dea85908b1078d2edde6a06719c0d449e38fee58",
+    "head": "677e87befb734323c01f7d1443eaa982eca2182a",
+    "diff_sha256": "3ae5bb1e67981f7acb66ac19f68dd8c8e681b70325406064c2c0af39789916be",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "dea85908b1078d2edde6a06719c0d449e38fee58",
+      "head": "677e87befb734323c01f7d1443eaa982eca2182a",
+      "diff_sha256": "3ae5bb1e67981f7acb66ac19f68dd8c8e681b70325406064c2c0af39789916be"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:33-34",
+        "severity": "SUGGESTION",
+        "claim": "Memory results enter the reading subagent's brief as hints, which is untrusted text in a prompt. Nothing tells the subagent to treat hints as data. The effect is bounded, because the subagent only returns.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:18",
+          "skills/procedure-learning/SKILL.md:33-34"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "skills/procedure-learning/.approval.json:4-6",
+        "severity": "SUGGESTION",
+        "claim": "The approval was re-issued by the editing agent while Open question 2 is unanswered.",
+        "evidence_class": "inferential",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "skills/procedure-learning/.approval.json:4-6",
+          "docs/playbook/works/procedural-memory/spec.md:77"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/skills/procedure_learning_skill_test.go:33-40",
+        "severity": "SUGGESTION",
+        "claim": "The pins match exact prose, so any rewording fails the test. No pin keeps the rule that a memory entry is never evidence next to step 2.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/procedure_learning_skill_test.go:33-40",
+          "skills/procedure-learning/SKILL.md:18"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the skill, the plugin copy, both tests, .approval.json and the U6 row in the main checkout. The worktree was denied.",
+      "No tests were run."
+    ]
+  }
+}

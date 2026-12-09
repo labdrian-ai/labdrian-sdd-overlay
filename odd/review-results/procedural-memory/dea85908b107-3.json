@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+    "head": "dea85908b1078d2edde6a06719c0d449e38fee58",
+    "diff_sha256": "1aa428491225010b0c22aff40fa575c02e503d4337912d1f63ab6d662e361de7",
+    "paths": [
+      "docs/playbook/works/procedural-memory/spec.md",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "67561bec4077c9a0bcf810d5c0f5952831e86d38",
+      "head": "dea85908b1078d2edde6a06719c0d449e38fee58",
+      "diff_sha256": "1aa428491225010b0c22aff40fa575c02e503d4337912d1f63ab6d662e361de7"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/procedural-memory/spec.md",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "skills/procedure-learning/SKILL.md:34",
+        "severity": "WARNING",
+        "claim": "The rewritten step 3 no longer gives the reading subagent the definition of a repetition. The condition 'two different works, at least one of them pending' now lives only in the Hard Rules, which the brief does not carry. The pin still passes on the Hard Rules line, so the test does not see the loss.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:34",
+          "engine/skills/procedure_learning_skill_test.go:37",
+          "skills/procedure-learning/SKILL.md:17"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "docs/playbook/works/procedural-memory/spec.md:78",
+        "severity": "WARNING",
+        "claim": "The run that repeated the procedure without memory did not grep the works, which step 3 requires. Its claim that no memory tool was loaded is also asserted without saying how that was confirmed. So the claim of 'same findings' rests on a partial run.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/playbook/works/procedural-memory/spec.md:78"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "skills/procedure-learning/SKILL.md:33",
+        "severity": "SUGGESTION",
+        "claim": "'Subject' is not defined in either step 2 or step 3. Step 2 also says a hint is kept only when a work confirms it, but that check happens in step 3.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "engine/plugingen/memory_optional_test.go:132-160",
+        "severity": "SUGGESTION",
+        "claim": "The check reads paths, hook commands and agent frontmatter, not agent bodies or the text of shipped skills. The agent bodies name a memorycard topic as a locator, and role-chain's worktrees.md:4 says to pass the memorycard project. The test's comment claims that no file it ships is memorycard, but only paths are checked.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "plugins/trysm/agents/builder.md:9",
+          "plugins/trysm/skills/role-chain/references/worktrees.md:4",
+          "engine/plugingen/memory_optional_test.go:156-160"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff.",
+      "The detached worktree was denied, so the main checkout was read at the same head.",
+      "Read both test files, the skill, decisions.md and hooks.json.",
+      "Searched plugins/trysm for memorycard and mem_.",
+      "No tests were run."
+    ]
+  }
+}
