@@ -55,6 +55,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -149,6 +150,12 @@ func (s Store) folder() string {
 		return review.ResultsDir
 	}
 	return s.rel
+}
+
+// Path is the path of the file called name of the feature, relative to the root and written with '/', in the folder
+// the store serves.
+func (s Store) Path(_, feature, name string) string {
+	return path.Join(s.folder(), feature, name)
 }
 
 // at calls the race hook, when there is one.

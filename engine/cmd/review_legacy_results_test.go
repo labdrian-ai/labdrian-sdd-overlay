@@ -74,6 +74,27 @@ func TestCheckClearsAHeadWhoseStoredResultsAreOnlyInTheLegacyFolder(t *testing.T
 	if !strings.Contains(stdout, `"outcome": "clear"`) || stderr != "" || !equalInts(exits, []int{0}) {
 		t.Errorf("stdout = %q, stderr = %q, exits = %v; want a clear outcome, nothing on stderr and [0]", stdout, stderr, exits)
 	}
+	// The result is named where it is, so a person who follows the path finds the file.
+	if !strings.Contains(stdout, `"odd/review-results/own-rdd/`+w.head[:12]+`-1.json"`) || strings.Contains(stdout, "edd/review-results") {
+		t.Errorf("stdout = %q, want the result named under odd/review-results and nothing under edd", stdout)
+	}
+}
+
+// A stored result of the legacy folder that does not hold is refused with the path of the file that is there.
+func TestCheckRefusesALegacyResultThatDoesNotHoldNamingItsOwnPath(t *testing.T) {
+	w := newCheckedWorld(t)
+	_, name := w.recordClean()
+	w.sweepAll()
+	w.storeIn("own-rdd", "odd")
+	if err := os.WriteFile(filepath.Join(w.legacyResults("own-rdd"), name), []byte(`{"version": 1}`), 0o644); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+
+	stdout, stderr, exits := w.run("", "check", "--feature", "own-rdd")
+
+	if stdout != "" || !equalInts(exits, []int{1}) || !strings.Contains(stderr, "odd/review-results/own-rdd/"+name) || strings.Contains(stderr, "edd/review-results/own-rdd/"+name) {
+		t.Errorf("stdout = %q, stderr = %q, exits = %v; want exit 1 and the refusal naming odd/review-results/own-rdd/%s only", stdout, stderr, exits, name)
+	}
 }
 
 // The next record of a feature that has results only in the legacy folder is written to edd, numbered after the legacy

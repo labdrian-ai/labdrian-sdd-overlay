@@ -233,11 +233,18 @@ type Results interface {
 	Create(root, feature, name string, data []byte) error
 	// Read returns the bytes of the file called name in the directory of the feature, and makes nothing. A
 	// file that is not there gives ErrNotFound. It refuses a path that leads outside the results directory,
-	// a name that is not a regular file and a file above review.MaxStoredBytes.
+	// a name that is not a regular file and a file above review.MaxStoredBytes. An adapter over more than one
+	// folder may refuse a name that two folders hold with different bytes (the fsstore adapter's ErrConflict).
 	Read(root, feature, name string) ([]byte, error)
-	// Lock takes the lock of the directory of the feature, which is there, and waits while another holder has
-	// it; calling the function it returns gives the lock back. It makes nothing: a directory that is not there
-	// gives ErrNotFound. Where the store cannot hold a lock, it says so in its documentation and holds none.
+	// Path is the path of the file called name of the feature, relative to root and written with '/': the file
+	// Read reads, or the one Create would make when there is none. The use cases name a stored record by it, so
+	// a person who follows a message finds the file. It reads nothing that it could fail on.
+	Path(root, feature, name string) string
+	// Lock takes the lock of the directory of the feature, and waits while another holder has it; calling the
+	// function it returns gives the lock back. A feature the store has no directory of gives ErrNotFound and
+	// nothing is made; an adapter over more than one folder may make the directory it locks when another of
+	// its folders holds the feature (the fsstore adapter makes edd/review-results/<feature> beside the legacy
+	// one). Where the store cannot hold a lock, it says so in its documentation and holds none.
 	Lock(root, feature string) (unlock func(), err error)
 	// Features says whether the working tree under root keeps features and which of them have a results directory.
 	// It makes nothing, follows no link, and lists only the directories whose names are a feature

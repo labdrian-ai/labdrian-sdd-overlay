@@ -89,7 +89,7 @@ func (s Service) firedSweep(repo Repository, feature string, c review.Candidate)
 	var latest string
 	var found review.StoredSweep
 	for _, name := range review.SweepsOfHead(names, c.Head) {
-		path := review.ResultPath(feature, name)
+		path := s.results.Path(repo.Root, feature, name)
 		file, err := s.results.Read(repo.Root, feature, name)
 		if err != nil {
 			return "", review.StoredSweep{}, fmt.Errorf("read %s: %w", path, err)

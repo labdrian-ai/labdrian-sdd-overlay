@@ -278,7 +278,9 @@ overlay roles <verb>
                                                                                   missing or differs from the files `review record` and `review verify` stored,
                                                                                   or a completed review-exemption whose review-diff or review-exemption
                                                                                   evidence is missing or differs from the file `review exempt` stored (or
-                                                                                  whose exemption no longer holds)
+                                                                                  whose exemption no longer holds); the ref of a stored record may start
+                                                                                  with edd/review-results/ or the legacy odd/review-results/, and the
+                                                                                  store finds the file in either folder
     builder-guard                                                                not run by a person: the Claude Code PreToolUse hook on the Agent tool that
                                                                                   `install-hooks` wires (the builder guard, described below as
                                                                                   `engine roles builder-guard`). It denies launching the builder

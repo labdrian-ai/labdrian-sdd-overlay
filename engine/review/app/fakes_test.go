@@ -459,6 +459,11 @@ type pauses struct{ asked []time.Duration }
 
 func (p *pauses) sleep(d time.Duration) { p.asked = append(p.asked, d) }
 
+// Path is where the fake keeps every file: one folder, the one the engine writes. It is no call a test counts.
+func (r *fakeResults) Path(_, feature, name string) string {
+	return review.ResultPath(feature, name)
+}
+
 func (r *fakeResults) Names(root, feature string) ([]string, error) {
 	r.calls = append(r.calls, "Names "+root+" "+feature)
 	if err := r.fail["Names"]; err != nil {

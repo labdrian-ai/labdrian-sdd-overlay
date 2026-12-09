@@ -68,7 +68,7 @@ func (s Service) Verify(dir, feature, stored string, reply []byte) (Verified, er
 	if err != nil {
 		return Verified{}, fmt.Errorf("locate the repository of %s: %w", dir, err)
 	}
-	resultPath := review.ResultPath(feature, stored)
+	resultPath := s.results.Path(repo.Root, feature, stored)
 	resultFile, err := s.results.Read(repo.Root, feature, stored)
 	if err != nil {
 		return Verified{}, fmt.Errorf("read %s: %w", resultPath, err)
@@ -94,7 +94,7 @@ func (s Service) Verify(dir, feature, stored string, reply []byte) (Verified, er
 		}
 		if spentBy != "" {
 			return Verified{}, fmt.Errorf("%w: %s blocked another head of the same base and the builder was sent back once; this verdict blocks again, so nothing was stored and the owner decides",
-				ErrCorrectionSpent, review.ResultPath(feature, spentBy))
+				ErrCorrectionSpent, s.results.Path(repo.Root, feature, spentBy))
 		}
 	}
 	file, err := review.EncodeVerdict(reply)
@@ -134,7 +134,7 @@ func (s Service) spentRound(root, feature, stored string, binding reviewresult.B
 		}
 		earlier, decision, err := s.decided(root, feature, result, name)
 		if err != nil {
-			return "", fmt.Errorf("cannot tell whether the correction round was spent: %s: %w", review.ResultPath(feature, name), err)
+			return "", fmt.Errorf("cannot tell whether the correction round was spent: %s: %w", s.results.Path(root, feature, name), err)
 		}
 		if decision.Outcome == reviewverdict.Blocks && review.IsCorrection(earlier, binding) {
 			return name, nil

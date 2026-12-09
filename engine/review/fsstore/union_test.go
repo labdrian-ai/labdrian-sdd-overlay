@@ -61,6 +61,28 @@ func TestUnionReadsANameFromTheFolderThatHoldsItAndOnlyThen(t *testing.T) {
 	}
 }
 
+// Path names the file Read reads: the legacy one when only the legacy folder holds the name, edd's otherwise, the
+// name in neither folder included, since a new record goes there.
+func TestUnionPathIsTheFolderThatHoldsTheName(t *testing.T) {
+	root := t.TempDir()
+	mustWrite(t, filepath.Join(oddFeatureDir(root, "own-rdd"), "111111111111-1.json"), "legacy")
+	mustWrite(t, filepath.Join(eddFeatureDir(root, "own-rdd"), "111111111111-2.json"), "new")
+	mustWrite(t, filepath.Join(oddFeatureDir(root, "own-rdd"), "111111111111-3.json"), "both")
+	mustWrite(t, filepath.Join(eddFeatureDir(root, "own-rdd"), "111111111111-3.json"), "both")
+	store := fsstore.New()
+
+	for name, want := range map[string]string{
+		"111111111111-1.json": "odd/review-results/own-rdd/111111111111-1.json",
+		"111111111111-2.json": "edd/review-results/own-rdd/111111111111-2.json",
+		"111111111111-3.json": "edd/review-results/own-rdd/111111111111-3.json",
+		"111111111111-4.json": "edd/review-results/own-rdd/111111111111-4.json",
+	} {
+		if got := store.Path(root, "own-rdd", name); got != want {
+			t.Errorf("Path(%s) = %q, want %q", name, got, want)
+		}
+	}
+}
+
 // A legacy file that is not a regular file is refused with its own path, the one of the legacy folder.
 func TestUnionErrorsNameThePathOfTheFileThatWasRead(t *testing.T) {
 	root := t.TempDir()

@@ -88,7 +88,7 @@ func (s Service) readRoles(repo Repository, feature string, names []string, comm
 	if latest == "" {
 		return nil
 	}
-	facts.Sweep = review.ResultPath(feature, latest)
+	facts.Sweep = s.results.Path(repo.Root, feature, latest)
 	if facts.SweepFired {
 		for _, name := range review.SweepersOfHead(names, commit) {
 			var stored review.StoredSweeper
@@ -142,7 +142,7 @@ func (s Service) namedBySweeper(repo Repository, feature string, names []string,
 // first parent of head (review.CheckOneCommit). It reports false for a record that is about another commit than head,
 // which only the first 12 characters of the name say it is not.
 func (s Service) heldRole(repo Repository, feature, name, head string, decode func([]byte) (review.RecordBinding, error)) (bool, error) {
-	path := review.ResultPath(feature, name)
+	path := s.results.Path(repo.Root, feature, name)
 	file, err := s.results.Read(repo.Root, feature, name)
 	if err != nil {
 		return false, fmt.Errorf("read %s: %w", path, err)
