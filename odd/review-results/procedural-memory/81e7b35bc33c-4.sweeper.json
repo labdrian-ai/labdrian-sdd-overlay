@@ -1,0 +1,330 @@
+{
+  "kind": "sweeper",
+  "base": "6d0fd46dc0c19f6b67ef4fdef41d1f16ab264893",
+  "head": "81e7b35bc33c0c9646cd5df95cd8590c887b2979",
+  "diff_sha256": "196bc730889647dae29d9742f4767226d935da3debe5908b0732b11d1fa56eef",
+  "sweep": "81e7b35bc33c-3.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/cmd/skills_candidates_cli.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by the U4 row of docs/playbook/works/procedural-memory/spec.md:76, the record of the retirement"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/skills_candidates_legacy_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/); git grep at 81e7b35b outside them finds nothing"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/skills_candidates_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/skills_candidates_verb_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/skills_candidates_wiring_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/skills-candidates-golden/json-stable-shape.golden",
+      "disposition": "live",
+      "evidence": "the golden directory is named outside the history only by procedural-memory/spec.md:76, the record of the retirement"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/skills-candidates-golden/lists-filtered-candidates.golden",
+      "disposition": "live",
+      "evidence": "the golden directory is named outside the history only by procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/app/list_candidates.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76, the record of the retirement"
+    },
+    {
+      "candidate": "T1 path: engine/skills/app/list_candidates_legacy_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/app/list_candidates_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_draft.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_draft_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_family.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_family_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_legacy_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_lifecycle.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_lifecycle_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_reconcile.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_reconcile_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_record.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_record_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 path: engine/skills/candidate_source.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/memorycardcli/resolver.go",
+      "disposition": "live",
+      "evidence": "memorycardcli is named outside the history only by CHANGELOG.md:17 (the Removed entry) and procedural-memory/spec.md:76"
+    },
+    {
+      "candidate": "T1 path: engine/skills/memorycardcli/resolver_test.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by CHANGELOG.md:17 and procedural-memory/spec.md:76, as the package"
+    },
+    {
+      "candidate": "T1 path: engine/skills/memorycardcli/source.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by CHANGELOG.md:17 and procedural-memory/spec.md:76, as the package"
+    },
+    {
+      "candidate": "T1 path: engine/skills/memorycardcli/source_test.go",
+      "disposition": "live",
+      "evidence": "named outside the history only by CHANGELOG.md:17 and procedural-memory/spec.md:76, as the package"
+    },
+    {
+      "candidate": "T1 name: --drafts",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76, the record of the retirement"
+    },
+    {
+      "candidate": "T1 name: --json",
+      "disposition": "live",
+      "evidence": "a flag other verbs and their tests still use in engine"
+    },
+    {
+      "candidate": "T1 name: --key",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/); git grep at 81e7b35b outside them finds nothing"
+    },
+    {
+      "candidate": "T1 name: --kind",
+      "disposition": "live",
+      "evidence": "named outside the history by procedural-memory/spec.md:76 and other engine tests (engine/cmd/memory_acceptance_test.go)"
+    },
+    {
+      "candidate": "T1 name: --project",
+      "disposition": "live",
+      "evidence": "a flag of other verbs (engine/cmd/bind_golden_test.go and the workflow verbs)"
+    },
+    {
+      "candidate": "T1 name: --source",
+      "disposition": "live",
+      "evidence": "a flag of longterm-mem promote (longterm-mem/cmd/longterm-mem/cmd_promote.go)"
+    },
+    {
+      "candidate": "T1 name: --status",
+      "disposition": "live",
+      "evidence": "named by other engine code and docs (the U4 spec row; other verbs' text)"
+    },
+    {
+      "candidate": "T1 name: --topic-prefix",
+      "disposition": "live",
+      "evidence": "the session probe still runs memorycard list with it (engine/cmd/session_availability.go)"
+    },
+    {
+      "candidate": "T1 name: Actor",
+      "disposition": "live",
+      "evidence": "engine/workflow declares and uses its own Actor"
+    },
+    {
+      "candidate": "T1 name: CandidateObservations",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: CandidateSource",
+      "disposition": "live",
+      "evidence": "named outside the history only by CHANGELOG.md:17, the Removed entry"
+    },
+    {
+      "candidate": "T1 name: CandidateTopicFamily",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: CheckTransition",
+      "disposition": "live",
+      "evidence": "engine/workflow declares and uses its own CheckTransition"
+    },
+    {
+      "candidate": "T1 name: CommandRunner",
+      "disposition": "live",
+      "evidence": "other engine packages declare and use a CommandRunner port"
+    },
+    {
+      "candidate": "T1 name: LegacyOccurrenceResolver",
+      "disposition": "live",
+      "evidence": "named outside the history only by CHANGELOG.md:17, the Removed entry"
+    },
+    {
+      "candidate": "T1 name: ListCandidateObservations",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: ListCandidates",
+      "disposition": "live",
+      "evidence": "named outside the history only by procedural-memory/spec.md:76 (the rg check it records)"
+    },
+    {
+      "candidate": "T1 name: Output",
+      "disposition": "live",
+      "evidence": "a common method name still declared and called in engine (e.g. exec.Cmd.Output)"
+    },
+    {
+      "candidate": "T1 name: ParseCandidateRecord",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: ParseCandidateRecordTranslated",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: ReconcileCandidates",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: Resolver",
+      "disposition": "live",
+      "evidence": "identity/resolve and engine/cmd still declare and use a Resolver"
+    },
+    {
+      "candidate": "T1 name: Source",
+      "disposition": "live",
+      "evidence": "engine/skillregistry and other packages still declare and use a Source"
+    },
+    {
+      "candidate": "T1 name: TestSkillsCandidatesUsageRefusalPrecedesSourceRead",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: TestSourceRejectsMissingConfigurationBeforeStartingCommand",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: TranslateOccurrence",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: answering",
+      "disposition": "live",
+      "evidence": "a common word in other engine code and comments"
+    },
+    {
+      "candidate": "T1 name: candidateJSON",
+      "disposition": "live",
+      "evidence": "engine/reviewresult/fixtures_test.go:34 declares its own candidateJSON, used by parse_test.go and rules_test.go"
+    },
+    {
+      "candidate": "T1 name: candidateSourceFunc",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: decodeList",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: decodeResolve",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: legacyNumbers",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: number",
+      "disposition": "live",
+      "evidence": "a common word in other engine code and comments"
+    },
+    {
+      "candidate": "T1 name: parseCandidateRecord",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: runnerFunc",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: skillsCandidates",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: splitGoalPrefix",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/)"
+    },
+    {
+      "candidate": "T1 name: transitions",
+      "disposition": "live",
+      "evidence": "a common word, and engine/workflow keeps its own transition table"
+    }
+  ]
+}
