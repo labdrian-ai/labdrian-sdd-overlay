@@ -297,7 +297,7 @@ func checkLensCount(instance any, repo string) (string, error) {
 	if err != nil {
 		return "", fail(exitReviewResults, "the stored review results of %q under %s cannot be counted, so review_lens_count cannot be checked: %v", change, repo, err)
 	}
-	dir := review.ResultsDir + "/" + change
+	dir := review.FeatureFolders(change)
 	claimed := record.ReviewLensCount
 	switch {
 	case claimed == nil && counted.Lenses == 0:
