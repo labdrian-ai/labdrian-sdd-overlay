@@ -166,6 +166,38 @@ func TestAReceiptInTheLegacyFolderOfAFeatureIsStillPersisted(t *testing.T) {
 			t.Errorf("Location(%s) = %q, want %q", name, got, want)
 		}
 	}
+	if got, err := s.Read(dest, "review-old.json"); err != nil || string(got) != "legacy" {
+		t.Errorf("Read of a legacy receipt behind a dangling link in edd = %q, %v, want the legacy bytes", got, err)
+	}
+}
+
+// A legacy path that cannot be read is an error, even when edd holds a receipt of that name: the store
+// cannot tell whether the legacy folder holds a different receipt, and it fails closed as the results
+// store does (edd-rename-2). Location then names the legacy path when edd has none, the file Read
+// reports.
+func TestALegacyPathThatCannotBeReadIsRefused(t *testing.T) {
+	root := t.TempDir()
+	s := newStore(t, root, &locator{})
+	dest := reviewreceipt.InFeature("f")
+	write(t, filepath.Join(root, "edd", "review-receipts", "f", "review-a.json"), "edd")
+	legacyDir := filepath.Join(root, "odd", "review-receipts", "f", "review-a.json")
+	if err := os.MkdirAll(legacyDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Read(dest, "review-a.json")
+	if err == nil || errors.Is(err, reviewreceipt.ErrNotPersisted) || got != nil || !strings.Contains(err.Error(), legacyDir) {
+		t.Errorf("Read with a legacy path that is a directory = %q, %v, want no bytes and an error naming %s", got, err, legacyDir)
+	}
+
+	// The legacy folder of feature g is a file, so nothing under it can be looked at.
+	write(t, filepath.Join(root, "odd", "review-receipts", "g"), "not a folder")
+	want := filepath.Join(root, "odd", "review-receipts", "g", "review-b.json")
+	if got := s.Location(reviewreceipt.InFeature("g"), "review-b.json"); got != want {
+		t.Errorf("Location with a legacy folder that cannot be looked at = %q, want %q", got, want)
+	}
+	if _, err := s.Read(reviewreceipt.InFeature("g"), "review-b.json"); err == nil || errors.Is(err, reviewreceipt.ErrNotPersisted) || !strings.Contains(err.Error(), want) {
+		t.Errorf("Read with a legacy folder that cannot be looked at = %v, want an error naming %s", err, want)
+	}
 }
 
 // A destination of no kind the domain names is refused, never written somewhere guessed.

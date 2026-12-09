@@ -35,7 +35,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	projapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec"
-	oddapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec/app"
+	specapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec/app"
 )
 
 const (
@@ -47,7 +47,7 @@ const (
 // runRolesBuilderGuard implements 'roles builder-guard'. Every exit(n) is followed by a return, because tests
 // inject a non-terminating exit. From the moment the command line has been understood, nothing it does can
 // change the exit code from 0.
-func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writer, exit func(int), docs oddapp.Documents) {
+func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writer, exit func(int), docs specapp.Documents) {
 	if len(args) > 0 {
 		fmt.Fprintf(stderr, "error: roles builder-guard: unexpected argument %q (it takes none; the hook input is read from stdin)\n", args[0])
 		exit(1)
@@ -88,7 +88,7 @@ func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writ
 		return
 	}
 	builder = true
-	if message := oddapp.New(docs).CheckLaunch(call.Prompt, call.Cwd); message != "" {
+	if message := specapp.New(docs).CheckLaunch(call.Prompt, call.Cwd); message != "" {
 		denyMessage(stdout, message)
 	}
 	exit(0)

@@ -30,7 +30,7 @@ func wantReadError(t *testing.T, err error, path, cause string) {
 	t.Helper()
 	var re *workspec.ReadError
 	if !errors.As(err, &re) {
-		t.Fatalf("error = %v, want an *workspec.ReadError", err)
+		t.Fatalf("error = %v, want a *workspec.ReadError", err)
 	}
 	if re.Path != path || re.Cause != cause {
 		t.Fatalf("ReadError = {%q, %q}, want {%q, %q}", re.Path, re.Cause, path, cause)

@@ -13,7 +13,7 @@ import (
 // Documents is the port to the work specs of a repository.
 type Documents interface {
 	// Read returns the work spec at path; a relative path is resolved against the root of the git worktree
-	// that holds cwd. It fails with an *workspec.ReadError when the spec cannot be read.
+	// that holds cwd. It fails with a *workspec.ReadError when the spec cannot be read.
 	Read(path, cwd string) (workspec.File, error)
 }
 

@@ -261,8 +261,9 @@ func (s Store) folder(dest reviewreceipt.Destination) (string, error) {
 // read: when the toplevel's openspec cannot be looked at it says the directory the store was
 // given, and nothing is read from or written to it (Read and Write refuse).
 //
-// For a feature it names the file Read reads: the one of the legacy odd/review-receipts when
-// edd/review-receipts has none of that name and the legacy folder has one, edd's otherwise. A
+// For a feature it names the file Read reads or reports: the one of the legacy
+// odd/review-receipts when edd/review-receipts has none of that name and the legacy path is not
+// absent (it is there, or it cannot be looked at, which Read refuses naming it), edd's otherwise. A
 // link is followed, as Read follows it.
 func (s Store) Location(dest reviewreceipt.Destination, name string) string {
 	folder, err := s.folder(dest)
@@ -342,8 +343,10 @@ func (e notPersisted) Unwrap() []error { return []error{reviewreceipt.ErrNotPers
 // edd/review-receipts and from the legacy odd/review-receipts, where a capture before the rename
 // put it (edd-rename-2): a name one folder holds is read from it, a name both hold is read when the
 // two files hold the same bytes and refused naming both otherwise, so a receipt of one folder never
-// silently stands for a different one of the other. The refusal of a receipt in neither names the
-// path of edd, where a capture would write it.
+// silently stands for a different one of the other. A legacy path that cannot be read, for anything
+// but its absence, is an error even when edd holds the receipt: the store cannot tell whether it
+// holds a different one, so it fails closed, as the results store does. The refusal of a receipt in
+// neither names the path of edd, where a capture would write it.
 func (s Store) Read(dest reviewreceipt.Destination, name string) ([]byte, error) {
 	folder, err := s.folder(dest)
 	if err != nil {

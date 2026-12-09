@@ -22,9 +22,9 @@ type Reader struct {
 // Read returns the document at path. A relative path is resolved against the root of the git worktree that
 // holds cwd, not against cwd, and is refused when it has no cwd (workspec.CauseNoCwd), when it leaves the
 // repository (workspec.CauseOutsideRepository) or when no repository holds cwd (workspec.CauseNoRepository),
-// each as an *workspec.ReadError whose Path is the path as cited. An absolute path is read as it is. The last
+// each as a *workspec.ReadError whose Path is the path as cited. An absolute path is read as it is. The last
 // component of the path must not be a symbolic link and must be a regular file of at most
-// workspec.MaxDocumentBytes; a link in a directory of the path is followed. Every other refusal is an
+// workspec.MaxDocumentBytes; a link in a directory of the path is followed. Every other refusal is a
 // *workspec.ReadError that names the resolved path.
 func (r Reader) Read(path, cwd string) (workspec.File, error) {
 	resolved := filepath.Clean(path)
