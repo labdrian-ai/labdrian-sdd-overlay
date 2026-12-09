@@ -1,6 +1,6 @@
 # trysm-ask-first
 
-Status: accepted (trysm-ask-first-1). U1 done: the check is not met ([report](report.md)). Next: U2. Type: feature on the project's technology.
+Status: accepted (trysm-ask-first-1). U1 done: the check is not met ([report](report.md)). Next: U2, the SessionStart hook (trysm-ask-first-3). Type: feature on the project's technology.
 
 ## What and why
 
@@ -23,7 +23,7 @@ trysm, installed as `README.md` says (playbook comes with it, no owner rules, ou
 | Unit | What | Check | Status |
 |---|---|---|---|
 | U1 | A system `trysm` in the benchmark, with a pinned home that holds `trysm@trysm` and `playbook@playbook` from their marketplaces and nothing else; T7 and T8 run on it, 3 models and 3 runs, and a report with the versions. | The report counts, of 9 cells per task, those whose first question comes before the first edit, and the defects (tests and review); each of the 18 cells has a verdict and a cost above 0. | Done (2026-12-09): T8 2 of 9, T7 0 of 9 ask before the first edit; 20 and 3 defects; 18 verdicts, costs above 0 ([report](report.md)). |
-| U2 | Only if U1 does not meet the check: the plugin carries the rule, by a way decided with the owner once the numbers are in, and the 18 cells run again. | The same count, on the plugin with the rule. | Pending: the check was not met in U1; the way is to decide |
+| U2 | The plugin carries the rule by a SessionStart hook (trysm-ask-first-3): the ask-first line of `instructions/owner-rules.md` (peer-benchmark-32), added to every session; `README.md` stops saying that trysm adds no rules; the 18 cells run again before the merge, on a home that holds the plugin of the branch. `plugins/trysm` is generated (`engine plugin-generate`), so the change goes in the generator. | The same count, on the plugin with the rule. | Pending |
 
 Cost, estimated from the 54 cells of T7 and T8 (26.18 USD): about 9 USD for each pass of 18 cells.
 
