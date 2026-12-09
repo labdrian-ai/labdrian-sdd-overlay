@@ -26,7 +26,7 @@ func fixtureProfile() WorkflowProfile {
 func builtInProfiles(t *testing.T) []WorkflowProfile {
 	t.Helper()
 	var profiles []WorkflowProfile
-	for _, name := range []string{"odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
+	for _, name := range []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
 		p, err := Resolve(name)
 		if err != nil {
 			t.Fatal(err)

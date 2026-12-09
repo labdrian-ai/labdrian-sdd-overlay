@@ -56,7 +56,7 @@ func TestReadOfWhatIsNotStoredIsNotFoundAndMakesNothing(t *testing.T) {
 	}
 }
 
-// Nothing a command line gave leads out of odd/review-results/ when a file is read, as when one is written:
+// Nothing a command line gave leads out of edd/review-results/ when a file is read, as when one is written:
 // not a feature that is more than a plain segment, not a name that is a path, and not a link on the way.
 func TestReadRefusesWhatLeadsOutsideTheResultsDirectory(t *testing.T) {
 	store := fsstore.Store{}
@@ -82,9 +82,9 @@ func TestReadRefusesWhatLeadsOutsideTheResultsDirectory(t *testing.T) {
 		return
 	}
 	for name, dir := range map[string][]string{
-		"odd is a link":                          {"odd"},
-		"review-results is a link":               {"odd", "review-results"},
-		"the directory of the feature is a link": {"odd", "review-results", "own-rdd"},
+		"edd is a link":                          {"edd"},
+		"review-results is a link":               {"edd", "review-results"},
+		"the directory of the feature is a link": {"edd", "review-results", "own-rdd"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			root := t.TempDir()

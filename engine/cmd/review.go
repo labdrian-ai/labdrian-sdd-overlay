@@ -4,7 +4,8 @@ package main
 // review from git and makes the detached worktree a reviewer reads, 'review record --feature <name>
 // --base <rev> --head <rev> --rows <id,id> [--result <file>|-] [--cwd <repo>]' holds the reply of a reviewer to the
 // candidate it recomputes and stores it, with the lens rows the reviewer was sent (ids of
-// roles/reviewer/rows.json), under odd/review-results/<feature>/, and 'review verify --feature <name>
+// roles/reviewer/rows.json), under edd/review-results/<feature>/ (the engine still reads the legacy
+// odd/review-results/, and writes nothing there), and 'review verify --feature <name>
 // --stored <result> [--verdicts <file>|-] [--cwd <repo>]' holds the reply of the verifier to a stored result,
 // decides whether the review blocks and stores the reply beside the result. 'review exempt --feature <name>
 // --base <rev> --head <rev> --risk <none|items> [--cwd <repo>]' stores the exemption of a head from review, on the

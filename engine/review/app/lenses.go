@@ -44,7 +44,7 @@ func CountLenses(results Results, root, feature string) (LensCount, error) {
 		if review.CheckResultName(name) != nil {
 			continue
 		}
-		path := review.ResultPath(feature, name)
+		path := results.Path(root, feature, name)
 		file, err := results.Read(root, feature, name)
 		if err != nil {
 			return LensCount{}, fmt.Errorf("read %s: %w", path, err)

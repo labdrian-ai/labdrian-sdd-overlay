@@ -9,13 +9,13 @@ Once installed, with nothing else to do:
 - **Indexes your skills.** On each prompt it writes `.atl/skill-registry.md` in the project: the skills there are and when each applies.
 - **Holds its builder to a spec.** Launching `trysm:builder` is denied unless the prompt cites a unit of a work spec.
 - **Briefs its builder.** It adds the minimalism and anti-generic-design contracts to the prompt of `trysm:builder`, and of no other agent.
-- **Asks for a missing review.** On a branch of a repository that already holds reviews (`odd/review-results/`), it stops the agent from finishing, once for each thing a commit lacks, and says which command answers it.
+- **Asks for a missing review.** On a branch of a repository that already holds reviews (`edd/review-results/`, or the legacy `odd/review-results/`), it stops the agent from finishing, once for each thing a commit lacks, and says which command answers it.
 - **Marks who approved a skill.** An agent can approve a skill only under an `agent:` approver label.
 
 When you ask for it:
 
 - **Build and review with separate agents:** builder, sweeper, reviewer and verifier, with `/trysm:role-chain`. See [How work flows](#how-work-flows).
-- **Review each commit:** `trysm review bind`, `record`, `exempt` and `check` store every result under `odd/review-results/`.
+- **Review each commit:** `trysm review bind`, `record`, `exempt` and `check` store every result under `edd/review-results/`, and read the legacy `odd/review-results/` of a repository that still has one.
 - **Skills** for test-first work, commits and pull requests, security review, dual blind review, and writing skills.
 - **An output style**, off until you pick it.
 

@@ -296,7 +296,7 @@ func TestReviewStopHookListsEachThingTheCommitMisses(t *testing.T) {
 				s.t.Fatal(err)
 			}
 		})
-		record := "odd/review-results/own-rdd/" + s.c3[:12] + "-1.sweep.json"
+		record := "edd/review-results/own-rdd/" + s.c3[:12] + "-1.sweep.json"
 
 		s.requireReason("s1", blockReasonOf(s.c3, s.head,
 			"- Sweeper: the sweep record "+record+" fired; launch the sweeper with its candidates, then: trysm review record --role sweeper --feature <feature> --base "+s.head+" --head "+s.c3,
@@ -511,7 +511,7 @@ func TestReviewStopHookAllowsAStopWhenThereIsNothingToAsk(t *testing.T) {
 		{"on the default branch", func(s *stopWorld) { s.git("switch", "-q", "main") }},
 		{"on a detached HEAD", func(s *stopWorld) { s.git("checkout", "-q", "--detach") }},
 		{"in a tree that keeps no features", func(s *stopWorld) {
-			for _, dir := range []string{"odd", "docs/playbook/works"} {
+			for _, dir := range []string{"edd", "odd", "docs/playbook/works"} {
 				if err := os.RemoveAll(filepath.Join(s.root, filepath.FromSlash(dir))); err != nil {
 					s.t.Fatal(err)
 				}

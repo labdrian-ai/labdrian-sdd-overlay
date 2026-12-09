@@ -22,9 +22,9 @@ var _ app.Results = fsstore.Store{}
 
 const resultName = "222222222222-1.json"
 
-// featureDir is odd/review-results/<feature> under root.
+// featureDir is edd/review-results/<feature> under root.
 func featureDir(root, feature string) string {
-	return filepath.Join(root, "odd", "review-results", feature)
+	return filepath.Join(root, "edd", "review-results", feature)
 }
 
 func mustWrite(t *testing.T, path, content string) {
@@ -59,7 +59,7 @@ func TestCreateMakesTheDirectoryAndWritesTheFile(t *testing.T) {
 	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o644 {
 		t.Errorf("file mode = %v, want 0644", info.Mode().Perm())
 	}
-	for _, dir := range []string{"odd", "odd/review-results", "odd/review-results/own-rdd"} {
+	for _, dir := range []string{"edd", "edd/review-results", "edd/review-results/own-rdd"} {
 		info, err := os.Stat(filepath.Join(root, filepath.FromSlash(dir)))
 		if err != nil || !info.IsDir() {
 			t.Fatalf("%s: %v, want a directory", dir, err)
@@ -247,7 +247,7 @@ func TestNamesUnderARootThatIsNotThereIsEmptyAndMakesNothing(t *testing.T) {
 	}
 }
 
-// Nothing a command line gave leads out of odd/review-results/: not a feature that is more than a plain
+// Nothing a command line gave leads out of edd/review-results/: not a feature that is more than a plain
 // segment, not a name that is a path, and not a directory of the path that has been made a link.
 func TestTheStoreRefusesWhatLeadsOutsideTheResultsDirectory(t *testing.T) {
 	store := fsstore.Store{}
@@ -307,19 +307,19 @@ func TestTheStoreFollowsNoLinkOnTheWayToTheDirectory(t *testing.T) {
 		mention string
 	}{
 		{"odd is a link", func(t *testing.T, root, outside string) {
-			link(t, outside, filepath.Join(root, "odd"))
+			link(t, outside, filepath.Join(root, "edd"))
 		}, "is a symbolic link"},
 		{"review-results is a link", func(t *testing.T, root, outside string) {
-			link(t, outside, filepath.Join(root, "odd", "review-results"))
+			link(t, outside, filepath.Join(root, "edd", "review-results"))
 		}, "is a symbolic link"},
 		{"the directory of the feature is a link", func(t *testing.T, root, outside string) {
-			link(t, outside, filepath.Join(root, "odd", "review-results", "own-rdd"))
+			link(t, outside, filepath.Join(root, "edd", "review-results", "own-rdd"))
 		}, "is a symbolic link"},
 		{"odd is a file", func(t *testing.T, root, outside string) {
-			mustWrite(t, filepath.Join(root, "odd"), "not a directory")
+			mustWrite(t, filepath.Join(root, "edd"), "not a directory")
 		}, "is not a directory"},
 		{"the directory of the feature is a file", func(t *testing.T, root, outside string) {
-			mustWrite(t, filepath.Join(root, "odd", "review-results", "own-rdd"), "not a directory")
+			mustWrite(t, filepath.Join(root, "edd", "review-results", "own-rdd"), "not a directory")
 		}, "is not a directory"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

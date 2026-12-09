@@ -17,7 +17,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/reviewverdict"
 )
 
-const wantFirstExemption = "odd/review-results/own-rdd/222222222222-1.exempt.json"
+const wantFirstExemption = "edd/review-results/own-rdd/222222222222-1.exempt.json"
 
 // exemptReport is the report of a verifier that ran one check on the head and found it passing.
 const exemptReport = `{"checks":[{"command":"go test ./review/...","result":"pass","output":"ok  review 0.009s"}]}`
@@ -170,7 +170,7 @@ func TestExemptTakesTheNextFreeNumberAmongTheResultsTheVerdictsAndTheExemptionsO
 		t.Fatalf("Exempt() error = %v, want nil", err)
 	}
 
-	if want := "odd/review-results/own-rdd/222222222222-3.exempt.json"; got.Path != want || got.Number != 3 {
+	if want := "edd/review-results/own-rdd/222222222222-3.exempt.json"; got.Path != want || got.Number != 3 {
 		t.Errorf("Path = %q, Number = %d; want %q and 3", got.Path, got.Number, want)
 	}
 	for name, content := range map[string]string{
@@ -194,7 +194,7 @@ func TestExemptTakesTheNextNumberWhenAnotherWriterTookItFirst(t *testing.T) {
 		t.Fatalf("Exempt() error = %v, want nil", err)
 	}
 
-	if want := "odd/review-results/own-rdd/222222222222-2.exempt.json"; got.Path != want || got.Number != 2 {
+	if want := "edd/review-results/own-rdd/222222222222-2.exempt.json"; got.Path != want || got.Number != 2 {
 		t.Errorf("Path = %q, Number = %d; want %q and 2", got.Path, got.Number, want)
 	}
 	if string(store.files["own-rdd"]["222222222222-1.exempt.json"]) != otherWriter {
@@ -422,7 +422,7 @@ func TestRecordStillStoresAResultUnderItsOwnNameBesideAnExemption(t *testing.T) 
 		t.Fatalf("Record() error = %v, want nil", err)
 	}
 
-	if want := "odd/review-results/own-rdd/222222222222-2.json"; got.Path != want || got.Number != 2 {
+	if want := "edd/review-results/own-rdd/222222222222-2.json"; got.Path != want || got.Number != 2 {
 		t.Errorf("Path = %q, Number = %d; want %q and 2", got.Path, got.Number, want)
 	}
 	if string(store.files["own-rdd"]["222222222222-1.exempt.json"]) != "an exemption" {

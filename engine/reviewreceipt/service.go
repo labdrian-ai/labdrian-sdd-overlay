@@ -265,7 +265,7 @@ func passedOverNote(folders []string) string {
 	for i, f := range folders {
 		quoted[i] = strconv.Quote(f)
 	}
-	return "; passed over folder(s) of odd/review-receipts that capture would refuse as a feature name: " + strings.Join(quoted, ", ")
+	return "; passed over folder(s) of edd/review-receipts or the legacy odd/review-receipts that capture would refuse as a feature name: " + strings.Join(quoted, ", ")
 }
 
 // DetectActiveChange returns the single non-archive change under openspec/changes/ that

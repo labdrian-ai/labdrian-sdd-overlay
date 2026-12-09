@@ -13,7 +13,7 @@ import (
 // storedRef and storedSHA stand for a result that was stored: its path in the repository and the
 // SHA-256 of the bytes of the file.
 const (
-	storedRef = "odd/review-results/own-rdd/222222222222-1.json"
+	storedRef = "edd/review-results/own-rdd/222222222222-1.json"
 	storedSHA = "4444444444444444444444444444444444444444444444444444444444444444"
 )
 

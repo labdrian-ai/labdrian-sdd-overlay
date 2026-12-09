@@ -232,11 +232,12 @@ func (w *receiptWorld) tree(label, dir string) {
 	w.treeOf(label, dir, "openspec")
 }
 
-// oddTree records what is under dir/odd, as tree does for openspec: where a capture into an ODD
-// feature puts its receipts.
-func (w *receiptWorld) oddTree(label, dir string) {
+// featureTree records what is under dir/edd and dir/odd, as tree does for openspec: where a
+// capture into a feature puts its receipts, and the legacy folder it still reads.
+func (w *receiptWorld) featureTree(label, dir string) {
 	w.t.Helper()
-	w.treeOf(label, dir, "odd")
+	w.treeOf(label+" (edd)", dir, "edd")
+	w.treeOf(label+" (odd)", dir, "odd")
 }
 
 func (w *receiptWorld) treeOf(label, dir, top string) {
@@ -821,9 +822,9 @@ func receiptGoldenCases() []receiptGoldenCase {
 			w.run("", "capture", "--cwd", dir, "--change", "the-change")
 			w.tree("after", dir)
 		}},
-		// An ODD review belongs to no SDD change (C23 M5d): its receipts are captured into
-		// odd/review-receipts/<feature>/, beside docs/playbook/works/<feature>/, with several active
-		// changes or none, and a second capture of the same bytes changes nothing.
+		// A review of a feature belongs to no SDD change (C23 M5d): its receipts are captured into
+		// edd/review-receipts/<feature>/ (edd-rename-1), beside docs/playbook/works/<feature>/, with
+		// several active changes or none, and a second capture of the same bytes changes nothing.
 		{"capture-into-a-feature-twice", func(w *receiptWorld) {
 			root := w.repo("<ROOT>", false)
 			gitDir := filepath.Join(root, ".git")
@@ -834,22 +835,36 @@ func receiptGoldenCases() []receiptGoldenCase {
 			w.putState(gitDir, "review-busy", lifecycleState("review-busy", "reviewing"))
 			w.run("", "capture", "--cwd", root, "--feature", "consolidation-phase9")
 			w.run("", "capture", "--cwd", root, "--feature", "consolidation-phase9")
-			w.oddTree("odd after", root)
+			w.featureTree("after", root)
 			w.tree("openspec after", root)
 		}},
 		{"capture-into-a-feature-without-openspec", func(w *receiptWorld) {
 			root := w.repo("<ROOT>", false)
 			w.putState(filepath.Join(root, ".git"), "review-solo", lifecycleState("review-solo", approved))
 			w.run("", "capture", "--cwd", root, "--feature", "a-feature")
-			w.oddTree("odd after", root)
+			w.featureTree("after", root)
 			w.tree("openspec after", root)
 		}},
 		{"capture-refuses-a-feature-destination-that-differs", func(w *receiptWorld) {
 			root := w.repo("<ROOT>", false)
 			w.putReceipt(filepath.Join(root, ".git"), "review-one", legacyReceipt("review-one", receiptSchemaV2, approved))
+			w.put(filepath.Join(root, "edd", "review-receipts", "the-feature", "review-one.json"), "{}")
+			w.run("", "capture", "--cwd", root, "--feature", "the-feature")
+			w.featureTree("after", root)
+		}},
+		// A receipt persisted before the rename, in the legacy odd/review-receipts/<feature>/, is
+		// held as one of edd is (edd-rename-2): the same bytes are left there and copied nowhere,
+		// other bytes are refused naming the legacy file.
+		{"capture-holds-a-receipt-of-the-legacy-feature-folder", func(w *receiptWorld) {
+			root := w.repo("<ROOT>", false)
+			gitDir := filepath.Join(root, ".git")
+			w.putReceipt(gitDir, "review-one", legacyReceipt("review-one", receiptSchemaV2, approved))
+			w.put(filepath.Join(root, "odd", "review-receipts", "the-feature", "review-one.json"), legacyReceipt("review-one", receiptSchemaV2, approved))
+			w.run("", "capture", "--cwd", root, "--feature", "the-feature")
+			w.featureTree("same bytes", root)
 			w.put(filepath.Join(root, "odd", "review-receipts", "the-feature", "review-one.json"), "{}")
 			w.run("", "capture", "--cwd", root, "--feature", "the-feature")
-			w.oddTree("after", root)
+			w.featureTree("other bytes", root)
 		}},
 		{"capture-refuses-a-feature-name-that-is-not-a-path-component", func(w *receiptWorld) {
 			root := w.repo("<ROOT>", false)
@@ -857,7 +872,7 @@ func receiptGoldenCases() []receiptGoldenCase {
 			for _, feature := range []string{"", "   ", "../escaped", "a/b", "..", " padded", "padded "} {
 				w.run("", "capture", "--cwd", root, "--feature", feature)
 			}
-			w.oddTree("after", root)
+			w.featureTree("after", root)
 		}},
 		{"capture-refuses-a-change-and-a-feature-together", func(w *receiptWorld) {
 			root := w.repo("<ROOT>", false)
@@ -866,7 +881,7 @@ func receiptGoldenCases() []receiptGoldenCase {
 			w.run("", "capture", "--cwd", root, "--change", "the-change", "--feature", "the-feature")
 			w.run("", "capture", "--cwd", root, "--feature", "the-feature", "--change", "the-change")
 			w.run("", "capture", "--change", "the-change", "--feature", "the-feature")
-			w.oddTree("odd after", root)
+			w.featureTree("after", root)
 			w.tree("openspec after", root)
 		}},
 		// The owner's case: with several active changes the hook denies, naming both remedies;
@@ -885,7 +900,7 @@ func receiptGoldenCases() []receiptGoldenCase {
 			w.hook(root, acknowledgeCommand)
 			w.run("", "capture", "--cwd", root, "--change", "change-b")
 			w.hook(root, acknowledgeCommand)
-			w.oddTree("odd after", root)
+			w.featureTree("after", root)
 			w.tree("openspec after", root)
 		}},
 		{"hook-denies-a-feature-receipt-that-differs", func(w *receiptWorld) {
@@ -895,7 +910,7 @@ func receiptGoldenCases() []receiptGoldenCase {
 			w.putState(filepath.Join(root, ".git"), "review-939c22285467c2b0", lifecycleState("review-939c22285467c2b0", approved))
 			w.put(filepath.Join(root, "odd", "review-receipts", "consolidation-phase9", "review-939c22285467c2b0.review-state.json"), "{}")
 			w.hook(root, acknowledgeCommand)
-			w.oddTree("odd after", root)
+			w.featureTree("after", root)
 		}},
 		// With one active change the hook captures into it as it always did, whatever a feature
 		// folder holds.

@@ -94,7 +94,7 @@ func TestAnExemptionCannotStepOverAReviewThatBlocksACommitInTheMiddleOfTheChain(
 	if _, stderr, exits := w.exemptRange(c[3], c[4]); !equalInts(exits, []int{0}) {
 		t.Fatalf("setup: exempt c3..c4 exit calls = %v, stderr = %q; want [0]", exits, stderr)
 	}
-	w.wantNoChain(c[0], c[4], "head "+c[3]+": review: a stored result blocks the head", "odd/review-results/own-rdd/"+c[3][:12]+"-1.json", "blocking findings F1")
+	w.wantNoChain(c[0], c[4], "head "+c[3]+": review: a stored result blocks the head", "edd/review-results/own-rdd/"+c[3][:12]+"-1.json", "blocking findings F1")
 }
 
 // Reviews are not held to one commit (only exemptions are): the fix of a commit whose review blocked is reviewed against
@@ -134,9 +134,9 @@ func TestCheckRefusesAStoredExemptionThatCoversMoreThanOneCommit(t *testing.T) {
 	name := tip[:12] + "-1.exempt.json"
 	w.plant(name, file)
 
-	w.wantNoChain(w.base, tip, "odd/review-results/own-rdd/"+name, "an exemption is for one commit")
+	w.wantNoChain(w.base, tip, "edd/review-results/own-rdd/"+name, "an exemption is for one commit")
 	stdout, stderr, exits := w.run("", "check", "--feature", "own-rdd")
-	if stdout != "" || !equalInts(exits, []int{1}) || !strings.Contains(stderr, "odd/review-results/own-rdd/"+name+": review: an exemption is for one commit") {
+	if stdout != "" || !equalInts(exits, []int{1}) || !strings.Contains(stderr, "edd/review-results/own-rdd/"+name+": review: an exemption is for one commit") {
 		t.Errorf("check of the head alone: stdout = %q, stderr = %q, exits = %v; want nothing, the file and the rule, [1]", stdout, stderr, exits)
 	}
 }
@@ -178,7 +178,7 @@ func TestARangeWhoseBaseIsItsHeadCoversNoCommitAndClearsNothing(t *testing.T) {
 
 		stdout, stderr, exits := w.run("", "check", "--feature", "own-rdd")
 
-		if stdout != "" || !equalInts(exits, []int{1}) || !strings.Contains(stderr, "odd/review-results/own-rdd/"+w.head[:12]+"-1.json") || !strings.Contains(stderr, said) {
+		if stdout != "" || !equalInts(exits, []int{1}) || !strings.Contains(stderr, "edd/review-results/own-rdd/"+w.head[:12]+"-1.json") || !strings.Contains(stderr, said) {
 			t.Errorf("check of the head alone: stdout = %q, stderr = %q, exits = %v; want nothing, the file and %q, [1]", stdout, stderr, exits, said)
 		}
 		w.wantNoChain(w.head, w.head, said)

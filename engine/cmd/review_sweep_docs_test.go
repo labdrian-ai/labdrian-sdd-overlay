@@ -50,7 +50,7 @@ func TestReadmeStatesTheLimitsOfReviewSweep(t *testing.T) {
 
 // The records README names the three role records, the verbs that write them and that `review check` holds them.
 func TestRecordsReadmeNamesTheRoleRecordsAndTheirVerbs(t *testing.T) {
-	text := normalizeDocText(readRepositoryFile(t, "odd/review-results/README.md"))
+	text := normalizeDocText(readRepositoryFile(t, "edd/review-results/README.md"))
 
 	for _, want := range []string{
 		"<head12>-<n>.sweep.json",
@@ -60,7 +60,7 @@ func TestRecordsReadmeNamesTheRoleRecordsAndTheirVerbs(t *testing.T) {
 		"review check holds them",
 	} {
 		if !strings.Contains(text, want) {
-			t.Errorf("odd/review-results/README.md does not say %q", want)
+			t.Errorf("edd/review-results/README.md does not say %q", want)
 		}
 	}
 }

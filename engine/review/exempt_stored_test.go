@@ -19,7 +19,7 @@ import (
 // holds what the verifier said, and a reader of the file sees the text and not an escape.
 const reportWithMarkup = `{"checks":[{"command":"go test ./review/...","result":"pass","output":"ok  a < b && c > d"}]}`
 
-const exemptionRef = "odd/review-results/own-rdd/222222222222-1.exempt.json"
+const exemptionRef = "edd/review-results/own-rdd/222222222222-1.exempt.json"
 
 func TestEncodeExemptionStoresTheBindingTheRiskAndTheReport(t *testing.T) {
 	data, err := review.EncodeExemption(candidate(t), "none", []byte(reportWithMarkup))

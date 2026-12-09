@@ -146,7 +146,7 @@ func TestExemptStoresTheExemptionAndPrintsTheSkeletonOfTheRecord(t *testing.T) {
 	if stored.Risk != "none" || review.CheckReport(stored.Report) != nil {
 		t.Errorf("stored risk = %q and report = %s, want none and a clear report", stored.Risk, stored.Report)
 	}
-	storedRef := "odd/review-results/own-rdd/" + name
+	storedRef := "edd/review-results/own-rdd/" + name
 	var record struct {
 		Version       int    `json:"version"`
 		FromRole      string `json:"from_role"`
@@ -249,10 +249,10 @@ func TestExemptTakesTheNextNumberOfTheHeadAndReplacesNothing(t *testing.T) {
 	b := w.bind()
 	_, recordErr, recordExits := w.run(reply(t, b, nil), "record", "--feature", "own-rdd", "--base", w.base, "--head", w.head, "--rows", "default")
 
-	if !equalInts(exits, []int{0}) || !strings.Contains(stderr, "odd/review-results/own-rdd/"+w.head[:12]+"-2.exempt.json") {
+	if !equalInts(exits, []int{0}) || !strings.Contains(stderr, "edd/review-results/own-rdd/"+w.head[:12]+"-2.exempt.json") {
 		t.Errorf("the second exemption: exits = %v, stderr = %q; want [0] and number 2", exits, stderr)
 	}
-	if !equalInts(recordExits, []int{0}) || !strings.Contains(recordErr, "odd/review-results/own-rdd/"+w.head[:12]+"-3.json") {
+	if !equalInts(recordExits, []int{0}) || !strings.Contains(recordErr, "edd/review-results/own-rdd/"+w.head[:12]+"-3.json") {
 		t.Errorf("the result after them: exits = %v, stderr = %q; want [0] and number 3 of its own kind", recordExits, recordErr)
 	}
 	want := []string{w.head[:12] + "-1.exempt.json", w.head[:12] + "-2.exempt.json", w.head[:12] + "-3.json"}
@@ -274,7 +274,7 @@ func TestExemptFailsWithExit1WhenTheSkeletonCannotBeWritten(t *testing.T) {
 
 	w.runOn(p, w.exemptArgs("none")...)
 
-	stored := "odd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json"
+	stored := "edd/review-results/own-rdd/" + w.head[:12] + "-1.exempt.json"
 	want := "error: review exempt: the exemption is stored at " + stored + ", but the handoff could not be written: write to stdout: broken pipe\n"
 	if !equalInts(p.exits, []int{1}) || !strings.HasSuffix(p.err.String(), want) || p.out.Len() != 0 {
 		t.Errorf("exits = %v, stderr = %q, stdout = %q; want [1], a message that ends in %q and nothing on stdout", p.exits, p.err.String(), p.out.String(), want)

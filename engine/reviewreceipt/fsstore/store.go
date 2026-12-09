@@ -12,9 +12,9 @@
 //   - ReceiptSource: the documents of those stores, one directory per lineage holding the
 //     legacy review-receipt.json and the lifecycle review-state.json.
 //   - ReceiptSink: openspec/changes/<change>/review-receipts/ for a change, and
-//     odd/review-receipts/<feature>/ for an ODD feature, under the openspec root, where the
-//     project versions what it captured; and the FeatureCatalog it embeds, the directories
-//     under odd/review-receipts.
+//     edd/review-receipts/<feature>/ for a feature (read from the legacy
+//     odd/review-receipts/<feature>/ too), under the openspec root, where the project versions
+//     what it captured; and the FeatureCatalog it embeds, the directories under both folders.
 //   - ChangeCatalog: the directories under <openspec root>/openspec/changes.
 //
 // The project root is where git is asked to start: it may be the working tree's toplevel or
@@ -49,11 +49,13 @@
 package fsstore
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/atomicfile"
@@ -224,7 +226,7 @@ func (s Store) Documents(store reviewreceipt.Store) ([]reviewreceipt.Document, e
 }
 
 // folderUnder is the review-receipts folder of the destination under root: a change's is
-// openspec/changes/<change>/review-receipts, a feature's is odd/review-receipts/<feature>,
+// openspec/changes/<change>/review-receipts, a feature's is edd/review-receipts/<feature>,
 // beside the feature's work docs/playbook/works/<feature>/. A destination of no kind the
 // domain names is refused.
 func folderUnder(root string, dest reviewreceipt.Destination) (string, error) {
@@ -238,8 +240,13 @@ func folderUnder(root string, dest reviewreceipt.Destination) (string, error) {
 }
 
 // featuresFolder is the folder, under the openspec root, that holds one review-receipts folder
-// per ODD feature.
-var featuresFolder = filepath.Join("odd", "review-receipts")
+// per feature, and the one every write of a feature goes to.
+var featuresFolder = filepath.Join("edd", "review-receipts")
+
+// legacyFeaturesFolder is where the receipts of a feature were kept before featuresFolder
+// (edd-rename-2). Repositories where trysm was installed before the rename still hold it, so its
+// features are listed and its receipts read, and nothing is written to it.
+var legacyFeaturesFolder = filepath.Join("odd", "review-receipts")
 
 // folder is the review-receipts folder of a destination, under the openspec root.
 func (s Store) folder(dest reviewreceipt.Destination) (string, error) {
@@ -253,39 +260,73 @@ func (s Store) folder(dest reviewreceipt.Destination) (string, error) {
 // Location is reviewreceipt.ReceiptSink.Location. It only says where a receipt is, for a person to
 // read: when the toplevel's openspec cannot be looked at it says the directory the store was
 // given, and nothing is read from or written to it (Read and Write refuse).
+//
+// For a feature it names the file Read reads or reports: the one of the legacy
+// odd/review-receipts when edd/review-receipts has none of that name and the legacy path is not
+// absent (it is there, or it cannot be looked at, which Read refuses naming it), edd's otherwise. A
+// link is followed, as Read follows it.
 func (s Store) Location(dest reviewreceipt.Destination, name string) string {
 	folder, err := s.folder(dest)
 	if err != nil {
 		if folder, err = folderUnder(s.root, dest); err != nil {
 			folder = s.root
 		}
+		return filepath.Join(folder, name)
 	}
-	return filepath.Join(folder, name)
+	path := filepath.Join(folder, name)
+	legacy, ok := s.legacyPath(dest, name)
+	if !ok {
+		return path
+	}
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		if _, err := os.Stat(legacy); !errors.Is(err, fs.ErrNotExist) {
+			return legacy
+		}
+	}
+	return path
 }
 
-// Features is reviewreceipt.FeatureCatalog: the directories under odd/review-receipts of the
-// openspec root. Only a directory is a feature, so a stray file or a link is not one. A project
-// without the folder has none; one that is there and cannot be read is an error that names it.
+// legacyPath is the path of the receipt called name of a feature in the legacy
+// odd/review-receipts, under the openspec root; ok is false for a destination that is not a
+// feature, or when the openspec root cannot be found (s.folder has then refused already).
+func (s Store) legacyPath(dest reviewreceipt.Destination, name string) (string, bool) {
+	if dest.Kind != reviewreceipt.DestinationFeature {
+		return "", false
+	}
+	root, err := s.openspecRoot()
+	if err != nil {
+		return "", false
+	}
+	return filepath.Join(root, legacyFeaturesFolder, dest.Name, name), true
+}
+
+// Features is reviewreceipt.FeatureCatalog: the directories under edd/review-receipts and the
+// legacy odd/review-receipts of the openspec root, sorted, each once. Only a directory is a
+// feature, so a stray file or a link is not one. A project without either folder has none; one
+// that is there and cannot be read is an error that names it.
 func (s Store) Features() ([]string, error) {
 	root, err := s.openspecRoot()
 	if err != nil {
 		return nil, err
 	}
-	dir := filepath.Join(root, featuresFolder)
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("read %s: %w", dir, unwrapPathError(err))
-	}
 	var names []string
-	for _, e := range entries {
-		if e.IsDir() {
-			names = append(names, e.Name())
+	for _, folder := range []string{featuresFolder, legacyFeaturesFolder} {
+		dir := filepath.Join(root, folder)
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return nil, fmt.Errorf("read %s: %w", dir, unwrapPathError(err))
+		}
+		for _, e := range entries {
+			if e.IsDir() {
+				names = append(names, e.Name())
+			}
 		}
 	}
-	return names, nil
+	slices.Sort(names)
+	return slices.Compact(names), nil
 }
 
 // notPersisted is the error for a receipt with no file. Its text is the file system's own
@@ -298,13 +339,41 @@ type notPersisted struct {
 func (e notPersisted) Error() string   { return fmt.Sprintf("read %s: %v", e.path, e.err) }
 func (e notPersisted) Unwrap() []error { return []error{reviewreceipt.ErrNotPersisted, e.err} }
 
-// Read is reviewreceipt.ReceiptSink.Read.
+// Read is reviewreceipt.ReceiptSink.Read. A receipt of a feature is read from
+// edd/review-receipts and from the legacy odd/review-receipts, where a capture before the rename
+// put it (edd-rename-2): a name one folder holds is read from it, a name both hold is read when the
+// two files hold the same bytes and refused naming both otherwise, so a receipt of one folder never
+// silently stands for a different one of the other. A legacy path that cannot be read, for anything
+// but its absence, is an error even when edd holds the receipt: the store cannot tell whether it
+// holds a different one, so it fails closed, as the results store does. The refusal of a receipt in
+// neither names the path of edd, where a capture would write it.
 func (s Store) Read(dest reviewreceipt.Destination, name string) ([]byte, error) {
 	folder, err := s.folder(dest)
 	if err != nil {
 		return nil, err
 	}
 	path := filepath.Join(folder, name)
+	data, err := readReceipt(path)
+	legacyPath, ok := s.legacyPath(dest, name)
+	if !ok || (err != nil && !errors.Is(err, reviewreceipt.ErrNotPersisted)) {
+		return data, err
+	}
+	legacy, legacyErr := readReceipt(legacyPath)
+	switch {
+	case errors.Is(legacyErr, reviewreceipt.ErrNotPersisted):
+		return data, err
+	case legacyErr != nil:
+		return nil, legacyErr
+	case err != nil:
+		return legacy, nil
+	case !bytes.Equal(data, legacy):
+		return nil, fmt.Errorf("review receipt store: %s and %s hold different bytes; remove one", path, legacyPath)
+	}
+	return data, nil
+}
+
+// readReceipt is the bytes of the file at path, notPersisted when there is none.
+func readReceipt(path string) ([]byte, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {

@@ -34,10 +34,10 @@
 // so a caller fails closed instead of guessing which change owns the
 // receipt.
 //
-// ODD features: a review of ODD work belongs to no SDD change, so CaptureFeature
+// Features: a review of the work of a feature belongs to no SDD change, so CaptureFeature
 // persists the same receipts, by the same rules, into the feature's folder,
-// odd/review-receipts/<feature>/ beside docs/playbook/works/<feature>/ (the sink's
-// Destination names which folder). With more than one active change, the hook
+// edd/review-receipts/<feature>/ beside docs/playbook/works/<feature>/, and the sink reads the
+// legacy odd/review-receipts/<feature>/ too (the sink's Destination names which feature). With more than one active change, the hook
 // lets an acknowledgement through once every surviving approved receipt is
 // persisted byte-for-byte under one of those changes or in any feature folder
 // the sink lists (FeatureCatalog); `review-receipt capture --change <name>`

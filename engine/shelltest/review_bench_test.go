@@ -183,7 +183,7 @@ case "$verb" in
 "review launch")
   claude --print > /dev/null
   [ "${STUB_FAIL_ROW:-}" != "$r" ] || { echo "launch: claude exited 1" >&2; exit 1; }
-  dir="$c/odd/review-results/review-bench"
+  dir="$c/edd/review-results/review-bench"
   mkdir -p "$dir"
   n=$(( $(compgen -G "$dir/${h:0:12}-*.json" | wc -l) + 1 ))
   echo "{\"version\":1,\"rows\":[\"$r\"],\"reply\":{\"findings\":[{\"location\":\"engine/x/x.go:17\",\"severity\":\"WARNING\",\"claim\":\"claim of $r\"}]}}" > "$dir/${h:0:12}-$n.json"

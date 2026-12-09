@@ -32,7 +32,7 @@ cd "$repo" || exit 2
 git checkout -q --detach "$head_ref" || exit 2
 base=$(git rev-parse "$base_ref")
 head=$(git rev-parse HEAD)
-results="$repo/odd/review-results/review-bench"
+results="$repo/edd/review-results/review-bench"
 start_lines=$(wc -l 2>/dev/null < "$bench/scratch/shim.log" || echo 0)
 t0=$(date +%s)
 

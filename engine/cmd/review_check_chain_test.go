@@ -75,7 +75,7 @@ func resultRange(base, head, digest string) string {
       "head": %[2]q,
       "results": [
         {
-          "result": "odd/review-results/own-rdd/%[3]s-1.json",
+          "result": "edd/review-results/own-rdd/%[3]s-1.json",
           "base": %[1]q,
           "diff_sha256": %[4]q
         }
@@ -90,7 +90,7 @@ func exemptedRange(base, head, digest string) string {
       "results": [],
       "exemptions": [
         {
-          "exemption": "odd/review-results/own-rdd/%[3]s-1.exempt.json",
+          "exemption": "edd/review-results/own-rdd/%[3]s-1.exempt.json",
           "base": %[1]q,
           "diff_sha256": %[4]q
         }
@@ -184,7 +184,7 @@ func TestCheckBaseRefusesARangeThatIsNotClear(t *testing.T) {
 	w.recordRange(mid, tip)
 
 	w.wantNoChain(w.base, tip, "head "+mid+": review: a stored result is not clear",
-		"odd/review-results/own-rdd/"+mid[:12]+"-1.json", "findings not checked F1")
+		"edd/review-results/own-rdd/"+mid[:12]+"-1.json", "findings not checked F1")
 }
 
 // The walk must reach the base. One that passes it, because a stored range begins before it, and one that comes back
@@ -257,7 +257,7 @@ func TestCheckWithoutBaseStaysTheCheckOfOneHeadAndAnswersAsBefore(t *testing.T) 
   "outcome": "clear",
   "results": [
     {
-      "result": "odd/review-results/own-rdd/%s-1.json",
+      "result": "edd/review-results/own-rdd/%s-1.json",
       "base": %q,
       "diff_sha256": %q
     }

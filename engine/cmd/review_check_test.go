@@ -103,7 +103,7 @@ func TestCheckClearsTheHeadOfAStoredResultAndPrintsTheFilesItUsed(t *testing.T) 
   "outcome": "clear",
   "results": [
     {
-      "result": "odd/review-results/own-rdd/%s",
+      "result": "edd/review-results/own-rdd/%s",
       "base": %q,
       "diff_sha256": %q
     }
@@ -143,8 +143,8 @@ func TestCheckNamesTheVerdictAndTheFindingsToFixAndToCarry(t *testing.T) {
   "outcome": "clear",
   "results": [
     {
-      "result": "odd/review-results/own-rdd/%[2]s-1.json",
-      "verdict": "odd/review-results/own-rdd/%[2]s-1.verifier.json",
+      "result": "edd/review-results/own-rdd/%[2]s-1.json",
+      "verdict": "edd/review-results/own-rdd/%[2]s-1.verifier.json",
       "base": %[3]q,
       "diff_sha256": %[4]q,
       "fix": [
@@ -226,10 +226,10 @@ func TestCheckRefusesTheHeadNoStoredResultClearsAndStoresNothing(t *testing.T) {
 				w.t.Fatalf("setup: review verify exit calls = %v, stderr = %q; want [0]", exits, stderr)
 			}
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"a stored result blocks the head", "odd/review-results/own-rdd/" + w.head[:12] + "-1.json", "odd/review-results/own-rdd/" + w.head[:12] + "-1.verifier.json", "blocking findings F1"}
+			return []string{"a stored result blocks the head", "edd/review-results/own-rdd/" + w.head[:12] + "-1.json", "edd/review-results/own-rdd/" + w.head[:12] + "-1.verifier.json", "blocking findings F1"}
 		}},
 		{"a severe finding nobody checked", func(w *reviewWorld) { w.recordBlocker(w.base, w.head) }, nil, func(w *reviewWorld) []string {
-			return []string{"a stored result is not clear", "odd/review-results/own-rdd/" + w.head[:12] + "-1.json", "no verdict of the verifier is stored", "findings not checked F1"}
+			return []string{"a stored result is not clear", "edd/review-results/own-rdd/" + w.head[:12] + "-1.json", "no verdict of the verifier is stored", "findings not checked F1"}
 		}},
 		{"the stored result is about a diff git does not give now", func(w *reviewWorld) {
 			b, name := w.recordClean()
@@ -242,13 +242,13 @@ func TestCheckRefusesTheHeadNoStoredResultClearsAndStoresNothing(t *testing.T) {
 				w.t.Fatal(err)
 			}
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"odd/review-results/own-rdd/" + w.head[:12] + "-1.json", "the stored binding differs from the candidate git gives", "diff_sha256 is " + zeros}
+			return []string{"edd/review-results/own-rdd/" + w.head[:12] + "-1.json", "the stored binding differs from the candidate git gives", "diff_sha256 is " + zeros}
 		}},
 		{"the stored result records no rows (it was stored before the rows were recorded)", func(w *reviewWorld) {
 			_, name := w.recordClean()
 			w.dropRows(name)
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"odd/review-results/own-rdd/" + w.head[:12] + "-1.json", "invalid stored file", "rows"}
+			return []string{"edd/review-results/own-rdd/" + w.head[:12] + "-1.json", "invalid stored file", "rows"}
 		}},
 		{"the stored file is no longer a result", func(w *reviewWorld) {
 			_, name := w.recordClean()
@@ -256,7 +256,7 @@ func TestCheckRefusesTheHeadNoStoredResultClearsAndStoresNothing(t *testing.T) {
 				w.t.Fatal(err)
 			}
 		}, nil, func(w *reviewWorld) []string {
-			return []string{"odd/review-results/own-rdd/" + w.head[:12] + "-1.json", "invalid stored file"}
+			return []string{"edd/review-results/own-rdd/" + w.head[:12] + "-1.json", "invalid stored file"}
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -363,7 +363,7 @@ func TestCheckAsksForWhatTheCommitNeedsInTheOrderOfTheDesign(t *testing.T) {
 	})
 	t.Run("the risk trailer comes before a sweep record that does not decode", func(t *testing.T) {
 		w := newReviewWorld(t)
-		dir := filepath.Join(w.root, "odd", "review-results", "own-rdd")
+		dir := filepath.Join(w.root, "edd", "review-results", "own-rdd")
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatalf("setup: %v", err)
 		}
@@ -386,7 +386,7 @@ func TestCheckAsksForWhatTheCommitNeedsInTheOrderOfTheDesign(t *testing.T) {
 
 		w.wantCheckRefused("commit "+w.head+": review: no sweep record binds the commit", false)
 		firedSweep(t, w, state) // the sweep takes number 1 and fires on a file left in the working tree
-		w.wantCheckRefused("commit "+w.head+": review: no sweeper record answers the fired sweep record: odd/review-results/own-rdd/"+short+"-1.sweep.json", false)
+		w.wantCheckRefused("commit "+w.head+": review: no sweeper record answers the fired sweep record: edd/review-results/own-rdd/"+short+"-1.sweep.json", false)
 		if _, stderr, exits := w.sweepRun(state, strayReport, "record", "--role", "sweeper", "--feature", "own-rdd", "--base", w.base, "--head", w.head); !equalInts(exits, []int{0}) {
 			t.Fatalf("setup: review record --role sweeper exit calls = %v, stderr = %q; want [0]", exits, stderr)
 		}
@@ -395,7 +395,7 @@ func TestCheckAsksForWhatTheCommitNeedsInTheOrderOfTheDesign(t *testing.T) {
 
 		stdout, stderr, exits := w.run("", "check", "--feature", "own-rdd")
 
-		if !equalInts(exits, []int{0}) || stderr != "" || !strings.Contains(stdout, `"result": "odd/review-results/own-rdd/`+short+`-3.json"`) {
+		if !equalInts(exits, []int{0}) || stderr != "" || !strings.Contains(stdout, `"result": "edd/review-results/own-rdd/`+short+`-3.json"`) {
 			t.Errorf("stdout = %q, stderr = %q, exits = %v; want the head cleared by result 3, nothing on stderr, [0]", stdout, stderr, exits)
 		}
 	})

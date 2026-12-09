@@ -97,7 +97,7 @@ func TestCheckBindingHoldsAStoredBindingToTheCandidateGitGives(t *testing.T) {
 
 // resultOf is the stored result number n of the head, as the check reads it back, with the decision given.
 func resultOf(n int, verdict string, d reviewverdict.Decision) review.Reviewed {
-	return review.Reviewed{Result: fmt.Sprintf("odd/review-results/own-rdd/222222222222-%d.json", n), Verdict: verdict, Decision: d}
+	return review.Reviewed{Result: fmt.Sprintf("edd/review-results/own-rdd/222222222222-%d.json", n), Verdict: verdict, Decision: d}
 }
 
 // A head is cleared for delivery when a stored result binds it and every result that binds it is clear. A
@@ -106,8 +106,8 @@ func resultOf(n int, verdict string, d reviewverdict.Decision) review.Reviewed {
 // passes. The message names the result, its verdict and the findings.
 func TestClearanceClearsAHeadOnlyWhenEveryResultOfItIsClear(t *testing.T) {
 	clear1 := resultOf(1, "", reviewverdict.Decision{Outcome: reviewverdict.Clear, Fix: []string{"F9"}, Carry: []string{"F8"}})
-	clear2 := resultOf(2, "odd/review-results/own-rdd/222222222222-2.verifier.json", reviewverdict.Decision{Outcome: reviewverdict.Clear})
-	blocks3 := resultOf(3, "odd/review-results/own-rdd/222222222222-3.verifier.json", reviewverdict.Decision{Outcome: reviewverdict.Blocks, Blocking: []string{"F1", "F2"}})
+	clear2 := resultOf(2, "edd/review-results/own-rdd/222222222222-2.verifier.json", reviewverdict.Decision{Outcome: reviewverdict.Clear})
+	blocks3 := resultOf(3, "edd/review-results/own-rdd/222222222222-3.verifier.json", reviewverdict.Decision{Outcome: reviewverdict.Blocks, Blocking: []string{"F1", "F2"}})
 	unchecked4 := resultOf(4, "", reviewverdict.Decision{Outcome: reviewverdict.Unverified, Unverified: []string{"F3"}})
 	undecided5 := resultOf(5, "", reviewverdict.Decision{})
 

@@ -16,7 +16,10 @@ exit: 1
 --- stderr ---
 error: --cwd is required
 
-=== odd after ===
+=== after (edd) ===
+(no edd directory)
+
+=== after (odd) ===
 (no odd directory)
 
 === openspec after ===

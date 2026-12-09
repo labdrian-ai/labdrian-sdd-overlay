@@ -33,6 +33,16 @@ func (s Store) create(root, feature, name string, data []byte) error {
 	return s.createHeld(root, feature, name, data)
 }
 
+// ensure makes the directory of the feature, and the ones above it, that are not there, as Create does: without
+// following a link, with mode 0755, and a directory that another writer made meanwhile is used as it is.
+func (s Store) ensure(root, feature string) error {
+	dir, _, err := s.openHeld(root, feature, true)
+	if err != nil {
+		return err
+	}
+	return dir.Close()
+}
+
 // Lock opens the directory of the feature as Names does, without following a link, and takes an exclusive
 // flock(2) on it (take, in lock_unix.go); closing the directory gives the lock back.
 func (s Store) Lock(root, feature string) (func(), error) {
@@ -41,7 +51,7 @@ func (s Store) Lock(root, feature string) (func(), error) {
 		return nil, err
 	}
 	if dir == nil {
-		return nil, fmt.Errorf("%w: %s", app.ErrNotFound, filepath.Join(root, review.ResultsDir, feature))
+		return nil, fmt.Errorf("%w: %s", app.ErrNotFound, filepath.Join(root, s.folder(), feature))
 	}
 	if err := s.take(dir, path); err != nil {
 		dir.Close()
@@ -128,7 +138,7 @@ func (s Store) openHeld(root, feature string, create bool) (*os.File, string, er
 		return nil, "", fmt.Errorf("open %s: %w", root, err)
 	}
 	dir, path := os.NewFile(uintptr(fd), root), root
-	for _, part := range append(strings.Split(review.ResultsDir, "/"), feature) {
+	for _, part := range append(strings.Split(s.folder(), "/"), feature) {
 		path = filepath.Join(path, part)
 		below, err := s.openBelow(dir, path, part, create)
 		dir.Close()

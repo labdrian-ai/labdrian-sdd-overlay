@@ -23,7 +23,8 @@
 // The other rule that reads outside the record is the lens count (own-rdd S13).
 // `review_lens_count` is the number of lens rows the stored review results of
 // the change record, one for each row of each launch, and it is checked, not
-// trusted: the validator reads `odd/review-results/<change_name>/` under --repo
+// trusted: the validator reads `edd/review-results/<change_name>/` (and the
+// legacy `odd/review-results/<change_name>/`) under --repo
 // through the engine's one function for that number (review/app CountLenses,
 // never a count of its own) and refuses a record whose number differs, one that
 // claims a count no stored result backs (a change reviewed before the rows were
@@ -136,8 +137,8 @@ Options:
   --repo PATH       Root of the repository, an absolute path (go run -C changes
                     the working directory), the directory that holds .git (a
                     file in a linked worktree). The stored review results of
-                    the change are odd/review-results/<change_name>/ under it
-                    (required)
+                    the change are edd/review-results/<change_name>/ under it,
+                    and the legacy odd/review-results/<change_name>/ (required)
   --version         Print validator/record version
   --help            Show this help
 
@@ -154,7 +155,8 @@ Semantic invariants (beyond schema shape):
     measured or reconstructed.
   * review_lens_count is the number of lens rows the stored review results of the
     change record, one for each row of each launch, counted by the engine
-    (review/app CountLenses) from odd/review-results/<change_name>/ under --repo.
+    (review/app CountLenses) from edd/review-results/<change_name>/ and the
+    legacy odd/review-results/<change_name>/ under --repo.
     A different count is refused naming both numbers; so is a count, 0 too, for
     a change with no stored result (a change reviewed before the rows were
     stored, whose count came from another tool's receipt) and an omitted count
@@ -276,7 +278,8 @@ func validate(schemaPath, instancePath, repoPath string) (string, error) {
 }
 
 // checkLensCount holds review_lens_count to the rows the stored review results of the change record (own-rdd S13). The
-// number is counted by the engine (app.CountLenses) from odd/review-results/<change_name>/ under repo, and the
+// number is counted by the engine (app.CountLenses) from edd/review-results/<change_name>/ and the legacy
+// odd/review-results/<change_name>/ under repo, and the
 // validator compares it with the record and never makes a count of its own. It returns the sentence that says what was
 // compared, or the refusal: a different count, a count nothing backs (no stored result behind it, whatever the number,
 // 0 too), an omitted count while a stored result records a row (exit 6), and a check that cannot read the results, which

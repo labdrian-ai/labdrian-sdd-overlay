@@ -122,7 +122,7 @@ func (s Service) cleared(repo Repository, feature string, names []string, f revi
 // exemptedHead reads the stored exemption called name and holds it as Check says. It reports false for an exemption
 // that is about another commit than head, which only the first 12 characters of the name say it is not.
 func (s Service) exemptedHead(repo Repository, feature, name, head string) (review.Exempted, bool, error) {
-	path := review.ResultPath(feature, name)
+	path := s.results.Path(repo.Root, feature, name)
 	file, err := s.results.Read(repo.Root, feature, name)
 	if err != nil {
 		return review.Exempted{}, false, fmt.Errorf("read %s: %w", path, err)
@@ -173,7 +173,7 @@ type held struct {
 // reports false, with no error, for a result that is about another commit than head, which only the first 12
 // characters of the name say it is not; every other failure is an error.
 func (s Service) heldResult(repo Repository, feature, name, head string) (held, bool, error) {
-	path := review.ResultPath(feature, name)
+	path := s.results.Path(repo.Root, feature, name)
 	file, err := s.results.Read(repo.Root, feature, name)
 	if err != nil {
 		return held{}, false, fmt.Errorf("read %s: %w", path, err)
@@ -207,7 +207,7 @@ func (s Service) verdictsOf(repo Repository, feature, name string, result review
 	if err != nil {
 		return nil, "", err
 	}
-	path := review.ResultPath(feature, verdictName)
+	path := s.results.Path(repo.Root, feature, verdictName)
 	file, err := s.results.Read(repo.Root, feature, verdictName)
 	switch {
 	case errors.Is(err, ErrNotFound):

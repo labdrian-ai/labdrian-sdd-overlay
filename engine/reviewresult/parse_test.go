@@ -298,7 +298,7 @@ func TestParseRefusesABindingThatNamesNoCandidate(t *testing.T) {
 	}
 }
 
-// A result of ours is check evidence in the role chain, never review authority (odd/review-results/README.md):
+// A result of ours is check evidence in the role chain, never review authority (edd/review-results/README.md):
 // it carries no schema, lineage, receipt or GENTLE_AI_* member, nor any member the contract does not name,
 // in the reply or in the candidate, the inspection and the findings it holds. The names are exact: Go reads
 // a key into a member whatever its case and keeps the last, so "Severity" after "severity" would make a

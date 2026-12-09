@@ -276,7 +276,9 @@ overlay roles <verb>
                                                                                   missing or differs from the files `review record` and `review verify` stored,
                                                                                   or a completed review-exemption whose review-diff or review-exemption
                                                                                   evidence is missing or differs from the file `review exempt` stored (or
-                                                                                  whose exemption no longer holds)
+                                                                                  whose exemption no longer holds); the ref of a stored record may start
+                                                                                  with edd/review-results/ or the legacy odd/review-results/, and the
+                                                                                  store finds the file in either folder
     builder-guard                                                                not run by a person: the Claude Code PreToolUse hook on the Agent tool that
                                                                                   `install-hooks` wires (the builder guard, described below as
                                                                                   `engine roles builder-guard`). It denies launching the builder
@@ -287,7 +289,7 @@ overlay review <verb>
     verb that starts a reviewer, on Claude Code with no tool; no other verb launches an agent or dispatches work: a reviewer's or a
     verifier's reply is a file somebody else produced. What is stored
     where, and the exact git command whose output `diff_sha256` is the digest of, are in
-    odd/review-results/README.md.
+    edd/review-results/README.md.
     bind   --base <rev> --head <rev> [--cwd <repo>]
         Resolve both revisions to full commit names and print one JSON object: base, head, diff_sha256 (the
         sha256 of the canonical diff of base and head: git diff-tree under fixed flags and a fixed environment,
@@ -309,9 +311,12 @@ overlay review <verb>
         sent (--rows, required: the ids of the rows of roles/reviewer/rows.json, default, readability,
         risk-line, hunt and recall, separated by commas with no space and none written twice; the lens count of a change is the
         number of rows its stored results record) as
-        odd/review-results/<feature>/<head12>-<n>.json. <feature> is one safe path segment, <n> one more than
+        edd/review-results/<feature>/<head12>-<n>.json. <feature> is one safe path segment, <n> one more than
         the highest stored for that head (from 1); the file is published whole and never over an existing one,
-        and no input leads outside odd/review-results/ (a symbolic link on the way is refused). stdout is the
+        and no input leads outside edd/review-results/ (a symbolic link on the way is refused). The engine still
+        reads the legacy odd/review-results/ and writes nothing there: the records of a feature are the union of
+        the names of both folders (so <n> counts both), and a name in both folders is read only when the two files
+        hold the same bytes. stdout is the
         RoleHandoff skeleton for `roles append --stdin` (payload_kind review-report, payload_sha256 of the
         stored file, evidence review-diff and review-result); stderr says where the result is stored. The
         parent of the chain fills project_id, goal_id, chain_id, seq, prev_sha256, to_role and
@@ -326,8 +331,8 @@ overlay review <verb>
         ran, a reply above 1 MiB. Decide from the two whether the review blocks (a BLOCKER or CRITICAL the
         diff caused that the verifier reproduced on head; a check that did not run is unverified, never
         clear; a WARNING is fixed before delivery, a SUGGESTION or a finding of the base is carried), and
-        store the reply beside the result as odd/review-results/<feature>/<head12>-<n>.verifier.json, never
-        over an existing file. The candidate is the one stored with the result. stdout is the skeleton of
+        store the reply beside the result as edd/review-results/<feature>/<head12>-<n>.verifier.json (also for the
+        verdict of a result of the legacy folder), never over an existing file. The candidate is the one stored with the result. stdout is the skeleton of
         `record` for the same result with the evidence verifier-report added and to_role filled (builder
         when the review blocks, verifier when it is clear, none when a check did not run); stderr says
         where the verdict is stored and what was decided. A candidate is corrected at most once: a verdict
@@ -336,7 +341,9 @@ overlay review <verb>
         stored, 2 reply refused, 1 usage error, a spent correction round or any other failure.
     check  --feature <name> [--head <rev>] [--base <rev> | --onto <rev>] [--cwd <repo>]
         Decide whether the head being delivered (--head, default HEAD) was reviewed, or exempted from review,
-        and nothing the engine stored keeps it from delivery. Each result stored for that head is held to its
+        and nothing the engine stored keeps it from delivery. It reads edd/review-results/<feature>/ and the legacy
+        odd/review-results/<feature>/ together: a name in both folders is read only when the two files hold the same
+        bytes, and the head it binds is refused otherwise. Each result stored for that head is held to its
         binding again, the candidate is recomputed from git for the base the result names and that head and
         the stored binding (base, head, diff_sha256, paths) must equal it, and the findings and the verdict
         stored beside the result decide whether it blocks; each exemption stored for the head is held again to
@@ -386,7 +393,7 @@ overlay review <verb>
         commit: --base must be the first parent of --head (for a merge, the parent it was made on), and one
         of several commits, or of a head with no parent, is refused, because a chain from the delivery base
         would step over the reviews of the commits in between. Compute the binding from
-        git as `record` does and store the exemption as odd/review-results/<feature>/<head12>-<n>.exempt.json,
+        git as `record` does and store the exemption as edd/review-results/<feature>/<head12>-<n>.exempt.json,
         numbered with the results and the verdicts of the head and never over an existing file; the file holds
         the binding, the declared risk and the report. stdout is the RoleHandoff skeleton for `roles append
         --stdin` (from_role left to the parent, the role the chain is at: builder or sweeper, because
@@ -398,7 +405,7 @@ overlay review <verb>
     sweep  --feature <name> --base <rev> --head <rev> [--cwd <repo>]
         Run the checks T1 to T4 of the sweeper once on the one commit from --base
         to --head (--base must be the first parent of --head, as for `exempt`) and store their findings as
-        odd/review-results/<feature>/<head12>-<n>.sweep.json, numbered with the other files of the head and never
+        edd/review-results/<feature>/<head12>-<n>.sweep.json, numbered with the other files of the head and never
         over an existing one. T1: the paths the commit deleted or renamed, and the names its removed lines
         declared and the flags (--name) its removed lines of .go and .sh files held that the head still
         mentions outside the diff. T2: `deadcode -test ./...` over each Go module
@@ -406,7 +413,7 @@ overlay review <verb>
         changed .sh files and `go mod tidy -diff` over each module whose go.mod or go.sum it changes or whose .go files lose an import, a finding being a required module the head no longer needs, each on a copy of the base and a copy of the head kept under
         $XDG_STATE_HOME/trysm/review-sweep/ (default ~/.local/state), outside the working tree; a line is a
         finding when it occurs more times at the head than at the base. T3: `git status` of the working tree
-        as it is, but for the records under odd/review-results/. T4: the paths the commit changes whose name ends .orig or .bak, and the test fixtures it leaves unread. A tool that is not found, or that fails
+        as it is, but for the records under edd/review-results/ and the legacy odd/review-results/. T4: the paths the commit changes whose name ends .orig or .bak, and the test fixtures it leaves unread. A tool that is not found, or that fails
         without printing a finding, is a check that did not run: nothing is stored and the error names the
         tool (it needs deadcode, staticcheck, errcheck, nilerr and shellcheck on PATH, and go on PATH (Go 1.23 or newer) with the module cache of a module whose dependencies the commit touches, so until they are there the delivery stops
         with it). A tree whose blobs pass 256 MiB in the one `git cat-file --batch` answer that fills the copies
@@ -1047,7 +1054,7 @@ engine review stop-hook
     load it, because Claude Code reads hooks only at start and `status-hooks` reports degraded until the entry is in
     place. `uninstall-hooks` removes that entry and, on Stop, no other: an entry of another program stays.
     It asks for what the first commit with unfinished review steps misses, one commit and not the whole branch. In a
-    working tree that keeps features (odd/review-results) with HEAD on a branch other than the default one
+    working tree that keeps features (edd/review-results, or the legacy odd/review-results; the features are those of both) with HEAD on a branch other than the default one
     (origin/HEAD, else main, else master), it walks the first-parent line of the branch, from the commit the branch was
     made on, and blocks the stop for the first commit that misses anything `review check` asks of it. The commits are
     those of the branch that the default branch lacks and, when the branch tracks a local branch of another name (its

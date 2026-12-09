@@ -298,7 +298,7 @@ func TestUsageReadmeAndWrapperDocumentReviewAnchor(t *testing.T) {
 			"the tree of the merge must equal the tree of the head",
 			"Exit 0 verified or no-feature, 1 usage error, refusal or any other failure",
 		}},
-		{"odd/review-results/README.md", file("../../odd/review-results/README.md"), []string{
+		{"edd/review-results/README.md", file("../../edd/review-results/README.md"), []string{
 			"CI holds the merge of a pull request to the stored reviews of the feature documents it changes",
 			"review anchor --merge HEAD",
 		}},

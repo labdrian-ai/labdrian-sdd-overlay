@@ -252,7 +252,7 @@ func TestUsageDocumentsTheEvidenceRolesAppendChecksOfAReviewExemption(t *testing
 			"the exemption must still hold to the rules it was made under", "the exemption must still hold"},
 	})
 	for _, want := range []string{
-		"the review-exemption is a stored odd/review-results/<feature>/<head12>-<n>.exempt.json carrying the sha256 of the stored file",
+		"the review-exemption is a stored edd/review-results/<feature>/<head12>-<n>.exempt.json (or under the legacy odd/review-results/) carrying the sha256 of the stored file",
 		"a review-report or a review-exemption that is interrupted, is stored as before",
 	} {
 		if !strings.Contains(engineText, want) {

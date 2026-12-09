@@ -29,10 +29,10 @@ func TestTheModesOfWhatTheStoreMakesAreTheSameWhateverTheUmaskSays(t *testing.T)
 			path string
 			want os.FileMode
 		}{
-			{"odd", 0o755},
-			{"odd/review-results", 0o755},
-			{"odd/review-results/own-rdd", 0o755},
-			{"odd/review-results/own-rdd/" + resultName, 0o644},
+			{"edd", 0o755},
+			{"edd/review-results", 0o755},
+			{"edd/review-results/own-rdd", 0o755},
+			{"edd/review-results/own-rdd/" + resultName, 0o644},
 		} {
 			info, err := os.Stat(filepath.Join(root, filepath.FromSlash(tc.path)))
 			if err != nil {

@@ -102,11 +102,14 @@ func TestResultNameIsTheFirstTwelveCharactersOfTheHeadThenTheNumber(t *testing.T
 }
 
 func TestResultPathIsUnderTheResultsDirectoryOfTheFeature(t *testing.T) {
-	if review.ResultsDir != "odd/review-results" {
-		t.Fatalf("ResultsDir = %q, want %q", review.ResultsDir, "odd/review-results")
+	if review.ResultsDir != "edd/review-results" || review.LegacyResultsDir != "odd/review-results" {
+		t.Fatalf("ResultsDir = %q and LegacyResultsDir = %q, want %q and %q", review.ResultsDir, review.LegacyResultsDir, "edd/review-results", "odd/review-results")
 	}
-	if got, want := review.ResultPath("own-rdd", "222222222222-1.json"), "odd/review-results/own-rdd/222222222222-1.json"; got != want {
+	if got, want := review.ResultPath("own-rdd", "222222222222-1.json"), "edd/review-results/own-rdd/222222222222-1.json"; got != want {
 		t.Errorf("ResultPath() = %q, want %q", got, want)
+	}
+	if got, want := review.LegacyResultPath("own-rdd", "222222222222-1.json"), "odd/review-results/own-rdd/222222222222-1.json"; got != want {
+		t.Errorf("LegacyResultPath() = %q, want %q", got, want)
 	}
 }
 

@@ -10,12 +10,15 @@ exit: 0
 review-receipt capture: 2 receipt(s) captured for feature "consolidation-phase9"
 --- stderr ---
 
-=== odd after ===
-dir  odd
-dir  odd/review-receipts
-dir  odd/review-receipts/consolidation-phase9
-file odd/review-receipts/consolidation-phase9/review-939c22285467c2b0.review-state.json 0600 397 09b4c2c6e26e
-file odd/review-receipts/consolidation-phase9/review-one.json 0600 201 130e405e6318
+=== after (edd) ===
+dir  edd
+dir  edd/review-receipts
+dir  edd/review-receipts/consolidation-phase9
+file edd/review-receipts/consolidation-phase9/review-939c22285467c2b0.review-state.json 0600 397 09b4c2c6e26e
+file edd/review-receipts/consolidation-phase9/review-one.json 0600 201 130e405e6318
+
+=== after (odd) ===
+(no odd directory)
 
 === openspec after ===
 dir  openspec
