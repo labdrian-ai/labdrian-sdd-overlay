@@ -4,7 +4,7 @@ Run on 2026-12-01 (162 cells, about 1 hour, 54.72 USD). Method and decisions: [s
 
 ## Correction (2026-12-09)
 
-The three systems did not run alone. The run repositories sat under the owner's home, so Claude Code also loaded the owner's `~/.claude/CLAUDE.md` of that date, in playbook and gentle-ai as well: their transcripts name a skill path that only that file gives. The ask-first line of U7a was not on `main` until 2026-12-04, and the before and after of U7b ran under the same conditions. The numbers below were not measured again (the work trysm-ask-first, on the branch `feat/trysm-ask-first`).
+The three systems did not run alone. The run repositories sat under the owner's home, so Claude Code also loaded the owner's `~/.claude/CLAUDE.md` of that date, in playbook and gentle-ai as well: their transcripts name a skill path that only that file gives. The ask-first line of U7a was not on `main` until 2026-12-04, and the before and after of U7b ran under the same conditions. The numbers below were not measured again ([trysm-ask-first](../trysm-ask-first/report.md)).
 
 ## Result
 
