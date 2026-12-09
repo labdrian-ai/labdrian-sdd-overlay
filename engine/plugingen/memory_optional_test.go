@@ -110,7 +110,7 @@ func TestTheMemorycardChecksFindWhatTheyLookFor(t *testing.T) {
 
 // Memory is optional and the plugin does not depend on memorycard (procedural-memory-3, U6): its
 // manifests declare no memorycard dependency or MCP server, its hooks launch no memorycard, its agents
-// declare no memorycard server, no skill or file it ships is memorycard, and procedure-learning's memory
+// declare no memorycard server, no path it ships names memorycard, and procedure-learning's memory
 // step is a best-effort hint that names no product and no memory tool but the example mem_search.
 func TestThePluginDoesNotDependOnMemorycard(t *testing.T) {
 	root := overlaytest.RepoRoot(t)
