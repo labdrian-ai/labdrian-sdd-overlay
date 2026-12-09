@@ -68,10 +68,12 @@ overlay sync-check [--target claude|all] [--check-origin|--fetch]
 overlay install-hooks
     Build the Go engine binary and wire the overlay's hook families into
     ~/.claude/settings.json: the deterministic-scoping pairs (minimalism-contract and
-    anti-generic-design), a SessionEnd entry that fires a non-blocking longterm-mem
-    sync at session close, the review-receipt guard, the workflow
+    anti-generic-design), the review-receipt guard, the workflow
     projection hooks, the skills approve guard, the review stop-hook on Stop, and the
-    builder guard on the Agent tool (each described below). It writes no "agent" key and no
+    builder guard on the Agent tool (each described below). It writes no SessionEnd entry. An install
+    made before this one holds a SessionEnd entry that runs sync-trigger, a verb that is gone: install-hooks
+    removes the SessionEnd entry that an older version wrote to run sync-trigger, and no other SessionEnd entry is
+    touched. It writes no "agent" key and no
     "outputStyle" key: the playbook plugin owns them. It does change an "outputStyle" key that holds
     "labdrian", the style an older install wrote, to "trysm", once ~/.claude/output-styles/trysm.md is deployed
     (run apply first); any other value is the owner's and stays. Backs up settings.json to
@@ -84,8 +86,8 @@ overlay install-hooks
     field of the entry is kept, and the install prints a notice on stderr when it replaced one. A codegraph
     reinstall writes the bare command back: run install-hooks again.
     Where settings.json enables the plugin trysm@trysm, the plugin runs the hooks: install-hooks removes
-    the entries the plugin runs too, keeps the SessionEnd longterm-mem sync and the codegraph wrapper, and
-    sets an "outputStyle" of ours to "trysm:trysm".
+    the entries the plugin runs too, keeps the codegraph wrapper, and
+    sets an "outputStyle" of ours to "trysm:trysm"; it writes no hooks of its own there, since the plugin carries them all.
 
 overlay migrate-to-plugin
     Turn an installation made by apply and install-hooks into one of the plugin, in the Claude Code home of
@@ -132,7 +134,8 @@ overlay uninstall-hooks
     guard, review stop-hook and builder guard included, and the "agent" and "outputStyle" keys
     an older install wrote, only while they hold exactly "foreman", and "trysm" or its former name "labdrian") from
     ~/.claude/settings.json, including entries left
-    by contracts retired in earlier versions, leaving all other keys and hooks intact (on Stop,
+    by contracts retired in earlier versions and the SessionEnd entry that an older version wrote to run sync-trigger,
+    leaving all other keys and hooks intact (a SessionEnd entry that is not that one stays; on Stop,
     only the review stop-hook entry is removed). The wrapped codegraph prompt hook is written back as the bare
     "codegraph prompt-hook" command, in place.
 
@@ -149,6 +152,9 @@ overlay status-hooks
     The builder guard is checked the same way, and even installed it is a speed bump.
     The codegraph prompt hook is checked too: a warning when the bare "codegraph prompt-hook" command is back
     (install-hooks wraps it again); wrapped, or no such entry, is ok.
+    It looks for no SessionEnd entry, since none is installed; it reports the SessionEnd entry that an older
+    version wrote to run sync-trigger as one more line, a warning that says to run install-hooks, which takes
+    the entry out, and says nothing when there is none.
 
 overlay doctor [--fix]
     Read-only host-toolchain preflight: checks go (required), gentle-ai (optional: PASS when

@@ -21,7 +21,7 @@ import (
 //   - pathguard, capability, projection, workflow and the like are domain
 //     packages because their pure half is the part that stays; the file system
 //     half is debt below.
-//   - assets, agentgen, plugingen, synctrigger, filelock, gitprov, statestore and atomicfile are
+//   - assets, agentgen, plugingen, filelock, gitprov, statestore and atomicfile are
 //     adapters: infrastructure the domain reaches only through a port.
 //   - capability/presence is the adapter of the workflow's DependencyProber port:
 //     it stats files and the PATH, and capability itself stays pure.
@@ -91,9 +91,6 @@ import (
 //     script always kept (appended to, and rewritten through a temporary file and a rename), the lock
 //     around it as an advisory file lock on engine/filelock, and the shared binary as a file. The
 //     words a person reads are the command's, in cmd.
-//   - synctrigger/osproc is the adapter of the Runner port of synctrigger (H34): it starts the
-//     programs of the machine in sessions and process groups of their own and kills a group at a
-//     deadline. synctrigger itself reads neither the clock nor the process table: it is handed both.
 //   - skillregistry is a domain package (T30): the table of skills in a project's .atl/skill-registry.md,
 //     the rules `gentle-ai skill-registry refresh` 4.2.0 follows (which directories hold skills, how a
 //     SKILL.md names itself, which skills are listed, how the file is written around the rows) over
@@ -241,8 +238,6 @@ var rings = map[string]archguard.Ring{
 	"statestore":                archguard.Adapter,
 	"status":                    archguard.Application,
 	"status/fsfiles":            archguard.Adapter,
-	"synctrigger":               archguard.Adapter,
-	"synctrigger/osproc":        archguard.Adapter,
 	"testhome":                  archguard.Support,
 	"workflow":                  archguard.Domain,
 	"workflow/filelog":          archguard.Adapter,

@@ -12,11 +12,11 @@ exit: 0
 [claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules block is current in <WORLD>/home/.claude/CLAUDE.md
 --- stderr ---
 
-# no SessionEnd entry
+# the SessionEnd entry of the sync trigger an older install wrote: it is no family, so the install is still supported
 $ runtime status --target claude
-exit: 1
+exit: 0
 --- stdout ---
-[claude] status: partial — Claude lifecycle hooks are not fully owned/installed in <WORLD>/home/.claude/settings.json; run 'trysm uninstall-hooks' then 'trysm install-hooks'
+[claude] status: supported — Claude lifecycle hooks are installed and owned; owner rules block is current in <WORLD>/home/.claude/CLAUDE.md
 --- stderr ---
 
 # no review-receipt entry

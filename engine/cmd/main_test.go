@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"sync"
 	"syscall"
@@ -2437,85 +2436,6 @@ func TestComponentFlag_DefaultIsRuntimeParity(t *testing.T) {
 	}
 	if !strings.Contains(outBuf.String(), "[claude] status: unsupported") {
 		t.Fatalf("runtime status should report unsupported Claude lifecycle exactly as before this slice, got %q", outBuf.String())
-	}
-}
-
-// TestSyncTriggerChildArgv_IsTheCommandLineThisCommandParses pins what the parent hands its
-// detached child. The command line is this package's grammar (synctrigger knows none of it), so
-// it is pinned twice: literally, and by reading it back with the parser of the same command.
-func TestSyncTriggerChildArgv_IsTheCommandLineThisCommandParses(t *testing.T) {
-	got := syncTriggerChildArgv("archive", "/project dir", "/state")
-
-	want := []string{"sync-trigger", "--event", "archive", "--cwd", "/project dir", "--state-dir", "/state", "--child"}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("syncTriggerChildArgv = %q, want %q", got, want)
-	}
-	o, child := parseSyncTriggerArgs(got[1:])
-	if !child || o.Event != "archive" || o.Cwd != "/project dir" || o.StateDir != "/state" {
-		t.Errorf("the child's command line reads back as %+v (child %v), want the event, cwd and state directory it was made from", o, child)
-	}
-}
-
-// TestRunSyncTriggerCore_NoArgs_ExitsZero pins R-003: the sync-trigger verb
-// must never surface a non-zero exit to its caller (a Claude Code hook or
-// the archive closure-feedback step), even with no arguments at all --
-// synctrigger.Run classifies that as its own error:usage and still returns
-// 0, and runSyncTriggerCore must forward that 0 through an injected exit,
-// exactly like runRuntimeCore's testable core above.
-func TestRunSyncTriggerCore_NoArgs_ExitsZero(t *testing.T) {
-	exitCode := -1
-
-	runSyncTriggerCore(testDeps(), nil, io.Discard, func(code int) { exitCode = code })
-
-	if exitCode != 0 {
-		t.Fatalf("runSyncTriggerCore(nil) exit = %d, want 0", exitCode)
-	}
-}
-
-// The overlay state directory, when --state-dir is not given, is under the home the deps give,
-// not under whatever HOME the process has: the child finds its longterm-mem there and logs there.
-func TestRunSyncTriggerCore_StateDirDefaultsToTheHomeOfTheDeps(t *testing.T) {
-	home, project := t.TempDir(), t.TempDir()
-	state := filepath.Join(home, ".trysm")
-	marker := filepath.Join(t.TempDir(), "ran")
-	if err := os.MkdirAll(filepath.Join(state, "bin"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	script := "#!/bin/sh\ntouch \"" + marker + "\"\nexit 0\n"
-	if err := os.WriteFile(filepath.Join(state, "bin", "longterm-mem"), []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	d := testDeps()
-	d.userHomeDir = func() (string, error) { return home, nil }
-	exitCode := -1
-
-	runSyncTriggerCore(d, []string{"--child", "--event", "session-end", "--cwd", project}, io.Discard, func(code int) { exitCode = code })
-
-	if exitCode != 0 {
-		t.Fatalf("exit = %d, want 0", exitCode)
-	}
-	if _, err := os.Stat(marker); err != nil {
-		t.Errorf("the longterm-mem under the home of the deps did not run: %v", err)
-	}
-	if log, err := os.ReadFile(filepath.Join(state, "logs", "sync-trigger.log")); err != nil || !strings.Contains(string(log), "outcome=ok") {
-		t.Errorf("log under the home of the deps = %q, %v; want a line with outcome=ok", log, err)
-	}
-}
-
-// TestRunSyncTriggerCore_ChildNoEventNoCwd_ExitsZeroWithoutSpawn pins R3-child-validation-bypass: a malformed "--child" must never spawn.
-func TestRunSyncTriggerCore_ChildNoEventNoCwd_ExitsZeroWithoutSpawn(t *testing.T) {
-	stateDir := t.TempDir()
-	binDir := filepath.Join(stateDir, "bin")
-	os.MkdirAll(binDir, 0o755)
-	marker := filepath.Join(t.TempDir(), "spawned")
-	os.WriteFile(filepath.Join(binDir, "longterm-mem"), []byte("#!/bin/sh\ntouch \""+marker+"\"\nexit 0\n"), 0o755)
-	exitCode := -1
-	runSyncTriggerCore(testDeps(), []string{"--child", "--state-dir", stateDir}, io.Discard, func(code int) { exitCode = code })
-	if exitCode != 0 {
-		t.Fatalf("runSyncTriggerCore exit = %d, want 0", exitCode)
-	}
-	if _, err := os.Stat(marker); err == nil {
-		t.Fatalf("sync-trigger --child with no event/cwd spawned longterm-mem")
 	}
 }
 

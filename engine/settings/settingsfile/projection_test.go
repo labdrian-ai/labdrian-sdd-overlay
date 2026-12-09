@@ -676,7 +676,7 @@ func TestInstall_AddsTheProjectionFamilyToAnOlderInstall(t *testing.T) {
 		t.Fatalf("re-running Install did not complete the state")
 	}
 	// Every pre-existing entry is still there, unchanged.
-	for _, key := range []string{"UserPromptSubmit", "PreToolUse", "SessionEnd"} {
+	for _, key := range []string{"UserPromptSubmit", "PreToolUse"} {
 		have := map[string]bool{}
 		for _, e := range after["hooks"].(map[string]interface{})[key].([]interface{}) {
 			have[mustJSON(t, e)] = true

@@ -34,7 +34,7 @@ func TestDocsDescribeTheApproveGuard(t *testing.T) {
 	// projection hook's paragraph says the same about restarting Claude Code.
 	sections := map[string]string{
 		"README":  docSection(t, string(readme), "engine skills guard-hook\n", "overlay --help\n"),
-		"usage()": docSection(t, captureUsage(t), "  engine skills guard-hook\n", "  engine sync-trigger"),
+		"usage()": docSection(t, captureUsage(t), "  engine skills guard-hook\n", "  engine review-receipt capture"),
 	}
 	for name, text := range sections {
 		for _, want := range []string{

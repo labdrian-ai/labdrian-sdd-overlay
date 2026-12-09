@@ -9,9 +9,10 @@
 //
 // Every entry is told from anyone else's by the installed binary path together with one identity
 // token inside hooks[].command, never by position or by an outer key. The families are the
-// minimalism pair, the anti-generic-design pair, the SessionEnd sync-trigger entry, the
+// minimalism pair, the anti-generic-design pair, the
 // PreToolUse/Bash review-receipt entry, the workflow projection family, the skills approve guard, the Stop entry of the review stop-hook and the PreToolUse/Agent
-// entry of the builder guard.
+// entry of the builder guard. Merge also takes out the entries of the families that ran a verb which is
+// gone (the clearance guard of a retired role, the SessionEnd sync trigger), and Remove finds them.
 //
 // VERIFIED HOOK ENTRY SHAPE (Claude Code 2.1.185 / docs):
 //

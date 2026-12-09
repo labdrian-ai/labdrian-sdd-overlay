@@ -2,10 +2,10 @@ package settings
 
 import "fmt"
 
-// The builders below write the entries of the four hook families the overlay installs besides the
+// The builders below write the entries of the three hook families the overlay installs besides the
 // projection and approve guard families (those two build theirs next to their identity, in
-// projection.go and approve_guard.go): the minimalism pair, the anti-generic-design pair, the
-// SessionEnd sync-trigger entry, and the PreToolUse/Bash review-receipt entry. Each entry is the exact JSON shape Claude Code reads, and the command inside it is the
+// projection.go and approve_guard.go): the minimalism pair, the anti-generic-design pair, and the
+// PreToolUse/Bash review-receipt entry. Each entry is the exact JSON shape Claude Code reads, and the command inside it is the
 // text an installed settings.json holds, so a change here is a change to every machine's file.
 
 // minimalismFamily is the minimalism-contract pair: the UserPromptSubmit entry that propagates
@@ -152,57 +152,12 @@ func buildDesignPreToolUseEntry(hookCommand string) map[string]interface{} {
 	}
 }
 
-// syncTriggerFamily is the single SessionEnd entry that runs the sync-trigger at session close.
-// The sync-trigger is never installed on Stop: SessionEnd fires once per session, Stop fires per turn.
-var syncTriggerFamily = hookFamily{
-	identity: SyncTriggerIdentity,
-	specs:    []hookSpec{{event: "SessionEnd"}},
-	build:    buildSyncTriggerSessionEndEntry,
-}
-
 // reviewReceiptFamily is the single PreToolUse/Bash entry that captures review receipts before an
 // acknowledge-approved invocation burns them.
 var reviewReceiptFamily = hookFamily{
 	identity: ReviewReceiptIdentity,
 	specs:    []hookSpec{{event: "PreToolUse", matcher: "Bash"}},
 	build:    buildReviewReceiptPreToolUseEntry,
-}
-
-// buildSyncTriggerSessionEndEntry returns the SessionEnd entry that invokes
-// the shared sync-trigger runner at session close.
-//
-// VERIFIED SHAPE (Claude Code docs): SessionEnd supports a "matcher" field
-// like PreToolUse, but omitting one (as here) matches every SessionEnd
-// event, the same way a matcher-less UserPromptSubmit entry does:
-//
-//	{"hooks":[{"type":"command","command":"<bash>"}]}
-//
-// SessionEnd hooks run under a short default timeout, which is why
-// synctrigger.Run detaches its child immediately and returns rather than
-// waiting on the sync to finish.
-//
-// The --cwd fallback is "${CLAUDE_PROJECT_DIR:-$PWD}", not "-.": "." is a
-// relative path, and synctrigger.Run rejects a non-absolute --cwd as
-// error:usage before it even opens its log, so a relative fallback would
-// silently disable the sync whenever CLAUDE_PROJECT_DIR is unset. $PWD is
-// always absolute.
-//
-// Missing-binary safety: same guard pattern as the other entries, but
-// POSIX ">/dev/null 2>&1" rather than the bash-only "&>/dev/null" -- Claude
-// Code invokes hooks via "sh -c" (dash on most systems), where "&>" is not
-// a redirection operator and the guard would be silently inert.
-func buildSyncTriggerSessionEndEntry(hookCommand string, _ hookSpec) map[string]interface{} {
-	bin := shellQuote(hookCommand)
-	cmd := fmt.Sprintf(
-		`command -v %s >/dev/null 2>&1 && %s %s --event session-end --cwd "${CLAUDE_PROJECT_DIR:-$PWD}" || true`,
-		bin, bin, SyncTriggerIdentity,
-	)
-	return map[string]interface{}{
-		"hooks": []interface{}{map[string]interface{}{
-			"type":    "command",
-			"command": cmd,
-		}},
-	}
 }
 
 // buildReviewReceiptPreToolUseEntry returns the PreToolUse/Bash entry that
@@ -213,7 +168,7 @@ func buildSyncTriggerSessionEndEntry(hookCommand string, _ hookSpec) map[string]
 // this file guards the missing-binary case with
 // "command -v X && X ... || true", which forces the shell command to exit 0
 // no matter what the hook itself returns — appropriate for the fail-SAFE
-// gate-task/propagate/sync-trigger hooks, which must never block a call.
+// gate-task/propagate hooks, which must never block a call.
 // The review-receipt hook is the opposite: it must fail CLOSED, so a
 // capture error blocks the acknowledge-approved Bash call (PreToolUse deny
 // on non-zero exit). The command below only short-circuits to exit 0 when

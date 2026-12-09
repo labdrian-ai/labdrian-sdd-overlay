@@ -27,19 +27,27 @@ func HasDesignHook(root map[string]interface{}, key, hookCommand string) bool {
 	return HasOwnedHook(root, key, hookCommand, DesignIdentity)
 }
 
-// HasSyncTriggerHook reports whether key has our sync-trigger hook.
-func HasSyncTriggerHook(root map[string]interface{}, key, hookCommand string) bool {
-	return HasOwnedHook(root, key, hookCommand, SyncTriggerIdentity)
-}
-
 // HasReviewReceiptHook reports whether key has our review-receipt hook.
 func HasReviewReceiptHook(root map[string]interface{}, key, hookCommand string) bool {
 	return HasOwnedHook(root, key, hookCommand, ReviewReceiptIdentity)
 }
 
+// RetiredSyncTriggerLeft reports whether the settings still hold the SessionEnd entry of the sync trigger
+// that an older version wrote, for the binary at hookCommand or for the one of its former name. No version
+// writes it now and the verb it runs is gone: install-hooks and uninstall-hooks take it out, and the status
+// check reports it until they do.
+func RetiredSyncTriggerLeft(root map[string]interface{}, hookCommand string) bool {
+	for _, command := range []string{hookCommand, formerHookCommand(hookCommand)} {
+		if HasOwnedHook(root, "SessionEnd", command, retiredSyncTriggerIdentity) {
+			return true
+		}
+	}
+	return false
+}
+
 // HasSupportedClaudeLifecycleState reports whether settings contain all known
 // Trysm-owned Claude hook families: the minimalism pair, the
-// anti-generic-design pair, the SessionEnd sync-trigger entry, the
+// anti-generic-design pair, the
 // PreToolUse/Bash review-receipt entry, the workflow
 // projection family, the skills approve guard, the Stop review stop-hook, the
 // PreToolUse/Agent builder guard, and the UserPromptSubmit registry refresh.
@@ -48,7 +56,6 @@ func HasSupportedClaudeLifecycleState(root map[string]interface{}, hookCommand s
 		HasMinimalismHook(root, "PreToolUse", hookCommand) &&
 		HasDesignHook(root, "UserPromptSubmit", hookCommand) &&
 		HasDesignHook(root, "PreToolUse", hookCommand) &&
-		HasSyncTriggerHook(root, "SessionEnd", hookCommand) &&
 		HasReviewReceiptHook(root, "PreToolUse", hookCommand) &&
 		HasProjectionHooks(root, hookCommand) &&
 		HasApproveGuard(root, hookCommand) &&

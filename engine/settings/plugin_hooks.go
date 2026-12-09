@@ -44,18 +44,6 @@ func pluginDownloadEntry() map[string]interface{} {
 // after a tilde.
 var homeContract = regexp.MustCompile(`"?(?:\$HOME|~)/\.claude/(skills/_shared/[A-Za-z0-9._-]+)"?`)
 
-// pluginFamilies are the installed families a plugin carries: all of them but the SessionEnd sync of
-// longterm-mem, which the plugin does not carry (trysm-launch-11).
-func pluginFamilies() []hookFamily {
-	var out []hookFamily
-	for _, family := range installedFamilies {
-		if family.identity != syncTriggerFamily.identity {
-			out = append(out, family)
-		}
-	}
-	return out
-}
-
 // pluginCommand is command as the plugin writes it. The redirection "&>" is spelled the POSIX way,
 // because a plain sh reads "&>" as running the command in the background.
 func pluginCommand(command string) string {
@@ -67,7 +55,7 @@ func pluginCommand(command string) string {
 // PluginHooks is the content of the plugin's hooks/hooks.json.
 func PluginHooks() ([]byte, error) {
 	hooks := map[string][]interface{}{"SessionStart": {pluginDownloadEntry()}}
-	for _, family := range pluginFamilies() {
+	for _, family := range installedFamilies {
 		for _, spec := range family.specs {
 			entry := family.build(pluginPlaceholder, spec)
 			inner, ok := entry["hooks"].([]interface{})

@@ -45,12 +45,12 @@ func TestAMigratedInstallationIsHealthy(t *testing.T) {
 		t.Errorf("outcome = %v, want healthy: %+v", report.Outcome(), report.Checks)
 	}
 	got := labels(report)
-	for _, label := range []string{labelBinary, labelPlugin, labelSession, labelRegistry} {
+	for _, label := range []string{labelBinary, labelPlugin, labelRegistry} {
 		if _, ok := got[label]; !ok {
 			t.Errorf("no check %q: %+v", label, report.Checks)
 		}
 	}
-	for _, label := range []string{labelPrompt, labelAgent, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh, labelContract} {
+	for _, label := range []string{labelRetired, labelPrompt, labelAgent, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh, labelContract} {
 		if _, ok := got[label]; ok {
 			t.Errorf("check %q asks settings.json or the home for what the plugin carries", label)
 		}

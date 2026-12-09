@@ -1,19 +1,15 @@
 package settings
 
 const (
-	// Minimalism, design, and sync-trigger identity tokens are exposed to
-	// status checks so caller code can assert provable Trysm ownership
-	// without duplicating parsing logic.
+	// Minimalism and design identity tokens are exposed to status checks so
+	// caller code can assert provable Trysm ownership without duplicating
+	// parsing logic.
 	MinimalismIdentity = "minimalism-contract.md"
 	DesignIdentity     = "--embedded-contract " + embeddedDesignName
-	// SyncTriggerIdentity is both the sync-trigger verb name and the
-	// dedup/uninstall identity token for the SessionEnd hook entry — the verb
-	// argument itself distinguishes it from every other entry sharing our
-	// binary path.
-	SyncTriggerIdentity = "sync-trigger"
 	// ReviewReceiptIdentity is both the review-receipt verb name and
 	// the dedup/uninstall identity token for the PreToolUse/Bash review-receipt
-	// hook entry, mirroring SyncTriggerIdentity's role for its family.
+	// hook entry: the verb argument itself distinguishes it from every other
+	// entry sharing our binary path.
 	ReviewReceiptIdentity = "review-receipt"
 )
 
@@ -31,3 +27,9 @@ const (
 	retiredClearanceGuardIdentity = "shaper guard-hook"
 	retiredClearanceDenyRule      = "Bash(*shaper clearance record*)"
 )
+
+// The SessionEnd sync trigger was a hook entry that ran the verb `sync-trigger` at the end of a session. No
+// version writes it now (remove-longterm-mem-16) and the verb is gone, but a settings.json written by an older
+// one still holds it, and it runs the missing verb at every session end. Merge prunes it, Remove finds it and
+// the status check reports it, by this token.
+const retiredSyncTriggerIdentity = "sync-trigger"

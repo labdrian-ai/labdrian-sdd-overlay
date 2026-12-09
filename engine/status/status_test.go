@@ -27,7 +27,7 @@ const (
 	labelBinary     = "binary: " + binaryPath
 	labelPrompt     = "hook: UserPromptSubmit (propagate)"
 	labelAgent      = `hook: PreToolUse matcher="Agent" (gate-task)`
-	labelSession    = "hook: SessionEnd (sync-trigger)"
+	labelRetired    = "hook: SessionEnd (sync-trigger, retired)"
 	labelReceipt    = `hook: PreToolUse matcher="Bash" (review-receipt)`
 	labelProj       = "hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence)"
 	labelApprove    = "guard: skills approve (PreToolUse Bash + file tools)"
@@ -240,7 +240,7 @@ func commandsOf(entry interface{}) string {
 
 func TestACompleteInstallIsHealthyAndReportsEveryCheckInOrder(t *testing.T) {
 	report := complete(t).check()
-	want := []string{labelBinary, labelPrompt, labelAgent, labelSession, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh, labelCodegraphPrompt, labelContract, labelRegistry}
+	want := []string{labelBinary, labelPrompt, labelAgent, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh, labelCodegraphPrompt, labelContract, labelRegistry}
 	if got := report.labels(); strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("checks\n got: %q\nwant: %q", got, want)
 	}
@@ -369,8 +369,13 @@ func TestSettingsThatCannotBeReadFailEveryCheckThatLooksAtThem(t *testing.T) {
 	w.settings.errs[settingsPath] = errors.New("invalid JSON: boom")
 	report := w.check()
 	note := "cannot read " + settingsPath + ": invalid JSON: boom"
-	for _, label := range []string{labelPrompt, labelAgent, labelSession, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh} {
+	for _, label := range []string{labelPrompt, labelAgent, labelReceipt, labelProj, labelApprove, labelStop, labelBuilder, labelRefresh} {
 		wantCheck(t, report.named(t, label), Fail, note)
+	}
+	for _, c := range report.Checks {
+		if c.Label == labelRetired {
+			t.Errorf("a check of the retired sync was made of settings that cannot be read: %v", c)
+		}
 	}
 	wantCheck(t, report.named(t, labelBinary), OK, "")
 	if report.Outcome() != Failed {
@@ -385,7 +390,6 @@ func TestSettingsWithNothingInThemFailTheTwoBaseHooksAndWarnOfTheOthers(t *testi
 	absent := settingsPath + " absent or empty"
 	wantCheck(t, report.named(t, labelPrompt), Fail, absent)
 	wantCheck(t, report.named(t, labelAgent), Fail, absent)
-	wantCheck(t, report.named(t, labelSession), Warn, absent+"; "+wantRemediation)
 	wantCheck(t, report.named(t, labelReceipt), Warn, absent+"; "+wantRemediation)
 	wantCheck(t, report.named(t, labelProj), Warn, absent+"; "+wantRemediation+"; "+restart)
 	wantCheck(t, report.named(t, labelApprove), Warn, absent+"; the agent can run skills approve unguarded ("+wantSpeedBump+"); "+wantRemediation+"; "+restart)
@@ -410,7 +414,6 @@ func TestSettingsWithoutAHooksObjectFailTheTwoBaseHooksWithTheirOwnWords(t *test
 			report := w.check()
 			wantCheck(t, report.named(t, labelPrompt), Fail, "hooks key missing in settings.json")
 			wantCheck(t, report.named(t, labelAgent), Fail, "hooks key missing in settings.json")
-			wantCheck(t, report.named(t, labelSession), Warn, "no SessionEnd entry referencing "+binaryPath+" and sync-trigger; "+wantRemediation)
 		})
 	}
 }
@@ -487,44 +490,33 @@ func TestTheBaseHooksNeedTheBinaryAndTheMinimalismWordInAnEntryOfTheEventAndAgen
 	}
 }
 
-func TestSessionEndAndTheReceiptHookNeedTheBinaryAndTheWordOfTheirFamilyInOneEntry(t *testing.T) {
+func TestTheReceiptHookNeedsTheBinaryAndTheWordOfItsFamilyInOneEntry(t *testing.T) {
 	cases := []struct {
-		name             string
-		events           map[string]interface{}
-		session, receipt Level
+		name    string
+		events  map[string]interface{}
+		receipt Level
 	}{
-		{"both, with the words", map[string]interface{}{
-			"SessionEnd": []interface{}{entry(nil, binaryPath+" sync-trigger")},
+		{"with the words", map[string]interface{}{
 			"PreToolUse": []interface{}{entry("Bash", binaryPath+" review-receipt hook")},
-		}, OK, OK},
+		}, OK},
 		{"the binary without the words", map[string]interface{}{
-			"SessionEnd": []interface{}{entry(nil, binaryPath+" other")},
 			"PreToolUse": []interface{}{entry("Bash", binaryPath+" other")},
-		}, Warn, Warn},
+		}, Warn},
 		{"the words without the binary", map[string]interface{}{
-			"SessionEnd": []interface{}{entry(nil, "x sync-trigger")},
 			"PreToolUse": []interface{}{entry("Bash", "x review-receipt")},
-		}, Warn, Warn},
+		}, Warn},
 		{"the words in two entries", map[string]interface{}{
-			"SessionEnd": []interface{}{entry(nil, binaryPath), entry(nil, "sync-trigger")},
 			"PreToolUse": []interface{}{entry("Bash", binaryPath), entry("Bash", "review-receipt")},
-		}, Warn, Warn},
-		{"the words in two inner hooks of one entry", map[string]interface{}{
-			"SessionEnd": []interface{}{map[string]interface{}{"hooks": []interface{}{
-				map[string]interface{}{"command": binaryPath}, map[string]interface{}{"command": "sync-trigger"}}}},
-		}, OK, Warn},
+		}, Warn},
 		{"the receipt hook under another matcher", map[string]interface{}{
 			"PreToolUse": []interface{}{entry("Agent", binaryPath+" review-receipt"), entry(nil, binaryPath+" review-receipt")},
-		}, Warn, Warn},
+		}, Warn},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			w := complete(t)
 			w.settings.docs[settingsPath] = docOf(t, map[string]interface{}{"hooks": c.events})
 			report := w.check()
-			if got := report.named(t, labelSession).Level; got != c.session {
-				t.Errorf("SessionEnd check = %v, want %v", got, c.session)
-			}
 			if got := report.named(t, labelReceipt).Level; got != c.receipt {
 				t.Errorf("review-receipt check = %v, want %v", got, c.receipt)
 			}
@@ -532,14 +524,77 @@ func TestSessionEndAndTheReceiptHookNeedTheBinaryAndTheWordOfTheirFamilyInOneEnt
 	}
 }
 
+// The SessionEnd sync trigger is not installed or looked for any more (remove-longterm-mem-16). An
+// install made before holds its entry, which runs a verb that is gone: the report says so, with the way
+// out, and says nothing of it for any other SessionEnd entry or when there is none.
+const wantRetiredNote = "settings.json still holds the SessionEnd entry that runs sync-trigger, a verb this version no longer has; run 'trysm install-hooks'"
+
+func TestAnOlderSyncTriggerEntryIsReportedAsRetiredWithTheWayOut(t *testing.T) {
+	old := entry(nil, "command -v "+binaryPath+" >/dev/null 2>&1 && "+binaryPath+` sync-trigger --event session-end --cwd "${CLAUDE_PROJECT_DIR:-$PWD}" || true`)
+	for name, c := range map[string]struct {
+		events   map[string][]interface{}
+		reported bool
+	}{
+		"the entry an older install wrote": {map[string][]interface{}{"SessionEnd": {old}}, true},
+		"beside an entry that is not ours": {map[string][]interface{}{"SessionEnd": {entry(nil, "moshi-hook session-end"), old}}, true},
+		"the words in two inner hooks of one entry": {map[string][]interface{}{"SessionEnd": {map[string]interface{}{"hooks": []interface{}{
+			map[string]interface{}{"command": binaryPath}, map[string]interface{}{"command": "sync-trigger"}}}}}, true},
+		"the binary without the words":                    {map[string][]interface{}{"SessionEnd": {entry(nil, binaryPath+" other")}}, false},
+		"the words without the binary":                    {map[string][]interface{}{"SessionEnd": {entry(nil, "x sync-trigger")}}, false},
+		"the words in two entries":                        {map[string][]interface{}{"SessionEnd": {entry(nil, binaryPath), entry(nil, "sync-trigger")}}, false},
+		"the entry on Stop, where it was never installed": {map[string][]interface{}{"Stop": {old}}, false},
+		"no SessionEnd list":                              {map[string][]interface{}{}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			w := complete(t)
+			w.editSettings(t, func(root map[string]interface{}) {
+				hooks := root["hooks"].(map[string]interface{})
+				for event, entries := range c.events {
+					current, _ := hooks[event].([]interface{})
+					hooks[event] = append(current, entries...)
+				}
+			})
+			report := w.check()
+			var found []Check
+			for _, check := range report.Checks {
+				if check.Label == labelRetired {
+					found = append(found, check)
+				}
+			}
+			switch {
+			case c.reported && len(found) != 1:
+				t.Fatalf("%d checks of the retired sync in %q, want 1", len(found), report.labels())
+			case c.reported:
+				wantCheck(t, found[0], Warn, wantRetiredNote)
+				if report.Outcome() != Degraded {
+					t.Errorf("Outcome = %v, want Degraded: an entry that does nothing is a warning, not a failure", report.Outcome())
+				}
+			case len(found) != 0:
+				t.Errorf("an entry that is not the sync was reported: %v", found)
+			}
+		})
+	}
+}
+
+// Beside the plugin, which does not carry the sync, the older entry is reported in the same words and
+// is not one of the hooks that run twice.
+func TestAnOlderSyncTriggerEntryBesideThePluginIsReportedAsRetiredAndNotAsRunTwice(t *testing.T) {
+	w := migrated(t)
+	w.editSettings(t, func(root map[string]interface{}) {
+		root["enabledPlugins"] = map[string]interface{}{settings.PluginID: true}
+		root["hooks"] = map[string]interface{}{"SessionEnd": []interface{}{entry(nil, binaryPath+" sync-trigger --event session-end")}}
+	})
+	got := labels(w.check())
+	wantCheck(t, got[labelRetired], Warn, wantRetiredNote)
+	wantCheck(t, got[labelPlugin], OK, "runs the hooks and carries the contracts")
+}
+
 func TestAMissingFamilyIsOnlyWarnedOfWhileAMissingBaseHookFails(t *testing.T) {
 	w := complete(t)
 	w.editSettings(t, func(root map[string]interface{}) {
-		delete(root["hooks"].(map[string]interface{}), "SessionEnd")
 		dropHooks(root, "PreToolUse", "review-receipt")
 	})
 	report := w.check()
-	wantCheck(t, report.named(t, labelSession), Warn, "no SessionEnd entry referencing "+binaryPath+" and sync-trigger; "+wantRemediation)
 	wantCheck(t, report.named(t, labelReceipt), Warn, `no PreToolUse entry with matcher="Bash" referencing `+binaryPath+" and review-receipt; "+wantRemediation)
 	if report.Outcome() != Degraded {
 		t.Errorf("Outcome = %v, want Degraded", report.Outcome())
@@ -732,7 +787,7 @@ func TestEveryHookIsMatchedByTheInstalledPathAndNotByTheIdentityAlone(t *testing
 	w.settings.docs["/other/.claude/settings.json"] = w.settings.docs[settingsPath]
 	report := Service{Files: w.files, Settings: w.settings, Blocks: testBlocks()}.Check(Request{Home: "/other", Cwd: project})
 	// The entries name /h/.claude/bin/trysm; under another home that is not the binary.
-	for label, want := range map[string]Level{labelPrompt: Fail, labelAgent: Fail, labelSession: Warn, labelReceipt: Warn} {
+	for label, want := range map[string]Level{labelPrompt: Fail, labelAgent: Fail, labelReceipt: Warn} {
 		if got := report.named(t, label).Level; got != want {
 			t.Errorf("%s of another binary = %v, want %v", label, got, want)
 		}

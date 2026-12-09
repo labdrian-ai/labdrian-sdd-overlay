@@ -285,8 +285,8 @@ func checkGoldenFile(t *testing.T, doc goldenDocument, root, label, path string,
 		t.Errorf("%s is missing", label)
 		return
 	}
-	text = withoutTheRetiredLongtermQueryEntry(t, label, withoutEntriesAddedSinceTheRecording(t, label, text, merged))
-	wantText := withoutTheRetiredLongtermQueryEntry(t, label, withoutTheRetiredClearanceGuard(t, label, strings.ReplaceAll(doc.Blobs[want.Blob], "$W", root)))
+	text = withoutTheRetiredSyncTrigger(t, label, withoutTheRetiredLongtermQueryEntry(t, label, withoutEntriesAddedSinceTheRecording(t, label, text, merged)))
+	wantText := withoutTheRetiredSyncTrigger(t, label, withoutTheRetiredLongtermQueryEntry(t, label, withoutTheRetiredClearanceGuard(t, label, strings.ReplaceAll(doc.Blobs[want.Blob], "$W", root))))
 	if strings.HasSuffix(path, ".bak") {
 		// A backup holds the file as it was before the step, which may still hold the guard.
 		text = withoutTheRetiredClearanceGuard(t, label, text)
@@ -322,6 +322,24 @@ var addedProjectionMatchers = []string{settings.ProjectionEngramReadMatcher, set
 func withoutTheRetiredLongtermQueryEntry(t *testing.T, label, text string) string {
 	t.Helper()
 	text, _ = withoutOwnedEntriesOfMatcher(t, label, text, retiredLongtermQueryMatcher)
+	return text
+}
+
+// THE RETIRED SYNC TRIGGER (remove-longterm-mem-16) took the SessionEnd entry out of what a merge writes: the
+// recording holds it, as the entry the program wrote then, and the program no longer writes it, takes it out of
+// an install that has it, and an uninstall still finds it. This file says so in code and leaves the recorded data as
+// it was: withoutTheRetiredSyncTrigger takes the entry out of a recorded text and out of what the program wrote (where
+// it is there only in a file or a backup the program left as it found it), and the two are compared without it.
+
+// retiredSyncCommand is what the command of that entry runs, after the path of the binary. It is no more than the
+// words of the verb and its first flag, which no other entry of the recording holds.
+const retiredSyncCommand = " sync-trigger --event session-end"
+
+// withoutTheRetiredSyncTrigger is text, a settings.json, without the entries of its SessionEnd list that run the
+// retired sync trigger, and without the list when that leaves it empty, as a merge or an uninstall leaves it.
+func withoutTheRetiredSyncTrigger(t *testing.T, label, text string) string {
+	t.Helper()
+	text, _ = withoutTheEventEntries(t, label, "SessionEnd", retiredSyncCommand, text)
 	return text
 }
 
@@ -596,6 +614,9 @@ func TestSettingsJSONIsWhatTheProgramWroteBeforeH27(t *testing.T) {
 			if reason, ok := casesChangedByTheRetiredClearanceGuard[c.Name]; ok {
 				t.Skip("recorded: " + reason + "; the retired clearance guard is pruned now (TestInstallPrunesTheRetiredClearanceGuardOfAnOlderInstall)")
 			}
+			if reason, ok := casesChangedByTheRetiredSyncTrigger[c.Name]; ok {
+				t.Skip("recorded: " + reason + "; the sync trigger is gone now (TestInstall_TakesTheSessionEndSyncOfAnOlderInstall_LeavesForeign)")
+			}
 			if rootDefeatsBackupProtection(os.Geteuid(), c) {
 				t.Skip("root writes through a read-only backup, so the refusal the case records cannot happen")
 			}
@@ -679,6 +700,17 @@ var casesChangedByTheRetiredClearanceGuard = map[string]string{
 	"only-shaper-guard.merge":                                      "a file that held nothing but the guard was completed around it",
 	"only-shaper-guard.uninstall-first":                            "a file that held nothing but the guard was completed around it",
 	"deny-rule-only-uninstall-empties-permissions.uninstall-first": "a file that held nothing but the guard's rule kept it through an uninstall and a merge",
+}
+
+// casesChangedByTheRetiredSyncTrigger names the recorded cases whose result rests on the SessionEnd entry of
+// the sync trigger, which a merge no longer writes: withoutTheRetiredSyncTrigger cannot take it out of them
+// because what the merge did to the file around it (replace a SessionEnd value that was not a list with the
+// list that held the entry; start from a file that holds nothing else) is the entry.
+var casesChangedByTheRetiredSyncTrigger = map[string]string{
+	"event-is-a-string.merge":           "a merge replaced a SessionEnd value that was not a list with the list that held the sync entry",
+	"event-is-a-string.uninstall-first": "a merge replaced a SessionEnd value that was not a list with the list that held the sync entry",
+	"only-sync-trigger.merge":           "a file that held nothing but the sync entry was completed around it",
+	"only-sync-trigger.uninstall-first": "a file that held nothing but the sync entry was completed around it",
 }
 
 // The files are the ones that were recorded, all of them read: the cases and steps add up, and none
@@ -1054,7 +1086,7 @@ func TestBackupAfterFollowsTheModeOfTheFileItKept(t *testing.T) {
 // of their commands: a root that held an identity token would be read as part of every entry.
 func TestTheGoldenRootCarriesNoIdentityToken(t *testing.T) {
 	for _, token := range []string{
-		settings.MinimalismIdentity, settings.DesignIdentity, settings.SyncTriggerIdentity,
+		settings.MinimalismIdentity, settings.DesignIdentity, retiredSyncTriggerIdentity,
 		settings.ReviewReceiptIdentity, retiredClearanceGuardIdentity,
 		settings.ProjectionIdentity, settings.ApproveGuardIdentity,
 		"skill-discovery-safety", "review-projection-contract",

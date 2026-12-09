@@ -186,8 +186,10 @@ func TestMigrateToPluginLeavesThePluginAndWhatItDoesNotCarry(t *testing.T) {
 	if strings.Contains(settings, brand.LegacyEngineBinaryName) || strings.Contains(settings, "propagate") {
 		t.Errorf("an old hook is left:\n%s", settings)
 	}
-	if !strings.Contains(settings, i.path("bin/"+brand.EngineBinaryName)+" sync-trigger") {
-		t.Errorf("the longterm-mem sync is gone:\n%s", settings)
+	// The plugin carries every hook and the install holds no SessionEnd sync (remove-longterm-mem-16), so no
+	// hook of ours is left in settings.json.
+	if strings.Contains(settings, "sync-trigger") || strings.Contains(settings, "SessionEnd") {
+		t.Errorf("a SessionEnd sync entry is left:\n%s", settings)
 	}
 	if !strings.Contains(settings, `"outputStyle": "trysm:trysm"`) {
 		t.Errorf("the style of the plugin is not selected:\n%s", settings)

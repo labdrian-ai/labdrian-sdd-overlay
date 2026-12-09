@@ -37,7 +37,7 @@ func TestRenderReportWritesOneLinePerCheckInTheWordsOfTheStatusVerb(t *testing.T
 	report := status.Report{Checks: []status.Check{
 		{Label: "binary: /b", Level: status.OK},
 		{Label: "registry: /r", Level: status.OK, Note: "scoped block present"},
-		{Label: "hook: SessionEnd (sync-trigger)", Level: status.Warn, Note: "no entry"},
+		{Label: `hook: PreToolUse matcher="Bash" (review-receipt)`, Level: status.Warn, Note: "no entry"},
 		{Label: "contract: /c", Level: status.Fail, Note: "not found"},
 		{Label: "hook: UserPromptSubmit (propagate)", Level: status.Fail},
 	}}
@@ -45,7 +45,7 @@ func TestRenderReportWritesOneLinePerCheckInTheWordsOfTheStatusVerb(t *testing.T
 	renderReport(&out, report)
 	want := "[OK  ] binary: /b\n" +
 		"[OK  ] registry: /r — scoped block present\n" +
-		"[WARN] hook: SessionEnd (sync-trigger) — no entry\n" +
+		"[WARN] hook: PreToolUse matcher=\"Bash\" (review-receipt) — no entry\n" +
 		"[FAIL] contract: /c — not found\n" +
 		"[FAIL] hook: UserPromptSubmit (propagate)\n"
 	if out.String() != want {
@@ -81,7 +81,6 @@ func TestStatusCoreWritesTheWholeReportOfTheServiceAndAnswersItsOutcome(t *testi
 	for _, label := range []string{
 		"hook: UserPromptSubmit (propagate)",
 		`hook: PreToolUse matcher="Agent" (gate-task)`,
-		"hook: SessionEnd (sync-trigger)",
 		`hook: PreToolUse matcher="Bash" (review-receipt)`,
 		"hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence)",
 		"guard: skills approve (PreToolUse Bash + file tools)",

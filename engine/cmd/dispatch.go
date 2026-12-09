@@ -50,8 +50,6 @@ func run(p process, d deps, args []string) {
 		runRegistry(p, d, rest)
 	case "installed-targets":
 		runInstalledTargets(p, rest)
-	case "sync-trigger":
-		runSyncTrigger(p, d, rest)
 	case "review-receipt":
 		runReviewReceipt(p, d, rest)
 	case "roles":

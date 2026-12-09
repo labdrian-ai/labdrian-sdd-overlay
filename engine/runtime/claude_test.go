@@ -174,17 +174,17 @@ func TestClaudeStatusRequiresFullLifecycleState(t *testing.T) {
 
 // TestClaudeStatusPartialMessageNamesRemediationCommands asserts the partial
 // message names the exact upgrade step (post-#291): a machine missing any
-// owned family — including the SessionEnd sync-trigger family — must be told
-// to run 'trysm uninstall-hooks' then 'trysm install-hooks', not just
+// owned family — including the PreToolUse/Bash review-receipt family — must be
+// told to run 'trysm uninstall-hooks' then 'trysm install-hooks', not just
 // "not fully owned/installed".
 func TestClaudeStatusPartialMessageNamesRemediationCommands(t *testing.T) {
 	root := t.TempDir()
 	adapter := newClaudeAdapter(root)
 
 	// Fresh root: no settings.json at all is CapabilityUnsupported, not
-	// CapabilityPartial, so seed a two-family (no SessionEnd) fixture
-	// directly — the same "pre-upgrade machine" shape the SessionEnd
-	// requirement's status scenario covers.
+	// CapabilityPartial, so seed an install without the review-receipt family
+	// directly — the "pre-upgrade machine" shape: a family added by a later
+	// version is missing.
 	settingsPath := filepath.Join(root, "settings.json")
 	hookCommand := filepath.Join(root, "bin", "trysm")
 	if err := os.MkdirAll(filepath.Dir(settingsPath), 0o755); err != nil {
@@ -195,7 +195,7 @@ func TestClaudeStatusPartialMessageNamesRemediationCommands(t *testing.T) {
 	}
 
 	seeded := parseClaudeSettingsFile(t, settingsPath)
-	seeded, _ = dropEntriesWithIdentity(seeded, "SessionEnd", hookCommand, settings.SyncTriggerIdentity)
+	seeded, _ = dropEntriesWithIdentity(seeded, "PreToolUse", hookCommand, settings.ReviewReceiptIdentity)
 	data, err := json.Marshal(seeded)
 	if err != nil {
 		t.Fatalf("marshal seeded settings: %v", err)
@@ -206,7 +206,7 @@ func TestClaudeStatusPartialMessageNamesRemediationCommands(t *testing.T) {
 
 	status := adapter.Status()
 	if status.Status != core.CapabilityPartial {
-		t.Fatalf("status should be partial when the SessionEnd family is missing, got %#v", status)
+		t.Fatalf("status should be partial when the review-receipt family is missing, got %#v", status)
 	}
 	if !strings.Contains(status.Message, "trysm uninstall-hooks") || !strings.Contains(status.Message, "trysm install-hooks") {
 		t.Errorf("partial message must name both remediation commands; got %q", status.Message)

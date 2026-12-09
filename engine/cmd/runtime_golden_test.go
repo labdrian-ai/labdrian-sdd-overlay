@@ -135,7 +135,10 @@ func runtimeGoldenCases() []registryGoldenCase {
 				w.runtime(label, "status", "--target", "claude")
 			}
 			w.runtime("the complete install", "status", "--target", "claude")
-			variant("no SessionEnd entry", func(r map[string]any) { delete(r["hooks"].(map[string]any), "SessionEnd") })
+			variant("the SessionEnd entry of the sync trigger an older install wrote: it is no family, so the install is still supported", func(r map[string]any) {
+				r["hooks"].(map[string]any)["SessionEnd"] = []any{map[string]any{"hooks": []any{map[string]any{
+					"type": "command", "command": w.path(worldBinary) + ` sync-trigger --event session-end --cwd "${CLAUDE_PROJECT_DIR:-$PWD}" || true`}}}}
+			})
 			variant("no review-receipt entry", func(r map[string]any) { dropHooks(r, "PreToolUse", "review-receipt") })
 			variant("hooks disabled", func(r map[string]any) { r["disableAllHooks"] = true })
 			variant("no projection entries", func(r map[string]any) {
