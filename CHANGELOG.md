@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- The skill `procedure-learning` (procedural-memory U5, U6), shipped in the plugin and deployed by `apply`: run before playbook's `audit-learning`, it proposes a rule line or a gotcha for a failure recovered the same way in two works, and a skill for a procedure found only in "Left open by the review" sections of two works, with both IDs and their quotes; the owner decides, and it keeps no record of its own and never writes `Learned:`. A memory search tool, when loaded, gives hints that a work must confirm; the plugin does not depend on memorycard, and a test pins it.
+
 ### Changed
 
 - The command is `trysm`, the script `bin/trysm` (trysm-launch U4a). For one version `labdrian` keeps working as an alias, both the link an earlier `install-alias` made and the path `bin/labdrian-overlay`, and `LABDRIAN_*` variables are still read.
