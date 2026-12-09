@@ -4,6 +4,8 @@
 - **Decided by:** the owner, to "does M13 build metrics now, or only leave the contract for Phases 10
   and 11? I recommend the hand-off: a short ADR and no code": "si deacuerdo".
 - **Ledger:** `odd/tasks/consolidation-phase9.md`, task C23, unit M13 (Engram #4133).
+- **Amended:** procedural-memory U4 retired `skills candidates`, so the procedural candidates rows
+  below have no source any more.
 
 ## Context
 

@@ -1,6 +1,8 @@
 # ADR: skill candidates have a typed lifecycle, a read port and a list command, and the detector is a loaded skill (C23, M10)
 
-- **Status:** Accepted, 2026-10-20.
+- **Status:** Accepted, 2026-10-20. Retired: the detector skill and its contract by procedural-memory
+  U3, and the lifecycle, the read port, the memorycard adapter and `skills candidates` by
+  procedural-memory U4 (procedural-memory-4); the text below is history.
 - **Decided by:** the owner, four questions asked one at a time on 2026-10-20 (all four: option A, the hexagonal one).
 - **Ledger:** `odd/tasks/consolidation-phase9.md`, task C23, unit M10 (gaps G8 and G9, Engram #4133).
 
