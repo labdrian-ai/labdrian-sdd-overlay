@@ -206,7 +206,7 @@ func roleChainDuties() []roleChainDuty {
 			"`trysm review record --feature F --base B --head H`", "Exit 2",
 			"`paths`", "the reviewer's contract breaks", "`references/review-record.md`",
 			"`resume_reason: review not run: <reason>`", "retry once with another `model`",
-			"`odd/review-results/<feature>/<head12>-<n>.json`", "`review-diff`", "`review-result`", "`verifier-report`",
+			"`edd/review-results/<feature>/<head12>-<n>.json`", "`review-diff`", "`review-result`", "`verifier-report`",
 			"recomputes `diff_sha256`", "only on equality",
 			"introduced, activated or worsened", "reproduced", "(`unknown`: on `base` first)", "`verifier`", "within 3 calls",
 			"`reviewer → builder` (rework)", "WARNING: fix before delivery", "SUGGESTION: carry", "`reviewer → verifier`",
