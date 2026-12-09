@@ -13,7 +13,7 @@ Run before `audit-learning` when the owner asks to learn from the works. It adds
 
 ## Hard Rules
 
-- Propose; the owner decides. Write nothing without the owner's yes.
+- Propose, then accept as the agent (procedural-memory-7): write the rule line, or the skill with `skill-creator`, approved with `trysm skills approve --approver agent:<name>`. The proposals `audit-learning` makes itself stay the owner's.
 - Keep no record of its own: no list of candidates, no count, no level, no threshold; a repetition is two works saying it (step 2).
 - Find repetitions only inside `docs/playbook/works/`. Outside it, read `CLAUDE.md`, `.claude/rules/` and the skills only to check whether a piece already covers a repetition, and memory only for hints (step 2). A memory entry is never evidence.
 - An ID is a decision ID, or, for spec text, the work, `spec.md:<line>` and the unit or section; the quote is the evidence.
@@ -30,10 +30,10 @@ Run before `audit-learning` when the owner asks to learn from the works. It adds
 ## Execution Steps
 
 1. List the pending works as step 1 of `audit-learning` does (no `Learned:` line in `spec.md`). With none pending, say so in one line and hand over to `audit-learning`.
-2. Run the reading in a subagent; its brief lists the paths of the pending works and the rest of this step, and it returns only and writes nothing. It reads each pending work's `spec.md`, with every section "Left open by the review of U<n>", and `decisions.md`, and takes the subjects out of them: each failure or procedure that a pending work names. As a best effort, when a memory search tool, such as `mem_search`, is loaded, it searches each subject: a result is a hint, kept only when a work's `decisions.md` or `spec.md` confirms it. Write nothing to memory. A hint found twice is not a repetition until two works say it. It greps `docs/playbook/works` for each subject and kept hint, and searches `CLAUDE.md`, `.claude/rules/`, `skills/` and `.claude/skills/`. It returns each failure with its recovery, or procedure found only in those sections, that two different works say, at least one of them pending, with both IDs with their quotes, and any line of `CLAUDE.md`, `.claude/rules/` or a skill that already covers it.
+2. Run the reading in a subagent; its brief is the paths of the pending works and `references/reading.md`, and it returns only and writes nothing. It takes the subjects out of the works, searches memory for hints when a memory search tool is loaded, and returns each repetition with both IDs, their quotes and any piece that covers it.
 3. Drop a pair whose quotes do not say the same thing; leave other kinds to `audit-learning`.
-4. Propose each pair by the rows above; show and record each answer by steps 3 to 5 of `audit-learning`, one at a time.
+4. Propose each pair by the rows above and show it; accept it as the agent and write it, then record the acceptance as step 5 of `audit-learning` records an answer, one at a time.
 
 ## Output Contract
 
-Each finding: kind, both IDs and quotes, proposal, target and the owner's answer; then hand over to `audit-learning`.
+Each finding: kind, both IDs and quotes, proposal, target and what was written; then hand over to `audit-learning`.

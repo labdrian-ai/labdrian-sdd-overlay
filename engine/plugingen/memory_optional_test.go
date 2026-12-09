@@ -177,11 +177,15 @@ func TestThePluginDoesNotDependOnMemorycard(t *testing.T) {
 			}
 		}
 	}
-	skill, err := os.ReadFile(filepath.Join(root, "skills", "procedure-learning", "SKILL.md"))
-	if err != nil {
-		t.Fatal(err)
+	var skill []string
+	for _, rel := range []string{"SKILL.md", "references/reading.md"} {
+		data, err := os.ReadFile(filepath.Join(root, "skills", "procedure-learning", filepath.FromSlash(rel)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		skill = append(skill, string(data))
 	}
-	text := strings.Join(strings.Fields(string(skill)), " ")
+	text := strings.Join(strings.Fields(strings.Join(skill, "\n")), " ")
 	if namesMemorycard(text) {
 		t.Error("procedure-learning names memorycard")
 	}
