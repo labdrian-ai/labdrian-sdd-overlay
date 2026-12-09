@@ -136,8 +136,8 @@ func TestSkillRegistryRefreshNotInTUIMenu(t *testing.T) {
 // deploy action it undoes), and skills last. The three Memoria rows that once
 // followed skills went with their component (remove-longterm-mem).
 //
-// The sequence is compared as Command+Args, not Command alone: "skills status"
-// shares its Command with the entries folded into it.
+// The sequence is compared as Command+Args, so that a row of the menu that takes
+// a positional subcommand ("skills status") is told from another of its command.
 func TestActionMenuShapeAndOrder(t *testing.T) {
 	actions := Actions()
 	if len(actions) != 9 {
