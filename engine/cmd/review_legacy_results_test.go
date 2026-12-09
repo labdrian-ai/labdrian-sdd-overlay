@@ -158,6 +158,31 @@ func TestRecordOfAFeatureWithLegacyResultsOnlyLandsInEddWithTheNextNumber(t *tes
 	}
 }
 
+// A record that cannot be stored in a feature that has results only in the legacy folder names the file it tried to
+// write, which is in edd: the legacy folder holds the earlier records, and a refusal that named it would send a person to
+// a file that is not in question.
+func TestRecordThatFailsToStoreInAFeatureWithLegacyResultsOnlyNamesTheEddFile(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root writes where a mode forbids it")
+	}
+	w := newCheckedWorld(t)
+	_, first := w.recordClean()
+	w.storeIn("own-rdd", "odd")
+	// An edd that cannot be written into: the store lists both folders, finds nothing to refuse, and fails to make
+	// edd/review-results.
+	if err := os.Mkdir(filepath.Join(w.root, "edd"), 0o555); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	b := w.bind()
+
+	_, stderr, exits := w.run(reply(t, b, nil), "record", "--feature", "own-rdd", "--base", w.base, "--head", w.head, "--rows", "default")
+
+	second := w.head[:12] + "-2.json"
+	if equalInts(exits, []int{0}) || !strings.Contains(stderr, "store edd/review-results/own-rdd/"+second) || strings.Contains(stderr, "odd/review-results/own-rdd/") {
+		t.Errorf("exits = %v, stderr = %q; want a failure that names edd/review-results/own-rdd/%s and nothing under odd (the legacy record is %s)", exits, stderr, second, first)
+	}
+}
+
 // A name that both folders hold is read when the two files are the same bytes, and the head it binds is refused when
 // they differ, until a person removes one: the file of one folder never overrides a different one of the other.
 func TestCheckReadsACopyInBothFoldersAndRefusesTwoFilesThatDiffer(t *testing.T) {

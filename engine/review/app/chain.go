@@ -60,7 +60,7 @@ func (s Service) CheckChain(dir, feature, base, head string) (Chained, error) {
 	}
 	names, err := s.results.Names(repo.Root, feature)
 	if err != nil {
-		return Chained{}, fmt.Errorf("list %s/%s: %w", review.ResultsDir, feature, err)
+		return Chained{}, fmt.Errorf("list %s: %w", review.FeatureFolders(feature), err)
 	}
 	refused := func(err error) error { return fmt.Errorf("the chain from %s to %s: %w", baseName, headName, err) }
 	chain, passed, point := Chained{Base: baseName, Head: headName}, map[string]bool{}, headName

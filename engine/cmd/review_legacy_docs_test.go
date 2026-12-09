@@ -22,6 +22,8 @@ func TestTheDocsSayTheLegacyReadsOfTheReviewResults(t *testing.T) {
 
 	for _, tc := range []struct{ where, text, want string }{
 		{"engine usage (record)", engineUsage, "The engine still reads the legacy odd/review-results/ and writes nothing there: the records of a feature are the union of the names of both folders (so <n> counts both), and a name in both folders is read only when the two files hold the same bytes."},
+		{"engine usage (record, a name taken meanwhile)", engineUsage, "A name the legacy folder takes while a record is being written (an installation from before the rename does not know edd) fails the verb, naming both files, and the head stays refused until a person removes one."},
+		{"docs/reference.md (record, a name taken meanwhile)", reference, "A name the legacy folder takes while a record is being written (an installation from before the rename does not know edd) fails the verb, naming both files, and the head stays refused until a person removes one."},
 		{"engine usage (verify)", engineUsage, "edd/review-results/<feature>/<head12>-<n>.verifier.json (also for the verdict of a result of the legacy folder)"},
 		{"engine usage (check)", engineUsage, "(and the legacy odd/review-results/<feature>/, whose names are read with it; a name in both folders is read only when the two files hold the same bytes, and refuses the head otherwise)"},
 		{"engine usage (sweep T3)", engineUsage, "the records under edd/review-results/ and the legacy odd/review-results/."},

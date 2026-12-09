@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "e6aea63d8cc9273a27d1513410bd985a7b259e35",
+    "head": "3775e307b201cee66b66a58ac9ad2f5d1833347a",
+    "diff_sha256": "d0e1ae7274ac61676385cb32ce9c96d30ea27fc0e82a5b637309c2274bf57e2d",
+    "paths": [
+      "engine/review/fsstore/union.go",
+      "engine/review/fsstore/union_internal_test.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "e6aea63d8cc9273a27d1513410bd985a7b259e35",
+      "head": "3775e307b201cee66b66a58ac9ad2f5d1833347a",
+      "diff_sha256": "d0e1ae7274ac61676385cb32ce9c96d30ea27fc0e82a5b637309c2274bf57e2d"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/review/fsstore/union.go",
+        "engine/review/fsstore/union_internal_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/fsstore/union_internal_test.go:111-143",
+        "severity": "SUGGESTION",
+        "claim": "The new ErrNotFlushed test only works on linux, but the file is tagged !windows. On darwin, Store.create is createByPath (portable.go, bypath.go:49-72), which never calls syncDir. So the 'nothing taken' subtest gets nil where it wants app.ErrNotFlushed and fails. The 'a name taken meanwhile' subtest passes there whether or not the fix is in place. CI and releases are linux-only (publish-release.sh:44 builds linux-amd64 and linux-arm64), so only a local go test on darwin is hit. On linux both new tests would fail if the fix were reverted.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/fsstore/union_internal_test.go:1",
+          "engine/review/fsstore/union_internal_test.go:130",
+          "engine/review/fsstore/portable.go:1-12",
+          "engine/review/fsstore/bypath.go:49-72",
+          "engine/review/fsstore/held_linux.go:116-121"
+        ]
+      }
+    ],
+    "evidence": [
+      "REVIEW.diff read in full (143 lines)",
+      "union.go Create/checkLegacyDidNotTake at head: after the link, every error of the second look wraps its cause and names the stored edd path; ErrNotFlushed now gets the second look, ErrConflict wins over it, and with no conflict created (ErrNotFlushed) is returned; same-bytes copy still returns nil (then created); other edd.Create errors return at once as before",
+      "The legacy Names/Read errors wrapped by the second look cannot carry app.ErrExists or app.ErrNotFlushed, so callers cannot mistake them for a retryable name clash or a successful store",
+      "app/service.go:196-218 store and app/verify.go:106-115 treat nil and ErrNotFlushed as stored, ErrExists as a retry or ErrAlreadyVerified, and any other error as a failure not retried",
+      "held_linux.go:96-123: on linux pointLinked fires before the flush, so the new ErrNotFlushed test's race hook runs before the syncDir failure",
+      "openHeld uses O_NOFOLLOW, so the symlinked legacy directory gives ErrNotADirectory; with the fix reverted the bare error lacks 'was stored' and the test fails",
+      "Revert check of the ErrNotFlushed test on linux: the old code returned ErrNotFlushed before the second look, so the 'taken' subtest would fail",
+      "Risk line 1,4: the change adds no exec, net, secrets or permission changes; the new paths are only joined into error text"
+    ]
+  }
+}

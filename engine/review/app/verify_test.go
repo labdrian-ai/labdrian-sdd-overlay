@@ -351,6 +351,9 @@ func TestVerifyHoldsTheLockOfTheFeatureFromTheRoundCheckToTheStore(t *testing.T)
 		if !errors.Is(err, boom) || !reflect.DeepEqual(steps(store), []string{"Lock"}) {
 			t.Errorf("Verify() error = %v after %q, want one that wraps %v and nothing asked after the lock", err, steps(store), boom)
 		}
+		if want := "lock edd/review-results/own-rdd and odd/review-results/own-rdd: "; err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("Verify() error = %v, want it to say %q", err, want)
+		}
 	})
 }
 

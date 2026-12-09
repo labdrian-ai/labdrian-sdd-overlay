@@ -66,7 +66,7 @@ func (s Service) Check(dir, feature, head string) (Checked, error) {
 	}
 	names, err := s.results.Names(repo.Root, feature)
 	if err != nil {
-		return Checked{}, fmt.Errorf("list %s/%s: %w", review.ResultsDir, feature, err)
+		return Checked{}, fmt.Errorf("list %s: %w", review.FeatureFolders(feature), err)
 	}
 	facts, _, err := s.commitFacts(repo, feature, names, headName)
 	if err != nil {

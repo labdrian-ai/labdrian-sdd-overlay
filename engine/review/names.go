@@ -209,6 +209,12 @@ func LegacyResultPath(feature, name string) string {
 	return path.Join(LegacyResultsDir, feature, name)
 }
 
+// FeatureFolders names the results folders of a feature, both: the engine writes the first and still reads the second
+// (edd-rename-2), so an error about listing or locking them names both, since either can be the one that failed.
+func FeatureFolders(feature string) string {
+	return path.Join(ResultsDir, feature) + " and " + path.Join(LegacyResultsDir, feature)
+}
+
 // maxNumberDigits bounds a launch number that NextNumber counts, so that a name a person or another tool
 // put in the directory cannot make the next number overflow: nine digits is a billion launches of one head.
 const maxNumberDigits = 9

@@ -198,7 +198,7 @@ func (s Service) store(root, feature string, c review.Candidate, nameOf func(rev
 	for attempt := 1; attempt <= maxNumberAttempts; attempt++ {
 		names, err := s.results.Names(root, feature)
 		if err != nil {
-			return 0, "", fmt.Errorf("list %s/%s: %w", review.ResultsDir, feature, err)
+			return 0, "", fmt.Errorf("list %s: %w", review.FeatureFolders(feature), err)
 		}
 		number := review.NextNumber(names, c)
 		name := nameOf(c, number)

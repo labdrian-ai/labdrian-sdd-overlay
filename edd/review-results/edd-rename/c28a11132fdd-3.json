@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4da09196e4dd4b66aee3c459e2c148e97a389f53",
+    "head": "c28a11132fddecf1fbf72239b8c9d99c63f43db4",
+    "diff_sha256": "ccdfd93279b09257d67abfd1a309dcaafc78d8ac70ba45d0c1bd157e8a4986a2",
+    "paths": [
+      "CHANGELOG.md",
+      "docs/reference.md",
+      "engine/cmd/profile_golden_test.go",
+      "engine/cmd/review_legacy_docs_test.go",
+      "engine/cmd/review_legacy_results_test.go",
+      "engine/cmd/testdata/hook-golden/pretooluse-gates-every-profile-by-its-memory-ceiling.golden",
+      "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-through-its-stages.golden",
+      "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-with-its-dependencies-present.golden",
+      "engine/cmd/testdata/profile-golden/workflow-edd-with-everything-present.golden",
+      "engine/cmd/testdata/profile-golden/workflow-edd-with-nothing-present.golden",
+      "engine/cmd/usage.go",
+      "engine/cmd/workflow_drift_test.go",
+      "engine/cmd/workflow_v1_golden_test.go",
+      "engine/review/app/chain.go",
+      "engine/review/app/check.go",
+      "engine/review/app/check_test.go",
+      "engine/review/app/lenses.go",
+      "engine/review/app/lenses_test.go",
+      "engine/review/app/recordrole.go",
+      "engine/review/app/service.go",
+      "engine/review/app/unreviewed.go",
+      "engine/review/app/verify.go",
+      "engine/review/app/verify_test.go",
+      "engine/review/fsstore/union.go",
+      "engine/review/fsstore/union_internal_test.go",
+      "engine/review/fsstore/union_test.go",
+      "engine/review/names.go",
+      "engine/review/names_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4da09196e4dd4b66aee3c459e2c148e97a389f53",
+      "head": "c28a11132fddecf1fbf72239b8c9d99c63f43db4",
+      "diff_sha256": "ccdfd93279b09257d67abfd1a309dcaafc78d8ac70ba45d0c1bd157e8a4986a2"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "docs/reference.md",
+        "engine/cmd/profile_golden_test.go",
+        "engine/cmd/review_legacy_docs_test.go",
+        "engine/cmd/review_legacy_results_test.go",
+        "engine/cmd/testdata/hook-golden/pretooluse-gates-every-profile-by-its-memory-ceiling.golden",
+        "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-through-its-stages.golden",
+        "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-with-its-dependencies-present.golden",
+        "engine/cmd/testdata/profile-golden/workflow-edd-with-everything-present.golden",
+        "engine/cmd/testdata/profile-golden/workflow-edd-with-nothing-present.golden",
+        "engine/cmd/usage.go",
+        "engine/cmd/workflow_drift_test.go",
+        "engine/cmd/workflow_v1_golden_test.go",
+        "engine/review/app/chain.go",
+        "engine/review/app/check.go",
+        "engine/review/app/check_test.go",
+        "engine/review/app/lenses.go",
+        "engine/review/app/lenses_test.go",
+        "engine/review/app/recordrole.go",
+        "engine/review/app/service.go",
+        "engine/review/app/unreviewed.go",
+        "engine/review/app/verify.go",
+        "engine/review/app/verify_test.go",
+        "engine/review/fsstore/union.go",
+        "engine/review/fsstore/union_internal_test.go",
+        "engine/review/fsstore/union_test.go",
+        "engine/review/names.go",
+        "engine/review/names_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/fsstore/union.go:130-133",
+        "severity": "SUGGESTION",
+        "claim": "Union.Create returns edd.Create's error before the second look at the legacy folder. When the link succeeded but the directory flush failed (app.ErrNotFlushed), the file is published and the check is skipped. Record and Verify treat ErrNotFlushed as stored, so a name an older installation took meanwhile is not reported on that path. The documented 'fails the verb, naming both files' does not hold there. The outcome is the same silent state as before this commit, so it is not a regression. It needs a failing directory flush and the race together.",
+        "evidence_class": "inferential",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "engine/review/fsstore/union.go:130-133",
+          "engine/review/fsstore/held_linux.go:116-121",
+          "engine/review/app/service.go:207-208",
+          "engine/review/app/verify.go:109-110"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read all of REVIEW.diff (1123 lines).",
+      "Read fsstore/union.go, fsstore.go, held_linux.go, bypath.go and portable.go at the head.",
+      "Union.Create: the second look runs only after a successful link. A legacy file with other bytes gives ErrConflict naming both files, and the edd file is left in place. Equal bytes gives nil.",
+      "Union.Path and holds: compared the old Lstat-based decision with the new walk-based one against Read's own errors. They agree, except for the intended dangling-link case.",
+      "Error-text change: grepped the worktree for 'list edd/', 'list odd/' and 'lock edd/'. The only pins are the three tests updated in this commit, and no code parses the text.",
+      "Docs: review_legacy_docs_test.go flattens white space. The new sentence matches usage.go and docs/reference.md.",
+      "Profile goldens: edd is a built-in profile and odd is its legacyAlias. The v1 log tests exclude edd via profilesWithVersion1Logs.",
+      "Not run: no Go test, build or vet could be run (Read, Grep and Glob only)."
+    ]
+  }
+}

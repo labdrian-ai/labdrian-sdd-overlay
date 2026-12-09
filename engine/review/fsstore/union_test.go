@@ -89,6 +89,37 @@ func TestUnionPathIsTheFolderThatHoldsTheName(t *testing.T) {
 	}
 }
 
+// A link where the legacy directory of the feature should be is what Read refuses (ErrNotADirectory) whatever it
+// points to, a missing target included, so Path names the legacy folder for it: the path of the file whose error the
+// caller is about to show. Looking at the name through the link would say "not there" for a dangling one.
+func TestUnionPathNamesTheLegacyFolderWhoseFeatureDirectoryIsALink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a link needs a privilege there")
+	}
+	for name, target := range map[string]string{"dangling": "nowhere", "to a directory": "elsewhere"} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.MkdirAll(filepath.Join(root, "odd", "review-results", "elsewhere"), 0o755); err != nil {
+				t.Fatalf("setup: %v", err)
+			}
+			if err := os.Symlink(target, oddFeatureDir(root, "linked")); err != nil {
+				t.Fatalf("setup: %v", err)
+			}
+			store := fsstore.New()
+
+			_, readErr := store.Read(root, "linked", "111111111111-1.json")
+			got := store.Path(root, "linked", "111111111111-1.json")
+
+			if !errors.Is(readErr, fsstore.ErrNotADirectory) || !strings.Contains(readErr.Error(), filepath.Join("odd", "review-results", "linked")) {
+				t.Fatalf("Read = %v; want ErrNotADirectory naming the legacy folder", readErr)
+			}
+			if want := "odd/review-results/linked/111111111111-1.json"; got != want {
+				t.Errorf("Path = %q, want %q: Read refused the link in the legacy folder", got, want)
+			}
+		})
+	}
+}
+
 // A legacy file that is not a regular file is refused with its own path, the one of the legacy folder.
 func TestUnionErrorsNameThePathOfTheFileThatWasRead(t *testing.T) {
 	root := t.TempDir()

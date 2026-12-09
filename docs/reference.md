@@ -318,7 +318,9 @@ overlay review <verb>
         and no input leads outside edd/review-results/ (a symbolic link on the way is refused). The engine still
         reads the legacy odd/review-results/ and writes nothing there: the records of a feature are the union of
         the names of both folders (so <n> counts both), and a name in both folders is read only when the two files
-        hold the same bytes. stdout is the
+        hold the same bytes. A name the legacy folder takes while a record is being written (an
+        installation from before the rename does not know edd) fails the verb, naming both files, and the
+        head stays refused until a person removes one. stdout is the
         RoleHandoff skeleton for `roles append --stdin` (payload_kind review-report, payload_sha256 of the
         stored file, evidence review-diff and review-result); stderr says where the result is stored. The
         parent of the chain fills project_id, goal_id, chain_id, seq, prev_sha256, to_role and
