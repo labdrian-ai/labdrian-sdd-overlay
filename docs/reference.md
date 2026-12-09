@@ -95,7 +95,7 @@ overlay migrate-to-plugin
     and output style) and the engine under its former name once no settings.json names it. A file is
     removed only when a commit of main, local or of origin, holds it byte for byte at the same path (of what is
     checked out, where there is no main), so an edited file, and one reached through a link, stays and is named. What the plugin does not carry stays: its
-    other skills and agents, the owner rules, longterm-mem and the data. settings.json as it was and every
+    other skills and agents, the owner rules and the data. settings.json as it was and every
     removed file are copied under ~/.trysm/backups/plugin-migration/; a run that removes no file and leaves
     settings.json as it was keeps no backup, as running it again does.
     Other Claude Code homes are not touched: run it again with CLAUDE_CONFIG_DIR set for each. To go back,
@@ -775,7 +775,8 @@ engine installed-targets list --state-dir <dir>
 engine installed-targets assess --state-dir <dir> [--purge] [--unregister-failed]
 engine installed-targets retire --state-dir <dir> --binary <path> [--purge]
     Engine verbs (Phase 9, B3): there is no `overlay installed-targets` wrapper, so run them on the installed engine binary,
-    ~/.claude/bin/trysm. They are what `overlay longterm-mem install` and `uninstall` ask. longterm-mem is one
+    ~/.claude/bin/trysm. They were what `overlay longterm-mem install` and `uninstall` asked, and no command of the
+    overlay calls them now (the verb is gone, remove-longterm-mem-1). longterm-mem is one
     binary, deployed once at `<state dir>/bin/longterm-mem` and shared by every runtime it is registered with, and the overlay
     keeps a record of the runtimes it registered it with: the file `<dir>/longterm-mem/installed-targets`, one name a line. It
     is the only thing that says whether a runtime still depends on the binary, and the binary goes when it is empty and not

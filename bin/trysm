@@ -34,7 +34,6 @@ _modules=(
   backups
   discovery_tools
   usage
-  longterm_mem
   skill_registry
   engine_verbs
   tool_runners
@@ -110,7 +109,6 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     deterministic-checks) cmd_deterministic_checks "$@" ;;
     archive-reconcile) cmd_archive_reconcile "$@" ;;
     gadu-generate)   cmd_gadu_generate "$@" ;;
-    longterm-mem)    cmd_longterm_mem "$@" ;;
     --help|-h)       usage; exit 0 ;;
     "")              usage >&2; exit 1 ;;
     *)               die "Unknown command: $COMMAND" ;;

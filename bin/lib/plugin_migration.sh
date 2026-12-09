@@ -167,7 +167,7 @@ cmd_migrate_to_plugin() {
   echo ""
   echo "migrate-to-plugin complete."
   echo "  backup: $kept_backup"
-  echo "  kept  : the skills and agents the plugin does not carry, the owner rules, longterm-mem and the data"
+  echo "  kept  : the skills and agents the plugin does not carry, the owner rules and the data"
   echo "  note  : only $home was migrated; for another Claude Code home, run it with CLAUDE_CONFIG_DIR set"
   echo "Restart Claude Code to load the plugin."
 }

@@ -59,7 +59,7 @@ The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) addition
 
 ## Tracked files (overlay.manifest)
 
-`overlay.manifest` lists every tracked file, one per row: 123 rows today, 47 `managed` and 76 `custom`. They cover skills, the shared contracts, the agents of Claude Code (`agent` route, 4 rows: the four roles), the `longterm-mem` MCP entry (`mcp` route) and engine source files. Read the file itself for the current list; the engine's `manifest routes` verb (see the [CLI reference](reference.md)) decides the route of each row.
+`overlay.manifest` lists every tracked file, one per row: 117 rows today, 45 `managed` and 72 `custom`. They cover skills, the shared contracts, the agents of Claude Code (`agent` route, 4 rows: the four roles) and engine source files. Read the file itself for the current list; the engine's `manifest routes` verb (see the [CLI reference](reference.md)) decides the route of each row.
 
 **managed**: tracked on both `upstream` and `main`. Gets merged when upstream updates.
 **custom**: only on `main`. Never on upstream. Added as a customization with no vendor counterpart.
@@ -75,7 +75,7 @@ The `agent` route (see [Tracked files](#tracked-files-overlaymanifest)) addition
 
 **The directories under your home changed name too.** The data directory is `~/.trysm` (it was `~/.labdrian-overlay`) and the directory under the state home is `$XDG_STATE_HOME/trysm`, default `~/.local/state/trysm` (it was `labdrian` there). The first command after the update moves each of them, once, and says so on stderr; asking for the usage moves nothing. For one version the old path stays as a link to the new directory, so what has it written, such as the longterm-mem MCP entry, keeps working. The engine does the move (`engine migrate-home`, which every engine subcommand, hooks included, also does before it runs), and the script asks it to before any command of its own. When a directory exists under both names, neither is touched and a warning says so; when a move fails, the script stops without running the command, and a hook says so and runs. Run `trysm longterm-mem install` to write the new path into the MCP entry.
 
-`bin/trysm` is an entry point and the code is in the modules of `bin/lib/`, one concern each (`targets.sh`, `manifest_routes.sh`, `deploy_state.sh`, `apply.sh`, `longterm_mem.sh`, `doctor.sh`, ...). The entry point finds its own real location (a symlink, such as the one `install-alias` makes, or another directory changes nothing), sources the modules in the order of its `_modules` list, which is an order of dependency, and dispatches the command. The script is the entry point and `bin/lib/` together: copy or package them together, and a clone that is missing a module stops with an error that names it. They ship as git ships the rest of the clone, so `self-update` and `apply` bring them.
+`bin/trysm` is an entry point and the code is in the modules of `bin/lib/`, one concern each (`targets.sh`, `manifest_routes.sh`, `deploy_state.sh`, `apply.sh`, `doctor.sh`, ...). The entry point finds its own real location (a symlink, such as the one `install-alias` makes, or another directory changes nothing), sources the modules in the order of its `_modules` list, which is an order of dependency, and dispatches the command. The script is the entry point and `bin/lib/` together: copy or package them together, and a clone that is missing a module stops with an error that names it. They ship as git ships the rest of the clone, so `self-update` and `apply` bring them.
 
 ### Launch
 
