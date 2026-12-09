@@ -84,21 +84,33 @@ type definition struct {
 	optionalChecks []string
 }
 
-// catalog is every built-in profile, by name.
+// edd is the profile of Evidence-Driven Development, the flow of this repository (edd-rename-4).
+var edd = WorkflowProfile{
+	Name:           "edd",
+	Stages:         chain("authorize", "explore", "resolve-uncertainty", "classify", "track-if-substantial", "implement-task-by-task", "close"),
+	Roles:          []string{"human", "coordinator", "explorer", "implementer", "verifier"},
+	Checks:         []string{"TDD only when configured", "applicable functional checks", "coordinator spot-check"},
+	MemoryPolicy:   "durable task ledger and Engram mirror for substantial work; store evidence as well as status; may read project evidence from Engram, long-term memory, and procedural skills",
+	ReviewPolicy:   "inherit user-owned RDD switch; candidate consent remains separate",
+	DeliveryPolicy: "one work unit per task; Conventional Commit only within authorization and repo policy; push/PR/merge remain separate decisions",
+	// The policy names all three stores directly, so the ceiling is the whole project; a request
+	// for a single feature narrows from it to scope goal.
+	MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills}},
+	ReliesOnGentleReview: true,
+}
+
+// legacyAlias is profile under the name it had before it was renamed: the same content, so a workflow log that
+// recorded the old name resolves to what it recorded and reports no drift.
+func legacyAlias(profile WorkflowProfile, name string) WorkflowProfile {
+	alias := clone(profile)
+	alias.Name = name
+	return alias
+}
+
+// catalog is every built-in profile, by name. odd is the legacy alias of edd (edd-rename-4).
 var catalog = index(
-	definition{profile: WorkflowProfile{
-		Name:           "odd",
-		Stages:         chain("authorize", "explore", "resolve-uncertainty", "classify", "track-if-substantial", "implement-task-by-task", "close"),
-		Roles:          []string{"human", "coordinator", "explorer", "implementer", "verifier"},
-		Checks:         []string{"TDD only when configured", "applicable functional checks", "coordinator spot-check"},
-		MemoryPolicy:   "durable task ledger and Engram mirror for substantial work; store evidence as well as status; may read project evidence from Engram, long-term memory, and procedural skills",
-		ReviewPolicy:   "inherit user-owned RDD switch; candidate consent remains separate",
-		DeliveryPolicy: "one work unit per task; Conventional Commit only within authorization and repo policy; push/PR/merge remain separate decisions",
-		// The policy names all three stores directly, so the ceiling is the whole project; a request
-		// for a single feature narrows from it to scope goal.
-		MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills}},
-		ReliesOnGentleReview: true,
-	}},
+	definition{profile: edd},
+	definition{profile: legacyAlias(edd, "odd")},
 	definition{profile: WorkflowProfile{
 		Name:           "sdd",
 		Stages:         chain("dispatcher-selected-planning-phases", "tasks", "apply", "verify", "archive"),
