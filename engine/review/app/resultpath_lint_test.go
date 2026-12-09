@@ -6,9 +6,12 @@ package app_test
 // use case names a file it writes, which Create puts in edd.
 //
 // Two checks hold it. The first counts the calls, file by file, so a new call of review.ResultPath fails there. The
-// second reads the syntax: a refusal of Create because the name is taken (a branch on ErrExists) may be one of the
-// legacy folder, so it must not name its file with review.ResultPath, neither by a call nor by a variable assigned from
-// one, as verify.go once did with verdictPath.
+// second reads the syntax: a refusal of Create because the name is taken may be one of the legacy folder, so it must not
+// name its file with review.ResultPath, neither by a call nor by a variable that holds one (assigned or declared from a
+// call, or from such a variable, at any number of hops), as verify.go once did with verdictPath. A refusal is the body
+// of a case or an if whose condition holds errors.Is(x, ErrExists) (ErrExists bare or qualified, alone or inside a
+// larger condition), and, for an if on !errors.Is(x, ErrExists), its else and the statements after it in its block.
+// Names are matched by identifier, not by scope: a variable that shadows a tainted name is tainted too.
 
 import (
 	"go/ast"
@@ -16,6 +19,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -59,27 +63,48 @@ func TestARefusalOfATakenNameDoesNotNameItsFileWithResultPath(t *testing.T) {
 	}
 }
 
-// TestTheRefusalCheckSeesAReusedVariable proves the second check on the shape verify.go once had.
-func TestTheRefusalCheckSeesAReusedVariable(t *testing.T) {
+// TestTheRefusalCheckSeesEachShape proves the second check line by line: each line marked "want" must be found and no
+// other.
+func TestTheRefusalCheckSeesEachShape(t *testing.T) {
 	const src = `package app
 func f() error {
 	p := review.ResultPath(feature, name)
+	var q = review.ResultPath(feature, name)
+	r := q
 	switch err := create(); {
 	case errors.Is(err, ErrExists):
-		return fmt.Errorf("%w: %s", ErrAlreadyVerified, p)
+		return fmt.Errorf("%w: %s", ErrAlreadyVerified, p) // want
+	case err != nil:
+		return fmt.Errorf("store %s: %w", p, err)
 	}
 	if errors.Is(err, ErrExists) {
-		return fmt.Errorf("taken %s", review.ResultPath(feature, name))
+		return fmt.Errorf("taken %s", review.ResultPath(feature, name)) // want
 	}
-	return nil
+	if err != nil && errors.Is(err, app.ErrExists) {
+		return fmt.Errorf("taken %s", q) // want
+	}
+	if !errors.Is(err, ErrExists) {
+		return fmt.Errorf("store %s: %w", p, err)
+	}
+	return fmt.Errorf("taken %s", r) // want
 }`
-	f, err := parser.ParseFile(token.NewFileSet(), "src.go", src, 0)
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "src.go", src, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := f.Decls[0].(*ast.FuncDecl).Body
-	if got := len(resultPathInExistsBranches(body)); got != 2 {
-		t.Fatalf("found %d uses of review.ResultPath in ErrExists branches, want 2", got)
+	var want []int
+	for i, line := range strings.Split(src, "\n") {
+		if strings.HasSuffix(line, "// want") {
+			want = append(want, i+1)
+		}
+	}
+	var got []int
+	for _, pos := range resultPathInExistsBranches(f.Decls[0].(*ast.FuncDecl).Body) {
+		got = append(got, fset.Position(pos).Line)
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("found uses of review.ResultPath in ErrExists branches on lines %v, want %v", got, want)
 	}
 }
 
@@ -100,58 +125,130 @@ func sources(t *testing.T) []string {
 }
 
 // resultPathInExistsBranches is the position of each call of review.ResultPath, and of each use of a variable of body
-// assigned from one, inside a case clause or an if whose condition is errors.Is(..., ErrExists).
+// that holds one, inside a refusal of a taken name (see the comment at the top of the file), in source order.
 func resultPathInExistsBranches(body *ast.BlockStmt) []token.Pos {
-	tainted := map[string]bool{}
-	ast.Inspect(body, func(n ast.Node) bool {
-		assign, ok := n.(*ast.AssignStmt)
-		if !ok {
-			return true
+	tainted := taintedNames(body)
+	seen := map[token.Pos]bool{}
+	var found []token.Pos
+	mark := func(nodes ...ast.Node) {
+		for _, node := range nodes {
+			if node == nil {
+				continue
+			}
+			ast.Inspect(node, func(n ast.Node) bool {
+				switch x := n.(type) {
+				case *ast.SelectorExpr:
+					ast.Inspect(x.X, func(m ast.Node) bool { return markUse(m, tainted, seen, &found) })
+					return false // the selected name, as in v.field, is not the variable
+				default:
+					return markUse(n, tainted, seen, &found)
+				}
+			})
 		}
-		for i, rhs := range assign.Rhs {
-			if isResultPathCall(rhs) && i < len(assign.Lhs) {
-				if id, ok := assign.Lhs[i].(*ast.Ident); ok {
-					tainted[id.Name] = true
+	}
+	var walkList func(stmts []ast.Stmt)
+	walkList = func(stmts []ast.Stmt) {
+		for i, stmt := range stmts {
+			if ifs, ok := stmt.(*ast.IfStmt); ok {
+				positive, negated := existsTests(ifs.Cond)
+				if positive {
+					mark(ifs.Body)
+				}
+				if negated {
+					if ifs.Else != nil {
+						mark(ifs.Else)
+					}
+					for _, rest := range stmts[i+1:] {
+						mark(rest)
+					}
 				}
 			}
-		}
-		return true
-	})
-	var found []token.Pos
-	inspectBranch := func(stmts []ast.Stmt) {
-		for _, stmt := range stmts {
-			ast.Inspect(stmt, func(n ast.Node) bool {
-				switch x := n.(type) {
-				case *ast.CallExpr:
-					if isResultPathCall(x) {
-						found = append(found, x.Pos())
-					}
-				case *ast.Ident:
-					if tainted[x.Name] {
-						found = append(found, x.Pos())
+			if cc, ok := stmt.(*ast.CaseClause); ok {
+				for _, cond := range cc.List {
+					if positive, _ := existsTests(cond); positive {
+						for _, s := range cc.Body {
+							mark(s)
+						}
+						break
 					}
 				}
-				return true
-			})
+			}
 		}
 	}
 	ast.Inspect(body, func(n ast.Node) bool {
 		switch x := n.(type) {
+		case *ast.BlockStmt:
+			walkList(x.List)
 		case *ast.CaseClause:
-			for _, cond := range x.List {
-				if isExistsTest(cond) {
-					inspectBranch(x.Body)
-					break
-				}
-			}
-		case *ast.IfStmt:
-			if isExistsTest(x.Cond) {
-				inspectBranch(x.Body.List)
-			}
+			walkList([]ast.Stmt{x})
+			walkList(x.Body)
+		case *ast.CommClause:
+			walkList(x.Body)
 		}
 		return true
 	})
+	slices.Sort(found)
 	return found
+}
+
+// markUse records n when it is a call of review.ResultPath or a tainted name, once per position.
+func markUse(n ast.Node, tainted map[string]bool, seen map[token.Pos]bool, found *[]token.Pos) bool {
+	var pos token.Pos
+	switch x := n.(type) {
+	case *ast.CallExpr:
+		if isResultPathCall(x) {
+			pos = x.Pos()
+		}
+	case *ast.Ident:
+		if tainted[x.Name] {
+			pos = x.Pos()
+		}
+	}
+	if pos.IsValid() && !seen[pos] {
+		seen[pos] = true
+		*found = append(*found, pos)
+	}
+	return true
+}
+
+// taintedNames is the names of body that hold a review.ResultPath, assigned or declared from a call or from another
+// such name, to a fixed point.
+func taintedNames(body *ast.BlockStmt) map[string]bool {
+	tainted := map[string]bool{}
+	holds := func(e ast.Expr) bool {
+		if isResultPathCall(e) {
+			return true
+		}
+		id, ok := e.(*ast.Ident)
+		return ok && tainted[id.Name]
+	}
+	for changed := true; changed; {
+		changed = false
+		taint := func(lhs ast.Expr, rhs ast.Expr) {
+			if id, ok := lhs.(*ast.Ident); ok && id.Name != "_" && !tainted[id.Name] && holds(rhs) {
+				tainted[id.Name] = true
+				changed = true
+			}
+		}
+		ast.Inspect(body, func(n ast.Node) bool {
+			switch x := n.(type) {
+			case *ast.AssignStmt:
+				for i, rhs := range x.Rhs {
+					if i < len(x.Lhs) && len(x.Lhs) == len(x.Rhs) {
+						taint(x.Lhs[i], rhs)
+					}
+				}
+			case *ast.ValueSpec:
+				for i, value := range x.Values {
+					if i < len(x.Names) && len(x.Names) == len(x.Values) {
+						taint(x.Names[i], value)
+					}
+				}
+			}
+			return true
+		})
+	}
+	return tainted
 }
 
 func isResultPathCall(e ast.Expr) bool {
@@ -167,7 +264,23 @@ func isResultPathCall(e ast.Expr) bool {
 	return ok && pkg.Name == "review" && sel.Sel.Name == "ResultPath"
 }
 
-// isExistsTest is errors.Is(x, ErrExists).
+// existsTests says whether cond holds errors.Is(x, ErrExists) as it is (positive) and under a ! (negated).
+func existsTests(cond ast.Expr) (positive, negated bool) {
+	ast.Inspect(cond, func(n ast.Node) bool {
+		if u, ok := n.(*ast.UnaryExpr); ok && u.Op == token.NOT && isExistsTest(ast.Unparen(u.X)) {
+			negated = true
+			return false
+		}
+		if e, ok := n.(ast.Expr); ok && isExistsTest(e) {
+			positive = true
+			return false
+		}
+		return true
+	})
+	return positive, negated
+}
+
+// isExistsTest is errors.Is(x, ErrExists), the target bare or qualified (pkg.ErrExists).
 func isExistsTest(e ast.Expr) bool {
 	call, ok := e.(*ast.CallExpr)
 	if !ok || len(call.Args) != 2 {
@@ -181,6 +294,11 @@ func isExistsTest(e ast.Expr) bool {
 	if !ok || pkg.Name != "errors" || sel.Sel.Name != "Is" {
 		return false
 	}
-	target, ok := call.Args[1].(*ast.Ident)
-	return ok && target.Name == "ErrExists"
+	switch target := call.Args[1].(type) {
+	case *ast.Ident:
+		return target.Name == "ErrExists"
+	case *ast.SelectorExpr:
+		return target.Sel.Name == "ErrExists"
+	}
+	return false
 }
