@@ -178,7 +178,7 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "    under one of them or in a feature folder (capture --change <name> or --feature <name>)")
 	fmt.Fprintln(w, "  engine review bind --base <rev> --head <rev> [--cwd <repo>]")
 	fmt.Fprintln(w, "    binds the candidate of a review to git and prints it as one JSON object: base and head as full object names, diff_sha256 (the sha256 of the canonical")
-	fmt.Fprintln(w, "    diff of base..head, the bytes 'review record' and the delivery check recompute: odd/review-results/README.md names the git command, its flags and its")
+	fmt.Fprintln(w, "    diff of base..head, the bytes 'review record' and the delivery check recompute: edd/review-results/README.md names the git command, its flags and its")
 	fmt.Fprintln(w, "    environment), paths (the changed paths, in git's order), worktree, worktree_created, diff_bytes, diff_limit_bytes and over_limit. It makes the detached worktree")
 	fmt.Fprintln(w, "    of head at <repo-parent>/<repo-name>-worktrees/review-<head12> (of the main checkout, never inside the repository; git's hooks do not run) and reuses one already")
 	fmt.Fprintf(w, "    at head; a worktree at another commit, or a path that is not a worktree of this repository, is refused. A diff over %d bytes is bound all the same:\n", review.DiffLimitBytes)

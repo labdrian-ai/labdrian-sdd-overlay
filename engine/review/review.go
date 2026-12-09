@@ -7,7 +7,7 @@
 // A Candidate is two commits and the diff between them. It names the commits by their full object names,
 // the diff by the SHA-256 and the size of its bytes, and the changed paths one by one. Which bytes those
 // are is the contract of the Git port of review/app, whose adapter is review/gitexec; the README of
-// odd/review-results states it in full, so that a later command, or any other program, recomputes the
+// edd/review-results states it in full, so that a later command, or any other program, recomputes the
 // same digest for the same pair of commits. The candidate is computed from git by the command and never
 // taken from a reply, so a reply that echoes anything else is refused (reviewresult.ErrCandidateMismatch).
 //

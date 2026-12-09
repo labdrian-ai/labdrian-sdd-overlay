@@ -291,7 +291,7 @@ overlay review <verb>
     verb that starts a reviewer, on Claude Code with no tool; no other verb launches an agent or dispatches work: a reviewer's or a
     verifier's reply is a file somebody else produced. What is stored
     where, and the exact git command whose output `diff_sha256` is the digest of, are in
-    odd/review-results/README.md.
+    edd/review-results/README.md.
     bind   --base <rev> --head <rev> [--cwd <repo>]
         Resolve both revisions to full commit names and print one JSON object: base, head, diff_sha256 (the
         sha256 of the canonical diff of base and head: git diff-tree under fixed flags and a fixed environment,

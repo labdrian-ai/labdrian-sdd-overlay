@@ -16,7 +16,7 @@ import (
 // must be the same text, so that a flag changed in one and not in the other, which changes every digest, cannot
 // pass.
 func TestTheReadmeOfTheReviewResultsStatesTheCommandsAndTheEnvironmentTheDigestIsMadeFrom(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join(overlaytest.RepoRoot(t), "odd", "review-results", "README.md"))
+	data, err := os.ReadFile(filepath.Join(overlaytest.RepoRoot(t), "edd", "review-results", "README.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestTheReadmeOfTheReviewResultsStatesTheCommandsAndTheEnvironmentTheDigestI
 		{"the variables of git that are removed", "without any variable whose name begins with `GIT_`"},
 	} {
 		if !strings.Contains(readme, tc.want) {
-			t.Errorf("odd/review-results/README.md does not state %s: want it to contain\n%s", tc.name, tc.want)
+			t.Errorf("edd/review-results/README.md does not state %s: want it to contain\n%s", tc.name, tc.want)
 		}
 	}
 }

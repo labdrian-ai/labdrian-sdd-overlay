@@ -3,7 +3,7 @@ package skills
 // Checks of the role-chain skill and of the review results convention of Phase 9 (per-role design v3,
 // section 6, PR 2), read from the repository the way role_agents_artifact_test.go reads the role
 // agents: the skill that carries the duties of the parent of the role chain (section 3 of the
-// design), the manifest row that deploys it, and odd/review-results/README.md, which says where the
+// design), the manifest row that deploys it, and edd/review-results/README.md, which says where the
 // parent stores what the reviewer returns and what binds it to a record of the chain. The registry
 // entry of the skill, and its order of the chain against the roles package, are checked in
 // role_chain_registry_test.go.
@@ -343,9 +343,9 @@ func TestRoleChainSkillIsDeployedByTheSkillRoutesToClaude(t *testing.T) {
 // still an alias); it says too what a result is not, so that a trysm review is never taken for
 // the review authority of gentle-ai, whose receipts are in a directory of their own.
 func TestReviewResultsConventionSaysWhereAResultIsStoredAndWhatBindsItToARecord(t *testing.T) {
-	readme := readRepoFile(t, skillsRepoRoot(t), "odd/review-results/README.md")
+	readme := readRepoFile(t, skillsRepoRoot(t), "edd/review-results/README.md")
 	for _, fragment := range []string{
-		"`odd/review-results/<feature>/<head12>-<n>.json`", "`odd/tasks/<feature>.md`", "first 12 hex characters",
+		"`edd/review-results/<feature>/<head12>-<n>.json`", "`odd/tasks/<feature>.md`", "first 12 hex characters",
 		"`candidate`", "`inspection`", "`findings`", "`evidence`", "`agents/reviewer.md`", "`<head12>-<n>.verifier.json`",
 		"`review-report`", "`payload_sha256`", "`review-diff`", "`review-result`", "`verifier-report`", "`<base>..<head>`",
 		"`labdrian review bind`", "`labdrian review record`", "`labdrian review verify`", "the sha256 of the canonical diff", "trusts the record only on equality",
@@ -354,10 +354,10 @@ func TestReviewResultsConventionSaysWhereAResultIsStoredAndWhatBindsItToARecord(
 		"Exit 0 stored, 2 reply refused",
 		"`labdrian roles append` holds a completed `review-report` record to the files", "the message names the evidence kind and its ref",
 		"`labdrian review check`", "at least one result binds it and every one is clear", "A check that did not run never passes",
-		"check evidence", "never review authority", "`odd/review-receipts/`", "`interrupted`",
+		"check evidence", "never review authority", "`edd/review-receipts/`", "`interrupted`",
 	} {
 		if !strings.Contains(readme, fragment) {
-			t.Errorf("odd/review-results/README.md must carry %q", fragment)
+			t.Errorf("edd/review-results/README.md must carry %q", fragment)
 		}
 	}
 }

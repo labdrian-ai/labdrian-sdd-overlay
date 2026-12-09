@@ -32,7 +32,7 @@ func TestNoFileNamesTheRetiredClassificationLoop(t *testing.T) {
 				return filepath.SkipDir // hidden directories: git's own and the tools' local state
 			}
 			switch slash {
-			case "odd", "docs", "openspec/changes/archive":
+			case "odd", "edd", "docs", "openspec/changes/archive":
 				return filepath.SkipDir
 			}
 			return nil
