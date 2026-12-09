@@ -1,11 +1,21 @@
 {
-  "name": "trysm",
-  "displayName": "trysm",
+  "author": {
+    "name": "labdrian-ai"
+  },
+  "dependencies": [
+    "playbook@playbook"
+  ],
   "description": "A harness for solo software development with Claude Code: role agents, review gates, skills and the hooks that enforce the rules.",
-  "author": { "name": "labdrian-ai" },
+  "displayName": "trysm",
   "homepage": "https://github.com/labdrian-ai/trysm",
-  "repository": "https://github.com/labdrian-ai/trysm",
+  "keywords": [
+    "harness",
+    "code-review",
+    "agents",
+    "skills"
+  ],
   "license": "MIT",
-  "keywords": ["harness", "code-review", "agents", "skills"],
-  "dependencies": ["playbook@playbook"]
+  "name": "trysm",
+  "repository": "https://github.com/labdrian-ai/trysm",
+  "version": "4.3.0"
 }
