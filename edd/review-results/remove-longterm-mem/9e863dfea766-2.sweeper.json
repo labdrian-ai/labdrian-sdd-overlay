@@ -1,0 +1,55 @@
+{
+  "kind": "sweeper",
+  "base": "95e1ee7ca7352188bcb297091d653738275b78e6",
+  "head": "9e863dfea766bdd1998e8e5c4efe6ba138122525",
+  "diff_sha256": "7637cfdf11499983dea892f543e732d57111e43f087076a0a7ef430cf12e28c9",
+  "sweep": "9e863dfea766-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/cmd/testdata/hook-golden/pretooluse-gates-the-engram-reads-and-longterm-mem-get.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the golden was renamed to pretooluse-gates-the-engram-reads.golden in this commit (git diff --name-status shows R095). A git grep of the old file name over the head, outside edd/ and odd/, finds nothing: the test that reads the golden names it by its new name."
+    },
+    {
+      "candidate": "T1 name: --state-dir",
+      "disposition": "live",
+      "evidence": "A flag that remains: `flagStateDir = \"--state-dir\"` in engine/cmd/installed_targets.go:32, the case \"--state-dir\" of engine/cmd/runtime.go:213, and the handing of it by bin/lib/locations.sh:25. The commit removed one mention of it from a longterm-mem usage line, not the flag."
+    },
+    {
+      "candidate": "T1 name: TestPreToolUseChecksTheProjectOfALongtermMemQuery",
+      "disposition": "live",
+      "evidence": "Not a leftover: the test checked the project of a longterm-mem query, a tool the gate no longer reads, and is replaced by TestPreToolUseTreatsALongtermMemQueryAsNoMemoryRead. A git grep -w of the old name over the head, outside edd/ and odd/, finds nothing."
+    },
+    {
+      "candidate": "T1 name: TestTheADRSampleIsTheScopeGoalBlock",
+      "disposition": "live",
+      "evidence": "Not a leftover: the test was renamed to TestTheADRSampleIsTheScopeGoalBlockLessWhatWasRetired (engine/projection/instructions_test.go:60, and the comment of line 37 names that new name). The only matches of the old name at the head are the prefix of the new one; no file names the old test."
+    },
+    {
+      "candidate": "T1 name: TestTheInstructionsUnderScopeGoalAreTheADRBlockExactly",
+      "disposition": "live",
+      "evidence": "Not a leftover: the test pinned the instructions of the plan block with its goal line for the longterm-mem query; the instructions say nothing of the goal now, and TestTheInstructionsSayNothingOfLongtermMem pins that. A git grep -w of the old name over the head, outside edd/ and odd/, finds nothing."
+    },
+    {
+      "candidate": "T1 name: goalAdvice",
+      "disposition": "live",
+      "evidence": "Not a leftover: the function advised on the goal of a longterm-mem query, which is retired; engine/projection/gate.go has no caller of it and a git grep -w of the name over the head, outside edd/ and odd/, finds nothing."
+    },
+    {
+      "candidate": "T1 name: longtermGoalGate",
+      "disposition": "live",
+      "evidence": "Not a leftover: the goal gate of the longterm-mem query is retired with that tool; a git grep -w of the name over the head, outside edd/ and odd/, finds nothing."
+    },
+    {
+      "candidate": "T1 name: longtermProjectGate",
+      "disposition": "live",
+      "evidence": "Not a leftover in code: the project gate of the longterm-mem query is retired with that tool. The head names it only in docs/architecture/adr-c23-m4-memory-gate.md:88, docs/architecture/adr-c23-m5-goal-filter.md:27 and openspec/decisions/standalone-platform-roadmap.md:37, which are history that remove-longterm-mem-9 leaves as it is."
+    },
+    {
+      "candidate": "T1 name: projectSourcesLine",
+      "disposition": "live",
+      "evidence": "A different definition: engine/projection/availability_test.go:20 declares projectSourcesLine as the line \"- Read memory only from: engram, procedural-skills. ...\" and four tests of that file use it (lines 52, 75, 124, 159). The commit changed its text, not its use."
+    }
+  ]
+}
