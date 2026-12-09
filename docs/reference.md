@@ -108,13 +108,20 @@ overlay retire-longterm-mem [--dry-run]
     ~/.trysm/vaults.json as a tar.gz under ~/.trysm/archive/longterm-mem/vaults/ and leaves the vault where it is (a link
     inside a vault is stored as a link, never followed; a vault whose directory is missing is said, not a failure; an
     archive that is there already is read back against the sha256 of ~/.trysm/archive/longterm-mem/MANIFEST.json and
-    never written over); it moves vaults.json, ~/.trysm/longterm-mem/ (the install state, the record of the runtimes it
-    was installed for) and ~/.trysm/longterm-mem-registration.json under ~/.trysm/archive/longterm-mem/state/, and
-    refuses to write over a file that is there; it removes the longterm-mem entry of ~/.claude.json only when it is
-    exactly the one this product registered (type stdio, args mcp, command the binary under ~/.trysm or under the directory it was called before the rename;
-    any other entry of that name stays, with its reason, and a mcpServers that is not an object is said and left as it is) and removes the SessionEnd hook command that runs sync-trigger
-    from settings.json, each file copied first under ~/.trysm/archive/longterm-mem/backups/; and it removes the binary
-    ~/.trysm/bin/longterm-mem. Nothing is deleted but the binary, which is a build product: the only way back is the
+    never written over, and one the manifest has no entry for, which a run that stopped between the archive and the
+    manifest leaves, is not read as the archive: the verb sets an archive the manifest has no entry for aside as
+    <name>.unrecorded-<n> and archives the vault again); it moves vaults.json, ~/.trysm/longterm-mem/ (the install
+    state, the record of the runtimes it was installed for), ~/.trysm/longterm-mem-registration.json and the lock file
+    ~/.trysm/.installed-targets.flock under ~/.trysm/archive/longterm-mem/state/, and refuses to write over a file that is
+    there; it removes the longterm-mem entry of ~/.claude.json only when it is exactly the one this product registered
+    (type stdio, args mcp, command the binary under ~/.trysm or under the directory it was called before the rename;
+    any other entry of that name stays, with its reason, and a mcpServers that is not an object is said and left as it
+    is), the entry being the one in the ~/.claude.json of the home directory, where longterm-mem registered it, whatever
+    CLAUDE_CONFIG_DIR says; a key written twice in ~/.claude.json stops the run, and a ~/.claude.json that changed while
+    it ran is not written over. It removes the SessionEnd hook command that runs sync-trigger from settings.json (a hook
+    item that is not an object stays), each file copied first under ~/.trysm/archive/longterm-mem/backups/; and it
+    removes the binary ~/.trysm/bin/longterm-mem, and the one of the former directory, but it keeps the binary that an
+    entry which stays still runs. Nothing is deleted but the binary, which is a build product: the only way back is the
     archive. --dry-run says each step it would take and changes nothing. A second run finds nothing to do and says so.
     Close Claude Code first: it rewrites ~/.claude.json while it runs. No other command runs it.
 

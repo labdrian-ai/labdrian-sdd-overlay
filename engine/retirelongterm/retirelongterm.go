@@ -95,6 +95,8 @@ type runner struct {
 	p      Paths
 	dryRun bool
 	r      Report
+	// keep are the binaries an MCP entry that stays still runs.
+	keep []string
 }
 
 // Run is the migration. With dryRun it changes nothing and reports what it would do.
@@ -110,7 +112,11 @@ func Run(p Paths, dryRun bool) (Report, error) {
 		}
 	}
 	if run.r.NothingToDo() {
-		run.say("nothing to do: longterm-mem is not on this installation")
+		if run.r.MCPEntryKept != "" {
+			run.say("nothing was changed: the entry that stays is said above")
+		} else {
+			run.say("nothing to do: longterm-mem is not on this installation")
+		}
 	}
 	return run.r, nil
 }
@@ -210,7 +216,7 @@ func (run *runner) archiveVault(project, path string) error {
 	if err != nil {
 		return fmt.Errorf("retirelongterm: vault of %s: %w", project, err)
 	}
-	if rel, err := filepath.Rel(root, run.archiveDir()); err == nil && !strings.HasPrefix(rel, "..") {
+	if rel, err := filepath.Rel(root, resolveExisting(run.archiveDir())); err == nil && !strings.HasPrefix(rel, "..") {
 		return fmt.Errorf("retirelongterm: the vault of %s (%s) holds the archive directory %s, so it cannot be archived into itself", project, path, run.archiveDir())
 	}
 
@@ -228,7 +234,16 @@ func (run *runner) archiveVault(project, path string) error {
 		return nil
 	}
 	if _, err := os.Lstat(final); err == nil {
-		return fmt.Errorf("retirelongterm: %w: %s is there and the manifest has no entry for it; it is left as it is", ErrArchiveMismatch, final)
+		// A file of the name of this archive that the manifest does not record is what a run that stopped between the link
+		// of the archive and the write of the manifest leaves. Nothing says what it holds, so it is kept under another
+		// name, never read as the archive and never written over, and the vault is archived again.
+		aside := asideName(final)
+		run.did("set aside %s, which the manifest has no entry for, as %s", "set aside %s, which the manifest has no entry for, as %s", final, aside)
+		if !run.dryRun {
+			if err := os.Rename(final, aside); err != nil {
+				return fmt.Errorf("retirelongterm: set aside %s: %w", final, err)
+			}
+		}
 	}
 
 	run.did("archived the vault of %s: %s -> %s (the vault itself stays where it is)", "archive the vault of %s: %s -> %s (the vault itself stays where it is)", project, path, final)
@@ -245,6 +260,31 @@ func (run *runner) archiveVault(project, path string) error {
 	}
 	current.upsert(manifestVault{Project: project, Path: path, Archive: filepath.Join("vaults", name), Bytes: size, SHA256: sum})
 	return run.writeManifest(current)
+}
+
+// asideName is the first name of the form <file>.unrecorded-<n> that nothing has.
+func asideName(file string) string {
+	for n := 1; ; n++ {
+		name := fmt.Sprintf("%s.unrecorded-%d", file, n)
+		if _, err := os.Lstat(name); errors.Is(err, fs.ErrNotExist) {
+			return name
+		}
+	}
+}
+
+// resolveExisting is path with the links of the part of it that exists followed: the directory the archive will be
+// made in is not there yet on a first run, and a link on the way to it still decides where it lands.
+func resolveExisting(path string) string {
+	rest := ""
+	for current := path; ; current = filepath.Dir(current) {
+		if real, err := filepath.EvalSymlinks(current); err == nil {
+			return filepath.Join(real, rest)
+		}
+		if parent := filepath.Dir(current); parent == current {
+			return path
+		}
+		rest = filepath.Join(filepath.Base(current), rest)
+	}
 }
 
 func archiveName(project, path string) string {
@@ -362,13 +402,18 @@ func (c *countingWriter) Write(p []byte) (int, error) {
 
 // verifyArchive holds an archive that exists to what the manifest recorded for it.
 func verifyArchive(path string, recorded manifestVault) error {
-	data, err := os.ReadFile(path)
+	f, err := os.Open(path)
 	if err != nil {
 		return fmt.Errorf("retirelongterm: %w: the manifest records %s and it cannot be read: %v", ErrArchiveMismatch, path, err)
 	}
-	sum := sha256.Sum256(data)
-	if int64(len(data)) != recorded.Bytes || hex.EncodeToString(sum[:]) != recorded.SHA256 {
-		return fmt.Errorf("retirelongterm: %w: %s holds %d bytes and the manifest says %d with sha256 %s; it is left as it is", ErrArchiveMismatch, path, len(data), recorded.Bytes, recorded.SHA256)
+	defer func() { _ = f.Close() }()
+	hash := sha256.New()
+	size, err := io.Copy(hash, f)
+	if err != nil {
+		return fmt.Errorf("retirelongterm: %w: the manifest records %s and it cannot be read: %v", ErrArchiveMismatch, path, err)
+	}
+	if sum := hex.EncodeToString(hash.Sum(nil)); size != recorded.Bytes || sum != recorded.SHA256 {
+		return fmt.Errorf("retirelongterm: %w: %s holds %d bytes and the manifest says %d with sha256 %s; it is left as it is", ErrArchiveMismatch, path, size, recorded.Bytes, recorded.SHA256)
 	}
 	return nil
 }
@@ -454,6 +499,10 @@ func (run *runner) moveState() error {
 
 // --- the MCP entry ---
 
+// beforeClaudeJSONWrite runs between the last read of ~/.claude.json and its replacement. It does nothing; a
+// test sets it to be the other writer that the guard below is for.
+var beforeClaudeJSONWrite = func() {}
+
 func (run *runner) removeMCPEntry() error {
 	path := filepath.Join(run.p.Home, ".claude.json")
 	raw, err := os.ReadFile(path)
@@ -483,21 +532,48 @@ func (run *runner) removeMCPEntry() error {
 	if reason := run.notOurs(entry); reason != "" {
 		run.r.MCPEntryKept = reason
 		run.say("the %s entry of %s stays: %s", mcpServerName, path, reason)
+		run.keepTheBinaryItNames(entry)
 		return nil
+	}
+	// The splice is made before anything is said or written, so that a dry run takes the decision a real run takes.
+	edited, err := removeMember(raw, "mcpServers", mcpServerName)
+	if err != nil {
+		return fmt.Errorf("retirelongterm: %s: %w", path, err)
 	}
 	run.did("removed the %s entry of %s", "remove the %s entry of %s", mcpServerName, path)
 	run.r.MCPEntryRemoved = true
 	if run.dryRun {
 		return nil
 	}
-	edited, err := removeMember(raw, "mcpServers", mcpServerName)
-	if err != nil {
-		return fmt.Errorf("retirelongterm: %s: %w", path, err)
-	}
 	if err := run.backUp(path, raw, "claude.json"); err != nil {
 		return err
 	}
-	return writeKeepingMode(path, edited)
+	// Claude Code rewrites this file while it runs. A change made since the read above is not written over: the
+	// file is read again, and a run that finds it different stops, with the binary the entry names still there.
+	beforeClaudeJSONWrite()
+	if again, err := os.ReadFile(path); err != nil || !bytes.Equal(again, raw) {
+		return fmt.Errorf("retirelongterm: %s changed while this run was editing it, and was not written over; close Claude Code and run it again", path)
+	}
+	if err := writeKeepingMode(path, edited); err != nil {
+		return err
+	}
+	run.say("Claude Code rewrites %s while it runs: if it was open and the entry comes back, close it and run this again", path)
+	return nil
+}
+
+// keepTheBinaryItNames records that the entry that stays runs this product's binary, so that the binary stays too.
+func (run *runner) keepTheBinaryItNames(entry json.RawMessage) {
+	var fields struct {
+		Command string `json:"command"`
+	}
+	if json.Unmarshal(entry, &fields) != nil || fields.Command == "" {
+		return
+	}
+	for _, dir := range []string{run.p.DataDir, run.p.FormerDataDir} {
+		if path := filepath.Join(dir, "bin", binaryName); dir != "" && fields.Command == path {
+			run.keep = append(run.keep, path)
+		}
+	}
 }
 
 // notOurs says why an entry is not the one this product registered, or is empty when it is: exactly
@@ -530,6 +606,10 @@ func removeMember(raw []byte, containerKey, memberKey string) ([]byte, error) {
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
 		return nil, errors.New("the document is not a JSON object")
 	}
+	// The whole document is read, so that a key written twice is seen: the check of the entry reads the last one
+	// (encoding/json) and a splice at the first would cut another entry than the one that was checked.
+	containers, matches := 0, 0
+	var start, end int
 	for dec.More() {
 		tok, err := dec.Token()
 		if err != nil {
@@ -542,6 +622,7 @@ func removeMember(raw []byte, containerKey, memberKey string) ([]byte, error) {
 			}
 			continue
 		}
+		containers++
 		if open, err := dec.Token(); err != nil || open != json.Delim('{') {
 			return nil, fmt.Errorf("%q is not an object", containerKey)
 		}
@@ -551,17 +632,29 @@ func removeMember(raw []byte, containerKey, memberKey string) ([]byte, error) {
 			if err != nil {
 				return nil, err
 			}
-			end, err := skipValue(dec)
+			memberEnd, err := skipValue(dec)
 			if err != nil {
 				return nil, err
 			}
 			if name, _ := tok.(string); name == memberKey {
-				start := memberStart + int64(bytes.IndexByte(raw[memberStart:], '"'))
-				return spliceOut(raw, int(start), int(end)), nil
+				matches++
+				start = int(memberStart) + bytes.IndexByte(raw[memberStart:], '"')
+				end = int(memberEnd)
 			}
 		}
+		if _, err := dec.Token(); err != nil { // the brace that closes the container
+			return nil, err
+		}
 	}
-	return nil, fmt.Errorf("member %q of %q not found", memberKey, containerKey)
+	switch {
+	case containers > 1:
+		return nil, fmt.Errorf("%q is written twice in the document, so the entry to remove is ambiguous; remove the one that is not ours by hand and run this again", containerKey)
+	case matches > 1:
+		return nil, fmt.Errorf("member %q of %q is written twice, so the entry to remove is ambiguous; remove the one that is not ours by hand and run this again", memberKey, containerKey)
+	case matches == 0:
+		return nil, fmt.Errorf("member %q of %q not found", memberKey, containerKey)
+	}
+	return spliceOut(raw, start, end), nil
 }
 
 // skipValue consumes one JSON value and returns the offset after its last byte.
@@ -698,7 +791,9 @@ func dropSyncHooks(root map[string]interface{}) int {
 		}
 		var keptInner []interface{}
 		for _, h := range inner {
-			command, _ := h.(map[string]interface{})["command"].(string)
+			// A hook item that is not an object (null, a string) is somebody's, and stays.
+			hook, _ := h.(map[string]interface{})
+			command, _ := hook["command"].(string)
 			if strings.Contains(command, syncMarker) {
 				removed++
 				continue
@@ -731,6 +826,21 @@ func dropSyncHooks(root map[string]interface{}) int {
 // --- the binary ---
 
 func (run *runner) removeBinary() error {
+	var seen []os.FileInfo // the files reached so far: the former directory is a link to the data directory after migrate-home
+	var kept []os.FileInfo
+	for _, path := range run.keep {
+		if info, err := os.Stat(path); err == nil {
+			kept = append(kept, info)
+		}
+	}
+	sameAsOneOf := func(info os.FileInfo, list []os.FileInfo) bool {
+		for _, other := range list {
+			if os.SameFile(info, other) {
+				return true
+			}
+		}
+		return false
+	}
 	for _, dir := range []string{run.p.DataDir, run.p.FormerDataDir} {
 		if dir == "" {
 			continue
@@ -738,6 +848,16 @@ func (run *runner) removeBinary() error {
 		path := filepath.Join(dir, "bin", binaryName)
 		if _, err := os.Lstat(path); err != nil {
 			continue
+		}
+		if info, err := os.Stat(path); err == nil {
+			if sameAsOneOf(info, kept) {
+				run.say("the binary %s stays: an entry of ~/.claude.json that stays still runs it", path)
+				continue
+			}
+			if sameAsOneOf(info, seen) {
+				continue
+			}
+			seen = append(seen, info)
 		}
 		run.did("removed %s", "remove %s", path)
 		run.r.BinaryRemoved = true
