@@ -5,9 +5,9 @@ package main
 // (docs/playbook/works/<work>/spec.md; the builder never designs). It is an internal hook command, not one a person runs:
 // Claude Code starts it, hands it the tool call as JSON on stdin, and reads what it prints.
 //
-// The decision is engine/oddtask's, a pure function of the prompt and the work spec; this file only
+// The decision is engine/workspec's, a pure function of the prompt and the work spec; this file only
 // reads stdin (bounded by hookwire.MaxAgentCallBytes), has hookwire read it into a call, hands the prompt of
-// a builder launch to the use case of engine/oddtask/app, and has hookwire write the denial. It is a speed
+// a builder launch to the use case of engine/workspec/app, and has hookwire write the denial. It is a speed
 // bump against building what nobody defined, not a security boundary. The launch is not held to a workflow
 // (playbook-v5-convergence-27).
 //
@@ -32,10 +32,10 @@ import (
 	"io"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
-	oddapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	projapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec"
+	oddapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec/app"
 )
 
 const (
@@ -61,7 +61,7 @@ func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writ
 		if r := recover(); r != nil {
 			fmt.Fprintf(stderr, "roles builder-guard: internal error: %s\n", projection.PanicText(r))
 			if builder {
-				denyBuilderLaunch(stdout, oddtask.ReasonInternal)
+				denyBuilderLaunch(stdout, workspec.ReasonInternal)
 			}
 			exit(0)
 		}
@@ -76,7 +76,7 @@ func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writ
 	call, err := hookwire.DecodeAgentCall(raw)
 	switch {
 	case errors.Is(err, hookwire.ErrTooLarge):
-		denyBuilderLaunch(stdout, oddtask.TooLargeReason(hookwire.MaxAgentCallBytes))
+		denyBuilderLaunch(stdout, workspec.TooLargeReason(hookwire.MaxAgentCallBytes))
 		exit(0)
 		return
 	case err != nil:
@@ -95,8 +95,8 @@ func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writ
 }
 
 // denyBuilderLaunch writes the denial for reason. A write that fails changes nothing: the call goes through.
-func denyBuilderLaunch(stdout io.Writer, reason oddtask.Reason) {
-	denyMessage(stdout, oddtask.Message(reason))
+func denyBuilderLaunch(stdout io.Writer, reason workspec.Reason) {
+	denyMessage(stdout, workspec.Message(reason))
 }
 
 // denyMessage writes the denial that says message.

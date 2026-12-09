@@ -1,4 +1,4 @@
-package oddtask
+package workspec
 
 import (
 	"fmt"

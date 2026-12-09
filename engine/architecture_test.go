@@ -143,11 +143,11 @@ import (
 //     atomicfile, never over a file that is there.
 //   - review/analyzers is the adapter of the Analyzers port of review/app (own-rdd T6b3): it runs deadcode,
 //     staticcheck and shellcheck on a copy of a tree and returns the finding lines they print.
-//   - oddtask is a domain package (own-rdd T11): what the builder guard decides from, the Spec: line a builder
+//   - workspec is a domain package (own-rdd T11): what the builder guard decides from, the Spec: line a builder
 //     prompt cites and the unit rows of a work spec, and the pure rule that says whether the builder may be launched. It reads no file and runs no command.
-//   - oddtask/app is the use case of the builder guard (own-rdd T11): it joins the citation of a prompt, the
-//     work spec it names (the Documents port) and the decision of oddtask.
-//   - oddtask/fsdoc is the adapter of the Documents port of oddtask/app: it reads the work spec from the
+//   - workspec/app is the use case of the builder guard (own-rdd T11): it joins the citation of a prompt, the
+//     work spec it names (the Documents port) and the decision of workspec.
+//   - workspec/fsdoc is the adapter of the Documents port of workspec/app: it reads the work spec from the
 //     file system, as a regular file that is not a link and is at most 8 MiB.
 //   - skillid is a leaf domain package (labdrian-orchestrator-opencode T60): the form of a skill id and the
 //     characters of a word that holds one, which gate and roles share. It imports nothing of the module.
@@ -189,9 +189,9 @@ var rings = map[string]archguard.Ring{
 	"installer":                 archguard.Support,
 	"jsonstrict":                archguard.Domain,
 	"memoryscope":               archguard.Domain,
-	"oddtask":                   archguard.Domain,
-	"oddtask/app":               archguard.Application,
-	"oddtask/fsdoc":             archguard.Adapter,
+	"workspec":                  archguard.Domain,
+	"workspec/app":              archguard.Application,
+	"workspec/fsdoc":            archguard.Adapter,
 	"overlaytest":               archguard.Support,
 	"pathguard":                 archguard.Domain,
 	"pathguard/fsresolve":       archguard.Adapter,

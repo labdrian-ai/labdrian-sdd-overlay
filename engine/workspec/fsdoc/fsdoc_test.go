@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask/fsdoc"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec/fsdoc"
 )
 
 // repo is a repository with odd/tasks/f.md holding text.
@@ -28,9 +28,9 @@ func repo(t *testing.T, text string) (root, doc string) {
 
 func wantReadError(t *testing.T, err error, path, cause string) {
 	t.Helper()
-	var re *oddtask.ReadError
+	var re *workspec.ReadError
 	if !errors.As(err, &re) {
-		t.Fatalf("error = %v, want an *oddtask.ReadError", err)
+		t.Fatalf("error = %v, want an *workspec.ReadError", err)
 	}
 	if re.Path != path || re.Cause != cause {
 		t.Fatalf("ReadError = {%q, %q}, want {%q, %q}", re.Path, re.Cause, path, cause)
@@ -80,7 +80,7 @@ func TestReadRefusesARelativePathNoRepositoryHolds(t *testing.T) {
 	rec := &recordingRoot{}
 	for _, r := range []fsdoc.Reader{{}, {Root: rec.Root}} {
 		_, err := r.Read("odd/tasks/f.md", root)
-		wantReadError(t, err, "odd/tasks/f.md", oddtask.CauseNoRepository)
+		wantReadError(t, err, "odd/tasks/f.md", workspec.CauseNoRepository)
 	}
 }
 
@@ -89,7 +89,7 @@ func TestReadRefusesARelativePathThatLeavesTheRepository(t *testing.T) {
 	rec := &recordingRoot{root: root, dir: root}
 	for _, path := range []string{"../odd/tasks/f.md", "odd/../../odd/tasks/f.md"} {
 		_, err := fsdoc.Reader{Root: rec.Root}.Read(path, root)
-		wantReadError(t, err, path, oddtask.CauseOutsideRepository)
+		wantReadError(t, err, path, workspec.CauseOutsideRepository)
 	}
 	if len(rec.asked) != 0 {
 		t.Fatalf("Root was asked about %q, want it never called", rec.asked)
@@ -99,7 +99,7 @@ func TestReadRefusesARelativePathThatLeavesTheRepository(t *testing.T) {
 func TestReadRefusesARelativePathWithNoCwd(t *testing.T) {
 	rec := &recordingRoot{}
 	_, err := fsdoc.Reader{Root: rec.Root}.Read("odd/tasks/f.md", "")
-	wantReadError(t, err, "odd/tasks/f.md", oddtask.CauseNoCwd)
+	wantReadError(t, err, "odd/tasks/f.md", workspec.CauseNoCwd)
 	if len(rec.asked) != 0 {
 		t.Fatalf("Root was asked about %q, want it never called", rec.asked)
 	}
@@ -109,7 +109,7 @@ func TestReadRefusesAMissingDocument(t *testing.T) {
 	root, _ := repo(t, "x")
 	missing := filepath.Join(root, "odd", "tasks", "gone.md")
 	_, err := fsdoc.Reader{}.Read(missing, "")
-	wantReadError(t, err, missing, oddtask.CauseNotFound)
+	wantReadError(t, err, missing, workspec.CauseNotFound)
 }
 
 func TestReadRefusesADirectory(t *testing.T) {
@@ -119,7 +119,7 @@ func TestReadRefusesADirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err := fsdoc.Reader{}.Read(dir, "")
-	wantReadError(t, err, dir, oddtask.CauseNotRegular)
+	wantReadError(t, err, dir, workspec.CauseNotRegular)
 }
 
 func TestReadRefusesALinkAsTheLastComponent(t *testing.T) {
@@ -129,7 +129,7 @@ func TestReadRefusesALinkAsTheLastComponent(t *testing.T) {
 		t.Skipf("no symbolic links here: %v", err)
 	}
 	_, err := fsdoc.Reader{}.Read(link, "")
-	wantReadError(t, err, link, oddtask.CauseLink)
+	wantReadError(t, err, link, workspec.CauseLink)
 }
 
 func TestReadFollowsALinkInTheDirectoryPath(t *testing.T) {
@@ -145,12 +145,12 @@ func TestReadFollowsALinkInTheDirectoryPath(t *testing.T) {
 }
 
 func TestReadBoundsTheDocumentAtEightMiB(t *testing.T) {
-	_, doc := repo(t, strings.Repeat("a", oddtask.MaxDocumentBytes))
+	_, doc := repo(t, strings.Repeat("a", workspec.MaxDocumentBytes))
 	got, err := fsdoc.Reader{}.Read(doc, "")
-	if err != nil || len(got.Text) != oddtask.MaxDocumentBytes {
+	if err != nil || len(got.Text) != workspec.MaxDocumentBytes {
 		t.Fatalf("a document of exactly the bound: len %d, err %v, want it read", len(got.Text), err)
 	}
-	_, over := repo(t, strings.Repeat("a", oddtask.MaxDocumentBytes+1))
+	_, over := repo(t, strings.Repeat("a", workspec.MaxDocumentBytes+1))
 	_, err = fsdoc.Reader{}.Read(over, "")
-	wantReadError(t, err, over, oddtask.CauseTooLarge)
+	wantReadError(t, err, over, workspec.CauseTooLarge)
 }
