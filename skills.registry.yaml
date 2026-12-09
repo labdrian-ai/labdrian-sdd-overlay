@@ -172,6 +172,16 @@ skills:
         - claude
     lifecycle:
       updateStrategy: overlay-only
+  - id: procedure-learning
+    path: procedure-learning
+    source:
+      type: custom
+    install:
+      defaultScope: global
+      targets:
+        - claude
+    lifecycle:
+      updateStrategy: overlay-only
   - id: role-chain
     path: role-chain
     source:
