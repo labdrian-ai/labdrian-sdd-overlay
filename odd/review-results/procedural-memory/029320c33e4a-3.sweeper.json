@@ -1,0 +1,185 @@
+{
+  "kind": "sweeper",
+  "base": "97e5ecec19bb6990256f7707c1658d6def367885",
+  "head": "029320c33e4ac7449032443020295b80fe0b87e5",
+  "diff_sha256": "a6ce2637df458aa90b42fc8bd455feafd173fcbc771d1f08fa15ad8f3167d1b9",
+  "sweep": "029320c33e4a-2.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/skills/procedural_candidate_contract_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/, docs/architecture/) and in the U3 row of docs/playbook/works/procedural-memory/spec.md, which records the retirement"
+    },
+    {
+      "candidate": "T1 path: engine/skills/procedural_candidate_memorycard_test.go",
+      "disposition": "live",
+      "evidence": "named only in the history and in the U3 row of procedural-memory/spec.md, which records the retirement"
+    },
+    {
+      "candidate": "T1 path: skills/_shared/procedural-candidate-detection.md",
+      "disposition": "live",
+      "evidence": "named by CHANGELOG.md:16 (the Removed entry), procedural-memory decisions.md:8 and spec.md:9,75, the closed rows of playbook-v5-convergence/spec.md:33 and trysm-launch/inventory.md:56: all history or records of the retirement, which the guard test exempts"
+    },
+    {
+      "candidate": "T1 path: skills/procedural-candidates/.approval.json",
+      "disposition": "live",
+      "evidence": "named only in the U3 row of procedural-memory/spec.md:75, the record of the retirement"
+    },
+    {
+      "candidate": "T1 path: skills/procedural-candidates/SKILL.md",
+      "disposition": "live",
+      "evidence": "named only in the U3 row of procedural-memory/spec.md:75, the record of the retirement"
+    },
+    {
+      "candidate": "T1 name: --approver",
+      "disposition": "live",
+      "evidence": "a flag of `skills approve` (engine/cmd/skills_flags.go), still in use"
+    },
+    {
+      "candidate": "T1 name: --cached",
+      "disposition": "live",
+      "evidence": "a git flag other engine tests still pass (git grep at 029320c3 finds it in engine/cmd)"
+    },
+    {
+      "candidate": "T1 name: --dry-run",
+      "disposition": "live",
+      "evidence": "a flag of project-register, project-revise, project-retire and uninstall (engine/cmd/skills_flags.go)"
+    },
+    {
+      "candidate": "T1 name: --git-dir",
+      "disposition": "live",
+      "evidence": "a git flag other engine code and tests still pass"
+    },
+    {
+      "candidate": "T1 name: --hard",
+      "disposition": "live",
+      "evidence": "a git flag other engine tests still pass"
+    },
+    {
+      "candidate": "T1 name: --id",
+      "disposition": "live",
+      "evidence": "a flag of `skills approve` (engine/cmd/skills_flags.go flagID)"
+    },
+    {
+      "candidate": "T1 name: --json",
+      "disposition": "live",
+      "evidence": "a flag of other verbs and of memorycard calls still in the engine at this head (skills candidates is retired only in U4)"
+    },
+    {
+      "candidate": "T1 name: --key",
+      "disposition": "live",
+      "evidence": "used at this head by engine/skills/memorycardcli/resolver.go (retired in U4, whose own sweep answers again)"
+    },
+    {
+      "candidate": "T1 name: --name-only",
+      "disposition": "live",
+      "evidence": "a git flag other engine code and tests still pass"
+    },
+    {
+      "candidate": "T1 name: --no-verify",
+      "disposition": "live",
+      "evidence": "a git flag other engine code and tests still pass"
+    },
+    {
+      "candidate": "T1 name: --project-root",
+      "disposition": "live",
+      "evidence": "a flag of the project verbs (engine/cmd/skills_flags.go flagProjectRoot)"
+    },
+    {
+      "candidate": "T1 name: --short",
+      "disposition": "live",
+      "evidence": "a git flag other engine code and tests still pass"
+    },
+    {
+      "candidate": "T1 name: --show-toplevel",
+      "disposition": "live",
+      "evidence": "a git flag other engine code and tests still pass"
+    },
+    {
+      "candidate": "T1 name: --source",
+      "disposition": "live",
+      "evidence": "used at this head by engine/skills/memorycardcli/resolver.go (retired in U4, whose own sweep answers again)"
+    },
+    {
+      "candidate": "T1 name: --staged",
+      "disposition": "live",
+      "evidence": "a git flag other engine code and tests still pass"
+    },
+    {
+      "candidate": "T1 name: --worktree",
+      "disposition": "live",
+      "evidence": "a git flag other engine code and tests still pass"
+    },
+    {
+      "candidate": "T1 name: Error",
+      "disposition": "live",
+      "evidence": "the method of the error interface, declared by many types still in engine (e.g. engine/cmd/skills_flags.go skillsUsageError)"
+    },
+    {
+      "candidate": "T1 name: TestProceduralCandidateContractArtifact",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/); git grep outside those finds nothing"
+    },
+    {
+      "candidate": "T1 name: TestProceduralCandidateContractCarriesTheExceptionAndTheMergeTies",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: TestProceduralCandidateContractCountIsRederivedAndMergeKeepsTheLatch",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: TestProceduralCandidateContractHasALegacyIDAcceptanceChecklist",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: TestProceduralCandidateContractNamesTheResolveEnvelope",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: TestProceduralCandidateContractRewritesLegacyOccurrenceIDsOnSave",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: TestProceduralCandidateContractScopesTheResolveStop",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: TestProjectTargetsMatchContractTable",
+      "disposition": "finding",
+      "evidence": "engine/skills/project_plan.go:14-15 still says this removed test pins projectTargets against the contract document; the pin is now TestProjectTargetsMatchTheReference against docs/reference.md. A stale comment: fixed in a later commit of this branch, since a chore(sweep) commit cannot take 029320c3 as first parent any more"
+    },
+    {
+      "candidate": "T1 name: fenceUnterminatedError",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/); its helpers left with the deleted test file"
+    },
+    {
+      "candidate": "T1 name: forbidText",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: proceduralCandidateTexts",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: requireText",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    },
+    {
+      "candidate": "T1 name: scanFences",
+      "disposition": "live",
+      "evidence": "named only in the history (odd/, openspec/)"
+    }
+  ]
+}
