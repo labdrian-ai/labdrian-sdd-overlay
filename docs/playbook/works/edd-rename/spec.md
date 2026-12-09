@@ -48,7 +48,7 @@ The change touches stored evidence and a contract installed repositories use (R2
 
 | # | Unit | Check | State |
 |---|---|---|---|
-| U1 | This spec and its decisions. | `check-wiki.sh docs/playbook` prints no problem. | Written; its check was not run (the session could not run it) |
+| U1 | This spec and its decisions. | `check-wiki.sh docs/playbook` prints no problem. | Done: `check-wiki passed: 178 decisions` (2026-12-09) |
 | U2 | The review results store writes `edd/review-results/` and reads both folders, with the mixed-repository rules above: store, `Features`, `Lock`, evidence refs, sweep T3. The sections of `review` in `docs/reference.md` and `engine/cmd/usage.go`, and the docs tests that pin them, in the same commit (trysm-launch-25). | New tests, counted: a legacy-only tree is tracked and its result clears `review check`; a new record of a legacy-only feature lands in `edd/` with the next number after the legacy ones; a name in both folders with equal bytes is read, with different bytes is refused; `roles append` takes a ref under either prefix. `go test ./...` passes. | Open |
 | U3 | The review receipts store writes `edd/review-receipts/` and lists the features of both folders. | Tests: `capture --feature` lands in `edd/review-receipts/<f>/`; a feature only under `odd/review-receipts/` is still listed. `go test ./...` passes. | Open |
 | U4 | The profile `edd`, and `odd` as its legacy alias. | Tests: `Resolve("edd")` and `Resolve("odd")` differ only in `Name`; a workflow recorded with `odd` reports no drift. `go test ./...` passes. | Open |
