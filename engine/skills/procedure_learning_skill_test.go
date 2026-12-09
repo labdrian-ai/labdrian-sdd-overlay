@@ -10,8 +10,8 @@ import (
 // review" sections of the specs. It reads inside the works, needs two different works with one
 // pending, cites both ids with their quotes, proposes a rule line or a gotcha for a recovery, accepts
 // its own proposals as the agent while audit-learning's stay the owner's (procedural-memory-7, U8),
-// keeps no record or count, points to audit-learning's steps instead of restating them, and never
-// writes the Learned: mark (procedural-memory-1, -2, U5).
+// keeps no record or count, points to audit-learning's steps instead of restating them, and writes
+// the Learned: mark only when it ends without handing over (procedural-memory-1, -2, -8, U5, U9).
 func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 	repoRoot := ooQualityContractRepoRoot(t)
 	text := strings.Join(strings.Fields(readRepoFile(t, repoRoot, "skills/procedure-learning/SKILL.md")+"\n"+
@@ -49,7 +49,15 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 		"The proposals `audit-learning` makes itself stay the owner's",
 		"accept it as the agent and write it, then record the acceptance as step 5 of `audit-learning` records an answer",
 		"Keep no record of its own: no list of candidates, no count, no level, no threshold",
-		"Never write `Learned:`",
+		"Write the mark `Learned: <YYYY-MM-DD>` only in step 5",
+		"never when it hands over to `audit-learning`, which writes it at its step 6 (procedural-memory-8)",
+		"Only when it ends here, because the owner stops after it or playbook is not loaded",
+		"mark each pending work whose `spec.md` and `decisions.md` the reading read in full",
+		"write one line `Learned: <YYYY-MM-DD>` under the `Status:` line of its `spec.md`, or under the title when it has none",
+		"only when that `spec.md` has no `Learned:` line, never a second one and never changing one",
+		"run playbook's `check-wiki.sh docs/playbook` and fix what it lists",
+		"When it hands over, mark nothing",
+		"or, when it ends here, name the works marked `Learned:`",
 		"before `audit-learning`",
 	} {
 		if !strings.Contains(text, want) {
@@ -61,13 +69,34 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 			t.Errorf("procedure-learning names %q", gone)
 		}
 	}
-	// The mark appears only where the skill refuses to write it or reads its absence: any other
-	// mention could be an instruction to write it.
-	rest := text
-	for _, allowed := range []string{"Never write `Learned:`;", "(no `Learned:` line in `spec.md`)"} {
-		rest = strings.ReplaceAll(rest, allowed, "")
+}
+
+// procedure-learning may write the Learned: mark (procedural-memory-8, U9), in the one format
+// audit-learning writes, so every mention of the mark in the skill is either the whole line it
+// writes, `Learned: <YYYY-MM-DD>`, or the bare `Learned:` that names a line of a spec: a second
+// format, such as a date written another way or a mark with another word, fails here.
+func TestProcedureLearningSkillNamesTheLearnedMarkInOneFormat(t *testing.T) {
+	repoRoot := ooQualityContractRepoRoot(t)
+	text := strings.Join(strings.Fields(readRepoFile(t, repoRoot, "skills/procedure-learning/SKILL.md")+"\n"+
+		readRepoFile(t, repoRoot, "skills/procedure-learning/references/reading.md")), " ")
+	if !strings.Contains(text, "`Learned: <YYYY-MM-DD>`") {
+		t.Error("procedure-learning does not give the format of the mark, `Learned: <YYYY-MM-DD>`")
 	}
-	if strings.Contains(rest, "Learned") || strings.Count(text, "Learned") != 2 {
-		t.Error("procedure-learning names the Learned mark other than once in the refusal to write it and once in the test of a pending work")
+	for _, other := range []string{"Learned: <date>", "<YYYY-MM-DD>` mark", "Learned on", "Learned -"} {
+		if strings.Contains(text, other) {
+			t.Errorf("procedure-learning gives the mark in another format: %q", other)
+		}
+	}
+	for i := 0; i < len(text); {
+		at := strings.Index(text[i:], "Learned")
+		if at < 0 {
+			break
+		}
+		rest := text[i+at+len("Learned"):]
+		if !strings.HasPrefix(rest, ": <YYYY-MM-DD>`") && !strings.HasPrefix(rest, ":`") {
+			end := min(len(rest), 24)
+			t.Errorf("procedure-learning names the Learned mark in a format other than `Learned: <YYYY-MM-DD>` or the bare `Learned:`: Learned%s", rest[:end])
+		}
+		i += at + len("Learned")
 	}
 }
