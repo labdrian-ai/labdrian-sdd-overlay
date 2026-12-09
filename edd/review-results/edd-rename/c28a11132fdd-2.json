@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4da09196e4dd4b66aee3c459e2c148e97a389f53",
+    "head": "c28a11132fddecf1fbf72239b8c9d99c63f43db4",
+    "diff_sha256": "ccdfd93279b09257d67abfd1a309dcaafc78d8ac70ba45d0c1bd157e8a4986a2",
+    "paths": [
+      "CHANGELOG.md",
+      "docs/reference.md",
+      "engine/cmd/profile_golden_test.go",
+      "engine/cmd/review_legacy_docs_test.go",
+      "engine/cmd/review_legacy_results_test.go",
+      "engine/cmd/testdata/hook-golden/pretooluse-gates-every-profile-by-its-memory-ceiling.golden",
+      "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-through-its-stages.golden",
+      "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-with-its-dependencies-present.golden",
+      "engine/cmd/testdata/profile-golden/workflow-edd-with-everything-present.golden",
+      "engine/cmd/testdata/profile-golden/workflow-edd-with-nothing-present.golden",
+      "engine/cmd/usage.go",
+      "engine/cmd/workflow_drift_test.go",
+      "engine/cmd/workflow_v1_golden_test.go",
+      "engine/review/app/chain.go",
+      "engine/review/app/check.go",
+      "engine/review/app/check_test.go",
+      "engine/review/app/lenses.go",
+      "engine/review/app/lenses_test.go",
+      "engine/review/app/recordrole.go",
+      "engine/review/app/service.go",
+      "engine/review/app/unreviewed.go",
+      "engine/review/app/verify.go",
+      "engine/review/app/verify_test.go",
+      "engine/review/fsstore/union.go",
+      "engine/review/fsstore/union_internal_test.go",
+      "engine/review/fsstore/union_test.go",
+      "engine/review/names.go",
+      "engine/review/names_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4da09196e4dd4b66aee3c459e2c148e97a389f53",
+      "head": "c28a11132fddecf1fbf72239b8c9d99c63f43db4",
+      "diff_sha256": "ccdfd93279b09257d67abfd1a309dcaafc78d8ac70ba45d0c1bd157e8a4986a2"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "docs/reference.md",
+        "engine/cmd/profile_golden_test.go",
+        "engine/cmd/review_legacy_docs_test.go",
+        "engine/cmd/review_legacy_results_test.go",
+        "engine/cmd/testdata/hook-golden/pretooluse-gates-every-profile-by-its-memory-ceiling.golden",
+        "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-through-its-stages.golden",
+        "engine/cmd/testdata/hook-golden/prompt-projects-every-profile-with-its-dependencies-present.golden",
+        "engine/cmd/testdata/profile-golden/workflow-edd-with-everything-present.golden",
+        "engine/cmd/testdata/profile-golden/workflow-edd-with-nothing-present.golden",
+        "engine/cmd/usage.go",
+        "engine/cmd/workflow_drift_test.go",
+        "engine/cmd/workflow_v1_golden_test.go",
+        "engine/review/app/chain.go",
+        "engine/review/app/check.go",
+        "engine/review/app/check_test.go",
+        "engine/review/app/lenses.go",
+        "engine/review/app/lenses_test.go",
+        "engine/review/app/recordrole.go",
+        "engine/review/app/service.go",
+        "engine/review/app/unreviewed.go",
+        "engine/review/app/verify.go",
+        "engine/review/app/verify_test.go",
+        "engine/review/fsstore/union.go",
+        "engine/review/fsstore/union_internal_test.go",
+        "engine/review/fsstore/union_test.go",
+        "engine/review/names.go",
+        "engine/review/names_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/fsstore/union.go:138-149",
+        "severity": "WARNING",
+        "claim": "The second look runs after the edd file is already linked. If it fails for any reason other than a conflict, Create returns that bare error with no word that the record was stored. Example: a person removes the legacy copy between legacy.Names and legacy.Read, so Read returns app.ErrNotFound. Service.store (service.go:210) and Verify (verify.go:114) then report 'store <path>: ... not found' and exit non-zero, although the edd record is stored and readable. A rerun of record stores the next number, a second record. The port contract at app/app.go:230-233 still says nothing about a Create that fails after it stored the file. Only the ErrConflict message says 'was stored'.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "REVIEW.diff:934-958 (Union.Create now returns checkLegacyDidNotTake's errors after edd.Create succeeded)",
+          "engine/review/app/service.go:205-210 (a non-ErrExists error fails the store)",
+          "engine/review/app/app.go:230-233 (Create contract unchanged)"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/review/fsstore/union.go:130-133",
+        "severity": "SUGGESTION",
+        "claim": "When edd.Create returns app.ErrNotFlushed (the file is linked but flushing its directory failed), Union.Create returns at once and skips the second look. A legacy name taken during that write then goes unreported at the write, and the head is only refused at the next read. The documented promise (union.go:113-118) does not hold on this path.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/fsstore/held_linux.go:116-121 (ErrNotFlushed is returned after the link)",
+          "engine/review/fsstore/union.go:130-133"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read REVIEW.diff in full (1122 lines).",
+      "Read engine/review/fsstore/union.go at head, and the Store walk, Read, readFile, createHeld and racing hook in bypath.go, fsstore.go, held_linux.go and changes_internal_test.go.",
+      "Read app/service.go store(), app/verify.go Create handling and the app/app.go Results port contract.",
+      "S1: every 'list'/'lock' wrap now uses review.FeatureFolders. check_test, lenses_test, verify_test and names_test pin the new text and would fail on revert.",
+      "S2: union_internal_test's conflict case fails on revert (Create returned nil before). The same-bytes case passes either way.",
+      "S3: on base, Path ran Lstat through the legacy link, got ENOENT for both the dangling link and the link to a directory, and named edd, so the new Path test fails on revert. holds() mirrors Read's walk.",
+      "S4: profileStages gains edd, the new profile and hook goldens match the odd ones apart from the name, and the version 1 log loops use profilesWithVersion1Logs.",
+      "Cmd test TestRecordThatFailsToStoreInAFeatureWithLegacyResultsOnlyNamesTheEddFile: traced that Path names edd/... on head and base alike. It pins existing behavior.",
+      "decisions.md at head has no rows edd-rename-9 or -10, so those criteria were not run. Spec row U8 and 'A mixed repository' were read.",
+      "No test or build was run; this review only read files."
+    ]
+  }
+}
