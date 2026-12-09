@@ -81,15 +81,17 @@ func (u Union) Read(root, feature, name string) ([]byte, error) {
 }
 
 // Path is the path of the file Read reads, relative to the root and written with '/': the one of the legacy folder
-// when only the legacy folder holds the name, the one of edd otherwise (a name in neither is where Create puts it).
-// Whether a folder holds the name is what Lstat says of the path; the walk and the checks are Read's.
+// when edd has no entry of the name and the legacy folder has one or cannot be looked at (Read then reports the
+// legacy folder's error), the one of edd otherwise (a name in neither is where Create puts it). Whether a folder
+// holds the name is what Lstat says of the path; the walk and the checks are Read's, and a file moved between the
+// two can be named in the other folder.
 func (u Union) Path(root, feature, name string) string {
 	fresh := u.edd.Path(root, feature, name)
 	if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(fresh))); !errors.Is(err, fs.ErrNotExist) {
 		return fresh
 	}
 	legacy := u.legacy.Path(root, feature, name)
-	if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(legacy))); err == nil {
+	if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(legacy))); !errors.Is(err, fs.ErrNotExist) {
 		return legacy
 	}
 	return fresh

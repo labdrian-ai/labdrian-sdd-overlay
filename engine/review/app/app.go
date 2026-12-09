@@ -238,7 +238,8 @@ type Results interface {
 	Read(root, feature, name string) ([]byte, error)
 	// Path is the path of the file called name of the feature, relative to root and written with '/': the file
 	// Read reads, or the one Create would make when there is none. The use cases name a stored record by it, so
-	// a person who follows a message finds the file. It reads nothing that it could fail on.
+	// a person who follows a message finds the file. It may look at the store to choose a folder, and reports no
+	// error: a look that fails decides the folder as the adapter documents.
 	Path(root, feature, name string) string
 	// Lock takes the lock of the directory of the feature, and waits while another holder has it; calling the
 	// function it returns gives the lock back. A feature the store has no directory of gives ErrNotFound and

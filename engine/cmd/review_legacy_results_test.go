@@ -80,6 +80,42 @@ func TestCheckClearsAHeadWhoseStoredResultsAreOnlyInTheLegacyFolder(t *testing.T
 	}
 }
 
+// The verdict of a result of the legacy folder is stored in edd, and the handoff names each file where it is: the
+// result under odd, the verdict under edd. A second verdict of a result whose verdict is in the legacy folder is
+// refused naming the legacy file.
+func TestVerifyOfALegacyResultNamesEachFileWhereItIs(t *testing.T) {
+	w := newReviewWorld(t)
+	_, stored := w.recordBlocker(w.base, w.head)
+	w.storeIn("own-rdd", "odd")
+
+	stdout, stderr, exits := w.run(verdictOn("not-reproduced"), "verify", "--feature", "own-rdd", "--stored", stored)
+
+	if !equalInts(exits, []int{0}) {
+		t.Fatalf("verify: exit calls = %v, stderr = %q; want [0]", exits, stderr)
+	}
+	verdict := strings.TrimSuffix(stored, ".json") + ".verifier.json"
+	refs := map[string]string{}
+	for _, e := range decodeSkeleton(t, stdout).Evidence {
+		refs[e.Kind] = e.Ref
+	}
+	if got, want := refs[review.EvidenceResult], "odd/review-results/own-rdd/"+stored; got != want {
+		t.Errorf("review-result ref = %q, want %q", got, want)
+	}
+	if got, want := refs[review.EvidenceVerifier], "edd/review-results/own-rdd/"+verdict; got != want {
+		t.Errorf("verifier-report ref = %q, want %q", got, want)
+	}
+	if _, err := os.Stat(filepath.Join(w.results("own-rdd"), verdict)); err != nil {
+		t.Errorf("the verdict is not in edd: %v", err)
+	}
+
+	w.storeIn("own-rdd", "odd")
+	_, stderr, exits = w.run(verdictOn("not-reproduced"), "verify", "--feature", "own-rdd", "--stored", stored)
+
+	if equalInts(exits, []int{0}) || !strings.Contains(stderr, "odd/review-results/own-rdd/"+verdict) || strings.Contains(stderr, "edd/review-results/own-rdd/"+verdict) {
+		t.Errorf("a second verdict: exits = %v, stderr = %q; want a refusal naming odd/review-results/own-rdd/%s only", exits, stderr, verdict)
+	}
+}
+
 // A stored result of the legacy folder that does not hold is refused with the path of the file that is there.
 func TestCheckRefusesALegacyResultThatDoesNotHoldNamingItsOwnPath(t *testing.T) {
 	w := newCheckedWorld(t)

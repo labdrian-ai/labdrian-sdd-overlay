@@ -108,7 +108,8 @@ func (s Service) Verify(dir, feature, stored string, reply []byte) (Verified, er
 	case errors.Is(err, ErrNotFlushed):
 		notFlushed = err
 	case errors.Is(err, ErrExists):
-		return Verified{}, fmt.Errorf("%w: %s", ErrAlreadyVerified, verdictPath)
+		// The verdict that is there may be one of the legacy folder, which Create refuses too: name the one that is.
+		return Verified{}, fmt.Errorf("%w: %s", ErrAlreadyVerified, s.results.Path(repo.Root, feature, verdictName))
 	default:
 		return Verified{}, fmt.Errorf("store %s: %w", verdictPath, err)
 	}

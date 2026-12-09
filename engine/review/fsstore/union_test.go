@@ -81,6 +81,12 @@ func TestUnionPathIsTheFolderThatHoldsTheName(t *testing.T) {
 			t.Errorf("Path(%s) = %q, want %q", name, got, want)
 		}
 	}
+
+	// A legacy folder that cannot be looked at (the feature is a file there) is what Read reports on: Path names it.
+	mustWrite(t, oddFeatureDir(root, "blocked"), "a file where the feature should be")
+	if got, want := store.Path(root, "blocked", "111111111111-1.json"), "odd/review-results/blocked/111111111111-1.json"; got != want {
+		t.Errorf("Path of a name under a legacy feature that is a file = %q, want %q", got, want)
+	}
 }
 
 // A legacy file that is not a regular file is refused with its own path, the one of the legacy folder.

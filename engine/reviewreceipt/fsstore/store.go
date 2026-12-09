@@ -49,6 +49,7 @@
 package fsstore
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -261,7 +262,8 @@ func (s Store) folder(dest reviewreceipt.Destination) (string, error) {
 // given, and nothing is read from or written to it (Read and Write refuse).
 //
 // For a feature it names the file Read reads: the one of the legacy odd/review-receipts when
-// edd/review-receipts has none of that name and the legacy folder has one, edd's otherwise.
+// edd/review-receipts has none of that name and the legacy folder has one, edd's otherwise. A
+// link is followed, as Read follows it.
 func (s Store) Location(dest reviewreceipt.Destination, name string) string {
 	folder, err := s.folder(dest)
 	if err != nil {
@@ -271,20 +273,30 @@ func (s Store) Location(dest reviewreceipt.Destination, name string) string {
 		return filepath.Join(folder, name)
 	}
 	path := filepath.Join(folder, name)
-	if dest.Kind != reviewreceipt.DestinationFeature {
+	legacy, ok := s.legacyPath(dest, name)
+	if !ok {
 		return path
 	}
-	root, err := s.openspecRoot()
-	if err != nil {
-		return path
-	}
-	legacy := filepath.Join(root, legacyFeaturesFolder, dest.Name, name)
-	if _, err := os.Lstat(path); errors.Is(err, fs.ErrNotExist) {
-		if _, err := os.Lstat(legacy); err == nil {
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		if _, err := os.Stat(legacy); !errors.Is(err, fs.ErrNotExist) {
 			return legacy
 		}
 	}
 	return path
+}
+
+// legacyPath is the path of the receipt called name of a feature in the legacy
+// odd/review-receipts, under the openspec root; ok is false for a destination that is not a
+// feature, or when the openspec root cannot be found (s.folder has then refused already).
+func (s Store) legacyPath(dest reviewreceipt.Destination, name string) (string, bool) {
+	if dest.Kind != reviewreceipt.DestinationFeature {
+		return "", false
+	}
+	root, err := s.openspecRoot()
+	if err != nil {
+		return "", false
+	}
+	return filepath.Join(root, legacyFeaturesFolder, dest.Name, name), true
 }
 
 // Features is reviewreceipt.FeatureCatalog: the directories under edd/review-receipts and the
@@ -326,27 +338,35 @@ type notPersisted struct {
 func (e notPersisted) Error() string   { return fmt.Sprintf("read %s: %v", e.path, e.err) }
 func (e notPersisted) Unwrap() []error { return []error{reviewreceipt.ErrNotPersisted, e.err} }
 
-// Read is reviewreceipt.ReceiptSink.Read. A receipt of a feature that edd/review-receipts does not
-// hold is read from the legacy odd/review-receipts, where a capture before the rename put it; the
-// refusal of a receipt in neither names the path of edd, where a capture would write it.
+// Read is reviewreceipt.ReceiptSink.Read. A receipt of a feature is read from
+// edd/review-receipts and from the legacy odd/review-receipts, where a capture before the rename
+// put it (edd-rename-2): a name one folder holds is read from it, a name both hold is read when the
+// two files hold the same bytes and refused naming both otherwise, so a receipt of one folder never
+// silently stands for a different one of the other. The refusal of a receipt in neither names the
+// path of edd, where a capture would write it.
 func (s Store) Read(dest reviewreceipt.Destination, name string) ([]byte, error) {
 	folder, err := s.folder(dest)
 	if err != nil {
 		return nil, err
 	}
-	data, err := readReceipt(filepath.Join(folder, name))
-	if !errors.Is(err, reviewreceipt.ErrNotPersisted) || dest.Kind != reviewreceipt.DestinationFeature {
+	path := filepath.Join(folder, name)
+	data, err := readReceipt(path)
+	legacyPath, ok := s.legacyPath(dest, name)
+	if !ok || (err != nil && !errors.Is(err, reviewreceipt.ErrNotPersisted)) {
 		return data, err
 	}
-	root, rootErr := s.openspecRoot()
-	if rootErr != nil {
-		return nil, rootErr
+	legacy, legacyErr := readReceipt(legacyPath)
+	switch {
+	case errors.Is(legacyErr, reviewreceipt.ErrNotPersisted):
+		return data, err
+	case legacyErr != nil:
+		return nil, legacyErr
+	case err != nil:
+		return legacy, nil
+	case !bytes.Equal(data, legacy):
+		return nil, fmt.Errorf("review receipt store: %s and %s hold different bytes; remove one", path, legacyPath)
 	}
-	legacy, legacyErr := readReceipt(filepath.Join(root, legacyFeaturesFolder, dest.Name, name))
-	if errors.Is(legacyErr, reviewreceipt.ErrNotPersisted) {
-		return nil, err
-	}
-	return legacy, legacyErr
+	return data, nil
 }
 
 // readReceipt is the bytes of the file at path, notPersisted when there is none.

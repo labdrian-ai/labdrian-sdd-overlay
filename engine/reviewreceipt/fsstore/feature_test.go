@@ -136,7 +136,27 @@ func TestAReceiptInTheLegacyFolderOfAFeatureIsStillPersisted(t *testing.T) {
 		t.Errorf("Read of a receipt in neither folder = %v, want ErrNotPersisted naming the edd path", err)
 	}
 
-	// Location names the file Read reads: the legacy one when only it is there, edd otherwise.
+	// A name in both folders is read when the two files hold the same bytes, and refused when they differ, naming
+	// both, so a receipt of one folder never silently stands for a different one of the other (edd-rename-2).
+	write(t, filepath.Join(root, "odd", "review-receipts", "f", "review-copy.json"), "same")
+	write(t, filepath.Join(root, "edd", "review-receipts", "f", "review-copy.json"), "same")
+	if got, err := s.Read(dest, "review-copy.json"); err != nil || string(got) != "same" {
+		t.Errorf("Read of a copy in both folders = %q, %v, want its bytes", got, err)
+	}
+	write(t, filepath.Join(root, "odd", "review-receipts", "f", "review-two.json"), "legacy")
+	write(t, filepath.Join(root, "edd", "review-receipts", "f", "review-two.json"), "other")
+	two, twoErr := s.Read(dest, "review-two.json")
+	if twoErr == nil || errors.Is(twoErr, reviewreceipt.ErrNotPersisted) || two != nil ||
+		!strings.Contains(twoErr.Error(), filepath.Join(root, "odd", "review-receipts", "f", "review-two.json")) ||
+		!strings.Contains(twoErr.Error(), filepath.Join(root, "edd", "review-receipts", "f", "review-two.json")) {
+		t.Errorf("Read of two receipts that differ = %q, %v, want no bytes and a refusal naming both files", two, twoErr)
+	}
+
+	// Location names the file Read reads: the legacy one when only it is there, edd otherwise. A link is followed,
+	// as Read follows it, so a dangling link in edd is no receipt of edd.
+	if err := os.Symlink("nowhere", filepath.Join(root, "edd", "review-receipts", "f", "review-old.json")); err != nil {
+		t.Fatal(err)
+	}
 	for name, want := range map[string]string{
 		"review-old.json":  filepath.Join(root, "odd", "review-receipts", "f", "review-old.json"),
 		"review-new.json":  filepath.Join(root, "edd", "review-receipts", "f", "review-new.json"),
