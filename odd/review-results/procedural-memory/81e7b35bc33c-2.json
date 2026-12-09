@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "6d0fd46dc0c19f6b67ef4fdef41d1f16ab264893",
+    "head": "81e7b35bc33c0c9646cd5df95cd8590c887b2979",
+    "diff_sha256": "196bc730889647dae29d9742f4767226d935da3debe5908b0732b11d1fa56eef",
+    "paths": [
+      "CHANGELOG.md",
+      "docs/architecture/adr-c23-m10-skill-candidates.md",
+      "docs/architecture/adr-c23-m13-memory-metrics-handoff.md",
+      "docs/playbook/README.md",
+      "docs/playbook/works/procedural-memory/spec.md",
+      "docs/reference.md",
+      "engine/architecture_test.go",
+      "engine/cmd/skills_candidates_cli.go",
+      "engine/cmd/skills_candidates_legacy_test.go",
+      "engine/cmd/skills_candidates_retired_test.go",
+      "engine/cmd/skills_candidates_test.go",
+      "engine/cmd/skills_candidates_verb_test.go",
+      "engine/cmd/skills_candidates_wiring_test.go",
+      "engine/cmd/skills_cli.go",
+      "engine/cmd/skills_deps.go",
+      "engine/cmd/skills_flags.go",
+      "engine/cmd/testdata/skills-argv-golden/lint-argv-reads-the-path-it-is-given.golden",
+      "engine/cmd/testdata/skills-argv-golden/list-argv-finds-the-verb-after-the-flags.golden",
+      "engine/cmd/testdata/skills-argv-golden/status-argv-finds-the-verb-after-the-flags.golden",
+      "engine/cmd/testdata/skills-argv-golden/validate-argv-finds-the-verb-after-the-flags.golden",
+      "engine/cmd/testdata/skills-candidates-golden/json-stable-shape.golden",
+      "engine/cmd/testdata/skills-candidates-golden/lists-filtered-candidates.golden",
+      "engine/cmd/usage.go",
+      "engine/skills/app/list_candidates.go",
+      "engine/skills/app/list_candidates_legacy_test.go",
+      "engine/skills/app/list_candidates_test.go",
+      "engine/skills/candidate_draft.go",
+      "engine/skills/candidate_draft_test.go",
+      "engine/skills/candidate_family.go",
+      "engine/skills/candidate_family_test.go",
+      "engine/skills/candidate_legacy_test.go",
+      "engine/skills/candidate_lifecycle.go",
+      "engine/skills/candidate_lifecycle_test.go",
+      "engine/skills/candidate_reconcile.go",
+      "engine/skills/candidate_reconcile_test.go",
+      "engine/skills/candidate_record.go",
+      "engine/skills/candidate_record_test.go",
+      "engine/skills/candidate_source.go",
+      "engine/skills/deps.go",
+      "engine/skills/memorycardcli/resolver.go",
+      "engine/skills/memorycardcli/resolver_test.go",
+      "engine/skills/memorycardcli/source.go",
+      "engine/skills/memorycardcli/source_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "6d0fd46dc0c19f6b67ef4fdef41d1f16ab264893",
+      "head": "81e7b35bc33c0c9646cd5df95cd8590c887b2979",
+      "diff_sha256": "196bc730889647dae29d9742f4767226d935da3debe5908b0732b11d1fa56eef"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "docs/architecture/adr-c23-m10-skill-candidates.md",
+        "docs/architecture/adr-c23-m13-memory-metrics-handoff.md",
+        "docs/playbook/README.md",
+        "docs/playbook/works/procedural-memory/spec.md",
+        "docs/reference.md",
+        "engine/architecture_test.go",
+        "engine/cmd/skills_candidates_retired_test.go",
+        "engine/cmd/skills_cli.go",
+        "engine/cmd/skills_deps.go",
+        "engine/cmd/skills_flags.go",
+        "engine/cmd/usage.go",
+        "engine/skills/deps.go",
+        "engine/cmd/testdata/skills-argv-golden/lint-argv-reads-the-path-it-is-given.golden",
+        "engine/cmd/testdata/skills-argv-golden/list-argv-finds-the-verb-after-the-flags.golden",
+        "engine/cmd/testdata/skills-argv-golden/status-argv-finds-the-verb-after-the-flags.golden",
+        "engine/cmd/testdata/skills-argv-golden/validate-argv-finds-the-verb-after-the-flags.golden",
+        "engine/cmd/skills_candidates_cli.go",
+        "engine/cmd/skills_candidates_legacy_test.go",
+        "engine/cmd/skills_candidates_test.go",
+        "engine/cmd/skills_candidates_verb_test.go",
+        "engine/cmd/skills_candidates_wiring_test.go",
+        "engine/cmd/testdata/skills-candidates-golden/json-stable-shape.golden",
+        "engine/cmd/testdata/skills-candidates-golden/lists-filtered-candidates.golden",
+        "engine/skills/app/list_candidates.go",
+        "engine/skills/app/list_candidates_legacy_test.go",
+        "engine/skills/app/list_candidates_test.go",
+        "engine/skills/candidate_draft.go",
+        "engine/skills/candidate_draft_test.go",
+        "engine/skills/candidate_family.go",
+        "engine/skills/candidate_family_test.go",
+        "engine/skills/candidate_legacy_test.go",
+        "engine/skills/candidate_lifecycle.go",
+        "engine/skills/candidate_lifecycle_test.go",
+        "engine/skills/candidate_reconcile.go",
+        "engine/skills/candidate_reconcile_test.go",
+        "engine/skills/candidate_record.go",
+        "engine/skills/candidate_record_test.go",
+        "engine/skills/candidate_source.go",
+        "engine/skills/memorycardcli/resolver.go",
+        "engine/skills/memorycardcli/resolver_test.go",
+        "engine/skills/memorycardcli/source.go",
+        "engine/skills/memorycardcli/source_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "docs/architecture/adr-c23-m13-memory-metrics-handoff.md:38-49",
+        "severity": "SUGGESTION",
+        "claim": "The M13 hand-off ADR still lists `skills candidates --json` as the source of the procedural candidates rows and item 4. The commit adds only a short Amended note and leaves the rows pointing at a verb that now exits 1. This is a history document and the note says the rows have no source. A reader building the Phase 10/11 metrics from the table could still follow a dead command.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/architecture/adr-c23-m13-memory-metrics-handoff.md:38",
+          "docs/architecture/adr-c23-m13-memory-metrics-handoff.md:49",
+          "docs/architecture/adr-c23-m13-memory-metrics-handoff.md:7"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "CHANGELOG.md:17",
+        "severity": "SUGGESTION",
+        "claim": "A user who ran `trysm skills candidates` from a script or a habit now gets exit 1 (unknown verb). The CHANGELOG entry says so. The release line does not mark it as a breaking removal of a documented verb, and the engine's own CLI usage and reference no longer mention it. The call is deliberate and recorded, so this is only a note about the visibility of the contract change.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "CHANGELOG.md:17",
+          "engine/cmd/skills_candidates_retired_test.go"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole modified diff (u4-modified.diff) and listed every changed path of the full diff.",
+      "Searched /home/labdrian/trysm-procedural, which has the same head as the worktree, because Grep on the named detached worktree path was denied. The search excluded odd, openspec and .review-scratch.",
+      "`skills candidates`, memorycardcli, CandidateSource, LegacyOccurrence, ListCandidates, CandidateRecord, skillsCandidates, allValues, the removed flag constants and the golden name: only docs history (CHANGELOG, the two ADRs, the spec), the new retirement test and a negative assertion in skills/memory_plan_skill_test.go still name them. No Go, script, hook, CI, plugin or doc a user follows still calls them.",
+      "Every exported name removed from candidate_*.go (splitGoalPrefix, Anomaly, HistoryEntry, ParseDraftRecord, CandidateStatus, DraftStatus, ParseActor, CandidateTopicFamily, ReconcileCandidates, TranslateOccurrence, CommandRunner and the rest): no use is left in engine. The remaining CheckTransition hits belong to engine/workflow, which has its own.",
+      "Other Go modules (tui, longterm-mem, identity, tools) and plugins/trysm, .github/workflows/ci.yml and scripts: none references skills.Deps.Candidates, memorycardcli or the removed verb. The engine/skills matches in those places are other symbols, or the skillstale and lock code that reads memorycard directly. Only a name search was run for them.",
+      "docs/reference.md and the usage text no longer list the verb. The new test TestSkillsCandidatesIsRetired pins the exit 1 and the verb list, and checks that `--candidate <key>` stays in the usage and the reference.",
+      "The kept pieces named in the spec (MatchCandidate, NormalizeSlug in skills/match.go, flagCandidate, execrunner, the session probe) are still present, and no removed symbol is used by project.go.",
+      "The architecture rings map and the comment in architecture_test.go drop skills/memorycardcli, and no other file names that ring.",
+      "Not run: go build, go vet, go test, deadcode. This was a read-only review, so compilation of the remaining tree is not confirmed by a command."
+    ]
+  }
+}
