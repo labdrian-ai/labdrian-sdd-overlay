@@ -9,7 +9,7 @@ package domain
 import "testing"
 
 // topLevelCommands returns the menu's rows keyed by command, in menu order
-// within a command (the three longterm-mem rows share one).
+// within a command (rows that share one are kept in the order they are listed).
 func topLevelCommands(t *testing.T) map[string][]Action {
 	t.Helper()
 	byCommand := map[string][]Action{}

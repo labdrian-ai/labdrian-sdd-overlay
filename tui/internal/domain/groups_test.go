@@ -12,10 +12,10 @@ import (
 
 // TestActions_EachRowDeclaresItsGroupAndEachGroupIsOneRun: every row of the
 // menu says which section it is in; the sections come in the order of the
-// usage flow (operations, hooks, skills, memory) and no section is split in two
-// by a row of another.
+// usage flow (operations, hooks, skills) and no section is split in two by a
+// row of another.
 func TestActions_EachRowDeclaresItsGroupAndEachGroupIsOneRun(t *testing.T) {
-	want := []Group{GroupSync, GroupHooks, GroupSkills, GroupMemory}
+	want := []Group{GroupSync, GroupHooks, GroupSkills}
 	var order []Group
 	for _, a := range Actions() {
 		if a.Group == "" {

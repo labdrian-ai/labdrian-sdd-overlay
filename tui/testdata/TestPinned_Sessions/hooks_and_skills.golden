@@ -32,20 +32,6 @@ salida
                                                                                                     
 ↑/↓ desplazar  ·  esc/enter volver  ·  q salir                                                      
 
-### the result of Memoria: instalar
-? No se pudo verificar el estado del repo (sin red / sin fetch previo)                              
-Resultado · Memoria: instalar                                                                       
-✓ Completado                                                                                        
-salida                                                                                              
-╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay longterm-mem install --target all                                         │
-│ longterm-mem: ok                                                                                 │
-╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-                                                                                                    
-────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                                                    
-↑/↓ desplazar  ·  esc/enter volver  ·  q salir                                                      
-
 ### the backend received
 targets
 sync-check
@@ -53,5 +39,3 @@ install-hooks
 skills status
 skills validate
 skills list
-targets
-longterm-mem install --target all

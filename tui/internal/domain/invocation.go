@@ -27,9 +27,9 @@ func prefix(action Action) []string {
 // BuildArgSets constructs the argument sets to pass to the backend binary.
 //
 // Positional Args survive every route, not just the TargetAgnostic one: a
-// subcommand like `longterm-mem status` is positional and is validated by the
+// subcommand like `skills status` is positional and is validated by the
 // backend BEFORE it parses --target, so dropping it on the target-using routes
-// would send the backend a bare `longterm-mem --target all` that it refuses.
+// would send the backend a bare `skills --target all` that it refuses.
 //
 // Routing priority:
 //  1. TargetAgnostic: single invocation with NO --target. The three hooks
