@@ -207,7 +207,7 @@ func (s Service) store(root, feature string, c review.Candidate, nameOf func(rev
 		case err == nil, errors.Is(err, ErrNotFlushed):
 			return number, name, err
 		case !errors.Is(err, ErrExists):
-			return 0, "", fmt.Errorf("store %s: %w", review.ResultPath(feature, name), err)
+			return 0, "", fmt.Errorf("store %s: %w", s.results.Path(root, feature, name), err)
 		}
 		if attempt < maxNumberAttempts {
 			s.pause(wait)

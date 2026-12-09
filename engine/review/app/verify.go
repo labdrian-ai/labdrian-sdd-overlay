@@ -101,18 +101,19 @@ func (s Service) Verify(dir, feature, stored string, reply []byte) (Verified, er
 	if err != nil {
 		return Verified{}, err
 	}
-	verdictPath := review.ResultPath(feature, verdictName)
+	// Every file this function names is named by the store (Results.Path): a verdict Create refuses as taken may be one
+	// of the legacy folder, and the one it wrote is in edd, where Path finds it.
 	var notFlushed error
 	switch err := s.results.Create(repo.Root, feature, verdictName, file); {
 	case err == nil:
 	case errors.Is(err, ErrNotFlushed):
 		notFlushed = err
 	case errors.Is(err, ErrExists):
-		// The verdict that is there may be one of the legacy folder, which Create refuses too: name the one that is.
 		return Verified{}, fmt.Errorf("%w: %s", ErrAlreadyVerified, s.results.Path(repo.Root, feature, verdictName))
 	default:
-		return Verified{}, fmt.Errorf("store %s: %w", verdictPath, err)
+		return Verified{}, fmt.Errorf("store %s: %w", s.results.Path(repo.Root, feature, verdictName), err)
 	}
+	verdictPath := s.results.Path(repo.Root, feature, verdictName)
 	sum := sha256hex.Sum(file)
 	handoff := review.VerifiedHandoff(binding, review.FileRef{Ref: resultPath, SHA256: sha256hex.Sum(resultFile)}, review.FileRef{Ref: verdictPath, SHA256: sum}, decision.Outcome)
 	return Verified{Path: verdictPath, SHA256: sum, Decision: decision, Handoff: handoff, NotFlushed: notFlushed}, nil
