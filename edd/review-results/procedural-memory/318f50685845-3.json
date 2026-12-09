@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "e1da97fdde2a0476263b7b61e6418e46891248fb",
+    "head": "318f50685845af7982d02cc3a473eb2acc31721e",
+    "diff_sha256": "3d37dcd56d01013e7c9dff630666bbbbbd444c4fbecdab44a2e52f206865a65f",
+    "paths": [
+      "engine/architecture_learned_mark_test.go",
+      "engine/plugingen/memory_optional_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "overlay.manifest",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "plugins/trysm/skills/procedure-learning/references/reading.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/references/reading.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "e1da97fdde2a0476263b7b61e6418e46891248fb",
+      "head": "318f50685845af7982d02cc3a473eb2acc31721e",
+      "diff_sha256": "3d37dcd56d01013e7c9dff630666bbbbbd444c4fbecdab44a2e52f206865a65f"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/architecture_learned_mark_test.go",
+        "engine/plugingen/memory_optional_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "overlay.manifest",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "plugins/trysm/skills/procedure-learning/references/reading.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/references/reading.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "skills/procedure-learning/SKILL.md:32-35",
+        "claim": "Step 5 lets the agent mark only the pending works whose spec.md and decisions.md the reading read in full. But step 2 makes the subagent return only 'each repetition with its IDs and quotes', and references/reading.md asks for nothing about which works it read or whether it read them completely. The main agent therefore has no signal for the U9 guard. In practice it will mark every pending work, or guess, so a work the subagent skipped or truncated can be marked Learned: and drop out of the pending list for good.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:32",
+          "skills/procedure-learning/SKILL.md:35",
+          "skills/procedure-learning/references/reading.md:9"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "skills/procedure-learning/SKILL.md:34-35",
+        "claim": "Step 5 adds a branch for when 'playbook is not loaded'. That branch then tells the agent to 'run playbook's `check-wiki.sh docs/playbook`'. Step 4, which runs before it, records each acceptance 'as step 5 of `audit-learning` records an answer'. Both depend on playbook, so with playbook absent the agent cannot run the check or follow the recording procedure, and the step fails or is improvised. Step 1 also still hands over to audit-learning when nothing is pending, a target that does not exist in this branch.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:34",
+          "skills/procedure-learning/SKILL.md:35",
+          "skills/procedure-learning/SKILL.md:31"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "skills/procedure-learning/SKILL.md:33-35",
+        "claim": "Step 3 drops every kind of finding except repetitions and leaves them 'to `audit-learning`'. When the owner stops after procedure-learning, step 5 marks the pending works Learned:. audit-learning treats a work as pending only while it has no Learned: line, so a later audit-learning run never reads these works, and the kinds step 3 deferred to it are silently lost. Nothing tells the owner about this trade-off.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:33",
+          "skills/procedure-learning/SKILL.md:35"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "skills/procedure-learning/SKILL.md:16",
+        "claim": "The new self-acceptance rule names approval (`trysm skills approve --approver agent:<name>`) only for a skill written with skill-creator. The Decision Gates rows also allow 'a gotcha of the skill that covers its procedure', and step 4 says to write it as the agent. Editing an existing approved skill changes its sha256 and invalidates its .approval.json, yet no step says to re-approve it. A self-accepted gotcha can therefore leave that skill unapproved.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:16",
+          "skills/procedure-learning/SKILL.md:34"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/architecture_learned_mark_test.go:21-48",
+        "claim": "The guard's detection is imprecise in three ways. (1) learnedMarkLike requires ':' or a digit right after 'learned', so a bold variant like `**Learned**: 2026-12-02` is not detected as a mark in another format. (2) Any line starting 'Learned:' in prose, a list or a table cell (e.g. '- Learned: the hard way') is flagged, which gives false failures on legitimate spec text. (3) firstSection counts a '## ' line inside a fenced code block as a section.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/architecture_learned_mark_test.go:21",
+          "engine/architecture_learned_mark_test.go:35-37",
+          "engine/architecture_learned_mark_test.go:46-48"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/architecture_learned_mark_test.go:26-28",
+        "claim": "The guard justifies the 'below the first section' check by saying audit-learning 'does not look for it' there. The stated audit-learning contract is only that a work is pending while spec.md has no line Learned:, anywhere in the file. The rule is an extra convention presented as audit-learning's behavior, and its comment misdocuments the contract that other code consumes.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/architecture_learned_mark_test.go:26-28",
+          "engine/architecture_learned_mark_test.go:46-48"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "skills/procedure-learning/SKILL.md:33-34",
+        "claim": "The Hard Rule defining an ID (decision ID, or work + `spec.md:<line>` + unit/section) was removed from SKILL.md and now lives only in references/reading.md, the subagent brief. The main agent still has to compare quotes, cite both IDs and record acceptances in steps 3-4, and SKILL.md no longer tells it what an ID is or to load that reference.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/procedure-learning/SKILL.md:32-34",
+          "skills/procedure-learning/references/reading.md:9"
+        ]
+      }
+    ],
+    "evidence": [
+      "skills/procedure-learning/SKILL.md head lines 16-19 (Hard Rules) and 31-39 (steps 1-5, Output Contract) computed from hunks @@ -13,11 +13,10 @@ and @@ -30,10 +29,11 @@.",
+      "The plugins/trysm/skills/procedure-learning copies are byte-identical to skills/procedure-learning (same blob 63cd3ac1 and a44e198c), so the findings apply to both.",
+      "skills/procedure-learning/references/reading.md never asks the subagent to report which works it read in full.",
+      "audit-learning facts given: pending = spec.md has no line Learned:; step 6 marks every pending work and runs check-wiki.sh.",
+      "engine/architecture_learned_mark_test.go regex learnedMarkLike = (?i)^[\\s>*_#|-]*learned(\\s*:|\\s+\\d) at head line 21.",
+      "The approval sha256 in .approval.json cannot be verified against the files from the diff alone."
+    ]
+  }
+}

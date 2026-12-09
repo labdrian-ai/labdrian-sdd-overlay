@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "318f50685845af7982d02cc3a473eb2acc31721e",
+    "head": "e4b007781c9098350719c3732dd8f7dbbb852e27",
+    "diff_sha256": "49e8af05e7233760ef1c80837fd3a1aa49fe31736cd47f9cba2d44bcc2f8281b",
+    "paths": [
+      "engine/architecture_learned_mark_test.go",
+      "engine/skills/procedure_learning_skill_test.go",
+      "plugins/trysm/skills/procedure-learning/SKILL.md",
+      "plugins/trysm/skills/procedure-learning/references/reading.md",
+      "skills/procedure-learning/.approval.json",
+      "skills/procedure-learning/SKILL.md",
+      "skills/procedure-learning/references/reading.md"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "318f50685845af7982d02cc3a473eb2acc31721e",
+      "head": "e4b007781c9098350719c3732dd8f7dbbb852e27",
+      "diff_sha256": "49e8af05e7233760ef1c80837fd3a1aa49fe31736cd47f9cba2d44bcc2f8281b"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/architecture_learned_mark_test.go",
+        "engine/skills/procedure_learning_skill_test.go",
+        "plugins/trysm/skills/procedure-learning/SKILL.md",
+        "plugins/trysm/skills/procedure-learning/references/reading.md",
+        "skills/procedure-learning/.approval.json",
+        "skills/procedure-learning/SKILL.md",
+        "skills/procedure-learning/references/reading.md"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "F1: references/reading.md now has the subagent also return the pending works whose spec.md and decisions.md it read in full, and step 5 marks only works the reading 'reports it read in full'. The main agent now has the input it needs for the guard.",
+      "F2: step 5 now begins 'Decide the end first', so the hand-over decision is made before any mark is written, and 'hand over and mark nothing' closes the mark-then-hand-over path. 'audit-learning is not available' replaces 'playbook is not loaded'. The check-wiki.sh run now carries the fallback 'with no such script, say the check did not run'.",
+      "F3: the Output Contract now requires saying that audit-learning no longer reads the marked works in full, when the skill ends here.",
+      "F4: the Hard Rules line now covers 'the gotcha in the skill that covers it' and requires approving a skill that was written or changed, after reading every file of it.",
+      "F6: the comment in architecture_learned_mark_test.go now says neither skill writes a mark below the first section, which matches the step 5 wording and audit-learning's step 6 as described.",
+      "The skill and reference files are identical between skills/ and plugins/trysm/skills/, and the test strings match the new SKILL.md text.",
+      "The .approval.json sha256 and approved_at changed together with the SKILL.md and reference edits; I could not recompute the hash from the diff."
+    ]
+  }
+}
