@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "97e5ecec19bb6990256f7707c1658d6def367885",
+    "head": "029320c33e4ac7449032443020295b80fe0b87e5",
+    "diff_sha256": "a6ce2637df458aa90b42fc8bd455feafd173fcbc771d1f08fa15ad8f3167d1b9",
+    "paths": [
+      "CHANGELOG.md",
+      "docs/architecture/adr-c23-m6-plan-instructions.md",
+      "docs/playbook/works/procedural-memory/spec.md",
+      "docs/reference.md",
+      "engine/architecture_retired_procedural_candidates_test.go",
+      "engine/cmd/memory_acceptance_test.go",
+      "engine/cmd/memory_plan_docs_test.go",
+      "engine/cmd/plan_instructions_test.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/projection/availability_test.go",
+      "engine/projection/instructions_test.go",
+      "engine/projection/render.go",
+      "engine/skills/candidate_draft.go",
+      "engine/skills/candidate_lifecycle.go",
+      "engine/skills/candidate_lifecycle_test.go",
+      "engine/skills/candidate_record.go",
+      "engine/skills/match.go",
+      "engine/skills/memory_plan_skill_test.go",
+      "engine/skills/procedural_candidate_contract_test.go",
+      "engine/skills/procedural_candidate_memorycard_test.go",
+      "engine/skills/project_register_plan_test.go",
+      "overlay.manifest",
+      "skills.registry.yaml",
+      "skills/_shared/procedural-candidate-detection.md",
+      "skills/memory-plan/.approval.json",
+      "skills/memory-plan/SKILL.md",
+      "skills/procedural-candidates/.approval.json",
+      "skills/procedural-candidates/SKILL.md"
+    ]
+  },
+  "rows": [
+    "risk-line",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "97e5ecec19bb6990256f7707c1658d6def367885",
+      "head": "029320c33e4ac7449032443020295b80fe0b87e5",
+      "diff_sha256": "a6ce2637df458aa90b42fc8bd455feafd173fcbc771d1f08fa15ad8f3167d1b9"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "docs/architecture/adr-c23-m6-plan-instructions.md",
+        "docs/playbook/works/procedural-memory/spec.md",
+        "docs/reference.md",
+        "engine/architecture_retired_procedural_candidates_test.go",
+        "engine/cmd/memory_acceptance_test.go",
+        "engine/cmd/memory_plan_docs_test.go",
+        "engine/cmd/plan_instructions_test.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/projection/availability_test.go",
+        "engine/projection/instructions_test.go",
+        "engine/projection/render.go",
+        "engine/skills/candidate_draft.go",
+        "engine/skills/candidate_lifecycle.go",
+        "engine/skills/candidate_lifecycle_test.go",
+        "engine/skills/candidate_record.go",
+        "engine/skills/match.go",
+        "engine/skills/memory_plan_skill_test.go",
+        "engine/skills/procedural_candidate_contract_test.go",
+        "engine/skills/procedural_candidate_memorycard_test.go",
+        "engine/skills/project_register_plan_test.go",
+        "overlay.manifest",
+        "skills.registry.yaml",
+        "skills/_shared/procedural-candidate-detection.md",
+        "skills/memory-plan/.approval.json",
+        "skills/memory-plan/SKILL.md",
+        "skills/procedural-candidates/.approval.json",
+        "skills/procedural-candidates/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/architecture_retired_procedural_candidates_test.go:79-120",
+        "severity": "WARNING",
+        "claim": "The guard walks the checked-out directory tree, not tracked files. S1 asks for a guard over tracked files. Any untracked or ignored non-hidden file that names the string makes it fail: a scratch note, build output, or a vendored or other worktree folder inside the repo. A tracked file under a hidden directory (for example .github/ workflows) is skipped and so is not guarded. Both cases are false failures or missed coverage that the spec wording does not allow. I could not grep the tree to show a concrete instance.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "diff lines 91-93 skip every dot-directory",
+          "diff lines 81-116 use filepath.WalkDir rather than git ls-files"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/skills/project_register_plan_test.go:517-563",
+        "severity": "SUGGESTION",
+        "claim": "The replacement test no longer compares the Go projectTargets table with a document table. It checks that docs/reference.md contains one hard-coded sentence and that len(projectTargets)==1. That is much weaker than the old row-by-row Directory pin. It also breaks on any rewording of the reference text. I could not read docs/reference.md to confirm the sentence exists, because Read was the only tool allowed and Grep and Glob were denied.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "diff lines 508-564"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "overlay.manifest:50-90",
+        "severity": "SUGGESTION",
+        "claim": "The manifest rows for the retired skill and contract are removed. The diff does not show how `trysm apply` treats files already deployed under ~/.claude/skills/procedural-candidates and _shared, or plugin copies. If apply does not prune them, stale copies of the retired skill stay installed and still tell agents to run `skills candidates`. I did not check the apply or prune code, so the effect is not shown.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "diff lines 566-585"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "engine/cmd/memory_acceptance_test.go:218-245",
+        "severity": "SUGGESTION",
+        "claim": "The acceptance test no longer fails when memory-plan cites no shared contract. It only checks that each cited contract exists. The old assertion that the skill still cites the normative contract is dropped, which is fine now. The loop also scans only skills/memory-plan, so a citation of a deleted shared file from any other skill is not caught here. The new guard covers the procedural-candidate name only.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "diff lines 138-180"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read all 640 lines of the diff file. The projection, plan_instructions, acceptance, usage, plugingen, registry, manifest, memory-plan and docs hunks are consistent: the Procedural candidates line is removed from render.go and from every expected block, and the Count of newlines in TestTheInstructionsSanitizeEveryValue drops from 5 to 4.",
+      "The four wholly deleted files are not in the diff text. I did not inspect them, and I read no worktree file.",
+      "Grep and Glob were denied, so I could not search the worktree for leftover references to the retired names. I did not run any test or command."
+    ]
+  }
+}
