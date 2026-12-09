@@ -115,7 +115,7 @@ func holds(s Store, root, feature, name string) bool {
 // two steps one, so Create looks at the legacy folder again once the file is linked: a name that the legacy folder
 // then holds with other bytes is ErrConflict, naming both files, and the file of edd stays as it was written (a
 // store never deletes a result). Every reader refuses the head until a person removes one of the two; this says so
-// at the write instead of at the next read.
+// at the write instead of at the next read. A second look that cannot be made says the file was stored.
 func (u Union) Create(root, feature, name string, data []byte) error {
 	if err := checkName(name); err != nil {
 		return err
@@ -127,31 +127,39 @@ func (u Union) Create(root, feature, name string, data []byte) error {
 	if slices.Contains(taken, name) {
 		return fmt.Errorf("%w: %s", app.ErrExists, filepath.Join(root, u.legacy.folder(), feature, name))
 	}
-	if err := u.edd.Create(root, feature, name, data); err != nil {
+	// A file that is linked but whose directory was not flushed (app.ErrNotFlushed) is stored: it gets the second look
+	// too, and what the caller is told with no conflict is still that the flush failed.
+	created := u.edd.Create(root, feature, name, data)
+	if created != nil && !errors.Is(created, app.ErrNotFlushed) {
+		return created
+	}
+	if err := u.checkLegacyDidNotTake(root, feature, name, data); err != nil {
 		return err
 	}
-	return u.checkLegacyDidNotTake(root, feature, name, data)
+	return created
 }
 
-// checkLegacyDidNotTake is the second look of Create: nil when the legacy folder still does not hold name, or holds it
-// with the bytes that were just stored (a copy).
+// checkLegacyDidNotTake is the second look of Create, made once the file is stored: nil when the legacy folder still
+// does not hold name, or holds it with the bytes that were just stored (a copy). Every error it returns says the file
+// is stored, so a caller does not take it for a failed write and store the record again under the next number.
 func (u Union) checkLegacyDidNotTake(root, feature, name string, data []byte) error {
+	stored := filepath.Join(root, u.edd.folder(), feature, name)
 	taken, err := u.legacy.Names(root, feature)
 	if err != nil {
-		return err
+		return fmt.Errorf("%s was stored, but the second look at the legacy folder failed: %w", stored, err)
 	}
 	if !slices.Contains(taken, name) {
 		return nil
 	}
+	legacyPath := filepath.Join(root, u.legacy.folder(), feature, name)
 	legacy, err := u.legacy.Read(root, feature, name)
 	if err != nil {
-		return err
+		return fmt.Errorf("%s was stored, but the second look at %s failed: %w", stored, legacyPath, err)
 	}
 	if bytes.Equal(legacy, data) {
 		return nil
 	}
-	return fmt.Errorf("%w: %s was stored, and %s took the same name meanwhile; remove one of them", ErrConflict,
-		filepath.Join(root, u.edd.folder(), feature, name), filepath.Join(root, u.legacy.folder(), feature, name))
+	return fmt.Errorf("%w: %s was stored, and %s took the same name meanwhile; remove one of them", ErrConflict, stored, legacyPath)
 }
 
 // Lock takes the lock of the edd directory of the feature, making it when only the legacy directory exists.
