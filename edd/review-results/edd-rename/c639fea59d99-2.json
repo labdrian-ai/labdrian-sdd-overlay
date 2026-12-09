@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+    "head": "c639fea59d998bd84cbd1cfa55d9c60ce5d271f4",
+    "diff_sha256": "17823a82959b2e480e8e3255eb22e19476d9348d0076655d4744ad8add80688e",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/review_legacy_docs_test.go",
+      "engine/cmd/review_legacy_results_test.go",
+      "engine/review/app/app.go",
+      "engine/review/app/check.go",
+      "engine/review/app/fakes_test.go",
+      "engine/review/app/lenses.go",
+      "engine/review/app/needs.go",
+      "engine/review/app/recordrole.go",
+      "engine/review/app/verify.go",
+      "engine/review/fsstore/fsstore.go",
+      "engine/review/fsstore/union.go",
+      "engine/review/fsstore/union_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+      "head": "c639fea59d998bd84cbd1cfa55d9c60ce5d271f4",
+      "diff_sha256": "17823a82959b2e480e8e3255eb22e19476d9348d0076655d4744ad8add80688e"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/review_legacy_docs_test.go",
+        "engine/cmd/review_legacy_results_test.go",
+        "engine/review/app/app.go",
+        "engine/review/app/check.go",
+        "engine/review/app/fakes_test.go",
+        "engine/review/app/lenses.go",
+        "engine/review/app/needs.go",
+        "engine/review/app/recordrole.go",
+        "engine/review/app/verify.go",
+        "engine/review/fsstore/fsstore.go",
+        "engine/review/fsstore/union.go",
+        "engine/review/fsstore/union_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/app/verify.go:104-111",
+        "severity": "WARNING",
+        "claim": "On the Verify write side, verdictPath is still built with review.ResultPath, so it always names edd/. Union.Create refuses a name the legacy folder already holds with ErrExists. When a verdict file already sits in odd/review-results/ (a repository that stored verdicts before the rename), the ErrAlreadyVerified message names edd/review-results/<feature>/<n>.verifier.json, a file that does not exist. This is the defect class the round fixes (a path naming a file that is not where the record is). The fix covers the read-side paths only.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/review/app/verify.go:104",
+          "engine/review/app/verify.go:110-111",
+          "engine/review/fsstore/union.go:98-110"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/review/app/verify.go:88",
+        "severity": "SUGGESTION",
+        "claim": "The 'list' and 'lock' error messages in chain.go:63, check.go:69, lenses.go:40, recordrole.go:87, service.go:201, unreviewed.go:95 and verify.go:88,128 still name review.ResultsDir (edd). Names, Lock or Features can fail on the legacy folder, for example when odd/review-results is a link or a file. The message then points at the wrong folder. These messages name a directory, not a record, so the fix's per-record Path does not reach them.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/review/app/verify.go:88",
+          "engine/review/app/verify.go:128",
+          "engine/review/fsstore/union.go:45-57"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/review/fsstore/union.go:86-96",
+        "severity": "SUGGESTION",
+        "claim": "Union.Path decides the folder with a separate Lstat per call. The decision is not atomic with Read. If a copy appears in edd between Read and Path, Path gives the edd path although the bytes came from legacy. Callers only use the result for messages and handoff refs, and evidence.go accepts both folders as refs, so the impact is a cosmetic mismatch. The conflict case (both folders hold the name, different bytes) returns the edd path, and the ErrConflict error names both paths anyway.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/fsstore/union.go:86-96",
+          "engine/review/evidence.go:158"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff (.git/edd-u2fix.diff).",
+      "Read engine/review/fsstore/union.go in full.",
+      "Read engine/review/app/verify.go lines 60-140.",
+      "Grepped non-test uses of ResultPath, LegacyResultPath, ResultsDir and Sweep under engine/. The remaining ResultPath uses are the write sides: exempt.go:87, recordrole.go:152, service.go:187 and :210, sweep.go:117 and verify.go:104. Create writes only to edd, so edd is right for them, apart from F1.",
+      "Finding (a) is fixed on the read side. check.go, lenses.go, needs.go, recordrole.go and verify.go now use Path. The handoff refs built from a legacy resultPath are accepted by evidence.go:134-158, which allows both ResultPath and LegacyResultPath. The Sweep path used in unreviewed questions and messages now names the real file.",
+      "Finding (b) is fixed: the app.go Results doc now describes ErrConflict and the Lock directory-making behaviour. It matches Union.Lock, which makes the edd directory when only the legacy one exists.",
+      "Finding (c) is fixed: reference.md carries the ref sentence, and review_legacy_docs_test.go pins it. I grepped usage.go and reference.md for several pinned sentences (verify, check, stop hook, roles append result) and found them. Some sentences span Fprintln lines; flatText collapses white space, so they should match. I did not match every pinned sentence one by one.",
+      "Tests were not run (reviewer cannot execute). The new tests TestUnionPathIsTheFolderThatHoldsTheName, TestCheckRefusesALegacyResultThatDoesNotHoldNamingItsOwnPath and TestTheDocsSayTheLegacyReadsOfTheReviewResults are not run."
+    ]
+  }
+}
