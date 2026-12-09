@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "f31b8b5350f416aa8888e64fe367ada1fd4944fb",
+    "head": "7265c4e45191058500cce543dfdb99c919384071",
+    "diff_sha256": "a1379c0247d86a387972776b2198f95d0c5f4dabf94859bec10c552b788113fa",
+    "paths": [
+      "engine/review/app/resultpath_lint_test.go",
+      "engine/review/app/service.go",
+      "engine/review/app/verify.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "f31b8b5350f416aa8888e64fe367ada1fd4944fb",
+      "head": "7265c4e45191058500cce543dfdb99c919384071",
+      "diff_sha256": "a1379c0247d86a387972776b2198f95d0c5f4dabf94859bec10c552b788113fa"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/review/app/resultpath_lint_test.go",
+        "engine/review/app/service.go",
+        "engine/review/app/verify.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/app/fakes_test.go:463-465",
+        "severity": "WARNING",
+        "claim": "The app-level fake Results.Path always returns review.ResultPath (edd). The swap of review.ResultPath for Results.Path in the failed-Create messages (verify.go default branch, service.go store) therefore cannot be told from the old code by any test in package app. I found no cmd test of a failed Create in a legacy-only feature, and the cmd legacy tests I grepped (review_legacy_results_test.go and the review_verify*_test.go files) name legacy paths only for the taken-name refusal, the result ref and the record. If these two lines went back to review.ResultPath, the lint rule would catch it, because both functions mention ErrExists. The message itself is still unpinned. The behaviour is correct by reading, since Union.Path returns the legacy path only when a legacy file exists and otherwise returns edd, but no test pins it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/fakes_test.go:463",
+          "engine/review/app/verify.go:114",
+          "engine/review/app/service.go:210",
+          "engine/review/fsstore/union.go:88-98"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/review/app/resultpath_lint_test.go:120-137",
+        "severity": "SUGGESTION",
+        "claim": "The stated limit is not complete. The rule inspects only *ast.FuncDecl bodies, so a package-level var whose value is a func literal escapes it. The file header says 'a function' and the helper comment says 'function declaration', which are not the same. Other gaps are a review package imported under an alias, since isResultPathCall matches the identifier 'review' by name, and a file outside package app, since sources() reads only the *.go files of this directory. The count check uses strings.Count on the raw text, so a comment containing 'review.ResultPath(' also counts. The header's 'no shape of condition or of assignment escapes it' is true only inside declared functions of this package.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:122-137",
+          "engine/review/app/resultpath_lint_test.go:105-118",
+          "engine/review/app/resultpath_lint_test.go:39"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/review/app/verify.go:104-116",
+        "severity": "SUGGESTION",
+        "claim": "The rule by function is sound for the two sites it guards. Record (service.go:187) is the only other function that names a stored file, and it does so only after store has succeeded. Record does not mention ErrExists, so the rule leaves it alone. The verdict ref and Path in Verified are now computed with Results.Path after a successful Create or an ErrNotFlushed one. In both cases the file was written to edd, which Union.Path checks first, so behaviour is unchanged. The cost is an extra Lstat per Verify and a second Path call where the first (line 114) could be reused. verdictPath is only ever computed after Create, which keeps the handoff ref honest but couples correctness to the Create-then-Lstat order. A comment on verdictPath saying so would help. The positive lint test (resultPathBesideErrExists, with its want markers) covers the else-if, closure, qualified and negated-switch shapes, and the writes() control is not flagged.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/verify.go:116",
+          "engine/review/fsstore/union.go:88-98",
+          "engine/review/app/resultpath_lint_test.go:58-83"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the diff edd-fix5.diff",
+      "Read engine/review/app/verify.go at head, lines 40-130",
+      "Read engine/review/app/service.go, lines 150-230",
+      "Read engine/review/app/resultpath_lint_test.go, lines 100-160",
+      "Read the fake Results in engine/review/app/fakes_test.go, lines 455-531",
+      "Grep of ErrExists and ResultPath across engine/review/app",
+      "Read Union.Path and Union.Create in engine/review/fsstore/union.go and Store.Path in fsstore.go",
+      "Grep of legacy and odd/ references in engine/cmd review tests",
+      "No tests were run (read-only review)"
+    ]
+  }
+}

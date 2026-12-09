@@ -1,7 +1,7 @@
 package main
 
 // Tests for 'roles builder-guard', the Claude Code PreToolUse hook that denies launching the builder on a
-// unit that is no row of a work spec (playbook-v5-convergence-27). The decision is engine/oddtask's and is tested there;
+// unit that is no row of a work spec (playbook-v5-convergence-27). The decision is engine/workspec's and is tested there;
 // these tests pin the hook's contract with Claude Code through the public verb: what it prints, its exit
 // code, which agents it leaves alone, and that a builder launch it cannot check is denied. Everything runs in
 // process on injected streams, in temporary repositories.
@@ -16,7 +16,7 @@ import (
 	"testing"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec"
 )
 
 // bgSpec is the spec of the work f: U1 and U6b1 are units of its table, and U1b a later one; U2 is not one.
@@ -131,14 +131,14 @@ func TestBuilderGuardDeniesABuilderLaunchThatCitesNothing(t *testing.T) {
 	root := bgRepo(t)
 	for name, c := range map[string]struct {
 		prompt string
-		reason oddtask.Reason
+		reason workspec.Reason
 	}{
-		"no citation":  {"just build it", oddtask.ReasonNoCitation},
-		"two citation": {"Spec: docs/playbook/works/f/spec.md, U1\nSpec: docs/playbook/works/f/spec.md, U1", oddtask.ReasonManyCitations},
-		"a bad one":    {"Spec: docs/playbook/works/f/spec.md", oddtask.ReasonBadCitation},
+		"no citation":  {"just build it", workspec.ReasonNoCitation},
+		"two citation": {"Spec: docs/playbook/works/f/spec.md, U1\nSpec: docs/playbook/works/f/spec.md, U1", workspec.ReasonManyCitations},
+		"a bad one":    {"Spec: docs/playbook/works/f/spec.md", workspec.ReasonBadCitation},
 	} {
-		if got := decodeGuardDenial(t, bgRun(bgCall(t, root, "builder", c.prompt))); got != oddtask.Message(c.reason) {
-			t.Errorf("%s: reason = %q, want %q", name, got, oddtask.Message(c.reason))
+		if got := decodeGuardDenial(t, bgRun(bgCall(t, root, "builder", c.prompt))); got != workspec.Message(c.reason) {
+			t.Errorf("%s: reason = %q, want %q", name, got, workspec.Message(c.reason))
 		}
 	}
 }
@@ -147,12 +147,12 @@ func TestBuilderGuardDeniesWhenTheDocumentCannotBeRead(t *testing.T) {
 	root := bgRepo(t)
 	gone := filepath.Join(root, "docs", "playbook", "works", "gone", "spec.md")
 	got := decodeGuardDenial(t, bgRun(bgCall(t, root, "builder", "Spec: docs/playbook/works/gone/spec.md, U1")))
-	if want := oddtask.Message(oddtask.UnreadableReason(gone, oddtask.CauseNotFound)); got != want {
+	if want := workspec.Message(workspec.UnreadableReason(gone, workspec.CauseNotFound)); got != want {
 		t.Fatalf("reason = %q, want %q", got, want)
 	}
 	// A relative path with a session that has no cwd cannot be resolved.
 	got = decodeGuardDenial(t, bgRun(bgCall(t, "", "builder", "Spec: docs/playbook/works/f/spec.md, U1")))
-	if want := oddtask.Message(oddtask.UnreadableReason("docs/playbook/works/f/spec.md", oddtask.CauseNoCwd)); got != want {
+	if want := workspec.Message(workspec.UnreadableReason("docs/playbook/works/f/spec.md", workspec.CauseNoCwd)); got != want {
 		t.Fatalf("reason = %q, want %q", got, want)
 	}
 }
@@ -180,11 +180,11 @@ func TestBuilderGuardRefusesARelativeSpecThatLeavesTheRepositoryOrHasNone(t *tes
 		t.Fatal(err)
 	}
 	got := decodeGuardDenial(t, bgRun(bgCall(t, sub, "builder", "Spec: ../docs/playbook/works/f/spec.md, U1")))
-	if want := oddtask.Message(oddtask.UnreadableReason("../docs/playbook/works/f/spec.md", oddtask.CauseOutsideRepository)); got != want {
+	if want := workspec.Message(workspec.UnreadableReason("../docs/playbook/works/f/spec.md", workspec.CauseOutsideRepository)); got != want {
 		t.Fatalf("reason = %q, want %q", got, want)
 	}
 	got = decodeGuardDenial(t, bgRun(bgCall(t, t.TempDir(), "builder", "Spec: docs/playbook/works/f/spec.md, U1")))
-	if want := oddtask.Message(oddtask.UnreadableReason("docs/playbook/works/f/spec.md", oddtask.CauseNoRepository)); got != want {
+	if want := workspec.Message(workspec.UnreadableReason("docs/playbook/works/f/spec.md", workspec.CauseNoRepository)); got != want {
 		t.Fatalf("reason = %q, want %q", got, want)
 	}
 }
@@ -208,14 +208,14 @@ func TestBuilderGuardDeniesABuilderLaunchWhenItPanics(t *testing.T) {
 		t.Errorf("stderr = %q, want the panic reported", r.stderr)
 	}
 	r.stderr = ""
-	if got := decodeGuardDenial(t, r); got != oddtask.Message(oddtask.ReasonInternal) {
-		t.Fatalf("reason = %q, want %q", got, oddtask.Message(oddtask.ReasonInternal))
+	if got := decodeGuardDenial(t, r); got != workspec.Message(workspec.ReasonInternal) {
+		t.Fatalf("reason = %q, want %q", got, workspec.Message(workspec.ReasonInternal))
 	}
 }
 
 type panickingDocs struct{}
 
-func (panickingDocs) Read(string, string) (oddtask.File, error) { panic("boom") }
+func (panickingDocs) Read(string, string) (workspec.File, error) { panic("boom") }
 
 func TestBuilderGuardLetsThroughWhatItCannotTellIsABuilder(t *testing.T) {
 	for name, in := range map[string]string{
@@ -247,7 +247,7 @@ func TestBuilderGuardLetsThroughAStdinThatFails(t *testing.T) {
 
 func TestBuilderGuardDeniesAnAgentCallOverTheBoundWhateverTheAgent(t *testing.T) {
 	root := bgRepo(t)
-	want := oddtask.Message(oddtask.TooLargeReason(hookwire.MaxAgentCallBytes))
+	want := workspec.Message(workspec.TooLargeReason(hookwire.MaxAgentCallBytes))
 	big := strings.Repeat("x", hookwire.MaxAgentCallBytes)
 	for _, agent := range []string{"builder", "verifier"} {
 		if got := decodeGuardDenial(t, bgRun(bgCall(t, root, agent, "Spec: docs/playbook/works/f/spec.md, U1\n"+big))); got != want {

@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "3111b733fde854969f852660c21a02f5ad06ded5",
+    "head": "2ba7a8ed3ab0fb7fcf230f0e0336b47f2ca80616",
+    "diff_sha256": "1f69693dbd243456b021042f77397085d959406a4d8e76d8d827a764456edaf5",
+    "paths": [
+      "engine/review/app/resultpath_lint_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "3111b733fde854969f852660c21a02f5ad06ded5",
+      "head": "2ba7a8ed3ab0fb7fcf230f0e0336b47f2ca80616",
+      "diff_sha256": "1f69693dbd243456b021042f77397085d959406a4d8e76d8d827a764456edaf5"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/review/app/resultpath_lint_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/app/resultpath_lint_test.go:178-189",
+        "severity": "WARNING",
+        "claim": "The new walker misses a refusal written as an else-if, which the old check caught. The base version handled `case *ast.IfStmt` inside ast.Inspect, so it saw every IfStmt, including the one stored in another if's Else. The new version checks an IfStmt only when it is a direct element of a BlockStmt, CaseClause or CommClause statement list (walkList). An `if err == nil { ... } else if errors.Is(err, ErrExists) { return fmt.Errorf(\"taken %s\", p) }` is never checked: the outer IfStmt's Else is an *ast.IfStmt, not a list, so its condition is never tested, and walkList(Body.List) only looks at the statements inside its body. An if inside a LabeledStmt is missed the same way. No current source has this shape, so no violation goes unseen today, but the guard is weaker than before for a common Go form.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          ".git/edd-fix4.diff hunk @@ -100,60 +125,132 @@: removed `case *ast.IfStmt: if isExistsTest(x.Cond) { inspectBranch(x.Body.List) }` from the ast.Inspect switch",
+          "engine/review/app/resultpath_lint_test.go:150-165 (an IfStmt is checked only as an element of stmts)",
+          "engine/review/app/resultpath_lint_test.go:178-189 (the Inspect switch handles only BlockStmt, CaseClause and CommClause)"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/review/app/resultpath_lint_test.go:166-175",
+        "severity": "WARNING",
+        "claim": "The negated form is handled only for if statements, but the current sources use the negated form in a switch case: service.go:209 has `case !errors.Is(err, ErrExists): return ...`. After that switch (service.go:212-217), the code runs only when the name is taken (it retries, then returns ErrNoFreeNumber). For a CaseClause, the walker reads only the positive result of existsTests and never checks the statements after a switch that has a negated case. So a review.ResultPath, or a tainted variable such as `path`, added at service.go:212-217 would not be flagged. The header comment says the negated handling is for an if only, so code and comment agree. The gap is in the soundness of the check, and it sits on the one shape the package actually uses.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/review/app/service.go:206-217",
+          "engine/review/app/resultpath_lint_test.go:168 (`if positive, _ := existsTests(cond); positive`)"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/review/app/resultpath_lint_test.go:157-164",
+        "severity": "SUGGESTION",
+        "claim": "Any `!errors.Is(x, ErrExists)` anywhere in an if condition makes the check mark the else and every later statement in the block, whether or not the if body exits and whatever the rest of the condition says. The common idiom `if err != nil && !errors.Is(err, ErrExists) { return err }`, followed by the success path naming the file it wrote with review.ResultPath, which is the allowed use, would be reported as a refusal. That is a false positive. No current source has this shape.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:268-281",
+          "engine/review/app/resultpath_lint_test.go:157-164"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "engine/review/app/resultpath_lint_test.go:268-281",
+        "severity": "SUGGESTION",
+        "claim": "existsTests sees negation only when the ! applies directly to the errors.Is call (after Unparen). For `if !(errors.Is(err, ErrExists) && ok)`, the Inspect goes into the UnaryExpr, finds errors.Is, and reports positive. The body, where the name is not taken or ok is false, is then marked (false positive), and the else and the statements after it, where the name is taken, are not marked (false negative).",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:270-277"
+        ]
+      },
+      {
+        "id": "F5",
+        "location": "engine/review/app/resultpath_lint_test.go:140-142",
+        "severity": "SUGGESTION",
+        "claim": "The selected-name skip works only one level deep. For `a.b.c`, mark skips `c`, but it then runs markUse over x.X = `a.b` with no selector handling, so it visits the Ident `b` and reports it if a tainted variable is named `b`. A chained selector like `s.path.String()` would be flagged when `path` is tainted (service.go:187 taints `path`), which contradicts the comment that the selected name is not the variable.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:141 (inner ast.Inspect uses markUse only, with no SelectorExpr case)",
+          "engine/review/app/service.go:187"
+        ]
+      },
+      {
+        "id": "F6",
+        "location": "engine/review/app/resultpath_lint_test.go:68-90",
+        "severity": "SUGGESTION",
+        "claim": "The synthetic source does not pin several claims made in the header and in the intent. Nothing tests: the else of a negated if, the skipped selected field name (no `v.p` line), a CommClause body, the negation inside a compound condition, shadowing, or the else-if form (F1). Reverting the selector skip, the Else marking or the CommClause case would leave TestTheRefusalCheckSeesEachShape passing.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:69-90 (only lines 76, 81, 84 and 89 are marked want; there is no else, selector, select or shadowing line)"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff of engine/review/app/resultpath_lint_test.go",
+      "Read engine/review/app/resultpath_lint_test.go at head in full",
+      "Grep for ErrExists and `else if` in engine/review/app/*.go: the only non-test branches on ErrExists are service.go:209 (negated case) and verify.go:110 (positive case)",
+      "Read engine/review/app/service.go:185-234",
+      "Read engine/review/app/verify.go:90-129 (no false positive on the current sources)",
+      "Not run: go test (read-only review; no commands executed)"
+    ]
+  }
+}

@@ -115,14 +115,23 @@ func ExemptionRef(e roles.Evidence) (feature, name string, err error) {
 	return storedRef(e, wantExemptionRef, CheckExemptionName)
 }
 
+// cutResultsDir is ref without the results folder it starts with, ResultsDir or LegacyResultsDir, and whether it
+// started with one: a ref names a feature and a file, and the store finds the file in either folder.
+func cutResultsDir(ref string) (string, bool) {
+	if rest, ok := strings.CutPrefix(ref, ResultsDir+"/"); ok {
+		return rest, true
+	}
+	return strings.CutPrefix(ref, LegacyResultsDir+"/")
+}
+
 // storedRef is ResultRef and ExemptionRef: e must name one file of the results directory, <ResultsDir>/<feature>/
-// <name>, the feature one safe path segment and the name one that checkName accepts. want is the shape the error
-// says it wanted.
+// <name> (or the same under LegacyResultsDir), the feature one safe path segment and the name one that checkName
+// accepts. want is the shape the error says it wanted, always under ResultsDir.
 func storedRef(e roles.Evidence, want string, checkName func(string) error) (feature, name string, err error) {
 	refuse := func(why error) (string, string, error) {
 		return "", "", &EvidenceError{Kind: e.Kind, Ref: e.Ref, Err: why}
 	}
-	rest, underResults := strings.CutPrefix(e.Ref, ResultsDir+"/")
+	rest, underResults := cutResultsDir(e.Ref)
 	feature, name, twoSegments := strings.Cut(rest, "/")
 	if !underResults || !twoSegments || strings.Contains(name, "/") {
 		return refuse(fmt.Errorf("%w: want %s", ErrEvidenceRef, want))
@@ -146,7 +155,7 @@ func VerdictRef(e roles.Evidence, feature, result string) (string, error) {
 	if err != nil {
 		return "", &EvidenceError{Kind: e.Kind, Ref: e.Ref, Err: fmt.Errorf("%w: the result it answers: %w", ErrEvidenceRef, err)}
 	}
-	if want := ResultPath(feature, name); e.Ref != want {
+	if want := ResultPath(feature, name); e.Ref != want && e.Ref != LegacyResultPath(feature, name) {
 		return "", &EvidenceError{Kind: e.Kind, Ref: e.Ref, Err: fmt.Errorf("%w: want %s, the verdict stored beside the result", ErrEvidenceRef, want)}
 	}
 	return name, nil

@@ -1,5 +1,8 @@
 // Package fsstore is the adapter of the Results port of review/app: the directory
-// odd/review-results/<feature>/ under the root of a working tree, as files.
+// edd/review-results/<feature>/ under the root of a working tree, as files, and the legacy
+// odd/review-results/<feature>/ beside it. New is the adapter over both (union.go): it writes to edd and reads
+// the union of the two. A Store serves one folder, and what is said below of edd/review-results holds for the
+// folder it serves, the legacy one too.
 //
 // What it promises, because the results it keeps are evidence a later command trusts:
 //
@@ -8,9 +11,9 @@
 //     reader sees the whole file or no file, a crash leaves no half-written result, and the name that is
 //     taken by another writer, whether before the call or while it ran, is reported (app.ErrExists) and
 //     left as it is. The temporary files of a write in flight (.review-*.tmp) are hidden from Names.
-//   - Nothing a command line gave leads out of odd/review-results/. The feature is a single safe path
+//   - Nothing a command line gave leads out of edd/review-results/. The feature is a single safe path
 //     segment (review.CheckFeature), the name is one plain file name (ErrInvalidName), and every directory
-//     on the way from the root (odd, odd/review-results, the directory of the feature) is looked at
+//     on the way from the root (edd, edd/review-results, the directory of the feature) is looked at
 //     without being followed: a symbolic link or a file where a directory should be is refused
 //     (ErrNotADirectory) and nothing is written through it. A directory that is not there is made, with
 //     mode 0755, and the file is made with mode 0644, whatever the umask says. A directory that another
@@ -31,12 +34,12 @@
 // close it.
 //
 // What neither does. A process that can write to the working tree can put a real directory at
-// odd/review-results/<feature> before the store walks to it, and could forge a result without the store at
+// edd/review-results/<feature> before the store walks to it, and could forge a result without the store at
 // all. The store keeps a result out of a place the repository's own files point to, which is what a checkout
 // of someone else's branch can bring.
 //
 // Features, which the stop hook needs to read a tree before it asks git anything (own-rdd T6a), lists the directories
-// of odd/review-results that are a feature, by path, and follows no link (features.go).
+// of edd/review-results that are a feature, by path, and follows no link (features.go).
 //
 // Read, which the verification of a stored result needs (own-rdd T3), works by path on every platform: the
 // directories are looked at as for any other call, the file is looked at without being followed (a link, a
@@ -52,6 +55,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -67,6 +71,10 @@ var ErrInvalidName = errors.New("review: invalid result file name")
 // ErrNotADirectory is a directory of the path to the results of a feature that is a symbolic link or not a
 // directory at all.
 var ErrNotADirectory = errors.New("review: a directory of the results path is a link or not a directory")
+
+// ErrConflict is a name that both results folders of a feature hold, with bytes that differ: neither file is
+// read, so a record of one folder never silently overrides a different one of the other (union.go).
+var ErrConflict = errors.New("review: a result is stored in both results folders with different bytes")
 
 // ErrChanged is a directory of the path to the results of a feature that is not the one the store looked at:
 // it was replaced, by a link or by another directory, while the store was using it. Only the store that works
@@ -107,6 +115,9 @@ const (
 // Store is the results directories of the repositories under their roots. It holds no state, and the zero
 // value is ready to use.
 type Store struct {
+	// rel is the folder this store serves, relative to the root of the working tree; the zero value serves
+	// review.ResultsDir. Union (union.go) puts one Store on each of the two folders.
+	rel string
 	// race, when it is set, is called with the name of a point of the work and the directory it is about, at
 	// the moments another process could change the directories under the store. A test makes that change
 	// there, at the exact moment, which no test can do to a real process on purpose. New leaves it nil.
@@ -133,8 +144,19 @@ func (s Store) flush(dir *os.File) error {
 // recognises it.
 func temporaryName(token string) string { return strings.Replace(tempPattern, "*", token, 1) }
 
-// New is the Store.
-func New() Store { return Store{} }
+// folder is the folder the store serves, relative to the root of the working tree.
+func (s Store) folder() string {
+	if s.rel == "" {
+		return review.ResultsDir
+	}
+	return s.rel
+}
+
+// Path is the path of the file called name of the feature, relative to the root and written with '/', in the folder
+// the store serves.
+func (s Store) Path(_, feature, name string) string {
+	return path.Join(s.folder(), feature, name)
+}
 
 // at calls the race hook, when there is one.
 func (s Store) at(point, dir string) {
@@ -182,7 +204,7 @@ func (s Store) Read(root, feature, name string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	path := filepath.Join(root, review.ResultsDir, feature, name)
+	path := filepath.Join(root, s.folder(), feature, name)
 	if !found {
 		return nil, fmt.Errorf("%w: %s", app.ErrNotFound, path)
 	}

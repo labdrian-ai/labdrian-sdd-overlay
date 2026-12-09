@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "1089e2532c9a9814f08edecd8a5ad3b7669d0092",
+    "head": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+    "diff_sha256": "a4c9ff4f2954d7513864a6cf5e88d472cae46abf4f43fee23a0ef7da27eb20a6",
+    "paths": [
+      "engine/cmd/review_legacy_results_test.go",
+      "engine/review/app/app.go",
+      "engine/review/app/resultpath_lint_test.go",
+      "engine/review/app/verify.go",
+      "engine/review/fsstore/union.go",
+      "engine/review/fsstore/union_test.go",
+      "engine/reviewreceipt/feature_test.go",
+      "engine/reviewreceipt/fsstore/feature_test.go",
+      "engine/reviewreceipt/fsstore/store.go",
+      "engine/reviewreceipt/reviewreceipt.go",
+      "engine/reviewreceipt/service.go"
+    ]
+  },
+  "rows": [
+    "risk-line",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "1089e2532c9a9814f08edecd8a5ad3b7669d0092",
+      "head": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+      "diff_sha256": "a4c9ff4f2954d7513864a6cf5e88d472cae46abf4f43fee23a0ef7da27eb20a6"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/cmd/review_legacy_results_test.go",
+        "engine/review/app/app.go",
+        "engine/review/app/resultpath_lint_test.go",
+        "engine/review/app/verify.go",
+        "engine/review/fsstore/union.go",
+        "engine/review/fsstore/union_test.go",
+        "engine/reviewreceipt/feature_test.go",
+        "engine/reviewreceipt/fsstore/feature_test.go",
+        "engine/reviewreceipt/fsstore/store.go",
+        "engine/reviewreceipt/reviewreceipt.go",
+        "engine/reviewreceipt/service.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/reviewreceipt/fsstore/store.go:354-362",
+        "severity": "WARNING",
+        "claim": "Read now touches the legacy odd/review-receipts path even when edd holds a valid receipt. Any legacy read error other than not-exist (for example the legacy path is a directory, or it is unreadable) makes Read return that error, although the edd copy was read fine. Before this change an edd receipt was returned without looking at the legacy folder. The error is not ErrNotPersisted, so persist and unpersisted in service.go fail instead of treating the edd copy as persisted. A stray or unreadable legacy entry can therefore block the hook's acknowledgement and capture for a receipt that is correctly persisted in edd. This follows from the new both-folders comparison. The candidate's tests do not cover it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "engine/reviewreceipt/fsstore/store.go:354-362 (case legacyErr != nil returns before err==nil is considered)",
+          "engine/reviewreceipt/service.go:198-204 (a non-ErrNotPersisted error aborts unpersisted)"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/review/app/resultpath_lint_test.go:83-108",
+        "severity": "SUGGESTION",
+        "claim": "The lint counts the literal text \"review.ResultPath(\" per file, so it counts matches in comments and strings. It misses a call through an import alias or a wrapper, and it misses a new non-test file that has a count of 0 and gets added to the map by mistake. A read added in the allowed files, which have fixed counts, goes unnoticed if a comment mention is removed to compensate. A go/ast check of selector calls would be stricter. No concrete failure was shown, and the current counts appear to match.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:104"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/review/fsstore/union.go:137-148",
+        "severity": "SUGGESTION",
+        "claim": "Path now returns the legacy path whenever Lstat of the legacy path fails with anything other than not-exist, for example ENOTDIR when odd is a file. For a name that no folder holds, this reports a legacy path although Create would write to edd. Read does report the legacy error in that case, so the fix is consistent for reads. The doc's \"where Create puts it\" wording and the Create-refusal messages that use Path are slightly off in this edge case. The new test covers only the file-as-feature case.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/fsstore/union.go:144",
+          "engine/review/fsstore/union_test.go:84-89"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff at /home/labdrian/labdrian-sdd-overlay/.git/edd-fix2.diff.",
+      "Read readReceipt in engine/reviewreceipt/fsstore/store.go. A dangling link gives ENOENT, which becomes notPersisted. This matches the os.Stat in Location, so findings (1) and (2) are consistent with each other.",
+      "Read persist and unpersisted in engine/reviewreceipt/service.go. A divergent pair now gives a non-ErrNotPersisted error and fails closed, as intended.",
+      "Read Verify in engine/review/app/verify.go. The already-verified refusal now uses Results.Path. A new verdict is still reported as an edd path.",
+      "The cmd test checks both refs and the refusal naming the odd path. I did not run any tests: not run."
+    ]
+  }
+}

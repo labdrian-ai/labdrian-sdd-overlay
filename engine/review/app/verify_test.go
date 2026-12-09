@@ -16,7 +16,7 @@ import (
 
 const (
 	fourSHA     = "4444444444444444444444444444444444444444" // the base of a candidate other than the fake git's
-	wantVerdict = "odd/review-results/own-rdd/222222222222-1.verifier.json"
+	wantVerdict = "edd/review-results/own-rdd/222222222222-1.verifier.json"
 )
 
 // finding is a finding of a reviewer's reply that the diff introduced, with the proof a severe one needs.
@@ -233,7 +233,7 @@ func TestVerifyNeverReplacesAStoredVerdictAndReportsAnUnflushedOneAsStored(t *te
 // verdict is refused and nothing is stored. Only another head of the same base spends the round, and only a
 // verdict that blocked.
 func TestVerifyAllowsOneCorrectionRoundPerCandidate(t *testing.T) {
-	const spentBy = "odd/review-results/own-rdd/333333333333-1.verifier.json"
+	const spentBy = "edd/review-results/own-rdd/333333333333-1.verifier.json"
 	for _, tc := range []struct {
 		name                                string
 		earlierBase, earlierHead, earlierOn string

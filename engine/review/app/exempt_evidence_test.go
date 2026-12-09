@@ -147,8 +147,8 @@ func TestCheckEvidenceRefusesAReferenceToAnExemptionThatCannotBeRead(t *testing.
 		ref      string
 	}{
 		{"the exemption is not stored", func(k exemptionKept) roles.RoleHandoff {
-			return edited(k.record, review.EvidenceExemption, func(e *roles.Evidence) { e.Ref = "odd/review-results/own-rdd/222222222222-9.exempt.json" })
-		}, app.ErrNotFound, "odd/review-results/own-rdd/222222222222-9.exempt.json"},
+			return edited(k.record, review.EvidenceExemption, func(e *roles.Evidence) { e.Ref = "edd/review-results/own-rdd/222222222222-9.exempt.json" })
+		}, app.ErrNotFound, "edd/review-results/own-rdd/222222222222-9.exempt.json"},
 		{"the store cannot read the exemption", func(k exemptionKept) roles.RoleHandoff {
 			k.store.fail["Read"] = cause
 			return k.record
@@ -171,10 +171,10 @@ func TestCheckEvidenceReadsOnlyTheExemptionsOfTheResultsDirectory(t *testing.T) 
 	kept := keptExemption(t)
 	for _, ref := range []string{
 		"/etc/passwd",
-		"odd/review-results/own-rdd/../../../etc/passwd",
-		"odd/review-results/own-rdd/222222222222-1.json",
-		"odd/review-results/own-rdd/222222222222-1.verifier.json",
-		"odd/review-results/own-rdd/222222222222-1.exempt.json.tmp",
+		"edd/review-results/own-rdd/../../../etc/passwd",
+		"edd/review-results/own-rdd/222222222222-1.json",
+		"edd/review-results/own-rdd/222222222222-1.verifier.json",
+		"edd/review-results/own-rdd/222222222222-1.exempt.json.tmp",
 	} {
 		t.Run(ref, func(t *testing.T) {
 			record := edited(kept.record, review.EvidenceExemption, func(e *roles.Evidence) { e.Ref = ref })

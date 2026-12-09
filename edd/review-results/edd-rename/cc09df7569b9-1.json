@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "965e7bffdf958c7bc003365fcf9c074278152717",
+    "head": "cc09df7569b9d7223603c058fbf3dc78d8b442f7",
+    "diff_sha256": "63ea8b998c7c14923e2cd38ad35b435ed99c05c68f38cb8e4dd0af9ea8394345",
+    "paths": [
+      "engine/architecture_test.go",
+      "engine/cmd/roles.go",
+      "engine/cmd/roles_builder_guard.go",
+      "engine/cmd/roles_builder_guard_test.go",
+      "engine/oddtask/app/guard.go",
+      "engine/oddtask/app/guard_test.go",
+      "engine/oddtask/file.go",
+      "engine/oddtask/fsdoc/fsdoc.go",
+      "engine/oddtask/fsdoc/fsdoc_test.go",
+      "engine/oddtask/oddtask.go",
+      "engine/oddtask/oddtask_test.go",
+      "engine/oddtask/reason.go",
+      "engine/settings/builder_guard.go",
+      "engine/workspec/app/guard.go",
+      "engine/workspec/app/guard_test.go",
+      "engine/workspec/file.go",
+      "engine/workspec/fsdoc/fsdoc.go",
+      "engine/workspec/fsdoc/fsdoc_test.go",
+      "engine/workspec/reason.go",
+      "engine/workspec/workspec.go",
+      "engine/workspec/workspec_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "965e7bffdf958c7bc003365fcf9c074278152717",
+      "head": "cc09df7569b9d7223603c058fbf3dc78d8b442f7",
+      "diff_sha256": "63ea8b998c7c14923e2cd38ad35b435ed99c05c68f38cb8e4dd0af9ea8394345"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/architecture_test.go",
+        "engine/cmd/roles.go",
+        "engine/cmd/roles_builder_guard.go",
+        "engine/cmd/roles_builder_guard_test.go",
+        "engine/oddtask/app/guard.go",
+        "engine/oddtask/app/guard_test.go",
+        "engine/oddtask/file.go",
+        "engine/oddtask/fsdoc/fsdoc.go",
+        "engine/oddtask/fsdoc/fsdoc_test.go",
+        "engine/oddtask/oddtask.go",
+        "engine/oddtask/oddtask_test.go",
+        "engine/oddtask/reason.go",
+        "engine/settings/builder_guard.go",
+        "engine/workspec/app/guard.go",
+        "engine/workspec/app/guard_test.go",
+        "engine/workspec/file.go",
+        "engine/workspec/fsdoc/fsdoc.go",
+        "engine/workspec/fsdoc/fsdoc_test.go",
+        "engine/workspec/reason.go",
+        "engine/workspec/workspec.go",
+        "engine/workspec/workspec_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/cmd/roles_builder_guard.go:38",
+        "severity": "SUGGESTION",
+        "claim": "The changed import line keeps the alias oddapp for engine/workspec/app (`oddapp \"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec/app\"`), and it is used at lines 50 and 91. After the rename, the identifier still carries the old ODD-task meaning that U5 removes. It is not caught by the U5 check, because `git grep -c oddtask` does not match 'oddapp'. A name such as specapp or guardapp would match the new package.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "/home/labdrian/labdrian-sdd-overlay/.git/edd-u5-M.diff lines 68-73: the import hunk rewrites the path but keeps the oddapp alias",
+          "Grep 'oddtask|oddapp' at head: engine/cmd/roles_builder_guard.go:38, :50, :91"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/workspec/app/guard.go:16",
+        "severity": "SUGGESTION",
+        "claim": "The mechanical substitution left the article 'an' in front of the new name: 'an *workspec.ReadError'. 'an' fit 'oddtask' but needs to be 'a' for 'workspec'. The same wording appears at engine/workspec/fsdoc/fsdoc.go:25 and :26-27 (\"is an\\n// *workspec.ReadError\") and in the test failure message at engine/workspec/fsdoc/fsdoc_test.go:33.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "/home/labdrian/labdrian-sdd-overlay/.git/edd-u5-M.diff lines 243-244, 409-418, 526-527",
+          "Grep 'an \\*workspec' at head: guard.go:16, fsdoc.go:25, fsdoc_test.go:33"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/architecture_test.go:191-195",
+        "severity": "SUGGESTION",
+        "claim": "The ring entries workspec, workspec/app and workspec/fsdoc were edited in place where the oddtask entries were. They now sit between memoryscope and overlaytest, out of the mostly alphabetical order of the rings map, so a reader looking for them near 'skillid'/'worktree' does not find them there. The map was already not strictly sorted (plugingen, homemigration), so this only adds to an existing problem.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "/home/labdrian/labdrian-sdd-overlay/.git/edd-u5-M.diff lines 25-30",
+          "engine/architecture_test.go:191-195 at head"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "engine/workspec/fsdoc/fsdoc_test.go:14-102",
+        "severity": "SUGGESTION",
+        "claim": "The renamed workspec/fsdoc tests still use ODD-task fixtures: the comment 'repo is a repository with odd/tasks/f.md holding text' and the paths odd/tasks/f.md at lines 82-83, 90 and 101-102. The package now reads work specs of docs/playbook/works/<work>/spec.md, which is the old meaning the U5 intent asks to remove. The lines are unchanged by the candidate. engine/workspec/app/guard_test.go:52 and workspec_test.go:73 use odd/tasks on purpose, as rejected citations, and are fine.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "Grep 'odd/tasks|ODD task' under engine/workspec at head"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the rename-aware diff in full. The renames of file.go, reason.go and workspec.go change only the package clause and the package doc name (similarity 89-99%), and every other hunk is an import path or qualifier substitution, so no behaviour change was found in the rename. The guard messages, causes and the 8 MiB bound are unchanged.",
+      "Read the rings map in engine/architecture_test.go:170-229 at head: the workspec, workspec/app and workspec/fsdoc rings keep Domain, Application and Adapter.",
+      "Grep 'oddtask|oddapp' across the checkout: under engine/ only the oddapp alias remains. Outside engine/, oddtask appears only in history and in the edd-rename spec and decisions that describe the rename.",
+      "Grep 'oddtask|workspec' in docs/reference.md: no match.",
+      "Grep '(?i)odd' in the non-test files of engine/workspec: no match.",
+      "Grep 'an \\*workspec' under engine: three matches.",
+      "go test ./... and git grep -c oddtask -- engine: not run (read-only review)."
+    ]
+  }
+}

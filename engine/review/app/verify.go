@@ -68,7 +68,7 @@ func (s Service) Verify(dir, feature, stored string, reply []byte) (Verified, er
 	if err != nil {
 		return Verified{}, fmt.Errorf("locate the repository of %s: %w", dir, err)
 	}
-	resultPath := review.ResultPath(feature, stored)
+	resultPath := s.results.Path(repo.Root, feature, stored)
 	resultFile, err := s.results.Read(repo.Root, feature, stored)
 	if err != nil {
 		return Verified{}, fmt.Errorf("read %s: %w", resultPath, err)
@@ -94,24 +94,26 @@ func (s Service) Verify(dir, feature, stored string, reply []byte) (Verified, er
 		}
 		if spentBy != "" {
 			return Verified{}, fmt.Errorf("%w: %s blocked another head of the same base and the builder was sent back once; this verdict blocks again, so nothing was stored and the owner decides",
-				ErrCorrectionSpent, review.ResultPath(feature, spentBy))
+				ErrCorrectionSpent, s.results.Path(repo.Root, feature, spentBy))
 		}
 	}
 	file, err := review.EncodeVerdict(reply)
 	if err != nil {
 		return Verified{}, err
 	}
-	verdictPath := review.ResultPath(feature, verdictName)
+	// Every file this function names is named by the store (Results.Path): a verdict Create refuses as taken may be one
+	// of the legacy folder, and the one it wrote is in edd, where Path finds it.
 	var notFlushed error
 	switch err := s.results.Create(repo.Root, feature, verdictName, file); {
 	case err == nil:
 	case errors.Is(err, ErrNotFlushed):
 		notFlushed = err
 	case errors.Is(err, ErrExists):
-		return Verified{}, fmt.Errorf("%w: %s", ErrAlreadyVerified, verdictPath)
+		return Verified{}, fmt.Errorf("%w: %s", ErrAlreadyVerified, s.results.Path(repo.Root, feature, verdictName))
 	default:
-		return Verified{}, fmt.Errorf("store %s: %w", verdictPath, err)
+		return Verified{}, fmt.Errorf("store %s: %w", s.results.Path(repo.Root, feature, verdictName), err)
 	}
+	verdictPath := s.results.Path(repo.Root, feature, verdictName)
 	sum := sha256hex.Sum(file)
 	handoff := review.VerifiedHandoff(binding, review.FileRef{Ref: resultPath, SHA256: sha256hex.Sum(resultFile)}, review.FileRef{Ref: verdictPath, SHA256: sum}, decision.Outcome)
 	return Verified{Path: verdictPath, SHA256: sum, Decision: decision, Handoff: handoff, NotFlushed: notFlushed}, nil
@@ -134,7 +136,7 @@ func (s Service) spentRound(root, feature, stored string, binding reviewresult.B
 		}
 		earlier, decision, err := s.decided(root, feature, result, name)
 		if err != nil {
-			return "", fmt.Errorf("cannot tell whether the correction round was spent: %s: %w", review.ResultPath(feature, name), err)
+			return "", fmt.Errorf("cannot tell whether the correction round was spent: %s: %w", s.results.Path(root, feature, name), err)
 		}
 		if decision.Outcome == reviewverdict.Blocks && review.IsCorrection(earlier, binding) {
 			return name, nil

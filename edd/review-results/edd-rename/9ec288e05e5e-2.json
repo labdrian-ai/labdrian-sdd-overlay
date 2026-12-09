@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "450d633dd15a1ffa2468b18ddb3b0293a21ccd0f",
+    "head": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+    "diff_sha256": "5ccce4a2db6ee24ec159da658135fd640395f85fad2d8dd2060249542dfc1197",
+    "paths": [
+      "engine/cmd/review_receipt.go",
+      "engine/cmd/review_receipt_feature_test.go",
+      "engine/cmd/review_receipt_golden_test.go",
+      "engine/cmd/testdata/review-receipt-golden/capture-holds-a-receipt-of-the-legacy-feature-folder.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-twice.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-without-openspec.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-change-and-a-feature-together.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-destination-that-differs.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-name-that-is-not-a-path-component.golden",
+      "engine/cmd/testdata/review-receipt-golden/hook-allows-once-the-receipts-are-captured-into-a-feature.golden",
+      "engine/cmd/testdata/review-receipt-golden/hook-denies-a-feature-receipt-that-differs.golden",
+      "engine/cmd/usage.go",
+      "engine/reviewreceipt/fsstore/feature_test.go",
+      "engine/reviewreceipt/fsstore/store.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "450d633dd15a1ffa2468b18ddb3b0293a21ccd0f",
+      "head": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+      "diff_sha256": "5ccce4a2db6ee24ec159da658135fd640395f85fad2d8dd2060249542dfc1197"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/cmd/review_receipt.go",
+        "engine/cmd/review_receipt_feature_test.go",
+        "engine/cmd/review_receipt_golden_test.go",
+        "engine/cmd/testdata/review-receipt-golden/capture-holds-a-receipt-of-the-legacy-feature-folder.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-twice.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-without-openspec.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-change-and-a-feature-together.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-destination-that-differs.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-name-that-is-not-a-path-component.golden",
+        "engine/cmd/testdata/review-receipt-golden/hook-allows-once-the-receipts-are-captured-into-a-feature.golden",
+        "engine/cmd/testdata/review-receipt-golden/hook-denies-a-feature-receipt-that-differs.golden",
+        "engine/cmd/usage.go",
+        "engine/reviewreceipt/fsstore/feature_test.go",
+        "engine/reviewreceipt/fsstore/store.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/reviewreceipt/fsstore/store.go:273-287",
+        "severity": "SUGGESTION",
+        "claim": "Location decides between the edd and legacy file with Lstat existence, but Read decides with ReadFile, which follows links. The two disagree for a dangling symlink. If edd holds a dangling symlink, Location names the edd path while Read finds nothing there and returns the legacy bytes. If only the legacy folder holds a dangling symlink, Location names the legacy file while Read reports the receipt as not persisted. This weakens the stated guarantee that Location names the file Read reads. It affects only the path printed in the messages. No realistic input is known to reach it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/reviewreceipt/fsstore/store.go:282",
+          "engine/reviewreceipt/fsstore/store.go:337",
+          "engine/reviewreceipt/fsstore/store.go:354"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/reviewreceipt/fsstore/feature_test.go:496-529",
+        "severity": "SUGGESTION",
+        "claim": "No test covers the legacy fallback when the legacy read fails with something other than not-persisted, for example a legacy path that is a directory or unreadable. Read returns legacyErr there, and the hook then denies fail-closed. The fallback also has no test for edd and legacy holding the same name with different bytes. In that case edd silently wins. This is intended but unpinned.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/reviewreceipt/fsstore/store.go:345-349"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff at /home/labdrian/labdrian-sdd-overlay/.git/edd-u3.diff.",
+      "Read engine/reviewreceipt/fsstore/store.go lines 225-420 (folderUnder, featuresFolder, legacyFeaturesFolder, Location, Features, Read, readReceipt, Write).",
+      "Grepped the callers of Read, Location and ErrNotPersisted in engine/reviewreceipt: service.go lines 91, 101-108 and 198-199 use them. Capture treats a receipt as persisted through Read, so a legacy receipt is not copied, and a different legacy receipt is refused naming the legacy path. This matches the new golden and feature tests.",
+      "Write and folderUnder target only edd/review-receipts, so nothing is written to odd/. The feature name path-component validation is unchanged and still guards the legacy join.",
+      "Features merges both folders, sorts them and removes duplicates. A missing folder is skipped, and an unreadable folder returns an error that names it.",
+      "Did not run the tests (not run)."
+    ]
+  }
+}

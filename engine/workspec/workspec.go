@@ -1,4 +1,4 @@
-// Package oddtask is the vocabulary of the builder guard: what a prompt cites as the unit to build, what a
+// Package workspec is the vocabulary of the builder guard: what a prompt cites as the unit to build, what a
 // work spec says about that unit, and the pure rule that decides whether the builder may be launched on it.
 // A work is planned in docs/playbook/works/<work>/spec.md, whose "## Units" table has one row per unit
 // ("| U<n> | ..."); the guard refuses a builder launch whose prompt does not cite a unit of such a table
@@ -6,7 +6,7 @@
 //
 // The package reads no file and runs no command: the caller hands it the prompt and the text of the
 // spec. It is a speed bump against building what nobody defined, not a boundary against forging a citation.
-package oddtask
+package workspec
 
 import (
 	"fmt"

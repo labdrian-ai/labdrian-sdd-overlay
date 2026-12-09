@@ -32,7 +32,8 @@ func runReceiptVerb(t *testing.T, w *receiptWorld, stdin string, args ...string)
 
 // The owner's requirement (C23 M5d): "`review-receipt capture --feature consolidation-phase9` ->
 // odd/review-receipts/consolidation-phase9/review-939c22285467c2b0.review-state.json;
-// acknowledge-approved ... -> allowed (persisted)".
+// acknowledge-approved ... -> allowed (persisted)". Since edd-rename the folder is
+// edd/review-receipts/ (edd-rename-1).
 func TestCaptureIntoAFeatureLetsTheAcknowledgementThroughWithSeveralActiveChanges(t *testing.T) {
 	w := newReceiptWorld(t)
 	root := w.repo("<ROOT>", false)
@@ -50,7 +51,10 @@ func TestCaptureIntoAFeatureLetsTheAcknowledgementThroughWithSeveralActiveChange
 	if code != 0 {
 		t.Fatalf("capture --feature = %d, %q, %q", code, stdout, stderr)
 	}
-	persisted := filepath.Join(root, "odd", "review-receipts", "consolidation-phase9", "review-939c22285467c2b0.review-state.json")
+	persisted := filepath.Join(root, "edd", "review-receipts", "consolidation-phase9", "review-939c22285467c2b0.review-state.json")
+	if _, err := os.Stat(filepath.Join(root, "odd")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("capture --feature made the legacy folder odd/: %v", err)
+	}
 	if got, err := os.ReadFile(persisted); err != nil || string(got) != state {
 		t.Fatalf("persisted %q, %v, want the exact bytes of the state", got, err)
 	}
@@ -73,6 +77,35 @@ func TestCaptureIntoAFeatureLetsTheAcknowledgementThroughWithSeveralActiveChange
 	}
 }
 
+// A repository where trysm was installed before the rename keeps its receipts in
+// odd/review-receipts/<feature>/ (edd-rename-2): that feature is still listed, so the hook lets the
+// acknowledgement through with several active changes, and a capture into it writes no copy to edd.
+func TestAReceiptPersistedInTheLegacyFeatureFolderStillLetsTheAcknowledgementThrough(t *testing.T) {
+	w := newReceiptWorld(t)
+	root := w.repo("<ROOT>", false)
+	w.change(root, "change-a")
+	w.change(root, "change-b")
+	state := lifecycleState("review-939c22285467c2b0", approved)
+	w.putState(filepath.Join(root, ".git"), "review-939c22285467c2b0", state)
+	legacy := filepath.Join(root, "odd", "review-receipts", "consolidation-phase9", "review-939c22285467c2b0.review-state.json")
+	if err := os.MkdirAll(filepath.Dir(legacy), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, []byte(state), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if code, _, stderr := runReceiptVerb(t, w, acknowledgeHookJSON(acknowledgeCommand), "hook", "--cwd", root); code != 0 || stderr != "" {
+		t.Errorf("hook with the receipt in the legacy folder = %d, %q, want an allow", code, stderr)
+	}
+	if code, stdout, stderr := runReceiptVerb(t, w, "", "capture", "--cwd", root, "--feature", "consolidation-phase9"); code != 0 {
+		t.Fatalf("capture --feature = %d, %q, %q", code, stdout, stderr)
+	}
+	if _, err := os.Stat(filepath.Join(root, "edd")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("capture copied a receipt the legacy folder holds into edd: %v", err)
+	}
+}
+
 // --change and --feature are two destinations; both at once is refused and writes nothing, and
 // a feature name that is not one path component is refused by name.
 func TestCaptureRefusesTwoDestinationsAndAnUnsafeFeatureName(t *testing.T) {
@@ -89,7 +122,7 @@ func TestCaptureRefusesTwoDestinationsAndAnUnsafeFeatureName(t *testing.T) {
 	if code != 1 || !strings.Contains(stderr, `feature name "../escaped" is not a safe path component`) {
 		t.Errorf("unsafe = %d, %q, want the refusal naming the feature name", code, stderr)
 	}
-	for _, dir := range []string{filepath.Join(root, "odd"), filepath.Join(root, "escaped"), filepath.Join(root, "openspec", "changes", "the-change", "review-receipts")} {
+	for _, dir := range []string{filepath.Join(root, "edd"), filepath.Join(root, "odd"), filepath.Join(root, "escaped"), filepath.Join(root, "openspec", "changes", "the-change", "review-receipts")} {
 		if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
 			t.Errorf("a refused capture created %s", dir)
 		}

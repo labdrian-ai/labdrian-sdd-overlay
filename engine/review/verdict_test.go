@@ -15,7 +15,7 @@ import (
 
 // verdictRef and verdictSHA stand for a verdict that was stored beside the result of handoff_test.go.
 const (
-	verdictRef = "odd/review-results/own-rdd/222222222222-1.verifier.json"
+	verdictRef = "edd/review-results/own-rdd/222222222222-1.verifier.json"
 	verdictSHA = "5555555555555555555555555555555555555555555555555555555555555555"
 )
 

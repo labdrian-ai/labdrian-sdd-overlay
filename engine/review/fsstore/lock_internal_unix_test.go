@@ -19,7 +19,7 @@ import (
 func featureDir(t *testing.T) (root, dir string) {
 	t.Helper()
 	root = t.TempDir()
-	dir = filepath.Join(root, "odd", "review-results", "own-rdd")
+	dir = filepath.Join(root, "edd", "review-results", "own-rdd")
 	put(t, filepath.Join(dir, resultName), "{}\n")
 	return root, dir
 }
@@ -112,7 +112,7 @@ func TestALockIsOfTheDirectoryTheStoreWalkedTo(t *testing.T) {
 	for name, lock := range lockers {
 		t.Run(name, func(t *testing.T) {
 			absent := t.TempDir()
-			if _, err := lock(Store{}, absent, "own-rdd"); !errors.Is(err, app.ErrNotFound) || exists(filepath.Join(absent, "odd")) {
+			if _, err := lock(Store{}, absent, "own-rdd"); !errors.Is(err, app.ErrNotFound) || exists(filepath.Join(absent, "edd")) {
 				t.Errorf("%s() of a feature with no directory error = %v, want %v and nothing made", name, err, app.ErrNotFound)
 			}
 			linked := t.TempDir()
@@ -126,7 +126,7 @@ func TestALockIsOfTheDirectoryTheStoreWalkedTo(t *testing.T) {
 				t.Errorf("%s() of a feature directory that is a link error = %v, want %v", name, err, ErrNotADirectory)
 			}
 			unsafe := t.TempDir()
-			if _, err := lock(Store{}, unsafe, "../own-rdd"); !errors.Is(err, review.ErrInvalidFeature) || exists(filepath.Join(unsafe, "odd")) {
+			if _, err := lock(Store{}, unsafe, "../own-rdd"); !errors.Is(err, review.ErrInvalidFeature) || exists(filepath.Join(unsafe, "edd")) {
 				t.Errorf("%s() of an unsafe feature error = %v, want %v and nothing made", name, err, review.ErrInvalidFeature)
 			}
 		})

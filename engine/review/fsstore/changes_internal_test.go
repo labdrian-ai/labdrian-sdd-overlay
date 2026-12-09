@@ -36,7 +36,7 @@ func byPath() impl { return impl{"by path", Store.namesByPath, Store.createByPat
 
 // racing is a Store that calls do when its work reaches point, for the directory the point is about, and counts
 // the calls. level, when it is not empty, narrows the calls to the directory whose path ends with it
-// (odd, odd/review-results or odd/review-results/<feature>).
+// (odd, edd/review-results or edd/review-results/<feature>).
 func racing(point, level string, do func(dir string)) (Store, *int) {
 	fired := 0
 	return Store{race: func(p, dir string) {
@@ -81,7 +81,7 @@ func namesIn(t *testing.T, dir string) []string {
 // directory. A link or a file that was put there instead is refused and followed nowhere.
 func TestCreateLooksAtADirectoryThatAppearsWhileItIsBeingMade(t *testing.T) {
 	for _, im := range impls() {
-		for _, level := range []string{"odd", "odd/review-results", "odd/review-results/own-rdd"} {
+		for _, level := range []string{"edd", "edd/review-results", "edd/review-results/own-rdd"} {
 			for _, tc := range []struct {
 				name    string
 				appear  func(t *testing.T, dir, outside string)
@@ -113,7 +113,7 @@ func TestCreateLooksAtADirectoryThatAppearsWhileItIsBeingMade(t *testing.T) {
 					if *fired != 1 {
 						t.Fatalf("%s was found missing %d times, want once: the branch under test was not reached", level, *fired)
 					}
-					file := filepath.Join(root, "odd", "review-results", "own-rdd", resultName)
+					file := filepath.Join(root, "edd", "review-results", "own-rdd", resultName)
 					if tc.stored {
 						if content, readErr := os.ReadFile(file); err != nil || readErr != nil || string(content) != "x" {
 							t.Errorf("Create() = %v, stored %q (%v); want the file stored whole in the directory that appeared", err, content, readErr)
@@ -168,7 +168,7 @@ func TestByPathRefusesADirectoryThatChangedWhileItWasInUse(t *testing.T) {
 	} {
 		t.Run("the listing is not returned after "+change.name, func(t *testing.T) {
 			root, outside := t.TempDir(), t.TempDir()
-			put(t, filepath.Join(root, "odd", "review-results", "own-rdd", "222222222222-1.json"), "a")
+			put(t, filepath.Join(root, "edd", "review-results", "own-rdd", "222222222222-1.json"), "a")
 			put(t, filepath.Join(outside, "999999999999-1.json"), "not ours")
 			store, fired := racing(pointWalked, "", func(dir string) { change.do(t, dir, outside) })
 
@@ -193,7 +193,7 @@ func TestByPathRefusesADirectoryThatChangedWhileItWasInUse(t *testing.T) {
 			if !errors.Is(err, ErrChanged) {
 				t.Errorf("Create() error = %v, want one that is %v", err, ErrChanged)
 			}
-			for _, dir := range []string{outside, filepath.Join(root, "odd", "review-results", "own-rdd"), filepath.Join(root, "odd", "review-results", "own-rdd.moved")} {
+			for _, dir := range []string{outside, filepath.Join(root, "edd", "review-results", "own-rdd"), filepath.Join(root, "edd", "review-results", "own-rdd.moved")} {
 				if names := namesIn(t, dir); len(names) != 0 {
 					t.Errorf("%s holds %q, want nothing published and no temporary file left", dir, names)
 				}
@@ -224,7 +224,7 @@ func TestByPathRefusesADirectoryThatChangedWhileItWasInUse(t *testing.T) {
 // path is what the store refuses. A listing is not returned, a file is not published, and one that was is
 // reported.
 func TestByPathRefusesALinkPutInPlaceOfADirectoryAboveTheFeature(t *testing.T) {
-	for _, level := range []string{"odd", "odd/review-results"} {
+	for _, level := range []string{"edd", "edd/review-results"} {
 		for _, use := range []struct {
 			name  string
 			point string
@@ -247,7 +247,7 @@ func TestByPathRefusesALinkPutInPlaceOfADirectoryAboveTheFeature(t *testing.T) {
 			t.Run(use.name+" under a link in place of "+level, func(t *testing.T) {
 				root := t.TempDir()
 				above := filepath.Join(root, filepath.FromSlash(level))
-				feature := filepath.Join(root, "odd", "review-results", "own-rdd")
+				feature := filepath.Join(root, "edd", "review-results", "own-rdd")
 				put(t, filepath.Join(feature, "111111111111-1.json"), "a")
 				store, fired := racing(use.point, "", func(string) {
 					if err := os.Rename(above, above+".moved"); err != nil {
@@ -282,7 +282,7 @@ func TestAChangeOfWhatIsInADirectoryIsNotAChangeOfTheDirectory(t *testing.T) {
 	for _, im := range impls() {
 		t.Run(im.name+": Names", func(t *testing.T) {
 			root := t.TempDir()
-			dir := filepath.Join(root, "odd", "review-results", "own-rdd")
+			dir := filepath.Join(root, "edd", "review-results", "own-rdd")
 			put(t, filepath.Join(dir, "222222222222-1.json"), "a")
 			store, fired := racing(pointWalked, "", func(dir string) { put(t, filepath.Join(dir, "222222222222-2.json"), "b") })
 
@@ -294,7 +294,7 @@ func TestAChangeOfWhatIsInADirectoryIsNotAChangeOfTheDirectory(t *testing.T) {
 		})
 		t.Run(im.name+": Create", func(t *testing.T) {
 			root := t.TempDir()
-			dir := filepath.Join(root, "odd", "review-results", "own-rdd")
+			dir := filepath.Join(root, "edd", "review-results", "own-rdd")
 			written := 0
 			store := Store{race: func(point, dir string) {
 				written++
@@ -348,7 +348,7 @@ func TestNamesDoesNotListTheTemporaryFileACreateHasStaged(t *testing.T) {
 			if !reflect.DeepEqual(listed, []string{resultName}) {
 				t.Errorf("Names() = %q while the write was in flight, want only %q", listed, resultName)
 			}
-			if got := namesIn(t, filepath.Join(root, "odd", "review-results", "own-rdd")); !reflect.DeepEqual(got, []string{resultName}) {
+			if got := namesIn(t, filepath.Join(root, "edd", "review-results", "own-rdd")); !reflect.DeepEqual(got, []string{resultName}) {
 				t.Errorf("the directory holds %q after Create, want only %q", got, resultName)
 			}
 		})

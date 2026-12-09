@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "ff045b82ce3dc8c4404d622127c359492e040c7b",
+    "head": "110931af0e00007b64cb6e4e1478adec6ef28276",
+    "diff_sha256": "6ff1c7e72c7afe24f48f343f91b32bad2a31d0729b17d8635b9511e819b5e6ec",
+    "paths": [
+      "engine/cmd/roles_builder_guard.go",
+      "engine/review/app/resultpath_lint_test.go",
+      "engine/reviewreceipt/fsstore/feature_test.go",
+      "engine/reviewreceipt/fsstore/store.go",
+      "engine/workspec/app/guard.go",
+      "engine/workspec/fsdoc/fsdoc.go",
+      "engine/workspec/fsdoc/fsdoc_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "ff045b82ce3dc8c4404d622127c359492e040c7b",
+      "head": "110931af0e00007b64cb6e4e1478adec6ef28276",
+      "diff_sha256": "6ff1c7e72c7afe24f48f343f91b32bad2a31d0729b17d8635b9511e819b5e6ec"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/cmd/roles_builder_guard.go",
+        "engine/review/app/resultpath_lint_test.go",
+        "engine/reviewreceipt/fsstore/feature_test.go",
+        "engine/reviewreceipt/fsstore/store.go",
+        "engine/workspec/app/guard.go",
+        "engine/workspec/fsdoc/fsdoc.go",
+        "engine/workspec/fsdoc/fsdoc_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/app/resultpath_lint_test.go:137-154",
+        "severity": "WARNING",
+        "claim": "The taint pass only looks at *ast.AssignStmt. A variable declared with `var verdictPath = review.ResultPath(feature, verdictName)` is an *ast.DeclStmt/*ast.ValueSpec, so it is never tainted. A refusal such as `case errors.Is(err, ErrExists): return fmt.Errorf(\"%w: %s\", ErrAlreadyVerified, verdictPath)` would then pass the new check. That is the same defect class verify.go had, with only the declaration form changed. Taint also does not follow a second hop (`q := verdictPath`). The file-header comment says the check refuses 'a variable assigned from one' with no such limits.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:139-154 inspects only *ast.AssignStmt and checks only isResultPathCall(rhs) on the right-hand side"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/review/app/resultpath_lint_test.go:173-221",
+        "severity": "WARNING",
+        "claim": "A branch counts as an ErrExists branch only when the whole case expression or if condition is literally `errors.Is(x, ErrExists)`. Three forms that select the same branch are missed. (a) A compound condition such as `if err != nil && errors.Is(err, ErrExists) {...}`. (b) The negated early-return form `if !errors.Is(err, ErrExists) { return ... }` followed by the refusal after it (service.go:209 already uses the negated test inside a switch). (c) A qualified target such as `fsstore.ErrExists` or `app.ErrExists`. In all three, review.ResultPath or a tainted variable in the refusal passes the check.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:206-221 isExistsTest needs a bare CallExpr errors.Is whose second argument is an *ast.Ident named ErrExists",
+          "engine/review/app/resultpath_lint_test.go:182-185 IfStmt checks x.Cond directly, and the code after the if is never inspected"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/review/app/resultpath_lint_test.go:164-167",
+        "severity": "SUGGESTION",
+        "claim": "Taint is keyed by identifier name for the whole function body, with no scope or object resolution, and the check flags every *ast.Ident with that name. Three cases produce false positives. (a) A shadowing `path := s.results.Path(...)` inside an ErrExists branch is flagged when another `path` in the function was assigned from review.ResultPath; the new defining identifier itself is flagged too. (b) A field selector such as `x.verdictPath` is flagged. (c) A tainted name used as an argument label is flagged. The current sources hit none of these, because verify.go's ErrExists branch uses s.results.Path and does not use verdictPath, but a correct future change could be refused.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/verify.go:104-114"
+        ]
+      },
+      {
+        "id": "F4",
+        "location": "engine/review/app/resultpath_lint_test.go:90-112",
+        "severity": "SUGGESTION",
+        "claim": "TestTheRefusalCheckSeesAReusedVariable asserts only the count, 2, not the positions. A mutant that drops taint and branch scoping and flags every review.ResultPath call also yields 2: the call on the assignment line and the call in the if. In that case the synthetic test passes, and only TestARefusalOfATakenNameDoesNotNameItsFileWithResultPath kills the mutant, because current sources such as verify.go:104 and exempt.go:87 call review.ResultPath outside a branch. So the test does not prove on its own the 'reused variable' claim in its comment. Asserting the positions, plus a negative use in a default or non-ErrExists branch, would pin it.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/resultpath_lint_test.go:92-111"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the bound diff in full",
+      "Grep of ErrExists, review.ResultPath( and results.Path in engine/review/app non-test sources: the ErrExists branches are verify.go:110-112 (uses s.results.Path) and service.go:209-210 (negated test, so it is not a refusal branch); no false positive from the new check on current code",
+      "Read engine/review/app/verify.go:95-119 and service.go:180-224",
+      "Read engine/reviewreceipt/fsstore/store.go:250-399: Location and Read agree for an absent edd file with a legacy path that is a directory (EISDIR), under a non-directory (ENOTDIR, not IsNotExist), or a dangling link (ENOENT, so the edd path is used); the new doc comments match the code",
+      "Read engine/reviewreceipt/fsstore/feature_test.go:120-200: the new assertions match the store's behavior",
+      "Read engine/review/fsstore/union.go Union.Read and Path: it fails closed on a legacy error that is not ErrNotFound, which supports the doc claim 'as the results store does'",
+      "The rename from oddapp to specapp and the article changes are mechanical",
+      "Nothing was run: no tests, build or lint"
+    ]
+  }
+}

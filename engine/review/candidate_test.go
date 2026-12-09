@@ -111,11 +111,11 @@ func TestCandidateRefAndShortName(t *testing.T) {
 	}
 }
 
-// The commands document the limit of a reply as 1 MiB (README.md and odd/review-results/README.md), so the
+// The commands document the limit of a reply as 1 MiB (README.md and edd/review-results/README.md), so the
 // constant is held to the number they print.
 func TestTheLimitOfAReplyIsTheOneMebibyteTheDocumentationStates(t *testing.T) {
 	if review.MaxReplyBytes != 1<<20 {
-		t.Fatalf("MaxReplyBytes = %d, want %d (1 MiB, as README.md and odd/review-results/README.md say)", review.MaxReplyBytes, 1<<20)
+		t.Fatalf("MaxReplyBytes = %d, want %d (1 MiB, as README.md and edd/review-results/README.md say)", review.MaxReplyBytes, 1<<20)
 	}
 }
 

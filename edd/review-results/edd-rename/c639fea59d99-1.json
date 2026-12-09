@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+    "head": "c639fea59d998bd84cbd1cfa55d9c60ce5d271f4",
+    "diff_sha256": "17823a82959b2e480e8e3255eb22e19476d9348d0076655d4744ad8add80688e",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/review_legacy_docs_test.go",
+      "engine/cmd/review_legacy_results_test.go",
+      "engine/review/app/app.go",
+      "engine/review/app/check.go",
+      "engine/review/app/fakes_test.go",
+      "engine/review/app/lenses.go",
+      "engine/review/app/needs.go",
+      "engine/review/app/recordrole.go",
+      "engine/review/app/verify.go",
+      "engine/review/fsstore/fsstore.go",
+      "engine/review/fsstore/union.go",
+      "engine/review/fsstore/union_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+      "head": "c639fea59d998bd84cbd1cfa55d9c60ce5d271f4",
+      "diff_sha256": "17823a82959b2e480e8e3255eb22e19476d9348d0076655d4744ad8add80688e"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/review_legacy_docs_test.go",
+        "engine/cmd/review_legacy_results_test.go",
+        "engine/review/app/app.go",
+        "engine/review/app/check.go",
+        "engine/review/app/fakes_test.go",
+        "engine/review/app/lenses.go",
+        "engine/review/app/needs.go",
+        "engine/review/app/recordrole.go",
+        "engine/review/app/verify.go",
+        "engine/review/fsstore/fsstore.go",
+        "engine/review/fsstore/union.go",
+        "engine/review/fsstore/union_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/review/app/verify.go:71",
+        "severity": "WARNING",
+        "claim": "Only check.go (heldResult) has a command-level test that a legacy record is named under odd/review-results, plus the unit test of Union.Path. The other read-side call sites moved to Results.Path have no legacy test: the verify resultPath that becomes the review-result ref of the handoff skeleton (verify.go:71/116), the spent-round names (verify.go:97,137), facts.Sweep in the stop-hook question (needs.go:91), heldRole (needs.go:145), firedSweep (recordrole.go:92), CountLenses (lenses.go:47), and exemptedHead and verdictsOf (check.go:125,210). The app fake's Path always returns review.ResultPath. TestRolesAppendTakesARefUnderEitherFolder... rewrites the refs before appending, so it does not cover them either. Reverting any of these lines to review.ResultPath would bring back finding (a) for that verb, and as far as I can tell no test would fail. Not run.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/fakes_test.go:463-466",
+          "engine/cmd/review_legacy_results_test.go:63-98",
+          "engine/cmd/review_legacy_results_test.go:164-194"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/review/fsstore/union.go:86-96",
+        "severity": "SUGGESTION",
+        "claim": "Union.Path returns the legacy path only when Lstat on it returns nil. Take a name absent from edd whose legacy Lstat fails with something other than not-exist, such as EACCES on odd/review-results/<feature> or ENOTDIR where the feature directory is a file. Path then returns the edd path, but Union.Read returns the legacy store's error (union.go:67-68). The use case reports 'read edd/review-results/<feature>/<name>: <error about odd/...>', naming a path that does not exist, which is the defect class finding (a) fixed. Path also runs its own Lstat apart from Read's walk, so a file moved between the two calls can be named in a different folder from the one that was read.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/fsstore/union.go:61-81",
+          "engine/review/fsstore/union.go:86-96"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/review/app/app.go:112-115",
+        "severity": "SUGGESTION",
+        "claim": "The port doc says Path 'reads nothing that it could fail on'. The fsstore Union adapter calls os.Lstat twice per call and drops the errors silently. That is how it picks the folder that F2 shows can disagree with Read. The doc should say that Path may stat the store and decides on a failed stat without reporting it, so a reader does not take Path to be pure.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/app/app.go:112-115",
+          "engine/review/fsstore/union.go:88-92"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff in /home/labdrian/labdrian-sdd-overlay/.git/edd-u2fix.diff",
+      "Read engine/review/fsstore/union.go in full (Read, Path, Create, Lock, Features) and Store.Path and folder in engine/review/fsstore/fsstore.go",
+      "Grep of review.ResultPath and results.Path in engine: the write side still uses ResultPath (service.go:187,210; exempt.go:87; sweep.go:117; recordrole.go:152; verify.go:104 verdictPath), so new records and verdicts are still named under edd; every read site in the diff uses Results.Path",
+      "Read verify.go:40-190: the handoff carries the legacy resultPath as the review-result ref, and the verdict ref stays under edd. review.ResultRef (cutResultsDir) and review.VerdictRef (ResultPath or LegacyResultPath) in engine/review/evidence.go:95-162 accept both, so roles append still takes these refs",
+      "Read engine/review/app/evidence.go: readEvidence reads by feature and name through the union, consistent with the new reference.md sentence",
+      "Read engine/cmd/review_legacy_results_test.go in full: new tests pin the legacy path in the check stdout and in a check refusal",
+      "Checked the new docs test: flatText makes the wrapped two-column sentence in reference.md:281-283 match; readRepositoryFile exists in review_stop_hook_docs_test.go:18; the pinned sentences are in usage.go:190,200,206,248,299,311,314 and reference.md",
+      "Checked that the only implementers of the Results port are fakeResults and fsstore (Store and Union), so adding Path to the interface breaks no other adapter",
+      "Judgment on the findings under review: (a) fixed for every read-side site, with the write side unchanged; (b) the Read conflict and the Lock directory creation are now documented and match union.go; (c) fixed: the docs test pins the sentences and reference.md now states that a roles append ref may start with either folder",
+      "Nothing was built or run: no go test or go vet"
+    ]
+  }
+}

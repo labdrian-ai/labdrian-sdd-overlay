@@ -27,8 +27,8 @@ type swapped struct {
 
 func TestTheDirectoriesTheStoreWalkedAreTheOnesItWorksInWhateverHappensToTheirPaths(t *testing.T) {
 	const decoy = "999999999999-1.json"
-	feature := filepath.Join("odd", "review-results", "own-rdd")
-	for _, level := range []string{feature, filepath.Join("odd", "review-results"), "odd"} {
+	feature := filepath.Join("edd", "review-results", "own-rdd")
+	for _, level := range []string{feature, filepath.Join("edd", "review-results"), "edd"} {
 		for _, change := range []struct {
 			name string
 			do   func(t *testing.T, above, rel, outside string)
@@ -118,15 +118,15 @@ func openDescriptors(t *testing.T) int {
 // written.
 func TestTheStoreHoldsNoDescriptorOnceACallHasReturned(t *testing.T) {
 	root, linked, outside := t.TempDir(), t.TempDir(), t.TempDir()
-	if err := os.Symlink(outside, filepath.Join(linked, "odd")); err != nil {
+	if err := os.Symlink(outside, filepath.Join(linked, "edd")); err != nil {
 		t.Fatal(err)
 	}
 	readOnly := t.TempDir()
-	put(t, filepath.Join(readOnly, "odd", "review-results", "own-rdd", "111111111111-1.json"), "a")
-	if err := os.Chmod(filepath.Join(readOnly, "odd", "review-results", "own-rdd"), 0o555); err != nil {
+	put(t, filepath.Join(readOnly, "edd", "review-results", "own-rdd", "111111111111-1.json"), "a")
+	if err := os.Chmod(filepath.Join(readOnly, "edd", "review-results", "own-rdd"), 0o555); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Chmod(filepath.Join(readOnly, "odd", "review-results", "own-rdd"), 0o755) })
+	t.Cleanup(func() { _ = os.Chmod(filepath.Join(readOnly, "edd", "review-results", "own-rdd"), 0o755) })
 	store := Store{}
 	calls := []struct {
 		name string
@@ -169,7 +169,7 @@ func TestAHeldCreateWhoseDirectoryCannotBeFlushedSaysTheResultIsStored(t *testin
 	if !errors.Is(err, app.ErrNotFlushed) {
 		t.Fatalf("createHeld() error = %v, want an error wrapping app.ErrNotFlushed", err)
 	}
-	data, readErr := os.ReadFile(filepath.Join(root, "odd", "review-results", "own-rdd", "222222222222-1.json"))
+	data, readErr := os.ReadFile(filepath.Join(root, "edd", "review-results", "own-rdd", "222222222222-1.json"))
 	if readErr != nil || string(data) != "x" {
 		t.Errorf("stored file = %q, %v; want \"x\"", data, readErr)
 	}

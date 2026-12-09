@@ -40,11 +40,14 @@ exit: 0
 --- stdout ---
 --- stderr ---
 
-=== odd after ===
-dir  odd
-dir  odd/review-receipts
-dir  odd/review-receipts/consolidation-phase9
-file odd/review-receipts/consolidation-phase9/review-939c22285467c2b0.review-state.json 0600 397 09b4c2c6e26e
+=== after (edd) ===
+dir  edd
+dir  edd/review-receipts
+dir  edd/review-receipts/consolidation-phase9
+file edd/review-receipts/consolidation-phase9/review-939c22285467c2b0.review-state.json 0600 397 09b4c2c6e26e
+
+=== after (odd) ===
+(no odd directory)
 
 === openspec after ===
 dir  openspec

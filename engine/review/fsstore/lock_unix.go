@@ -10,7 +10,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/app"
 )
 
@@ -66,7 +65,7 @@ func (s Store) lockByPath(root, feature string) (func(), error) {
 		return nil, err
 	}
 	if !found {
-		return nil, fmt.Errorf("%w: %s", app.ErrNotFound, filepath.Join(root, review.ResultsDir, feature))
+		return nil, fmt.Errorf("%w: %s", app.ErrNotFound, filepath.Join(root, s.folder(), feature))
 	}
 	s.at(pointWalked, loc.dir)
 	fd, err := syscall.Open(loc.dir, syscall.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC, 0)

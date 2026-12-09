@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	wantFirstExemptionPath  = "odd/review-results/own-rdd/222222222222-1.exempt.json"
-	wantSecondExemptionPath = "odd/review-results/own-rdd/222222222222-2.exempt.json"
+	wantFirstExemptionPath  = "edd/review-results/own-rdd/222222222222-1.exempt.json"
+	wantSecondExemptionPath = "edd/review-results/own-rdd/222222222222-2.exempt.json"
 )
 
 // exempted stores the exemption number n of the candidate from base to head, with a clear report and the risk none,
@@ -97,7 +97,7 @@ func TestCheckAnswersEveryExemptionOfTheHeadInTheOrderOfTheirNumbers(t *testing.
 	for _, e := range got.Exemptions {
 		names = append(names, e.Exemption)
 	}
-	want := []string{wantSecondExemptionPath, "odd/review-results/own-rdd/222222222222-10.exempt.json"}
+	want := []string{wantSecondExemptionPath, "edd/review-results/own-rdd/222222222222-10.exempt.json"}
 	if err != nil || !reflect.DeepEqual(names, want) {
 		t.Errorf("Check() = exemptions %q, %v; want %q and no error", names, err, want)
 	}

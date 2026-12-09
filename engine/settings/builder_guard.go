@@ -4,7 +4,7 @@ import "fmt"
 
 // The builder guard family: the one PreToolUse entry on the Agent tool that runs the engine's 'roles builder-guard',
 // which denies launching the builder agent when its prompt does not cite a unit of a work spec (own-rdd T11d, S14: the builder never designs; see engine/cmd/roles_builder_guard.go for the contract
-// with Claude Code, and engine/oddtask for what it decides).
+// with Claude Code, and engine/workspec for what it decides).
 //
 // The family is owned, repaired, and removed as a unit by hookFamily, the same implementation the projection, approve
 // guard and review stop-hook families use: the binary path plus one identity token tell its entry from foreign ones,

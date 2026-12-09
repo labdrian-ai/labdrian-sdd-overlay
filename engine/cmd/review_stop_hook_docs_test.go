@@ -122,7 +122,7 @@ func TestOtherTextsOfTheReviewStopHookSayWhatItAsksFor(t *testing.T) {
 			"It asks the agent for what the first commit with unfinished review steps misses, each thing once for each session and commit."},
 		{"bin/lib/hooks.sh", readRepositoryFile(t, "bin/lib/hooks.sh"),
 			"(on Stop, asks the agent for each thing the first commit with unfinished review steps misses, once for each session and commit),"},
-		{"odd/review-results/README.md", readRepositoryFile(t, "odd/review-results/README.md"),
+		{"edd/review-results/README.md", readRepositoryFile(t, "edd/review-results/README.md"),
 			"when the agent is about to stop on a branch that has commits with unfinished review steps, the hook blocks the stop and asks for what the first of them misses"},
 	} {
 		text := normalizeDocText(tc.text)

@@ -18,8 +18,8 @@ const evidenceDir = "/work/wt/feature"
 
 // The files the second review of keptReviews leaves, as a record refers to them.
 const (
-	wantSecondPath    = "odd/review-results/own-rdd/222222222222-2.json"
-	wantSecondVerdict = "odd/review-results/own-rdd/222222222222-2.verifier.json"
+	wantSecondPath    = "edd/review-results/own-rdd/222222222222-2.json"
+	wantSecondVerdict = "edd/review-results/own-rdd/222222222222-2.verifier.json"
 )
 
 // assertEvidence requires err to wrap sentinel and to be an *EvidenceError that names the kind and the ref of the
@@ -252,8 +252,8 @@ func TestCheckEvidenceRefusesAReferenceToAFileThatCannotBeRead(t *testing.T) {
 		ref      string
 	}{
 		{"the result is not stored", func(k reviewsKept) roles.RoleHandoff {
-			return edited(k.recordRecord, review.EvidenceResult, func(e *roles.Evidence) { e.Ref = "odd/review-results/own-rdd/222222222222-9.json" })
-		}, app.ErrNotFound, review.EvidenceResult, "odd/review-results/own-rdd/222222222222-9.json"},
+			return edited(k.recordRecord, review.EvidenceResult, func(e *roles.Evidence) { e.Ref = "edd/review-results/own-rdd/222222222222-9.json" })
+		}, app.ErrNotFound, review.EvidenceResult, "edd/review-results/own-rdd/222222222222-9.json"},
 		{"the verdict is not stored", func(k reviewsKept) roles.RoleHandoff {
 			delete(k.store.files["own-rdd"], "222222222222-2.verifier.json")
 			return k.verifyRecord
@@ -287,12 +287,12 @@ func TestCheckEvidenceReadsOnlyTheFilesOfTheResultsDirectory(t *testing.T) {
 	}{
 		{"a result outside the repository", edited(kept.recordRecord, review.EvidenceResult, func(e *roles.Evidence) { e.Ref = "/etc/passwd" }), review.EvidenceResult, "/etc/passwd"},
 		{"a result that climbs out of the directory", edited(kept.recordRecord, review.EvidenceResult, func(e *roles.Evidence) {
-			e.Ref = "odd/review-results/own-rdd/../../../etc/passwd"
-		}), review.EvidenceResult, "odd/review-results/own-rdd/../../../etc/passwd"},
+			e.Ref = "edd/review-results/own-rdd/../../../etc/passwd"
+		}), review.EvidenceResult, "edd/review-results/own-rdd/../../../etc/passwd"},
 		{"a result that is a verdict", edited(kept.recordRecord, review.EvidenceResult, func(e *roles.Evidence) { e.Ref = wantSecondVerdict }), review.EvidenceResult, wantSecondVerdict},
 		{"a verdict that is the result itself", edited(kept.verifyRecord, review.EvidenceVerifier, func(e *roles.Evidence) { e.Ref = wantSecondPath }), review.EvidenceVerifier, wantSecondPath},
-		{"a verdict of another result", edited(kept.verifyRecord, review.EvidenceVerifier, func(e *roles.Evidence) { e.Ref = "odd/review-results/own-rdd/222222222222-1.verifier.json" }),
-			review.EvidenceVerifier, "odd/review-results/own-rdd/222222222222-1.verifier.json"},
+		{"a verdict of another result", edited(kept.verifyRecord, review.EvidenceVerifier, func(e *roles.Evidence) { e.Ref = "edd/review-results/own-rdd/222222222222-1.verifier.json" }),
+			review.EvidenceVerifier, "edd/review-results/own-rdd/222222222222-1.verifier.json"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			gitCalls, storeCalls, err := check(kept.store, tc.record)

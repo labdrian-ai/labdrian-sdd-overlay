@@ -173,7 +173,7 @@ func TestReviewCheckOfTheBuiltProgramClearsAReviewedHeadAndRefusesAWrongOne(t *t
 		t.Fatalf("check of a reviewed head: exit %d, stderr %q, stdout %q (%v); want 0, nothing on stderr and a JSON object", code, errText, out, err)
 	}
 	if cleared.Head != w.head || cleared.Outcome != "clear" || len(cleared.Results) != 1 ||
-		cleared.Results[0].Result != "odd/review-results/own-rdd/"+w.head[:12]+"-1.json" || cleared.Results[0].Base != w.base || cleared.Results[0].DiffSHA256 != b.DiffSHA256 {
+		cleared.Results[0].Result != "edd/review-results/own-rdd/"+w.head[:12]+"-1.json" || cleared.Results[0].Base != w.base || cleared.Results[0].DiffSHA256 != b.DiffSHA256 {
 		t.Errorf("check = %+v, want the head %s cleared by launch 1 of the base %s with the digest %s", cleared, w.head, w.base, b.DiffSHA256)
 	}
 	if again, _, code := run("", "review", "check", "--feature", "own-rdd", "--head", w.head, "--cwd", w.root); code != 0 || again != out {

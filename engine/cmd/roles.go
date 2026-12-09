@@ -15,8 +15,8 @@ import (
 	"strings"
 
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/oddtask/fsdoc"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/roles"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec/fsdoc"
 )
 
 // rolesAuthorityNote is printed on every roles command's successful output.

@@ -1,0 +1,15 @@
+{
+  "kind": "sweeper",
+  "base": "1089e2532c9a9814f08edecd8a5ad3b7669d0092",
+  "head": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+  "diff_sha256": "a4c9ff4f2954d7513864a6cf5e88d472cae46abf4f43fee23a0ef7da27eb20a6",
+  "sweep": "427e8def29fa-3.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T2 nilerr engine: engine/reviewreceipt/fsstore/store.go: error is not nil but it returns nil",
+      "disposition": "live",
+      "evidence": "The hit new at 427e8def is Store.Read's `case err != nil: return legacy, nil` (engine/reviewreceipt/fsstore/store.go:367-368 at e0c40f19); the base returned `legacy, legacyErr`, which nilerr does not flag, and the :140/:144 hits in locateOpenspecRoot predate the commit. In that case err can only be ErrNotPersisted (line 358 returns any other edd error) and the legacy file was read cleanly (363 and 365 return its absence and its other errors), so edd holds no receipt and the legacy odd/review-receipts one is returned with a nil error: the legacy fallback the doc comment (342-349) states and Store.Location (264-284) mirrors. Dropping the error is intended; nilerr's pattern is a false positive. Nothing to remove."
+    }
+  ]
+}

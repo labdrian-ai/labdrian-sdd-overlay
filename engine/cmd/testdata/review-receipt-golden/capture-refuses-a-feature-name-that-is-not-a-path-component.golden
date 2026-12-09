@@ -40,6 +40,9 @@ exit: 1
 --- stderr ---
 error: review-receipt capture: reviewreceipt: feature name "padded " is not a safe path component: it has leading or trailing white space
 
-=== after ===
+=== after (edd) ===
+(no edd directory)
+
+=== after (odd) ===
 (no odd directory)
 

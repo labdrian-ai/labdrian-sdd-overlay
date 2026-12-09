@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "450d633dd15a1ffa2468b18ddb3b0293a21ccd0f",
+    "head": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+    "diff_sha256": "5ccce4a2db6ee24ec159da658135fd640395f85fad2d8dd2060249542dfc1197",
+    "paths": [
+      "engine/cmd/review_receipt.go",
+      "engine/cmd/review_receipt_feature_test.go",
+      "engine/cmd/review_receipt_golden_test.go",
+      "engine/cmd/testdata/review-receipt-golden/capture-holds-a-receipt-of-the-legacy-feature-folder.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-twice.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-without-openspec.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-change-and-a-feature-together.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-destination-that-differs.golden",
+      "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-name-that-is-not-a-path-component.golden",
+      "engine/cmd/testdata/review-receipt-golden/hook-allows-once-the-receipts-are-captured-into-a-feature.golden",
+      "engine/cmd/testdata/review-receipt-golden/hook-denies-a-feature-receipt-that-differs.golden",
+      "engine/cmd/usage.go",
+      "engine/reviewreceipt/fsstore/feature_test.go",
+      "engine/reviewreceipt/fsstore/store.go"
+    ]
+  },
+  "rows": [
+    "risk-line",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "450d633dd15a1ffa2468b18ddb3b0293a21ccd0f",
+      "head": "9ec288e05e5ebb869e5d99d58a8168526bb479ad",
+      "diff_sha256": "5ccce4a2db6ee24ec159da658135fd640395f85fad2d8dd2060249542dfc1197"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/cmd/review_receipt.go",
+        "engine/cmd/review_receipt_feature_test.go",
+        "engine/cmd/review_receipt_golden_test.go",
+        "engine/cmd/testdata/review-receipt-golden/capture-holds-a-receipt-of-the-legacy-feature-folder.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-twice.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-into-a-feature-without-openspec.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-change-and-a-feature-together.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-destination-that-differs.golden",
+        "engine/cmd/testdata/review-receipt-golden/capture-refuses-a-feature-name-that-is-not-a-path-component.golden",
+        "engine/cmd/testdata/review-receipt-golden/hook-allows-once-the-receipts-are-captured-into-a-feature.golden",
+        "engine/cmd/testdata/review-receipt-golden/hook-denies-a-feature-receipt-that-differs.golden",
+        "engine/cmd/usage.go",
+        "engine/reviewreceipt/fsstore/feature_test.go",
+        "engine/reviewreceipt/fsstore/store.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/reviewreceipt/service.go:268",
+        "severity": "WARNING",
+        "claim": "The hook's denial note still says \"passed over folder(s) of odd/review-receipts\". After this commit Features() lists both edd/review-receipts and odd/review-receipts, and new captures go to edd. A bad feature folder name found under edd is therefore reported as being under the legacy odd folder. The service test at engine/reviewreceipt/feature_test.go:202 pins that text, and the doc comment at engine/reviewreceipt/reviewreceipt.go:39 still names odd. The user-visible text misdirects the person fixing the folder.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "engine/reviewreceipt/service.go:240-268",
+          "engine/reviewreceipt/fsstore/store.go:291-312",
+          "engine/reviewreceipt/feature_test.go:202"
+        ]
+      },
+      {
+        "id": "F2",
+        "location": "engine/reviewreceipt/fsstore/store.go:296-312",
+        "severity": "SUGGESTION",
+        "claim": "Location decides between the edd and legacy paths with os.Lstat, but Read uses os.ReadFile, which follows symlinks. If the edd receipt is a dangling symlink, Lstat succeeds so Location names the edd path. Read gets NotExist from the edd path and falls back to the legacy file. The path a person is shown then differs from the file actually read. The same check-then-read pattern can race between Location and Read. The only effect is a wrong path in a message, so I rate it low. The tests do not cover a symlink or a legacy read error that is not NotExist.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/reviewreceipt/fsstore/store.go:296-312",
+          "engine/reviewreceipt/fsstore/store.go:332-350"
+        ]
+      },
+      {
+        "id": "F3",
+        "location": "engine/reviewreceipt/fsstore/store.go:332-350",
+        "severity": "SUGGESTION",
+        "claim": "When edd and the legacy folder both hold a receipt of the same name, Read returns edd's bytes and ignores the legacy file. If the two differ, capture refuses with edd's path, and the legacy file is never compared. This is consistent with the stated design, but no test covers a receipt of the same name in both folders with different bytes. The new tests cover only distinct names.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/reviewreceipt/fsstore/feature_test.go:496-512"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff at .git/edd-u3.diff.",
+      "Read store.go Read, Write, Location and Features at head, and service.go persist, capture and the feature-persistence check (lines 75-115 and 225-269).",
+      "Confirmed that capture calls Sink.Read before Write. A receipt found only in the legacy folder is therefore not copied, and a legacy receipt with different bytes is refused naming the legacy path. The new golden file shows both.",
+      "Confirmed Write and folder() only use the edd folder, so nothing is written to odd. The cmd test asserts odd/ is not created.",
+      "Grepped non-test sources for other readers of odd/review-receipts. Only service.go:268, reviewreceipt.go:39 and the usage and doc comments refer to it. tools/archive-anchor-gate reads only openspec/changes/<change>/review-receipts, so it is unaffected.",
+      "Grepped docs/reference.md for odd/review-receipts and edd/review-receipts and found none, so there is no reference text to update for this unit.",
+      "No tests or commands were run; this review was done by reading only."
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+    "head": "3ab229ab0ecb0a228021d0261446f9f278fb4ad3",
+    "diff_sha256": "26d13bdb1ae085144df5b42c87e5f3689b549ab88c3d5208e3af99c7b10c1d8a",
+    "paths": [
+      "engine/workflowprofile/snapshot_test.go",
+      "engine/workflowprofile/workflowprofile.go",
+      "engine/workflowprofile/workflowprofile_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability",
+    "hunt",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+      "head": "3ab229ab0ecb0a228021d0261446f9f278fb4ad3",
+      "diff_sha256": "26d13bdb1ae085144df5b42c87e5f3689b549ab88c3d5208e3af99c7b10c1d8a"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/workflowprofile/snapshot_test.go",
+        "engine/workflowprofile/workflowprofile.go",
+        "engine/workflowprofile/workflowprofile_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/workflowprofile/workflowprofile.go:110-113",
+        "claim": "The new profile name \"edd\" is tested only inside engine/workflowprofile. The consumers that loop over every built-in profile still list only the five old names: engine/memoryscope/memoryscope_test.go:176 builtinProfileNames, engine/projection/context_test.go:510, engine/projection/gate_test.go:470, engine/workflow/drift_test.go:31, engine/workflow/event_v2_test.go:134, engine/workflow/lifecycle_snapshot_test.go:93, and the engine/cmd 'every profile' hook and profile goldens. No test starts, records, projects, gates or drift-checks a workflow under \"edd\". No test in this diff ties the alias to the drift path either: the no-drift claim for \"odd\" rests only on the unchanged golden a-version-2-workflow-without-drift.golden. Because edd is a copy of odd under a new name, current behavior is the same. The concrete gap is that a later change to how the catalog serves edd, or to a name-keyed path in a consumer, would not be caught for the name new workflows are meant to use.",
+        "severity": "SUGGESTION",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/workflowprofile/workflowprofile.go:111-113 adds catalog entries edd and legacyAlias(edd, \"odd\")",
+          "engine/memoryscope/memoryscope_test.go:176 and engine/workflow/drift_test.go:31 enumerate odd, sdd, standalone-minimal, maintenance, incident-recovery without edd",
+          "Grep: no file under engine/cmd/testdata names profile \"edd\""
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff /home/labdrian/labdrian-sdd-overlay/.git/edd-u4.diff (3 files)",
+      "Read engine/workflowprofile/workflowprofile.go at head: edd var, legacyAlias (clone plus rename), catalog index, Resolve (clones), Validate (catalog keyed by name)",
+      "Read engine/workflowprofile/snapshot.go DifferingFields and Snapshot: the name differs, so the digest-uniqueness test in snapshot_test.go:178-188 still holds for edd and odd",
+      "Read snapshot_test.go builtInProfiles and its users (round-trip, encoding, digest uniqueness)",
+      "Grep in engine for \"odd\"/\"edd\" outside tests: no production code branches on the profile name. Only fsstore folder constants and testdata goldens name odd, and they keep resolving because odd's content and name are unchanged",
+      "Grep in engine for catalog consumers: cmd/deps.go:159 and cmd/memory.go:146,262 go through Resolve, which accepts both names",
+      "Grep for test lists of profile names in memoryscope, projection and workflow: none adds edd",
+      "Read spec.md 'Internal names' and the U4 row: the two required tests are the new TestEddAndItsLegacyAliasOddDifferOnlyInName and the unchanged odd no-drift golden",
+      "No commands or tests were run (reviewer contract: never run)"
+    ]
+  }
+}

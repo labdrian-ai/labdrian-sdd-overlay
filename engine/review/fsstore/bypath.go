@@ -105,7 +105,7 @@ func (s Store) walk(root, feature string, create bool) (location, bool, error) {
 		return location{}, false, err
 	}
 	loc := location{dir: root}
-	for _, part := range append(strings.Split(review.ResultsDir, "/"), feature) {
+	for _, part := range append(strings.Split(s.folder(), "/"), feature) {
 		loc.dir = filepath.Join(loc.dir, part)
 		info, err := os.Lstat(loc.dir)
 		switch {

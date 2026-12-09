@@ -10,13 +10,13 @@ import (
 // review. Each rule below is held by the fragments listed under it, so a failure says which rule the README no longer
 // states; a fragment is an identifier or a short phrase of the rule, not the sentence that carries it.
 func TestReviewResultsConventionSaysWhatAnExemptionIsAndWhatClearsAHeadByIt(t *testing.T) {
-	readme := readRepoFile(t, skillsRepoRoot(t), "odd/review-results/README.md")
+	readme := readRepoFile(t, skillsRepoRoot(t), "edd/review-results/README.md")
 	for _, rule := range []struct {
 		name      string
 		fragments []string
 	}{
 		{"where an exemption is stored and what the stored file holds", []string{
-			"## The exemption of a head from review", "`labdrian review exempt`", "`odd/review-results/<feature>/<head12>-<n>.exempt.json`",
+			"## The exemption of a head from review", "`labdrian review exempt`", "`edd/review-results/<feature>/<head12>-<n>.exempt.json`",
 			"a verdict and an exemption count", "`binding`", "`risk`", "`report`",
 		}},
 		{"who may exempt a head and on what evidence", []string{
@@ -37,7 +37,7 @@ func TestReviewResultsConventionSaysWhatAnExemptionIsAndWhatClearsAHeadByIt(t *t
 	} {
 		for _, fragment := range rule.fragments {
 			if !strings.Contains(readme, fragment) {
-				t.Errorf("odd/review-results/README.md must state %s: it lacks %q", rule.name, fragment)
+				t.Errorf("edd/review-results/README.md must state %s: it lacks %q", rule.name, fragment)
 			}
 		}
 	}

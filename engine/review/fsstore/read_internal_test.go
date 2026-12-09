@@ -16,7 +16,7 @@ import (
 // longer the one the store looked at, and the bytes are not returned.
 func TestReadRefusesADirectoryThatChangedWhileTheFileWasRead(t *testing.T) {
 	root, outside := t.TempDir(), t.TempDir()
-	put(t, filepath.Join(root, "odd", "review-results", "own-rdd", resultName), "ours")
+	put(t, filepath.Join(root, "edd", "review-results", "own-rdd", resultName), "ours")
 	put(t, filepath.Join(outside, resultName), "not ours")
 	store, fired := racing(pointWalked, "", func(dir string) {
 		if err := os.Rename(dir, dir+".moved"); err != nil {
@@ -41,7 +41,7 @@ func TestReadRefusesADirectoryThatChangedWhileTheFileWasRead(t *testing.T) {
 // would follow the link, so the store compares what it opened with what it saw and refuses the difference.
 func TestReadRefusesAFileThatWasReplacedByALinkBeforeItWasOpened(t *testing.T) {
 	root, outside := t.TempDir(), t.TempDir()
-	file := filepath.Join(root, "odd", "review-results", "own-rdd", resultName)
+	file := filepath.Join(root, "edd", "review-results", "own-rdd", resultName)
 	put(t, file, "ours")
 	put(t, filepath.Join(outside, "target.json"), "not ours")
 	store, fired := racing(pointLooked, "", func(dir string) {
@@ -67,7 +67,7 @@ func TestReadRefusesAFileThatWasReplacedByALinkBeforeItWasOpened(t *testing.T) {
 // writer: the store opens without waiting, so what it opened is not what it looked at, and it refuses it.
 func TestReadRefusesAFileThatWasReplacedByAPipeBeforeItWasOpenedWithoutWaiting(t *testing.T) {
 	root := t.TempDir()
-	file := filepath.Join(root, "odd", "review-results", "own-rdd", resultName)
+	file := filepath.Join(root, "edd", "review-results", "own-rdd", resultName)
 	put(t, file, "ours")
 	store, _ := racing(pointLooked, "", func(dir string) {
 		if err := os.Remove(file); err != nil {

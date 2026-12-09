@@ -13,7 +13,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/reviewresult"
 )
 
-const wantFirstPath = "odd/review-results/own-rdd/222222222222-1.json"
+const wantFirstPath = "edd/review-results/own-rdd/222222222222-1.json"
 
 // Record recomputes the candidate from git, holds the reply to it, and stores the reply with the binding
 // in the next free file of the feature. What it returns is what the command prints: where the file is,
@@ -119,7 +119,7 @@ func TestRecordTakesTheNextFreeNumber(t *testing.T) {
 		t.Fatalf("Record() error = %v, want nil", err)
 	}
 
-	if want := "odd/review-results/own-rdd/222222222222-3.json"; got.Path != want || got.Number != 3 {
+	if want := "edd/review-results/own-rdd/222222222222-3.json"; got.Path != want || got.Number != 3 {
 		t.Errorf("Path = %q, Number = %d; want %q and 3", got.Path, got.Number, want)
 	}
 	if string(store.files["own-rdd"]["222222222222-1.json"]) != "first launch" {
@@ -139,7 +139,7 @@ func TestRecordTakesTheNextNumberWhenAnotherWriterTookItFirst(t *testing.T) {
 		t.Fatalf("Record() error = %v, want nil", err)
 	}
 
-	if want := "odd/review-results/own-rdd/222222222222-2.json"; got.Path != want || got.Number != 2 {
+	if want := "edd/review-results/own-rdd/222222222222-2.json"; got.Path != want || got.Number != 2 {
 		t.Errorf("Path = %q, Number = %d; want %q and 2", got.Path, got.Number, want)
 	}
 	if string(store.files["own-rdd"]["222222222222-1.json"]) != otherWriter {
@@ -220,7 +220,7 @@ func TestRecordLandsOnAFreeNumberWhenAnotherWriterTakesEachNumberItTries(t *test
 				t.Fatalf("Record() error = %v, want nil: the number %d is free", err, tc.number)
 			}
 			name := fmt.Sprintf("222222222222-%d.json", tc.number)
-			if got.Number != tc.number || got.Path != "odd/review-results/own-rdd/"+name || len(stored[name]) == 0 || string(stored[name]) == otherWriter {
+			if got.Number != tc.number || got.Path != "edd/review-results/own-rdd/"+name || len(stored[name]) == 0 || string(stored[name]) == otherWriter {
 				t.Errorf("Number = %d, Path = %q, stored %q; want number %d at %s holding the reply", got.Number, got.Path, stored[name], tc.number, name)
 			}
 		})

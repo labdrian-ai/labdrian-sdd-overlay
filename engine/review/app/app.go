@@ -213,15 +213,16 @@ var (
 
 // Features is what a working tree says of the features whose reviews it keeps, as the stop hook asks (own-rdd T6a, S6).
 type Features struct {
-	// Tracked says that the tree keeps features at all: odd/review-results is a directory in it. The
+	// Tracked says that the tree keeps features at all: edd/review-results or the legacy odd/review-results is a directory in it. The
 	// stop hook is installed for every repository of the machine and has nothing to say in one that is not.
 	Tracked bool
 	// Names are the features that have a results directory, sorted: every one of them holds reviews of the branch.
 	Names []string
 }
 
-// Results is the directory where the results of the reviews of a feature are stored, odd/review-results/
-// <feature>/, under the root of a working tree.
+// Results is the directory where the results of the reviews of a feature are stored, edd/review-results/
+// <feature>/, under the root of a working tree, and the legacy odd/review-results/<feature>/ that the adapter also
+// reads. The use cases know one directory: how the two are joined is the adapter's.
 type Results interface {
 	// Names lists the names in the directory of the feature, none when there is none. It refuses a path that
 	// leads outside the results directory.
@@ -232,15 +233,23 @@ type Results interface {
 	Create(root, feature, name string, data []byte) error
 	// Read returns the bytes of the file called name in the directory of the feature, and makes nothing. A
 	// file that is not there gives ErrNotFound. It refuses a path that leads outside the results directory,
-	// a name that is not a regular file and a file above review.MaxStoredBytes.
+	// a name that is not a regular file and a file above review.MaxStoredBytes. An adapter over more than one
+	// folder may refuse a name that two folders hold with different bytes (the fsstore adapter's ErrConflict).
 	Read(root, feature, name string) ([]byte, error)
-	// Lock takes the lock of the directory of the feature, which is there, and waits while another holder has
-	// it; calling the function it returns gives the lock back. It makes nothing: a directory that is not there
-	// gives ErrNotFound. Where the store cannot hold a lock, it says so in its documentation and holds none.
+	// Path is the path of the file called name of the feature, relative to root and written with '/': the file
+	// Read reads, or the one Create would make when there is none. The use cases name a stored record by it, so
+	// a person who follows a message finds the file. It may look at the store to choose a folder, and reports no
+	// error: a look that fails decides the folder as the adapter documents.
+	Path(root, feature, name string) string
+	// Lock takes the lock of the directory of the feature, and waits while another holder has it; calling the
+	// function it returns gives the lock back. A feature the store has no directory of gives ErrNotFound and
+	// nothing is made; an adapter over more than one folder may make the directory it locks when another of
+	// its folders holds the feature (the fsstore adapter makes edd/review-results/<feature> beside the legacy
+	// one). Where the store cannot hold a lock, it says so in its documentation and holds none.
 	Lock(root, feature string) (unlock func(), err error)
 	// Features says whether the working tree under root keeps features and which of them have a results directory.
 	// It makes nothing, follows no link, and lists only the directories whose names are a feature
-	// (review.CheckFeature); a link or a file where odd or odd/review-results should be a directory gives an error.
+	// (review.CheckFeature); a link or a file where edd, edd/review-results, odd or odd/review-results should be a directory gives an error.
 	Features(root string) (Features, error)
 }
 

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+    "head": "3ab229ab0ecb0a228021d0261446f9f278fb4ad3",
+    "diff_sha256": "26d13bdb1ae085144df5b42c87e5f3689b549ab88c3d5208e3af99c7b10c1d8a",
+    "paths": [
+      "engine/workflowprofile/snapshot_test.go",
+      "engine/workflowprofile/workflowprofile.go",
+      "engine/workflowprofile/workflowprofile_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line",
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "427e8def29fa9e0bd1fa1e74fb9dda2e2d663cd0",
+      "head": "3ab229ab0ecb0a228021d0261446f9f278fb4ad3",
+      "diff_sha256": "26d13bdb1ae085144df5b42c87e5f3689b549ab88c3d5208e3af99c7b10c1d8a"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/workflowprofile/snapshot_test.go",
+        "engine/workflowprofile/workflowprofile.go",
+        "engine/workflowprofile/workflowprofile_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "location": "engine/cmd/profile_golden_test.go:38-47",
+        "severity": "SUGGESTION",
+        "claim": "The program-level profile goldens (the profileStages table that drives the hook and profile transcripts) still list the five old profiles and do not include edd. The new edd profile is covered only by unit tests in engine/workflowprofile. Nothing exercises `workflow create --profile edd`, `memory plan --profile edd`, or the hook projection and gating for a workflow recorded as edd. A divergence between edd and odd in those paths would not be caught. The mismatch is benign today, because the two profiles have the same content and differ only in Name.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/profile_golden_test.go:38-47",
+          "engine/cmd/workflow.go:241",
+          "engine/cmd/memory.go:262"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff at .git/edd-u4.diff.",
+      "Read engine/workflowprofile/workflowprofile.go lines 60-290. edd is a package var. legacyAlias clones it and sets the name to odd. index keys the catalog by Name, so both names resolve. Resolve returns a clone. Validate looks up catalog[profile.Name], so each profile is checked against its own entry. Go package initialization orders catalog after edd.",
+      "Grepped the engine for Resolve, the catalog and the string \"odd\". The consumers are deps.go:159 (ProfileCatalogFunc(Resolve)), memory.go:146 and memory.go:262, and workflow.go:804, which only validates a checked.profile name against the catalog. Every one resolves a name through the catalog, so odd still resolves with identical content and a log that recorded odd gets the same snapshot and digest. That is why the odd goldens and the drift tests need no change.",
+      "Found no non-test code in the engine that enumerates the catalog or lists profile names, so nothing breaks from the new entry.",
+      "The new test TestEddAndItsLegacyAliasOddDifferOnlyInName checks that the names differ and that DifferingFields returns exactly [\"name\"]. It also checks that the profiles are equal with reflect.DeepEqual once Name is aligned.",
+      "Did not run any tests. The result of the existing golden engine/cmd/testdata/workflow-drift-golden/a-version-2-workflow-without-drift.golden is not run. I only reasoned that it is unaffected, because odd's content is unchanged."
+    ]
+  }
+}

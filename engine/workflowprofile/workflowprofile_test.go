@@ -3,13 +3,14 @@ package workflowprofile
 import (
 	"encoding/json"
 	"errors"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
 )
 
 func TestBuiltinsSatisfyApprovedContract(t *testing.T) {
-	wantNames := []string{"odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"}
+	wantNames := []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"}
 	for _, name := range wantNames {
 		t.Run(name, func(t *testing.T) {
 			profile, err := Resolve(name)
@@ -55,6 +56,7 @@ func TestRequiredWorkflowGatesArePresent(t *testing.T) {
 		t.Fatalf("SDD verify gate/report semantics missing: %#v", profile.Checks)
 	}
 	for name, required := range map[string][]string{
+		"edd":                {"TDD only when configured", "applicable functional checks", "coordinator spot-check"},
 		"odd":                {"TDD only when configured", "applicable functional checks", "coordinator spot-check"},
 		"standalone-minimal": {"relevant available checks", "preserve unavailable/unverified; never synthesize PASS"},
 		"maintenance":        {"before/after evidence", "focused checks"},
@@ -103,6 +105,30 @@ func TestIncidentRecoveryRequiresAuditedRecoveryCheck(t *testing.T) {
 	}
 }
 
+// The flow is Evidence-Driven Development (edd-rename-4): the profile is edd, and odd stays a legacy alias with the
+// same content under its own name, so a workflow log that recorded odd resolves to what it recorded and reports no
+// drift.
+func TestEddAndItsLegacyAliasOddDifferOnlyInName(t *testing.T) {
+	edd, err := Resolve("edd")
+	if err != nil {
+		t.Fatalf("Resolve(edd): %v", err)
+	}
+	odd, err := Resolve("odd")
+	if err != nil {
+		t.Fatalf("Resolve(odd): %v", err)
+	}
+	if edd.Name != "edd" || odd.Name != "odd" {
+		t.Fatalf("names = %q and %q, want edd and odd", edd.Name, odd.Name)
+	}
+	if got := edd.Snapshot().DifferingFields(odd.Snapshot()); !slices.Equal(got, []string{"name"}) {
+		t.Errorf("edd and odd differ in %v, want only the name", got)
+	}
+	odd.Name = "edd"
+	if !reflect.DeepEqual(edd, odd) {
+		t.Errorf("odd renamed edd = %+v, want %+v", odd, edd)
+	}
+}
+
 func TestUnknownProfileFailsClosed(t *testing.T) {
 	if _, err := Resolve("future-profile"); !errors.Is(err, ErrUnknownProfile) {
 		t.Fatalf("unknown profile must fail closed, got %v", err)
@@ -122,6 +148,7 @@ func TestBuiltinsCarryTheirMemoryDefaultAndReviewDependencyAsTypedData(t *testin
 		sources     []MemorySource
 		reliesOnRDD bool
 	}{
+		{"edd", MemoryScopeProject, all, true},
 		{"odd", MemoryScopeProject, all, true},
 		{"sdd", MemoryScopeProject, []MemorySource{MemorySourceEngram}, true},
 		{"standalone-minimal", MemoryScopeNone, []MemorySource{}, false},
@@ -151,7 +178,7 @@ func TestBuiltinsCarryTheirMemoryDefaultAndReviewDependencyAsTypedData(t *testin
 // and no other does. When a policy's wording changes this fails and a person decides which of the
 // two is wrong.
 func TestTheReviewDependencyAgreesWithTheReviewPolicy(t *testing.T) {
-	for _, name := range []string{"odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
+	for _, name := range []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
 		profile, err := Resolve(name)
 		if err != nil {
 			t.Fatal(err)
@@ -171,7 +198,7 @@ func TestTheMemoryDefaultSourcesAreNamedByTheMemoryPolicy(t *testing.T) {
 		MemorySourceLongtermMem:      "long-term memory",
 		MemorySourceProceduralSkills: "procedural skills",
 	}
-	for _, name := range []string{"odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
+	for _, name := range []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
 		profile, err := Resolve(name)
 		if err != nil {
 			t.Fatal(err)
@@ -203,7 +230,7 @@ func TestAResolvedProfileIsDetachedFromTheCatalog(t *testing.T) {
 // catalog marks as optional; dropping any other makes the profile invalid.
 func TestValidateRequiresEveryCheckExceptTheOptionalOnes(t *testing.T) {
 	optional := map[string][]string{"maintenance": {"expand with impact, not ceremony"}}
-	for _, name := range []string{"odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
+	for _, name := range []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
 		profile, err := Resolve(name)
 		if err != nil {
 			t.Fatal(err)
@@ -249,7 +276,7 @@ func TestValidateRequiresTheCatalogsStageSequence(t *testing.T) {
 // differs from the catalog's for its name does not validate, so a tampered or empty default cannot
 // pass for the profile it is called.
 func TestValidateRequiresTheCatalogsTypedData(t *testing.T) {
-	for _, name := range []string{"odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
+	for _, name := range []string{"edd", "odd", "sdd", "standalone-minimal", "maintenance", "incident-recovery"} {
 		for _, tc := range []struct {
 			what string
 			edit func(p *WorkflowProfile)
