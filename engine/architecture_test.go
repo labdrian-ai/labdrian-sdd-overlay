@@ -204,6 +204,7 @@ var rings = map[string]archguard.Ring{
 	"propagator/app":            archguard.Application,
 	"propagator/fsstore":        archguard.Adapter,
 	"repotest":                  archguard.Support,
+	"retirelongterm":            archguard.Adapter,
 	"review":                    archguard.Domain,
 	"review/analyzers":          archguard.Adapter,
 	"review/app":                archguard.Application,

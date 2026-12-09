@@ -107,6 +107,12 @@ Commands:
                                    hooks and the deployed copies of what it carries. Keeps what it
                                    does not carry and the data, and backs up what it removes.
                                    DESTRUCTIVE; docs/reference.md says how to go back.
+  retire-longterm-mem [--dry-run]  Take longterm-mem off this installation: archive each vault
+                                   of ~/.@STATE@/vaults.json (the vault stays where it is), move its
+                                   registry and state under ~/.@STATE@/archive/longterm-mem/, remove
+                                   its MCP entry, its SessionEnd sync hook and its binary. Never
+                                   deletes data; --dry-run says what it would do. Run once, by the
+                                   owner; nothing else runs it.
   uninstall-hooks                  Remove our hook entries from ~/.claude/settings.json
                                    (the review stop-hook on Stop and the builder guard
                                    on Agent among them),

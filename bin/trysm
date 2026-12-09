@@ -49,6 +49,7 @@ _modules=(
   tui
   hooks
   plugin_migration
+  longterm_retirement
   doctor
 )
 for _module in "${_modules[@]}"; do
@@ -95,6 +96,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     uninstall-hooks) cmd_uninstall_hooks "$@" ;;
     status-hooks)    cmd_status_hooks "$@" ;;
     migrate-to-plugin) cmd_migrate_to_plugin "$@" ;;
+    retire-longterm-mem) cmd_retire_longterm_mem "$@" ;;
     doctor)          cmd_doctor "$@" ;;
     skill-registry)  cmd_skill_registry "$@" ;;
     tui)             cmd_tui "$@" ;;

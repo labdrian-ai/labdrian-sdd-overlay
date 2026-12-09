@@ -101,6 +101,23 @@ overlay migrate-to-plugin
     Other Claude Code homes are not touched: run it again with CLAUDE_CONFIG_DIR set for each. To go back,
     `claude plugin uninstall trysm@trysm`, then apply and install-hooks, and set "outputStyle" back by hand.
 
+overlay retire-longterm-mem [--dry-run]
+    Take longterm-mem off an installation that has it (remove-longterm-mem-6). It runs `engine retire-longterm-mem`
+    with the settings.json of CLAUDE_CONFIG_DIR (default ~/.claude) and the data directory ~/.trysm, in this order, and
+    stops at the first step that fails, which leaves an installation that still works: it archives each vault of
+    ~/.trysm/vaults.json as a tar.gz under ~/.trysm/archive/longterm-mem/vaults/ and leaves the vault where it is (a link
+    inside a vault is stored as a link, never followed; a vault whose directory is missing is said, not a failure; an
+    archive that is there already is read back against the sha256 of ~/.trysm/archive/longterm-mem/MANIFEST.json and
+    never written over); it moves vaults.json, ~/.trysm/longterm-mem/ (the install state, the record of the runtimes it
+    was installed for) and ~/.trysm/longterm-mem-registration.json under ~/.trysm/archive/longterm-mem/state/, and
+    refuses to write over a file that is there; it removes the longterm-mem entry of ~/.claude.json only when it is
+    exactly the one this product registered (type stdio, args mcp, command the binary under ~/.trysm or under the directory it was called before the rename;
+    any other entry of that name stays, with its reason) and removes the SessionEnd hook command that runs sync-trigger
+    from settings.json, each file copied first under ~/.trysm/archive/longterm-mem/backups/; and it removes the binary
+    ~/.trysm/bin/longterm-mem. Nothing is deleted but the binary, which is a build product: the only way back is the
+    archive. --dry-run says each step it would take and changes nothing. A second run finds nothing to do and says so.
+    Close Claude Code first: it rewrites ~/.claude.json while it runs. No other command runs it.
+
 overlay uninstall-hooks
     Remove every overlay hook entry (each family install-hooks wires, projection, approve
     guard, review stop-hook and builder guard included, and the "agent" and "outputStyle" keys

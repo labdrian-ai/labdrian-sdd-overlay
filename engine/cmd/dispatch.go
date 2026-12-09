@@ -30,6 +30,8 @@ func run(p process, d deps, args []string) {
 		runPluginEnabled(p, rest)
 	case "retire-output-style":
 		runRetireOutputStyle(p, rest)
+	case "retire-longterm-mem":
+		runRetireLongtermMem(p, d, rest)
 	case "status":
 		runStatus(p, d, rest)
 	case "runtime":
