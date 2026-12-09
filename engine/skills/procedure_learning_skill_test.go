@@ -17,7 +17,8 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 	for _, want := range []string{
 		"name: procedure-learning",
 		"description: \"Trigger: learn from the works, repeated failure recovery, before audit-learning.",
-		"its brief lists the paths of the pending works",
+		"its brief lists the paths of the pending works and the rest of this step, and it returns only and writes nothing",
+		"searches `CLAUDE.md`, `.claude/rules/`, `skills/` and `.claude/skills/`",
 		"and any line of `CLAUDE.md`, `.claude/rules/` or a skill that already covers it",
 		"the unit or section; the quote is the evidence",
 		"(no `Learned:` line in `spec.md`)",
@@ -57,7 +58,7 @@ func TestProcedureLearningSkillStatesItsContract(t *testing.T) {
 	for _, allowed := range []string{"Never write `Learned:`;", "(no `Learned:` line in `spec.md`)"} {
 		rest = strings.ReplaceAll(rest, allowed, "")
 	}
-	if strings.Contains(rest, "Learned:") {
-		t.Error("procedure-learning names `Learned:` outside the refusal to write it and the test of a pending work")
+	if strings.Contains(rest, "Learned") || strings.Count(text, "Learned") != 2 {
+		t.Error("procedure-learning names the Learned mark other than once in the refusal to write it and once in the test of a pending work")
 	}
 }
