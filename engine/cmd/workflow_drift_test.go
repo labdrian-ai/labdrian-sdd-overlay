@@ -210,7 +210,7 @@ func TestStatusWithoutDriftHasNoProfileDriftField(t *testing.T) {
 		}
 	})
 	t.Run("the version 1 logs", func(t *testing.T) {
-		for _, p := range profileStages {
+		for _, p := range profilesWithVersion1Logs {
 			for _, shape := range []string{"created", "running"} {
 				w := newProfileWorld(t, bin, false)
 				installV1Log(t, w.state, p.profile, shape)

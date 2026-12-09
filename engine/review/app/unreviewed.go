@@ -92,7 +92,7 @@ func (s Service) NextUnreviewed(dir string) (Question, bool, error) {
 	for _, feature := range features.Names {
 		names, err := s.results.Names(repo.Root, feature)
 		if err != nil {
-			return Question{}, false, fmt.Errorf("list %s/%s: %w", review.ResultsDir, feature, err)
+			return Question{}, false, fmt.Errorf("list %s: %w", review.FeatureFolders(feature), err)
 		}
 		listings = append(listings, featureListing{feature: feature, names: names})
 	}

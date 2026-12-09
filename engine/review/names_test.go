@@ -101,6 +101,14 @@ func TestResultNameIsTheFirstTwelveCharactersOfTheHeadThenTheNumber(t *testing.T
 	}
 }
 
+// An error about listing or locking the results of a feature names both folders the store looks in: it reads the
+// legacy one too, and a failure of either is a failure of the listing.
+func TestFeatureFoldersNamesTheFeatureInBothResultsFolders(t *testing.T) {
+	if got, want := review.FeatureFolders("own-rdd"), "edd/review-results/own-rdd and odd/review-results/own-rdd"; got != want {
+		t.Errorf("FeatureFolders() = %q, want %q", got, want)
+	}
+}
+
 func TestResultPathIsUnderTheResultsDirectoryOfTheFeature(t *testing.T) {
 	if review.ResultsDir != "edd/review-results" || review.LegacyResultsDir != "odd/review-results" {
 		t.Fatalf("ResultsDir = %q and LegacyResultsDir = %q, want %q and %q", review.ResultsDir, review.LegacyResultsDir, "edd/review-results", "odd/review-results")

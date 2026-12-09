@@ -127,7 +127,7 @@ func TestCountLensesRefusesWhatItCannotCountAndHandsBackNoNumber(t *testing.T) {
 		{"a result stored without rows", func(s *fakeResults) { s.put("own-rdd", bad, storedWithoutRows(t, c)) }, nil, "own-rdd", review.ErrInvalidStored, badPath},
 		{"a result that is not JSON", func(s *fakeResults) { s.put("own-rdd", bad, []byte("not json")) }, nil, "own-rdd", review.ErrInvalidStored, badPath},
 		{"a result whose reply does not hold to its binding", func(s *fakeResults) { s.put("own-rdd", bad, notHolding) }, nil, "own-rdd", review.ErrInvalidStored, badPath},
-		{"a store that cannot list", func(s *fakeResults) { s.fail["Names"] = boom }, nil, "own-rdd", boom, "list edd/review-results/own-rdd"},
+		{"a store that cannot list", func(s *fakeResults) { s.fail["Names"] = boom }, nil, "own-rdd", boom, "list edd/review-results/own-rdd and odd/review-results/own-rdd: "},
 		{"a store that cannot read the first result", func(s *fakeResults) { s.fail["Read"] = boom }, nil, "own-rdd", boom, good},
 		{
 			"a store that cannot read a later result",

@@ -20,7 +20,7 @@ import (
 )
 
 // The golden files under testdata/profile-golden and the profile cases of testdata/hook-golden
-// record what each of the five built-in workflow profiles does through the program: the memory
+// record what each of the six built-in workflow profiles (edd, and odd as its legacy alias, among them) does through the program: the memory
 // plan it grants, the dependencies a workflow of it records on creation (with nothing present and
 // with everything present), the stage it admits next and the ones it refuses, and what the
 // projection hooks say and gate for a workflow of it. They were recorded from the program as it was
@@ -33,18 +33,34 @@ import (
 // (the hook cases with -update-hook-golden), and read the diff before committing it.
 var updateProfileGolden = flag.Bool("update-profile-golden", false, "rewrite the golden files of the workflow profiles")
 
-// profileStages is the declared stage order of each built-in profile, written out here so that a
-// change to a profile's stages is a change to this test.
-var profileStages = []struct {
+// profileStage is one built-in profile and its declared stages.
+type profileStage struct {
 	profile string
 	stages  []string
-}{
+}
+
+// profileStages is the declared stage order of each built-in profile, written out here so that a
+// change to a profile's stages is a change to this test.
+var profileStages = []profileStage{
+	{"edd", []string{"authorize", "explore", "resolve-uncertainty", "classify", "track-if-substantial", "implement-task-by-task", "close"}},
 	{"odd", []string{"authorize", "explore", "resolve-uncertainty", "classify", "track-if-substantial", "implement-task-by-task", "close"}},
 	{"sdd", []string{"dispatcher-selected-planning-phases", "tasks", "apply", "verify", "archive"}},
 	{"standalone-minimal", []string{"authorize", "bound-scope", "execute-one-bounded-sequential-path", "check", "report"}},
 	{"maintenance", []string{"inspect", "isolate-smallest-change", "repair", "validate", "report"}},
 	{"incident-recovery", []string{"preserve-evidence", "classify", "identify-supported-recovery", "obtain-required-authorization", "recover", "verify", "report"}},
 }
+
+// profilesWithVersion1Logs is profileStages without edd: a version 1 log cannot name a profile that is newer than the
+// format, so edd has no log and no transcript of that version (odd, its legacy alias, has both).
+var profilesWithVersion1Logs = func() []profileStage {
+	var out []profileStage
+	for _, p := range profileStages {
+		if p.profile != "edd" {
+			out = append(out, p)
+		}
+	}
+	return out
+}()
 
 // profileHookGoldenCases are the cases of the projection hooks that run over every profile.
 func profileHookGoldenCases() []hookGoldenCase {
@@ -72,7 +88,7 @@ func profileHookGoldenCases() []hookGoldenCase {
 		// A workflow whose log was written before the log recorded a snapshot of the profile (version
 		// 1, with two stages recorded) is projected and gated by the profile its name resolves to.
 		{"prompt-and-gate-follow-a-version-1-log-of-every-profile", func(w *hookWorld) {
-			for _, p := range profileStages {
+			for _, p := range profilesWithVersion1Logs {
 				e := w.env()
 				installV1Log(w.t, e.state, p.profile, "running")
 				mustBindOK(w.t, e.repo, "proj-1", "wf-1")

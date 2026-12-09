@@ -37,7 +37,7 @@ func CountLenses(results Results, root, feature string) (LensCount, error) {
 	}
 	names, err := results.Names(root, feature)
 	if err != nil {
-		return LensCount{}, fmt.Errorf("list %s/%s: %w", review.ResultsDir, feature, err)
+		return LensCount{}, fmt.Errorf("list %s: %w", review.FeatureFolders(feature), err)
 	}
 	var count LensCount
 	for _, name := range names {
