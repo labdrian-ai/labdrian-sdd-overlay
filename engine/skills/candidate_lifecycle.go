@@ -2,8 +2,8 @@ package skills
 
 import "fmt"
 
-// The lifecycle of a procedural skill candidate and of its draft, as skills/_shared/procedural-candidate-detection.md
-// states it (section 9 for the candidate, section 8 for the draft; ADR C23 M10, decision 1). The engine only reads
+// The lifecycle of a procedural skill candidate and of its draft, as the detector contract stated it before
+// its retirement (procedural-memory U3): section 9 for the candidate, section 8 for the draft (ADR C23 M10, decision 1). The engine only reads
 // these records and judges them: "no engine verb ever writes Status", so nothing here moves a record, it only says
 // whether a move that a record claims was one the table allows.
 

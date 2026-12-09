@@ -50,7 +50,6 @@ chat-thread-analyzer/SKILL.md custom
 anti-generic-design/SKILL.md custom
 knowledge-ingestion/SKILL.md custom
 memory-plan/SKILL.md custom
-procedural-candidates/SKILL.md custom
 role-chain/SKILL.md custom
 role-chain/references/worktrees.md custom
 role-chain/references/models.md custom
@@ -86,7 +85,6 @@ _shared/oo-quality-contract.md custom
 _shared/anti-generic-design.md custom
 _shared/entry-contract.schema.json custom
 _shared/actuals-record.schema.json custom
-_shared/procedural-candidate-detection.md custom
 _shared/ingested-observation-contract.md custom
 skills.registry.yaml custom
 builder.md               custom   agent

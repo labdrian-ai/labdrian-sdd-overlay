@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The candidate record is the Engram observation of skills/_shared/procedural-candidate-detection.md
+// The candidate record is the Engram observation of the retired detector contract (ADR C23 M10),
 // sections 2 and 9: a block of `**Field**: value` lines, with two lists (Occurrences and History). The
 // agent writes it by hand, so a record may be wrong in ways a program would not make it. The parser
 // keeps what it can read and reports what is wrong as anomalies; it repairs nothing (ADR C23 M10,

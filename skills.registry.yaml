@@ -172,16 +172,6 @@ skills:
         - claude
     lifecycle:
       updateStrategy: overlay-only
-  - id: procedural-candidates
-    path: procedural-candidates
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
   - id: role-chain
     path: role-chain
     source:

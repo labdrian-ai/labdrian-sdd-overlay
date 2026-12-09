@@ -39,18 +39,17 @@ var (
 		"skill-improver", "skill-registry", "sweeper", "systemic-issue-triage", "test-first", "work-unit-commits",
 	}
 	LeftOutSkills = []string{
-		"adhd-output", "chat-thread-analyzer", "knowledge-ingestion", "memory-plan", "procedural-candidates",
-		brand.Name + "-plugin",
+		"adhd-output", "chat-thread-analyzer", "knowledge-ingestion", "memory-plan", brand.Name + "-plugin",
 	}
 	Agents        = []string{"builder", "reviewer", "sweeper", "verifier"}
 	LeftOutAgents = []string{"Explore"}
 )
 
 // leftOut are files of the shipped folders that stay out: the approval record of a skill is the
-// repository's own, and the two contracts are read only by skills left out.
+// repository's own, and the ingestion contract is read only by a skill left out.
 func leftOut(rel string) bool {
 	switch rel {
-	case "skills/_shared/ingested-observation-contract.md", "skills/_shared/procedural-candidate-detection.md":
+	case "skills/_shared/ingested-observation-contract.md":
 		return true
 	}
 	return path.Base(rel) == ".approval.json"

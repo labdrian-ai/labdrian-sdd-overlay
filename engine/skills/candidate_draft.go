@@ -6,7 +6,7 @@ import (
 )
 
 // DraftRecord is the header of the Engram draft observation in section 8 of
-// procedural-candidate-detection.md. Like CandidateRecord, it keeps the readable
+// the retired detector contract (ADR C23 M10). Like CandidateRecord, it keeps the readable
 // fields even when the parser finds anomalies. The Body is not record metadata.
 type DraftRecord struct {
 	// Key and Goal follow the same topic-prefix rule as CandidateRecord.

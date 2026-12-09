@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// The vocabularies are the ones of skills/_shared/procedural-candidate-detection.md section 9 (candidate)
-// and section 8 (draft); ADR C23 M10, decision 1.
+// The vocabularies are the ones of the retired detector contract, section 9 (candidate) and section 8
+// (draft); ADR C23 M10, decision 1.
 
 func TestParseCandidateStatusKnowsExactlyTheSevenValues(t *testing.T) {
 	want := []CandidateStatus{StatusObserving, StatusEmitted, StatusRejected, StatusDrafted, StatusRegistered, StatusPromoted, StatusRetired}

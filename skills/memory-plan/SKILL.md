@@ -44,14 +44,3 @@ narrow`): the plan can only shrink, and the old block may name a source that is 
   record you create for the goal a `topic_key` that begins with `goal:<goal id>/`, for example
   `goal:g-42/architecture/auth`. A record created without the prefix is visible to every goal.
 - **Writes.** Memory writes (`mem_save`, `promote`) are not limited by the plan.
-
-## Procedural candidates (T1/T2)
-
-Load `skills/procedural-candidates/SKILL.md` for the operational procedure, including the required read-only `skills candidates` check before creating or updating a candidate. The normative trigger contract is section 5 of `skills/_shared/procedural-candidate-detection.md`:
-
-- **T1**, right after a proactive `mem_save` of type `bugfix`, `pattern`, `discovery` or
-  `decision`: check whether the saved occurrence makes a procedural candidate.
-- **T2**, at session close, beside `mem_session_summary`: sweep the session for candidates T1
-  missed.
-
-Follow the operational skill and that section for what counts as a candidate and how it is recorded.

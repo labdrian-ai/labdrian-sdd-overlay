@@ -78,8 +78,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 		"- Read memory only from: engram. A read from any other source is denied.\n" +
 		"- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.\n" +
 		"- Engram and memorycard reads (mem_search, mem_context) name project \"proj-1\".\n" +
-		"- Memory writes (mem_save, promote) are not limited by the plan.\n" +
-		"- Procedural candidates: T1 right after a proactive mem_save of type bugfix, pattern, discovery or decision; T2 at session close, beside mem_session (skills/_shared/procedural-candidate-detection.md, section 5). Load skills/procedural-candidates/SKILL.md for the procedure; run `skills candidates` before creating or updating a candidate."
+		"- Memory writes (mem_save, promote) are not limited by the plan."
 	// The memorycard store the hook probes is under this world's home; each proof that asks the
 	// probe puts the store where it needs it (a file) or removes it, whatever ran before.
 	memorycardDir := filepath.Join(w.home, ".memorycard")
@@ -219,31 +218,28 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	}
 
 	// Read citations independently of the package builder's citation parser.
-	// Inspect every Markdown document under the two skill directories, not just
-	// today's SKILL.md files, so a newly nested normative reference is covered.
-	shared := map[string]bool{}
-	for _, name := range []string{"memory-plan", "procedural-candidates"} {
-		err := filepath.WalkDir(filepath.Join(root, "skills", name), func(path string, entry fs.DirEntry, err error) error {
+	// Inspect every Markdown document under the memory skill, not just its
+	// SKILL.md, so a newly nested reference is covered: each shared contract it
+	// cites exists, so no citation points at a retired one (procedural-memory U3).
+	err = filepath.WalkDir(filepath.Join(root, "skills", "memory-plan"), func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".md") {
+			data, err := os.ReadFile(path)
 			if err != nil {
 				return err
 			}
-			if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".md") {
-				data, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				for _, citation := range regexp.MustCompile(`skills/_shared/[A-Za-z0-9_.-]+\.md`).FindAllString(string(data), -1) {
-					shared[citation] = true
+			for _, citation := range regexp.MustCompile(`skills/_shared/[A-Za-z0-9_.-]+\.md`).FindAllString(string(data), -1) {
+				if _, err := os.Stat(filepath.Join(root, citation)); err != nil {
+					t.Errorf("%s cites %s, which does not exist: %v", path, citation, err)
 				}
 			}
-			return nil
-		})
-		if err != nil {
-			t.Fatal(err)
 		}
-	}
-	if !shared["skills/_shared/procedural-candidate-detection.md"] {
-		t.Fatal("memory skills no longer cite the normative detector contract")
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 	type claim struct {
 		status capability.Status

@@ -553,7 +553,7 @@ overlay memory <verb>
         the sources to read from, the project each source is read with (Engram by the name it
         gives the workflow's identity, longterm-mem by the plan's project), under scope goal the
         goal to pass to every longterm-mem query and the `goal:<id>/` topic_key prefix of a goal's
-        Engram records, that writes are not limited, and the T1/T2 procedural-candidate contract;
+        Engram records, and that writes are not limited;
         under scope none it says to read no memory. With --project and --workflow it is that
         workflow's; without them, `trysm memory plan --instructions` reads the binding of the
         repository of the working directory, and when no workflow is bound it prints that no
