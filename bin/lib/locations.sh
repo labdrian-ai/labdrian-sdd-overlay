@@ -22,7 +22,7 @@ MANIFEST="${MANIFEST:-"$OVERLAY_DIR/overlay.manifest"}"
 # of the same live targets.
 #
 # Normalized ONCE, here, so every path derived from it below and every
-# `--state-dir "$STATE_DIR"` handed to the engine already looks the way the
+# `--data-dir "$STATE_DIR"` handed to the engine already looks the way the
 # engine's own filepath.Join will make it look. Doing it at the point of use
 # instead would mean remembering it at each of them, which is exactly the
 # kind of agreement that decays.
