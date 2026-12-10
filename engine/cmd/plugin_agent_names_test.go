@@ -5,6 +5,7 @@ package main
 // role. An agent of another plugin with the same name, such as playbook:builder, is not ours.
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 
@@ -44,5 +45,33 @@ func TestGateTaskGivesThePluginsAgentTheContractOfItsRoleAndKeepsItsName(t *test
 func TestThePluginPrefixAloneIsNotARole(t *testing.T) {
 	if got := agentRole(brand.Name + ":"); got != brand.Name+":" {
 		t.Errorf("agentRole(%q) = %q, want it unchanged", brand.Name+":", got)
+	}
+}
+
+// A hook of the plugin judges only the plugin's own agents (trysm-launch-48): a bare name is an agent of
+// the user's, because Claude Code does not resolve it to a plugin's.
+func TestThePluginsBuilderGuardLeavesTheUsersOwnBuilderAlone(t *testing.T) {
+	root := bgRepo(t)
+
+	assertGuardSilent(t, "a builder of the user's", bgRun(bgCall(t, root, "builder", "just build it"), "--plugin"))
+	decodeGuardDenial(t, bgRun(bgCall(t, root, brand.Name+":builder", "just build it"), "--plugin"))
+	decodeGuardDenial(t, bgRun(bgCall(t, root, "builder", "just build it")))
+}
+
+func TestThePluginsGateTaskLeavesTheUsersOwnAgentAlone(t *testing.T) {
+	const prompt = "## Skills to load before work\n\nDo it."
+	run := func(agent string) string {
+		var stdout, stderr bytes.Buffer
+		gateTaskCore([]string{"--plugin", "--contract-file", "/virtual/contract.md", "--contract-path", absoluteContractPath},
+			strings.NewReader(buildAgentInput(agent, "d", prompt, false)), &stdout, &stderr,
+			inMemoryFiles(map[string]string{"/virtual/contract.md": contractContentForE2E}), nil)
+		return stdout.String()
+	}
+
+	if got := run("sdd-apply"); got != "{}\n" {
+		t.Errorf("an agent of the user's was rewritten: %q", got)
+	}
+	if got := run(brand.Name + ":sdd-apply"); !strings.Contains(got, absoluteContractPath) {
+		t.Errorf("the plugin's own agent got no contract: %q", got)
 	}
 }

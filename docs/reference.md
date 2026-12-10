@@ -1099,7 +1099,10 @@ engine roles builder-guard
     Claude Code reads hooks only at start and `status-hooks` reports it as a warning, and `runtime status --target
     claude` as partial, until the entry is in place. `uninstall-hooks` removes that entry and no other on the Agent
     matcher: an entry of another program stays.
-    It denies launching the builder (subagent_type "builder", or "trysm:builder" as a plugin install names it) unless its prompt cites a unit of a work spec. The
+    It denies launching the builder (subagent_type "builder", or "trysm:builder" as a plugin install names it) unless its prompt cites a unit of a work spec.
+    The plugin's hooks run it, and the two entries of gate-task, with `--plugin`: they then judge only the plugin's own
+    agents, so "trysm:builder" is guarded and given the contracts, and an agent named "builder" is the user's and is left
+    alone. The
     prompt must hold exactly one line `Spec: docs/playbook/works/<work>/spec.md, U<n>[, U<n>...]` (the path is absolute,
     or relative to the root of the git worktree that holds the session cwd; a relative path that leaves the worktree,
     or one with no git repository holding the cwd, is refused). Each cited unit is exactly one row of the `## Units`

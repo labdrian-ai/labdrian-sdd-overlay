@@ -124,3 +124,37 @@ func TestPluginHooksHandTheContractsOfThePluginRoot(t *testing.T) {
 		}
 	}
 }
+
+// The hooks of the plugin that judge an Agent call by its agent say they are the plugin's, so that they
+// leave an agent of the user's alone (trysm-launch-48); the ones an install writes do not.
+func TestOnlyThePluginsAgentHooksJudgeThePluginsAgentsAlone(t *testing.T) {
+	judging := 0
+	for _, command := range pluginCommands(t)["PreToolUse"] {
+		if strings.Contains(command, " gate-task ") || strings.Contains(command, " roles builder-guard") {
+			judging++
+			if !strings.Contains(command, " --plugin") {
+				t.Errorf("the plugin's hook judges every agent of its role:\n%s", command)
+			}
+		} else if strings.Contains(command, "--plugin") {
+			t.Errorf("a hook that judges no agent has --plugin:\n%s", command)
+		}
+	}
+	if judging != 3 {
+		t.Errorf("%d hooks of the plugin judge an agent, want 3", judging)
+	}
+
+	doc, err := Parse([]byte(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.Merge("/h/.claude/bin/" + brand.EngineBinaryName); err != nil {
+		t.Fatal(err)
+	}
+	installed, err := json.Marshal(doc.Root())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(installed), "--plugin") {
+		t.Errorf("an install writes a plugin's hook:\n%s", installed)
+	}
+}

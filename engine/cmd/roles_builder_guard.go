@@ -20,7 +20,7 @@ package main
 //     above with exit 0; it is never exit 2.
 //
 // It fails closed for the builder and open for the rest. Once the call is decoded and the role of its
-// subagent_type (agentRole) is exactly "builder", every failure denies: a spec that cannot be read, a prompt that cites nothing, a
+// subagent_type (agentRole, or pluginAgentRole with --plugin) is exactly "builder", every failure denies: a spec that cannot be read, a prompt that cites nothing, a
 // panic. Input it cannot decode, or a stdin that fails, cannot be told to be a builder launch and is allowed,
 // with one line on stderr: denying it would block every Agent call of the session. Input over the bound is
 // denied whatever the agent, because the agent controls the length of its own prompt. Every other agent is
@@ -34,6 +34,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	projapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec"
 	specapp "github.com/labdrian-ai/labdrian-sdd-overlay/engine/workspec/app"
 )
@@ -48,8 +49,12 @@ const (
 // inject a non-terminating exit. From the moment the command line has been understood, nothing it does can
 // change the exit code from 0.
 func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writer, exit func(int), docs specapp.Documents) {
+	role := agentRole
+	if len(args) > 0 && args[0] == settings.PluginHookFlag {
+		role, args = pluginAgentRole, args[1:]
+	}
 	if len(args) > 0 {
-		fmt.Fprintf(stderr, "error: roles builder-guard: unexpected argument %q (it takes none; the hook input is read from stdin)\n", args[0])
+		fmt.Fprintf(stderr, "error: roles builder-guard: unexpected argument %q (it takes only %s; the hook input is read from stdin)\n", args[0], settings.PluginHookFlag)
 		exit(1)
 		return
 	}
@@ -83,7 +88,7 @@ func runRolesBuilderGuard(args []string, stdin io.Reader, stdout, stderr io.Writ
 		fmt.Fprintf(stderr, "roles builder-guard: cannot decode the hook input (%v); this Agent call was not checked.\n", err)
 		exit(0)
 		return
-	case agentRole(call.SubagentType) != builderAgent:
+	case role(call.SubagentType) != builderAgent:
 		exit(0)
 		return
 	}
