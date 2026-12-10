@@ -146,9 +146,11 @@ trysm apply                              # redeploy to all targets
 trysm sync-check                         # confirm in-sync
 ```
 
+Where `~/.claude/settings.json` enables the plugin `trysm@trysm`, `apply` and `sync-check` leave out what the plugin carries (its skills, `_shared`, agents and output style): a change to one of those reaches your sessions with the next release and `claude plugin update`, not with `apply` (trysm-launch-39).
+
 The pre-SDD bundle is tracked as three assets: `_shared/pre-sdd-contracts.md`, `_shared/entry-contract.schema.json`, and `_shared/actuals-record.schema.json`. The skill that wrote the entry contract is retired, so version `2.1.0` covers the contract assets only, and the isolated validator in `tools/entry-contract-validator` (its dependency is intentionally not added to `engine/go.mod`) checks the archived contracts. The version is a compatibility set, not an exact-match lock: `2.1.0` still validates contracts written by the `2.0.0` bundle.
 
-`trysm apply` propagates all tracked assets to Claude Code. Restart any already-running client after deployment so it reloads the updated skill and shared contracts. Validate a candidate without deploying anything:
+`trysm apply` propagates the tracked assets to Claude Code, leaving out what the plugin carries where it is enabled. Restart any already-running client after deployment so it reloads the updated skill and shared contracts. Validate a candidate without deploying anything:
 
 ```bash
 trysm validate-entry-contract \
@@ -295,6 +297,6 @@ Each of the four roles (builder, sweeper, reviewer, verifier) has one source, `r
 
 The model of a role comes from one of three tiers. Frontier + medium is comprehension and high-complexity work: reviewer and verifier (Claude alias `opus`). Mid + medium is development and sweeps: builder and sweeper (Claude `sonnet`). The parent that launches the roles is frontier at medium effort and is not one of these files (`skills/role-chain`). Pass medium for the parent only when that spawn already accepts an effort flag; `review launch` passes `--model` and no effort flag.
 
-`apply` deploys them through the `agent` rows of `overlay.manifest` to `~/.claude/agents` (tagged `custom`, like every agent file this overlay writes itself, so a `capture` never reads them back from a deployed copy).
+`apply` deploys them through the `agent` rows of `overlay.manifest` to `~/.claude/agents`, except where the plugin is enabled, which carries them as `trysm:<role>` (tagged `custom`, like every agent file this overlay writes itself, so a `capture` never reads them back from a deployed copy).
 
 A role with no memorycard tool in its Claude list (today the reviewer) loses the one line of the core prefix that sends a role to memorycard topics. The role file never carries a generated header: its edit surface is the source, and `gadu-generate --check` fails (locally and in the engine job of CI) when a committed file differs from what the generator writes, or a role source is missing or cannot be projected. Edit `roles/<role>/body.md` or the table in `engine/agentgen/roles.go`, then regenerate.
