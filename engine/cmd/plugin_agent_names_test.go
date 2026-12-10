@@ -75,3 +75,17 @@ func TestThePluginsGateTaskLeavesTheUsersOwnAgentAlone(t *testing.T) {
 		t.Errorf("the plugin's own agent got no contract: %q", got)
 	}
 }
+
+// The memory instructions of a bound workflow are not the plugin's agents' alone: a hook of the plugin still
+// gives them to every sub-agent, while the contracts stay with its own.
+func TestThePluginsGateTaskStillGivesTheUsersAgentTheMemoryInstructions(t *testing.T) {
+	const block = "## Memory instructions"
+	var stdout, stderr bytes.Buffer
+	gateTaskCore([]string{"--plugin", "--contract-file", "/virtual/contract.md", "--contract-path", absoluteContractPath},
+		strings.NewReader(buildAgentInput("sdd-apply", "d", "## Skills to load before work\n\nDo it.", false)), &stdout, &stderr,
+		inMemoryFiles(map[string]string{"/virtual/contract.md": contractContentForE2E}), func(string) string { return block })
+
+	if got := stdout.String(); !strings.Contains(got, block) || strings.Contains(got, absoluteContractPath) {
+		t.Errorf("gate-task answered %q, want the memory instructions and no contract", got)
+	}
+}

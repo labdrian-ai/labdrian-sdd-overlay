@@ -9,8 +9,8 @@ import (
 
 // This file is the lens rows of the reviewer (own-rdd T5, S8). The sentences of the rows are written once, in
 // skills/role-chain/references/reviewer-rows.json, and the parent of the chain copies the ones a launch needs into the prompt of the
-// reviewer. The program does not read that file (a role source is not deployed, and this package reads no file):
-// it holds the ids of the rows, and a test of this package holds the two to each other. A launch declares the ids of
+// reviewer. The program does not read that file (it travels with the role-chain skill, wherever that is
+// deployed, and this package reads no file): it holds the ids of the rows, and a test of this package holds the two to each other. A launch declares the ids of
 // the rows it was sent (ParseRows), so that the number of lenses a review ran is counted from what was recorded and
 // not from the receipt of another tool.
 
