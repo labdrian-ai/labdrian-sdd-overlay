@@ -591,8 +591,7 @@ overlay memory <verb>
 overlay workflow <verb>
     Forward standalone workflow lifecycle verbs (Phase 6) to the engine unchanged: create,
     start, pause, resume, narrow, stage, verify, close, and status, plus the session-binding verbs bind,
-    unbind, and binding (Phase 7, described after status), and open, which opens the workflow of one
-    task of an ODD feature (described after binding). A workflow is its own append-only,
+    unbind, and binding (Phase 7, described after status). A workflow is its own append-only,
     hash-chained event log stored outside the repository at
     $XDG_STATE_HOME/trysm/workflows/<project_id>/<workflow_id>.jsonl (or
     $HOME/.local/state/... when XDG_STATE_HOME is unset), keyed by project_id so every git
