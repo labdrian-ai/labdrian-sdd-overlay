@@ -1,0 +1,230 @@
+{
+  "kind": "sweeper",
+  "base": "e88d75c58478ca303221a09db2bf805b3c17d14c",
+  "head": "fea420fa1b483735e66bd07c332c73428b83b629",
+  "diff_sha256": "0ccec6daa36956462c04f988a62b3e23863509d0cf8a996a3b30ced6ea34a16b",
+  "sweep": "fea420fa1b48-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/cmd/longtermmem_statedir_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the component. At head fea420fa a git grep for the name finds nothing outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/testdata/runtime-golden/runtime-longterm-mem-component.golden",
+      "disposition": "live",
+      "evidence": "Not a leftover: the golden of the removed component is deleted. At head fea420fa a git grep for `runtime-longterm-mem-component` finds nothing outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 path: engine/runtime/longtermmem.go",
+      "disposition": "finding",
+      "evidence": "The file and its package code are gone, but at head fea420fa the living spec openspec/specs/runtime-lifecycle/spec.md still requires the component it implemented: `longterm-mem Component Registration` (line 184), `longterm-mem Status Reports Observed State` (line 242), `longterm-mem Records Only MCP Entries It Owns` (line 294) and `longterm-mem Uninstall Reports Its Own Verdict` (line 333). Not touched here; unit U9 of the work's spec (still Open) is the one that rewords the living specs. Other mentions of the file are in openspec/changes/archive/, which is history."
+    },
+    {
+      "candidate": "T1 path: engine/runtime/longtermmem_config.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the component. At head fea420fa the file name is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 path: engine/runtime/longtermmem_former_path_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the component. At head fea420fa a git grep for the name finds nothing outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 path: engine/runtime/longtermmem_status.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the component. At head fea420fa the file name is found only in docs/architecture/hexagonal-target.md:40 and openspec/changes/archive/, which are history (remove-longterm-mem-9)."
+    },
+    {
+      "candidate": "T1 path: engine/runtime/longtermmem_status_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the component. At head fea420fa the file name is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 path: engine/runtime/longtermmem_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the component. At head fea420fa the file name is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: --binary",
+      "disposition": "live",
+      "evidence": "Another flag of the same spelling: git diff-tree --binary in engine/review/gitexec/gitexec.go:160. longterm-mem/README.md:98 documents the module's own `register --binary`, deleted later with the module."
+    },
+    {
+      "candidate": "T1 name: Apply",
+      "disposition": "live",
+      "evidence": "A method of the Adapter port that stays: engine/runtime/core/lifecycle.go:77, implemented at engine/runtime/claude.go:37."
+    },
+    {
+      "candidate": "T1 name: DefaultClaudeMCPConfig",
+      "disposition": "live",
+      "evidence": "Not a leftover: `git grep -w` at head fea420fa finds it nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: EvaluateLongtermMemComponentStatus",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: Install",
+      "disposition": "live",
+      "evidence": "A method of the Adapter port that stays: engine/runtime/core/lifecycle.go:78, implemented at engine/runtime/claude.go:38."
+    },
+    {
+      "candidate": "T1 name: LongtermMemAdapter",
+      "disposition": "finding",
+      "evidence": "Leftover at head fea420fa: comments of the module still describe the removed engine adapter as present: longterm-mem/internal/register/decide.go:74, doc.go:56, ownership.go:25 and ownership_test.go:16. They go with the module in the later commit that deletes longterm-mem/ (a grep at the branch head finds none outside history). Other mentions are in docs/architecture/ and openspec/changes/archive/, which are history."
+    },
+    {
+      "candidate": "T1 name: LongtermMemComponentState",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: NewLongtermMemAdapter",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: Rollback",
+      "disposition": "live",
+      "evidence": "A method of the Adapter port that stays: engine/runtime/core/lifecycle.go:82, implemented at engine/runtime/claude.go:72."
+    },
+    {
+      "candidate": "T1 name: Status",
+      "disposition": "live",
+      "evidence": "A method of the Adapter port that stays: engine/runtime/core/lifecycle.go:79, implemented at engine/runtime/claude.go:54."
+    },
+    {
+      "candidate": "T1 name: SyncCheck",
+      "disposition": "live",
+      "evidence": "A method of the Adapter port that stays: engine/runtime/core/lifecycle.go:80, called at engine/runtime/core/aggregate.go:14."
+    },
+    {
+      "candidate": "T1 name: Target",
+      "disposition": "live",
+      "evidence": "The type that stays: `type Target string`, engine/runtime/core/lifecycle.go:11."
+    },
+    {
+      "candidate": "T1 name: TargetLongtermMem",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestComponentFlag_LongtermMemDefaultsStateDir",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name that `git grep -w` at head fea420fa finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: TestComponentFlag_LongtermMemLifecycleExitCodes",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name that `git grep -w` at head fea420fa finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: TestComponentFlag_LongtermMemRefusesUpdateRollback",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head fea420fa only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestLongtermMemAdapter_ForeignEntryIsNeverAdoptedAsOurOwn",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name that `git grep -w` at head fea420fa finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: TestLongtermMemAdapter_InstallRecordsRegistrationAndReportsStatus",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head fea420fa only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestLongtermMemAdapter_StatusAndUninstallRequireNoBuild",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head fea420fa only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestLongtermMemAdapter_StatusMatrix",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head fea420fa only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestLongtermMemAdapter_UpdateAndRollbackRefused",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head fea420fa only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestTheAdaptersDeclareNoTargetConstantButTheLongtermMemLabel",
+      "disposition": "live",
+      "evidence": "Not a leftover: the test is renamed TestTheAdaptersDeclareNoTargetConstant, and `git grep -w` for the old name at head fea420fa finds nothing outside edd/ and odd/."
+    },
+    {
+      "candidate": "T1 name: TestTheJudgementOfTheAdaptersTargetConstants",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name that `git grep -w` at head fea420fa finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: Uninstall",
+      "disposition": "live",
+      "evidence": "A method of the Adapter port that stays: engine/runtime/core/lifecycle.go:83, implemented at engine/runtime/claude.go:73."
+    },
+    {
+      "candidate": "T1 name: Update",
+      "disposition": "live",
+      "evidence": "A method of the Adapter port that stays: engine/runtime/core/lifecycle.go:81, implemented at engine/runtime/claude.go:56."
+    },
+    {
+      "candidate": "T1 name: adapter",
+      "disposition": "live",
+      "evidence": "A common identifier: `func Perform(adapter Adapter, action Action) LifecycleResult`, engine/runtime/core/aggregate.go:5."
+    },
+    {
+      "candidate": "T1 name: evaluateAll",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: jsonMemberFingerprint",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: observeAllTargets",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: ownedClaudeFingerprint",
+      "disposition": "finding",
+      "evidence": "Leftover at head fea420fa: longterm-mem/internal/register/decide.go:74 and ownership_test.go:17 still say the engine's adapter has this function. They go with the module in the later commit that deletes longterm-mem/ (a grep at the branch head finds none outside history)."
+    },
+    {
+      "candidate": "T1 name: owns",
+      "disposition": "live",
+      "evidence": "An unrelated method: `func (f hookFamily) owns(e interface{}, hookCommand string) bool`, engine/settings/family.go:67."
+    },
+    {
+      "candidate": "T1 name: readJSONObjectOrNil",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: runLongtermMemComponent",
+      "disposition": "live",
+      "evidence": "Not a leftover: `git grep -w` at head fea420fa finds it nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: targetConstantProblems",
+      "disposition": "live",
+      "evidence": "A different function of the same name stays in another package: `func targetConstantProblems(file *ast.File)`, engine/runtime/core/target_vocabulary_test.go:124, called at lines 48 and 89."
+    },
+    {
+      "candidate": "T1 name: writeFile",
+      "disposition": "live",
+      "evidence": "An unrelated helper name: `func writeFile(path, content string) error`, engine/agentgen/agentgen.go:180."
+    },
+    {
+      "candidate": "T1 name: writeRegistration",
+      "disposition": "live",
+      "evidence": "Not a leftover: at head fea420fa it is found only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    }
+  ]
+}

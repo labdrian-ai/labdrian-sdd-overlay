@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "e88d75c58478ca303221a09db2bf805b3c17d14c",
+    "head": "fea420fa1b483735e66bd07c332c73428b83b629",
+    "diff_sha256": "0ccec6daa36956462c04f988a62b3e23863509d0cf8a996a3b30ced6ea34a16b",
+    "paths": [
+      "engine/brand/brand.go",
+      "engine/capability/capability_test.go",
+      "engine/cmd/longtermmem_statedir_test.go",
+      "engine/cmd/main_test.go",
+      "engine/cmd/runtime.go",
+      "engine/cmd/runtime_capabilities.go",
+      "engine/cmd/runtime_component_retired_test.go",
+      "engine/cmd/runtime_golden_test.go",
+      "engine/cmd/runtime_options_test.go",
+      "engine/cmd/testdata/runtime-golden/runtime-bad-command-lines.golden",
+      "engine/cmd/testdata/runtime-golden/runtime-longterm-mem-component.golden",
+      "engine/cmd/usage.go",
+      "engine/runtime/capability_targets_test.go",
+      "engine/runtime/core/aggregate_test.go",
+      "engine/runtime/core/config.go",
+      "engine/runtime/core/config_test.go",
+      "engine/runtime/core/registry_test.go",
+      "engine/runtime/core/target_vocabulary_test.go",
+      "engine/runtime/doc.go",
+      "engine/runtime/longtermmem.go",
+      "engine/runtime/longtermmem_config.go",
+      "engine/runtime/longtermmem_former_path_test.go",
+      "engine/runtime/longtermmem_status.go",
+      "engine/runtime/longtermmem_status_test.go",
+      "engine/runtime/longtermmem_test.go",
+      "engine/runtime/target_constants_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "e88d75c58478ca303221a09db2bf805b3c17d14c",
+      "head": "fea420fa1b483735e66bd07c332c73428b83b629",
+      "diff_sha256": "0ccec6daa36956462c04f988a62b3e23863509d0cf8a996a3b30ced6ea34a16b"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/brand/brand.go",
+        "engine/capability/capability_test.go",
+        "engine/cmd/longtermmem_statedir_test.go",
+        "engine/cmd/main_test.go",
+        "engine/cmd/runtime.go",
+        "engine/cmd/runtime_capabilities.go",
+        "engine/cmd/runtime_component_retired_test.go",
+        "engine/cmd/runtime_golden_test.go",
+        "engine/cmd/runtime_options_test.go",
+        "engine/cmd/testdata/runtime-golden/runtime-bad-command-lines.golden",
+        "engine/cmd/testdata/runtime-golden/runtime-longterm-mem-component.golden",
+        "engine/cmd/usage.go",
+        "engine/runtime/capability_targets_test.go",
+        "engine/runtime/core/aggregate_test.go",
+        "engine/runtime/core/config.go",
+        "engine/runtime/core/config_test.go",
+        "engine/runtime/core/registry_test.go",
+        "engine/runtime/core/target_vocabulary_test.go",
+        "engine/runtime/doc.go",
+        "engine/runtime/longtermmem.go",
+        "engine/runtime/longtermmem_config.go",
+        "engine/runtime/longtermmem_former_path_test.go",
+        "engine/runtime/longtermmem_status.go",
+        "engine/runtime/longtermmem_status_test.go",
+        "engine/runtime/longtermmem_test.go",
+        "engine/runtime/target_constants_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/runtime/target_constants_test.go:11-15",
+        "claim": "The comment says the companion test TestTheTargetConstantScanOfTheAdaptersSeesWhatItShould proves the scan sees a constant when one exists, but the diff adds no such test and deletes TestTheJudgementOfTheAdaptersTargetConstants together with the old check that the label was found exactly once. If it is not defined elsewhere, the rewritten guard passes vacuously when targetConstantsDeclared is broken. The only remaining check is that at least one file is scanned, and it does not show that the AST walk finds a constant.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/runtime/target_constants_test.go:13-15",
+          "engine/runtime/target_constants_test.go:42-57"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/runtime/doc.go:1-3",
+        "claim": "The deleted engine/runtime/longtermmem_config.go defined readJSONObjectOrNil. Its own doc comment called it 'shared by ClaudeAdapter.status()'. The deleted longtermmem_test.go defined writeFile and called it a 'shared' helper. If ClaudeAdapter or any surviving runtime_test file still calls either one, the package or its tests stop compiling. Similarly, engine/runtime/core/config.go loses the only visible uses of brand.DataDirName and brand.LegacyDataDirName; if brand is used nowhere else in that file, the import becomes unused. None of this can be confirmed from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/runtime/longtermmem_config.go (deleted readJSONObjectOrNil, comment 'shared by ClaudeAdapter.status()')",
+          "engine/runtime/longtermmem_test.go (deleted writeFile, comment 'shared ... helper')",
+          "engine/runtime/core/config.go (deleted DefaultStateDir/FormerStateDir using brand)"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/cmd/runtime.go:167-175",
+        "claim": "This is a risk-3 contract change. Every former invocation of `runtime <action> --component longterm-mem` and `--state-dir` now exits 1 with a usage error. That includes `uninstall --component longterm-mem`, which used to exit 0 idempotently. Any script, installer or uninstaller that still passes them now fails. The claim that nothing in bin/, tui/, plugins/, CI or tools/ passes them could not be verified from the diff. An existing ~/.trysm/longterm-mem-registration.json can also no longer be removed through runtime uninstall; this relies on `engine retire-longterm-mem` covering that file, which was not checked.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/runtime.go:167-175",
+          "engine/cmd/testdata/runtime-golden/runtime-longterm-mem-component.golden (deleted: uninstall exit 0)"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/main_test.go:2257-2260",
+        "claim": "The deleted TestComponentFlag_LongtermMemRefusesUpdateRollback had a subtest pinning that the action 'rollback' is refused with exit 1 before any adapter call. That behaviour stays, but this diff adds no replacement. The bad-command-lines golden cases shown also do not include `rollback`, so the regression guard may now be gone.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/main_test.go (deleted subtest 'rollback action does not exist at all')"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/capability/capability_test.go:55",
+        "claim": "Removing \"longterm-mem\" from the negative cases of IsTarget drops a guard that is still meaningful. The same applies to registry Register/Parse in engine/runtime/core/registry_test.go and to the deleted TestALabelThatIsNotARuntimeIsNotATarget. Per decision remove-longterm-mem-5, the word still parses as a memory source, so it must still never be accepted as a runtime target, and that is now unpinned.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/capability/capability_test.go:55",
+          "engine/runtime/core/registry_test.go:50",
+          "engine/runtime/core/registry_test.go:151"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff of all 26 changed paths; parseRuntimeArgs at head refuses --component longterm-mem through the default branch with the new message, and refuses --state-dir (with or without a value, before or after the action, or in --state-dir=x form) through the HasPrefix(\"--\") unknown-flag branch. No silent acceptance was found, except where a preceding --config-root consumes it as its value, which was already the behaviour before this change.",
+      "The new TestRuntimeRefusesTheRetiredComponentAndItsStateDirFlag asserts the stderr prefix, empty stdout and a single exit(1) call, so it fails if either value were accepted; its helpers (newCapturedProcess, environmentOf, firstLines, equalInts, docSection, captureUsage) are assumed to exist and were not verified.",
+      "Not checked, because no tools were available: bin/, tui/, plugins/, CI, tools/, README.md, docs/ and openspec/specs/ for remaining uses of the flag or component; whether TestTheTargetConstantScanOfTheAdaptersSeesWhatItShould or retire_longterm_mem_test.go exist; whether readJSONObjectOrNil, writeFile, runtimeConfigFileExists or runtimepkg are still referenced; and whether the tests compile and pass at head."
+    ]
+  }
+}
