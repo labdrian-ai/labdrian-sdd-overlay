@@ -4,7 +4,8 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 
 ## Open work
 
-- Cleanup, then telemetry: what the order after the launch left in the roadmap (telemetry is its Phase 10, with the store-agnostic tasks). The scope of cleanup is Open (audit-2026-12-10-5).
+- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). Next: U1, remove the worktrees and branches that are clean and already in `main`.
+- Telemetry, after the cleanup: Phase 10 of the roadmap written before the playbook (audit-2026-12-10-5). The store-agnostic tasks it carried are in the cleanup (trysm-cleanup-2).
 
 ## Closed works
 

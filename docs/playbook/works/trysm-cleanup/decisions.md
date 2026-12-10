@@ -1,0 +1,11 @@
+# Decisions of trysm-cleanup
+
+| ID | Date | Decision | Who decided | Their words |
+|---|---|---|---|---|
+| trysm-cleanup-1 | 2026-12-10 | The cleanup covers four areas: leftovers in the code (aliases of the former name, paths of Engram and of retired runtimes, docs that write `overlay <verb>`), local worktrees and branches, the history in the tree (`odd/`, `openspec/`, `edd/`), and what reviews left open. | labdrian | "Restos en el código (Recomendado), Worktrees y ramas locales, Historia en el árbol, Pendientes de reviews" |
+| trysm-cleanup-2 | 2026-12-10 | The removal of Engram (the open store-agnostic tasks of `odd/tasks/phase9-store-agnostic-promotion.md`) is part of the cleanup, not of telemetry. Offered and not chosen: a work of its own; staying with telemetry. | labdrian | "Entra en la limpieza" |
+| trysm-cleanup-3 | 2026-12-10 | `odd/` and `openspec/` are deleted from the tree, after an `archive/...` tag; `edd/` stays. The history of git is not rewritten. Offered and not chosen: also pruning old `edd/` records; moving them to an archive folder. | labdrian | "odd/ y openspec/ (Recomendado)" |
+| trysm-cleanup-4 | 2026-12-10 | Of what reviews left open, only what the owner never accepted is in the cleanup; the warnings accepted without a fix stay as they are. Offered and not chosen: also the accepted warnings; also every suggestion. | labdrian | "Solo lo no aceptado (Recomendado)" |
+| trysm-cleanup-5 | 2026-12-10 | Local worktrees and branches that are clean and already in `main` are removed; what holds work found nowhere else is shown to the owner, grouped, and the owner decides each group. Offered and not chosen: removing everything after a backup; removing only what is merged and never looking at the rest. | labdrian | "Mergeado; resto listado (Recomendado)" |
+| trysm-cleanup-6 | 2026-12-10 | The default vault of each project (T9, spec S9 of the store-agnostic tasks) is part of the cleanup, although it is new behaviour. Offered and not chosen: leaving it pending apart; dropping it. | labdrian | "entra" |
+| trysm-cleanup-7 | 2026-12-10 | The spec is accepted: fourteen units in its order, one branch and pull request each, except U1. | labdrian | "Aceptar (Recomendado)" |
