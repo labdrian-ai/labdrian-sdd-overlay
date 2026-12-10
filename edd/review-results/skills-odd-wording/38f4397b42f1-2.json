@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4d89e739ea5170637042293d2955fc3be4d0c468",
+    "head": "38f4397b42f18ced5824737554e96a1bfdcd9ddf",
+    "diff_sha256": "9431aac6a7309de3a5c0c61425dcf5996f0d051eba74f75e6b8312bc8ccf784f",
+    "paths": [
+      "engine/skills/branch_pr_artifact_test.go",
+      "engine/skills/delivery_skills_work_spec_test.go",
+      "plugins/trysm/skills/branch-pr/SKILL.md",
+      "plugins/trysm/skills/chained-pr/SKILL.md",
+      "plugins/trysm/skills/work-unit-commits/SKILL.md",
+      "skills/branch-pr/.approval.json",
+      "skills/branch-pr/SKILL.md",
+      "skills/chained-pr/.approval.json",
+      "skills/chained-pr/SKILL.md",
+      "skills/work-unit-commits/.approval.json",
+      "skills/work-unit-commits/SKILL.md"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4d89e739ea5170637042293d2955fc3be4d0c468",
+      "head": "38f4397b42f18ced5824737554e96a1bfdcd9ddf",
+      "diff_sha256": "9431aac6a7309de3a5c0c61425dcf5996f0d051eba74f75e6b8312bc8ccf784f"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/skills/branch_pr_artifact_test.go",
+        "engine/skills/delivery_skills_work_spec_test.go",
+        "plugins/trysm/skills/branch-pr/SKILL.md",
+        "plugins/trysm/skills/chained-pr/SKILL.md",
+        "plugins/trysm/skills/work-unit-commits/SKILL.md",
+        "skills/branch-pr/.approval.json",
+        "skills/branch-pr/SKILL.md",
+        "skills/chained-pr/.approval.json",
+        "skills/chained-pr/SKILL.md",
+        "skills/work-unit-commits/.approval.json",
+        "skills/work-unit-commits/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "CRITICAL",
+        "location": "plugins/trysm/skills/branch-pr/SKILL.md:35",
+        "claim": "The shipped branch-pr skill now names the repository path `docs/playbook/works/<work>/spec.md`. That path is a file in the installer's own project, not a file the plugin carries relative to its own folder, so it violates criterion 4 (trysm-launch-50). Criterion 2 only requires naming the work's spec.md. The full project path is an addition beyond that. The same line is in the source skills/branch-pr/SKILL.md:35.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/skills/branch-pr/SKILL.md:35",
+          "skills/branch-pr/SKILL.md:35"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "CRITICAL",
+        "location": "plugins/trysm/skills/work-unit-commits/SKILL.md:69",
+        "claim": "The shipped work-unit-commits skill now says a work keeps its units in `docs/playbook/works/<work>/spec.md`. That path is inside the installer's project, not a file the plugin carries, so it violates criterion 4. The same line is in the source skills/work-unit-commits/SKILL.md:69.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/skills/work-unit-commits/SKILL.md:69",
+          "skills/work-unit-commits/SKILL.md:69"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "CRITICAL",
+        "location": "skills/work-unit-commits/SKILL.md:71",
+        "claim": "The split rule is changed, not just reworded. The base said 'A unit whose Risk line names a high-risk item gets its own commit so native review can take it alone'. The head says 'A unit whose `Risk:` trailer names an item gets its own commit so its review can take it alone'. The 'high-risk' condition is dropped, which widens the rule to any named item. The condition now depends on a commit trailer, which does not exist until the commit is made. 'native review' becomes the vaguer 'its review'. Criterion 3 forbids changing a rule beyond what criterion 2 needs, and none of this is needed to stop naming ODD documents.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/work-unit-commits/SKILL.md:71",
+          "plugins/trysm/skills/work-unit-commits/SKILL.md:71"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "skills/work-unit-commits/SKILL.md:69",
+        "claim": "The base said slices are 'not one commit per task'. The head says 'not one commit per line of the spec', which is a different and weaker statement. A unit of a spec is not a line, so the rule no longer forbids one commit per unit. Line 72 also drops 'native' from 'native review candidate', which loosens which review is meant. Both go beyond the rewording criterion 3 allows.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/work-unit-commits/SKILL.md:69",
+          "skills/work-unit-commits/SKILL.md:72"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": "skills/branch-pr/SKILL.md:35",
+        "claim": "The PR body rule changed from 'the feature document and its task ids' (plural) to 'the unit it delivers' (singular). A PR slice can hold several commits and units (see work-unit-commits slice boundaries), so the body may now name only one unit, which weakens the rule. In addition, the clause 'when the change has a work' is placed mid-list between commas. It can be read as applying to the `review check` result and the checks run as well. That reading would drop those items from PRs of changes with no work, against criterion 3.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/branch-pr/SKILL.md:35"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "WARNING",
+        "location": "engine/skills/delivery_skills_work_spec_test.go:22",
+        "claim": "The new test checks skills/chained-pr/references/chaining-details.md for ODD wording, but this change does not touch that file. If it still contains 'ODD' or 'feature document', the test fails at head. If it does, the chained-pr skill still plans work in ODD documents through its reference, against criterion 2. The diff cannot show which is the case.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/skills/delivery_skills_work_spec_test.go:22"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "skills/work-unit-commits/SKILL.md:74",
+        "claim": "The chosen chain strategy and slice boundaries are now to be recorded in the work's spec.md. Criterion 1 places a work's decisions in decisions.md, and a chosen delivery or chain strategy is arguably a decision. Whether spec.md carries these fields (also cited in chained-pr SKILL.md:38) cannot be confirmed from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "skills/work-unit-commits/SKILL.md:74",
+          "skills/chained-pr/SKILL.md:38"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/branch_pr_artifact_test.go:94",
+        "claim": "The updated test checks for '`spec.md`' and 'the unit it delivers' but not for the 'when the change has a work' condition. It therefore does not guard the criterion-3 requirement that a change with no work still gets a PR. The new delivery test also does not check for project paths, so it would not catch the criterion-4 violation.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/branch_pr_artifact_test.go:94"
+        ]
+      }
+    ],
+    "evidence": [
+      "The plugin copies under plugins/trysm/skills/ match the skills/ sources line for line in every hunk (criterion 5 copy parity holds in the diff).",
+      ".approval.json digests and timestamps were updated for all three skills; the diff cannot verify that the sha256 values match the new file digests.",
+      "branch-pr SKILL.md hunk @@ -32,4 +32,4 @@ puts the changed Output Contract line at head line 35.",
+      "work-unit-commits SKILL.md hunk @@ -64,14 +64,14 @@ puts the new section intro at line 69 and the bullets at lines 71-74.",
+      "chained-pr SKILL.md changes at lines 14 and 38 only substitute the work/spec.md wording for ODD and add no project path."
+    ]
+  }
+}

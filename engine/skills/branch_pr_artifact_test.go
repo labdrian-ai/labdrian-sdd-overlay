@@ -90,8 +90,9 @@ func TestBranchPRSkillWaitsForTheReviewCheckBeforeAPullRequest(t *testing.T) {
 			t.Errorf("the body does not contain %q", want)
 		}
 	}
-	// The body of the pull request reports the feature document, its task ids, the review check and the checks run.
-	for _, want := range []string{"feature document", "task ids", "`review check` result", "exact results"} {
+	// The body of the pull request reports the review check and the checks run, and, for a change with a work, its
+	// spec and the units the pull request delivers.
+	for _, want := range []string{"for a change with a work", "`spec.md`", "the units it delivers", "`review check` result", "exact results"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the pull request body rule does not contain %q", want)
 		}
