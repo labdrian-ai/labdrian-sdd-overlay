@@ -1,0 +1,1 @@
+Before writing code, read the repository for what the request leaves out. When something that changes the result is still undefined, such as what happens on an error, a duplicate, a boundary value or a partial failure, ask about it and wait; never invent a missing definition.

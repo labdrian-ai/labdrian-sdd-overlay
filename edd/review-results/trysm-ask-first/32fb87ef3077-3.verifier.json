@@ -1,0 +1,39 @@
+{
+  "verdicts": [
+    {
+      "id": "F1",
+      "result": "not-reproduced",
+      "command": "git cat-file -t <head and base>:docs/playbook/works/trysm-ask-first/spec.md",
+      "output": "blob at both: commit 9675cb42, earlier on the branch, adds the file, so it reaches main with the merge and the link resolves.",
+      "base_result": "not-reproduced"
+    },
+    {
+      "id": "F2",
+      "result": "reproduced",
+      "command": "git grep -n 'strings.TrimSpace(strings.TrimPrefix' 32fb87ef -- engine/plugingen/plugingen.go",
+      "output": "The matched line is trimmed on both ends; the source line holds no trailing white space today.",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F3",
+      "result": "reproduced",
+      "command": "git grep -nE 'product\\.md|run it do nothing' 32fb87ef -- engine/cmd/plugin_ask_first_docs_test.go engine/plugingen",
+      "output": "No match: no test holds the sentence of product.md or the message of fetch-engine.sh.",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F4",
+      "result": "reproduced",
+      "command": "git grep -nE 'unreadable|missing' 32fb87ef -- engine/plugingen/plugingen_test.go",
+      "output": "No case removes instructions/owner-rules.md; the two cases are no line and two lines.",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F5",
+      "result": "not-reproduced",
+      "command": "git grep -n 'cannot differ' 32fb87ef -- engine/plugingen/plugingen_test.go",
+      "output": "The sentence is about the plugin and the owner rules, which the generator and the committed-plugin test hold equal. The constant in the test pins the measured wording, as engine/runtime/ownerrules_text_test.go does for the other lines.",
+      "base_result": "not-run"
+    }
+  ]
+}

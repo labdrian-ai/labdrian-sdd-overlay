@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "688ca372d6ad07d94cffa46872ed68803d6dbaa0",
+    "head": "32fb87ef307780b0f9bcd97d97ae419b53de148b",
+    "diff_sha256": "dc45da946baee3570404a42bb64c31812e26c42f8f40f49a6454f76cb334cb80",
+    "paths": [
+      "README.md",
+      "docs/playbook/README.md",
+      "docs/playbook/product.md",
+      "docs/reference.md",
+      "engine/cmd/plugin_ask_first_docs_test.go",
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "plugins/trysm/hooks/ask-first.md",
+      "plugins/trysm/hooks/fetch-engine.sh",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "688ca372d6ad07d94cffa46872ed68803d6dbaa0",
+      "head": "32fb87ef307780b0f9bcd97d97ae419b53de148b",
+      "diff_sha256": "dc45da946baee3570404a42bb64c31812e26c42f8f40f49a6454f76cb334cb80"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "README.md",
+        "docs/playbook/README.md",
+        "docs/playbook/product.md",
+        "docs/reference.md",
+        "engine/cmd/plugin_ask_first_docs_test.go",
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "plugins/trysm/hooks/ask-first.md",
+        "plugins/trysm/hooks/fetch-engine.sh",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "docs/playbook/README.md:8",
+        "claim": "The open-work entry now links to works/trysm-ask-first/spec.md. The diff does not add that file. The base text said the spec lives only on the branch feat/trysm-ask-first and not on main. If the file is absent at head, or is not carried into main at merge, the link is broken.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "docs/playbook/README.md:8"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen.go:115",
+        "claim": "askFirstRule applies strings.TrimSpace to the matched line. Trailing whitespace or a trailing '\\r' from a CRLF source is silently dropped. The shipped file is then not byte-for-byte the source line, which S1 asks for ('verbatim without its list marker'). This is harmless today but diverges if the source ever holds significant trailing characters.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:113-117"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/plugin_ask_first_docs_test.go:13-18",
+        "claim": "S4 asks for tests that assert the sentences of the docs. The new docs test checks README.md and docs/reference.md only. Nothing asserts the changed sentence in docs/playbook/product.md, or the new failure message of fetch-engine.sh. Both are S3 targets, so either could regress to the old 'adds no rules' or 'hooks do nothing' wording unnoticed.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/plugin_ask_first_docs_test.go:13-18",
+          "docs/playbook/product.md:12",
+          "engine/plugingen/fetch-engine.sh:19"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen_test.go:126-147",
+        "claim": "The refusal test covers the cases of no matching line and two matching lines. It does not cover an unreadable or missing instructions/owner-rules.md, which S2 also names as a failure that must leave plugins/trysm unchanged.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen_test.go:127-130",
+          "engine/plugingen/plugingen.go:108-111"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen_test.go:110-114",
+        "claim": "The test hard-codes a copy of the rule in askFirstLine, and its comment says the plugin takes its words from the owner rules 'so the two cannot differ'. In fact a third copy now exists that must be edited by hand whenever the owner rule is reworded. A rewording then fails this test even though the generator behaves correctly. The comment misstates what the test guarantees.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen_test.go:110-111",
+          "engine/plugingen/plugingen_test.go:120-121"
+        ]
+      }
+    ],
+    "evidence": [
+      "plugingen.go askFirstRule reads instructions/owner-rules.md. It matches lines with prefix '- Before writing code, ' at column 0, trims the '- ' and the whitespace, and errors unless exactly one line matches. Files() calls it before any write, which satisfies S2's fail-unchanged requirement; the test checks this with mine.txt.",
+      "plugin_hooks.go adds a SessionStart entry with no matcher running cat \"${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md\". It needs no engine. hooks.json at head contains that entry, and the new test checks that Merge (the install from a clone) does not write it.",
+      "plugins/trysm/hooks/ask-first.md holds the single rule line plus a newline. This matches askFirstLine in the test.",
+      "README, reference.md, product.md and the fetch-engine.sh message were updated so they no longer say the plugin adds no rules, or that no hook works without the engine.",
+      "docs/playbook/README.md adds a relative link to works/trysm-ask-first/spec.md, and the diff does not add that file."
+    ]
+  }
+}

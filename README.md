@@ -11,6 +11,7 @@ Once installed, with nothing else to do:
 - **Briefs its builder.** It adds the minimalism and anti-generic-design contracts to the prompt of `trysm:builder`, and of no other agent.
 - **Asks for a missing review.** On a branch of a repository that already holds reviews (`edd/review-results/`, or the legacy `odd/review-results/`), it stops the agent from finishing, once for each thing a commit lacks, and says which command answers it.
 - **Marks who approved a skill.** An agent can approve a skill only under an `agent:` approver label.
+- **Asks before it writes code.** At the start of each session it adds one rule: before writing code the agent reads the repository, and when something that changes the result is still undefined, it asks and waits.
 
 When you ask for it:
 
@@ -19,7 +20,7 @@ When you ask for it:
 - **Skills** for test-first work, commits and pull requests, security review, dual blind review, and writing skills.
 - **An output style**, off until you pick it.
 
-What it does not do: it adds no rules to your sessions, so how the agent talks and when it asks come from playbook and your own `CLAUDE.md`. Its hooks catch skipped steps; they are not a security boundary, and without the engine they do nothing.
+What it does not do: it adds no other rule to your sessions, so how the agent talks comes from playbook and your own `CLAUDE.md`. Its hooks catch skipped steps; they are not a security boundary, and without the engine they do nothing but add that rule.
 
 ## Install
 

@@ -64,7 +64,7 @@ func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
 			want = 0
 		}
 		if event == "SessionStart" {
-			want++ // the download of the engine, which is the plugin's own
+			want += 2 // the download of the engine and the ask-first rule, which are the plugin's own
 		}
 		if got := len(plugin[event]); got != want {
 			t.Errorf("%s: the plugin has %d commands, want %d", event, got, want)
@@ -77,7 +77,7 @@ func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
 func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {
 	for event, commands := range pluginCommands(t) {
 		for _, command := range commands {
-			if command != wantDownload && !strings.Contains(command, wantEngine) {
+			if command != wantDownload && command != wantAskFirst && !strings.Contains(command, wantEngine) {
 				t.Errorf("%s: the command does not run %s:\n%s", event, wantEngine, command)
 			}
 			for _, forbidden := range []string{"~/", "$HOME", ".claude/bin", ".claude/skills", "&>", "@"} {
@@ -89,8 +89,58 @@ func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {
 	}
 }
 
-// wantDownload is the one command that does not run the engine: it is what puts it there.
-const wantDownload = `sh "${CLAUDE_PLUGIN_ROOT}/hooks/fetch-engine.sh"`
+// wantDownload and wantAskFirst are the commands that do not run the engine: the first is what puts it there,
+// and the second has to reach the session that downloads it (trysm-ask-first-3).
+const (
+	wantDownload = `sh "${CLAUDE_PLUGIN_ROOT}/hooks/fetch-engine.sh"`
+	wantAskFirst = `cat "${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md"`
+)
+
+// A SessionStart hook with no matcher runs when a session starts, resumes, is cleared or is compacted, and
+// what it prints is added to the session. An install from a clone has the rule in CLAUDE.md, not as a hook.
+func TestPluginHooksAddTheAskFirstRuleToEverySession(t *testing.T) {
+	data, err := PluginHooks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Hooks map[string][]struct {
+			Matcher *string
+			Hooks   []struct{ Command string }
+		}
+	}
+	if err := json.Unmarshal(data, &file); err != nil {
+		t.Fatal(err)
+	}
+	var found int
+	for event, entries := range file.Hooks {
+		for _, entry := range entries {
+			for _, h := range entry.Hooks {
+				if h.Command != wantAskFirst {
+					continue
+				}
+				found++
+				if event != "SessionStart" || entry.Matcher != nil {
+					t.Errorf("the rule is under %s with matcher %v, want SessionStart with none", event, entry.Matcher)
+				}
+			}
+		}
+	}
+	if found != 1 {
+		t.Errorf("%d commands print the ask-first rule, want 1", found)
+	}
+
+	doc, err := Parse([]byte(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.Merge("/h/.claude/bin/" + brand.EngineBinaryName); err != nil {
+		t.Fatal(err)
+	}
+	if installed := commandsIn(t, doc); strings.Contains(installed, "ask-first.md") {
+		t.Errorf("an install writes the plugin's rule:\n%s", installed)
+	}
+}
 
 func TestPluginHooksDownloadTheEngineAtTheStartOfASession(t *testing.T) {
 	var downloads int
