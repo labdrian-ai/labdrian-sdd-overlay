@@ -1,0 +1,60 @@
+{
+  "verdicts": [
+    {
+      "id": "F1",
+      "result": "not-reproduced",
+      "command": "git grep -c 'docs/playbook/works' 4d89e739 -- plugins/trysm/skills; read .claude/rules/plugin.md",
+      "output": "role-chain/SKILL.md and role-chain/references/rounds.md, shipped at the base, already name docs/playbook/works/<work>/spec.md. The rule trysm-launch-50 is about files of this repository the installer does not have (roles/, engine/), not about the work spec in the installer's own project. The brief's criterion 4 was worded ambiguously.",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F2",
+      "result": "not-reproduced",
+      "command": "git grep -c 'docs/playbook/works' 4d89e739 -- plugins/trysm/skills; read .claude/rules/plugin.md",
+      "output": "Same as F1: the path is in the installer's project and shipped skills already name it.",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F3",
+      "result": "reproduced",
+      "command": "git diff 4d89e739 38f4397b -- skills/work-unit-commits/SKILL.md",
+      "output": "'names a high-risk item' became 'names an item' and 'native review' became 'its review'.",
+      "base_result": "not-reproduced"
+    },
+    {
+      "id": "F4",
+      "result": "reproduced",
+      "command": "git diff 4d89e739 38f4397b -- skills/work-unit-commits/SKILL.md",
+      "output": "'not one commit per task' became 'not one commit per line of the spec'; 'native review candidate' became 'review candidate'.",
+      "base_result": "not-reproduced"
+    },
+    {
+      "id": "F5",
+      "result": "reproduced",
+      "command": "git diff 4d89e739 38f4397b -- skills/branch-pr/SKILL.md",
+      "output": "'when the change has a work' sits inside the comma list, before the review check result, and 'task ids' became the singular 'the unit it delivers'.",
+      "base_result": "not-reproduced"
+    },
+    {
+      "id": "F6",
+      "result": "not-reproduced",
+      "command": "git grep -nE '\\bODD\\b|Organic Driven|feature document' 38f4397b -- skills/chained-pr/references/chaining-details.md",
+      "output": "No match (exit 1), and TestDeliverySkillsPlanInTheWorksSpec passes with that file in its list.",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F7",
+      "result": "not-reproduced",
+      "command": "git grep -c 'chain strategy and slice boundaries' 4d89e739 38f4397b -- skills/work-unit-commits/SKILL.md",
+      "output": "The base already had the plan document record the chain strategy and slice boundaries; the head moves that record to the document that replaces it (playbook-v5-convergence-5).",
+      "base_result": "not-run"
+    },
+    {
+      "id": "F8",
+      "result": "reproduced",
+      "command": "git grep -c 'when the change has a work' 38f4397b -- engine/skills",
+      "output": "No test holds the condition (no match).",
+      "base_result": "not-reproduced"
+    }
+  ]
+}

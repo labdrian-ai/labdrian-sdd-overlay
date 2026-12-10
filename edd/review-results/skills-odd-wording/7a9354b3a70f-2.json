@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4d89e739ea5170637042293d2955fc3be4d0c468",
+    "head": "7a9354b3a70fd92f6ca2458a02a50179866f5b6a",
+    "diff_sha256": "d7c28c14f2bd92ed2037adb0b06780b095a87b05d73ab08a39d7e2060b20e4f8",
+    "paths": [
+      "docs/reference.md",
+      "engine/skills/branch_pr_artifact_test.go",
+      "engine/skills/delivery_skills_work_spec_test.go",
+      "plugins/trysm/skills/branch-pr/SKILL.md",
+      "plugins/trysm/skills/chained-pr/SKILL.md",
+      "plugins/trysm/skills/work-unit-commits/SKILL.md",
+      "skills/branch-pr/.approval.json",
+      "skills/branch-pr/SKILL.md",
+      "skills/chained-pr/.approval.json",
+      "skills/chained-pr/SKILL.md",
+      "skills/work-unit-commits/.approval.json",
+      "skills/work-unit-commits/SKILL.md"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4d89e739ea5170637042293d2955fc3be4d0c468",
+      "head": "7a9354b3a70fd92f6ca2458a02a50179866f5b6a",
+      "diff_sha256": "d7c28c14f2bd92ed2037adb0b06780b095a87b05d73ab08a39d7e2060b20e4f8"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/skills/branch_pr_artifact_test.go",
+        "engine/skills/delivery_skills_work_spec_test.go",
+        "plugins/trysm/skills/branch-pr/SKILL.md",
+        "plugins/trysm/skills/chained-pr/SKILL.md",
+        "plugins/trysm/skills/work-unit-commits/SKILL.md",
+        "skills/branch-pr/.approval.json",
+        "skills/branch-pr/SKILL.md",
+        "skills/chained-pr/.approval.json",
+        "skills/chained-pr/SKILL.md",
+        "skills/work-unit-commits/.approval.json",
+        "skills/work-unit-commits/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/skills/delivery_skills_work_spec_test.go:21",
+        "claim": "The new test scans skills/chained-pr/references/chaining-details.md for ODD wording, but this change does not touch that file. If that file still contains 'ODD', 'Organic Driven' or 'feature document', or if it does not exist and readRepoFile fails, the test fails on this head. The diff cannot show which case holds. The same risk applies to lines outside the shown hunks of the three SKILL.md files, for example front-matter descriptions.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/skills/delivery_skills_work_spec_test.go:15-28"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "docs/reference.md:594",
+        "claim": "The summary no longer lists `open`, which the base described as covered 'after binding'. The diff does not show whether the separate section that documents `workflow open` after the binding verbs was also removed. If it remains, the reference still documents a verb the engine refuses as unknown.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "docs/reference.md:592-594"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "skills/work-unit-commits/SKILL.md:74",
+        "claim": "The rewritten bullet says the work's spec.md records the commit that holds 'each task'. The same section now says spec.md keeps 'units' (line 69), and branch-pr says the PR body names 'the units it delivers'. Because the spec.md term is 'unit', an agent may not know which spec.md entries to annotate with commits. The same wording is in the generated copy at plugins/trysm/skills/work-unit-commits/SKILL.md:74.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/work-unit-commits/SKILL.md:69",
+          "skills/work-unit-commits/SKILL.md:74"
+        ]
+      }
+    ],
+    "evidence": [
+      "Prior F3 is closed: skills/work-unit-commits/SKILL.md:71 keeps the base own-commit rule unchanged: 'A unit whose Risk line names a high-risk item gets its own commit so native review can take it alone'.",
+      "Prior F4 is closed: skills/work-unit-commits/SKILL.md:69 keeps 'not one commit per task', and line 72 keeps 'The native review candidate is that commit...' verbatim from the base.",
+      "Prior F5 is closed: skills/branch-pr/SKILL.md:35 first lists what every PR body names (the review check result and the checks run). It then adds, in a separate clause, 'for a change with a work it also names that work's `spec.md` ... and the units it delivers', with 'units' plural.",
+      "The branch_pr_artifact_test.go expected substrings ('for a change with a work', '`spec.md`', 'the units it delivers', '`review check` result', 'exact results') all appear in the new branch-pr Output Contract line.",
+      "The plugins/trysm/skills/* hunks match the skills/* hunks byte for byte, which fits fact 4 (generated copies).",
+      "The approval sha256 values changed alongside each SKILL.md change. Their correctness cannot be verified from the diff."
+    ]
+  }
+}
