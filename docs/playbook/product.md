@@ -10,6 +10,7 @@
 - **Flow:** Evidence-Driven Development (EDD). Review results and receipts are stored in `edd/review-results/` and `edd/review-receipts/`, and a repository that still has the `odd/` folders of the same names keeps being read (edd-rename-1, -2).
 - **Quality claim:** "better at creating software" means fewer defects reach `main` (peer-benchmark-1), measured by the same fixed tasks run in each system (peer-benchmark-2). Measured on 2026-12-01 against playbook and gentle-ai: no difference on seven tasks, and on the task whose prompt leaves requirements out the overlay counts 9 defects against 22 and 38 once it asks first ([report](works/peer-benchmark/report.md)).
 - **Asking first:** before writing code the overlay reads the repository, and when something that changes the result is still undefined it asks and waits; the rule is a line of `instructions/owner-rules.md` (peer-benchmark-32).
+- **Skill approvals:** an agent approves any skill under an approver label that starts with `agent:`, and `skills validate` counts agent and human approvals apart (skills-approval-gate-1, -2).
 - **gentle-ai:** a vendor source, optional at the launch (trysm-launch-6, -30): only `capture`, `bootstrap` and `sync-check` need it, and `doctor` and `install-hooks` do not.
 
 ## Where decisions live
