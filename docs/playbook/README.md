@@ -5,7 +5,7 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 ## Open work
 
 - Cleanup, then telemetry: what the order after the launch left in the roadmap (telemetry is its Phase 10, with the store-agnostic tasks). The scope of cleanup is Open (audit-2026-12-10-5).
-- [trysm-ask-first](works/trysm-ask-first/spec.md): the plugin carries the ask-first rule (trysm-ask-first-3). U1 measured that the released plugin did not ask first; U2 is built and measured on `feat/trysm-ask-first`: the check is not met on T7, and what to do with it is Open.
+- [trysm-ask-first](works/trysm-ask-first/spec.md): the plugin carries the ask-first rule (trysm-ask-first-3). U1 measured that the released plugin did not ask first; U2 is delivered although T7 does not meet its check (trysm-ask-first-4). Next: `close`.
 
 ## Closed works
 
