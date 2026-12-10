@@ -159,6 +159,24 @@ overlay validate-entry-contract --schema PATH --instance PATH [--exists-root PAT
     declared openspec_path under that root; it is off by default and is an
     inception-time check for a live change directory, never for archived history.
 
+overlay deterministic-checks <normalize|check> [--top-n N] [--out-dir DIR]
+    Build tools/deterministic-check-runner and run it from a temporary binary, in the caller's directory, on the Go
+    modules under it. The set is fixed: gofmt, go vet, staticcheck and deadcode, and deadcode does not block.
+    `check` changes nothing in the repository: it prints one row per check, with at most --top-n finding excerpts
+    (default 5), and writes the full logs to --out-dir (default the system's temporary directory), which must be
+    outside the repository. `normalize` applies the fixers (gofmt -w) and is the only subcommand that changes files.
+    Exit 0 passed, 1 verification failed, 2 invalid usage, 3 the tooling failed or could not be built.
+
+overlay archive-reconcile [--repo PATH] [--known-gaps PATH]
+    Build tools/archive-reconcile and run it from a temporary binary. It reads openspec/changes/ of --repo (default
+    the caller's directory) and reports each change whose tasks.md checkboxes are all checked and that was never
+    archived, saying whether its delta capabilities were promoted into openspec/specs/. A change with no checkbox to
+    read is reported as undetermined, never skipped. --known-gaps names a ledger, one change directory name per line
+    ('#' starts a comment): a listed change that is stranded or undetermined does not fail the run, and a listed
+    change that is neither fails it as a stale waiver.
+    Exit 0 no unwaived stranded change, 1 at least one, 2 invalid usage, 3 no complete verdict, a stale waiver, or
+    the guard could not be built.
+
 overlay skills <verb>
     Manage the skills registry (skills.registry.yaml) and overlay.manifest.
     list         [--registry <path>]                                               print sorted registry entries (id, source type, update strategy, targets)

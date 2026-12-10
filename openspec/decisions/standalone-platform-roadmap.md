@@ -1,6 +1,6 @@
 # Decision — Standalone Platform Master Roadmap
 
-**Authority:** sole active roadmap for the standalone product and its shared workflow, memory, skills, runtime, and release layers.
+**Authority:** history since 2026-12-10 (audit-2026-12-10-5). It was the sole roadmap for the standalone product and its shared workflow, memory, skills, runtime, and release layers; open work is listed in [the wiki](../../docs/playbook/README.md).
 **Decision date:** 2026-09-21
 **Scope:** Labdrian standalone platform; this document reconciles phase, product-package, and SDD sources without treating their numbering as equivalent.
 

@@ -1,7 +1,7 @@
 {
   "name": "trysm",
   "displayName": "trysm",
-  "description": "A harness for solo software development with Claude Code: role agents, review gates, skills and the hooks that enforce the rules.",
+  "description": "A harness for solo software development with Claude Code: agents that build and review, a stored review for each commit, skills, and hooks that check some of the steps.",
   "author": { "name": "labdrian-ai" },
   "homepage": "https://github.com/labdrian-ai/trysm",
   "repository": "https://github.com/labdrian-ai/trysm",

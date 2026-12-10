@@ -13,4 +13,4 @@ These are the skills and tools the agent uses to build this repository, not the 
 | Package trysm as a Claude Code plugin | The skill `trysm-plugin` in `skills/`, with its facts and their sources in `references/plugin-facts.md` (trysm-launch-14) |
 | Search the code broadly | The agent `Explore`, installed by `trysm apply` from `agents/Explore.md` on haiku, read-only (trysm-efficiency-9); in an instance without it, Claude Code's built-in `Explore` answers (audit-2026-12-01-2) |
 
-The playbook is installed as a plugin and never copied (playbook-v5-convergence-2). Open: how jobs split between the playbook and the project's own earlier method (`odd/`, `openspec/`); the tools part of the audit raises it.
+The playbook is installed as a plugin and never copied (playbook-v5-convergence-2). It defines, closes and audits work; `odd/` and `openspec/` are history of the project's earlier method (audit-2026-12-10-5).

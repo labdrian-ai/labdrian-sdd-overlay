@@ -2,6 +2,10 @@
 
 Run on 2026-12-01 (162 cells, about 1 hour, 54.72 USD). Method and decisions: [spec.md](spec.md), [decisions.md](decisions.md).
 
+## Correction (2026-12-09)
+
+The three systems did not run alone. The run repositories sat under the owner's home, so Claude Code also loaded the owner's `~/.claude/CLAUDE.md` of that date, in playbook and gentle-ai as well: their transcripts name a skill path that only that file gives. The ask-first line of U7a was not on `main` until 2026-12-04, and the before and after of U7b ran under the same conditions. The numbers below were not measured again (the work trysm-ask-first, on the branch `feat/trysm-ask-first`).
+
 ## Result
 
 Read this section with [Second judging](#second-judging-u6c): the same 162 diffs judged again on 2026-12-01 with one more hidden test and a judge that does not count code the diff leaves as it was. The totals become overlay 14, playbook 10, gentle-ai 11, and the conclusion stays. Then read [T5 run again](#t5-run-again-u6e): with T5 run again under a prompt that asks to keep the rows that import today, the totals are overlay 14, playbook 11, gentle-ai 15, and the conclusion stays. Last, read [T7 and T8](#t7-and-t8-u6h): two larger tasks, where T8 (requirements left out of the prompt) is the first to separate a system, playbook 22 against 38 and 38, because its cells more often end with a question and get the answers.
