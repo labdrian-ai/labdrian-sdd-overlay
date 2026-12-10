@@ -1,18 +1,17 @@
 {
-  "name": "trysm",
-  "owner": { "name": "labdrian-ai" },
+  "allowCrossMarketplaceDependenciesOn": [
+    "playbook"
+  ],
   "description": "trysm, a harness for solo software development with Claude Code.",
-  "allowCrossMarketplaceDependenciesOn": ["playbook"],
+  "name": "trysm",
+  "owner": {
+    "name": "labdrian-ai"
+  },
   "plugins": [
     {
+      "description": "A harness for solo software development with Claude Code: role agents, review gates, skills and the hooks that enforce the rules.",
       "name": "trysm",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/labdrian-ai/trysm.git",
-        "path": "plugins/trysm",
-        "ref": "stable"
-      },
-      "description": "A harness for solo software development with Claude Code: role agents, review gates, skills and the hooks that enforce the rules."
+      "source": "./plugins/trysm"
     }
   ]
 }
