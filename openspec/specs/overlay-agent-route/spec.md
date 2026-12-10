@@ -11,20 +11,17 @@ Applies to both `bin/labdrian-overlay` (modified) and `overlay.manifest` (modifi
 ### Requirement: Route Resolution by Manifest Route Column
 
 ID: R-006
-Traces to: longterm-mem R-013
 
 (Resolves F3, F4) `bin/labdrian-overlay` SHALL route each tracked file based
-on an OPTIONAL third column `route` ∈ {`skill`, `agent`, `mcp`} in
-`overlay.manifest`; when the third column is absent the route
-defaults to `skill`; `agent`-routed entries SHALL be deployed exclusively to
-`~/.claude/agents`; `skill`-routed entries SHALL be deployed to
-`~/.claude/skills`; `mcp`-routed entries SHALL be dispatched to
-the longterm-mem install path (build, copy, and register) rather than to any
-skills or agents destination; existing two-column manifest rows SHALL
-resolve correctly as route=skill without modification (backward-compatible
-default); both the bash dispatch in `bin/labdrian-overlay` and the Go route
-handling SHALL recognize the same three-value route domain.
-(Previously: domain was {`skill`, `agent`}; this delta adds `mcp` only.)
+on an OPTIONAL third column `route` in `overlay.manifest`; when the third
+column is absent the route defaults to `skill`; `agent`-routed entries SHALL be
+deployed exclusively to `~/.claude/agents`; `skill`-routed entries SHALL be
+deployed to `~/.claude/skills`; existing two-column manifest rows SHALL resolve
+correctly as route=skill without modification (backward-compatible default);
+both the bash dispatch in `bin/labdrian-overlay` and the Go route handling
+SHALL recognize the same route domain.
+(Previously: the domain also held `mcp`, which was removed with the server it
+installed.)
 
 #### Scenario: Agent-routed file deployed to claude agents only
 
@@ -46,18 +43,6 @@ handling SHALL recognize the same three-value route domain.
 - WHEN the updated installer reads the manifest
 - THEN all existing entries resolve to route=skill and deploy correctly
   without modification to those rows
-
-#### Scenario: Bash dispatch recognizes the mcp route
-
-- GIVEN a manifest row `longterm-mem/...  custom  mcp`
-- WHEN `bin/labdrian-overlay`'s bash dispatch parses it
-- THEN it invokes the longterm-mem install path (build, copy, register)
-
-#### Scenario: Go route handling recognizes the mcp route
-
-- GIVEN the same row
-- WHEN the Go route handling in `engine/skills`/`engine/installer` parses it
-- THEN it recognizes the `mcp` route rather than erroring as unrecognized
 
 ### Requirement: All Five Commands Honor Agent Route
 
@@ -159,20 +144,3 @@ route resolution to all manifest entries and SHALL install both `skill`-routed f
 - WHEN `cmd_bootstrap` runs
 - THEN `~/.claude/agents/GADU.md` is installed using the same route resolution logic as
   `cmd_apply`
-
-### Requirement: Unrouted or Unrecognized longterm-mem Row Is Rejected
-
-ID: R-012
-Traces to: longterm-mem R-035
-
-IF a row under `longterm-mem/**` declares no route or an unrecognized
-route, THEN the overlay manifest parser SHALL reject the row rather than
-silently resolving it to a skills-destination path.
-
-#### Scenario: Unrouted longterm-mem row is rejected by both parsers
-
-- GIVEN a manifest row under `longterm-mem/**` with a missing or
-  unrecognized route
-- WHEN it is parsed by either the bash dispatch or the Go route handling
-- THEN it is rejected with an explicit error, and it does not resolve to a
-  skills-destination path
