@@ -110,7 +110,7 @@ func TestAggregateStatusOfAnyOtherActionFailsOnPartialAndUnsupportedOnly(t *test
 func TestAComponentFailsAStatusRunUnlessSupportedAndAnyOtherRunOnPartialOrUnsupported(t *testing.T) {
 	for _, status := range []CapabilityStatus{CapabilitySupported, CapabilityPartial, CapabilityUnsupported, CapabilityRestartRequired, CapabilityStatus("unknown")} {
 		want := status != CapabilitySupported
-		if got := ComponentFailed(ActionStatus, NewLifecycleResult("longterm-mem", ActionStatus, status, "", nil)); got != want {
+		if got := ComponentFailed(ActionStatus, NewLifecycleResult("owner-rules", ActionStatus, status, "", nil)); got != want {
 			t.Errorf("ComponentFailed(status, %s) = %v, want %v", status, got, want)
 		}
 	}
@@ -125,7 +125,7 @@ func TestAComponentFailsAStatusRunUnlessSupportedAndAnyOtherRunOnPartialOrUnsupp
 		{CapabilityUnsupported, true},
 	} {
 		for _, action := range []Action{ActionInstall, ActionUninstall} {
-			if got := ComponentFailed(action, NewLifecycleResult("longterm-mem", action, c.status, "", nil)); got != c.want {
+			if got := ComponentFailed(action, NewLifecycleResult("owner-rules", action, c.status, "", nil)); got != c.want {
 				t.Errorf("ComponentFailed(%s, %s) = %v, want %v", action, c.status, got, c.want)
 			}
 		}

@@ -12,8 +12,7 @@ import (
 )
 
 // notRuntimeTargets are the Target constants that name something other than a runtime: a request
-// for every registered runtime. (The label of the longterm-mem component's aggregate result is a
-// Target constant of engine/runtime, outside this package.)
+// for every registered runtime.
 var notRuntimeTargets = map[string]bool{"TargetAll": true}
 
 // nonTestGoFiles returns the regular, non-test .go files directly inside dir, sorted.

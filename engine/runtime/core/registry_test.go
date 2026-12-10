@@ -45,13 +45,9 @@ func mustRegister(t *testing.T, r *core.Registry, target core.Target) {
 	}
 }
 
-// longtermMemLabel is the Target the longterm-mem component answers under. It names no runtime, so
-// a registry refuses it like any other name capability does not declare.
-const longtermMemLabel core.Target = "longterm-mem"
-
 func TestRegisterRefusesWhatCapabilityDoesNotDeclare(t *testing.T) {
 	r := core.NewRegistry()
-	for _, target := range []core.Target{"", "all", "cursor", "Claude", longtermMemLabel} {
+	for _, target := range []core.Target{"", "all", "cursor", "Claude"} {
 		err := r.Register(target, factoryOf(target))
 		if err == nil || !strings.Contains(err.Error(), "not a declared target") {
 			t.Errorf("Register(%q) = %v, want a refusal naming it as not a declared target", target, err)
@@ -152,7 +148,7 @@ func TestParseAcceptsARegisteredTargetOrAllIgnoringSpace(t *testing.T) {
 func TestParseRefusesWhatIsNotRegistered(t *testing.T) {
 	r := core.NewRegistry()
 	mustRegister(t, r, core.TargetClaude)
-	for _, raw := range []string{"future-cli", "", "Claude", "longterm-mem"} {
+	for _, raw := range []string{"future-cli", "", "Claude"} {
 		got, err := r.Parse(raw)
 		if err == nil || !strings.Contains(err.Error(), `unknown target "`+raw+`"`) {
 			t.Errorf("Parse(%q) = %q, %v, want an error naming the target it refused", raw, got, err)

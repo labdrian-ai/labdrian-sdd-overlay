@@ -9,25 +9,16 @@ import (
 
 func TestDefaultRootsAreUnderTheHome(t *testing.T) {
 	cfg := core.Config{Home: "/home/x"}
-	for name, c := range map[string]struct{ got, want string }{
-		"claude": {cfg.DefaultClaudeRoot(), "/home/x/.claude"},
-		"state":  {cfg.DefaultStateDir(), "/home/x/.trysm"},
-		// A sibling of ~/.claude, not a file inside it.
-		"claude MCP registry": {cfg.DefaultClaudeMCPConfig(), "/home/x/.claude.json"},
-	} {
-		if filepath.ToSlash(c.got) != c.want {
-			t.Errorf("%s root = %q, want %q", name, c.got, c.want)
-		}
+	if got, want := filepath.ToSlash(cfg.DefaultClaudeRoot()), "/home/x/.claude"; got != want {
+		t.Errorf("claude root = %q, want %q", got, want)
 	}
 }
 
 func TestWithoutAHomeThereIsNoDefaultRoot(t *testing.T) {
 	var cfg core.Config
 	for name, got := range map[string]string{
-		"claude":              cfg.DefaultClaudeRoot(),
-		"state":               cfg.DefaultStateDir(),
-		"claude MCP registry": cfg.DefaultClaudeMCPConfig(),
-		"claude()":            cfg.ClaudeRoot(),
+		"claude":   cfg.DefaultClaudeRoot(),
+		"claude()": cfg.ClaudeRoot(),
 	} {
 		if got != "" {
 			t.Errorf("%s root = %q without a home, want none", name, got)

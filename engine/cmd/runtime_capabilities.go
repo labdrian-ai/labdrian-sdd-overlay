@@ -64,7 +64,7 @@ func runRuntimeCapabilities(args []string, stdout, stderr io.Writer, exit func(i
 // returns the exit code to use, always 1: a bad command line is a usage error,
 // as it is for the other runtime actions; an unknown --target value is refused
 // later, with exit 2. Only --target exists here; the flags of the lifecycle actions
-// (--config-root, --component, --state-dir) are unknown flags, because this
+// (--config-root, --component) are unknown flags, because this
 // action reads no configuration.
 func parseCapabilitiesArgs(args []string) (target string, code int, err error) {
 	target = capabilitiesTargetAll

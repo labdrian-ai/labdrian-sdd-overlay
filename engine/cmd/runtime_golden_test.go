@@ -12,8 +12,8 @@ import (
 
 // The golden files under testdata/runtime-golden record what 'runtime <action>' prints and exits
 // with: status, install, update and uninstall, for each runtime (claude)
-// and for all of them, in every state the installation can be found in, and the same actions on
-// the longterm-mem component, and what every bad command line is told. They were recorded from
+// and for all of them, in every state the installation can be found in, and what every bad command
+// line is told. They were recorded from
 // the program as it was before Phase 9 unit H30 (docs/architecture/hexagonal-target.md) moved the
 // rule that turns the results of the targets into an exit code out of cmd and gave the options of
 // the command a type of their own, and a change to a byte of any of them fails here. Rewrite them
@@ -168,24 +168,6 @@ func runtimeGoldenCases() []registryGoldenCase {
 			w.show(worldSettings)
 			w.runtime("status after uninstalling", "status", "--target", "claude")
 		}},
-		{"runtime-longterm-mem-component", func(w *registryWorld) {
-			state := w.path("state")
-			w.setenv("STATE_DIR", state)
-			for _, action := range []string{"status", "install", "update", "uninstall"} {
-				w.runtime(action+" with nothing installed", action, "--component", "longterm-mem")
-			}
-			w.putMode("state/bin/longterm-mem", "#!/bin/sh\n", 0o755)
-			w.mkdir("home/.claude")
-			for _, action := range []string{"status", "install", "status", "update", "uninstall", "status"} {
-				w.runtime(action+" with the binary and the runtimes", action, "--component", "longterm-mem", "--state-dir", state)
-			}
-			w.runtime("the target is not read by the component", "status", "--component", "longterm-mem", "--target", "claude", "--state-dir", state)
-			w.runtime("the config root is not read by the component", "status", "--component", "longterm-mem", "--config-root", w.path("elsewhere"), "--state-dir", state)
-			w.putMode("state/bin/longterm-mem", "#!/bin/sh\n", 0o644)
-			w.runtime("the binary is not executable", "install", "--component", "longterm-mem", "--state-dir", state)
-			w.files("what is left")
-			w.treeOf("state", false)
-		}},
 		{"runtime-bad-command-lines", func(w *registryWorld) {
 			// The usage text follows most of these; hideForeignWords writes it as <USAGE>, here and
 			// in every case of this file, so a verb added elsewhere does not change what is pinned.
@@ -205,7 +187,7 @@ func runtimeGoldenCases() []registryGoldenCase {
 				{"status", "extra"},
 				{"status", "--target", "claude", "extra"},
 				{"update", "--component", "longterm-mem"},
-				{"status", "--component", "runtime-parity", "--component", "longterm-mem", "--component", "runtime-parity", "--target", "claude"},
+				{"status", "--component", "runtime-parity", "--component", "owner-rules", "--component", "runtime-parity", "--target", "claude"},
 				{"capabilities", "--bogus"},
 				{"probe", "--bogus"},
 			} {

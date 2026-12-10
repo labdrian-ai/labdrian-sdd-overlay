@@ -67,7 +67,7 @@ $ runtime status --state-dir
 exit: 1
 --- stdout ---
 --- stderr ---
-error: --state-dir requires a value
+error: unknown flag "--state-dir"
 <USAGE>
 
 # runtime status --component
@@ -83,7 +83,7 @@ $ runtime status --component nonsense
 exit: 1
 --- stdout ---
 --- stderr ---
-error: unknown --component "nonsense" (expected "runtime-parity", "longterm-mem" or "owner-rules")
+error: unknown --component "nonsense" (expected "runtime-parity" or "owner-rules")
 <USAGE>
 
 # runtime status --unknown
@@ -115,10 +115,11 @@ $ runtime update --component longterm-mem
 exit: 1
 --- stdout ---
 --- stderr ---
-error: longterm-mem does not support the 'update' action; reinstall instead (--component longterm-mem install)
+error: unknown --component "longterm-mem" (expected "runtime-parity" or "owner-rules")
+<USAGE>
 
-# runtime status --component runtime-parity --component longterm-mem --component runtime-parity --target claude
-$ runtime status --component runtime-parity --component longterm-mem --component runtime-parity --target claude
+# runtime status --component runtime-parity --component owner-rules --component runtime-parity --target claude
+$ runtime status --component runtime-parity --component owner-rules --component runtime-parity --target claude
 exit: 1
 --- stdout ---
 [claude] status: unsupported — Claude settings file not found at <WORLD>/home/.claude/settings.json

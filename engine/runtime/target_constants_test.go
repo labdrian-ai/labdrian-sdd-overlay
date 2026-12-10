@@ -5,17 +5,14 @@ import (
 	"go/parser"
 	"go/token"
 	"path/filepath"
-	"strconv"
 	"testing"
 )
 
 // The names of the runtimes are the capability vocabulary's, and the constants that carry them
 // live in runtime/core, where target_vocabulary_test.go reads every one of them. This package
-// holds the adapters, so the only Target constant it may declare is the label of the longterm-mem
-// component, which names no runtime. A constant of type core.Target declared here under any other
-// name would be a runtime named outside the vocabulary and outside the scan; this test is the
-// guard on that side.
-const adapterTargetConstant = "TargetLongtermMem"
+// holds the adapters, so it declares no Target constant: one declared here would be a runtime named
+// outside the vocabulary and outside the scan; this test is the guard on that side. That the scan
+// sees a constant when there is one is TestTheTargetConstantScanOfTheAdaptersSeesWhatItShould.
 
 // targetConstantsDeclared names every constant of type core.Target that file declares.
 func targetConstantsDeclared(file *ast.File) []string {
@@ -42,57 +39,19 @@ func targetConstantsDeclared(file *ast.File) []string {
 	return names
 }
 
-// targetConstantProblems judges the names found across the package: each one other than the
-// label is a problem, and so is anything but exactly one label (none means the scan is broken).
-func targetConstantProblems(found []string) []string {
-	var problems []string
-	labels := 0
-	for _, name := range found {
-		if name == adapterTargetConstant {
-			labels++
-			continue
-		}
-		problems = append(problems, name+" is a Target constant of the adapters: a runtime is named from the capability vocabulary in runtime/core, where the scan of every Target constant reads it")
-	}
-	if labels != 1 {
-		problems = append(problems, "the scan found the label "+adapterTargetConstant+" "+strconv.Itoa(labels)+" times, want once: the scan is broken, or the label moved")
-	}
-	return problems
-}
-
-func TestTheAdaptersDeclareNoTargetConstantButTheLongtermMemLabel(t *testing.T) {
+func TestTheAdaptersDeclareNoTargetConstant(t *testing.T) {
 	fset := token.NewFileSet()
-	var found []string
-	for _, path := range nonTestGoFiles(t, ".") {
+	files := nonTestGoFiles(t, ".")
+	if len(files) == 0 {
+		t.Fatal("the scan found no file of the adapters: it is broken")
+	}
+	for _, path := range files {
 		file, err := parser.ParseFile(fset, path, nil, parser.SkipObjectResolution)
 		if err != nil {
 			t.Fatalf("parse %s: %v", path, err)
 		}
 		for _, name := range targetConstantsDeclared(file) {
-			found = append(found, name)
-			t.Logf("%s declares %s", filepath.Base(path), name)
-		}
-	}
-	for _, problem := range targetConstantProblems(found) {
-		t.Error(problem)
-	}
-}
-
-func TestTheJudgementOfTheAdaptersTargetConstants(t *testing.T) {
-	cases := []struct {
-		name  string
-		found []string
-		bad   int
-	}{
-		{"only the label", []string{adapterTargetConstant}, 0},
-		{"nothing found: the scan is broken", nil, 1},
-		{"a stray constant beside the label", []string{adapterTargetConstant, "TargetStray"}, 1},
-		{"a stray constant without the label", []string{"TargetStray"}, 2},
-		{"the label twice", []string{adapterTargetConstant, adapterTargetConstant}, 1},
-	}
-	for _, tc := range cases {
-		if got := len(targetConstantProblems(tc.found)); got != tc.bad {
-			t.Errorf("%s: %d problems, want %d", tc.name, got, tc.bad)
+			t.Errorf("%s: %s is a Target constant of the adapters: a runtime is named from the capability vocabulary in runtime/core, where the scan of every Target constant reads it", filepath.Base(path), name)
 		}
 	}
 }
