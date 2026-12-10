@@ -10,3 +10,4 @@
 - Every commit ends with a `Risk:` trailer (`Risk: none` or its risk items): the required check "Merge Lands A Reviewed Tree" (`review anchor --merge HEAD`) rejects a chain with a commit that lacks it (skills-approval-gate-15).
 - A check of what a user installs or runs uses a `PATH` and a `HOME` of its own, with `GIT_SSH_COMMAND=false`: ssh reads the account's keys whatever `HOME` says (trysm-launch-50).
 - When a unit's review leaves no CRITICAL, do not ask: record the unfixed warnings in the work's `spec.md`, push the branch and open the pull request; ask only for the merge (trysm-launch-49).
+- A unit that changes a rule searches the whole tree for the old wording, not only the wiki, leaving out the history in `odd/`, `edd/` and `docs/playbook/works/`; its check names that search (skills-approval-gate-16).
