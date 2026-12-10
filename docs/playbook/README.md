@@ -1,10 +1,12 @@
 # trysm
 
-An end-to-end harness for solo software engineering and product development with AI agents: one person drives a goal from the idea to a merged, reviewed change, role agents do the work, and hooks enforce the rules. It is installed as the Claude Code plugin `trysm@trysm`, on top of the playbook plugin `playbook@playbook` (trysm-launch-10); from a clone, `trysm apply` deploys what the plugin does not carry (trysm-launch-39). Codex, opencode, Pi and Hermes are retired (playbook-v5-convergence-6, playbook-v5-convergence-7). Owner: labdrian-ai (audit-2026-11-25-2, trysm-launch-26).
+A harness for one developer who works with Claude Code: the playbook defines a change before it is built and records the decisions, and trysm adds agents that build and review it, a stored review for each commit, and hooks that check some of the steps (audit-2026-11-25-2, audit-2026-12-10-2). It is installed as the Claude Code plugin `trysm@trysm`, on top of the playbook plugin `playbook@playbook` (trysm-launch-10); from a clone, `trysm apply` deploys what the plugin does not carry (trysm-launch-39). Codex, opencode, Pi and Hermes are retired (playbook-v5-convergence-6, playbook-v5-convergence-7). Owner: labdrian-ai (audit-2026-11-25-2, trysm-launch-26).
 
 ## Open work
 
-- Next: run `audit` (the owner chose it on 2026-12-10, after the close of skills-approval-gate), then offer `audit-learning`.
+- Next: offer `audit-learning` (the audit of 2026-12-10 is done).
+- Skills with ODD wording: `branch-pr`, `work-unit-commits` and `chained-pr` still plan work in ODD documents and should name the work's `spec.md` (audit-2026-12-10-6, playbook-v5-convergence-5).
+- Cleanup, then telemetry: what the order after the launch left in the roadmap (telemetry is its Phase 10, with the store-agnostic tasks). The scope of cleanup is Open (audit-2026-12-10-5).
 - trysm-ask-first: carry the ask-first rule in the plugin. U1 measured that the released plugin does not ask first; U2 is pending. Its spec and report are on the branch `feat/trysm-ask-first`, not on `main`.
 
 ## Closed works
@@ -15,7 +17,7 @@ An end-to-end harness for solo software engineering and product development with
 - [peer-benchmark](works/peer-benchmark/spec.md): defects against playbook and gentle-ai ([report](works/peer-benchmark/report.md)); built on `chore/on-demand-owner-rules`.
 - [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut.
 - [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converged with playbook v5.7.0, Claude Code only.
-- Closed without delivery (playbook-v5-convergence-7): Hermes runtime (tag `archive/hermes-runtime`) and review-efficiency (tag `archive/review-efficiency`, whose `skills/role-chain/references/rounds.md` U4 reads from the tag).
+- Closed without delivery (playbook-v5-convergence-7): Hermes runtime (tag `archive/hermes-runtime`) and review-efficiency (tag `archive/review-efficiency`).
 
 ## Pages
 
@@ -24,4 +26,4 @@ An end-to-end harness for solo software engineering and product development with
 - [skills.md](skills.md): what the agent uses to build this repository.
 - Decisions of the playbook: [works/](works/).
 
-Last audit: 2026-12-04, after work peer-benchmark. Contradictions: 2, 2.
+Last audit: 2026-12-10, after work skills-approval-gate. Contradictions: 7, 7.
