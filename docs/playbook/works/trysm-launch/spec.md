@@ -1,6 +1,7 @@
 # trysm-launch
 
 Status: accepted (trysm-launch-16) and closed on 2026-12-10. U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); U9 is merged (#809, v4.1.1); its cycle by hand passed on Linux on 2026-12-08 after a fix of the script. The launch is Linux only (trysm-launch-45): U9 is done, and U9b, which takes macOS out, is merged (#811, v4.2.0). The owner renamed the repository to `labdrian-ai/trysm` on 2026-12-08, and U10 is merged (#812). U11, what the review at the close found, is built on `feat/trysm-u11`.
+Learned: 2026-12-10
 
 ## What and why
 
