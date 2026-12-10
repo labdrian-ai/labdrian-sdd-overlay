@@ -4,14 +4,14 @@ description: "Trigger: PRs over 400 lines, stacked PRs, review slices. Split ove
 license: Apache-2.0
 metadata:
   author: labdrian-ai
-  version: "1.0"
+  version: "1.1"
 ---
 
 <!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
 
 ## Activation Contract
 
-Load this skill when a planned PR may exceed **400 changed lines**, an ODD feature's forecast or running authored changed-line count from work-unit commits exceeds about 400, or the user asks for chained/stacked PRs, review slices, or reviewer-load control.
+Load this skill when a planned PR may exceed **400 changed lines**, a work's forecast or running authored changed-line count from work-unit commits exceeds about 400, or the user asks for chained/stacked PRs, review slices, or reviewer-load control.
 
 ## Hard Rules
 
@@ -35,7 +35,7 @@ Load this skill when a planned PR may exceed **400 changed lines**, an ODD featu
 | PR >400, feature must integrate before main | Use Feature Branch Chain with tracker. |
 | Generated/vendor/migration diff cannot split cleanly | Ask maintainer for `size:exception`. |
 | No cohesive split fits the budget after one slicing pass | Stop; deliver the best split, report the overage and why it cannot shrink further, and recommend `size:exception`. |
-| ODD provides `delivery_strategy` and `chain_strategy` | Follow them before the next work-unit commit or PR creation. |
+| The work's `spec.md` gives `delivery_strategy` and `chain_strategy` | Follow them before the next work-unit commit or PR creation. |
 
 ## Execution Steps
 

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "chained-pr",
-  "sha256": "f50e971c1c4ecc48accbd2302fc6250f475a2742d5c4f003fd0a9ae6f40d5108",
-  "approved_at": "2026-12-06T15:26:40Z",
+  "sha256": "3eb5204bf3f579ad0089d2a527400c56d28904a7b2664674e2b997143f25ba6e",
+  "approved_at": "2026-12-10T17:37:13Z",
   "approver": "agent:claude"
 }
