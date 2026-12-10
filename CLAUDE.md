@@ -18,3 +18,4 @@
 - An audit leaves as it is an installed copy at the user's level that is behind its source, records it, and does not ask; a user-level text that a session loads and that contradicts a current rule is still asked (audit-2026-11-27-5, skills-approval-gate-13, audit-2026-12-10-8).
 - An audit leaves an MCP server or connector that needs authentication as it is; do not ask (audit-2026-11-25-8, skills-approval-gate-14).
 - A skill the product ships may be stricter than this repository's rules: the strict default is for who installs it, and here the project's rule wins; an audit leaves it and does not ask (skills-approval-gate-12, audit-2026-12-10-9).
+- A benchmark cell whose system asked and got no answer from the runner is counted as asked and run again, with the runner widened; do not ask (peer-benchmark-34, trysm-ask-first-2, -5).

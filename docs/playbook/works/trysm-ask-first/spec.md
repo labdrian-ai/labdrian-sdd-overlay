@@ -1,6 +1,6 @@
 # trysm-ask-first
 
-Status: accepted (trysm-ask-first-1). U1 done: the check is not met. U2 done: the check is not met on T7 ([report](report.md)) and it is delivered anyway (trysm-ask-first-4). Next: `close`. Type: feature on the project's technology.
+Status: closed on 2026-12-10 (accepted, trysm-ask-first-1). Delivered in #823 and released in v4.4.0 although its check is not met on T7 (trysm-ask-first-4; [report](report.md)). The published plugin, installed as `README.md` says in a home of its own, gives its first session the rule. Type: feature on the project's technology.
 
 ## What and why
 
@@ -33,7 +33,6 @@ Delivery: a `feat/*` branch, a pull request, a merge commit to `main` with CI gr
 
 Found on 2026-12-09 while rewriting `README.md` (#813); none is decided.
 
-- The descriptions of `plugins/trysm/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, which `/plugin` shows, and the first paragraph of [docs/playbook/README.md](../../README.md) still carry the earlier definition.
 - The builder guard and the two contracts act on `trysm:builder` and `builder`, not on `playbook:builder`.
 
 ## Left open by the review of U2

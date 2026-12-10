@@ -5,10 +5,10 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 ## Open work
 
 - Cleanup, then telemetry: what the order after the launch left in the roadmap (telemetry is its Phase 10, with the store-agnostic tasks). The scope of cleanup is Open (audit-2026-12-10-5).
-- [trysm-ask-first](works/trysm-ask-first/spec.md): the plugin carries the ask-first rule (trysm-ask-first-3). U1 measured that the released plugin did not ask first; U2 is delivered although T7 does not meet its check (trysm-ask-first-4). Next: `close`.
 
 ## Closed works
 
+- [trysm-ask-first](works/trysm-ask-first/spec.md): the plugin carries the ask-first rule (trysm-ask-first-3), released in v4.4.0 although T7 does not meet its check (trysm-ask-first-4; [report](works/trysm-ask-first/report.md)). The spec's "Left open" holds what is left.
 - [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label (skills-approval-gate-1, -2). The spec's "Left open" holds what is left.
 - [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin, Linux only (trysm-launch-2, -45). Still owed: dropping the former name's aliases after one version (trysm-launch-3); the spec's "Left open" sections hold the rest.
 - [edd-rename](works/edd-rename/spec.md): the flow is Evidence-Driven Development, and `odd/review-*` became `edd/` with legacy reads (edd-rename-1, -2).
