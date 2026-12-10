@@ -283,12 +283,13 @@ Not fixed:
 - In a project of a plugin install, `.atl/skill-registry.md` names the two contracts as `skills/_shared/...`, which that project does not hold; the builder still gets the right path from `gate-task`.
 - `docs/reference.md` and two examples of `docs/development.md` write the command as `overlay <verb>`; it is `trysm`.
 - The shipped `builder` is told to follow the skill `test-first`, has no tool to load a skill, and in a plugin install does not know where its file is. No plugin agent has been run in a session to see what it does.
+- Shipped files mention an engine source in passing: `_shared/anti-generic-design.md` and the `skill-style-guide.md` of `skill-creator` and `skill-improver`, against the rule of trysm-launch-50; none asks an agent to read it.
 
 Records of U11 in `edd/review-results/trysm-launch/`, cited as `<record> <finding>`. The commits that declare a risk are the rows (`8f64bb950906`, Risk 3,5) and the hooks (`0b4d5d23dbda`, Risk 2,3,5); one fix of a test and a comment answers `0b4d5d23dbda-3` F2 and `8f64bb950906-3` F1.
 
 Did not hold: that the memory instructions stop reaching an agent with no prefix (`0b4d5d23dbda-3` F1: `gate.Rewrite` appends them whatever the type); that the docs test cannot see a flag written between backticks (F3: the section is read without them); that nothing ties the plugin's copy of the rows to the skill's (`8f64bb950906-4` F2: `plugin-generate --check` and the test of the committed plugin).
 
-Warning not fixed:
+Warning not fixed, accepted by the owner (trysm-launch-49):
 
 - An engine from before U11 refuses `roles builder-guard --plugin`, and the hook swallows that, so `trysm:builder` is not guarded while that engine is the installed one: when the download of the newer one fails, which the session start says (`0b4d5d23dbda-2` F1, `0b4d5d23dbda-3` F4). `gate-task` ignores the flag it does not know.
 
