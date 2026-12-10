@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# The scripts these cases hand to `bash -c` are single-quoted on purpose: the
+# inner shell expands them, not this one.
+# shellcheck disable=SC2016
 #
 # Shell-level tests for bin/trysm: the engine binary that heals itself, `doctor`
 # and `status-hooks` reporting it, the guard against messages that name a command
@@ -534,7 +537,7 @@ case_no_message_names_a_command_called_overlay() {
   subs="$subs
 <command>"
 
-  if [[ -z "$(grep -v '^<command>$' <<<"$subs")" ]]; then
+  if ! grep -qv '^<command>$' <<<"$subs"; then
     fail "could not read the dispatch table out of $OVERLAY; the guard below would pass vacuously"
     return
   fi
