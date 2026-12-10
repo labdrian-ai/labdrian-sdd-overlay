@@ -66,12 +66,12 @@ Use work-unit commits as the foundation for chained PRs:
 
 ## Work Spec Relationship
 
-A change planned as a work keeps its units in `docs/playbook/works/<work>/spec.md`. Commit substantial work in reviewable slices on the feature branch, not one commit per line of the spec:
+A change planned as a work keeps its units in `docs/playbook/works/<work>/spec.md`. Commit substantial work in reviewable slices on the feature branch, not one commit per task:
 
-- Commit work units in reviewable slices of about 400 authored changed lines, branch first when on the default branch, with tests and docs alongside the behavior and a Conventional Commit message. A unit whose `Risk:` trailer names an item gets its own commit so its review can take it alone, and the last slice closes the work.
-- The review candidate is that commit, or the PR slice it belongs to when review is deferred, against the previous reviewed boundary. It is never a TODO checkbox and never the accumulated feature branch.
+- Commit work units in reviewable slices of about 400 authored changed lines, branch first when on the default branch, with tests and docs alongside the behavior and a Conventional Commit message. A unit whose Risk line names a high-risk item gets its own commit so native review can take it alone, and the last slice closes the feature.
+- The native review candidate is that commit, or the PR slice it belongs to when review is deferred, against the previous reviewed boundary. It is never a TODO checkbox and never the accumulated feature branch.
 - The running authored line count from work-unit commits feeds the delivery-strategy vocabulary: `ask-on-risk`, `auto-chain`, `single-pr`, `exception-ok`.
-- The work's `spec.md` records the commit that holds each unit as evidence and, once a delivery strategy applies, the chosen chain strategy and slice boundaries (which commits each PR holds).
+- The work's `spec.md` records the commit that holds each task as evidence and, once a delivery strategy applies, the chosen chain strategy and slice boundaries (which commits each PR holds).
 
 ## Commands
 
