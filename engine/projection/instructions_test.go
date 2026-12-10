@@ -19,7 +19,7 @@ import (
 
 const (
 	instructionsMemorycard = "- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back."
-	instructionsWrites     = "- Memory writes (mem_save, promote) are not limited by the plan."
+	instructionsWrites     = "- Memory writes (mem_save) are not limited by the plan."
 	instructionsProcedural = "- Procedural candidates: T1 right after a proactive mem_save of type bugfix, pattern, discovery or decision; T2 at session close, beside mem_session (skills/_shared/procedural-candidate-detection.md, section 5). Load skills/procedural-candidates/SKILL.md for the procedure; run `skills candidates` before creating or updating a candidate."
 )
 
@@ -55,8 +55,8 @@ func TestTheInstructionsUnderScopeGoalAreTheADRBlockLessLongtermMem(t *testing.T
 // The sample in the ADR (a record of when it was decided, which is not edited: remove-longterm-mem-9)
 // is the block the renderer gave under scope goal, with the workflow, the projects and the goal
 // written as placeholders. The renderer no longer says what concerned longterm-mem, so the sample is
-// compared less those three fragments, which are all this test knows of the retired source: any other
-// change of the block shows here, so it cannot go stale unseen.
+// compared less those four fragments (its promote was a longterm-mem tool), which are all this test
+// knows of the retired source: any other change of the block shows here, so it cannot go stale unseen.
 func TestTheADRSampleIsTheScopeGoalBlockLessWhatWasRetired(t *testing.T) {
 	doc, err := os.ReadFile("../../docs/architecture/adr-c23-m6-plan-instructions.md")
 	if err != nil {
@@ -78,6 +78,7 @@ func TestTheADRSampleIsTheScopeGoalBlockLessWhatWasRetired(t *testing.T) {
 		", longterm-mem", "",
 		`; longterm-mem query and get name project "<project id>"`, "",
 		`pass goal "<goal id>" to every longterm-mem query, and `, "",
+		`(mem_save, promote)`, "(mem_save)",
 	)
 	w := withIdentity(narrowedWorkflow(narrowerDirective(memoryscope.ScopeGoal, memoryscope.SourceEngram), nil, nil), "github.com/acme/proj-1")
 	placeholders := strings.NewReplacer("github.com/acme/proj-1", "<project id>", "proj-1", "<engram name>", "wf-1", "<wf>", "goal-1", "<goal id>")

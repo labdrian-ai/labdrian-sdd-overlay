@@ -766,7 +766,7 @@ func TestUsageDocumentsThePreToolUseGate(t *testing.T) {
 		"mem_search, mem_context, mem_get_observation or mem_timeline",
 		"a read of a source the plan excludes",
 		"all_projects",
-		"never touches promote, an Engram write, or any write",
+		"never touches a write of any memory store",
 		"the Skill tool for a procedural skill of the lock",
 		"a Read of its SKILL.md",
 		"a lock it cannot read gives one warning",
@@ -804,7 +804,8 @@ func TestReadmeDocumentsTheMemoryGateOfC23M4(t *testing.T) {
 		"a read of a source the plan does not include is denied",
 		"sets all_projects to true",
 		"A read by id (mem_get_observation, mem_timeline, a memorycard mem_get) passes once its source is in the plan",
-		"It never denies promote, an Engram write, or any other write",
+		"It never denies a write of any memory store",
+		"Writes are not recorded",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("README does not say %q", want)
@@ -816,6 +817,8 @@ func TestReadmeDocumentsTheMemoryGateOfC23M4(t *testing.T) {
 		"the longterm-mem query and get tools", "the longterm-mem query tool", "so a longterm-mem query or get is denied",
 		"goal-scoped queries its goal", "when its goal argument is missing", "the longterm-mem registration record",
 		"for longterm-mem and procedural-skills", "looks for a longterm-mem MCP entry",
+		// promote was a tool of longterm-mem.
+		"promote, an Engram write", "Writes and promote are not recorded",
 	} {
 		if strings.Contains(text, stale) {
 			t.Errorf("README still says %q", stale)

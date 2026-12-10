@@ -535,12 +535,9 @@ skills:
 	})
 }
 
-// TestReadRegistry_RealRegistryHasKnowledgeIngestionEntry pins slice 1b's
-// registration (R-001, R-003 of longterm-mem-knowledge-ingestion): parsing
-// the real committed skills.registry.yaml must return a `knowledge-ingestion`
-// entry shaped exactly like the `anti-generic-design` precedent — custom
-// source, global scope, all four install targets, overlay-only lifecycle.
-func TestReadRegistry_RealRegistryHasKnowledgeIngestionEntry(t *testing.T) {
+// The committed skills.registry.yaml reads whole, and an entry of it holds the shape a custom
+// global skill has: custom source, global scope, one install target, overlay-only lifecycle.
+func TestReadRegistry_RealRegistryEntryOfACustomGlobalSkill(t *testing.T) {
 	registryPath := filepath.Join("..", "..", "..", "skills.registry.yaml")
 
 	data, err := os.ReadFile(registryPath)
@@ -554,17 +551,17 @@ func TestReadRegistry_RealRegistryHasKnowledgeIngestionEntry(t *testing.T) {
 
 	var entry *skills.Entry
 	for i := range reg.Skills {
-		if reg.Skills[i].ID == "knowledge-ingestion" {
+		if reg.Skills[i].ID == "anti-generic-design" {
 			entry = &reg.Skills[i]
 			break
 		}
 	}
 	if entry == nil {
-		t.Fatal("real skills.registry.yaml has no \"knowledge-ingestion\" entry")
+		t.Fatal("real skills.registry.yaml has no \"anti-generic-design\" entry")
 	}
 
-	if entry.Path != "knowledge-ingestion" {
-		t.Errorf("Path = %q, want %q", entry.Path, "knowledge-ingestion")
+	if entry.Path != "anti-generic-design" {
+		t.Errorf("Path = %q, want %q", entry.Path, "anti-generic-design")
 	}
 	if entry.Source.Type != "custom" {
 		t.Errorf("Source.Type = %q, want %q", entry.Source.Type, "custom")

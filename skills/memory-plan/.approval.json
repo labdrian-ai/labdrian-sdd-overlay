@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "memory-plan",
-  "sha256": "50403c2678196a5039de02ee3b06f1ecf27390efd3914bbed16375824a283adf",
-  "approved_at": "2026-12-06T15:26:40Z",
+  "sha256": "669552ac522c8aabaa0521c0fb461fe68e2e7127456023384365e0f6aac3b9c6",
+  "approved_at": "2026-12-10T20:00:11Z",
   "approver": "agent:claude"
 }

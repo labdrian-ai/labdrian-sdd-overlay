@@ -402,11 +402,11 @@ func snapshotFiles(t *testing.T, paths ...string) map[string]string {
 func TestLintBaseline_IsWellFormedAndFixed(t *testing.T) {
 	// The count is pinned: adding to or removing from the list is a deliberate, reviewed change that
 	// must update this number with it.
-	const lintBaselineSize = 13
+	const lintBaselineSize = 12
 	if len(lintBaselineSkills) != lintBaselineSize {
 		t.Fatalf("the lint baseline has %d ids, want the fixed %d", len(lintBaselineSkills), lintBaselineSize)
 	}
-	for _, retired := range []string{"sdd-time-estimation", "roadmap-maker", "project-architect", "project-manifest", "project-inception", "inception-pipeline"} {
+	for _, retired := range []string{"sdd-time-estimation", "roadmap-maker", "project-architect", "project-manifest", "project-inception", "inception-pipeline", "knowledge-ingestion"} {
 		if inLintBaseline(retired) {
 			t.Errorf("%s is retired and must not stay in the lint baseline", retired)
 		}

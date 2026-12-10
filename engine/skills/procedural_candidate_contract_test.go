@@ -677,7 +677,8 @@ func TestProceduralCandidateContractArtifact(t *testing.T) {
 		section14 := contract[start : start+end]
 		normalizedSection14 := strings.Join(strings.Fields(section14), " ")
 		orderedMarkers(t, normalizedSection14, "section 14", []string{
-			"The retirement detector in `longterm-mem` is report-only",
+			"Nothing detects retirement candidates automatically",
+			"Gathering a report is report-only",
 			"### RetirementReason vocabulary",
 			"`stale-reference`",
 			"`superseded`",

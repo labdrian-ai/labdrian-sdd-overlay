@@ -903,7 +903,7 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
     workflow is bound, append one line to `<state home>/trysm/workflows/<project>/<workflow>.memory.jsonl`
     (0600, its own lock; the workflow log is never touched): the tool, the source, the project and goal or
     the id or skill the call named, the call and session ids, and the SHA-256 and length of tool_response,
-    never the response itself. Its input may be up to 64 MiB. Writes and promote are not recorded. Silent,
+    never the response itself. Its input may be up to 64 MiB. Writes are not recorded. Silent,
     or, when the line cannot be written, one
     {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"..."}} telling the agent the
     evidence of that read was not recorded and why.
@@ -998,7 +998,7 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
         other file is not looked at: the hook decides that from the path before it reads the binding,
         the workflow, or the lock. No lock means no procedural skill. A lock that cannot be read allows,
         with one warning, when the plan would have denied a procedural skill.
-        It never denies `promote`, an Engram write, or any other write.
+        It never denies a write of any memory store.
       - Everything else is allowed: no binding, a binding or workflow it cannot follow (foreign, malformed,
         drifted, unavailable, gone), a closed workflow, an unrecognized status, a plan that cannot be
         computed, or input it cannot use. It never blocks on an unknown state.

@@ -366,7 +366,7 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "    source is in the plan. The project's procedural skills ("+brand.ProjectDirName+"/procedural-skills.lock.json, or "+brand.LegacyProjectDirName+"/ in a project that keeps it there) are of source procedural-skills:")
 	fmt.Fprintln(w, "    the Skill tool for a procedural skill of the lock, and a Read of its SKILL.md, are denied when the plan excludes that source;")
 	fmt.Fprintln(w, "    every other skill and every other Read pass, no lock means no procedural skill, and a lock it cannot read gives one warning.")
-	fmt.Fprintln(w, "    It never touches promote, an Engram write, or any write. A denial is")
+	fmt.Fprintln(w, "    It never touches a write of any memory store. A denial is")
 	fmt.Fprintln(w, "    {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":...}} with exit 0; an allow prints")
 	fmt.Fprintln(w, "    nothing (or only a systemMessage warning) and never permissionDecision allow.")
 	fmt.Fprintln(w, "    SessionStart prints {\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":...}}, the memory instructions of the")
