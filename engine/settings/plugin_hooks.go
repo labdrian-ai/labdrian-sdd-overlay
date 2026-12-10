@@ -47,6 +47,18 @@ func pluginDownloadEntry() map[string]interface{} {
 	}}}
 }
 
+// PluginAskFirstFile is the path, under the plugin's root, of the one rule the plugin adds to a session
+// (trysm-ask-first-3). Its hook prints it with no engine, so that it reaches the session that downloads
+// the engine too; what a SessionStart hook prints is added to the session.
+const PluginAskFirstFile = "hooks/ask-first.md"
+
+func pluginAskFirstEntry() map[string]interface{} {
+	return map[string]interface{}{"hooks": []interface{}{map[string]interface{}{
+		"type":    "command",
+		"command": `cat "` + pluginRoot + "/" + PluginAskFirstFile + `"`,
+	}}}
+}
+
 // homeContract finds a shared contract an entry names under the home, quoted after $HOME or bare
 // after a tilde.
 var homeContract = regexp.MustCompile(`"?(?:\$HOME|~)/\.claude/(skills/_shared/[A-Za-z0-9._-]+)"?`)
@@ -76,7 +88,7 @@ func pluginCommand(command string) string {
 
 // PluginHooks is the content of the plugin's hooks/hooks.json.
 func PluginHooks() ([]byte, error) {
-	hooks := map[string][]interface{}{"SessionStart": {pluginDownloadEntry()}}
+	hooks := map[string][]interface{}{"SessionStart": {pluginDownloadEntry(), pluginAskFirstEntry()}}
 	for _, family := range pluginFamilies() {
 		for _, spec := range family.specs {
 			entry := family.build(pluginPlaceholder, spec)

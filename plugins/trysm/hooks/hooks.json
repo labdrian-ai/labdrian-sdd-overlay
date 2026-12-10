@@ -170,6 +170,14 @@
       {
         "hooks": [
           {
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md\"",
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
             "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event SessionStart || true",
             "type": "command"
           }

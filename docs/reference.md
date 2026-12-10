@@ -692,15 +692,18 @@ engine <verb>
 engine plugin-generate [--check]
     Engine verb, for who builds trysm: run it from a checkout as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-generate`
     in `engine/`. It writes plugins/trysm/, the root of the Claude Code plugin, from the shipped skills and agents, the
-    output style, LICENSE, NOTICE, LICENSES/, the hooks and the command `trysm` of a plugin install. Every file there but
+    output style, LICENSE, NOTICE, LICENSES/, the ask-first line of the owner rules, the hooks and the command `trysm` of a plugin install. Every file there but
     .claude-plugin/ is the generator's: it removes what it did not write. --check writes nothing and names each file that
     is missing, differs or is not part of the plugin (exit 1). Any other argument is a usage error.
     The plugin it writes downloads its engine: `hooks/fetch-engine.sh`, the first SessionStart hook, puts the binary of
     this machine (Linux only, amd64 or arm64) in the plugin's data folder, after it checks the sha256 that comes
     with the plugin, and downloads only when the engine there does not have that sha256, as after an update or a rollback. In a checkout, which is of no release, it does nothing. When it cannot (no
     network, a wrong checksum, another platform) it says why to the user, keeps the engine that was there and exits 2;
-    the session goes on, and without an engine the plugin's hooks do nothing. The hooks of one event run at once, so in the
-    first session after an install the plugin's other SessionStart hook finds no engine; those of later events do.
+    the session goes on, and without an engine the plugin's hooks that run it do nothing. The hooks of one event run at once,
+    so in the first session after an install the SessionStart hook that runs the engine finds none; those of later events do.
+    Another SessionStart hook runs no engine: it prints `hooks/ask-first.md`, which Claude Code adds to the session when it
+    starts, resumes, is cleared or is compacted. The file is the ask-first line of instructions/owner-rules.md; the
+    generator fails unless that file holds exactly one such line.
 
 engine plugin-release --version <version> --assets-url <https url> --checksums <file>
     Engine verb, for the release workflow, which runs it as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-release` on

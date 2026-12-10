@@ -107,12 +107,50 @@ func TestASkillThatNamesAnAgentSaysItsPluginName(t *testing.T) {
 	}
 }
 
+// askFirstLine is the rule as instructions/owner-rules.md words it (peer-benchmark-32).
+const askFirstLine = "Before writing code, read the repository for what the request leaves out. When something that changes the result is still undefined, such as what happens on an error, a duplicate, a boundary value or a partial failure, ask about it and wait; never invent a missing definition."
+
+// The plugin adds one owner rule to a session, the one the benchmark measured (trysm-ask-first-3), and takes
+// its words from the owner rules, so the two cannot differ.
+func TestThePluginHoldsTheAskFirstRuleOfTheOwnerRules(t *testing.T) {
+	f, ok := planned(t)["hooks/ask-first.md"]
+	if !ok {
+		t.Fatal("the plugin lacks hooks/ask-first.md")
+	}
+	if got := string(f.Content); got != askFirstLine+"\n" {
+		t.Errorf("hooks/ask-first.md = %q, want the rule and a line break", got)
+	}
+}
+
+// A reworded owner rules file must not ship a plugin with no rule, or with two.
+func TestGenerateRefusesOwnerRulesWithoutOneAskFirstLine(t *testing.T) {
+	for name, rules := range map[string]string{
+		"none": "## Rules\n\n- Be brief.\n",
+		"two":  "## Rules\n\n- " + askFirstLine + "\n- " + askFirstLine + "\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			root, plugin := repoWithAPlugin(t)
+			write(t, filepath.Join(root, "instructions", "owner-rules.md"), rules)
+			write(t, filepath.Join(plugin, "mine.txt"), "untouched")
+
+			err := plugingen.Generate(root)
+
+			if err == nil || !strings.Contains(err.Error(), "instructions/owner-rules.md") {
+				t.Errorf("Generate = %v, want an error that names the owner rules", err)
+			}
+			if _, err := os.Stat(filepath.Join(plugin, "mine.txt")); err != nil {
+				t.Errorf("Generate changed the folder before it failed: %v", err)
+			}
+		})
+	}
+}
+
 // repoWithAPlugin is a copy of the sources the generator reads, with the manifest, which is written by hand,
 // in its place.
 func repoWithAPlugin(t *testing.T) (root, plugin string) {
 	t.Helper()
 	source, root := overlaytest.RepoRoot(t), t.TempDir()
-	for _, dir := range []string{"skills", "agents", "output-styles", "LICENSES"} {
+	for _, dir := range []string{"skills", "agents", "output-styles", "LICENSES", "instructions"} {
 		copyTree(t, filepath.Join(source, dir), filepath.Join(root, dir))
 	}
 	for _, file := range []string{"LICENSE", "NOTICE"} {
