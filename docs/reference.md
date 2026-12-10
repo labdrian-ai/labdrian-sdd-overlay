@@ -129,7 +129,7 @@ overlay retire-longterm-mem [--dry-run]
     skills/knowledge-ingestion/SKILL.md and skills/_shared/ingested-observation-contract.md of the Claude Code home into
     ~/.trysm/archive/longterm-mem/skills/: `apply` copies files and never removes one, so an older install keeps them.
     A file of one of those names that does not name longterm-mem stays, and so does one that is a link or is reached
-    through a linked directory under the Claude Code home (it says so: move it by hand); anything at the archive's name
+    through a linked directory under the Claude Code home (the report says why, and the file is the owner's to move); anything at the archive's name
     but the same bytes stops the run, and the directory of the skill goes only when it is empty. A Claude Code home
     other than the one of CLAUDE_CONFIG_DIR keeps its copies until the verb is run with it. Nothing is deleted but the
     binary, which is a build product, and that empty directory: the only way back is the archive. --dry-run says each step it would take and changes nothing. A second run finds nothing to do and says so.

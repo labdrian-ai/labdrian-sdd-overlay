@@ -1,0 +1,15 @@
+{
+  "kind": "sweeper",
+  "base": "4015f8dd8970c80fbaba88afb97643d045ba1682",
+  "head": "1daf558e70108356d210ebec27ad1a7e96e2d42e",
+  "diff_sha256": "98503b46c663d02f6ad2474b6de8be09f6698dc9b656d0770c855343379ddbde",
+  "sweep": "1daf558e7010-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T3: ?? .review-brief.md",
+      "disposition": "live",
+      "evidence": "Not a leftover of the commit: the untracked brief written on stdin for the review of the parent commit 4015f8dd, in the working tree when this sweep ran. It is in no commit of the branch (`git show --stat 1daf558e` does not list it) and was removed from the working tree right after the sweep."
+    }
+  ]
+}
