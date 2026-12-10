@@ -1,0 +1,15 @@
+{
+  "kind": "sweeper",
+  "base": "8bcdf1ab0c0bca68554ed767baf83b3c03b4322c",
+  "head": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+  "diff_sha256": "80af3cb302529b2378a14891703cb94fc8219f6dfd18f325b901cdc7927e4d1f",
+  "sweep": "8f64bb950906-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: roles/reviewer/rows.json",
+      "disposition": "live",
+      "evidence": "git grep at 8f64bb95 finds it only in two entries of CHANGELOG.md and in records under odd/ and edd/, all history of what shipped then; no code, script, skill or doc of today names the old path."
+    }
+  ]
+}

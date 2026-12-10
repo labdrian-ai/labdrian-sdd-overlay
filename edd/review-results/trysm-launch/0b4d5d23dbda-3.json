@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+    "head": "0b4d5d23dbda6e9a4687067f6c84533bdbb46181",
+    "diff_sha256": "88a5e367670327c0dae597f8029a90882407726b6948efc2c79d9943ccebf9fa",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/gate_task.go",
+      "engine/cmd/hook_translate.go",
+      "engine/cmd/hook_translate_test.go",
+      "engine/cmd/plugin_agent_names_test.go",
+      "engine/cmd/roles_builder_guard.go",
+      "engine/cmd/roles_builder_guard_docs_test.go",
+      "engine/cmd/usage.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+      "head": "0b4d5d23dbda6e9a4687067f6c84533bdbb46181",
+      "diff_sha256": "88a5e367670327c0dae597f8029a90882407726b6948efc2c79d9943ccebf9fa"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/gate_task.go",
+        "engine/cmd/hook_translate.go",
+        "engine/cmd/hook_translate_test.go",
+        "engine/cmd/plugin_agent_names_test.go",
+        "engine/cmd/roles_builder_guard.go",
+        "engine/cmd/roles_builder_guard_docs_test.go",
+        "engine/cmd/usage.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/cmd/hook_translate.go:164-167",
+        "claim": "S4 may regress under --plugin. pluginAgentRole maps every name without the 'trysm:' prefix to \"\". That includes the user's agents and built-ins such as general-purpose or Explore. gate.Rewrite now receives SubagentType \"\" where it used to receive the real name. If Rewrite skips a call with no subagent type, the memory instructions block (cfg.Instructions) is no longer appended to those sub-agents' prompts in the plugin hook. S4 requires the block on every sub-agent, whatever its name. The diff does not show how gate.Rewrite treats an empty type.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/hook_translate.go:145-149",
+          "engine/cmd/hook_translate.go:167",
+          "engine/cmd/gate_task.go:48-49"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/cmd/plugin_agent_names_test.go:61-77",
+        "claim": "No test covers S4 under --plugin. The new gate-task test passes nil instructions and asserts that a bare 'sdd-apply' gets the pass-through \"{}\\n\". No test binds a workflow and checks that a bare-named or built-in agent still gets the memory instructions block when --plugin is set, so the regression risk in F1 goes undetected.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/plugin_agent_names_test.go:65-73"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/cmd/roles_builder_guard_docs_test.go:87",
+        "claim": "The new docs assertion looks for the plain text \"with --plugin: they then judge only the plugin's own\". docs/reference.md writes the flag in backticks: \"with `--plugin`: they then judge only the plugin's own\". A plain strings.Contains on that section would not match, so the test fails unless the section is normalized to strip backticks. The test's error message also refers to the 'README section', which suggests it may read a different file than the one changed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/roles_builder_guard_docs_test.go:87",
+          "docs/reference.md:1103"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "plugins/trysm/hooks/hooks.json:153",
+        "claim": "The plugin's builder guard can fail open while the old engine binary is still installed. The PluginDownloadScript comment says the first session after an update can run hooks while the downloaded engine is not yet current. An old engine given 'roles builder-guard --plugin' rejects the unknown argument with exit 1. '|| true' swallows that, so trysm:builder launches are allowed unguarded. The gate-task entries at lines 54 and 63 likewise skip contract injection if the old engine rejects --plugin. This violates S2 in that window.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/hooks/hooks.json:153",
+          "plugins/trysm/hooks/hooks.json:54",
+          "plugins/trysm/hooks/hooks.json:63",
+          "engine/cmd/roles_builder_guard.go:52-60"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/plugin_hooks.go:69-71",
+        "claim": "pluginCommand matches the placeholder plus a verb prefix (' gate-task', ' roles builder-guard') with no word boundary. Any future verb that begins with one of these strings, for example 'gate-task-x', would get ' --plugin' spliced into the middle of its name.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin_hooks.go:31",
+          "engine/settings/plugin_hooks.go:70"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/roles_builder_guard.go:53-57",
+        "claim": "The builder guard strips --plugin only when it is the first argument. Running 'roles builder-guard --plugin --plugin' therefore fails with: unexpected argument \"--plugin\" (it takes only --plugin...). The message contradicts itself and does not say the flag was repeated.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/roles_builder_guard.go:53-57"
+        ]
+      }
+    ],
+    "evidence": [
+      "hook_translate.go:145-149: pluginAgentRole returns \"\" for any subagent_type without the brand prefix; gate.Rewrite receives role(call.SubagentType) at line 167, after cfg.Instructions is set at line 165.",
+      "gate_task.go:48-49 sets role to pluginAgentRole when --plugin is present; the managed and unmanaged paths both pass that role to agentGateAnswer.",
+      "plugin_agent_names_test.go:63-73 runs gate-task with instructions nil, so the test never exercises the memory instructions block.",
+      "docs/reference.md:1103 writes the flag in backticks; roles_builder_guard_docs_test.go:87 expects it without them.",
+      "hooks.json:54, 63 and 153 now pass --plugin; under '|| true', an engine that rejects the flag degrades silently."
+    ]
+  }
+}
