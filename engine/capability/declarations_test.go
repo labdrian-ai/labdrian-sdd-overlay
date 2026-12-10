@@ -354,7 +354,7 @@ func TestSkillsClaimsStateTheirScope(t *testing.T) {
 			"Project tier", "skills install and adopt", ".claude/skills", "they own by hash",
 			"project-register, revise, and retire", "locks serialize writers",
 			"Global tier: skills add needs an approval record", "trysm apply deploys global skills, not the engine", fixtureOnly, "never the real skills",
-			"report-only and covers the project tier only", "No test observes a session loading a skill",
+			"Nothing detects an unused skill", "No test observes a session loading a skill",
 		},
 	} {
 		detail := skillsClaim(t, target).Detail

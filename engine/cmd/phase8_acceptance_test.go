@@ -16,9 +16,9 @@ package main
 // Criterion -> test. The subtests share one build of the binary, so they live under
 // one top-level test, TestPhase8Acceptance.
 //
-//	walk: draft outside skills/, lint, approve,        /Lifecycle_DraftToProjectWithDriftAndReportOnlyRetirement
+//	walk: draft outside skills/, lint, approve,        /Lifecycle_DraftToProjectWithDriftAndExplicitRetirement
 //	  add, manifest sync, install, project register,
-//	  revise, retire, drift, report-only retirement
+//	  revise, retire, drift, explicit retirement
 //	skills add needs a record for the exact bytes      /Approval_AddNeedsARecordForTheExactBytes
 //	no global skill is excused from approval           /Approval_NoSkillIsGrandfathered
 //	approve warns, not refuses, for lint-baseline      /Baseline_ApproveWarnsForSkillsThatPredateTheLintBudget
@@ -52,22 +52,13 @@ package main
 //
 // Stated gaps, not faked steps.
 //
-//   - Report-only retirement is proved for its two halves, not as one run. The detector
-//     is `longterm-mem skills-stale`, in a separate module whose package is internal; it
-//     reads an Engram SQLite database and git history, so driving it here would mean
-//     importing that module or starting its binary against a database and a repository
-//     this test does not own. The Lifecycle walk therefore proves what this module owns:
-//     the project lock the BUILT binary wrote (procedural skills and install records
-//     together, after install, register, and revise, and again after retire) carries
-//     exactly the fields the detector's strict parser accepts, read from the detector's
-//     own source so that either side changing turns this RED; `project-retire --dry-run`
-//     reports a plan and writes nothing; and retirement is a separate, explicit verb that
-//     nothing in the engine calls. The detector's own behavior is proved in longterm-mem:
-//     internal/skillstale TestParseProjectLock_ReadsSharedFixture,
-//     TestParseProjectLock_ToleratesTheInstallRecordsOfSkillsInstall,
-//     TestDetect_ReportsStaleSignalsAndDoesNotMutate, and the engine side of the shared
-//     fixture, skills: TestSerializeProjectLock_MatchesSharedSkillstaleFixture. The global
-//     tier has no detector (decision 4): a global skill is retired by hand.
+//   - Nothing detects an unused skill, at either tier (remove-longterm-mem-18): retirement
+//     is a decision. The Lifecycle walk proves that the project lock the BUILT binary wrote
+//     (procedural skills and install records together, after install, register, and revise,
+//     and again after retire) parses with the engine's strict parser; that
+//     `project-retire --dry-run` reports a plan and writes nothing; and that retirement is a
+//     separate, explicit verb that nothing in the engine calls. A global skill is retired by
+//     hand.
 //   - `skills install` admits project-scoped registry entries only, and `skills add`
 //     registers global ones only, so no verb declares a project-scoped overlay entry: a
 //     person edits the registry. The walk does exactly that, and `sync-manifest` is what
@@ -80,15 +71,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
-	"go/ast"
 	"go/parser"
 	"go/token"
 	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -396,7 +384,7 @@ func TestPhase8Acceptance(t *testing.T) {
 		name string
 		run  func(*testing.T, string)
 	}{
-		{"Lifecycle_DraftToProjectWithDriftAndReportOnlyRetirement", phase8Lifecycle},
+		{"Lifecycle_DraftToProjectWithDriftAndExplicitRetirement", phase8Lifecycle},
 		{"Approval_AddNeedsARecordForTheExactBytes", phase8Approval},
 		{"Approval_NoSkillIsGrandfathered", phase8NoGrandfathering},
 		{"Baseline_ApproveWarnsForSkillsThatPredateTheLintBudget", phase8BaselineLintBudget},
@@ -561,11 +549,11 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	w.writeSkill(id, draftBytes)
 	w.overlayVerb("validate").must(t, "validate after restoring the approved bytes")
 
-	// 10. Report-only retirement, project tier. The lock the binary wrote is one the
-	// detector's strict parser accepts, with procedural skills and install records in
-	// it; retirement is a separate, explicit verb; its dry run writes nothing; and
-	// retiring one skill leaves the install records alone.
-	phase8AssertDetectorAcceptsLock(t, "after install, register, and revise", phase8ProjectLock(t, w.project))
+	// 10. Retirement, project tier. The lock the binary wrote is one the engine's strict
+	// parser accepts, with procedural skills and install records in it; retirement is a
+	// separate, explicit verb; its dry run writes nothing; and retiring one skill leaves
+	// the install records alone.
+	phase8AssertTheLockParses(t, "after install, register, and revise", phase8ProjectLock(t, w.project))
 	frozen = snapshotContents(t, w.project)
 	w.skillsVerb(w.dir, "project-retire", "--project-root", w.project, "--dry-run", "--reason", "unused for a quarter", "--registry", reg, "tidy-worktree").
 		expect(t, "project-retire --dry-run", 0, "plan: .claude/skills/tidy-worktree/SKILL.md")
@@ -580,7 +568,7 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	if strings.Contains(string(phase8ProjectLock(t, w.project)), "tidy-worktree") {
 		t.Error("the project lock still names tidy-worktree after project-retire")
 	}
-	phase8AssertDetectorAcceptsLock(t, "after retire", phase8ProjectLock(t, w.project))
+	phase8AssertTheLockParses(t, "after retire", phase8ProjectLock(t, w.project))
 	if got := phase8Installs(t, w.project); len(got) != 1 || got[0].ID != projSkill {
 		t.Errorf("install records after retire = %+v, want the record of %s untouched", got, projSkill)
 	}
@@ -604,184 +592,20 @@ func phase8ProceduralDraft(activation string) string {
 		activation + "\n"
 }
 
-// phase8DetectorLockKeys reads the JSON field names the retirement detector's strict
-// lock parser accepts, from the detector's own source (longterm-mem, a separate module
-// with an internal package, so it cannot be imported): the tags of ProjectLock and of
-// ProjectLockEntry, wherever in the internal/skillstale package they are declared, so a
-// type moving between the package's files does not lose them.
-func phase8DetectorLockKeys(t *testing.T) (top, entry map[string]bool) {
+// phase8AssertTheLockParses reads a lock file the built binary wrote with the engine's strict
+// parser (no field it does not declare, version 1, unique skill ids) and asks every procedural
+// skill for a target, which is what a retirement removes.
+func phase8AssertTheLockParses(t *testing.T, label string, data []byte) {
 	t.Helper()
-	topKeys, entryKeys, err := phase8LockKeysIn(filepath.Join("..", "..", "longterm-mem", "internal", "skillstale"))
+	lock, err := skills.ParseProjectLock(data)
 	if err != nil {
-		t.Fatal(err)
+		t.Errorf("%s: %v", label, err)
+		return
 	}
-	return topKeys, entryKeys
-}
-
-// phase8LockKeysIn is the reading behind phase8DetectorLockKeys, over the package in src. It refuses a
-// directory with no non-test Go source (a path that moved or a glob that matched nothing would otherwise
-// show only as keys that are missing), and a package that declares ProjectLock or ProjectLockEntry twice
-// (under a build tag, say), because the later declaration would silently replace the earlier one.
-func phase8LockKeysIn(src string) (top, entry map[string]bool, err error) {
-	sources, err := filepath.Glob(filepath.Join(src, "*.go"))
-	if err != nil {
-		return nil, nil, fmt.Errorf("list the detector's sources in %s: %w", src, err)
-	}
-	var decls []ast.Decl
-	parsed := 0
-	for _, path := range sources {
-		if strings.HasSuffix(path, "_test.go") {
-			continue
+	for _, entry := range lock.Skills {
+		if len(entry.Targets) == 0 {
+			t.Errorf("%s: skill %q has no target", label, entry.ID)
 		}
-		file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
-		if err != nil {
-			return nil, nil, fmt.Errorf("parse the detector's source %s: %w", path, err)
-		}
-		parsed++
-		decls = append(decls, file.Decls...)
-	}
-	if parsed == 0 {
-		return nil, nil, fmt.Errorf("no non-test Go source in %s; did the detector move?", src)
-	}
-	for _, decl := range decls {
-		gen, ok := decl.(*ast.GenDecl)
-		if !ok || gen.Tok != token.TYPE {
-			continue
-		}
-		for _, spec := range gen.Specs {
-			typeSpec := spec.(*ast.TypeSpec)
-			structType, ok := typeSpec.Type.(*ast.StructType)
-			if !ok {
-				continue
-			}
-			keys := map[string]bool{}
-			for _, field := range structType.Fields.List {
-				if field.Tag == nil {
-					continue
-				}
-				tag, err := strconv.Unquote(field.Tag.Value)
-				if err != nil {
-					return nil, nil, fmt.Errorf("tag %s: %w", field.Tag.Value, err)
-				}
-				if name := strings.Split(reflect.StructTag(tag).Get("json"), ",")[0]; name != "" && name != "-" {
-					keys[name] = true
-				}
-			}
-			switch typeSpec.Name.Name {
-			case "ProjectLock":
-				if top != nil {
-					return nil, nil, fmt.Errorf("ProjectLock is declared more than once in %s", src)
-				}
-				top = keys
-			case "ProjectLockEntry":
-				if entry != nil {
-					return nil, nil, fmt.Errorf("ProjectLockEntry is declared more than once in %s", src)
-				}
-				entry = keys
-			}
-		}
-	}
-	if len(top) == 0 || len(entry) == 0 {
-		return nil, nil, fmt.Errorf("found no json fields for ProjectLock (%v) or ProjectLockEntry (%v) in %s; did the detector move?", top, entry, src)
-	}
-	return top, entry, nil
-}
-
-// phase8AssertDetectorAcceptsLock restates the detector's strict parse for a lock file
-// the engine wrote: only fields it declares (the installs array included), version 1,
-// unique skill ids, and a first target for every procedural skill.
-func phase8AssertDetectorAcceptsLock(t *testing.T, label string, data []byte) {
-	t.Helper()
-	top, entry := phase8DetectorLockKeys(t)
-	for _, problem := range phase8DetectorLockProblems(data, top, entry) {
-		t.Errorf("%s: %s", label, problem)
-	}
-}
-
-// phase8DetectorLockProblems returns one line for each way the detector would refuse or
-// misread the lock in data, given the field names it declares (top for ProjectLock, entry
-// for ProjectLockEntry). It is a function of its inputs, with no *testing.T, so that a
-// test can hand it a lock the detector would reject and see that it says so: a value of
-// the wrong type for "id" or "targets" makes the detector's typed decode fail, so it is a
-// problem here too, never a value silently read as empty.
-func phase8DetectorLockProblems(data []byte, top, entry map[string]bool) []string {
-	var problems []string
-	var doc map[string]json.RawMessage
-	if err := json.Unmarshal(data, &doc); err != nil {
-		return []string{"the project lock is not JSON: " + err.Error()}
-	}
-	for key := range doc {
-		if !top[key] {
-			problems = append(problems, "the lock has the field "+strconv.Quote(key)+", which the detector's ProjectLock does not declare, so its strict parser would refuse the file")
-		}
-	}
-	var version int
-	if err := json.Unmarshal(doc["version"], &version); err != nil || version != 1 {
-		problems = append(problems, "lock version = "+string(doc["version"])+", want 1")
-	}
-	var procedural []map[string]json.RawMessage
-	if err := json.Unmarshal(doc["skills"], &procedural); err != nil {
-		return append(problems, "skills: "+err.Error())
-	}
-	seen := map[string]bool{}
-	for i, item := range procedural {
-		for key := range item {
-			if !entry[key] {
-				problems = append(problems, "skill entry "+strconv.Itoa(i)+" has the field "+strconv.Quote(key)+", which the detector's ProjectLockEntry does not declare")
-			}
-		}
-		var skillID string
-		if err := json.Unmarshal(item["id"], &skillID); err != nil {
-			problems = append(problems, "skill entry "+strconv.Itoa(i)+": id does not decode as the detector's string: "+err.Error())
-		}
-		var targets []string
-		if err := json.Unmarshal(item["targets"], &targets); err != nil {
-			problems = append(problems, "skill entry "+strconv.Itoa(i)+" ("+strconv.Quote(skillID)+"): targets do not decode as the detector's list of strings: "+err.Error())
-		}
-		if seen[skillID] {
-			problems = append(problems, "skill id "+strconv.Quote(skillID)+" appears twice; the detector refuses duplicates")
-		}
-		seen[skillID] = true
-		if len(targets) == 0 {
-			problems = append(problems, "skill "+strconv.Quote(skillID)+" has no targets; the detector reads the first one")
-		}
-	}
-	return problems
-}
-
-func TestPhase8DetectorLockProblems_SaysWhatTheDetectorWouldRefuse(t *testing.T) {
-	top := map[string]bool{"version": true, "skills": true, "installs": true}
-	entry := map[string]bool{"id": true, "provenance": true, "candidate": true, "sha256": true, "revision": true, "targets": true}
-	const good = `{"version":1,"skills":[{"id":"a","provenance":"p","candidate":"c","sha256":"s","revision":1,"targets":[".claude/skills/a/SKILL.md"]}],"installs":[]}`
-
-	if problems := phase8DetectorLockProblems([]byte(good), top, entry); len(problems) != 0 {
-		t.Fatalf("a lock the detector accepts got problems: %v", problems)
-	}
-	for _, tc := range []struct {
-		name string
-		lock string
-		want string // a substring of one problem
-	}{
-		{"not JSON", `{`, "not JSON"},
-		{"a field the detector does not declare", `{"version":1,"skills":[],"extra":1}`, `"extra"`},
-		{"an unsupported version", `{"version":2,"skills":[]}`, "want 1"},
-		{"a skill field the detector does not declare", `{"version":1,"skills":[{"id":"a","targets":["t"],"extra":1}]}`, `"extra"`},
-		{"an id that is not a string", `{"version":1,"skills":[{"id":5,"targets":["t"]}]}`, "id does not decode"},
-		{"a skill with no id", `{"version":1,"skills":[{"targets":["t"]}]}`, "id does not decode"},
-		{"targets that are not a list", `{"version":1,"skills":[{"id":"a","targets":"t"}]}`, "targets do not decode"},
-		{"a skill with no targets key", `{"version":1,"skills":[{"id":"a"}]}`, "targets do not decode"},
-		{"a skill with an empty targets list", `{"version":1,"skills":[{"id":"a","targets":[]}]}`, "has no targets"},
-		{"a duplicate id", `{"version":1,"skills":[{"id":"a","targets":["t"]},{"id":"a","targets":["t"]}]}`, "appears twice"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			problems := phase8DetectorLockProblems([]byte(tc.lock), top, entry)
-			if len(problems) == 0 {
-				t.Fatalf("a lock the detector would reject got no problem: %s", tc.lock)
-			}
-			if !strings.Contains(strings.Join(problems, "\n"), tc.want) {
-				t.Errorf("problems %q do not contain %q", problems, tc.want)
-			}
-		})
 	}
 }
 

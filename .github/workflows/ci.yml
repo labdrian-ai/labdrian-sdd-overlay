@@ -477,43 +477,11 @@ jobs:
         working-directory: tui
         run: go test -tags backend ./... -cover
 
-  test-longterm-mem:
-    name: Longterm-Mem Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: longterm-mem/go.mod
-
-      - name: Gofmt
-        working-directory: longterm-mem
-        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
-
-      - name: Vet
-        working-directory: longterm-mem
-        run: go vet ./...
-
-      # Built from tools/lint, whose go.mod and go.sum pin the version (see its README).
-      - name: Staticcheck
-        working-directory: longterm-mem
-        run: |
-          go build -C "$GITHUB_WORKSPACE/tools/lint" -o "$RUNNER_TEMP/staticcheck" honnef.co/go/tools/cmd/staticcheck
-          "$RUNNER_TEMP/staticcheck" ./...
-
-      - name: Test
-        working-directory: longterm-mem
-        run: go test ./... -cover
-
-  # archguard is the checker behind the architecture tests of engine and
-  # longterm-mem. Those two jobs already build and run it: each module requires it
-  # with a local replace (../archguard), and the checkout above is the whole
-  # repository, so no network and no workflow change is needed for them. This job
-  # is for archguard's own tests, which are not part of either module.
+  # archguard is the checker behind the architecture tests of engine and tui.
+  # Those two jobs already build and run it: each module requires it with a local
+  # replace (../archguard), and their checkout is the whole repository, so no
+  # network and no workflow change is needed for them. This job is for archguard's
+  # own tests, which are not part of either module.
   test-archguard:
     name: Archguard Tests
     runs-on: ubuntu-latest
@@ -547,11 +515,10 @@ jobs:
         run: go test ./... -cover
 
   # identity holds the rules that turn what a git repository says about itself into
-  # the name of its project (Phase 9, D2). Engine and longterm-mem both require it
-  # from their production code through a local replace (../identity); this job is
-  # for its own tests and its recorded vectors. Only longterm-mem runs those vectors
-  # through its own reader of the repository today; the engine's agreement with them
-  # is not yet proved by a test of its own.
+  # the name of its project (Phase 9, D2). The engine requires it from its
+  # production code through a local replace (../identity); this job is for its own
+  # tests, which run its recorded vectors through the rules and through the reader
+  # of the repository the engine uses (identity/gitfs).
   test-identity:
     name: Identity Tests
     runs-on: ubuntu-latest

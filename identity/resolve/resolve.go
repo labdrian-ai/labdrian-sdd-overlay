@@ -1,7 +1,7 @@
-// Package resolve is the one resolver of a project's identity, shared by the engine and
-// longterm-mem (C23, M2): the chain of rules that names the project a directory belongs to, and the
-// port it reads a repository through. The workflow, the skills verbs, the memory gate and
-// longterm-mem all name a project with it, so that one repository has one name everywhere.
+// Package resolve is the one resolver of a project's identity (C23, M2): the chain of rules that
+// names the project a directory belongs to, and the port it reads a repository through. The
+// workflow, the skills verbs and the memory gate all name a project with it, so that one repository
+// has one name everywhere.
 //
 // The chain, first match wins (the owner's decision 1 of M2, 2026-10-18):
 //
@@ -33,8 +33,7 @@ import (
 // project. It holds exactly one non-empty line and beats every derived rule.
 const DeclaredFileName = ".longterm-mem-project"
 
-// The errors keep the "projectid:" prefix longterm-mem has always printed: they are what an
-// operator reads, and longterm-mem's recorded transcripts hold them.
+// The errors keep the "projectid:" prefix they have always had: they are what an operator reads.
 var (
 	// ErrNotARepository says that a directory is in no git repository. Repositories.Locate wraps it;
 	// the chain then names the project by the directory.

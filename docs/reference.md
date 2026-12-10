@@ -858,8 +858,8 @@ engine runtime capabilities [--target claude|all]
     project-retire -- is proven by engine tests: ownership by hash, foreign files kept, locks, the approval
     record that skills add needs for a global skill. The global tier is deployed by `trysm apply` (the
     overlay script), not by the engine, and there is no standalone global installer: its tests run the script
-    on a fixture overlay and a sandbox home, never the real skills tree. Unused-skill detection is report-only
-    and exists for the project tier only (longterm-mem's skillstale check); a global skill is retired by hand.
+    on a fixture overlay and a sandbox home, never the real skills tree. Nothing detects an unused skill:
+    retirement is an explicit decision, `skills project-retire` for the project tier and by hand for a global skill.
     No test observes a runtime loading a skill. A bound Claude Code
     session's projected context lists every capability that is not supported, so it now lists skills=partial
     with the others.

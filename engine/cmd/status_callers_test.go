@@ -82,14 +82,14 @@ func TestEveryCallerOfStatusInTheRepositoryPassesOnlyWhatItAccepts(t *testing.T)
 }
 
 // Nothing else in the repository calls the engine's status verb: the places that could (the TUI, the
-// tools, the workflows of CI, the skills and agents, the other module) are read for a
+// tools, the workflows of CI, the skills and agents, the identity module) are read for a
 // line that names the engine and then status. The engine binary and the command have one name since
 // trysm-launch-32, so the binary is told by its path, and `trysm status` alone is the command's own
 // verb.
 func TestNoOtherPlaceInTheRepositoryCallsTheEnginesStatus(t *testing.T) {
 	call := regexp.MustCompile(`(` + brand.LegacyEngineBinaryName + `|\.claude/bin/` + brand.EngineBinaryName + `"?|ENGINE_BINARY"?|\bengine)\s+status\b`)
 	root := filepath.Join("..", "..")
-	for _, dir := range []string{"tui", "tools", ".github", "skills", "agents", "longterm-mem", "identity", "prespec-malandra"} {
+	for _, dir := range []string{"tui", "tools", ".github", "skills", "agents", "identity", "prespec-malandra"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return nil // a place the repository does not have

@@ -223,6 +223,8 @@ func TestTheDocsOfManifestRoutesNameNoRetiredRouteOrGuard(t *testing.T) {
 	for name, text := range map[string]string{
 		"usage()":           docSection(t, captureUsage(t), "  engine manifest routes", "  engine skills <verb>"),
 		"docs/reference.md": docSection(t, readRepositoryFile(t, "docs/reference.md"), "engine manifest routes --overlay-root", "engine registry refresh --cwd"),
+		// The page of development says the routes too.
+		"docs/development.md": docSection(t, readRepositoryFile(t, "docs/development.md"), "**`route` column", "## Usage"),
 	} {
 		for _, stale := range []string{"mcp", "longterm-mem", "route_resolve"} {
 			if strings.Contains(text, stale) {

@@ -13,8 +13,8 @@ import (
 //
 // Where the document leaves a package open the choice is made here:
 //
-//   - runtime is an adapter: it holds the concrete runtime adapters (Claude,
-//     longterm-mem) and the registration of each, and reaches the
+//   - runtime is an adapter: it holds the concrete runtime adapter (Claude)
+//     and its registration, and reaches the
 //     machine's files. runtime/core is its pure core, a domain package (H26): the
 //     Target vocabulary, the Adapter port, the Registry, the Config the composition
 //     root fills, and the prompt rules.
@@ -42,9 +42,8 @@ import (
 //     ports of the skills domain, no argument vector, no printing, no exit. The command line and
 //     the words a person reads are the CLI adapter in cmd.
 //   - skills/projectidentity is the adapter of the skills domain's ProjectIdentity port (H18): it
-//     asks the shared resolver of the identity module (identity/resolve, C23 M2), whose chain and
-//     disk adapter (identity/gitfs) are shared with longterm-mem; the composition root hands it the
-//     adapter.
+//     asks the shared resolver of the identity module (identity/resolve, C23 M2), whose disk
+//     adapter (identity/gitfs) the composition root hands it.
 //   - skills/memorycardcli adapts the read-only `memorycard list` verb to the CandidateSource port
 //     owned by skills and consumed by skills/app (C23 M10); it sorts rows into the two families
 //     through the domain and never writes memorycard.

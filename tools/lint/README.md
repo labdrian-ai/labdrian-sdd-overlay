@@ -13,7 +13,7 @@ The module has no code of its own: `doc.go` only gives the per-module checks of 
 
 ## How CI uses it
 
-The jobs that run staticcheck (`test-engine`, `test-tui`, `test-longterm-mem`, `test-archguard`, `test-identity`,
+The jobs that run staticcheck (`test-engine`, `test-tui`, `test-archguard`, `test-identity`,
 `test-telemetry`) build the binary from this module and run it in the module they lint:
 
 ```bash
@@ -30,7 +30,7 @@ It is built first and run from the module because `go run -C` would run it insid
 
 The `go` directive is the Go that errcheck v1.30.0 requires (1.26.0), the highest of the three. An older errcheck cannot be pinned: v1.10.0 and v1.20.0, built against an older `golang.org/x/tools`, fail on a Go 1.27 toolchain (`package "errors" without types was imported`); v1.30.0 raises `golang.org/x/tools` to v0.51.0 for staticcheck too, which reports the same lines in every module CI lints (2026-11-01). A job on an older Go (the
 `go 1.21` modules) downloads exactly that toolchain through `GOTOOLCHAIN=auto` to build the binary; a job on a newer
-Go (tui and longterm-mem, 1.26.1) builds with its own. The code under analysis is still loaded by the job's own `go`.
+Go (tui, 1.26.1) builds with its own. The code under analysis is still loaded by the job's own `go`.
 
 ## Bumping
 

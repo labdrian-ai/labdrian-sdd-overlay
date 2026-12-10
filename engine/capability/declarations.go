@@ -116,7 +116,7 @@ var declarations = []Declaration{
 				"settings/settingsfile:TestInstall_AddsTheProjectionFamily",
 			),
 			partial(Skills,
-				"Project tier: skills install and adopt write .claude/skills, replacing only files they own by hash; project-register, revise, and retire manage agent-written skills; locks serialize writers. Global tier: skills add needs an approval record; "+brand.Name+" apply deploys global skills, not the engine, tested only on a fixture overlay and a sandbox home, never the real skills. Unused-skill detection is report-only and covers the project tier only. No test observes a session loading a skill.",
+				"Project tier: skills install and adopt write .claude/skills, replacing only files they own by hash; project-register, revise, and retire manage agent-written skills; locks serialize writers. Global tier: skills add needs an approval record; "+brand.Name+" apply deploys global skills, not the engine, tested only on a fixture overlay and a sandbox home, never the real skills. Nothing detects an unused skill. No test observes a session loading a skill.",
 				"cmd:TestAdoptTakesOwnershipOfAnExistingInstallAndThenInstallLeavesItBe",
 				"cmd:TestProjectRegisterTellsEachPathThenTheDigestAndTheRevision",
 				"installer:TestApply_AgentsLandInNativeAgentDirs",

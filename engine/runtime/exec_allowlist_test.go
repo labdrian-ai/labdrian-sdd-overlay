@@ -20,10 +20,7 @@ import (
 // reached through a CommandRunner port, whose process adapter is engine/execrunner (H24). It is modelled on engine/skills'
 // zero-fetch import allowlist.
 
-const (
-	engineModulePath  = "github.com/labdrian-ai/labdrian-sdd-overlay/engine"
-	longtermMemModule = "github.com/labdrian-ai/labdrian-sdd-overlay/longterm-mem"
-)
+const engineModulePath = "github.com/labdrian-ai/labdrian-sdd-overlay/engine"
 
 // phase7Sources lists, relative to the engine root, the production files of
 // Phase 7 code: a glob per package directory and an explicit filename for each
@@ -53,8 +50,6 @@ func forbiddenPhase7Import(path string) string {
 		return "starts subprocesses; Decision 3 forbids os/exec in Phase 7 code (the one place the module starts the CLI of a runtime is engine/execrunner)"
 	case path == "net" || strings.HasPrefix(path, "net/"):
 		return "network access; Phase 7 code makes no network calls"
-	case path == longtermMemModule || strings.HasPrefix(path, longtermMemModule+"/"):
-		return "depends on the longterm-mem module, which Phase 7 code must not import"
 	case strings.Contains(path, "gentle-ai"):
 		return "depends on Gentle AI, which Phase 7 code must not import"
 	case path == engineModulePath+"/runtime":
@@ -136,9 +131,6 @@ func TestPhase7ForbiddenImports(t *testing.T) {
 		{"net/http", true},
 		{"net/url", true},
 		{"net/http/httptest", true},
-		// The longterm-mem module, by exact path or as a parent of a package.
-		{"github.com/labdrian-ai/labdrian-sdd-overlay/longterm-mem", true},
-		{"github.com/labdrian-ai/labdrian-sdd-overlay/longterm-mem/internal/store", true},
 		// Gentle AI, wherever it is hosted.
 		{"github.com/Gentleman-Programming/gentle-ai", true},
 		{"github.com/Gentleman-Programming/gentle-ai/internal/review", true},
@@ -155,7 +147,6 @@ func TestPhase7ForbiddenImports(t *testing.T) {
 		{"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow", false},
 		{"github.com/labdrian-ai/labdrian-sdd-overlay/engine/capability", false},
 		// ...and near misses that are not what the rules name.
-		{"github.com/labdrian-ai/labdrian-sdd-overlay/longterm-memory-notes", false},
 		{"github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtimeutil", false},
 		{"example.com/internet", false},
 	}
@@ -214,7 +205,7 @@ func TestRuntimeImportsNoExec(t *testing.T) {
 }
 
 // TestPhase7PackagesImportNoExecOrNetwork pins that no Phase 7 production
-// file imports os/exec, any net package, the longterm-mem module, Gentle AI or
+// file imports os/exec, any net package, Gentle AI or
 // engine/runtime. _test.go files are exempt: later acceptance
 // tests build and run the engine binary.
 func TestPhase7PackagesImportNoExecOrNetwork(t *testing.T) {
