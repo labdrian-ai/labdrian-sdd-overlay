@@ -4,6 +4,7 @@ An end-to-end harness for solo software engineering and product development with
 
 ## Open work
 
+- Next: run `audit` (the owner chose it on 2026-12-10, after the close of skills-approval-gate), then offer `audit-learning`.
 - trysm-ask-first: carry the ask-first rule in the plugin. U1 measured that the released plugin does not ask first; U2 is pending. Its spec and report are on the branch `feat/trysm-ask-first`, not on `main`.
 
 ## Closed works
