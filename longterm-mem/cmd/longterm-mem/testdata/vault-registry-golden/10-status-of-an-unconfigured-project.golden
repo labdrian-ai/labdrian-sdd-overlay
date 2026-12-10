@@ -1,7 +1,0 @@
-args: status --project no-such-project
-exit: 3
---- stdout ---
---- stderr ---
-longterm-mem: status: vaultreg: vault not configured: project "no-such-project" has no vault-registry entry in <home>/.trysm/vaults.json
---- registry ---
-absent

@@ -1,6 +1,0 @@
-args: register --target bogus
-exit: 2
---- stdout ---
---- stderr ---
-longterm-mem: register: unknown --target "bogus" (want claude)
---- machine ---

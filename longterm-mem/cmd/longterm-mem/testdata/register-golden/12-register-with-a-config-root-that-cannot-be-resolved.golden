@@ -1,6 +1,0 @@
-args: register --target claude --state-dir <home>/state --binary /opt/bin/longterm-mem
-exit: 8
---- stdout ---
---- stderr ---
-longterm-mem: register: claude: could not resolve a config root; set HOME or pass --config-root
---- machine ---

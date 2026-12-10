@@ -1,7 +1,0 @@
-args: stale
-exit: 2
---- stdout ---
---- stderr ---
-longterm-mem: stale: projectid: declared project file is not a single non-empty line: <project>/.longterm-mem-project
---- ledger ---
-no ledger

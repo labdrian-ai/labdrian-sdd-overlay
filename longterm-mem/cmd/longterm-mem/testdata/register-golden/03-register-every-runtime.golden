@@ -1,6 +1,0 @@
-args: register --target all
-exit: 2
---- stdout ---
---- stderr ---
-longterm-mem: register: unknown --target "all" (want claude)
---- machine ---

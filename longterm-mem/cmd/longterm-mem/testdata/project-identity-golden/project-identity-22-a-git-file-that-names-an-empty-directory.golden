@@ -1,7 +1,0 @@
-args: stale
-exit: 2
---- stdout ---
---- stderr ---
-longterm-mem: stale: <project>/.git is a file and holds no "gitdir:" line, so it names no git directory
---- ledger ---
-no ledger

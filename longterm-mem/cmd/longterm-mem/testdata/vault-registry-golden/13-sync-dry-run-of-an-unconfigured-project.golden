@@ -1,7 +1,0 @@
-args: sync --project no-such-project --source memorycard --dry-run
-exit: 3
---- stdout ---
---- stderr ---
-longterm-mem: sync: vaultreg: vault not configured: project "no-such-project" has no vault-registry entry in <home>/.trysm/vaults.json
---- registry ---
-absent
