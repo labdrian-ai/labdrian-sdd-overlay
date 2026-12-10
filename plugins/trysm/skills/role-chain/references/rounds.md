@@ -1,6 +1,6 @@
 # Review rounds
 
-Read this before you open a fix round, brief its builder or reviewer, or ask the owner for skill approvals.
+Read this before you open a fix round, brief its builder or reviewer, or approve the skills of a batch.
 
 ## What opens a fix round
 
@@ -27,4 +27,4 @@ A fix-round commit, the one with a `Review-Fix:` trailer, skips these; every oth
 
 ## Skill approvals
 
-Ask the owner for the skill approvals of a batch once, just before delivery, never per commit. No role records an approval or a clearance.
+The main session approves the skills a batch changed once, just before delivery, never per commit: after reading every file of the skill it runs `trysm skills approve --id <id> --approver agent:<name>`, and does not ask the owner. No role records an approval or a clearance.
