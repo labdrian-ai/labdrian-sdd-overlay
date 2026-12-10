@@ -71,6 +71,9 @@ func TestRoutingPins_ManifestReadingKeepsItsQuirks(t *testing.T) {
 // A manifest the engine refuses stops a command of the script before it acts on any row: the engine
 // answers for the whole manifest or not at all (the owner's decision of 2026-10-15).
 func TestAManifestTheEngineRefusesStopsACommandBeforeItActs(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in -short mode")
+	}
 	if os.Geteuid() == 0 {
 		t.Skip("root reads a file whatever its mode says")
 	}
@@ -90,7 +93,8 @@ func TestAManifestTheEngineRefusesStopsACommandBeforeItActs(t *testing.T) {
 	t.Cleanup(func() { _ = os.Chmod(manifest, 0o644) })
 	live := filepath.Join(w.home, ".claude")
 	before := w.tree(live)
-	for _, command := range []string{"status", "sync-check", "apply", "restore"} {
+	upstream := w.branchFiles("upstream")
+	for _, command := range []string{"status", "sync-check", "apply", "restore", "capture"} {
 		run := w.run(command, "--target", "claude")
 		if run.Exit == 0 || !strings.Contains(run.Stderr, "error: manifest routes: reading manifest") {
 			t.Errorf("%s: %s, want it to stop at the refusal of the engine", command, pinRunText(run))
@@ -98,6 +102,10 @@ func TestAManifestTheEngineRefusesStopsACommandBeforeItActs(t *testing.T) {
 	}
 	if after := w.tree(live); after != before {
 		t.Errorf("the live files changed:\n%s\nwant\n%s", after, before)
+	}
+	// capture commits what it copied to 'upstream': a refusal leaves that branch as it was.
+	if after := w.branchFiles("upstream"); after != upstream {
+		t.Errorf("the upstream branch changed:\n%s\nwant\n%s", after, upstream)
 	}
 }
 

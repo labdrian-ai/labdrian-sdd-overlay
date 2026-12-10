@@ -553,7 +553,7 @@ func phase8Lifecycle(t *testing.T, binary string) {
 	// parser accepts, with procedural skills and install records in it; retirement is a
 	// separate, explicit verb; its dry run writes nothing; and retiring one skill leaves
 	// the install records alone.
-	phase8AssertTheLockParses(t, "after install, register, and revise", phase8ProjectLock(t, w.project))
+	phase8AssertTheLockParses(t, "after install, register, and revise", phase8ProjectLock(t, w.project), "tidy-worktree")
 	frozen = snapshotContents(t, w.project)
 	w.skillsVerb(w.dir, "project-retire", "--project-root", w.project, "--dry-run", "--reason", "unused for a quarter", "--registry", reg, "tidy-worktree").
 		expect(t, "project-retire --dry-run", 0, "plan: .claude/skills/tidy-worktree/SKILL.md")
@@ -593,18 +593,26 @@ func phase8ProceduralDraft(activation string) string {
 }
 
 // phase8AssertTheLockParses reads a lock file the built binary wrote with the engine's strict
-// parser (no field it does not declare, version 1, unique skill ids) and asks every procedural
-// skill for a target, which is what a retirement removes.
-func phase8AssertTheLockParses(t *testing.T, label string, data []byte) {
+// parser (no field it does not declare, version 1, unique skill ids), asks it for each skill it
+// should hold, so that a lock with no skill does not pass for want of an entry to check, and asks
+// every procedural skill for a target, which is what a retirement removes.
+func phase8AssertTheLockParses(t *testing.T, label string, data []byte, holds ...string) {
 	t.Helper()
 	lock, err := skills.ParseProjectLock(data)
 	if err != nil {
 		t.Errorf("%s: %v", label, err)
 		return
 	}
+	ids := map[string]bool{}
 	for _, entry := range lock.Skills {
+		ids[entry.ID] = true
 		if len(entry.Targets) == 0 {
 			t.Errorf("%s: skill %q has no target", label, entry.ID)
+		}
+	}
+	for _, id := range holds {
+		if !ids[id] {
+			t.Errorf("%s: the lock holds %v, want %q among them", label, ids, id)
 		}
 	}
 }
