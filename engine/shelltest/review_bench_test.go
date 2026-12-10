@@ -395,7 +395,7 @@ func TestReviewBenchRunOurs(t *testing.T) {
 
 	t.Run("ROWS=recall,hunt over the repository's rows file writes the recall row's sentence in its brief", func(t *testing.T) {
 		script, bench, _, env := oursFixture(t)
-		rows, err := filepath.Abs("../../roles/reviewer/rows.json")
+		rows, err := filepath.Abs("../../skills/role-chain/references/reviewer-rows.json")
 		if err != nil {
 			t.Fatal(err)
 		}

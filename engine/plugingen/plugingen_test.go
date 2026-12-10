@@ -62,6 +62,8 @@ func TestThePluginHoldsWhatItShipsAndNothingElse(t *testing.T) {
 		"LICENSE", "NOTICE", "hooks/hooks.json", "bin/" + brand.Name,
 		"output-styles/" + brand.OutputStyleName + ".md",
 		"skills/_shared/minimalism-contract.md", "skills/role-chain/references/rounds.md",
+		// The sentences the role chain copies into a review: the plugin has no roles/ folder to read them from.
+		"skills/role-chain/references/reviewer-rows.json",
 		"agents/builder.md", "agents/reviewer.md", "agents/sweeper.md", "agents/verifier.md",
 	} {
 		if _, ok := files[want]; !ok {

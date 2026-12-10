@@ -26,7 +26,7 @@
 // that holds every member the command knows and leaves empty the ones only the parent of the chain knows
 // (ParentFields).
 //
-// The lens rows the reviewer is sent (own-rdd T5, S8) are written once, as sentences, in roles/reviewer/rows.json,
+// The lens rows the reviewer is sent (own-rdd T5, S8) are written once, as sentences, in skills/role-chain/references/reviewer-rows.json,
 // and the parent of the chain copies the ones a launch needs into the prompt of the reviewer. This package holds the
 // ids of those rows (RowIDs) and the grammar in which a launch declares the ones it was sent (ParseRows). The stored
 // result records them (EncodeResult, DecodeResult), so the number of lenses a review ran is counted from the stored
@@ -135,7 +135,7 @@ var (
 	// ErrInvalidStored is a stored file that is not one EncodeResult writes.
 	ErrInvalidStored = errors.New("review: invalid stored file")
 	// ErrInvalidRows is a declaration of the lens rows a launch was sent that is not a list of the rows of
-	// roles/reviewer/rows.json (ParseRows): an empty one, an id nobody wrote, a row written twice.
+	// skills/role-chain/references/reviewer-rows.json (ParseRows): an empty one, an id nobody wrote, a row written twice.
 	ErrInvalidRows = errors.New("review: invalid rows")
 )
 

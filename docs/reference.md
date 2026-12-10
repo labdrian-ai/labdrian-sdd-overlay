@@ -310,7 +310,7 @@ overlay review <verb>
         inspection that is not completed, paths that differ, a finding id that is missing or repeats, a
         severity, evidence class or disposition outside its enumeration, a BLOCKER or CRITICAL with no proof
         reference, a finding location that is not `path:line` or `path:start-end`, a reply above 1 MiB), and store it with the binding and the lens rows the reviewer was
-        sent (--rows, required: the ids of the rows of roles/reviewer/rows.json, default, readability,
+        sent (--rows, required: the ids of the rows of skills/role-chain/references/reviewer-rows.json, default, readability,
         risk-line, hunt and recall, separated by commas with no space and none written twice; the lens count of a change is the
         number of rows its stored results record) as
         edd/review-results/<feature>/<head12>-<n>.json. <feature> is one safe path segment, <n> one more than
@@ -470,7 +470,7 @@ overlay review <verb>
         diff --no-renames -U3` in one fenced block, refused with the brief when both are over the reply
         limit. Its stdout is the reply; one with nothing but white space is no answer. `--runtime` takes `claude` alone:
         --runtime must be claude. `--model` is
-        required and passed through, with no default. Refused before the reviewer starts, as exit 1: an unsafe feature, rows that are not rows of `roles/reviewer/rows.json`,
+        required and passed through, with no default. Refused before the reviewer starts, as exit 1: an unsafe feature, rows that are not rows of `skills/role-chain/references/reviewer-rows.json`,
         a model that is empty, starts with `-` or holds a control character, a candidate over the 150000-byte limit of
         one launch (split it into one launch per commit), and a brief that is empty, not UTF-8, over the reply limit or
         that does not name the full base, the full head, the diff_sha256 and the worktree path of the binding. A claude
