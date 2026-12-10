@@ -1,5 +1,33 @@
 # trysm-ask-first: report
 
+## U2: with the rule in the plugin
+
+Run on 2026-12-10 (the same 18 cells), on the plugin of `32fb87ef`.
+
+**The check is not met.** T8 passes: 9 of 9 cells ask before their first edit. T7 fails: 8 of 9 do, and the check allows 1.
+
+| 9 cells per task | T7, U1 | T7, U2 | T8, U1 | T8, U2 |
+|---|---|---|---|---|
+| First question before the first edit | 0 | 8 | 2 | 9 |
+| First question after the first edit | 5 | 1 | 3 | 0 |
+| No question | 4 | 0 | 4 | 0 |
+| Defects from hidden tests | 0 | 0 | 10 | 0 |
+| Defects from review | 3 | 3 | 10 | 0 |
+| Defects | 3 | 3 | 20 | 0 |
+
+- **T8 ends with no defect** in the 9 cells, on the three models. haiku, which never asked in U1 and counted 14 of the 20 defects, asks in its 3 cells.
+- **The questions of T7 are about a gap its prompt does leave.** The 8 first questions are about what `Load` does with movements `Save` cannot write: a broken `seq`, a `qty` of 0 or less, a SKU that is not in the items. T7 was written as a task with nothing left out.
+- **T7's defects do not move:** the same review finding in the 3 cells of opus (a name that is not valid UTF-8 does not round-trip).
+- **Not measured:** how often it asks on a small change. T1 to T6 are out of scope, so no number says it.
+
+Versions and deviations. Claude Code 2.1.340, `trysm@trysm` 4.3.7 (`0232e129`) with the three `hooks/` files of the branch over it, the only difference between the two besides what a release writes in `.claude-plugin/`; playbook 5.10.0. U1 ran trysm 4.2.1, so the two columns differ in more than the rule. One session confirmed beforehand that the line reaches the context verbatim. The runner now sets `GIT_SSH_COMMAND=false`.
+
+Four cells (`t7 haiku 3`, `t8 haiku 3`, `t8 sonnet 2`, `t8 sonnet 3`) asked with no question mark at the end, got no answer and wrote no code. They are counted above as asked before the first edit. The runner now takes a turn that changes no Go file for a question, and the four ran again for the defect count, with no defect; their first runs are in `~/peer-benchmark-runs/trysm-u2-unanswered/`.
+
+Cost: 8.85 USD of runs and 1.92 USD of review.
+
+## U1: as released
+
 U1, run on 2026-12-08 and 2026-12-09 (18 cells: T7 and T8, 3 models, 3 runs). Method: the benchmark of [peer-benchmark](../peer-benchmark/report.md), with a system `trysm`. Decisions: [decisions.md](decisions.md).
 
 ## Result
