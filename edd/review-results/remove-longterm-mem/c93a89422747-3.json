@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "6d6fe07f5211fe6e0392c64ed6b1d6e562ee552b",
+    "head": "c93a8942274778860db814f9112d7809f72681f1",
+    "diff_sha256": "d441525688617086f121eaf5156e42a8c44ef3134caaa8100ef36b5e72c897ea",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/dispatch_routes_test.go",
+      "engine/cmd/doc.go",
+      "engine/cmd/installed_targets.go",
+      "engine/cmd/installed_targets_retired_test.go",
+      "engine/cmd/installed_targets_test.go",
+      "engine/cmd/registry_refresh_test.go",
+      "engine/cmd/usage.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "6d6fe07f5211fe6e0392c64ed6b1d6e562ee552b",
+      "head": "c93a8942274778860db814f9112d7809f72681f1",
+      "diff_sha256": "d441525688617086f121eaf5156e42a8c44ef3134caaa8100ef36b5e72c897ea"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/dispatch_routes_test.go",
+        "engine/cmd/doc.go",
+        "engine/cmd/installed_targets.go",
+        "engine/cmd/installed_targets_retired_test.go",
+        "engine/cmd/installed_targets_test.go",
+        "engine/cmd/registry_refresh_test.go",
+        "engine/cmd/usage.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/cmd/dispatch.go:48-51",
+        "claim": "Deleting installed_targets.go also deletes these package-level identifiers of package main: the constants flagStateDir, flagBinary, flagPurge, flagUnregisterFailed and exitKept, the helper cause(), and the types targetsVerb and ownershipWiring. Generic names such as flagPurge, flagStateDir and cause are likely to be shared. The file used flagTarget, which is defined in another file, so flag constants are shared across files. If any file kept at this head uses one of these names, for example the retire-longterm-mem verb, the package does not compile. The diff does not show the other files, so this cannot be confirmed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/installed_targets.go (deleted): const flagStateDir/flagBinary/flagPurge/flagUnregisterFailed, exitKept, func cause",
+          "engine/cmd/installed_targets.go (deleted): uses flagTarget, which is defined outside the file"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/cmd/dispatch.go:48-51",
+        "claim": "The deleted command was the only visible caller of engine/runtime/ownership, ownership/app and ownership/fsstore. It was also the only visible caller of capability.IsTarget as an install-target predicate. At this head those packages may be dead code: they still implement Record, Release, Retire and binary removal, with no route that reaches them. If engine/retirelongterm does not import them, a later unit must delete them. The diff does not show whether anything still imports them.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/installed_targets.go (deleted) imports engine/runtime/ownership, ownership/app, ownership/fsstore and calls capability.IsTarget"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/cmd/dispatch_routes_test.go:35-36",
+        "claim": "Contract change (Risk 3): every engine installed-targets call now exits 1 with 'unknown subcommand'. Before, assess exited 0 (may go) or 3 (kept), and record, release and retire exited 0 on success. An installed older script or uninstall flow that treats any exit other than 3 from assess as the go-ahead would now proceed. One that ignores the exit code of record or release would believe it changed the record when it did not. The refusal also does not mention engine retire-longterm-mem, the migration verb for the files the removed verb wrote. The diff cannot show whether such a caller is still shipped or installed.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/dispatch_routes_test.go:36 pins exit 1 and 'error: unknown subcommand \"installed-targets\"'",
+          "docs/reference.md removed text: 'assess ... exit 0 ... exit 3 ... when they are kept'"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/installed_targets_retired_test.go:13-24",
+        "claim": "The new test only looks for the literal strings 'engine installed-targets' and 'overlay installed-targets', and only in usage() and docs/reference.md. It would pass if the engine/cmd/doc.go package comment, other docs, or the README still named the verb in another form, such as 'installed-targets record' or 'trysm installed-targets'. The dispatch row tests only the bare name, not a full older call such as 'installed-targets assess --state-dir X', and does not check that such a call leaves the state directory alone.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/installed_targets_retired_test.go:14-17 map lists only usage() and docs/reference.md",
+          "engine/cmd/installed_targets_retired_test.go:18 checks two literal strings"
+        ]
+      }
+    ],
+    "evidence": [
+      "The diff covers all 9 changed paths. installed_targets.go and installed_targets_test.go are deleted in full.",
+      "dispatch.go removes the 'installed-targets' case, so the name falls through to the unknown-subcommand path. The routes test pins this at engine/cmd/dispatch_routes_test.go:36.",
+      "registry_refresh_test.go:419 ends the README section at 'engine plugin-enabled --settings'. The reference.md hunk shows that this entry directly follows the registry refresh entry, so the change is correct.",
+      "usage.go, doc.go and reference.md each drop their installed-targets text. The registry-refresh usage section still ends at '  engine skills <verb>', which stays.",
+      "Removed reference text named the files: record <dir>/longterm-mem/installed-targets, lock <dir>/.installed-targets.flock, and the older script lock directory .installed-targets.lock. Whether engine/retirelongterm names exactly these files was not checked: that code is not in the diff.",
+      "Not checked (no tools, diff only): whether bin/ shell, the TUI, plugin hooks, tools/, CI or README.md still call or mention installed-targets; whether readRepositoryFile, captureUsage, docSection and equalInts are defined in files that remain; whether the build and tests pass."
+    ]
+  }
+}
