@@ -20,7 +20,7 @@ import (
 
 // routedRow holds what the routing says of one manifest row.
 type routedRow struct {
-	Route   string            // "skill", "agent", "mcp" or "non-deployable"
+	Route   string            // "skill", "agent" or "non-deployable"
 	RepoSrc string            // absolute repo source path
 	Targets map[string]string // target_name -> absolute dest path
 }
@@ -92,18 +92,6 @@ const fixtureManifest = `go-testing/SKILL.md   managed
 gadu-operator/SKILL.md   custom
 GADU.md   custom   agent
 `
-
-// mcpFixtureManifest extends fixtureManifest with the longterm-mem mcp
-// sentinel row (D13).
-const mcpFixtureManifest = fixtureManifest + "longterm-mem/go.mod   custom   mcp\n"
-
-// unroutedLongtermMemFixture has a longterm-mem/** row with a missing third
-// column (route-domain guard, R-012 in overlay-agent-route).
-const unroutedLongtermMemFixture = fixtureManifest + "longterm-mem/internal/foo.go   custom\n"
-
-// unrecognizedRouteLongtermMemFixture has a longterm-mem/** row whose third
-// column is not in the recognized route domain.
-const unrecognizedRouteLongtermMemFixture = fixtureManifest + "longterm-mem/internal/bar.go   custom   bogus\n"
 
 // ---------------------------------------------------------------------------
 // Unit tests — fast, always run
@@ -264,73 +252,6 @@ skills.registry.yaml   custom
 					tc.manifestPath, len(got.Targets), tc.wantTargets, got.Targets)
 			}
 		})
-	}
-}
-
-// TestManifestRoutes_McpRow verifies that a longterm-mem/** row routed "mcp"
-// resolves to route=mcp, the repo source path as written (no skills/ or
-// agents/ prefix rewriting), and zero copy targets — the longterm-mem
-// install path (build, copy, register) is dispatched separately, not via the
-// deploy loop. (overlay-agent-route R-006, traces longterm-mem R-013.)
-func TestManifestRoutes_McpRow(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	got, err := callManifestRoutes(t, engine, overlayDir, home, mcpFixtureManifest, "longterm-mem/go.mod")
-	if err != nil {
-		t.Fatalf("manifest routes: %v", err)
-	}
-
-	if got.Route != "mcp" {
-		t.Errorf("Route: got %q, want %q", got.Route, "mcp")
-	}
-	if !strings.HasSuffix(got.RepoSrc, "longterm-mem/go.mod") {
-		t.Errorf("RepoSrc %q: want suffix longterm-mem/go.mod", got.RepoSrc)
-	}
-	if len(got.Targets) != 0 {
-		t.Errorf("expected 0 copy targets for mcp route, got %d: %v", len(got.Targets), got.Targets)
-	}
-}
-
-// TestManifestRoutes_UnroutedLongtermMemRowRejected pins that a longterm-mem/**
-// row with a missing third column is rejected loudly (exit 1, explicit
-// stderr naming the row) instead of silently falling through to route=skill.
-// (overlay-agent-route R-012, traces longterm-mem R-035.)
-func TestManifestRoutes_UnroutedLongtermMemRowRejected(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	_, err := callManifestRoutes(t, engine, overlayDir, home, unroutedLongtermMemFixture, "longterm-mem/internal/foo.go")
-	if err == nil {
-		t.Fatal("expected manifest routes to reject a longterm-mem row with a missing route column, got nil error")
-	}
-	if !strings.Contains(err.Error(), "exit 1") {
-		t.Errorf("expected exit 1, got: %v", err)
-	}
-	if !strings.Contains(err.Error(), "longterm-mem/internal/foo.go") {
-		t.Errorf("expected error to name the rejected row, got: %v", err)
-	}
-}
-
-// TestManifestRoutes_UnrecognizedRouteLongtermMemRowRejected pins the same
-// guard for a longterm-mem/** row whose third column holds a value outside
-// {skill, agent, mcp}.
-func TestManifestRoutes_UnrecognizedRouteLongtermMemRowRejected(t *testing.T) {
-	engine := enginetest.Binary(t)
-	overlayDir := t.TempDir()
-	home := t.TempDir()
-
-	_, err := callManifestRoutes(t, engine, overlayDir, home, unrecognizedRouteLongtermMemFixture, "longterm-mem/internal/bar.go")
-	if err == nil {
-		t.Fatal("expected manifest routes to reject a longterm-mem row with an unrecognized route, got nil error")
-	}
-	if !strings.Contains(err.Error(), "exit 1") {
-		t.Errorf("expected exit 1, got: %v", err)
-	}
-	if !strings.Contains(err.Error(), "longterm-mem/internal/bar.go") {
-		t.Errorf("expected error to name the rejected row, got: %v", err)
 	}
 }
 

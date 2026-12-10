@@ -731,21 +731,19 @@ engine manifest routes --overlay-root <dir> --target <name> --skills-root <dir> 
     Engine verb (Phase 9, B1): there is no `overlay manifest` wrapper, so run it on the installed engine binary,
     ~/.claude/bin/trysm. It decides where each row of overlay.manifest goes, and is what `apply`, `status`,
     `sync-check`, `capture`, `restore` and `bootstrap` ask. Read-only: it prints one line per
-    row, in the order of the manifest, in five columns separated by a tab: the row's path; its route (`skill`, `claude-skill` (Claude Code only), `agent`, `output-style`, `mcp`,
+    row, in the order of the manifest, in five columns separated by a tab: the row's path; its route (`skill`, `claude-skill` (Claude Code only), `agent`, `output-style`,
     `non-deployable`, or the third column when it is none of these, which takes the skill route under its own name);
     where its file is in the overlay repository (`skills/<path>` for a skill, `agents/<path>`, the path itself for the
     others); the absolute path the overlay copies it from (empty for a row that is never deployed); and the absolute
-    path it is copied to for --target (empty when the row goes nowhere for it: an mcp row, a row that is
+    path it is copied to for --target (empty when the row goes nowhere for it, such as a row that is
     never deployed). A column with nothing to
     say is empty, and an empty column is never followed by one that is not. --managed keeps the rows whose second column
     is `managed`. The script owns the directories of its targets and hands them over: --skills-root is where --target
     keeps its skills, --agents-root where it keeps its native agents (needed when the manifest routes an agent or an output style to claude; an output style
     goes to the output-styles directory beside it); --manifest defaults to <overlay-root>/overlay.manifest. A manifest is read as the script
     always read it: a line is blank or a comment when only white space comes before its end or a `#`, and columns are
-    separated by spaces and tabs alone. A path named twice takes the route of the first row that names it. A row under
-    longterm-mem/ with no route, or one outside skill, agent and mcp, is refused ("route_resolve:
-    longterm-mem row '<path>' declares ..." on stderr), so are an unknown --target and a manifest that is there and
-    cannot be read; a manifest that is not there has no row, and a warning on stderr says so (as the script always
+    separated by spaces and tabs alone. A path named twice takes the route of the first row that names it. An unknown
+    --target and a manifest that is there and cannot be read are refused; a manifest that is not there has no row, and a warning on stderr says so (as the script always
     read it). Exit 0 on success; 1 on a usage error (including an unknown flag) or a refusal, with nothing on stdout,
     so a caller never acts on part of a manifest.
 

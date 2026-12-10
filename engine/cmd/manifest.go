@@ -7,7 +7,6 @@ package main
 // command line and the words.
 
 import (
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -117,7 +116,7 @@ func runManifestCore(ports app.RoutesPorts, args []string, stdout, stderr io.Wri
 		ManagedOnly:  parsed.managedOnly,
 	})
 	if err != nil {
-		refuseManifestRoutes(err, stderr)
+		fmt.Fprintf(stderr, "error: manifest routes: %v\n", err)
 		exit(1)
 		return
 	}
@@ -163,16 +162,4 @@ func placedRoutes(routes []skills.ResolvedRoute, args manifestRoutesArgs, stderr
 		}
 	}
 	return out
-}
-
-// refuseManifestRoutes says why the routes could not be told. A row that cannot be placed is said
-// in the words the overlay script has always used for it, without the prefix of an error, which
-// people and the pins of the script read.
-func refuseManifestRoutes(err error, stderr io.Writer) {
-	var unrouted *skills.UnroutedRowError
-	if errors.As(err, &unrouted) {
-		fmt.Fprintln(stderr, err)
-		return
-	}
-	fmt.Fprintf(stderr, "error: manifest routes: %v\n", err)
 }

@@ -32,9 +32,10 @@ type RoutesResult struct {
 }
 
 // ManifestRoutes reads the manifest and says what the overlay does with each row for the target.
-// An error is a manifest that exists and could not be read (a *ManifestReadError) or a row that could
-// not be placed (a *skills.UnroutedRowError, a *skills.MissingRootError or a *skills.UnknownTargetError);
-// there is no partial answer, so that a caller never acts on part of a manifest.
+// An error is a manifest that exists and could not be read (a *ManifestReadError), a target the engine
+// does not know (a *skills.UnknownTargetError) or a row that could not be placed (a *skills.MissingRootError
+// or a *skills.OutputStylesRootError); there is no partial answer, so that a caller never acts on part
+// of a manifest.
 func ManifestRoutes(p RoutesPorts, in RoutesInput) (RoutesResult, error) {
 	data, err := p.Manifest(in.ManifestPath)
 	missing := errors.Is(err, fs.ErrNotExist)

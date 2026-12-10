@@ -95,11 +95,13 @@ func TestManifestRoutesSaysWhyAManifestThatIsThereCouldNotBeRead(t *testing.T) {
 
 func TestManifestRoutesAnswersNothingForAManifestWithARowItCannotPlace(t *testing.T) {
 	ports := RoutesPorts{Manifest: manifestFiles(map[string]string{
-		"/o/overlay.manifest": "a/SKILL.md managed\nlongterm-mem/x.go custom\n",
+		"/o/overlay.manifest": "a/SKILL.md managed\nGADU.md custom agent\n",
 	})}
-	got, err := ManifestRoutes(ports, routesInput(false))
-	var unrouted *skills.UnroutedRowError
-	if !errors.As(err, &unrouted) || got.Routes != nil {
+	in := routesInput(false)
+	in.Destinations.AgentsRoot = ""
+	got, err := ManifestRoutes(ports, in)
+	var missing *skills.MissingRootError
+	if !errors.As(err, &missing) || got.Routes != nil {
 		t.Errorf("ManifestRoutes = %+v, %v, want the refusal of the row and no route at all", got, err)
 	}
 }

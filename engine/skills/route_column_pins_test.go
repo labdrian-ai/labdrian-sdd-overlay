@@ -19,7 +19,6 @@ var knownManifestRoutes = map[string]bool{
 	RouteClaudeSkill: true,
 	RouteAgent:       true,
 	RouteOutputStyle: true,
-	RouteMCP:         true,
 }
 
 // unknownRouteRows is the rows whose third column is no known route, compared exactly.
@@ -57,11 +56,13 @@ func TestUnknownRouteRows_CatchesAMisspeltRoute(t *testing.T) {
 	rows := []ManifestRow{
 		{Path: "_shared/x/run.sh", Tag: "custom", Route: "claude-skills"},
 		{Path: "_shared/x/b.sh", Tag: "custom", Route: "Claude-Skill"},
+		// The route of the longterm-mem install, which is gone (remove-longterm-mem-1).
+		{Path: "x/go.mod", Tag: "custom", Route: "mcp"},
 		{Path: "plain/SKILL.md", Tag: "custom", Route: ""},
 		{Path: "_shared/x/c.sh", Tag: "custom", Route: "claude-skill"},
 		{Path: "builder.md", Tag: "custom", Route: "agent"},
 	}
-	if got, want := unknownRouteRows(rows), rows[:2]; !reflect.DeepEqual(got, want) {
+	if got, want := unknownRouteRows(rows), rows[:3]; !reflect.DeepEqual(got, want) {
 		t.Errorf("unknownRouteRows = %+v, want %+v", got, want)
 	}
 }
@@ -110,7 +111,7 @@ func TestRouteTexts_NameEveryReasonADestIsEmpty(t *testing.T) {
 		}
 	}
 
-	wants := []string{"mcp", "never deployed"}
+	wants := []string{"never deployed"}
 	for route := range skillRouteTargets {
 		wants = append(wants, route)
 	}

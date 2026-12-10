@@ -23,33 +23,17 @@ func destinations(target string) RouteDestinations {
 
 const testOverlay = "/o"
 
-// --- the route domain the routing relies on ----------------------------------------------------
+// --- the routes that leave skills/ -------------------------------------------------------------
 
-// The routing refuses a longterm-mem/** row whose route is outside validLongtermMemRoutes, a
-// variable of ondisk.go, so what the refusal tests below show depends on what it holds. It is
-// exactly the three routes of the manifest and the words the refusal gives them, and the routes the
-// on-disk check sends outside skills/ (nonSkillRoutes) are these but the skill route itself.
-func TestValidLongtermMemRoutesAreExactlyTheThreeRoutes(t *testing.T) {
-	want := map[string]bool{"skill": true, "agent": true, "mcp": true}
-	if !reflect.DeepEqual(validLongtermMemRoutes, want) {
-		t.Errorf("validLongtermMemRoutes = %v, want exactly %v", validLongtermMemRoutes, want)
+// The routes the on-disk check sends outside skills/ (nonSkillRoutes, in ondisk.go) are the ones the
+// routing places in a directory of their own.
+func TestNonSkillRoutesAreTheRoutesThatLeaveSkills(t *testing.T) {
+	want := map[string]bool{}
+	for route := range agentRouteTargets {
+		want[route] = true
 	}
-	for _, spelled := range []string{"skill", "agent", "mcp"} {
-		if !validLongtermMemRoutes[spelled] {
-			t.Errorf("%q is not a valid route, but the refusal says it is: %s", spelled, (&UnroutedRowError{Path: "longterm-mem/x"}).Error())
-		}
-	}
-	// output-style (T27) leaves skills/ and is not a route of longterm-mem/ rows: the one route outside the domain.
-	for route := range nonSkillRoutes {
-		if route == RouteOutputStyle {
-			continue
-		}
-		if !validLongtermMemRoutes[route] || route == RouteSkill {
-			t.Errorf("nonSkillRoutes holds %q, which is not one of the routes that leave skills/", route)
-		}
-	}
-	if len(nonSkillRoutes)-1 != len(validLongtermMemRoutes)-1 || !nonSkillRoutes[RouteOutputStyle] {
-		t.Errorf("nonSkillRoutes = %v, want the valid routes but the skill route", nonSkillRoutes)
+	if len(want) == 0 || !reflect.DeepEqual(nonSkillRoutes, want) {
+		t.Errorf("nonSkillRoutes = %v, want the routes with a directory of their own %v", nonSkillRoutes, want)
 	}
 }
 
@@ -104,8 +88,6 @@ func TestResolveRoutesPlacesEachKindOfRow(t *testing.T) {
 			ResolvedRoute{"_shared/x/run.sh", "claude-skill", "skills/_shared/x/run.sh", "/o/skills/_shared/x/run.sh", "/h/.claude/skills/_shared/x/run.sh"}},
 		{"an agent goes to the agents of Claude", ManifestRow{"GADU.md", "custom", "agent"}, "claude",
 			ResolvedRoute{"GADU.md", "agent", "agents/GADU.md", "/o/agents/GADU.md", "/h/.claude/agents/GADU.md"}},
-		{"an mcp row has a source and no destination", ManifestRow{"longterm-mem/go.mod", "custom", "mcp"}, "claude",
-			ResolvedRoute{"longterm-mem/go.mod", "mcp", "longterm-mem/go.mod", "/o/longterm-mem/go.mod", ""}},
 		{"a third column nobody knows is the skill route under its own name", ManifestRow{"weird/SKILL.md", "managed", "unknown-route"}, "claude",
 			ResolvedRoute{"weird/SKILL.md", "unknown-route", "weird/SKILL.md", "/o/skills/weird/SKILL.md", "/h/.claude/skills/weird/SKILL.md"}},
 		{"a third column nobody knows keeps a carriage return", ManifestRow{"x/y.md", "managed", "agent\r"}, "claude",
@@ -130,9 +112,9 @@ func TestResolveRoutesNeverDeploysWhatNoDirectoryOfTheOverlayHolds(t *testing.T)
 	}{
 		{"a file of the engine", ManifestRow{"engine/go.mod", "managed", ""}},
 		{"a file of the engine with a route of its own", ManifestRow{"engine/go.mod", "managed", "skill"}},
-		{"a file of the engine that says mcp", ManifestRow{"engine/go.mod", "managed", "mcp"}},
+		{"a file of the engine with a route nobody knows", ManifestRow{"engine/go.mod", "managed", "unknown-route"}},
 		{"a file at the root", ManifestRow{"skills.registry.yaml", "custom", ""}},
-		{"a file at the root that says mcp", ManifestRow{"README.md", "custom", "mcp"}},
+		{"a file at the root with a route nobody knows", ManifestRow{"README.md", "custom", "unknown-route"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, target := range []string{"claude"} {
@@ -226,46 +208,14 @@ func pathsOf(routes []ResolvedRoute) []string {
 
 // --- what is refused ---------------------------------------------------------------------------
 
-func TestResolveRoutesRefusesALongtermMemRowWithoutAKnownRoute(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		row  ManifestRow
-		want string
-	}{
-		{"no route", ManifestRow{"longterm-mem/internal/foo.go", "custom", ""},
-			"route_resolve: longterm-mem row 'longterm-mem/internal/foo.go' declares no route (missing third column); must be one of: skill, agent, mcp"},
-		{"no tag and no route", ManifestRow{Path: "longterm-mem/only-one-field"},
-			"route_resolve: longterm-mem row 'longterm-mem/only-one-field' declares no route (missing third column); must be one of: skill, agent, mcp"},
-		{"a route nobody knows", ManifestRow{"longterm-mem/internal/bar.go", "custom", "bogus"},
-			"route_resolve: longterm-mem row 'longterm-mem/internal/bar.go' declares an unrecognized route 'bogus'; must be one of: skill, agent, mcp"},
-		{"claude-skill is not a route of longterm-mem", ManifestRow{"longterm-mem/x.md", "custom", "claude-skill"},
-			"route_resolve: longterm-mem row 'longterm-mem/x.md' declares an unrecognized route 'claude-skill'; must be one of: skill, agent, mcp"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			_, err := ResolveRoutes([]ManifestRow{tc.row}, false, testOverlay, destinations("claude"))
-			var unrouted *UnroutedRowError
-			if !errors.As(err, &unrouted) || err.Error() != tc.want {
-				t.Errorf("ResolveRoutes error = %v, want an UnroutedRowError saying %q", err, tc.want)
-			}
-		})
-	}
-}
-
-func TestResolveRoutesAcceptsEachRouteOfTheThreeUnderLongtermMem(t *testing.T) {
-	for _, route := range []string{"skill", "agent", "mcp"} {
-		_, err := ResolveRoutes([]ManifestRow{{"longterm-mem/x/y.go", "custom", route}}, false, testOverlay, destinations("claude"))
-		if err != nil {
-			t.Errorf("route %q under longterm-mem/: %v, want it accepted", route, err)
-		}
-	}
-}
-
 func TestResolveRoutesRefusesOnlyTheRowsItWasAskedFor(t *testing.T) {
-	rows := []ManifestRow{{"a/SKILL.md", "managed", ""}, {"longterm-mem/internal/foo.go", "custom", ""}}
-	if got, err := ResolveRoutes(rows, true, testOverlay, destinations("claude")); err != nil || len(got) != 1 {
+	// The custom row is an agent, and no agents directory is named: it cannot be placed.
+	rows := []ManifestRow{{"a/SKILL.md", "managed", ""}, {"GADU.md", "custom", "agent"}}
+	noAgents := RouteDestinations{Target: "claude", SkillsRoot: "/s"}
+	if got, err := ResolveRoutes(rows, true, testOverlay, noAgents); err != nil || len(got) != 1 {
 		t.Errorf("managed rows: %+v, %v, want the managed row and no refusal for the custom one", got, err)
 	}
-	if got, err := ResolveRoutes(rows, false, testOverlay, destinations("claude")); err == nil || got != nil {
+	if got, err := ResolveRoutes(rows, false, testOverlay, noAgents); err == nil || got != nil {
 		t.Errorf("all rows: %+v, %v, want the refusal and no row: a manifest with a row that cannot be placed is not half acted on", got, err)
 	}
 }

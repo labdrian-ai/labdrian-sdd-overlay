@@ -9,8 +9,7 @@
 # variables and does nothing else.
 
 # The decision is the engine's (`manifest routes`), not this script's: how a
-# manifest is read, which route a row takes, which rows are never deployed,
-# and the longterm-mem/** route-domain guard (R-012 in overlay-agent-route)
+# manifest is read, which route a row takes and which rows are never deployed
 # live in engine/skills, in one place. This script owns what the engine
 # cannot know -- the directories its targets keep their skills and native
 # agents in (TARGET_PATHS, AGENT_TARGET_PATHS) -- and hands them over.
@@ -31,7 +30,7 @@
 #   <path> <route> <repo_rel> <repo_source> <dest>
 #
 #   path         the first column of the row
-#   route        skill, claude-skill (Claude Code only), agent, output-style, mcp or
+#   route        skill, claude-skill (Claude Code only), agent, output-style or
 #                non-deployable;
 #                a third column nobody knows keeps its own name and is the skill
 #                route
@@ -41,15 +40,14 @@
 #   dest         the absolute path it is copied to for <target>; empty when it
 #                goes nowhere for that target (an agent or output style for
 #                another runtime, a claude-skill
-#                row for any target but claude, an mcp row, a row that is
-#                never deployed)
+#                row for any target but claude, a row that is never deployed)
 #
 # An empty column is never followed by one that is not, so `IFS=$'\t' read -r`
 # (which drops empty trailing fields) reads every line whole. Callers skip a
 # row with an empty dest, as they always did.
 #
-# Any refusal ends the run: a longterm-mem/** row with no route or an unknown
-# one, a manifest that cannot be read, an engine that is not there. The engine
+# Any refusal ends the run: a manifest that cannot be read, a row that cannot
+# be placed, an engine that is not there. The engine
 # says why on stderr and answers nothing, so the run stops before it acts on
 # part of a manifest. (The `|| exit $?` is for the callers that run inside
 # $(...), where errexit is off and a plain failure would go unnoticed.)

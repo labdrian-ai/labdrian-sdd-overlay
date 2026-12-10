@@ -40,20 +40,6 @@ func TestResolveRoutesAsksForTheClaudeDirectoryOfAnOutputStyle(t *testing.T) {
 	}
 }
 
-// The route is not a route of longterm-mem/: the domain that guard refuses outside of is unchanged,
-// and so are its words.
-func TestResolveRoutesStillRefusesAnOutputStyleRouteUnderLongtermMem(t *testing.T) {
-	_, err := ResolveRoutes([]ManifestRow{{"longterm-mem/x.md", "custom", "output-style"}}, false, testOverlay, destinations("claude"))
-	var unrouted *UnroutedRowError
-	if !errors.As(err, &unrouted) {
-		t.Fatalf("ResolveRoutes error = %v, want an UnroutedRowError", err)
-	}
-	const want = "route_resolve: longterm-mem row 'longterm-mem/x.md' declares an unrecognized route 'output-style'; must be one of: skill, agent, mcp"
-	if err.Error() != want {
-		t.Errorf("error = %q, want %q", err.Error(), want)
-	}
-}
-
 // A bare file that names no route is never deployed, whatever it is called: the new route does not
 // make a bare name a style.
 func TestResolveRoutesStillNeverDeploysABareFileWithoutARoute(t *testing.T) {

@@ -1,9 +1,8 @@
 package installer_test
 
-// The routing pins of manifests that are not ordinary: one written the way a hand edit leaves it,
-// one that holds a longterm-mem row the script refuses, and one with the mcp rows the longterm-mem
-// install is dispatched from. What the script reads from them, and what it does when it cannot
-// read a row, are as much what a pin holds as the ordinary manifest (routing_pins_test.go has the
+// The routing pins of manifests that are not ordinary: one written the way a hand edit leaves it
+// and one that is not there. What the script reads from them, and what it does when the engine
+// refuses a manifest, are held here as the ordinary manifest is (routing_pins_test.go has the
 // world).
 
 import (
@@ -69,100 +68,37 @@ func TestRoutingPins_ManifestReadingKeepsItsQuirks(t *testing.T) {
 	pin(t, "quirks/capture-upstream", w.branchFiles("upstream"))
 }
 
-// Two manifests with a longterm-mem row the script cannot place (no route, an unknown one). The
-// managed row is asked for by every command; the custom row only by the commands that read every
-// row (status, sync-check, apply), because capture, restore, the backup and the digest read the
-// managed rows alone and the engine places, and refuses, only the rows it is asked for.
-const pinUnroutedCustomManifest = `skill-a/SKILL.md   managed
-GADU.md   managed   agent
-longterm-mem/internal/foo.go   custom
-skill-b/SKILL.md   custom
-`
-
-const pinUnroutedManagedManifest = `skill-a/SKILL.md   managed
-longterm-mem/internal/foo.go   managed   bogus
-skill-b/SKILL.md   custom
-`
-
-var pinUnroutedFiles = map[string]string{
-	"skills/skill-a/SKILL.md": "# skill-a\n",
-	"skills/skill-b/SKILL.md": "# skill-b\n",
-	"agents/GADU.md":          "# GADU claude\n",
-}
-
-// The record of the commands that stop at the row (refused-*) is the one part of the pins that
-// changed when the routing moved into the engine. The script used to learn the route of a row as
-// it reached it, so a command had acted on every row before the refused one when it stopped:
-// apply had copied them, status and sync-check had said them, restore had put them back. The
-// engine answers for the whole manifest or not at all, so now the command stops before it acts on
-// any row (the owner's decision of 2026-10-15). Everything else in the record is as it was.
-//
-// Capture of the custom manifest still succeeds, as it did, and that is no asymmetry of this
-// change: capture reads the managed rows alone, and the row that cannot be placed is a custom
-// one, so capture never asks for it (before and after, exit 0 and the files of the managed rows
-// copied). What differs from the old record in its output is a consequence of the apply before
-// it: apply no longer deploys GADU.md before it refuses, so the live GADU.md that capture looks
-// for is not there and capture says so. The managed manifest shows capture refusing, as status
-// and apply do. Whether the commands that read the managed rows should also refuse a manifest
-// whose custom row cannot be placed is a rule the script never had, and is listed in the ledger
-// as a decision for the owner.
-func TestRoutingPins_AnUnroutedLongtermMemRowIsRefusedWhereItIsReached(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping integration test in -short mode")
+// A manifest the engine refuses stops a command of the script before it acts on any row: the engine
+// answers for the whole manifest or not at all (the owner's decision of 2026-10-15).
+func TestAManifestTheEngineRefusesStopsACommandBeforeItActs(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root reads a file whatever its mode says")
 	}
-	for _, tc := range []struct{ name, manifest string }{
-		{"custom", pinUnroutedCustomManifest},
-		{"managed", pinUnroutedManagedManifest},
-	} {
-		name := tc.name
-		w := newPinWorld(t, tc.manifest, pinUnroutedFiles)
-		pin(t, "refused-"+name+"/status", pinRunText(w.run("status", "--target", "claude")))
-		if err := os.MkdirAll(filepath.Join(w.home, ".claude", "skills"), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		pin(t, "refused-"+name+"/sync-check", pinRunText(w.run("sync-check", "--target", "claude")))
-		pin(t, "refused-"+name+"/apply", pinRunText(w.run("apply", "--target", "claude")))
-		pin(t, "refused-"+name+"/files", w.tree(w.home))
-		overlaytest.WriteFile(w.t, w.home, ".claude/skills/skill-a/SKILL.md", "# skill-a live\n")
-		pin(t, "refused-"+name+"/capture", pinRunText(w.run("capture", "--target", "claude")))
-		pin(t, "refused-"+name+"/capture-upstream", w.branchFiles("upstream"))
-	}
-}
-
-func TestRoutingPins_RestoreStopsAtAnUnroutedLongtermMemRow(t *testing.T) {
 	w := deployed(t)
+	// A second apply that overwrites a file leaves a backup for restore to read.
 	w.commitOnMain("main: change a source", map[string]string{"skills/skill-a/SKILL.md": "# skill-a v2\n"})
 	if run := w.run("apply", "--target", "claude"); run.Exit != 0 {
 		t.Fatalf("apply: %s", pinRunText(run))
 	}
-	overlaytest.WriteFile(w.t, w.overlay, "overlay.manifest", pinManifest+"longterm-mem/internal/foo.go   managed\n")
 	overlaytest.WriteFile(w.t, w.home, ".claude/skills/skill-a/SKILL.md", "# skill-a edited\n")
-	pin(t, "refused-restore/run", pinRunText(w.run("restore", "--target", "claude")))
-	pin(t, "refused-restore/files", w.tree(filepath.Join(w.home, ".claude")))
-}
-
-// pinMcpManifest has the sentinel rows of the longterm-mem install: routed mcp, copied nowhere.
-const pinMcpManifest = `skill-a/SKILL.md   managed
-longterm-mem/go.mod   managed   mcp
-longterm-mem/internal/x.go   custom   mcp
-`
-
-func TestRoutingPins_AnMcpRowIsReadByEveryCommandAndCopiedNowhere(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping integration test in -short mode")
-	}
-	w := newPinWorld(t, pinMcpManifest, map[string]string{
-		"skills/skill-a/SKILL.md": "# skill-a\n",
-		"longterm-mem/go.mod":     "module longterm-mem\n",
-	})
-	pin(t, "mcp/status", pinRunText(w.run("status", "--target", "claude")))
-	if err := os.MkdirAll(filepath.Join(w.home, ".claude", "skills"), 0o755); err != nil {
+	manifest := filepath.Join(w.overlay, "overlay.manifest")
+	// git cannot read the file either, and apply refuses a tree it takes for changed.
+	w.git("update-index", "--assume-unchanged", "overlay.manifest")
+	if err := os.Chmod(manifest, 0o000); err != nil {
 		t.Fatal(err)
 	}
-	pin(t, "mcp/sync-check", pinRunText(w.run("sync-check", "--target", "claude")))
-	overlaytest.WriteFile(w.t, w.home, ".claude/skills/skill-a/SKILL.md", "# skill-a live\n")
-	pin(t, "mcp/capture", pinRunText(w.run("capture", "--target", "claude")))
-	pin(t, "mcp/capture-upstream", w.branchFiles("upstream"))
+	t.Cleanup(func() { _ = os.Chmod(manifest, 0o644) })
+	live := filepath.Join(w.home, ".claude")
+	before := w.tree(live)
+	for _, command := range []string{"status", "sync-check", "apply", "restore"} {
+		run := w.run(command, "--target", "claude")
+		if run.Exit == 0 || !strings.Contains(run.Stderr, "error: manifest routes: reading manifest") {
+			t.Errorf("%s: %s, want it to stop at the refusal of the engine", command, pinRunText(run))
+		}
+	}
+	if after := w.tree(live); after != before {
+		t.Errorf("the live files changed:\n%s\nwant\n%s", after, before)
+	}
 }
 
 // pinStdoutText is a run as a pin records it when its words on stderr are the words of whatever
