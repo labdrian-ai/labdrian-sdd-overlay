@@ -1,5 +1,7 @@
 # skills-approval-gate
 
+Learned: 2026-12-10
+
 ## What and why
 
 Today the approve guard denies every `skills approve` an agent runs, so each change to a skill stops until the owner runs the command by hand. The owner wants the agent to approve (playbook-v5-convergence-13): "quiero que lo puedas aprobar vos".

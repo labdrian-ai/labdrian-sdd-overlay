@@ -1,5 +1,7 @@
 # edd-rename
 
+Learned: 2026-12-10
+
 ## What and why
 
 The flow of this repository is now called Evidence-Driven Development (EDD), so the folder convention `odd/` becomes `edd/` (edd-rename-1). What the engine stores and reads moves with it: stored reviews from `odd/review-results/` to `edd/review-results/`, stored review receipts from `odd/review-receipts/` to `edd/review-receipts/`. Repositories where trysm is already installed keep only `odd/`, so the engine keeps reading the legacy folders (edd-rename-2).

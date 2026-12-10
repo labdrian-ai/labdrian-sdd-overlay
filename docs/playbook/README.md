@@ -4,7 +4,6 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 
 ## Open work
 
-- Next: run `audit-learning` (the owner chose it on 2026-12-10, after the audit).
 - Skills with ODD wording: `branch-pr`, `work-unit-commits` and `chained-pr` still plan work in ODD documents and should name the work's `spec.md` (audit-2026-12-10-6, playbook-v5-convergence-5).
 - Cleanup, then telemetry: what the order after the launch left in the roadmap (telemetry is its Phase 10, with the store-agnostic tasks). The scope of cleanup is Open (audit-2026-12-10-5).
 - trysm-ask-first: carry the ask-first rule in the plugin. U1 measured that the released plugin does not ask first; U2 is pending. Its spec and report are on the branch `feat/trysm-ask-first`, not on `main`.
