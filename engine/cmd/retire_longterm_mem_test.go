@@ -144,6 +144,9 @@ func TestTheDocsSayWhatRetireLongtermMemDoes(t *testing.T) {
 		{"docs/reference.md (a key twice)", reference, "a longterm-mem key inside it, written twice in ~/.claude.json stops the"},
 		{"docs/reference.md (a file that changed)", reference, "a ~/.claude.json that is not the same when it is read again just before its replacement is not written"},
 		{"docs/reference.md (which file)", reference, "the ~/.claude.json of the home directory, where longterm-mem registered it, whatever CLAUDE_CONFIG_DIR says"},
+		{"engine usage (the deployed skill)", engineUsage, "moves the deployed copies of the knowledge-ingestion skill into the archive"},
+		{"docs/reference.md (the deployed skill)", reference, "moves skills/knowledge-ingestion/SKILL.md and skills/_shared/ingested-observation-contract.md of the Claude Code home into ~/.trysm/archive/longterm-mem/skills/"},
+		{"docs/reference.md (a skill that is not ours)", reference, "A file of one of those names that does not name longterm-mem stays"},
 	} {
 		if !strings.Contains(tc.text, tc.want) {
 			t.Errorf("%s lacks %q", tc.where, tc.want)

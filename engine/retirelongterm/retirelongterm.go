@@ -1,17 +1,20 @@
 // Package retirelongterm is the migration that takes longterm-mem off an existing installation
 // (remove-longterm-mem-6): it archives the vaults and the module's state, removes the MCP entry and the
-// SessionEnd sync hook it can prove were registered by this product, and removes its binary.
+// SessionEnd sync hook it can prove were registered by this product, removes its binary, and moves away the
+// deployed copies of the skill that went with it (remove-longterm-mem-20).
 //
 // It never deletes data. A vault is copied into a tar.gz and left where it is; the registry, the module's
 // state directory and its registration record are moved under <data dir>/archive/longterm-mem/, never over
-// a file that is already there; the two files it edits are copied there first. The one thing it removes is
-// the binary, which is a build product. It reads no environment: every path is handed in, so a test runs it
-// on a temporary home.
+// a file that is already there; the two files it edits are copied there first, and a deployed copy of the
+// skill is removed only once the archive holds the same bytes. The one thing it removes outright is the
+// binary, which is a build product. It reads no environment: every path is handed in, so a test runs it on a
+// temporary home.
 //
 // Run is idempotent: a second run finds nothing to do, and a run that stops at a failure can be run again.
 // The order is the order of risk: what preserves data comes first (the archives, then the move of the
 // registry and the state), then the two edits of the owner's files, then the binary, which the MCP entry names,
-// so a stop at any step leaves an installation that still works.
+// so a stop at any step leaves an installation that still works. The copies of the skill come last: nothing
+// else depends on them, so they cannot keep another step from running.
 package retirelongterm
 
 import (
@@ -33,6 +36,13 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/atomicfile"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings/settingsfile"
 )
+
+// retiredCopies are the files apply deployed under the Claude Code home for the skill that went with
+// longterm-mem. apply copies and never removes, so an installation keeps them.
+var retiredCopies = []string{
+	filepath.Join("skills", "knowledge-ingestion", "SKILL.md"),
+	filepath.Join("skills", "_shared", "ingested-observation-contract.md"),
+}
 
 // ErrArchiveHasIt is returned (wrapped) when something is to be moved into the archive where a file of that
 // name is already: the archive is never written over.
@@ -107,7 +117,7 @@ func Run(p Paths, dryRun bool) (Report, error) {
 		return Report{}, fmt.Errorf("retirelongterm: the home and the data directory must be absolute paths (got %q and %q)", p.Home, p.DataDir)
 	}
 	run := &runner{p: p, dryRun: dryRun}
-	steps := []func() error{run.archiveVaults, run.moveState, run.removeMCPEntry, run.removeSyncHooks, run.removeBinary}
+	steps := []func() error{run.archiveVaults, run.moveState, run.removeMCPEntry, run.removeSyncHooks, run.removeBinary, run.moveRetiredCopies}
 	for _, step := range steps {
 		if err := step(); err != nil {
 			return run.r, err
@@ -848,6 +858,78 @@ func dropSyncHooks(root map[string]interface{}) int {
 		delete(root, "hooks")
 	}
 	return removed
+}
+
+// --- the deployed copies of the skill ---
+
+// moveRetiredCopies moves each of retiredCopies that names longterm-mem from the Claude Code home, which is the
+// directory of settings.json, into <archive>/<same path>. It writes the archived copy first and removes the
+// deployed one after, so it works across file systems and a stop between the two loses nothing. A file of that
+// name that does not name longterm-mem is not the one this product deployed, and stays.
+func (run *runner) moveRetiredCopies() error {
+	if run.p.Settings == "" {
+		return nil
+	}
+	claudeHome := filepath.Dir(run.p.Settings)
+	for _, rel := range retiredCopies {
+		if err := run.moveRetiredCopy(filepath.Join(claudeHome, rel), filepath.Join(run.archiveDir(), rel)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (run *runner) moveRetiredCopy(from, to string) error {
+	info, err := os.Lstat(from)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("retirelongterm: %w", err)
+	}
+	if !info.Mode().IsRegular() {
+		run.say("%s stays: it is not a regular file, so it is not a copy apply made", from)
+		return nil
+	}
+	content, err := os.ReadFile(from)
+	if err != nil {
+		return fmt.Errorf("retirelongterm: read %s: %w", from, err)
+	}
+	if !bytes.Contains(content, []byte(binaryName)) {
+		run.say("%s stays: it does not name %s, so it is not the file this product deployed", from, binaryName)
+		return nil
+	}
+	archived, err := os.ReadFile(to)
+	held := err == nil
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("retirelongterm: read %s: %w", to, err)
+	}
+	if held && !bytes.Equal(archived, content) {
+		return fmt.Errorf("retirelongterm: %w: %s (%s stays)", ErrArchiveHasIt, to, from)
+	}
+	run.did("moved %s -> %s", "move %s -> %s", from, to)
+	if run.dryRun {
+		return nil
+	}
+	if !held {
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			return fmt.Errorf("retirelongterm: %w", err)
+		}
+		if err := atomicfile.WriteFile(to, content, atomicfile.Options{Perm: info.Mode().Perm(), Sync: true}); err != nil {
+			return fmt.Errorf("retirelongterm: archive %s: %w", from, err)
+		}
+	}
+	if err := os.Remove(from); err != nil {
+		return fmt.Errorf("retirelongterm: %w", err)
+	}
+	// The directory of the skill goes with its last file. _shared keeps the other contracts, and a directory
+	// that holds anything else is refused by Remove and stays.
+	if dir := filepath.Dir(from); filepath.Base(dir) != "_shared" {
+		if err := os.Remove(dir); err != nil {
+			run.say("the directory %s stays: %v", dir, err)
+		}
+	}
+	return nil
 }
 
 // --- the binary ---

@@ -125,7 +125,12 @@ overlay retire-longterm-mem [--dry-run]
     item that is not an object stays), each file copied first under ~/.trysm/archive/longterm-mem/backups/; and it
     removes the binary ~/.trysm/bin/longterm-mem, and the one of the former directory, but it keeps the file that the command
     of an entry named longterm-mem which stays reaches, whatever way it spells the path; a command named longterm-mem
-    that is not an absolute path keeps the binary too, and the report says so. Nothing is deleted but the binary, which is a build product: the only way back is the
+    that is not an absolute path keeps the binary too, and the report says so. Last, it moves
+    skills/knowledge-ingestion/SKILL.md and skills/_shared/ingested-observation-contract.md of the Claude Code home into
+    ~/.trysm/archive/longterm-mem/skills/: `apply` copies files and never removes one, so an older install keeps them.
+    A file of one of those names that does not name longterm-mem stays, one the archive holds with other content stops
+    the run, and the directory of the skill goes only when it is left empty. A Claude Code home other than the one of
+    CLAUDE_CONFIG_DIR keeps its copies until the verb is run with it. Nothing is deleted but the binary, which is a build product: the only way back is the
     archive. --dry-run says each step it would take and changes nothing. A second run finds nothing to do and says so.
     Close Claude Code first: it rewrites ~/.claude.json while it runs. No other command runs it.
 
