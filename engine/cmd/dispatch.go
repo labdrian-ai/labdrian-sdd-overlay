@@ -48,8 +48,6 @@ func run(p process, d deps, args []string) {
 		runManifest(p, rest)
 	case "registry":
 		runRegistry(p, d, rest)
-	case "installed-targets":
-		runInstalledTargets(p, rest)
 	case "review-receipt":
 		runReviewReceipt(p, d, rest)
 	case "roles":

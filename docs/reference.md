@@ -777,41 +777,6 @@ engine registry refresh --cwd <dir> [--force] [--quiet] [--skip-if-busy]
     runs with it) tries the lock once: a registry whose lock another process holds is left alone at once, silently, with exit 0,
     instead of waiting up to 2 seconds and failing. A cache-hit run takes a few milliseconds.
 
-engine installed-targets record|release --state-dir <dir> --target <name>
-engine installed-targets list --state-dir <dir>
-engine installed-targets assess --state-dir <dir> [--purge] [--unregister-failed]
-engine installed-targets retire --state-dir <dir> --binary <path> [--purge]
-    Engine verbs (Phase 9, B3): there is no `overlay installed-targets` wrapper, so run them on the installed engine binary,
-    ~/.claude/bin/trysm. They were what `overlay longterm-mem install` and `uninstall` asked, and no command of the
-    overlay calls them now (the verb is gone, remove-longterm-mem-1). longterm-mem is one
-    binary, deployed once at `<state dir>/bin/longterm-mem` and shared by every runtime it is registered with, and the overlay
-    keeps a record of the runtimes it registered it with: the file `<dir>/longterm-mem/installed-targets`, one name a line. It
-    is the only thing that says whether a runtime still depends on the binary, and the binary goes when it is empty and not
-    before. `record` adds `--target` to it, once, after longterm-mem has registered that runtime (a name this build cannot
-    install for is refused), and appends it after whatever the file held, in one write (a write that stops short leaves a partial last line, which the reader drops). `release` takes it out, after longterm-mem has
-    removed that runtime's entry, rewriting the record from the names it vouches for, through a temporary file and a rename
-    (mode 0600), and a sync of the directory after it so that a crash cannot bring the old record back (a directory that cannot
-    be synced is exit 1, with the record already the new one): garbage is compacted away, a name only a newer build knows stays, and the last name leaves an empty record,
-    which is not an absent one. `list` prints the names, one a line. A name is a bare word of at most 64 bytes that begins with a
-    letter or a digit and goes on with letters, digits, dots, underscores and dashes; a NUL byte, a blank or padded line, a
-    carriage return and a line the file ends in the middle of are not names and are dropped when the record is read. A
-    record that is there and cannot be read is never appended to or rewritten, and `list` fails on it: "I could not look" is
-    not "there is nothing". `assess` says what an uninstall comes to once its targets are dealt with, from the record as it is
-    and without the lock: exit 0 and nothing said when the registration record and the shared binary may go (the record is
-    there and holds nothing, or `--purge`), exit 3 and the reason when they are kept (`--unregister-failed` says that a
-    target was not unregistered; the record cannot be read; there is no record, which means that what is installed is not
-    known and never that nothing is; or a target is still installed, and the names are printed). `retire` removes the binary
-    at `--binary` and then the record, and says which (`==> longterm-mem binary removed: <path>` or `already absent`), when the
-    record read again under the lock says that nothing depends on the binary or `--purge` forces it: a target recorded since
-    `assess` keeps the binary, and a record that cannot be read does too. `--binary` is the path the overlay deployed the binary
-    to and wrote into every runtime's entry; the engine does not derive it. Every read-modify-write (`record`, `release`,
-    `retire`) is one critical section under an advisory lock on `<dir>/.installed-targets.flock`, a file of its own beside
-    the directory of the record, waiting up to 2 seconds for a holder; the kernel lets it go when the process ends, so there
-    is no abandoned lock to break (the script's lock was a directory, `.installed-targets.lock`, and one a killed run left
-    behind is ignored). The words are the script's (`ERROR: longterm-mem: ...`, `WARN: longterm-mem: ...`). Exit 0 on success;
-    1 on a usage error (including an unknown flag), a lock that stays taken, or a file that cannot be read or written, with the
-    record as it was; and 3 from `assess` when the registration record and the binary are kept.
-
 engine plugin-enabled --settings <path>
     Engine verb: exit 0 when the settings enable the plugin trysm@trysm, 1 when they do not (a file that is not there
     included), 2 on a usage error or a file that cannot be read. It writes nothing on stdout. The script asks it.
