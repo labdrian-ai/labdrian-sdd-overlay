@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "a54bcf76b2a71b45f4c61834a1f03e24182c3576",
+    "head": "4015f8dd8970c80fbaba88afb97643d045ba1682",
+    "diff_sha256": "01ea76d2bb69dd2bd7e0fdbf9c889df90d5bba738403a9ffbc8ddefb62b60aff",
+    "paths": [
+      "docs/playbook/works/remove-longterm-mem/decisions.md",
+      "docs/playbook/works/remove-longterm-mem/spec.md",
+      "docs/reference.md",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/cmd/usage.go",
+      "engine/retirelongterm/retired_skills_test.go",
+      "engine/retirelongterm/retirelongterm.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "a54bcf76b2a71b45f4c61834a1f03e24182c3576",
+      "head": "4015f8dd8970c80fbaba88afb97643d045ba1682",
+      "diff_sha256": "01ea76d2bb69dd2bd7e0fdbf9c889df90d5bba738403a9ffbc8ddefb62b60aff"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/remove-longterm-mem/decisions.md",
+        "docs/playbook/works/remove-longterm-mem/spec.md",
+        "docs/reference.md",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/cmd/usage.go",
+        "engine/retirelongterm/retired_skills_test.go",
+        "engine/retirelongterm/retirelongterm.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:883-931",
+        "claim": "Links are checked only at the last path component. os.Lstat(from) is the one check, so a link at skills/, skills/knowledge-ingestion/ or skills/_shared/ under the Claude Code home is followed. In that case os.ReadFile and os.Remove(from) act on the file in the link's target, which can be a directory another owner keeps, such as a checkout or a dotfiles tree. The step then removes that file after archiving it. Worse, when skills/knowledge-ingestion is itself a link to a directory, os.Remove(dir) at 927-931 unlinks the link even if its target still holds other files: Go's os.Remove tries unlink first, and unlink succeeds on a link. This contradicts the comment at 925-926 that a directory holding anything else is refused and stays. The link is removed without being archived, and the report only says it was 'moved'. No test covers a link at any component.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:883",
+          "engine/retirelongterm/retirelongterm.go:890-893",
+          "engine/retirelongterm/retirelongterm.go:922",
+          "engine/retirelongterm/retirelongterm.go:927-931"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:922-931",
+        "claim": "The removal of the skill directory is not idempotent. If a run stops after os.Remove(from) succeeds but before os.Remove(dir) runs, the next run returns at the Lstat ErrNotExist check (884-886) and never reaches the directory removal. The same happens when SKILL.md was already absent. Either way an empty skills/knowledge-ingestion/ directory stays for good. The dry run also never mentions that it would remove the directory, so its report differs from what the real run does.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:884-886",
+          "engine/retirelongterm/retirelongterm.go:911-913",
+          "engine/retirelongterm/retirelongterm.go:927-931"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:898",
+        "claim": "A file is recognised as ours only if its bytes contain binaryName. If the real deployed _shared/ingested-observation-contract.md, or an older SKILL.md, does not contain that string, the step leaves the file and reports 'stays' instead of retiring it. That defeats the purpose of the step (decision -20). The test fixtures are written so they contain 'longterm-mem' (retired_skills_test.go:18-19), so the tests cannot catch this. The real contents of the deployed files were not checked.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:898-901",
+          "engine/retirelongterm/retired_skills_test.go:18-19"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "docs/reference.md:131-132",
+        "claim": "The reference says a Claude Code home 'other than the one of CLAUDE_CONFIG_DIR' keeps its copies, which implies the default home follows CLAUDE_CONFIG_DIR. The usage text says --settings defaults to ~/.claude/settings.json (usage.go:33), and the step uses filepath.Dir(run.p.Settings). If the command does not resolve its default from CLAUDE_CONFIG_DIR, the documented scope is wrong: an owner with CLAUDE_CONFIG_DIR set would expect their configured home to be cleaned, and it would not be. The code of the command was not checked.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "docs/reference.md:131-132",
+          "engine/cmd/usage.go:33",
+          "engine/retirelongterm/retirelongterm.go:873"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:894-922",
+        "claim": "There is a time-of-check to time-of-use gap. The content is read and archived, and then os.Remove(from) removes whatever is at that path. A write to the file between the read and the removal, for example a concurrent apply or an editor, is deleted without having been archived. The window is small, and the owner is told to close Claude Code first.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:894",
+          "engine/retirelongterm/retirelongterm.go:918",
+          "engine/retirelongterm/retirelongterm.go:922"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:902-920",
+        "claim": "A dangling link at the archive path makes os.ReadFile(to) return ErrNotExist, so the code treats the copy as not held. atomicfile.WriteFile then replaces that link, writing over an entry of the archive. MkdirAll also follows links in the components of the archive path. This only happens in an archive someone has altered by hand.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:902-906",
+          "engine/retirelongterm/retirelongterm.go:914-920"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "docs/reference.md:132-133",
+        "claim": "The text 'Nothing is deleted but the binary' is now inaccurate. The step deletes the empty skills/knowledge-ingestion directory without archiving it, and in the case of F1 it deletes a link.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:927-931",
+          "docs/reference.md:132-133"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retired_skills_test.go:85-142",
+        "claim": "Several cases have no test: a link at the file or at a directory component, a file that is not regular, a stop between the removal of the file and of its directory, a dry run that meets the ErrArchiveHasIt conflict (to show the dry run and the real run decide the same way), and a second run while a foreign file stays. The last one matters because whether the 'stays' lines keep NothingToDo false is not pinned.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retired_skills_test.go:85-142"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff: the new moveRetiredCopies/moveRetiredCopy (retirelongterm.go:863-933), the step order (retirelongterm.go:120), retiredCopies (retirelongterm.go:42-45), the six new tests, and the docs and usage changes.",
+      "Head line numbers were counted from the @@ +start of each hunk.",
+      "Not checked, because only the diff is visible and nothing could be run: the value of binaryName; the definitions of runner.say/did, Report.NothingToDo and atomicfile.WriteFile (whether it follows links or fsyncs the directory); the world/snapshot test helpers (whether the data directory is under w.home); how engine/cmd resolves --settings and whether it honours CLAUDE_CONFIG_DIR; the real contents of the deployed knowledge-ingestion files. No tests were run.",
+      "A dry run takes the same keep, conflict and move decisions as a real run up to line 910. It differs only by skipping the write and the removals, including the directory removal, which it does not report."
+    ]
+  }
+}

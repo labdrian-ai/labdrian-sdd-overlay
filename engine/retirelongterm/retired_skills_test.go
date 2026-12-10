@@ -6,6 +6,7 @@ package retirelongterm_test
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -124,6 +125,100 @@ func TestADeployedCopyIsNeverWrittenOverTheArchive(t *testing.T) {
 	}
 	if w.read(skill) != deployedSkill || w.read(archivedSkill) != "an earlier longterm-mem skill\n" {
 		t.Error("the deployed copy and the archived one must both stay as they were")
+	}
+}
+
+// A directory under skills/ that is a link leads into a tree that is somebody else's, a checkout or a
+// dotfiles repository: nothing in it is moved, and the link stays.
+func TestACopyReachedThroughALinkedDirectoryStays(t *testing.T) {
+	for _, linked := range []string{"skills", filepath.Join("skills", "knowledge-ingestion")} {
+		t.Run(linked, func(t *testing.T) {
+			w := newWorld(t)
+			skill, _, archivedSkill, _ := w.skillCopies()
+			link := filepath.Join(filepath.Dir(w.settings), linked)
+			elsewhere := filepath.Join(w.home, "dotfiles")
+			if err := os.Rename(link, elsewhere); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Symlink(elsewhere, link); err != nil {
+				t.Fatal(err)
+			}
+
+			report := w.run(false)
+
+			if w.read(skill) != deployedSkill || w.exists(archivedSkill) {
+				t.Error("a file reached through a linked directory was moved")
+			}
+			if target, err := os.Readlink(link); err != nil || target != elsewhere {
+				t.Errorf("the link is gone or changed: %q, %v", target, err)
+			}
+			if !strings.Contains(strings.Join(report.Lines, "\n"), skill+" stays: it is reached through the link "+link) {
+				t.Errorf("the report does not say why it stays: %v", report.Lines)
+			}
+		})
+	}
+}
+
+func TestACopyThatIsALinkStays(t *testing.T) {
+	w := newWorld(t)
+	skill, _, archivedSkill, _ := w.skillCopies()
+	elsewhere := filepath.Join(w.home, "mine.md")
+	w.write(elsewhere, deployedSkill, 0o644)
+	if err := os.Remove(skill); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(elsewhere, skill); err != nil {
+		t.Fatal(err)
+	}
+
+	w.run(false)
+
+	if target, err := os.Readlink(skill); err != nil || target != elsewhere || w.exists(archivedSkill) || w.read(elsewhere) != deployedSkill {
+		t.Errorf("a link at the name of the skill must stay, and its target too: %q, %v", target, err)
+	}
+}
+
+// The directory of the skill goes whether the run that empties it is this one or an earlier one that stopped,
+// and a dry run says it would go.
+func TestTheEmptyDirectoryOfTheRetiredSkillIsRemoved(t *testing.T) {
+	w := newWorld(t)
+	dir := filepath.Join(filepath.Dir(w.settings), "skills", "knowledge-ingestion")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	w.run(false)
+
+	if w.exists(dir) {
+		t.Error("the empty directory an earlier run left is still there")
+	}
+
+	again := newWorld(t)
+	skill, _, _, _ := again.skillCopies()
+	report := again.run(true)
+	if !strings.Contains(strings.Join(report.Lines, "\n"), "would remove the empty directory "+filepath.Dir(skill)) {
+		t.Errorf("the dry run does not say the directory would go: %v", report.Lines)
+	}
+}
+
+// What is at the name of an archived copy is never written over, a link that leads nowhere included.
+func TestALinkAtTheNameOfTheArchivedCopyStopsTheRun(t *testing.T) {
+	w := newWorld(t)
+	skill, _, archivedSkill, _ := w.skillCopies()
+	if err := os.MkdirAll(filepath.Dir(archivedSkill), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(w.home, "nowhere"), archivedSkill); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, dryRun := range []bool{true, false} {
+		if _, err := retirelongterm.Run(w.paths(), dryRun); !errors.Is(err, retirelongterm.ErrArchiveHasIt) {
+			t.Fatalf("dry run %v: error = %v, want ErrArchiveHasIt", dryRun, err)
+		}
+	}
+	if w.read(skill) != deployedSkill {
+		t.Error("the deployed copy must stay")
 	}
 }
 

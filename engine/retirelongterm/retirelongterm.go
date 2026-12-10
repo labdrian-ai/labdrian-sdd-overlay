@@ -863,71 +863,141 @@ func dropSyncHooks(root map[string]interface{}) int {
 // --- the deployed copies of the skill ---
 
 // moveRetiredCopies moves each of retiredCopies that names longterm-mem from the Claude Code home, which is the
-// directory of settings.json, into <archive>/<same path>. It writes the archived copy first and removes the
-// deployed one after, so it works across file systems and a stop between the two loses nothing. A file of that
-// name that does not name longterm-mem is not the one this product deployed, and stays.
+// directory of settings.json, into <archive>/<same path>, and then removes the directory of the skill if that
+// left it empty, or an earlier run that stopped did. _shared keeps the other contracts.
 func (run *runner) moveRetiredCopies() error {
 	if run.p.Settings == "" {
 		return nil
 	}
 	claudeHome := filepath.Dir(run.p.Settings)
+	moving := map[string]bool{}
 	for _, rel := range retiredCopies {
-		if err := run.moveRetiredCopy(filepath.Join(claudeHome, rel), filepath.Join(run.archiveDir(), rel)); err != nil {
+		from := filepath.Join(claudeHome, rel)
+		link, err := linkOnTheWay(claudeHome, filepath.Dir(rel))
+		if err != nil {
 			return err
 		}
+		if link != "" {
+			if _, err := os.Lstat(from); err == nil {
+				run.say("%s stays: it is reached through the link %s, so this run cannot tell whose directory it is in; move it by hand", from, link)
+			}
+			continue
+		}
+		moved, err := run.moveRetiredCopy(from, filepath.Join(run.archiveDir(), rel))
+		if err != nil {
+			return err
+		}
+		moving[from] = moved
 	}
-	return nil
+	return run.removeEmptySkillDir(claudeHome, moving)
 }
 
-func (run *runner) moveRetiredCopy(from, to string) error {
+// linkOnTheWay is the first component of rel under root that is a link, or "" when there is none. root itself
+// may be a link: it is the home that was named.
+func linkOnTheWay(root, rel string) (string, error) {
+	path := root
+	for _, part := range strings.Split(rel, string(filepath.Separator)) {
+		path = filepath.Join(path, part)
+		info, err := os.Lstat(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			return "", nil
+		}
+		if err != nil {
+			return "", fmt.Errorf("retirelongterm: %w", err)
+		}
+		if info.Mode()&fs.ModeSymlink != 0 {
+			return path, nil
+		}
+	}
+	return "", nil
+}
+
+// moveRetiredCopy writes the archived copy first and removes the deployed one after, so it works across file
+// systems and a stop between the two loses nothing. A file of that name that does not name longterm-mem is not
+// the one this product deployed, and stays. It says whether it moves the file, which with a dry run stays.
+func (run *runner) moveRetiredCopy(from, to string) (bool, error) {
 	info, err := os.Lstat(from)
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("retirelongterm: %w", err)
+	}
+	if !info.Mode().IsRegular() {
+		run.say("%s stays: it is not a regular file, so it is not a copy apply made", from)
+		return false, nil
+	}
+	content, err := os.ReadFile(from)
+	if err != nil {
+		return false, fmt.Errorf("retirelongterm: read %s: %w", from, err)
+	}
+	if !bytes.Contains(content, []byte(binaryName)) {
+		run.say("%s stays: it does not name %s, so it is not the file this product deployed", from, binaryName)
+		return false, nil
+	}
+	// What is at the archive's name is never written over: the same bytes in a regular file are a move that an
+	// earlier run did not finish, and anything else, a link included, stops the run.
+	held := false
+	switch there, err := os.Lstat(to); {
+	case errors.Is(err, fs.ErrNotExist):
+	case err != nil:
+		return false, fmt.Errorf("retirelongterm: %w", err)
+	default:
+		var archived []byte
+		if there.Mode().IsRegular() {
+			if archived, err = os.ReadFile(to); err != nil {
+				return false, fmt.Errorf("retirelongterm: read %s: %w", to, err)
+			}
+		}
+		if !there.Mode().IsRegular() || !bytes.Equal(archived, content) {
+			return false, fmt.Errorf("retirelongterm: %w: %s (%s stays)", ErrArchiveHasIt, to, from)
+		}
+		held = true
+	}
+	run.did("moved %s -> %s", "move %s -> %s", from, to)
+	if run.dryRun {
+		return true, nil
+	}
+	if !held {
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			return false, fmt.Errorf("retirelongterm: %w", err)
+		}
+		if err := atomicfile.WriteFile(to, content, atomicfile.Options{Perm: info.Mode().Perm(), Sync: true}); err != nil {
+			return false, fmt.Errorf("retirelongterm: archive %s: %w", from, err)
+		}
+	}
+	if err := os.Remove(from); err != nil {
+		return false, fmt.Errorf("retirelongterm: %w", err)
+	}
+	return true, nil
+}
+
+// removeEmptySkillDir removes the directory of the retired skill when nothing is in it, or when a dry run
+// would move the only thing there is. A link at that name, or on the way to it, stays.
+func (run *runner) removeEmptySkillDir(claudeHome string, moving map[string]bool) error {
+	skill := filepath.Join(claudeHome, retiredCopies[0])
+	dir := filepath.Dir(skill)
+	link, err := linkOnTheWay(claudeHome, filepath.Dir(retiredCopies[0]))
+	if err != nil || link != "" {
+		return err
+	}
+	entries, err := os.ReadDir(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
 	if err != nil {
 		return fmt.Errorf("retirelongterm: %w", err)
 	}
-	if !info.Mode().IsRegular() {
-		run.say("%s stays: it is not a regular file, so it is not a copy apply made", from)
+	onlyWhatGoes := run.dryRun && moving[skill] && len(entries) == 1 && entries[0].Name() == filepath.Base(skill)
+	if len(entries) > 0 && !onlyWhatGoes {
 		return nil
 	}
-	content, err := os.ReadFile(from)
-	if err != nil {
-		return fmt.Errorf("retirelongterm: read %s: %w", from, err)
-	}
-	if !bytes.Contains(content, []byte(binaryName)) {
-		run.say("%s stays: it does not name %s, so it is not the file this product deployed", from, binaryName)
-		return nil
-	}
-	archived, err := os.ReadFile(to)
-	held := err == nil
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("retirelongterm: read %s: %w", to, err)
-	}
-	if held && !bytes.Equal(archived, content) {
-		return fmt.Errorf("retirelongterm: %w: %s (%s stays)", ErrArchiveHasIt, to, from)
-	}
-	run.did("moved %s -> %s", "move %s -> %s", from, to)
+	run.did("removed the empty directory %s", "remove the empty directory %s", dir)
 	if run.dryRun {
 		return nil
 	}
-	if !held {
-		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
-			return fmt.Errorf("retirelongterm: %w", err)
-		}
-		if err := atomicfile.WriteFile(to, content, atomicfile.Options{Perm: info.Mode().Perm(), Sync: true}); err != nil {
-			return fmt.Errorf("retirelongterm: archive %s: %w", from, err)
-		}
-	}
-	if err := os.Remove(from); err != nil {
+	if err := os.Remove(dir); err != nil {
 		return fmt.Errorf("retirelongterm: %w", err)
-	}
-	// The directory of the skill goes with its last file. _shared keeps the other contracts, and a directory
-	// that holds anything else is refused by Remove and stays.
-	if dir := filepath.Dir(from); filepath.Base(dir) != "_shared" {
-		if err := os.Remove(dir); err != nil {
-			run.say("the directory %s stays: %v", dir, err)
-		}
 	}
 	return nil
 }
