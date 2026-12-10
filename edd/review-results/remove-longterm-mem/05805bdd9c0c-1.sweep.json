@@ -1,0 +1,30 @@
+{
+  "kind": "sweep",
+  "base": "4442a88615bc9b05284c4b84574e910dab9886e7",
+  "head": "05805bdd9c0c3ca199e7f12f300b883f2d0e94d4",
+  "diff_sha256": "d1b42ed188ff7eaf9b37d0d11988fea42528aba36b91451a2895d3264a9b666d",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [
+      "engine/skills/ingested_contract_artifact_test.go",
+      "skills/_shared/ingested-observation-contract.md",
+      "skills/knowledge-ingestion/.approval.json",
+      "skills/knowledge-ingestion/SKILL.md"
+    ],
+    "removed_names": [
+      {
+        "name": "TestIngestedObservationContractArtifact",
+        "hits": [
+          "odd/tasks/phase9-c22-knowledge-ingestion.md",
+          "odd/tasks/phase9-c22fu-memorycard-compat.md"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}
