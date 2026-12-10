@@ -8,13 +8,13 @@ import (
 )
 
 // This file is the lens rows of the reviewer (own-rdd T5, S8). The sentences of the rows are written once, in
-// roles/reviewer/rows.json, and the parent of the chain copies the ones a launch needs into the prompt of the
-// reviewer. The program does not read that file (a role source is not deployed, and this package reads no file):
-// it holds the ids of the rows, and a test of this package holds the two to each other. A launch declares the ids of
+// skills/role-chain/references/reviewer-rows.json, and the parent of the chain copies the ones a launch needs into the prompt of the
+// reviewer. The program does not read that file (it travels with the role-chain skill, wherever that is
+// deployed, and this package reads no file): it holds the ids of the rows, and a test of this package holds the two to each other. A launch declares the ids of
 // the rows it was sent (ParseRows), so that the number of lenses a review ran is counted from what was recorded and
 // not from the receipt of another tool.
 
-// rowIDs are the ids of the rows of roles/reviewer/rows.json, in the order of the file: the default row, which
+// rowIDs are the ids of the rows of skills/role-chain/references/reviewer-rows.json, in the order of the file: the default row, which
 // the role chain no longer sends and stored results still declare, the readability row of a change that touches
 // docs, a public API, messages or help, and the row of the second blind launch that a Risk line which names an
 // item asks for, the hunt row of four concrete defect classes (phase9-c25-review-hunt S5), and the recall row,
@@ -22,7 +22,7 @@ import (
 // row (phase9-c27-review-recall S4, S7).
 var rowIDs = [...]string{"default", "readability", "risk-line", "hunt", "recall"}
 
-// RowIDs are the ids of the rows a launch may be sent, in the order of roles/reviewer/rows.json. The slice is a copy:
+// RowIDs are the ids of the rows a launch may be sent, in the order of skills/role-chain/references/reviewer-rows.json. The slice is a copy:
 // the table is the program's.
 func RowIDs() []string { return slices.Clone(rowIDs[:]) }
 

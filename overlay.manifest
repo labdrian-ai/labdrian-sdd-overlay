@@ -56,6 +56,7 @@ role-chain/references/worktrees.md custom
 role-chain/references/models.md custom
 role-chain/references/review-record.md custom
 role-chain/references/rounds.md custom
+role-chain/references/reviewer-rows.json custom
 sweeper/SKILL.md custom
 test-first/SKILL.md custom
 branch-pr/SKILL.md custom

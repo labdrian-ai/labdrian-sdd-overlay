@@ -1,0 +1,19 @@
+{
+  "kind": "sweep",
+  "base": "8bcdf1ab0c0bca68554ed767baf83b3c03b4322c",
+  "head": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+  "diff_sha256": "80af3cb302529b2378a14891703cb94fc8219f6dfd18f325b901cdc7927e4d1f",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [
+      "roles/reviewer/rows.json"
+    ],
+    "removed_names": []
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

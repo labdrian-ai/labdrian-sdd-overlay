@@ -23,6 +23,13 @@ const (
 	pluginRoot        = "${CLAUDE_PLUGIN_ROOT}"
 )
 
+// PluginHookFlag tells a hook that judges an Agent call by its agent that it is the plugin's: it then
+// judges only the plugin's own agents, named <plugin>:<role> (trysm-launch-48).
+const PluginHookFlag = "--plugin"
+
+// agentVerbs are the engine's verbs that judge an Agent call by its agent.
+var agentVerbs = []string{" gate-task", " roles builder-guard"}
+
 // PluginDownloadScript is the path, under the plugin's root, of the script that downloads the engine,
 // which the plugin carries and an install does not need. Its hook runs it at the start of a session. The
 // hooks of one event run at the same time, so in the first session after an install or an update the
@@ -59,6 +66,9 @@ func pluginFamilies() []hookFamily {
 // pluginCommand is command as the plugin writes it. The redirection "&>" is spelled the POSIX way,
 // because a plain sh reads "&>" as running the command in the background.
 func pluginCommand(command string) string {
+	for _, verb := range agentVerbs {
+		command = strings.ReplaceAll(command, pluginPlaceholder+verb, pluginPlaceholder+verb+" "+PluginHookFlag)
+	}
 	command = strings.ReplaceAll(command, pluginPlaceholder, pluginEngine)
 	command = homeContract.ReplaceAllString(command, `"`+strings.ReplaceAll(pluginRoot, "$", "$$")+`/$1"`)
 	return strings.ReplaceAll(command, "&>/dev/null", ">/dev/null 2>&1")

@@ -11,6 +11,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/contract"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/gate"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/hookwire"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/settings"
 )
 
 // stdinSizeLimit caps how many bytes 'gate-task' reads from stdin to prevent a runaway
@@ -40,9 +41,12 @@ func gateTaskCore(args []string, stdin io.Reader, stdout io.Writer, stderr io.Wr
 	var contractFilePath, contractPath, embeddedName, workContextJSON, workContextFile string
 	contractPath = defaultContractPath
 	contractPathExplicit := false
+	role := agentRole
 
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
+		case settings.PluginHookFlag:
+			role = pluginAgentRole
 		case "--contract-file":
 			i++
 			if i < len(args) {
@@ -124,7 +128,7 @@ func gateTaskCore(args []string, stdin io.Reader, stdout io.Writer, stderr io.Wr
 		return
 	}
 	if !managed {
-		_, _ = stdout.Write(agentGateAnswer(rawInput, gate.Config{}, instructions))
+		_, _ = stdout.Write(agentGateAnswer(rawInput, gate.Config{}, instructions, role))
 		return
 	}
 
@@ -143,7 +147,7 @@ func gateTaskCore(args []string, stdin io.Reader, stdout io.Writer, stderr io.Wr
 		fmt.Fprintf(stderr, "gate-task: warning: contract frontmatter unparseable: %v (passing through)\n", err)
 	}
 
-	_, _ = stdout.Write(agentGateAnswer(rawInput, cfg, instructions))
+	_, _ = stdout.Write(agentGateAnswer(rawInput, cfg, instructions, role))
 }
 
 func loadWorkContext(rawJSON, filePath string, readFile readFileFn) (*gate.WorkContext, error) {

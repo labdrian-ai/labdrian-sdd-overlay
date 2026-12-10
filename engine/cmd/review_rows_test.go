@@ -1,7 +1,7 @@
 package main
 
 // What `review record` does with the lens rows of a launch (own-rdd T5, S8): --rows names the rows of
-// roles/reviewer/rows.json that the reviewer was sent, the stored result records them, and a declaration the
+// skills/role-chain/references/reviewer-rows.json that the reviewer was sent, the stored result records them, and a declaration the
 // program cannot read is refused before anything is stored. The tests run the verb over a repository they make in a
 // temporary directory, as the tests of the other review verbs do.
 

@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "8bcdf1ab0c0bca68554ed767baf83b3c03b4322c",
+    "head": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+    "diff_sha256": "80af3cb302529b2378a14891703cb94fc8219f6dfd18f325b901cdc7927e4d1f",
+    "paths": [
+      "bin/lib/usage.sh",
+      "docs/reference.md",
+      "engine/cmd/review.go",
+      "engine/cmd/review_rows_test.go",
+      "engine/cmd/review_test.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/review/review.go",
+      "engine/review/rows.go",
+      "engine/review/rows_test.go",
+      "engine/shelltest/review_bench_test.go",
+      "engine/skills/actuals_instrumentation_contract_test.go",
+      "engine/skills/role_chain_artifact_test.go",
+      "overlay.manifest",
+      "plugins/trysm/skills/role-chain/SKILL.md",
+      "plugins/trysm/skills/role-chain/references/reviewer-rows.json",
+      "roles/reviewer/rows.json",
+      "skills/role-chain/.approval.json",
+      "skills/role-chain/SKILL.md",
+      "skills/role-chain/references/reviewer-rows.json",
+      "tools/review-bench/README.md",
+      "tools/review-bench/run-ours.sh"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "8bcdf1ab0c0bca68554ed767baf83b3c03b4322c",
+      "head": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+      "diff_sha256": "80af3cb302529b2378a14891703cb94fc8219f6dfd18f325b901cdc7927e4d1f"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/usage.sh",
+        "docs/reference.md",
+        "engine/cmd/review.go",
+        "engine/cmd/review_rows_test.go",
+        "engine/cmd/review_test.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/review/review.go",
+        "engine/review/rows.go",
+        "engine/review/rows_test.go",
+        "engine/shelltest/review_bench_test.go",
+        "engine/skills/actuals_instrumentation_contract_test.go",
+        "engine/skills/role_chain_artifact_test.go",
+        "overlay.manifest",
+        "plugins/trysm/skills/role-chain/SKILL.md",
+        "plugins/trysm/skills/role-chain/references/reviewer-rows.json",
+        "roles/reviewer/rows.json",
+        "skills/role-chain/.approval.json",
+        "skills/role-chain/SKILL.md",
+        "skills/role-chain/references/reviewer-rows.json",
+        "tools/review-bench/README.md",
+        "tools/review-bench/run-ours.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "engine/review/rows.go:12",
+        "claim": "The comment still explains why the program does not read the rows file with '(a role source is not deployed, ...)'. After this change the file is a skill reference. overlay.manifest deploys it and the plugin ships it, so the stated reason is now false. A maintainer reading this comment would wrongly conclude that the file is not available at runtime.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "engine/review/rows.go:11-12",
+          "overlay.manifest:59"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen_test.go:65-66",
+        "claim": "The plugin test checks only that plugins/trysm/skills/role-chain/references/reviewer-rows.json exists. rows_test.go ties rowIDs only to the skills/ copy. Nothing visible in this diff ties the plugin copy's content to the skills copy or to rowIDs. The plugin copy is the one installed users actually read, and it could drift without any test failing, unless a plugingen drift check outside this diff covers it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/plugingen/plugingen_test.go:66",
+          "engine/review/rows_test.go:29"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/usage.go:195",
+        "claim": "The CLI help and docs now point users to the repository-relative path skills/role-chain/references/reviewer-rows.json. In a plugin install the file lives under plugins/trysm/skills/role-chain/references/ or the plugin's own skills/ root. In a manifest deploy it lands wherever the skill is deployed. A user of the shipped binary may not find the file at the named path.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/usage.go:195",
+          "engine/cmd/usage.go:276",
+          "bin/lib/usage.sh:277"
+        ]
+      }
+    ],
+    "evidence": [
+      "The skills/role-chain/references/reviewer-rows.json, plugins/trysm/skills/role-chain/references/reviewer-rows.json and deleted roles/reviewer/rows.json files all have blob index 2eb168d3, so the content is byte-identical (S3 holds).",
+      "overlay.manifest adds the row 'role-chain/references/reviewer-rows.json custom', and the plugin carries the file (S1 holds for the visible paths).",
+      "The old path roles/reviewer/rows.json is replaced in usage.sh, usage.go, docs/reference.md, review.go, rows.go, all tests, README.md and run-ours.sh. Files outside the diff cannot be checked for S2.",
+      "The run-ours.sh default $here/../../skills/role-chain/references/reviewer-rows.json resolves correctly from tools/review-bench/.",
+      "The SKILL.md text '`references/reviewer-rows.json`' matches the strings expected by actuals_instrumentation_contract_test.go and role_chain_artifact_test.go.",
+      "The usage.go and usage.sh text contains 'skills/role-chain/references/reviewer-rows.json', which review_test.go expects."
+    ]
+  }
+}

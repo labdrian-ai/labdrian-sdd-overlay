@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "8bcdf1ab0c0bca68554ed767baf83b3c03b4322c",
+    "head": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+    "diff_sha256": "80af3cb302529b2378a14891703cb94fc8219f6dfd18f325b901cdc7927e4d1f",
+    "paths": [
+      "bin/lib/usage.sh",
+      "docs/reference.md",
+      "engine/cmd/review.go",
+      "engine/cmd/review_rows_test.go",
+      "engine/cmd/review_test.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/review/review.go",
+      "engine/review/rows.go",
+      "engine/review/rows_test.go",
+      "engine/shelltest/review_bench_test.go",
+      "engine/skills/actuals_instrumentation_contract_test.go",
+      "engine/skills/role_chain_artifact_test.go",
+      "overlay.manifest",
+      "plugins/trysm/skills/role-chain/SKILL.md",
+      "plugins/trysm/skills/role-chain/references/reviewer-rows.json",
+      "roles/reviewer/rows.json",
+      "skills/role-chain/.approval.json",
+      "skills/role-chain/SKILL.md",
+      "skills/role-chain/references/reviewer-rows.json",
+      "tools/review-bench/README.md",
+      "tools/review-bench/run-ours.sh"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "8bcdf1ab0c0bca68554ed767baf83b3c03b4322c",
+      "head": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+      "diff_sha256": "80af3cb302529b2378a14891703cb94fc8219f6dfd18f325b901cdc7927e4d1f"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/usage.sh",
+        "docs/reference.md",
+        "engine/cmd/review.go",
+        "engine/cmd/review_rows_test.go",
+        "engine/cmd/review_test.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/review/review.go",
+        "engine/review/rows.go",
+        "engine/review/rows_test.go",
+        "engine/shelltest/review_bench_test.go",
+        "engine/skills/actuals_instrumentation_contract_test.go",
+        "engine/skills/role_chain_artifact_test.go",
+        "overlay.manifest",
+        "plugins/trysm/skills/role-chain/SKILL.md",
+        "plugins/trysm/skills/role-chain/references/reviewer-rows.json",
+        "roles/reviewer/rows.json",
+        "skills/role-chain/.approval.json",
+        "skills/role-chain/SKILL.md",
+        "skills/role-chain/references/reviewer-rows.json",
+        "tools/review-bench/README.md",
+        "tools/review-bench/run-ours.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "engine/review/rows.go:11-12",
+        "claim": "The header comment now names skills/role-chain/references/reviewer-rows.json but still says the program does not read it because \"a role source is not deployed\". After this change the file is a skill reference, listed in overlay.manifest and shipped in the plugin, so it is deployed. The stated reason is now false and can mislead a maintainer about whether the file reaches installed environments, which is a contract that edits to it must respect.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/review/rows.go:11-12",
+          "overlay.manifest: added row role-chain/references/reviewer-rows.json custom",
+          "plugins/trysm/skills/role-chain/references/reviewer-rows.json:1-24"
+        ]
+      }
+    ],
+    "evidence": [
+      "S1: the diff adds the overlay.manifest row role-chain/references/reviewer-rows.json and the file plugins/trysm/skills/role-chain/references/reviewer-rows.json. Both SKILL.md copies name references/reviewer-rows.json.",
+      "S3: the deleted roles/reviewer/rows.json and both added files show the same blob id 2eb168d3, so the row content is unchanged.",
+      "S2: every old-path mention changed in the diff now names the new path. Files outside the diff cannot be searched from here, so the absence of other references to roles/reviewer/rows.json is not verified.",
+      "The skills/role-chain/.approval.json hash cannot be recomputed from the diff and was not verified. No tests were run."
+    ]
+  }
+}

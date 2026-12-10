@@ -429,7 +429,7 @@ func TestReviewLensCountIsCountedFromTheRowsOfTheStoredResults(t *testing.T) {
 	t.Run("the_role_chain_sends_the_rows_of_the_canonical_file_and_records_them", func(t *testing.T) {
 		_, _, body := roleChainSkill(t)
 		_, under := roleChainSections(body)
-		for _, want := range []string{"roles/reviewer/rows.json", "`--rows R`"} {
+		for _, want := range []string{"`references/reviewer-rows.json`", "`--rows R`"} {
 			if !strings.Contains(under["Binding"], want) {
 				t.Errorf("the Binding section of the role-chain skill must carry %q, got:\n%s", want, under["Binding"])
 			}

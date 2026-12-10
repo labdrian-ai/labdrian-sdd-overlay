@@ -12,7 +12,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review"
 )
 
-// rowsFile is roles/reviewer/rows.json, the canonical file of the lens rows (own-rdd S8): the one place where
+// rowsFile is skills/role-chain/references/reviewer-rows.json, the canonical file of the lens rows (own-rdd S8): the one place where
 // the sentences of the rows are written, and the one the parent of the chain copies them from into the prompt
 // of the reviewer.
 type rowsFile struct {
@@ -26,7 +26,7 @@ type rowsFile struct {
 // written twice and no member nobody declared.
 func readRowsFile(t *testing.T) rowsFile {
 	t.Helper()
-	const path = "../../roles/reviewer/rows.json"
+	const path = "../../skills/role-chain/references/reviewer-rows.json"
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("the canonical file of the lens rows is not there: %v", err)
