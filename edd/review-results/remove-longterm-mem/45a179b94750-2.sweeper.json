@@ -1,0 +1,50 @@
+{
+  "kind": "sweeper",
+  "base": "3f36c3450a13c06f838d1be54bda01a97343f3e5",
+  "head": "45a179b94750d289820244f10bd0a559171a0f44",
+  "diff_sha256": "98433cf249d9482adbcea8092b40c0dfa4abf63ce85df26c1a0bdeda73903944",
+  "sweep": "45a179b94750-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/cmd/phase8_detector_keys_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the reader it tested. At head 45a179b9 the file name is found only in stored records under edd/review-results/, which is history."
+    },
+    {
+      "candidate": "T1 name: TestLongtermMemAndTheEngineAgreeOnTheProjectLock",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name that `git grep -w` at head 45a179b9 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: TestPhase8DetectorLockProblems_SaysWhatTheDetectorWouldRefuse",
+      "disposition": "finding",
+      "evidence": "openspec/decisions/standalone-platform-roadmap.md:38 still cites this deleted test as the evidence that the lock the built binary writes carries only fields the detector's strict parser accepts, and describes the detector as present. It is a dated verification record, and openspec/decisions/ is not among the history paths decision remove-longterm-mem-9 names, so whether it keeps its text is not settled by that decision."
+    },
+    {
+      "candidate": "T1 name: TestSerializeProjectLock_ReproducesTheSharedLockFixtures",
+      "disposition": "finding",
+      "evidence": "Leftover at head 45a179b9: the comment at longterm-mem/internal/skillstale/lock_test.go:17 still names this test of engine/skills, which the commit renames to TestSerializeProjectLock_ReproducesTheLockFixtures. The comment goes with the module in the later commit that deletes longterm-mem/ (a grep at the branch head finds the name nowhere outside history)."
+    },
+    {
+      "candidate": "T1 name: detectorHeader",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test constant that `git grep -w` at head 45a179b9 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: phase8DetectorLockKeys",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test helper that `git grep -w` at head 45a179b9 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: phase8LockKeysIn",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test helper that `git grep -w` at head 45a179b9 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: sharedLockFixtures",
+      "disposition": "live",
+      "evidence": "The module's own constant of the same name is declared at longterm-mem/internal/skillstale/lock_test.go:18 and read at line 22 at head 45a179b9; the engine's constant is renamed lockFixtures. The module's copy goes with the module in a later commit."
+    }
+  ]
+}

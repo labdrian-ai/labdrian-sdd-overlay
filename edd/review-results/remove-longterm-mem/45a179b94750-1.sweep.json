@@ -1,0 +1,62 @@
+{
+  "kind": "sweep",
+  "base": "3f36c3450a13c06f838d1be54bda01a97343f3e5",
+  "head": "45a179b94750d289820244f10bd0a559171a0f44",
+  "diff_sha256": "98433cf249d9482adbcea8092b40c0dfa4abf63ce85df26c1a0bdeda73903944",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [
+      "engine/cmd/phase8_detector_keys_test.go"
+    ],
+    "removed_names": [
+      {
+        "name": "TestLongtermMemAndTheEngineAgreeOnTheProjectLock",
+        "hits": [
+          "edd/review-results/trysm-launch/ccc819da2a14-3.json"
+        ]
+      },
+      {
+        "name": "TestPhase8DetectorLockProblems_SaysWhatTheDetectorWouldRefuse",
+        "hits": [
+          "openspec/decisions/standalone-platform-roadmap.md"
+        ]
+      },
+      {
+        "name": "TestSerializeProjectLock_ReproducesTheSharedLockFixtures",
+        "hits": [
+          "longterm-mem/internal/skillstale/lock_test.go"
+        ]
+      },
+      {
+        "name": "detectorHeader",
+        "hits": [
+          "odd/tasks/consolidation-phase9.md"
+        ]
+      },
+      {
+        "name": "phase8DetectorLockKeys",
+        "hits": [
+          "odd/tasks/consolidation-phase9.md"
+        ]
+      },
+      {
+        "name": "phase8LockKeysIn",
+        "hits": [
+          "odd/tasks/consolidation-phase9.md"
+        ]
+      },
+      {
+        "name": "sharedLockFixtures",
+        "hits": [
+          "longterm-mem/internal/skillstale/lock_test.go"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "3f36c3450a13c06f838d1be54bda01a97343f3e5",
+    "head": "45a179b94750d289820244f10bd0a559171a0f44",
+    "diff_sha256": "98433cf249d9482adbcea8092b40c0dfa4abf63ce85df26c1a0bdeda73903944",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "docs/development.md",
+      "docs/playbook/works/remove-longterm-mem/decisions.md",
+      "docs/reference.md",
+      "engine/agentgen/roles.go",
+      "engine/architecture_brand_test.go",
+      "engine/architecture_test.go",
+      "engine/capability/declarations.go",
+      "engine/capability/declarations_test.go",
+      "engine/cmd/manifest_test.go",
+      "engine/cmd/phase8_acceptance_test.go",
+      "engine/cmd/phase8_detector_keys_test.go",
+      "engine/cmd/runtime_capabilities_test.go",
+      "engine/cmd/skills_deps.go",
+      "engine/cmd/status_callers_test.go",
+      "engine/runtime/exec_allowlist_test.go",
+      "engine/skills/candidate_record.go",
+      "engine/skills/candidate_record_test.go",
+      "engine/skills/project_identity.go",
+      "engine/skills/project_lock_test.go",
+      "engine/skills/projectidentity/projectidentity.go",
+      "identity/identity.go",
+      "identity/identity_test.go",
+      "identity/resolve/resolve.go",
+      "openspec/config.yaml",
+      "tools/lint/README.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "3f36c3450a13c06f838d1be54bda01a97343f3e5",
+      "head": "45a179b94750d289820244f10bd0a559171a0f44",
+      "diff_sha256": "98433cf249d9482adbcea8092b40c0dfa4abf63ce85df26c1a0bdeda73903944"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "docs/development.md",
+        "docs/playbook/works/remove-longterm-mem/decisions.md",
+        "docs/reference.md",
+        "engine/agentgen/roles.go",
+        "engine/architecture_brand_test.go",
+        "engine/architecture_test.go",
+        "engine/capability/declarations.go",
+        "engine/capability/declarations_test.go",
+        "engine/cmd/manifest_test.go",
+        "engine/cmd/phase8_acceptance_test.go",
+        "engine/cmd/phase8_detector_keys_test.go",
+        "engine/cmd/runtime_capabilities_test.go",
+        "engine/cmd/skills_deps.go",
+        "engine/cmd/status_callers_test.go",
+        "engine/runtime/exec_allowlist_test.go",
+        "engine/skills/candidate_record.go",
+        "engine/skills/candidate_record_test.go",
+        "engine/skills/project_identity.go",
+        "engine/skills/project_lock_test.go",
+        "engine/skills/projectidentity/projectidentity.go",
+        "identity/identity.go",
+        "identity/identity_test.go",
+        "identity/resolve/resolve.go",
+        "openspec/config.yaml",
+        "tools/lint/README.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/cmd/phase8_acceptance_test.go:595-610",
+        "claim": "phase8AssertTheLockParses cannot fail on a lock whose skills list is empty, or on a lock with no skills key if ParseProjectLock accepts that as a nil slice. The per-entry target check loops over zero entries and passes. The removed phase8DetectorLockProblems reported a missing or undecodable \"skills\" value as a problem. The new helper also has no negative test. The deleted TestPhase8DetectorLockProblems_SaysWhatTheDetectorWouldRefuse covered an unknown field, version 2, a duplicate id, an empty targets list and a missing id. The new doc comment claims those refusals (\"no field it does not declare, version 1, unique skill ids\"), but they now rest entirely on ParseProjectLock, whose strictness this diff does not show. The lifecycle walk can pass on a lock that holds no procedural skill at all after install, register and revise.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/phase8_acceptance_test.go:605-609",
+          "engine/cmd/phase8_acceptance_test.go:556",
+          "engine/cmd/phase8_acceptance_test.go:571"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "identity/identity_test.go:9-11",
+        "claim": "The rewritten comment claims that identity/gitfs runs the recorded vectors under testdata/. Nothing in this diff adds such a test. The base comment said the opposite: the engine's reader did not yet run them, and only longterm-mem did, through its own adapter. The ci.yml comment repeats the claim. Once longterm-mem/ is deleted, nothing may run the vectors through any repository reader, and the docs would hide that gap.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "identity/identity_test.go:9-11",
+          ".github/workflows/ci.yml:517-521"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": ".github/workflows/ci.yml:479-485",
+        "claim": "The test-longterm-mem job (gofmt, vet, staticcheck, test) is removed while longterm-mem/ still exists at this head. The openspec/config.yaml test, verify and build commands stop entering it too. The module's code and tests, including its readers of contracts/project-lock and the identity vectors, now go unchecked by CI until the deletion lands. I could not see whether a branch-protection required check names \"Longterm-Mem Tests\"; if one does, merges would wait on a check that never reports.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".github/workflows/ci.yml:479-485",
+          "openspec/config.yaml:27"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "engine/capability/declarations.go:119",
+        "claim": "The skills claim of `runtime capabilities` and docs/reference.md now say \"Nothing detects an unused skill\". At this head longterm-mem/ and its skillstale detector still exist, and decision -18 itself says section 14 of skills/_shared/procedural-candidate-detection.md still names that detector. The claim is premature until the module is deleted.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/capability/declarations.go:119",
+          "docs/reference.md:861-862",
+          "docs/playbook/works/remove-longterm-mem/decisions.md:24"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "WARNING",
+        "location": ".github/workflows/ci.yml:480-484",
+        "claim": "The new comment says archguard backs the architecture tests of engine and tui, and that tui requires archguard through a local replace (../archguard). This diff does not show that tui's go.mod requires archguard. If it does not, the comment is false.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          ".github/workflows/ci.yml:480-484"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/runtime_capabilities_test.go:302-306",
+        "claim": "The new test forbids only \"skillstale\" and \"longterm-mem's\". The detector's command was spelled `longterm-mem skills-stale`, so a reference that names `longterm-mem skills-stale` or `longterm-mem` without an apostrophe would still pass. The test cannot fail on the most likely stale wording.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/runtime_capabilities_test.go:302-306"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/status_callers_test.go:92",
+        "claim": "longterm-mem is dropped from the directories walked for callers of `engine status` while the directory still exists at this head. A caller inside it is no longer detected before the deletion lands.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/status_callers_test.go:92"
+        ]
+      },
+      {
+        "id": "F8",
+        "severity": "SUGGESTION",
+        "location": "engine/runtime/exec_allowlist_test.go:51-53",
+        "claim": "The Phase 7 rule forbidding imports of the longterm-mem module, and its exact, parent-path and near-miss test cases, are removed while the module still exists. Phase 7 code is no longer guarded against importing it in the meantime. The engine's go.mod may block such an import anyway; that is not visible here.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/runtime/exec_allowlist_test.go:51-53"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read only the frozen diff; no command was run and no file outside the diff was read.",
+      "Not checked: go.mod and go.work replace directives, tui's go.mod (archguard), tools/test-changed and its test, contracts/ readers, other .github scripts and branch protection, identity/gitfs tests, the strictness of skills.ParseProjectLock (DisallowUnknownFields, version, duplicate ids, missing skills key), whether reflect, go/parser and go/token are still used in phase8_acceptance_test.go, and whether skills is imported there.",
+      "The renamed TestSplitGoalPrefixTakesTheGoalOffATopic keeps its case table; only the comment and name change in the visible lines.",
+      "The docs/development.md section from \"**`route` column\" to \"## Usage\" no longer contains mcp, longterm-mem or route_resolve, so the new manifest_test entry passes at head and can fail if any of them returns.",
+      "ci.yml: the removed job's block is self-contained in the visible hunk; no needs: reference to it is visible in the diff."
+    ]
+  }
+}
