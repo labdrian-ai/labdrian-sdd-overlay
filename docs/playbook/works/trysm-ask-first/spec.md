@@ -33,7 +33,7 @@ Delivery: a `feat/*` branch, a pull request, a merge commit to `main` with CI gr
 
 Found on 2026-12-09 while rewriting `README.md` (#813); none is decided.
 
-- The builder guard and the two contracts act on `trysm:builder` and `builder`, not on `playbook:builder`.
+- The builder guard and the two contracts act on `trysm:builder` and `builder`, not on `playbook:builder`. Answered in U5 of trysm-cleanup: they stay so (trysm-cleanup-10).
 
 ## Left open by the review of U2
 
