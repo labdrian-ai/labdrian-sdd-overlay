@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
@@ -51,8 +52,11 @@ func TestDocsDescribeTheApproveGuard(t *testing.T) {
 			}
 		}
 	}
-	// The entry points the guard matches, all of them: a name it stopped matching must leave the list.
-	const entryPoints = "the entry point (trysm, which names the command and the engine binary; labdrian and labdrian-overlay, the command's former names, as a script under them can be on disk; or gentle-ai-overlay, the binary's former name; with or without a path)"
+	// The entry points the guard matches, all of them: the sentence is written from the names the
+	// guard holds, so a name it stops matching, or one it starts to, makes the reference false.
+	entryPoints := "the entry point (" + brand.Name + ", which names the command and the engine binary; " + brand.LegacyName + " and " +
+		brand.LegacyScriptName + ", the command's former names, as a script under them can be on disk; or " + brand.LegacyEngineBinaryName +
+		", the binary's former name; with or without a path)"
 	if !strings.Contains(sections["README"], entryPoints) {
 		t.Errorf("README does not say %q", entryPoints)
 	}

@@ -75,6 +75,7 @@ func approveGuardGoldenCases() []hookGoldenCase {
 			for _, command := range []string{
 				"trysm skills approve --id my-skill --approver me",
 				"labdrian skills approve --id my-skill --approver me",
+				"/usr/local/bin/trysm skills approve --id x",
 				"/usr/local/bin/labdrian-overlay skills approve --id x",
 				`"gentle-ai-overlay" 'skills' "approve"`,
 				`sh -c 'trysm skills approve --id x'`,
