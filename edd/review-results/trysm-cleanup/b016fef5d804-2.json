@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+    "head": "b016fef5d8047db004f29a9c6d530f4ee40ffd93",
+    "diff_sha256": "cbf3805e54355f78a4234d33886ffe5d53a69d2be4e37a30c0a38b6561ca394b",
+    "paths": [
+      "docs/playbook/works/skills-approval-gate/spec.md",
+      "docs/playbook/works/trysm-ask-first/spec.md",
+      "docs/playbook/works/trysm-cleanup/decisions.md",
+      "docs/reference.md",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+      "head": "b016fef5d8047db004f29a9c6d530f4ee40ffd93",
+      "diff_sha256": "cbf3805e54355f78a4234d33886ffe5d53a69d2be4e37a30c0a38b6561ca394b"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/skills-approval-gate/spec.md",
+        "docs/playbook/works/trysm-ask-first/spec.md",
+        "docs/playbook/works/trysm-cleanup/decisions.md",
+        "docs/reference.md",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "approveGuardSpacedValue reads a label only when rawValue opens with a quote and contains no '$', refuses any swallowed word that contains '$' or that approveGuardNamesApprover flags, and stops at the first word holding the closing quote taking only raw[j][:k]. The opening quote is stripped identically to the shell (rawValue[1:]), so the label prefix the guard reads matches the first shell-arg segment; I could not construct a concrete command (without a '$'/variable-held flag, entry point or verb) where the guard reads an agent:-prefixed label through this path while trysm skills approve records a non-agent last --approver. Every divergent case I traced (embedded --approver, after-quote glue, cross-quote segments) resolves fail-closed (deny) or records an agent: label, not fail-open.",
+      "No panic is reachable in the added code: words and raw share length (stated), the loop index j satisfies j<len(raw)=len(words) so words[j:j+1] and raw[j] are in range, and k=strings.IndexByte(...)>=0 makes raw[j][:k] valid.",
+      "The caller's post-spaced handling (agent:-prefix test and any quote/backslash rejection of the returned value) is not shown in the diff. The DENIES test case \"a spaced label with a quote inside\" (`--approver \"agent:claude 'sonnet'\"`) would, by the visible approveGuardSpacedValue alone, return the agent:-prefixed value `agent:claude 'sonnet'` and be allowed; since the committed test asserts denial, additional post-processing not visible in this diff must apply. Because that logic is outside the diff, claims that depend on it (e.g. whether a backslash inside a spaced label is allowed, making docs/reference.md:1055's \"but not ... a backslash\" inaccurate) cannot be proven from the diff and are left as unknown rather than reported."
+    ]
+  }
+}

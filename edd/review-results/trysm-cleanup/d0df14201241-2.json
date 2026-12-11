@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+    "head": "d0df14201241c81dddb7a8c50fdd60dae647d30e",
+    "diff_sha256": "3eed9b7c14ba0ea5eb5cf98cb63dbf4c1007ec0218c8cef214010089dde8b400",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+      "head": "d0df14201241c81dddb7a8c50fdd60dae647d30e",
+      "diff_sha256": "3eed9b7c14ba0ea5eb5cf98cb63dbf4c1007ec0218c8cef214010089dde8b400"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "I found no concrete command that the new code allows and that records a label not starting with agent:. approveGuardSpacedValue only treats a value as spaced when its first word opens a quote that the same word never closes. It then joins words up to the first word containing that same quote character. Because it closes at the first occurrence of that character, it closes no later than the shell does. An escaped quote or a $(...) inside the value can only make the shell's quoted region longer than the guard's. The guard then re-reads the extra words, which can only deny more, never hide a human --approver.",
+      "The text before the closing quote starts at rawValue[1:], so the label is checked from its first character. A leading backslash, or a label that starts with `$(`, still fails the agent: prefix check. A leading space is trimmed by the CLI and recorded as agent:claude, which is still an agent label.",
+      "A --approver written inside a spaced quoted value is part of the shell's single label, which starts with agent:, so skipping those words hides nothing.",
+      "Panic check: the slice raw[j][:k] uses k from IndexByte on the same string, so it is always in range. The loop bound j < len(raw) keeps the index in range. One thing I could not check from the diff: whether words and raw have the same length. If they differ, the new `i = last` assignment could index words out of range, but nothing in the diff shows that they differ."
+    ]
+  }
+}

@@ -46,7 +46,7 @@ Delivery: a `feat/*` branch, a pull request, a merge commit to `main` with CI gr
 
 - Section 12 of `skills/_shared/procedural-candidate-detection.md` still says the approval is typed by a human and that the guard denies every agent `approve`. It was not edited: the open pull request #815 deletes the file. If #815 is closed without a merge, the section has to say what skills-approval-gate-1 and -2 say.
 - Found by the review at close (2026-12-10), both reproduced against the guard and left unfixed (trysm-launch-49):
-  - WARNING: an agent label with a space, `--approver "agent:claude sonnet"`, is denied, against U1's "quoted or not". `approveGuardWords` splits on white space (`engine/skills/approve_guard.go`). It fails closed, and a label without spaces passes.
+  - WARNING: an agent label with a space, `--approver "agent:claude sonnet"`, is denied, against U1's "quoted or not". `approveGuardWords` splits on white space (`engine/skills/approve_guard.go`). It fails closed, and a label without spaces passes. Fixed in U5 of trysm-cleanup.
   - SUGGESTION: `--approver agent:c --manifest "m;grep" --approver alice` is allowed, and the record says `alice`: the segment cut at the quoted `;` starts with `grep`, so the search exemption skips it before the stray `--approver` check.
 - SUGGESTION, older than this work: the deny reasons tell the person to review `skills/<id>/SKILL.md`, while the record covers every file of the skill.
 

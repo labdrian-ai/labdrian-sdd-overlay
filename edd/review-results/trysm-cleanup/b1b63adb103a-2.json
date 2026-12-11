@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+    "head": "b1b63adb103ae94c5979d542f5d45b190a5c9ece",
+    "diff_sha256": "029a451559357fd1c6924e87202ed7e5be7b5a3a049f72cb5a034de2f17ad6fa",
+    "paths": [
+      "docs/playbook/works/skills-approval-gate/spec.md",
+      "docs/playbook/works/trysm-ask-first/spec.md",
+      "docs/playbook/works/trysm-cleanup/decisions.md",
+      "docs/reference.md",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+      "head": "b1b63adb103ae94c5979d542f5d45b190a5c9ece",
+      "diff_sha256": "029a451559357fd1c6924e87202ed7e5be7b5a3a049f72cb5a034de2f17ad6fa"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/playbook/works/skills-approval-gate/spec.md",
+        "docs/playbook/works/trysm-ask-first/spec.md",
+        "docs/playbook/works/trysm-cleanup/decisions.md",
+        "docs/reference.md",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/skills/approve_guard.go:319-327",
+        "claim": "The fix stops a swallowed word only when approveGuardNamesApprover(words[j:j+1]) recognises it as the flag. Every other test in the guard still treats the words between the guard's opening quote and the quote the guard takes as closing as label text. A flag spelling that this test misses and the inner shell turns into --approver is therefore still hidden. Candidate command: q=\"'\" && bash -lc \"trysm skills approve --id x --approver 'agent:a b$q --approver'$q alice 'c'\". The outer shell turns $q into ', so the inner shell runs --approver 'agent:a b' --approver'' alice 'c', and the CLI keeps 'alice'. In the guard's view, the first word holding ' after 'agent:a is --approver'$q. If the word dequoting leaves it as --approver'$q, it does not name the flag. The guard then closes the label there with the value 'agent:a b$q --approver', which starts with agent:, and allows the command. The same quote-by-expansion spelling works without a spaced label: --approver agent:c --approver'$q alice. So this is the documented expansion class rather than something the spaced reading creates. Whether it is allowed depends on how words[] dequotes an unbalanced quote, which the diff does not show.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "engine/skills/approve_guard.go:320",
+          "engine/skills/approve_guard.go:323-324",
+          "docs/reference.md:1055"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/cmd/approve_guard_docs_test.go:55-58",
+        "claim": "The new test looks for the sentence \"a quoted label may hold spaces\" in sections[\"README\"]. The change adds that sentence only to docs/reference.md, and README.md is not among the changed paths. If the \"README\" key holds README.md and not the reference section, TestDocsDescribeTheApproveGuard fails on the head commit. The diff does not show how sections is filled.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/approve_guard_docs_test.go:56",
+          "docs/reference.md:1055"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/approve_guard.go:319-320",
+        "claim": "The new loop is bounded by len(raw) but indexes words[j:j+1]. If raw can ever hold more entries than words, this panics with a slice out of range inside the PreToolUse hook. The base code reads raw[i] behind a guard, which suggests the two slices are not assumed equal. Their lengths are set outside the diff, so no concrete input is shown to reach this.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/skills/approve_guard.go:273",
+          "engine/skills/approve_guard.go:319-320"
+        ]
+      }
+    ],
+    "evidence": [
+      "approveGuardSpacedValue (head lines 310-329) closes the label at the first later raw word that holds the same quote byte, checking each word on the way, including the closing one, only with approveGuardNamesApprover. The text after the closing quote in that word is dropped.",
+      "The fix's own cases ($q with a plain --approver, --approver=alice, --appr''over inside a label) are denied by the new check, and the new tests pin them.",
+      "No plain-text input was found where the guard closes the quote later than the shell. Only an expansion-made quote does that, which is the documented speed-bump limit, so the remaining bypass F1 belongs to the known expansion class.",
+      "docs/reference.md now holds 'a quoted label may hold spaces'. README.md is not changed, yet the new docs test reads sections[\"README\"]."
+    ]
+  }
+}

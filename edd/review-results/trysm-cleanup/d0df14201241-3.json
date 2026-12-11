@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+    "head": "d0df14201241c81dddb7a8c50fdd60dae647d30e",
+    "diff_sha256": "3eed9b7c14ba0ea5eb5cf98cb63dbf4c1007ec0218c8cef214010089dde8b400",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "186f6fffec3d2046fed1898e85f6976fcd7f0f74",
+      "head": "d0df14201241c81dddb7a8c50fdd60dae647d30e",
+      "diff_sha256": "3eed9b7c14ba0ea5eb5cf98cb63dbf4c1007ec0218c8cef214010089dde8b400"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/skills/approve_guard.go:276-277",
+        "claim": "New allow that records a human label. The guard now skips every word from a value that opens with a quote up to the first later word holding the same quote byte. The guard never reads those words, so an --approver written among them is not checked. In a nested shell the inner shell can close the quote earlier, from a quote the outer shell produces by expansion. Example: `q=\"'\" && bash -lc \"trysm skills approve --id x --approver 'agent:a b$q --approver alice --source-root 's'\"`. The outer shell expands $q to a single quote, so the inner shell runs `... --approver 'agent:a b' --approver alice --source-root 's'` and the CLI keeps the last label, `alice`, which does not start with `agent:`. The guard joins `'agent:a` through `'s'\"`, gets the value `agent:a b$q --approver alice --source-root `, skips the literal `--approver alice`, and allows. Before this change the value `'agent:a` was denied. This contradicts the reference, which says every `--approver` written in the command must be an agent label (here the expansion adds only a quote, not the flag). The guard is documented as a speed bump, and this case needs a nested shell plus an expansion, so it is graded WARNING.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/approve_guard.go:276-277",
+          "engine/skills/approve_guard.go:316-321",
+          "docs/reference.md:1055"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/approve_guard.go:316-319",
+        "claim": "Every other newly allowed form records an agent label. In these forms the shell and the guard agree on where the quote closes: plain double or single quoted spaced labels, the equals form, labels inside sh -c or bash -lc, and a label that opens with a space (the CLI trims it to `agent:...`). The value's prefix comes from the literal text after the opening quote, so the recorded label starts with `agent:`. Inside double quotes, an escaped `\\\"` makes the guard close earlier than the shell. That only makes the guard read more words, so it can deny but not newly allow. No command that the guard allowed before is now denied: a non-last value that opens with an unclosed quote was always denied, and the last word never takes the new path. There is no index error: the code guards rawValue[0] with an empty check, rawValue[1:] is safe at length 1, `next` is at most len(raw), and raw[j][:k] has k inside raw[j].",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/approve_guard.go:308-322"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/cmd/approve_guard_docs_test.go:56-58",
+        "claim": "The new docs assertion looks for \"a quoted label may hold spaces\" in sections[\"README\"], but this change adds that phrase only to docs/reference.md, and README is not a changed path. Either the test fails, or it checks a section that does not hold the documented sentence and passes for an unrelated reason. Either way it does not pin the reference text it was written for.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/approve_guard_docs_test.go:56-58",
+          "docs/reference.md:1055"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "engine/skills/approve_guard_test.go:288",
+        "claim": "The test case \"a spaced label with a quote inside\" expects `--approver \"agent:claude 'sonnet'\"` to be denied. approveGuardSpacedValue returns `agent:claude 'sonnet'` for it, which starts with `agent:`, and the shell would record that agent label. The deny therefore depends on a quote check outside the diff. If no such check exists, the test fails. If one exists, the docs' unqualified \"a quoted label may hold spaces\" is overstated for a valid quoted agent label that holds the other quote.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/skills/approve_guard_test.go:288",
+          "engine/skills/approve_guard.go:317-318",
+          "docs/reference.md:1055"
+        ]
+      }
+    ],
+    "evidence": [
+      "approveGuardSpacedValue joins raw words up to the first word holding the opening quote byte. The caller then sets i = last, so the intermediate words are never checked for --approver (approve_guard.go:276-277, 316-321).",
+      "Before the change, a non-last value that opened with an unclosed quote was not outer-unquoted and was denied, so every new allow comes from the spaced path.",
+      "The bash -lc example with $q holding a single quote makes the inner shell close the quote before a literal `--approver alice`, while the guard's raw split sees no quote until `'s'\"`.",
+      "The docs test change checks sections[\"README\"], while only docs/reference.md gained the phrase."
+    ]
+  }
+}
