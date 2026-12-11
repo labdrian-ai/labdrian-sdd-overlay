@@ -41,6 +41,7 @@ In this order. U10 and U11 take their detail from `odd/tasks/phase9-store-agnost
 - U15 done on 2026-12-11: merged as #825 (`bc3cd9f5`) and released as v5.0.0; `main` holds 0 files under `longterm-mem/`, its tree is the one that was checked, and CI, Release Tagging and Acceptance passed on the merge. The merged worktree and branches are removed. With the owner's yes, the mentions of `promote` and of longterm-mem left `~/.claude-instances/shared/memorycard.md`.
 - Left of U15, for the owner: this machine still has the MCP entry, the vaults, the binary and the SessionEnd hook until `trysm retire-longterm-mem` runs (remove-longterm-mem-4); only `labdrian` is linked here, so `labdrian retire-longterm-mem --dry-run` comes first.
 - U2 built on 2026-12-11: the 57 uses of `overlay <verb>` in `docs/reference.md` and `docs/development.md` say `trysm`, and `engine/architecture_command_spelling_test.go` refuses a new one; `openspec/` counts as history for it (trysm-cleanup-1) and goes in U14. The guard of retired targets reads `hermes` and `CODEX_HOME` too, and no code names either. No compiled binary was left (U15 removed it). Not code, so left: the data of `tools/archive-anchor-gate/testdata` and `tools/review-bench`, and the design documents `docs/architecture/hexagonal-target.md` and `role-design/`.
+- U2 done on 2026-12-11: merged as #826 (`cd54a220`) and released as v5.0.1; CI, Release Tagging and Acceptance passed on the merge. Next: U3.
 
 ## Done when
 
