@@ -290,8 +290,14 @@ func TestApproveGuardCommand_DeniesEveryLabelThatIsNotAnAgentOne(t *testing.T) {
 		"a human flag inside a spaced label": `trysm skills approve --id x --approver "agent:a --approver alice b"`,
 		"a human equals flag in a label":     `trysm skills approve --id x --approver "agent:a b --approver=alice c"`,
 		"a split flag inside a spaced label": `trysm skills approve --id x --approver "agent:a --appr''over alice b"`,
-		"a spaced label that never closes":   `trysm skills approve --id x --approver "agent:claude sonnet`,
-		"a spaced label with a quote inside": `trysm skills approve --id x --approver "agent:claude 'sonnet'"`,
+		// The closing word may carry the flag too: the quote it holds is the one the inner shell sees as the label's
+		// end only because an expansion made it, so a label read from text that holds a $ is not read.
+		"a flag in the closing word":           `q="'" && bash -lc "trysm skills approve --id x --approver 'agent:a b$q --approver'$q alice 'c'"`,
+		"an expansion in a spaced label":       `trysm skills approve --id x --approver "agent:$USER sonnet"`,
+		"an expansion in the closing word":     `trysm skills approve --id x --approver "agent:claude $USER"`,
+		"an expansion after the closing quote": `trysm skills approve --id x --approver "agent:claude sonnet"$x`,
+		"a spaced label that never closes":     `trysm skills approve --id x --approver "agent:claude sonnet`,
+		"a spaced label with a quote inside":   `trysm skills approve --id x --approver "agent:claude 'sonnet'"`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if !ApproveGuardCommandMatches(command) {
