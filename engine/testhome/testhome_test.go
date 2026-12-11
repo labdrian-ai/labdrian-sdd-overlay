@@ -311,7 +311,6 @@ func TestCheck_ComplainsOfEachWayTheRunIsNotInForce(t *testing.T) {
 		{"a cache root outside the home", func(t *testing.T, _ string) { t.Setenv("XDG_CACHE_HOME", t.TempDir()) }, "XDG_CACHE_HOME = "},
 		{"the overlay state directory set", func(t *testing.T, _ string) { t.Setenv("STATE_DIR", "/x/.trysm") }, "STATE_DIR is set"},
 		{"an override that is set", func(t *testing.T, _ string) { t.Setenv("TRYSM_OVERLAY_DIR", "/x/overlay") }, "TRYSM_OVERLAY_DIR is set"},
-		{"the same override under its new name", func(t *testing.T, _ string) { t.Setenv("TRYSM_OVERLAY_DIR", "/x/overlay") }, "TRYSM_OVERLAY_DIR is set"},
 		{"git allowed to use a protocol other than file", func(t *testing.T, _ string) { t.Setenv("GIT_ALLOW_PROTOCOL", "file:ssh") }, "GIT_ALLOW_PROTOCOL = "},
 		{"a gentle-ai of the machine ahead of the one of the run", func(t *testing.T, _ string) {
 			machine := t.TempDir()

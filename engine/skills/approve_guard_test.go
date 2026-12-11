@@ -192,7 +192,7 @@ func TestApproveGuardCommand_KnownBypasses(t *testing.T) {
 		"an alias under another name": "myalias skills approve --id x",
 		"variable indirection":        "X=trysm; $X skills approve --id x",
 		"a script written to a file":  "sh ./approve-it.sh",
-		"an encoded command":          "echo bGFiZHJpYW4gc2tpbGxzIGFwcHJvdmU= | base64 -d | sh",
+		"an encoded command":          "echo dHJ5c20gc2tpbGxzIGFwcHJvdmU= | base64 -d | sh",
 		"a computed argument":         `trysm skills "$(echo appr)ove" --id x`,
 		"go run from the engine":      "cd engine && go run ./cmd skills approve --id x",
 		// A reader's own segment is exempt, so text it prints can still reach a shell.
