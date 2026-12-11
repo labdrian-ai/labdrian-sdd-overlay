@@ -55,7 +55,9 @@ const PluginAskFirstFile = "hooks/ask-first.md"
 // pluginAskFirstCommand prints the rule unless the CLAUDE.md of the Claude directory the session reads holds
 // it already, as the owner rules block of `trysm apply` does: an installation with both gets the line once
 // (U4 of trysm-cleanup). The file is the pattern, so a block that words the line otherwise, or no CLAUDE.md,
-// leaves the rule printed. Claude Code reads CLAUDE_CONFIG_DIR, else ~/.claude.
+// leaves the rule printed. Claude Code reads CLAUDE_CONFIG_DIR, else ~/.claude. The file is the pattern, so it
+// holds exactly one line and no blank one, which would match any CLAUDE.md: the generator writes it from one
+// line, and `plugin-generate --check` refuses a file that is not what it wrote.
 func pluginAskFirstCommand() string {
 	file := `"` + pluginRoot + "/" + PluginAskFirstFile + `"`
 	return `grep -qsF -f ` + file + ` "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" || cat ` + file

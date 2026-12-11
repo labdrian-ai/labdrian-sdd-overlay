@@ -431,3 +431,22 @@ func TestEverySkillAnAgentPreloadsIsOneThePluginShips(t *testing.T) {
 		t.Error("no agent of the plugin preloads a skill; the builder is told to follow test-first and has no tool to load it")
 	}
 }
+
+// pluginContractPath finds a file a hook of the plugin hands to the engine as the path of a contract.
+// It reads the text of hooks.json, in which the quotes of a command are escaped.
+var pluginContractPath = regexp.MustCompile(`--contract-path \\?"\$\{CLAUDE_PLUGIN_ROOT\}/([^"\\]+)`)
+
+// A registry row that names the plugin's copy of a contract points at a file the plugin holds (U4 of
+// trysm-cleanup, 'bd491c70a22b-2' F2): the four hooks that name one, two that inject and two that propagate.
+func TestEveryContractPathOfThePluginsHooksIsAFileThePluginHolds(t *testing.T) {
+	files := planned(t)
+	matches := pluginContractPath.FindAllStringSubmatch(string(files["hooks/hooks.json"].Content), -1)
+	if len(matches) != 4 {
+		t.Errorf("hooks/hooks.json has %d contract paths, want 4", len(matches))
+	}
+	for _, m := range matches {
+		if _, ok := files[m[1]]; !ok {
+			t.Errorf("a hook names %s as a contract, and the plugin holds no such file", m[1])
+		}
+	}
+}
