@@ -59,6 +59,7 @@ In this order. U10 and U11 take their detail from `odd/tasks/phase9-store-agnost
   - Section 12 of `procedural-candidate-detection.md`: not touched, as #815 is still open on 2026-12-11.
   - Reviews of the three commits, with a sweep each (all clean) and the records in `edd/review-results/trysm-cleanup/`: `d0df14201241-2` (blind `risk-line`, sonnet) found nothing; `-3` (`recall,readability`, opus) found F1, a flag that a quote made by an expansion hides, fixed by `b1b63adb` and then, as the same flag could sit in the closing word (`b1b63adb103a-2` F1), by `b016fef5`, which refuses a `$` in the label; F4, an unqualified sentence in the docs, fixed; F3 (the docs test looks in the wrong file) did not hold: the test fails without the sentence in `docs/reference.md`, and `README` is only the name of that section in it. The recall launch of the last round, `b016fef5d804-2`, has no finding.
 - Left open by the review of U5, accepted without a fix (trysm-launch-49): a suggestion of `b1b63adb103a-2` (F3), that `approveGuardSpacedValue` takes `words[j]` for each `raw[j]` and no test holds that the two have the same length (`approveGuardWords` appends both together). A label with spaces that holds a `$`, a quote or a backslash is denied although the shell would pass it: it fails closed, and the docs say it.
+- U5 done on 2026-12-11: merged as #829 (`65881946`) and released as v6.0.2; CI, Release Tagging and Acceptance passed on the merge. The review worktrees are removed. Next: U10.
 
 ## Done when
 
