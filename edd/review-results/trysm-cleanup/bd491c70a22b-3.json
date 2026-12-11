@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b8705a31147449be7c3190e22b23220f3ec3dd74",
+    "head": "bd491c70a22bc7b5ee1fcabfa0b1d0af470de5d0",
+    "diff_sha256": "da3ef3f1f13216399ec0d629365a02550c3791d51a0730a6c7bc8926f98d5792",
+    "paths": [
+      "agents/builder.md",
+      "docs/development.md",
+      "docs/reference.md",
+      "engine/agentgen/claude.go",
+      "engine/agentgen/claude_test.go",
+      "engine/agentgen/roles.go",
+      "engine/agentgen/roles_test.go",
+      "engine/cmd/plugin_ask_first_docs_test.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "engine/skills/role_agents_artifact_test.go",
+      "plugins/trysm/agents/builder.md",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b8705a31147449be7c3190e22b23220f3ec3dd74",
+      "head": "bd491c70a22bc7b5ee1fcabfa0b1d0af470de5d0",
+      "diff_sha256": "da3ef3f1f13216399ec0d629365a02550c3791d51a0730a6c7bc8926f98d5792"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "agents/builder.md",
+        "docs/development.md",
+        "docs/reference.md",
+        "engine/agentgen/claude.go",
+        "engine/agentgen/claude_test.go",
+        "engine/agentgen/roles.go",
+        "engine/agentgen/roles_test.go",
+        "engine/cmd/plugin_ask_first_docs_test.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "engine/skills/role_agents_artifact_test.go",
+        "plugins/trysm/agents/builder.md",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin_hooks.go:60-61",
+        "claim": "The ask-first dedup uses `grep -qsF -f <ask-first.md> CLAUDE.md`, which treats every line of ask-first.md as a pattern. A blank line (for example a trailing blank line) in that file is an empty fixed-string pattern that matches every line of any non-empty CLAUDE.md. In that case the hook would print nothing whenever a CLAUDE.md exists, even one without the rule, and the plugin would silently lose the ask-first rule. The generator only checks that exactly one ask-first line exists in owner-rules.md; it does not guarantee that hooks/ask-first.md has no blank lines. The test fixture uses a single-line file, so this case is not covered. The test also only checks the single-line case, and with several lines any one of them matching would suppress the output.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin_hooks.go:60-61",
+          "plugins/trysm/hooks/hooks.json:137"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/plugin_hooks_test.go:117-121",
+        "claim": "The test that the plugin hooks name nothing under the home now skips the `$HOME` and `~/` check for the ask-first command. That hook depends on `$HOME` when CLAUDE_CONFIG_DIR is unset, which is an environment dependency added by this change. An exemption keyed on exact command equality weakens the guard without checking anything else about that command.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin_hooks_test.go:117-121"
+        ]
+      }
+    ],
+    "evidence": [
+      "The hook command in hooks.json line 137 and pluginAskFirstCommand use grep -F -f with the rule file as the pattern list; grep semantics make an empty pattern line match everything.",
+      "pluginPropagate rewrites the two propagate commands, and the new test covers the expected --contract-path and checks that an install's hooks stay unchanged. No defect found in the regex replacement ($1 and $$ handling).",
+      "ClaudeInstructions accepts an optional skills line only after tools, and the tests cover the wrong order and an extra sixth key. builder.md copies under agents/ and plugins/trysm/agents/ are identical."
+    ]
+  }
+}
