@@ -91,6 +91,32 @@ func agentNames() string {
 		" here. Launch those, not an agent of the same name from another plugin.\n"
 }
 
+// ownerRules is the source of the one rule the plugin adds to a session, and askFirstStart how the line
+// that holds it begins there (peer-benchmark-32, trysm-ask-first-3).
+const (
+	ownerRules    = "instructions/owner-rules.md"
+	askFirstStart = "- Before writing code, "
+)
+
+// askFirstRule is the ask-first line of the owner rules of the repository at repoRoot, without its list
+// marker. None or more than one is an error: a reworded source must not ship a plugin with no rule.
+func askFirstRule(repoRoot string) ([]byte, error) {
+	text, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(ownerRules)))
+	if err != nil {
+		return nil, fmt.Errorf("plugin: read %s: %w", ownerRules, err)
+	}
+	var found []string
+	for _, line := range strings.Split(string(text), "\n") {
+		if strings.HasPrefix(line, askFirstStart) {
+			found = append(found, strings.TrimSpace(strings.TrimPrefix(line, "- ")))
+		}
+	}
+	if len(found) != 1 {
+		return nil, fmt.Errorf("plugin: %s has %d lines that start with %q, want 1", ownerRules, len(found), askFirstStart)
+	}
+	return []byte(found[0] + "\n"), nil
+}
+
 // File is a file of the plugin: its path under the plugin's root, with forward slashes, what it holds,
 // and whether it is a program.
 type File struct {
@@ -153,7 +179,12 @@ func Files(repoRoot string) ([]File, error) {
 	if err != nil {
 		return nil, err
 	}
+	rule, err := askFirstRule(repoRoot)
+	if err != nil {
+		return nil, err
+	}
 	files = append(files,
+		File{Path: settings.PluginAskFirstFile, Content: rule},
 		File{Path: "hooks/hooks.json", Content: hooks},
 		File{Path: settings.PluginDownloadScript, Content: fetchEngine, Executable: true},
 		File{Path: "bin/" + brand.Name, Content: command, Executable: true})

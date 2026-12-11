@@ -197,6 +197,24 @@ overlay validate-entry-contract --schema PATH --instance PATH [--exists-root PAT
     declared openspec_path under that root; it is off by default and is an
     inception-time check for a live change directory, never for archived history.
 
+overlay deterministic-checks <normalize|check> [--top-n N] [--out-dir DIR]
+    Build tools/deterministic-check-runner and run it from a temporary binary, in the caller's directory, on the Go
+    modules under it. The set is fixed: gofmt, go vet, staticcheck and deadcode, and deadcode does not block.
+    `check` changes nothing in the repository: it prints one row per check, with at most --top-n finding excerpts
+    (default 5), and writes the full logs to --out-dir (default the system's temporary directory), which must be
+    outside the repository. `normalize` applies the fixers (gofmt -w) and is the only subcommand that changes files.
+    Exit 0 passed, 1 verification failed, 2 invalid usage, 3 the tooling failed or could not be built.
+
+overlay archive-reconcile [--repo PATH] [--known-gaps PATH]
+    Build tools/archive-reconcile and run it from a temporary binary. It reads openspec/changes/ of --repo (default
+    the caller's directory) and reports each change whose tasks.md checkboxes are all checked and that was never
+    archived, saying whether its delta capabilities were promoted into openspec/specs/. A change with no checkbox to
+    read is reported as undetermined, never skipped. --known-gaps names a ledger, one change directory name per line
+    ('#' starts a comment): a listed change that is stranded or undetermined does not fail the run, and a listed
+    change that is neither fails it as a stale waiver.
+    Exit 0 no unwaived stranded change, 1 at least one, 2 invalid usage, 3 no complete verdict, a stale waiver, or
+    the guard could not be built.
+
 overlay skills <verb>
     Manage the skills registry (skills.registry.yaml) and overlay.manifest.
     list         [--registry <path>]                                               print sorted registry entries (id, source type, update strategy, targets)
@@ -348,7 +366,7 @@ overlay review <verb>
         inspection that is not completed, paths that differ, a finding id that is missing or repeats, a
         severity, evidence class or disposition outside its enumeration, a BLOCKER or CRITICAL with no proof
         reference, a finding location that is not `path:line` or `path:start-end`, a reply above 1 MiB), and store it with the binding and the lens rows the reviewer was
-        sent (--rows, required: the ids of the rows of roles/reviewer/rows.json, default, readability,
+        sent (--rows, required: the ids of the rows of skills/role-chain/references/reviewer-rows.json, default, readability,
         risk-line, hunt and recall, separated by commas with no space and none written twice; the lens count of a change is the
         number of rows its stored results record) as
         edd/review-results/<feature>/<head12>-<n>.json. <feature> is one safe path segment, <n> one more than
@@ -356,7 +374,9 @@ overlay review <verb>
         and no input leads outside edd/review-results/ (a symbolic link on the way is refused). The engine still
         reads the legacy odd/review-results/ and writes nothing there: the records of a feature are the union of
         the names of both folders (so <n> counts both), and a name in both folders is read only when the two files
-        hold the same bytes. stdout is the
+        hold the same bytes. A name the legacy folder takes while a record is being written (an
+        installation from before the rename does not know edd) fails the verb, naming both files, and the
+        head stays refused until a person removes one. stdout is the
         RoleHandoff skeleton for `roles append --stdin` (payload_kind review-report, payload_sha256 of the
         stored file, evidence review-diff and review-result); stderr says where the result is stored. The
         parent of the chain fills project_id, goal_id, chain_id, seq, prev_sha256, to_role and
@@ -506,7 +526,7 @@ overlay review <verb>
         diff --no-renames -U3` in one fenced block, refused with the brief when both are over the reply
         limit. Its stdout is the reply; one with nothing but white space is no answer. `--runtime` takes `claude` alone:
         --runtime must be claude. `--model` is
-        required and passed through, with no default. Refused before the reviewer starts, as exit 1: an unsafe feature, rows that are not rows of `roles/reviewer/rows.json`,
+        required and passed through, with no default. Refused before the reviewer starts, as exit 1: an unsafe feature, rows that are not rows of `skills/role-chain/references/reviewer-rows.json`,
         a model that is empty, starts with `-` or holds a control character, a candidate over the 150000-byte limit of
         one launch (split it into one launch per commit), and a brief that is empty, not UTF-8, over the reply limit or
         that does not name the full base, the full head, the diff_sha256 and the worktree path of the binding. A claude
@@ -608,8 +628,7 @@ overlay memory <verb>
 overlay workflow <verb>
     Forward standalone workflow lifecycle verbs (Phase 6) to the engine unchanged: create,
     start, pause, resume, narrow, stage, verify, close, and status, plus the session-binding verbs bind,
-    unbind, and binding (Phase 7, described after status), and open, which opens the workflow of one
-    task of an ODD feature (described after binding). A workflow is its own append-only,
+    unbind, and binding (Phase 7, described after status). A workflow is its own append-only,
     hash-chained event log stored outside the repository at
     $XDG_STATE_HOME/trysm/workflows/<project_id>/<workflow_id>.jsonl (or
     $HOME/.local/state/... when XDG_STATE_HOME is unset), keyed by project_id so every git
@@ -710,15 +729,18 @@ engine <verb>
 engine plugin-generate [--check]
     Engine verb, for who builds trysm: run it from a checkout as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-generate`
     in `engine/`. It writes plugins/trysm/, the root of the Claude Code plugin, from the shipped skills and agents, the
-    output style, LICENSE, NOTICE, LICENSES/, the hooks and the command `trysm` of a plugin install. Every file there but
+    output style, LICENSE, NOTICE, LICENSES/, the ask-first line of the owner rules, the hooks and the command `trysm` of a plugin install. Every file there but
     .claude-plugin/ is the generator's: it removes what it did not write. --check writes nothing and names each file that
     is missing, differs or is not part of the plugin (exit 1). Any other argument is a usage error.
     The plugin it writes downloads its engine: `hooks/fetch-engine.sh`, the first SessionStart hook, puts the binary of
     this machine (Linux only, amd64 or arm64) in the plugin's data folder, after it checks the sha256 that comes
     with the plugin, and downloads only when the engine there does not have that sha256, as after an update or a rollback. In a checkout, which is of no release, it does nothing. When it cannot (no
     network, a wrong checksum, another platform) it says why to the user, keeps the engine that was there and exits 2;
-    the session goes on, and without an engine the plugin's hooks do nothing. The hooks of one event run at once, so in the
-    first session after an install the plugin's other SessionStart hook finds no engine; those of later events do.
+    the session goes on, and without an engine the plugin's hooks that run it do nothing. The hooks of one event run at once,
+    so in the first session after an install the SessionStart hook that runs the engine finds none; those of later events do.
+    Another SessionStart hook runs no engine: it prints `hooks/ask-first.md`, which Claude Code adds to the session when it
+    starts, resumes, is cleared or is compacted. The file is the ask-first line of instructions/owner-rules.md; the
+    generator fails unless that file holds exactly one such line.
 
 engine plugin-release --version <version> --assets-url <https url> --checksums <file>
     Engine verb, for the release workflow, which runs it as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-release` on
@@ -1101,7 +1123,10 @@ engine roles builder-guard
     Claude Code reads hooks only at start and `status-hooks` reports it as a warning, and `runtime status --target
     claude` as partial, until the entry is in place. `uninstall-hooks` removes that entry and no other on the Agent
     matcher: an entry of another program stays.
-    It denies launching the builder (subagent_type "builder", or "trysm:builder" as a plugin install names it) unless its prompt cites a unit of a work spec. The
+    It denies launching the builder (subagent_type "builder", or "trysm:builder" as a plugin install names it) unless its prompt cites a unit of a work spec.
+    The plugin's hooks run it, and the two entries of gate-task, with `--plugin`: they then judge only the plugin's own
+    agents, so "trysm:builder" is guarded and given the contracts, and an agent named "builder" is the user's and is left
+    alone. The
     prompt must hold exactly one line `Spec: docs/playbook/works/<work>/spec.md, U<n>[, U<n>...]` (the path is absolute,
     or relative to the root of the git worktree that holds the session cwd; a relative path that leaves the worktree,
     or one with no git repository holding the cwd, is refused). Each cited unit is exactly one row of the `## Units`

@@ -783,6 +783,37 @@ func TestResultsInTheLegacyFolderAreCountedWithThoseOfEdd(t *testing.T) {
 	}
 }
 
+// A refusal about the count names both results folders of the change, since the results it counted, or did not find,
+// may be in either: a repository with only the legacy one is not told to look in a folder it does not have
+// (edd-rename-11).
+func TestLensCountRefusalsNameBothResultsFolders(t *testing.T) {
+	legacyOnly := storeResults(t, newRepo(t), "sample-change", []string{"default", "readability"})
+	if err := os.MkdirAll(filepath.Join(legacyOnly, "odd"), 0o755); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	if err := os.Rename(filepath.Join(legacyOnly, "edd", "review-results"), filepath.Join(legacyOnly, "odd", "review-results")); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	cases := map[string]struct {
+		claimed any
+		repo    string
+	}{
+		"a different count":             {5, legacyOnly},
+		"an omitted count":              {nil, legacyOnly},
+		"a count with no stored result": {4, newRepo(t)},
+	}
+	const want = "edd/review-results/sample-change and odd/review-results/sample-change"
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			code, output := validateRecordIn(t, lensRecord(c.claimed), c.repo)
+
+			if code != exitSemanticValidation || !strings.Contains(output, want) {
+				t.Errorf("exit code = %d, output = %q; want %d and %q", code, output, exitSemanticValidation, want)
+			}
+		})
+	}
+}
+
 // A file named like a stored result that is not one cannot be counted, and the count is refused whether the record
 // claims a number or omits it: the check runs either way.
 func TestStoredResultThatIsNotAResultExitsSevenNamingTheFile(t *testing.T) {

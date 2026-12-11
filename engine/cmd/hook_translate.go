@@ -122,8 +122,8 @@ func promptReply(r projection.ProjectionResult) hookwire.PromptReply {
 // the memory instructions block of the workflow the repository of a directory is bound to ("" for
 // none), asked for the directory the call names, and only for a call with a prompt; nil asks
 // nothing.
-func agentGateAnswer(raw []byte, cfg gate.Config, instructions func(inputDir string) string) []byte {
-	if out, ok := rewrittenAgentCall(raw, cfg, instructions, hookwire.AgentCall.UpdatedInput); ok {
+func agentGateAnswer(raw []byte, cfg gate.Config, instructions func(inputDir string) string, role func(subagentType string) string) []byte {
+	if out, ok := rewrittenAgentCall(raw, cfg, instructions, role, hookwire.AgentCall.UpdatedInput); ok {
 		return out
 	}
 	return hookwire.PassThrough()
@@ -139,6 +139,16 @@ func agentRole(subagentType string) string {
 	return subagentType
 }
 
+// pluginAgentRole is the role an Agent call names to a hook of the plugin, which judges only the plugin's
+// own agents: any other name, a bare one included, is an agent of the user's and has no role, because
+// Claude Code does not resolve a bare name to a plugin's agent (trysm-launch-48).
+func pluginAgentRole(subagentType string) string {
+	if !strings.HasPrefix(subagentType, brand.Name+":") {
+		return ""
+	}
+	return agentRole(subagentType)
+}
+
 // rewrittenAgentCall is the answer that carries the call of raw with the prompt the gate gives it,
 // written by encode, and whether there is one: it is not when the input cannot be read, when the
 // gate leaves the call alone, and when the answer cannot be written. The caller says the same
@@ -146,7 +156,7 @@ func agentRole(subagentType string) string {
 // writing of the answer, a parameter so that its failure, which cannot happen for text, is
 // tested instead of read. The instructions block joins the contracts in the same rewrite (C23 M6
 // decision 2), so an Agent call is rewritten once.
-func rewrittenAgentCall(raw []byte, cfg gate.Config, instructions func(inputDir string) string, encode func(hookwire.AgentCall, string) ([]byte, error)) ([]byte, bool) {
+func rewrittenAgentCall(raw []byte, cfg gate.Config, instructions func(inputDir string) string, role func(subagentType string) string, encode func(hookwire.AgentCall, string) ([]byte, error)) ([]byte, bool) {
 	call, err := hookwire.DecodeAgentCall(raw)
 	if err != nil {
 		return nil, false
@@ -154,7 +164,7 @@ func rewrittenAgentCall(raw []byte, cfg gate.Config, instructions func(inputDir 
 	if instructions != nil && call.Prompt != "" {
 		cfg.Instructions = instructions(call.Cwd)
 	}
-	prompt, changed := gate.Rewrite(gate.Call{SubagentType: agentRole(call.SubagentType), Prompt: call.Prompt}, cfg)
+	prompt, changed := gate.Rewrite(gate.Call{SubagentType: role(call.SubagentType), Prompt: call.Prompt}, cfg)
 	if !changed {
 		return nil, false
 	}

@@ -23,6 +23,13 @@ const (
 	pluginRoot        = "${CLAUDE_PLUGIN_ROOT}"
 )
 
+// PluginHookFlag tells a hook that judges an Agent call by its agent that it is the plugin's: it then
+// judges only the plugin's own agents, named <plugin>:<role> (trysm-launch-48).
+const PluginHookFlag = "--plugin"
+
+// agentVerbs are the engine's verbs that judge an Agent call by its agent.
+var agentVerbs = []string{" gate-task", " roles builder-guard"}
+
 // PluginDownloadScript is the path, under the plugin's root, of the script that downloads the engine,
 // which the plugin carries and an install does not need. Its hook runs it at the start of a session. The
 // hooks of one event run at the same time, so in the first session after an install or an update the
@@ -40,6 +47,18 @@ func pluginDownloadEntry() map[string]interface{} {
 	}}}
 }
 
+// PluginAskFirstFile is the path, under the plugin's root, of the one rule the plugin adds to a session
+// (trysm-ask-first-3). Its hook prints it with no engine, so that it reaches the session that downloads
+// the engine too; what a SessionStart hook prints is added to the session.
+const PluginAskFirstFile = "hooks/ask-first.md"
+
+func pluginAskFirstEntry() map[string]interface{} {
+	return map[string]interface{}{"hooks": []interface{}{map[string]interface{}{
+		"type":    "command",
+		"command": `cat "` + pluginRoot + "/" + PluginAskFirstFile + `"`,
+	}}}
+}
+
 // homeContract finds a shared contract an entry names under the home, quoted after $HOME or bare
 // after a tilde.
 var homeContract = regexp.MustCompile(`"?(?:\$HOME|~)/\.claude/(skills/_shared/[A-Za-z0-9._-]+)"?`)
@@ -47,6 +66,9 @@ var homeContract = regexp.MustCompile(`"?(?:\$HOME|~)/\.claude/(skills/_shared/[
 // pluginCommand is command as the plugin writes it. The redirection "&>" is spelled the POSIX way,
 // because a plain sh reads "&>" as running the command in the background.
 func pluginCommand(command string) string {
+	for _, verb := range agentVerbs {
+		command = strings.ReplaceAll(command, pluginPlaceholder+verb, pluginPlaceholder+verb+" "+PluginHookFlag)
+	}
 	command = strings.ReplaceAll(command, pluginPlaceholder, pluginEngine)
 	command = homeContract.ReplaceAllString(command, `"`+strings.ReplaceAll(pluginRoot, "$", "$$")+`/$1"`)
 	return strings.ReplaceAll(command, "&>/dev/null", ">/dev/null 2>&1")
@@ -54,7 +76,7 @@ func pluginCommand(command string) string {
 
 // PluginHooks is the content of the plugin's hooks/hooks.json.
 func PluginHooks() ([]byte, error) {
-	hooks := map[string][]interface{}{"SessionStart": {pluginDownloadEntry()}}
+	hooks := map[string][]interface{}{"SessionStart": {pluginDownloadEntry(), pluginAskFirstEntry()}}
 	for _, family := range installedFamilies {
 		for _, spec := range family.specs {
 			entry := family.build(pluginPlaceholder, spec)

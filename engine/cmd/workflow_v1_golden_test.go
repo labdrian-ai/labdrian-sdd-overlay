@@ -170,7 +170,7 @@ func v1Transcript(t *testing.T, bin, profile string, stages []string) string {
 // profile, created and running) must be there and be version 1 logs of ours from end to end, and
 // each profile must have its golden file.
 func TestTheVersion1LogsAndTranscriptsTheGoldensNeedAreCommitted(t *testing.T) {
-	for _, p := range profileStages {
+	for _, p := range profilesWithVersion1Logs {
 		for _, shape := range []string{"created", "running"} {
 			path := filepath.Join("testdata", "workflow-v1-logs", p.profile+"-"+shape+".jsonl")
 			data, err := os.ReadFile(path)
@@ -199,7 +199,7 @@ func TestTheVersion1LogsAndTranscriptsTheGoldensNeedAreCommitted(t *testing.T) {
 // TestWorkflowV1Golden continues the version 1 log of every profile and compares the transcript
 // with its golden file.
 func TestWorkflowV1Golden(t *testing.T) {
-	for _, p := range profileStages {
+	for _, p := range profilesWithVersion1Logs {
 		p := p
 		name := "workflow-v1-" + p.profile
 		t.Run(name, func(t *testing.T) {

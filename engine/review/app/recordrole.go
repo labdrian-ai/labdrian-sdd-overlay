@@ -84,7 +84,7 @@ func (s Service) RecordSweeper(dir, feature, base, head string, report []byte) (
 func (s Service) firedSweep(repo Repository, feature string, c review.Candidate) (string, review.StoredSweep, error) {
 	names, err := s.results.Names(repo.Root, feature)
 	if err != nil {
-		return "", review.StoredSweep{}, fmt.Errorf("list %s/%s: %w", review.ResultsDir, feature, err)
+		return "", review.StoredSweep{}, fmt.Errorf("list %s: %w", review.FeatureFolders(feature), err)
 	}
 	var latest string
 	var found review.StoredSweep

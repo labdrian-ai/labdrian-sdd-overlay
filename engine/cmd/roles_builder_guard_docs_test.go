@@ -29,6 +29,7 @@ func TestUsageDocumentsTheBuilderGuardAsInstalled(t *testing.T) {
 		"4194304 bytes",
 		"speed bump against building what nobody defined, not a security boundary",
 		"exit 0 always, 1 usage error",
+		"--plugin is how the plugin's hook runs it",
 	} {
 		if !strings.Contains(block, want) {
 			t.Errorf("the engine usage of the builder guard lacks %q", want)
@@ -83,6 +84,7 @@ func TestDocsDescribeTheBuilderGuard(t *testing.T) {
 		"re-run install-hooks",
 		"restart Claude Code",
 		"status-hooks",
+		"with --plugin: they then judge only the plugin's own",
 	} {
 		if !strings.Contains(section, want) {
 			t.Errorf("the README section of the builder guard does not say %q", want)

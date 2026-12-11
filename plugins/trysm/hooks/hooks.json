@@ -33,7 +33,7 @@
       {
         "hooks": [
           {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" gate-task --contract-file \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" || true",
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" gate-task --plugin --contract-file \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" || true",
             "type": "command"
           }
         ],
@@ -42,7 +42,7 @@
       {
         "hooks": [
           {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" gate-task --embedded-contract anti-generic-design --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/anti-generic-design.md\" || true",
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" gate-task --plugin --embedded-contract anti-generic-design --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/anti-generic-design.md\" || true",
             "type": "command"
           }
         ],
@@ -114,7 +114,7 @@
       {
         "hooks": [
           {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" roles builder-guard || true",
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" roles builder-guard --plugin || true",
             "type": "command"
           }
         ],
@@ -127,6 +127,14 @@
           {
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/fetch-engine.sh\"",
             "timeout": 120,
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md\"",
             "type": "command"
           }
         ]

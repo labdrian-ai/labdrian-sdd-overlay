@@ -29,7 +29,7 @@ Parent: the main session, frontier, medium effort. Tiers: `references/models.md`
 
 ## Binding
 
-- `trysm review bind --base B --head H` prints `base`, `head` (full SHAs), `diff_sha256`, `paths`, `worktree`. Send `reviewer` the diff (up to 150 KB, else one launch per commit; never truncated), those, the S# criteria and the row sentences copied verbatim from `roles/reviewer/rows.json` (`recall` always).
+- `trysm review bind --base B --head H` prints `base`, `head` (full SHAs), `diff_sha256`, `paths`, `worktree`. Send `reviewer` the diff (up to 150 KB, else one launch per commit; never truncated), those, the S# criteria and the row sentences copied verbatim from `references/reviewer-rows.json` (`recall` always).
 - `trysm review record --feature F --base B --head H` (stdin; `--rows R`) stores `edd/review-results/<feature>/<head12>-<n>.json`; evidence: `review-diff`, `review-result`, `verifier-report`. Exit 2 (the reviewer's contract breaks; which checks: `references/review-record.md`): record `interrupted`, `resume_reason: review not run: <reason>`; retry once with another `model`. `review check` recomputes `diff_sha256` and trusts the record only on equality.
 - A severe finding blocks only if introduced, activated or worsened and reproduced (`unknown`: on `base` first) by `verifier` or you within 3 calls: `reviewer → builder` (rework), the file as ledger. WARNING: fix before delivery; SUGGESTION: carry. Else `reviewer → verifier`.
 - Clear review and a next subtask of the workflow's task: `reviewer → builder`, `payload_kind` `review-report` with that review's evidence, the subtask in the summary.

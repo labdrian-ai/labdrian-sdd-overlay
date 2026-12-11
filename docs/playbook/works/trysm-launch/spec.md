@@ -1,6 +1,7 @@
 # trysm-launch
 
-Status: accepted (trysm-launch-16). U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); U9 is merged (#809, v4.1.1); its cycle by hand passed on Linux on 2026-12-08 after a fix of the script. The launch is Linux only (trysm-launch-45): U9 is done, and U9b, which takes macOS out, is merged (#811, v4.2.0). The owner renamed the repository to `labdrian-ai/trysm` on 2026-12-08, and U10 is built on `feat/trysm-u10`.
+Status: accepted (trysm-launch-16) and closed on 2026-12-10. U4a (#803), U4b (#804), U5 (#805), U6 (#806, v3.72.0) and U7 (#807, v4.0.0) are merged; U8 is merged (#808, v4.1.0); U9 is merged (#809, v4.1.1); its cycle by hand passed on Linux on 2026-12-08 after a fix of the script. The launch is Linux only (trysm-launch-45): U9 is done, and U9b, which takes macOS out, is merged (#811, v4.2.0). The owner renamed the repository to `labdrian-ai/trysm` on 2026-12-08, and U10 is merged (#812). U11, what the review at the close found, is built on `feat/trysm-u11`.
+Learned: 2026-12-10
 
 ## What and why
 
@@ -48,6 +49,7 @@ Each unit starts after the stacked pull requests #797–#799 are merged.
 | U9 | The acceptance script of the check above, run in CI on Linux and by hand on macOS. | The script passes on both. | Done on Linux; macOS is not checked (trysm-launch-45). `.github/scripts/acceptance.sh` and the workflow "Acceptance" ([development](../../../development.md)). It passes on Linux x86_64 on this machine, with Claude Code 2.1.337 and 2.1.339, on the releases 4.0.0 and 4.1.0. Reviewed, with two fix rounds (see "Left open by the review of U9"). Its first run in CI (#809) found that the published plugin cannot be installed without an SSH key at GitHub, fixed in the same pull request (trysm-launch-43). Merged as #809 (v4.1.1): CI passed on the pull request and again on `main` after the release, updating 4.1.0 to 4.1.1. The first `--cycle` with a real session, on 2026-12-08, failed with "define left no spec.md": the sample had no wiki and its change is small, which `define` and `close` leave without a work. Fixed in #810 (v4.1.2): the sample comes adopted, the second step asks for the spec, and the cleanup removes the backups of `.claude.json`. With the fix `--cycle` passed on Linux x86_64. |
 | U9b | Take macOS out of what the launch offers (trysm-launch-45): the darwin binaries of a release, the download hook, the acceptance script, `README.md` and the docs. | A release carries the two Linux binaries; the hook on Darwin downloads nothing and says that trysm runs on Linux only; no line of `README.md` offers macOS. | Done (#811, v4.2.0): `plugingen.Targets` and `publish-release.sh` build `linux-amd64` and `linux-arm64` (`go test ./plugingen/ ./shelltest/`, the latter publishing against a local origin); the hook on Darwin exits 2, downloads nothing and says that trysm runs on Linux only; `grep -ciE "macos\|darwin" README.md` counts 0 lines. The changed `acceptance.sh` passes on Linux x86_64 on the releases 4.1.1 and 4.1.2. The release v4.2.0 carries `checksums.txt` and the two Linux binaries, `stable` is its plugin commit, and Acceptance passed on `main` |
 | U10 | The launch: the owner renames the repository on GitHub and publishes v4.0.0; the README's install commands work from the new name. | `claude plugin marketplace add labdrian-ai/trysm` and `claude plugin install trysm@trysm` work on a clean folder. | Built on `feat/trysm-u10`: the repository is `labdrian-ai/trysm` and the URLs a user uses name it (trysm-launch-47). On 2026-12-08 the three commands of `README.md`, in an empty Claude home with no SSH key, installed trysm 4.2.0 with playbook and the engine downloaded. v4.0.0 had been published by U7 (trysm-launch-35) |
+| U11 | What the review at the close found: the plugin's hooks judge only `trysm:` agents (trysm-launch-48); the reviewer's lens rows ship inside the skill `role-chain`, which the plugin carried without them; the docs say what `apply` copies where the plugin is enabled. | Tests: through the plugin's hooks a launch of `builder` with no unit is not denied and its prompt is unchanged, and one of `trysm:builder` is judged; through an install's hooks `builder` is still judged; the files the generator writes hold the rows. `plugin-generate --check`, `skills validate` and `go test ./...` in `engine` pass. | Done: `gate-task` and `roles builder-guard` take `--plugin`, which only the plugin's hooks pass; the rows are `skills/role-chain/references/reviewer-rows.json`; `role-chain` is approved again by `agent:claude`. Reviewed, with one fix of a warning (see "Left open by the review at the close") |
 
 ## What U6 to U8 have to handle
 
@@ -270,3 +272,27 @@ Suggestions:
 - `WriteRelease` writes three files one after the other (`7a8ccc7b5fec-2` F7); the two scripts spell `trysm` beside `brand` (F8); the test of the marketplace asks only for a non-empty `url` (F9); no test covers the expressions of the workflow (F10).
 - A `v*` tag that is not `vX.Y.Z`, such as `v4.0.0-rc1`, would sort as newest and hold `stable` back (`7a8ccc7b5fec-3` F4).
 - The engine is hashed at each session start (`666d346f5a0f-2` F2); a failed hash always blames a missing tool (F3); no test makes `mktemp`, `chmod` or `mv` fail (F4).
+
+## Left open by the review at the close
+
+The check of the work was run again on 2026-12-10: `.github/scripts/acceptance.sh` passes on Linux x86_64 on the releases 4.3.1 and 4.3.2. `--cycle` was not run again; it passed on 2026-12-08, before the launch.
+
+A reviewer read the code of the whole work. Fixed in U11: the plugin shipped `role-chain` without the reviewer's rows it told the parent to copy; the plugin's hooks also caught a user's own `builder` (trysm-launch-48); `docs/development.md` and [skills.md](../../skills.md) said `apply` copies what the plugin carries.
+
+Not fixed:
+
+- In a project of a plugin install, `.atl/skill-registry.md` names the two contracts as `skills/_shared/...`, which that project does not hold; the builder still gets the right path from `gate-task`.
+- `docs/reference.md` and two examples of `docs/development.md` write the command as `overlay <verb>`; it is `trysm`.
+- The shipped `builder` is told to follow the skill `test-first`, has no tool to load a skill, and in a plugin install does not know where its file is. No plugin agent has been run in a session to see what it does.
+- Shipped files mention an engine source in passing: `_shared/anti-generic-design.md` and the `skill-style-guide.md` of `skill-creator` and `skill-improver`, against the rule of trysm-launch-50; none asks an agent to read it.
+
+Records of U11 in `edd/review-results/trysm-launch/`, cited as `<record> <finding>`. The commits that declare a risk are the rows (`8f64bb950906`, Risk 3,5) and the hooks (`0b4d5d23dbda`, Risk 2,3,5); one fix of a test and a comment answers `0b4d5d23dbda-3` F2 and `8f64bb950906-3` F1.
+
+Did not hold: that the memory instructions stop reaching an agent with no prefix (`0b4d5d23dbda-3` F1: `gate.Rewrite` appends them whatever the type); that the docs test cannot see a flag written between backticks (F3: the section is read without them); that nothing ties the plugin's copy of the rows to the skill's (`8f64bb950906-4` F2: `plugin-generate --check` and the test of the committed plugin).
+
+Warning not fixed, accepted by the owner (trysm-launch-49):
+
+- An engine from before U11 refuses `roles builder-guard --plugin`, and the hook swallows that, so `trysm:builder` is not guarded while that engine is the installed one: when the download of the newer one fails, which the session start says (`0b4d5d23dbda-2` F1, `0b4d5d23dbda-3` F4). `gate-task` ignores the flag it does not know.
+
+Suggestions: a verb that starts with `gate-task` would get the flag in the middle of its name (`0b4d5d23dbda-3` F5); `--plugin` written twice is refused with a message that does not say so (F6); the usage text names the rows by their path in this repository (`8f64bb950906-4` F3).
+

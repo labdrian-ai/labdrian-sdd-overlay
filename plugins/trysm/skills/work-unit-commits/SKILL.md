@@ -4,7 +4,7 @@ description: "Plan commits as reviewable work units. Trigger: implementation, co
 license: Apache-2.0
 metadata:
   author: labdrian-ai
-  version: "1.0"
+  version: "1.1"
 ---
 
 <!-- Changed by labdrian-ai from its Apache-2.0 original; see NOTICE. -->
@@ -19,7 +19,7 @@ Use it for:
 - Preparing commits before opening a PR.
 - Turning a large change into chained or stacked PRs.
 - Keeping reviewer cognitive load healthy.
-- Committing ODD work units in reviewable slices.
+- Committing the units of a work's `spec.md` in reviewable slices.
 
 ## Critical Rules
 
@@ -64,14 +64,14 @@ Use work-unit commits as the foundation for chained PRs:
 3. Commit it with a Conventional Commit message.
 4. If the PR approaches 400 changed lines, promote commits or groups of commits into chained PRs.
 
-## ODD Relationship
+## Work Spec Relationship
 
-Organic Driven Development (ODD) commits substantial work in reviewable slices on the feature branch, not one commit per task:
+A change planned as a work keeps its units in `docs/playbook/works/<work>/spec.md`. Commit substantial work in reviewable slices on the feature branch, not one commit per task:
 
 - Commit work units in reviewable slices of about 400 authored changed lines, branch first when on the default branch, with tests and docs alongside the behavior and a Conventional Commit message. A unit whose Risk line names a high-risk item gets its own commit so native review can take it alone, and the last slice closes the feature.
 - The native review candidate is that commit, or the PR slice it belongs to when review is deferred, against the previous reviewed boundary. It is never a TODO checkbox and never the accumulated feature branch.
 - The running authored line count from work-unit commits feeds the delivery-strategy vocabulary: `ask-on-risk`, `auto-chain`, `single-pr`, `exception-ok`.
-- The ODD feature document records the commit that holds each task as evidence and, once a delivery strategy applies, the chosen chain strategy and slice boundaries (which commits each PR holds).
+- The work's `spec.md` records the commit that holds each task as evidence and, once a delivery strategy applies, the chosen chain strategy and slice boundaries (which commits each PR holds).
 
 ## Commands
 

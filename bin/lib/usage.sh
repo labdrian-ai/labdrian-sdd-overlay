@@ -280,7 +280,7 @@ Commands:
                                    record --feature NAME --base REV --head REV --rows ID,ID [--result FILE|-] [--cwd REPO]
                                              hold a reviewer's reply to the binding recomputed from git and store it
                                              with the lens rows the reviewer was sent (--rows is required: ids of
-                                             roles/reviewer/rows.json, separated by commas) as
+                                             skills/role-chain/references/reviewer-rows.json, separated by commas) as
                                              edd/review-results/NAME/HEAD12-N.json, never over a file; print the
                                              record skeleton for roles append; a finding whose location is not path:line or
                                              path:start-end is refused (exit 0 stored, 2 reply refused, 1 error)

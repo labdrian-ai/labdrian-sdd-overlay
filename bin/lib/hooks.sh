@@ -49,7 +49,7 @@ cmd_install_hooks() {
     echo "            the review-receipt guard,"
     echo "            the workflow projection hooks (with the PostToolUse memory-read evidence),"
     echo "            the skills approve guard"
-    echo "            (denies the agent running 'skills approve'; a speed bump, not a security boundary),"
+    echo "            (denies the agent running 'skills approve' unless its label starts with 'agent:'; a speed bump, not a security boundary),"
     echo "            the review stop-hook"
     echo "            (on Stop, asks the agent for each thing the first commit with unfinished review steps misses, once for each session and commit),"
     echo "            the builder guard"

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "688ca372d6ad07d94cffa46872ed68803d6dbaa0",
+    "head": "32fb87ef307780b0f9bcd97d97ae419b53de148b",
+    "diff_sha256": "dc45da946baee3570404a42bb64c31812e26c42f8f40f49a6454f76cb334cb80",
+    "paths": [
+      "README.md",
+      "docs/playbook/README.md",
+      "docs/playbook/product.md",
+      "docs/reference.md",
+      "engine/cmd/plugin_ask_first_docs_test.go",
+      "engine/plugingen/fetch-engine.sh",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "plugins/trysm/hooks/ask-first.md",
+      "plugins/trysm/hooks/fetch-engine.sh",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "688ca372d6ad07d94cffa46872ed68803d6dbaa0",
+      "head": "32fb87ef307780b0f9bcd97d97ae419b53de148b",
+      "diff_sha256": "dc45da946baee3570404a42bb64c31812e26c42f8f40f49a6454f76cb334cb80"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "README.md",
+        "docs/playbook/README.md",
+        "docs/playbook/product.md",
+        "docs/reference.md",
+        "engine/cmd/plugin_ask_first_docs_test.go",
+        "engine/plugingen/fetch-engine.sh",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "plugins/trysm/hooks/ask-first.md",
+        "plugins/trysm/hooks/fetch-engine.sh",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen.go:113-120",
+        "claim": "askFirstRule takes only the physical line that starts with \"- Before writing code, \". If that Markdown list item is later wrapped onto indented continuation lines, the generator still counts one match and succeeds, writing a truncated rule into hooks/ask-first.md. The current source gives the full rule. The test that pins the exact wording would catch the truncation, but the generator itself would not refuse it.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:113-120"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/plugin_ask_first_docs_test.go:11-22",
+        "claim": "The new docs test asserts sentences of README.md and docs/reference.md only. It does not assert the rewritten \"Asking first\" sentence of docs/playbook/product.md, which the criteria list among the texts that must state what the hooks now do, so reverting that sentence would not fail this test.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/plugin_ask_first_docs_test.go:11-22",
+          "docs/playbook/product.md:12"
+        ]
+      }
+    ],
+    "evidence": [
+      "hooks.json gains one SessionStart entry with no matcher that runs cat on ${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md with the path quoted. It needs no engine binary.",
+      "PluginHooks adds the entry only to the plugin's SessionStart list, not to the spec families used by an install from a clone. A new test checks that Merge output does not contain ask-first.md.",
+      "The committed plugins/trysm/hooks/ask-first.md is one line equal to the askFirstLine constant in the generator test, with no list marker.",
+      "askFirstRule returns an error on an unreadable file or a match count other than 1. It runs inside Files, and the new test checks that Generate fails without removing an unrelated file in the plugin folder.",
+      "The fetch-engine.sh change is the same in the generator source and in the committed plugin copy (same blob ids 657fe4a5..a3daa534).",
+      "This review is from the diff only. No tests were run and files outside the diff were not inspected."
+    ]
+  }
+}

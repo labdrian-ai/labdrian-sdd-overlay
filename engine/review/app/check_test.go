@@ -185,7 +185,7 @@ func TestCheckRefusesTheHeadAndStoresNothingWhenNoStoredResultClearsIt(t *testin
 		}, nil, []string{wantFirstPath, "resolve base"}},
 		{"the store cannot list the results of the feature", func(t *testing.T, _ *fakeGit, store *fakeResults) {
 			store.fail["Names"] = boom
-		}, []error{boom}, []string{"list edd/review-results/own-rdd"}},
+		}, []error{boom}, []string{"list edd/review-results/own-rdd and odd/review-results/own-rdd: "}},
 		{"the store cannot read the result", func(t *testing.T, _ *fakeGit, store *fakeResults) {
 			reviewed(t, store, baseSHA, headSHA, 1)
 			store.fail["Read 222222222222-1.json"] = boom

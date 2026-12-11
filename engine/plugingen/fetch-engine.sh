@@ -16,7 +16,7 @@ fail() {
 	if [ -x "$engine" ]; then
 		echo "trysm: $1; the engine that was there stays" >&2
 	else
-		echo "trysm: $1; without the engine the hooks of trysm do nothing" >&2
+		echo "trysm: $1; without the engine the hooks of trysm that run it do nothing" >&2
 	fi
 	exit 2
 }

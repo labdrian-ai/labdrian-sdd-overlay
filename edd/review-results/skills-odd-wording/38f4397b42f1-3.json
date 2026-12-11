@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4d89e739ea5170637042293d2955fc3be4d0c468",
+    "head": "38f4397b42f18ced5824737554e96a1bfdcd9ddf",
+    "diff_sha256": "9431aac6a7309de3a5c0c61425dcf5996f0d051eba74f75e6b8312bc8ccf784f",
+    "paths": [
+      "engine/skills/branch_pr_artifact_test.go",
+      "engine/skills/delivery_skills_work_spec_test.go",
+      "plugins/trysm/skills/branch-pr/SKILL.md",
+      "plugins/trysm/skills/chained-pr/SKILL.md",
+      "plugins/trysm/skills/work-unit-commits/SKILL.md",
+      "skills/branch-pr/.approval.json",
+      "skills/branch-pr/SKILL.md",
+      "skills/chained-pr/.approval.json",
+      "skills/chained-pr/SKILL.md",
+      "skills/work-unit-commits/.approval.json",
+      "skills/work-unit-commits/SKILL.md"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4d89e739ea5170637042293d2955fc3be4d0c468",
+      "head": "38f4397b42f18ced5824737554e96a1bfdcd9ddf",
+      "diff_sha256": "9431aac6a7309de3a5c0c61425dcf5996f0d051eba74f75e6b8312bc8ccf784f"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/skills/branch_pr_artifact_test.go",
+        "engine/skills/delivery_skills_work_spec_test.go",
+        "plugins/trysm/skills/branch-pr/SKILL.md",
+        "plugins/trysm/skills/chained-pr/SKILL.md",
+        "plugins/trysm/skills/work-unit-commits/SKILL.md",
+        "skills/branch-pr/.approval.json",
+        "skills/branch-pr/SKILL.md",
+        "skills/chained-pr/.approval.json",
+        "skills/chained-pr/SKILL.md",
+        "skills/work-unit-commits/.approval.json",
+        "skills/work-unit-commits/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "skills/work-unit-commits/SKILL.md:71",
+        "claim": "The own-commit rule changed in scope, not only in wording. \"A unit whose Risk line names a high-risk item\" became \"A unit whose `Risk:` trailer names an item\", so the high-risk qualifier is gone. If the trailer can name an item that is not high-risk, more units must now be committed alone, which adds a rule that criterion 3 forbids. A `Risk:` trailer is also part of a commit message, so it does not exist yet when the author decides whether the unit needs its own commit. The generated plugin copy carries the same text.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/work-unit-commits/SKILL.md:71",
+          "plugins/trysm/skills/work-unit-commits/SKILL.md:71"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "skills/branch-pr/SKILL.md:35",
+        "claim": "The condition \"when the change has a work\" sits in the middle of the comma list: \"names the work's `spec.md` ... and the unit it delivers, when the change has a work, the `review check` result, and the checks run\". It can be read as also conditioning the `review check` result and the checks run. Under that reading, a pull request for a change with no work could omit them, although they were unconditional before. The updated test only looks for substrings and does not guard this.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/branch-pr/SKILL.md:35",
+          "plugins/trysm/skills/branch-pr/SKILL.md:35"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "skills/branch-pr/SKILL.md:35",
+        "claim": "The pull request body used to name the feature document's \"task ids\" (plural) and now names \"the unit it delivers\" (singular). A pull request that holds several units, such as a single PR for a whole work or a slice of several commits, can satisfy the rule by naming only one.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/branch-pr/SKILL.md:35"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "WARNING",
+        "location": "skills/work-unit-commits/SKILL.md:69",
+        "claim": "The shipped skills now name `docs/playbook/works/<work>/spec.md`, a path in the installer's project that the plugin does not carry and that is not relative to the skill's folder. Criterion 4 says such a path is not a file the plugin carries. If that criterion forbids naming it, this line and the branch-pr output contract break it, and naming only the work's `spec.md` would satisfy criterion 2. An installer without the playbook layout has no such file.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/work-unit-commits/SKILL.md:69",
+          "skills/branch-pr/SKILL.md:35",
+          "plugins/trysm/skills/work-unit-commits/SKILL.md:69",
+          "plugins/trysm/skills/branch-pr/SKILL.md:35"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "skills/chained-pr/SKILL.md:38",
+        "claim": "The decision row now applies only when the work's `spec.md` gives `delivery_strategy` and `chain_strategy`. A change with no work, where those values come from the user or the session, is no longer covered by the instruction to follow them before the next work-unit commit or PR creation.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/chained-pr/SKILL.md:38"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole fenced diff covering all 11 changed paths; no tools were available and no tests were run.",
+      "In the diff, the hunks of the three plugins/trysm/skills/*/SKILL.md copies match those of their skills/ sources, including the blob index hashes.",
+      "The .approval.json digests changed for the three edited skills; they could not be recomputed from the diff, so their binding to the files is unverified.",
+      "skills/chained-pr/references/chaining-details.md is read by the new test but is not changed, and its content was not visible."
+    ]
+  }
+}

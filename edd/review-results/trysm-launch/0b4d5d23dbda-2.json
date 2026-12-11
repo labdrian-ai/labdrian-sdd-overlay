@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+    "head": "0b4d5d23dbda6e9a4687067f6c84533bdbb46181",
+    "diff_sha256": "88a5e367670327c0dae597f8029a90882407726b6948efc2c79d9943ccebf9fa",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/gate_task.go",
+      "engine/cmd/hook_translate.go",
+      "engine/cmd/hook_translate_test.go",
+      "engine/cmd/plugin_agent_names_test.go",
+      "engine/cmd/roles_builder_guard.go",
+      "engine/cmd/roles_builder_guard_docs_test.go",
+      "engine/cmd/usage.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "8f64bb950906ad8c4973bd49e13ca8d091cfa439",
+      "head": "0b4d5d23dbda6e9a4687067f6c84533bdbb46181",
+      "diff_sha256": "88a5e367670327c0dae597f8029a90882407726b6948efc2c79d9943ccebf9fa"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/gate_task.go",
+        "engine/cmd/hook_translate.go",
+        "engine/cmd/hook_translate_test.go",
+        "engine/cmd/plugin_agent_names_test.go",
+        "engine/cmd/roles_builder_guard.go",
+        "engine/cmd/roles_builder_guard_docs_test.go",
+        "engine/cmd/usage.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "plugins/trysm/hooks/hooks.json:153",
+        "claim": "If the new hooks.json runs against an engine binary from before this change, the builder guard fails open without any denial. The base `runRolesBuilderGuard` rejects any argument with exit 1, and the hook's `|| true` swallows that, so a `trysm:builder` launch with no spec citation is allowed. The release is joint, but the binary lives in ${CLAUDE_PLUGIN_DATA} and is fetched by a separate SessionStart download hook. A stale binary could therefore remain after a plugin update, for example if that download fails or has not finished. The diff does not show how the download script handles this.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/hooks/hooks.json:153",
+          "engine/cmd/roles_builder_guard.go:52-60",
+          "engine/settings/plugin_hooks.go:69-71"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/plugin_agent_names_test.go:62-77",
+        "claim": "No test covers the memory instructions in `--plugin` mode. For every agent outside the plugin, `gate.Rewrite` now receives an empty SubagentType, and the new gate-task test passes nil instructions. A regression where such an agent loses the bound workflow's memory block, which must reach every sub-agent whatever its name, would go undetected. The diff does not show how `gate.Rewrite` treats an empty SubagentType.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/hook_translate.go:145-150",
+          "engine/cmd/hook_translate.go:167",
+          "engine/cmd/plugin_agent_names_test.go:62-77"
+        ]
+      }
+    ],
+    "evidence": [
+      "gate-task selects pluginAgentRole only when --plugin is present, and both of its agentGateAnswer calls (managed and unmanaged) pass the selected role.",
+      "builder-guard strips a leading --plugin and still rejects any other argument; without the flag it uses agentRole as before.",
+      "pluginCommand adds --plugin only after the engine placeholder followed by gate-task or roles builder-guard, so only plugin commands change. The three corresponding hooks.json entries carry the flag.",
+      "The diff does not touch the install, uninstall or status matching of settings.json entries, and a new test asserts that Merge writes no --plugin.",
+      "The usage text and docs/reference.md describe the new flag.",
+      "The diff was read statically; no tests were run."
+    ]
+  }
+}
