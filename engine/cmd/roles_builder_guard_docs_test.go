@@ -110,9 +110,9 @@ func TestInstallHooksSummariesNameTheBuilderGuard(t *testing.T) {
 	table := readRepositoryFile(t, "docs/development.md")
 	overlay := overlaytest.ScriptText(t)
 	sections := map[string]string{
-		"README install-hooks":         docSection(t, readme, "overlay install-hooks\n", "overlay uninstall-hooks\n"),
-		"README uninstall-hooks":       docSection(t, readme, "overlay uninstall-hooks\n", "overlay status-hooks\n"),
-		"README status-hooks":          docSection(t, readme, "overlay status-hooks\n", "overlay doctor"),
+		"README install-hooks":         docSection(t, readme, "trysm install-hooks\n", "trysm uninstall-hooks\n"),
+		"README uninstall-hooks":       docSection(t, readme, "trysm uninstall-hooks\n", "trysm status-hooks\n"),
+		"README status-hooks":          docSection(t, readme, "trysm status-hooks\n", "trysm doctor"),
 		"README table install-hooks":   docSection(t, table, "| `install-hooks` |", "| `uninstall-hooks` |"),
 		"README table uninstall-hooks": docSection(t, table, "| `uninstall-hooks` |", "| `status-hooks` |"),
 		"README table status-hooks":    docSection(t, table, "| `status-hooks` |", "| `doctor [--fix]` |"),
@@ -133,7 +133,7 @@ func TestInstallHooksSummariesNameTheBuilderGuard(t *testing.T) {
 		}
 	}
 	for name, text := range map[string]string{
-		"README roles verbs": docSection(t, readme, "overlay roles <verb>\n", "overlay review <verb>\n"),
+		"README roles verbs": docSection(t, readme, "trysm roles <verb>\n", "trysm review <verb>\n"),
 		"--help for roles":   docSection(t, overlay, "  roles <verb>                     Forward reusable-role", "  review <verb> "),
 	} {
 		if !strings.Contains(text, "builder-guard") {

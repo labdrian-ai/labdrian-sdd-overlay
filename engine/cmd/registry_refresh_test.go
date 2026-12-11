@@ -196,8 +196,8 @@ func TestRegistryRefreshKeepsEveryLineTheTableDoesNotOwn(t *testing.T) {
 	w.skill(t, filepath.Join(w.project, "skills"), "alpha", "first")
 	w.run("--cwd", w.project)
 	const extra = "<!-- BEGIN: minimalism-contract-scope (auto-generated) -->\n| minimalism-contract | skills/_shared/minimalism-contract.md | Inject ONLY into builder |\n<!-- END: minimalism-contract-scope -->\n"
-	const hermes = "<!-- labdrian-hermes sha256=01 root=02 -->\n| `hermes-skill` | Hermes | user | `/h/x/SKILL.md` |\n<!-- /labdrian-hermes -->\n"
-	text := strings.Replace(w.read(t), "\n## Loading protocol", "\n| `mine` | my own row | custom | `/m` |\n\n"+hermes+"## Loading protocol", 1) + "\n" + extra
+	const foreign = "<!-- other-tool sha256=01 root=02 -->\n| `other-skill` | Other | user | `/h/x/SKILL.md` |\n<!-- /other-tool -->\n"
+	text := strings.Replace(w.read(t), "\n## Loading protocol", "\n| `mine` | my own row | custom | `/m` |\n\n"+foreign+"## Loading protocol", 1) + "\n" + extra
 	if err := os.WriteFile(w.registry(), []byte(text), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -210,7 +210,7 @@ func TestRegistryRefreshKeepsEveryLineTheTableDoesNotOwn(t *testing.T) {
 		t.Fatalf("stdout = %q", p.out.String())
 	}
 	got := w.read(t)
-	for _, kept := range []string{"| `mine` | my own row | custom | `/m` |\n\n" + hermes + "## Loading protocol", "\n" + extra} {
+	for _, kept := range []string{"| `mine` | my own row | custom | `/m` |\n\n" + foreign + "## Loading protocol", "\n" + extra} {
 		if !strings.Contains(got, kept) {
 			t.Errorf("registry lost %q:\n%s", kept, got)
 		}

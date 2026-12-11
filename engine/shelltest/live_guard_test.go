@@ -13,7 +13,7 @@ import (
 // TestMain runs the tests of this package in a home directory of their own. They run the overlay script, and the
 // engine it builds, against repositories made with git; git reads the global configuration and the global ignore
 // and attributes files it finds under HOME and the XDG roots, and the script derives the overlay and state
-// directories from HOME and from the variables that override them (OVERLAY_DIR, STATE_DIR, CODEX_HOME). Without
+// directories from HOME and from the variables that override them (OVERLAY_DIR, STATE_DIR). Without
 // this the answers depend on how whoever runs the tests has configured git and on what they exported. The tests
 // that need a sandboxed home of their own pass one to the script (HOME=...) as before; the go command is kept on
 // the caches it had (testhome).

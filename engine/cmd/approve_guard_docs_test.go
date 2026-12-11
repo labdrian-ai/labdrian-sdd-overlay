@@ -77,8 +77,8 @@ func TestInstallHooksSummariesNameEveryFamilyWithoutCounting(t *testing.T) {
 	}
 	overlay := overlaytest.ScriptText(t)
 	sections := map[string]string{
-		"README install-hooks":    docSection(t, string(readme), "overlay install-hooks\n", "overlay uninstall-hooks\n"),
-		"README uninstall-hooks":  docSection(t, string(readme), "overlay uninstall-hooks\n", "overlay status-hooks\n"),
+		"README install-hooks":    docSection(t, string(readme), "trysm install-hooks\n", "trysm uninstall-hooks\n"),
+		"README uninstall-hooks":  docSection(t, string(readme), "trysm uninstall-hooks\n", "trysm status-hooks\n"),
 		"install-hooks summary":   docSection(t, overlay, `echo "install-hooks complete."`, "Run '$BRAND_NAME doctor'"),
 		"uninstall-hooks summary": docSection(t, overlay, `echo "uninstall-hooks complete."`, "Run '$BRAND_NAME doctor'"),
 	}

@@ -69,7 +69,7 @@ func TestReadmeDocumentsReviewLaunch(t *testing.T) {
 			t.Errorf("the README entry of review launch does not say %q", want)
 		}
 	}
-	intro := docSection(t, readme, "overlay review <verb>\n", "    bind   --base")
+	intro := docSection(t, readme, "trysm review <verb>\n", "    bind   --base")
 	if !strings.Contains(intro, "launch is the one verb that starts a reviewer, on Claude Code with no tool") || strings.Contains(intro, "No verb launches an agent or dispatches work") {
 		t.Errorf("the README intro of review <verb> does not name launch as the one verb that starts a reviewer: %q", intro)
 	}

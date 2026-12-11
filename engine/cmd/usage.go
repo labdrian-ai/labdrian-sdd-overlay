@@ -84,7 +84,7 @@ func usage(w io.Writer) {
 	fmt.Fprintln(w, "    writes the table of skills into <dir>/.atl/skill-registry.md, as `gentle-ai skill-registry refresh` did: the skills of the project (skills and .claude/skills)")
 	fmt.Fprintln(w, "    and then those of the home (~/.claude/skills), keyed by the name in the frontmatter of each SKILL.md,")
 	fmt.Fprintln(w, "    the first one found winning, `_shared` and `skill-registry` left out (an sdd-* skill is listed like any other), sorted by name. A description written as a quoted value over several lines is read whole (gentle-ai kept")
-	fmt.Fprintln(w, "    its first line). Every line of the registry that is not the generated head or a row stays as it was: a Hermes section, the loading protocol and the blocks")
+	fmt.Fprintln(w, "    its first line). Every line of the registry that is not the generated head or a row stays as it was: a section another tool owns, the loading protocol and the blocks")
 	fmt.Fprintln(w, "    `propagate` writes. The executor rows of the table block and the executor note, which the repair that is gone wrote, are dropped. It takes the lock `propagate` takes (<registry>.lock, waiting up to 2 seconds) and writes the registry whole through a temporary file and a rename (mode 0644).")
 	fmt.Fprintln(w, "    A registry whose only difference would be the Last updated line is not written unless --force. It never edits .gitignore. A directory that holds neither .git nor .atl is skipped")
 	fmt.Fprintln(w, "    (stdout: Skill registry refresh skipped (no-project-marker): ...). Otherwise it says Skill registry refreshed (<n> skills): <path>, or Skill registry up to date (cache-hit): <path>;")

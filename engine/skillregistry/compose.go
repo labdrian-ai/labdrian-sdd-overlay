@@ -63,11 +63,11 @@ var protocol = []string{
 // Compose writes the registry of a project: its generated head (title, the comment that names the
 // command, the date, the sources scanned and the contract), the skills table with rows, and, below
 // the table, everything the existing registry holds from the line after its rows, byte for byte: the
-// Hermes section, the loading protocol, the blocks `propagate` writes and every other foreign line. Of
-// the existing head, only the generated lines are replaced; any other line of it is kept, in the same
+// section another tool owns, the loading protocol, the blocks `propagate` writes and every other
+// foreign line. Of the existing head, only the generated lines are replaced; any other line of it is kept, in the same
 // order, below the generated head. Two things written by the repair of the sdd-* executors, whose writer
 // is gone, are migrated away: every row with the scope executor in the table block (the rows of the
-// table and the lines after them up to the first heading or comment line, so a Hermes section or a
+// table and the lines after them up to the first heading or comment line, so another tool's section or a
 // section below a heading is never touched), and the executor note of the head with the one blank line
 // after it. A second compose changes nothing. An existing
 // registry that has no skills table is refused (an *UnrecognizedError) and nothing is returned; an
@@ -121,7 +121,7 @@ func Compose(existing string, h Header, rows []Row) (string, error) {
 	out = append(out, rowLines...)
 	out = append(out, kept...)
 	// The migration reaches the block of the table: the lines after it up to the first heading or
-	// comment line. A section someone else owns (Hermes checks its own bytes by a hash) starts with
+	// comment line. A section someone else owns (its writer may check its bytes by a hash) starts with
 	// one of those, and is kept byte for byte.
 	block := true
 	for _, line := range lines[end:] {

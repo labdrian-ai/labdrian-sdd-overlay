@@ -178,7 +178,7 @@ Each VERDICT line also carries `REPO_BEHIND_ORIGIN`, `REPO_BEHIND_RELEASE`, `REC
 
 ```
 VERDICT:claude:UPSTREAM_CHANGED=5 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v3.14.1 DIGEST_MATCH=no
-ACTION:claude: gentle-ai sync detected: run 'overlay capture --target claude' then 'overlay apply'
+ACTION:claude: gentle-ai sync detected: run 'trysm capture --target claude' then 'trysm apply'
 ```
 
 > **Convention:** commands that **read only** are always safe to run. Commands marked **modifies** show a confirmation first and, for hook operations, write a `.bak` backup before touching `~/.claude/settings.json`.
@@ -193,11 +193,11 @@ To try the publication without releasing, push a tag `release-test-<n>`: the sam
 
 | Command | What it tells you |
 |---------|--------------------|
-| `overlay version [--fetch]` (or `--version`) | This clone's release version — what `apply` would deploy right now — plus each target's recorded deployed version. It reads the tags already in the clone and waits for no network; `--fetch` refreshes the release tags from origin first |
-| `overlay update` | Read-only: the latest **published** release vs. each target's recorded status (up-to-date / behind / never deployed) |
-| `overlay self-update` | Converges local `main` to the latest **published release tag** — not raw `origin/main` HEAD |
+| `trysm version [--fetch]` (or `--version`) | This clone's release version — what `apply` would deploy right now — plus each target's recorded deployed version. It reads the tags already in the clone and waits for no network; `--fetch` refreshes the release tags from origin first |
+| `trysm update` | Read-only: the latest **published** release vs. each target's recorded status (up-to-date / behind / never deployed) |
+| `trysm self-update` | Converges local `main` to the latest **published release tag** — not raw `origin/main` HEAD |
 
-Every `overlay apply` automatically backs up each target's currently-deployed managed files before overwriting them (retains the last 3 per target, auto-pruning older ones). `overlay restore --target claude [--list] [--backup TIMESTAMP]` rolls that target back to one of them.
+Every `trysm apply` automatically backs up each target's currently-deployed managed files before overwriting them (retains the last 3 per target, auto-pruning older ones). `trysm restore --target claude [--list] [--backup TIMESTAMP]` rolls that target back to one of them.
 
 ## Acceptance check
 
@@ -218,21 +218,21 @@ After every `gentle-ai sync` or `gentle-ai upgrade`:
 
 ```bash
 # 1. Refresh upstream with new vendor files
-overlay capture --from-backup ~/.gentle-ai/backups/<new-backup>/snapshot.tar.gz
-# (or: overlay capture --target claude   — to pull from ~/.claude/skills/ directly)
+trysm capture --from-backup ~/.gentle-ai/backups/<new-backup>/snapshot.tar.gz
+# (or: trysm capture --target claude   — to pull from ~/.claude/skills/ directly)
 
 # 2. Merge upstream into main and deploy to all targets
-overlay apply
+trysm apply
 
 # 3. Check the approvals of the global skills the merge may have changed
-overlay skills validate
+trysm skills validate
 
 # 4. Check drift at any time
-overlay status
-overlay status --target claude
+trysm status
+trysm status --target claude
 ```
 
-If there are merge conflicts, `overlay apply` exits 1 and tells you exactly which files to resolve.
+If there are merge conflicts, `trysm apply` exits 1 and tells you exactly which files to resolve.
 
 **After the merge, review the skills it changed (step 3).** A global skill's approval record binds the exact bytes of every file of the skill (`SKILL.md` and whatever sits beside it, scripts and references at any depth included) and whether each is executable by its owner, so a merge that changes, adds or removes any of those files, or sets or clears that bit (core skills included), makes `skills validate` exit 1 and report `APPROVAL_STALE` (the skill has a record that no longer matches) or `APPROVAL_MISSING` (it has none). For every global skill it reports, review the change (for example `git diff` of `skills/<id>/`), and only then run, in a terminal:
 
@@ -247,12 +247,12 @@ An agent may do this for you, after reading every file of the skill, only with a
 `sync-check` compares three things per target:
 
 - **UPSTREAM_CHANGED**: the live file at the target differs from the upstream (vendor) baseline. This means gentle-ai updated the file but your overlay has not been re-captured/re-applied yet.
-- **OVERLAY_NOT_DEPLOYED**: the repo's `main` version of the file differs from (or is missing at) the live target. This means `overlay apply` hasn't been run for this target.
+- **OVERLAY_NOT_DEPLOYED**: the repo's `main` version of the file differs from (or is missing at) the live target. This means `trysm apply` hasn't been run for this target.
 
 ```bash
-overlay sync-check                    # check every target
-overlay sync-check --target claude    # check only ~/.claude/skills
-overlay sync-check --check-origin     # also fetch origin for a live REPO_BEHIND_ORIGIN/REPO_BEHIND_RELEASE count
+trysm sync-check                      # check every target
+trysm sync-check --target claude      # check only ~/.claude/skills
+trysm sync-check --check-origin       # also fetch origin for a live REPO_BEHIND_ORIGIN/REPO_BEHIND_RELEASE count
 ```
 
 Each target section ends with a `VERDICT` line and an `ACTION` recommendation. The VERDICT line also
@@ -261,7 +261,7 @@ reports `REPO_BEHIND_ORIGIN`, `REPO_BEHIND_RELEASE`, `RECORDED_VERSION`, and `DI
 
 ```
 VERDICT:claude:UPSTREAM_CHANGED=5 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v3.14.1 DIGEST_MATCH=no
-ACTION:claude: gentle-ai sync detected: run 'overlay capture --target claude' then 'overlay apply'
+ACTION:claude: gentle-ai sync detected: run 'trysm capture --target claude' then 'trysm apply'
 ```
 
 ## One-time bootstrap
@@ -285,15 +285,15 @@ Bootstrap will:
 1. Add a line to `overlay.manifest`:
    - `<relative-path> managed` — if it has a vendor counterpart
    - `<relative-path> custom` — if it's purely your own addition
-2. If managed: run `overlay capture --from-backup <tarball>` so upstream gets the vendor copy
+2. If managed: run `trysm capture --from-backup <tarball>` so upstream gets the vendor copy
 3. Copy your customized version into `skills/<path>` and commit on `main`
-4. Run `overlay apply` to deploy to all targets (or `--target <name>` for one)
+4. Run `trysm apply` to deploy to all targets (or `--target <name>` for one)
 
-**To add an agent instead**: place the file under `agents/`, add a manifest row `agents/<NAME>.md  custom  agent`, and run `overlay apply`. The agent deploys to `~/.claude/agents` only (Claude Code); no skill path is touched.
+**To add an agent instead**: place the file under `agents/`, add a manifest row `agents/<NAME>.md  custom  agent`, and run `trysm apply`. The agent deploys to `~/.claude/agents` only (Claude Code); no skill path is touched.
 
 ## Role agents — one source, Claude Code
 
-Each of the four roles (builder, sweeper, reviewer, verifier) has one source, `roles/<role>/body.md`: the core prefix every role starts with and a delta of a few lines. `engine/agentgen` holds one table of what differs between the roles (the tools, the model tier and the description of each role) and writes the file of each role from the source and the table. `overlay gadu-generate [--check]` runs it, forwarding to the engine with `OVERLAY_DIR` set to the repository root (the verb keeps the name it had when the same run also wrote the GADU operator, which these agents replaced). It writes `agents/<role>.md` (deployed to `~/.claude/agents`): `name`, `description`, `model`, `tools`.
+Each of the four roles (builder, sweeper, reviewer, verifier) has one source, `roles/<role>/body.md`: the core prefix every role starts with and a delta of a few lines. `engine/agentgen` holds one table of what differs between the roles (the tools, the model tier and the description of each role) and writes the file of each role from the source and the table. `trysm gadu-generate [--check]` runs it, forwarding to the engine with `OVERLAY_DIR` set to the repository root (the verb keeps the name it had when the same run also wrote the GADU operator, which these agents replaced). It writes `agents/<role>.md` (deployed to `~/.claude/agents`): `name`, `description`, `model`, `tools`.
 
 The model of a role comes from one of three tiers. Frontier + medium is comprehension and high-complexity work: reviewer and verifier (Claude alias `opus`). Mid + medium is development and sweeps: builder and sweeper (Claude `sonnet`). The parent that launches the roles is frontier at medium effort and is not one of these files (`skills/role-chain`). Pass medium for the parent only when that spawn already accepts an effort flag; `review launch` passes `--model` and no effort flag.
 

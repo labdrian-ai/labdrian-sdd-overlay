@@ -1,23 +1,23 @@
 # trysm CLI reference
 
 ```
-overlay bootstrap
+trysm bootstrap
     One-time setup: init repo, seed upstream, create main. Needs gentle-ai on PATH:
     without it, it stops with exit 1 before it writes anything.
 
-overlay capture [--target claude] [--from-backup <tarball>]
+trysm capture [--target claude] [--from-backup <tarball>]
     Refresh upstream from target (default: claude).
     --from-backup reads from a specific backup tarball instead of live files.
     Needs gentle-ai on PATH: without it, it stops with exit 1 and says so.
 
-overlay apply [--target claude|all]
+trysm apply [--target claude|all]
     Merge upstream into main and deploy to target(s) (default: all). Backs up each
     target's currently-deployed managed files first (retains last 3, auto-pruned),
     then records the deployed release version + content digest per target.
     Where ~/.claude/settings.json enables the plugin trysm@trysm, the skills, agents and output style the
     plugin carries are not copied (see migrate-to-plugin), and apply says so.
 
-overlay self-update
+trysm self-update
     Fast-forward ONLY local main (never the current branch), then return to the
     branch you were on. Converges to the latest published release tag (never past
     it, even when origin/main carries untagged commits beyond that tag); before the
@@ -25,12 +25,12 @@ overlay self-update
     Refuses (exit 1) on a dirty tracked tree, a local main ahead of origin/main, or
     no 'origin' remote. Untracked files never block it.
 
-overlay update
+trysm update
     Read-only: report the latest published release and each target's recorded
     version (up-to-date/behind/never deployed). Refreshes only cached tags/remote
     refs -- never a branch head, the working tree, target files, or state.
 
-overlay restore --target claude [--list] [--backup TIMESTAMP]
+trysm restore --target claude [--list] [--backup TIMESTAMP]
     DESTRUCTIVE: rolls a single target back from one of its retained backups (up to
     3, auto-pruned; default: most recent). Refuses --target all. --list shows
     retained backups (timestamp, version) without changing anything. Where the plugin is enabled, what it
@@ -38,25 +38,25 @@ overlay restore --target claude [--list] [--backup TIMESTAMP]
     TIMESTAMP picks a specific one. Exits non-zero without touching any file when
     the target has no backups. Performs zero git operations.
 
-overlay targets
+trysm targets
     Read-only: print the target catalog, one target per line as <name><TAB><kind>
     (kind: copy or package), in the order --target all expands to. Takes no
     arguments. Front-ends read this list instead of keeping their own, so they
     never act on a target they did not show.
 
-overlay version [--fetch] (also: --version)
+trysm version [--fetch] (also: --version)
     Read-only: print this clone's current release version (from local main) and
     each target's recorded deployed version, naming any that are behind. It uses
     the tags already in the clone and does not touch the network; --fetch
     fetches the release tags from origin first.
     Never-deployed targets are reported honestly, never fabricated.
 
-overlay status [--target claude|all] [--full]
+trysm status [--target claude|all] [--full]
     Show branch, a summary of upstream..main with its file list cut to 50 lines
     (--full: no cut), and per-file drift per target (default: all). Each error names
     the usage or command that recovers from it.
 
-overlay sync-check [--target claude|all] [--check-origin|--fetch]
+trysm sync-check [--target claude|all] [--check-origin|--fetch]
     Without gentle-ai on PATH there is no sync to validate: it prints that it does not
     apply, with no VERDICT line, and exits 0. With it:
     Validate gentle-ai sync state: UPSTREAM_CHANGED and OVERLAY_NOT_DEPLOYED per
@@ -65,7 +65,7 @@ overlay sync-check [--target claude|all] [--check-origin|--fetch]
     cached-ref comparison (no network call); --check-origin (alias --fetch) runs
     'git fetch origin' first for a live count.
 
-overlay install-hooks
+trysm install-hooks
     Build the Go engine binary and wire the overlay's hook families into
     ~/.claude/settings.json: the deterministic-scoping pairs (minimalism-contract and
     anti-generic-design), the review-receipt guard, the workflow
@@ -89,7 +89,7 @@ overlay install-hooks
     the entries the plugin runs too, keeps the codegraph wrapper, and
     sets an "outputStyle" of ours to "trysm:trysm"; it writes no hooks of its own there, since the plugin carries them all.
 
-overlay migrate-to-plugin
+trysm migrate-to-plugin
     Turn an installation made by apply and install-hooks into one of the plugin, in the Claude Code home of
     CLAUDE_CONFIG_DIR (default ~/.claude). It installs the plugin with the claude CLI (adding the
     marketplaces the home does not declare), and only when settings.json then enables it: runs the merge of
@@ -103,7 +103,7 @@ overlay migrate-to-plugin
     Other Claude Code homes are not touched: run it again with CLAUDE_CONFIG_DIR set for each. To go back,
     `claude plugin uninstall trysm@trysm`, then apply and install-hooks, and set "outputStyle" back by hand.
 
-overlay retire-longterm-mem [--dry-run]
+trysm retire-longterm-mem [--dry-run]
     Take longterm-mem off an installation that has it (remove-longterm-mem-6). It runs `engine retire-longterm-mem`
     with the settings.json of CLAUDE_CONFIG_DIR (default ~/.claude) and the data directory ~/.trysm, in this order, and
     stops at the first step that fails, which leaves an installation that still works: it archives each vault of
@@ -135,7 +135,7 @@ overlay retire-longterm-mem [--dry-run]
     binary, which is a build product, and that empty directory: the only way back is the archive. --dry-run says each step it would take and changes nothing. A second run finds nothing to do and says so.
     Close Claude Code first: it rewrites ~/.claude.json while it runs. No other command runs it.
 
-overlay uninstall-hooks
+trysm uninstall-hooks
     Remove every overlay hook entry (each family install-hooks wires, projection, approve
     guard, review stop-hook and builder guard included, and the "agent" and "outputStyle" keys
     an older install wrote, only while they hold exactly "foreman", and "trysm" or its former name "labdrian") from
@@ -145,9 +145,9 @@ overlay uninstall-hooks
     only the review stop-hook entry is removed). The wrapped codegraph prompt hook is written back as the bare
     "codegraph prompt-hook" command, in place.
 
-overlay status-hooks
+trysm status-hooks
     Check overlay installation health: binary present, hooks wired, contracts readable.
-    If the engine binary is missing, exits non-zero and directs users to run `overlay install-hooks`.
+    If the engine binary is missing, exits non-zero and directs users to run `trysm install-hooks`.
     Where settings.json enables the plugin trysm@trysm, the hooks and the contract the plugin carries are not
     looked for: one check says so, and warns while settings.json still holds a hook the plugin runs too.
     On a machine that holds the engine only under its former name (gentle-ai-overlay) it runs that one,
@@ -162,7 +162,7 @@ overlay status-hooks
     version wrote to run sync-trigger as one more line, a warning that says to run install-hooks, which takes
     the entry out, and says nothing when there is none.
 
-overlay doctor [--fix]
+trysm doctor [--fix]
     Read-only host-toolchain preflight: checks go (required), gentle-ai (optional: PASS when
     it is on PATH, INFO when it is not, never WARN or FAIL), bat/rg/fd/sd/eza,
     the engine binary, the skill registry of the project (judged by the engine, the check
@@ -175,20 +175,20 @@ overlay doctor [--fix]
     (bat rg fd sd eza) via Homebrew (best-effort, non-fatal), then re-check and
     report the result.
 
-overlay tui
+trysm tui
     Launch the Go/Bubbletea TUI front-end (target selection + gentle-ai sync dashboard).
 
-overlay install-alias [name]
+trysm install-alias [name]
     Symlink a `trysm` command into ~/.local/bin (run once per machine), then `trysm tui`.
 
-overlay gadu-generate [--check]
+trysm gadu-generate [--check]
     Forward to the engine `gadu-generate` command with OVERLAY_DIR set to this repo root.
     Regenerates (or checks), for each of the eight roles
     - agents/<role>.md
     from roles/<role>/body.md and the table of engine/agentgen/roles.go.
     The verb keeps the name it had when the same run also wrote the GADU operator.
 
-overlay validate-entry-contract --schema PATH --instance PATH [--exists-root PATH]
+trysm validate-entry-contract --schema PATH --instance PATH [--exists-root PATH]
     Build and run the isolated v2 entry-contract validator from a temporary binary.
     Relative paths resolve from the caller's working directory. Exit codes 2-7 are
     preserved; no installed skill root is modified. Exit 7 means the instance
@@ -197,7 +197,7 @@ overlay validate-entry-contract --schema PATH --instance PATH [--exists-root PAT
     declared openspec_path under that root; it is off by default and is an
     inception-time check for a live change directory, never for archived history.
 
-overlay deterministic-checks <normalize|check> [--top-n N] [--out-dir DIR]
+trysm deterministic-checks <normalize|check> [--top-n N] [--out-dir DIR]
     Build tools/deterministic-check-runner and run it from a temporary binary, in the caller's directory, on the Go
     modules under it. The set is fixed: gofmt, go vet, staticcheck and deadcode, and deadcode does not block.
     `check` changes nothing in the repository: it prints one row per check, with at most --top-n finding excerpts
@@ -205,7 +205,7 @@ overlay deterministic-checks <normalize|check> [--top-n N] [--out-dir DIR]
     outside the repository. `normalize` applies the fixers (gofmt -w) and is the only subcommand that changes files.
     Exit 0 passed, 1 verification failed, 2 invalid usage, 3 the tooling failed or could not be built.
 
-overlay archive-reconcile [--repo PATH] [--known-gaps PATH]
+trysm archive-reconcile [--repo PATH] [--known-gaps PATH]
     Build tools/archive-reconcile and run it from a temporary binary. It reads openspec/changes/ of --repo (default
     the caller's directory) and reports each change whose tasks.md checkboxes are all checked and that was never
     archived, saying whether its delta capabilities were promoted into openspec/specs/. A change with no checkbox to
@@ -215,7 +215,7 @@ overlay archive-reconcile [--repo PATH] [--known-gaps PATH]
     Exit 0 no unwaived stranded change, 1 at least one, 2 invalid usage, 3 no complete verdict, a stale waiver, or
     the guard could not be built.
 
-overlay skills <verb>
+trysm skills <verb>
     Manage the skills registry (skills.registry.yaml) and overlay.manifest.
     list         [--registry <path>]                                               print sorted registry entries (id, source type, update strategy, targets)
     status       [--registry <path>]                                               print count summary (total / core / custom)
@@ -319,7 +319,7 @@ overlay skills <verb>
     reverse, so install and adopt can wait up to twice the lock bound (2 seconds each) when both are busy. project-status
     takes a shared lock on the project, so it never reports a project between a writer's renames.
 
-overlay roles <verb>
+trysm roles <verb>
     Forward reusable-role handoff verbs to the engine unchanged. Roles are data only: a closed
     vocabulary (builder, sweeper, reviewer, verifier, with the sweeper optional and the verifier terminal) and a typed RoleHandoff record chained by SHA-256 to
     the previous record. A v2 record may carry an optional `memory_directive` (a MemoryDirective
@@ -342,7 +342,7 @@ overlay roles <verb>
                                                                                   `engine roles builder-guard`). It denies launching the builder
                                                                                   when its prompt cites no unit of a work spec. Exit 0 always, 1 usage error
 
-overlay review <verb>
+trysm review <verb>
     Forward review binding, storage, exemption, delivery-check and launch verbs to the engine unchanged. `launch` is the one
     verb that starts a reviewer, on Claude Code with no tool; no other verb launches an agent or dispatches work: a reviewer's or a
     verifier's reply is a file somebody else produced. What is stored
@@ -583,7 +583,7 @@ overlay review <verb>
         review steps misses, each thing once for each session and commit. Exit 0 always, 1
         usage error.
 
-overlay memory <verb>
+trysm memory <verb>
     Forward memory-directive verbs to the engine unchanged. Read-only: it only plans what memory
     a caller may read (scope, sources, and identifying filters) and never queries or writes
     memory itself; executing a plan is a runtime adapter's responsibility outside this overlay
@@ -625,7 +625,7 @@ overlay memory <verb>
         followed, or a closed one, is refused with the hook's own warning (exit 2). It does not
         combine with --profile, --goal, --goal-directive or --handoff-directive (exit 1).
 
-overlay workflow <verb>
+trysm workflow <verb>
     Forward standalone workflow lifecycle verbs (Phase 6) to the engine unchanged: create,
     start, pause, resume, narrow, stage, verify, close, and status, plus the session-binding verbs bind,
     unbind, and binding (Phase 7, described after status). A workflow is its own append-only,
@@ -722,7 +722,7 @@ overlay workflow <verb>
 engine <verb>
     The sections that follow are verbs of the installed engine binary, ~/.claude/bin/trysm, which was
     ~/.claude/bin/gentle-ai-overlay. It has the command's name but not all its verbs: `engine status` checks the
-    installed hooks, and `overlay status` the deployed targets. After an update, `overlay install-hooks` builds the
+    installed hooks, and `trysm status` the deployed targets. After an update, `trysm install-hooks` builds the
     binary under the new name and makes the hooks run it. Wherever the script builds the binary and the old path is
     still there, the old path becomes a link to the new one, so a hook that has not been installed again keeps working.
 
@@ -788,9 +788,9 @@ engine registry refresh --cwd <dir> [--force] [--quiet] [--skip-if-busy]
     differences from gentle-ai: it kept the first line of a value of several lines, where a quoted description written over several
     lines is read whole here; and it scanned the skill directories of twenty and more agents, where only Claude's are scanned here. The rows were checked against what gentle-ai 4.2.0 wrote in a sandbox. Every line of the registry that
     is not the generated head (title, the comment that names this command, `Last updated:`, `## Sources scanned`, `## Contract`)
-    or a row stays as it was, byte for byte: a Hermes section, the loading
+    or a row stays as it was, byte for byte: a section another tool owns, the loading
     protocol and the blocks `propagate` writes. The executor repair is gone, so a refresh drops what it wrote: every row with the
-    scope executor in the table block (never inside a Hermes section or below a heading) and the note "`sdd-*` phase skills are
+    scope executor in the table block (never inside another tool's section or below a heading) and the note "`sdd-*` phase skills are
     executor contracts." with the one blank line after it; a second refresh changes nothing. A project with no registry gets one, loading protocol included. It takes the lock
     `propagate` takes (`<registry>.lock`, waiting up to 2 seconds) and writes the registry whole through a temporary file and a
     rename (mode 0644). It writes nothing when only the `Last updated:` day (UTC) would change, unless --force, and it never edits
@@ -808,7 +808,7 @@ engine plugin-enabled --settings <path>
     included), 2 on a usage error or a file that cannot be read. It writes nothing on stdout. The script asks it.
 
 engine status [--only registry] [--cwd <dir>]
-    Engine verb: `overlay status-hooks` runs it on the installed engine binary, ~/.claude/bin/trysm. It is the doctor
+    Engine verb: `trysm status-hooks` runs it on the installed engine binary, ~/.claude/bin/trysm. It is the doctor
     of an installation: one line per check -- the binary, the hook families and guards in Claude Code's settings.json, the
     minimalism contract and the skill registry of the project -- as `[OK  ]`, `[WARN]` or `[FAIL]` with the words that say why.
     Exit 0 when every check is OK, 1 when one failed, 2 when none failed and one warns. `--cwd` names the directory whose
@@ -816,7 +816,7 @@ engine status [--only registry] [--cwd <dir>]
     the one line the full report would give, and exits with the code of that one check: a registry that is not there is OK (a
     project that does not use the overlay is no problem), one that is empty or white space only or cannot be read fails, one
     that lacks a scoped block (`minimalism-contract-scope`, `anti-generic-design-scope`) warns, and one that has both is OK. It
-    is how `overlay doctor` judges the registry of a project, so the two never judge it differently. The arguments are read
+    is how `trysm doctor` judges the registry of a project, so the two never judge it differently. The arguments are read
     strictly, left to right. A flag takes its value as the next argument or after an equals sign in its own (`--cwd=<dir>`,
     `--only=registry`); the second is how a directory whose name starts with two dashes is given (`--cwd=--odd`), since a
     flag is never taken for the value of another. Any other argument, a flag without its value (missing, empty, or another
@@ -864,7 +864,7 @@ engine runtime install|update|uninstall|status --target claude
     the file is gone.
 
 engine runtime capabilities [--target claude|all]
-    Engine verb (Phase 7): there is no `overlay runtime` wrapper, so run it on the installed engine
+    Engine verb (Phase 7): there is no `trysm runtime` wrapper, so run it on the installed engine
     binary, ~/.claude/bin/trysm. Read-only and declarative: it prints, as JSON, what
     each runtime adapter declares it supports (default --target all; a single target prints one
     declaration). A declaration has one claim per capability -- installation, projection, dispatch,
