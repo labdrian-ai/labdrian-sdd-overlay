@@ -273,7 +273,7 @@ func approveGuardAgentLabelled(words, raw []string) bool {
 			rawValue = raw[i]
 		}
 		value := approveGuardOuterUnquote(rawValue)
-		if spaced, last, ok := approveGuardSpacedValue(rawValue, raw, i+1); ok {
+		if spaced, last, ok := approveGuardSpacedValue(rawValue, words, raw, i+1); ok {
 			value, i = spaced, last
 		} else if i == len(raw)-1 && strings.ContainsAny(value, "'\"") {
 			// The last word of a segment may carry the quote that closes an enclosing
@@ -303,8 +303,11 @@ func approveGuardAgentLabelled(words, raw []string) bool {
 // returns the text between the quotes, the index of the word that closes it, and true. The text
 // after the closing quote is dropped: only the start of a label is read. A value that does not
 // open with a quote, that the word closes itself, or that nothing closes is not spaced, and the
-// caller reads it as one word, which a quote left open denies.
-func approveGuardSpacedValue(rawValue string, raw []string, next int) (value string, last int, ok bool) {
+// caller reads it as one word, which a quote left open denies. Neither is a value that swallows a
+// word naming --approver: a quote the shell makes by an expansion can close the label earlier than
+// the guard does, and the flag it leaves outside would then be the one the CLI keeps (a label that
+// names the flag is denied).
+func approveGuardSpacedValue(rawValue string, words, raw []string, next int) (value string, last int, ok bool) {
 	if rawValue == "" || (rawValue[0] != '"' && rawValue[0] != '\'') {
 		return "", 0, false
 	}
@@ -314,6 +317,9 @@ func approveGuardSpacedValue(rawValue string, raw []string, next int) (value str
 	}
 	parts := []string{rawValue[1:]}
 	for j := next; j < len(raw); j++ {
+		if approveGuardNamesApprover(words[j : j+1]) {
+			return "", 0, false
+		}
 		if k := strings.IndexByte(raw[j], quote); k >= 0 {
 			return strings.Join(append(parts, raw[j][:k]), " "), j, true
 		}

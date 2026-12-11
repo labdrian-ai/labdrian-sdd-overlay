@@ -284,8 +284,14 @@ func TestApproveGuardCommand_DeniesEveryLabelThatIsNotAnAgentOne(t *testing.T) {
 		"a spaced agent label, then a human one":    `trysm skills approve --id x --approver "agent:a b" --approver alice`,
 		"a human label, then a spaced agent one":    `trysm skills approve --id x --approver alice --approver "agent:a b"`,
 		"a spaced agent label, then a spaced human": `trysm skills approve --id x --approver "agent:a b" --approver "alice c"`,
-		"a spaced label that never closes":          `trysm skills approve --id x --approver "agent:claude sonnet`,
-		"a spaced label with a quote inside":        `trysm skills approve --id x --approver "agent:claude 'sonnet'"`,
+		// A quote the outer shell makes by expansion ($q) closes the label early for the inner shell, which then
+		// runs the second --approver; the guard reads the words up to the next quote, so it must not skip a flag.
+		"a flag hidden by an expanded quote": `q="'" && bash -lc "trysm skills approve --id x --approver 'agent:a b$q --approver alice --source-root 's'"`,
+		"a human flag inside a spaced label": `trysm skills approve --id x --approver "agent:a --approver alice b"`,
+		"a human equals flag in a label":     `trysm skills approve --id x --approver "agent:a b --approver=alice c"`,
+		"a split flag inside a spaced label": `trysm skills approve --id x --approver "agent:a --appr''over alice b"`,
+		"a spaced label that never closes":   `trysm skills approve --id x --approver "agent:claude sonnet`,
+		"a spaced label with a quote inside": `trysm skills approve --id x --approver "agent:claude 'sonnet'"`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if !ApproveGuardCommandMatches(command) {
