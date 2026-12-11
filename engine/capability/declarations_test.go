@@ -184,7 +184,7 @@ func TestClaudeCodeSessionClaimsStateTheirScope(t *testing.T) {
 			"tells the session", installs, "in-flight tool call cannot be interrupted", "Bash is never gated", "the gate denies nothing when the binding or the workflow cannot be followed", "restart", "no test observes a real session being denied",
 		},
 		capability.MemoryEnforcement: {
-			"source the plan excludes", "Engram reads", "longterm-mem query and get", "procedural skill of the project lock", "no project", "must name the plan's project", "goal-scoped queries its goal",
+			"source the plan excludes", "Engram and memorycard reads", "procedural skill of the project lock", "no project", "must name the plan's project",
 			"Not enforced: ", "a skill file read through Bash", "the project of a read by id", "Writes are never blocked", installs, "no narrower than its tool-name patterns", "restart", "no test observes a real session being denied",
 		},
 	} {
@@ -205,8 +205,9 @@ func TestClaudeCodeSessionClaimsStateTheirScope(t *testing.T) {
 
 	// The old wording, which denied that any gate exists, must be gone.
 	for name, stale := range map[capability.Capability][]string{
-		capability.Cancellation:      {"no gate denies any tool", "Not implemented yet"},
-		capability.MemoryEnforcement: {"nothing enforces it", "Not implemented yet", "as the tool input cannot verify it: get carries no project, Engram tools, and"},
+		capability.Cancellation: {"no gate denies any tool", "Not implemented yet"},
+		// longterm-mem is no memory source any more (remove-longterm-mem-5), and no tool of a plan names a goal.
+		capability.MemoryEnforcement: {"nothing enforces it", "Not implemented yet", "as the tool input cannot verify it: get carries no project, Engram tools, and", "longterm-mem", "goal-scoped"},
 	} {
 		for _, phrase := range stale {
 			if strings.Contains(claims[name].Detail, phrase) {
@@ -353,7 +354,7 @@ func TestSkillsClaimsStateTheirScope(t *testing.T) {
 			"Project tier", "skills install and adopt", ".claude/skills", "they own by hash",
 			"project-register, revise, and retire", "locks serialize writers",
 			"Global tier: skills add needs an approval record", "trysm apply deploys global skills, not the engine", fixtureOnly, "never the real skills",
-			"report-only and covers the project tier only", "No test observes a session loading a skill",
+			"Nothing detects an unused skill", "No test observes a session loading a skill",
 		},
 	} {
 		detail := skillsClaim(t, target).Detail

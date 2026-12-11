@@ -163,6 +163,34 @@ func TestBuildEdgeOfAWholeModuleReachesAnotherModule(t *testing.T) {
 	}
 }
 
+// An edge stands for a test that runs `go build`: one whose test package has none selects a test for
+// nothing, which is what the edge of a deleted test or module does.
+func TestEveryBuildEdgeHasATestThatRunsGoBuild(t *testing.T) {
+	out, err := exec.Command("git", "rev-parse", "--show-toplevel").Output()
+	if err != nil {
+		t.Skip("not inside a git repository")
+	}
+	root := strings.TrimSpace(string(out))
+	needle := `"go", ` + `"build"`
+	for _, b := range Builds {
+		files, err := filepath.Glob(filepath.Join(root, b.Test, b.TestPkg, "*_test.go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, file := range files {
+			data, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			found = found || strings.Contains(string(data), needle)
+		}
+		if !found {
+			t.Errorf("Builds has %+v and no test of %s/%s runs go build: drop the edge", b, b.Test, b.TestPkg)
+		}
+	}
+}
+
 // Every test file that runs `go build` is either known to build its own
 // package or has its edge in Builds; a new one fails here until it is placed.
 func TestBuildsMatchTheTestsOfTheRepository(t *testing.T) {
@@ -174,13 +202,11 @@ func TestBuildsMatchTheTestsOfTheRepository(t *testing.T) {
 	own := map[string]bool{ // build their own package, or sit behind the backend tag
 		"engine/cmd/phase6_acceptance_test.go":                        true,
 		"engine/cmd/review_receipt_golden_test.go":                    true,
-		"longterm-mem/cmd/longterm-mem/main_test.go":                  true,
 		"tools/actuals-record-validator/main_test.go":                 true,
 		"tui/internal/adapters/overlaycli/selfupdate_backend_test.go": true,
 	}
 	edged := map[string]bool{ // the test package of the file has an edge in Builds
 		"engine/skills/project_retire_rollback_e2e_test.go": true,
-		"longterm-mem/internal/mcpserver/server_test.go":    true,
 	}
 	needle := `"go", ` + `"build"`
 	err = filepath.Walk(root, func(p string, info os.FileInfo, err error) error {

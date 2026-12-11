@@ -67,13 +67,11 @@ func TestMergeWithThePluginLeavesOnlyWhatThePluginDoesNotCarry(t *testing.T) {
 				t.Errorf("an entry still runs the former binary:\n%s", text)
 			}
 			root := doc.Root()
-			if !HasSyncTriggerHook(root, "SessionEnd", currentBinary) {
-				t.Errorf("the longterm-mem sync, which the plugin does not carry, is gone:\n%s", text)
-			}
 			hooks, _ := root["hooks"].(map[string]interface{})
 			for event, list := range hooks {
-				// The sync under SessionEnd and the foreign entry under Stop are all there is.
-				if entries, _ := list.([]interface{}); len(entries) != 1 || (event != "SessionEnd" && event != "Stop") {
+				// The foreign entry under Stop is all there is: the plugin carries every family, and
+				// nothing of the sync of longterm-mem is written (remove-longterm-mem-16).
+				if entries, _ := list.([]interface{}); len(entries) != 1 || event != "Stop" {
 					t.Errorf("an entry of a family the plugin carries is left under %s:\n%s", event, text)
 				}
 			}
@@ -90,17 +88,20 @@ func TestMergeWithThePluginLeavesOnlyWhatThePluginDoesNotCarry(t *testing.T) {
 	}
 }
 
-func TestMergeWithThePluginAndNoInstallWritesOnlyTheSync(t *testing.T) {
+func TestMergeWithThePluginAndNoInstallWritesNoHooks(t *testing.T) {
 	doc, err := Parse([]byte(`{"enabledPlugins":{"trysm@trysm":true}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := doc.Merge(currentBinary); err != nil {
+	changed, err := doc.Merge(currentBinary)
+	if err != nil {
 		t.Fatal(err)
 	}
-	hooks, _ := doc.Root()["hooks"].(map[string]interface{})
-	if len(hooks) != 1 || !HasSyncTriggerHook(doc.Root(), "SessionEnd", currentBinary) {
-		t.Errorf("hooks = %v, want the SessionEnd sync alone", hooks)
+	if hooks, _ := doc.Root()["hooks"].(map[string]interface{}); len(hooks) != 0 {
+		t.Errorf("hooks = %v, want none: the plugin carries them all", hooks)
+	}
+	if changed {
+		t.Errorf("Merge reported a change for a file that holds nothing of ours and wants nothing")
 	}
 	if _, ok := doc.Root()[OutputStyleKey]; ok {
 		t.Errorf("an output style was selected for someone who had none")

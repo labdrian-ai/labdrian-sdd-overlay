@@ -93,7 +93,7 @@ func TestViewActions_TheHeaderIsNotDerivedFromTheCommand(t *testing.T) {
 	named := func(command string) func(*domain.Action) { return func(a *domain.Action) { a.Command = command } }
 	got := menuLines(t,
 		rowIn("A", domain.GroupSync, named("skills")),
-		rowIn("B", domain.GroupSync, named("longterm-mem")),
+		rowIn("B", domain.GroupSync, named("memory")),
 	)
 	want := []string{"== Sincronización", "-- A", "-- B"}
 	if strings.Join(got, "|") != strings.Join(want, "|") {
@@ -132,12 +132,16 @@ func TestViewActions_TheShippedMenuListsEachRowUnderItsGroup(t *testing.T) {
 		"Estado": "Sincronización", "Verificar": "Sincronización", "Capturar": "Sincronización",
 		"Aplicar": "Sincronización", "Restaurar": "Sincronización", "Actualizar": "Sincronización",
 		"Instalar": "Hooks", "Desinstalar": "Hooks",
-		"Skills":   "Skills",
-		"Memoria:": "Memoria",
+		"Skills": "Skills",
 	}
 	for row, section := range want {
 		if under[row] != section {
 			t.Errorf("%q is listed under %q, want %q", row, under[row], section)
+		}
+	}
+	for row, section := range under {
+		if section == "Memoria" {
+			t.Errorf("%q is listed under Memoria, a section that is gone", row)
 		}
 	}
 }

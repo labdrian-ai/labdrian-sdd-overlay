@@ -104,7 +104,7 @@ func TestApproveGuardIdentityIsItsOwn(t *testing.T) {
 	// may be a piece of another.
 	ids := []string{
 		settings.ApproveGuardIdentity, settings.ProjectionIdentity, retiredClearanceGuardIdentity,
-		settings.ReviewReceiptIdentity, settings.SyncTriggerIdentity, settings.MinimalismIdentity,
+		settings.ReviewReceiptIdentity, retiredSyncTriggerIdentity, settings.MinimalismIdentity,
 		settings.DesignIdentity,
 	}
 	for i, a := range ids {

@@ -13,15 +13,15 @@ import (
 //
 // Where the document leaves a package open the choice is made here:
 //
-//   - runtime is an adapter: it holds the concrete runtime adapters (Claude,
-//     longterm-mem) and the registration of each, and reaches the
+//   - runtime is an adapter: it holds the concrete runtime adapter (Claude)
+//     and its registration, and reaches the
 //     machine's files. runtime/core is its pure core, a domain package (H26): the
 //     Target vocabulary, the Adapter port, the Registry, the Config the composition
 //     root fills, and the prompt rules.
 //   - pathguard, capability, projection, workflow and the like are domain
 //     packages because their pure half is the part that stays; the file system
 //     half is debt below.
-//   - assets, agentgen, plugingen, synctrigger, filelock, gitprov, statestore and atomicfile are
+//   - assets, agentgen, plugingen, filelock, gitprov, statestore and atomicfile are
 //     adapters: infrastructure the domain reaches only through a port.
 //   - capability/presence is the adapter of the workflow's DependencyProber port:
 //     it stats files and the PATH, and capability itself stays pure.
@@ -42,9 +42,8 @@ import (
 //     ports of the skills domain, no argument vector, no printing, no exit. The command line and
 //     the words a person reads are the CLI adapter in cmd.
 //   - skills/projectidentity is the adapter of the skills domain's ProjectIdentity port (H18): it
-//     asks the shared resolver of the identity module (identity/resolve, C23 M2), whose chain and
-//     disk adapter (identity/gitfs) are shared with longterm-mem; the composition root hands it the
-//     adapter.
+//     asks the shared resolver of the identity module (identity/resolve, C23 M2), whose disk
+//     adapter (identity/gitfs) the composition root hands it.
 //   - skills/memorycardcli adapts the read-only `memorycard list` verb to the CandidateSource port
 //     owned by skills and consumed by skills/app (C23 M10); it sorts rows into the two families
 //     through the domain and never writes memorycard.
@@ -79,21 +78,6 @@ import (
 //     nowhere. The line a person reads and the exit code are the command's, in cmd.
 //   - status/fsfiles is the adapter of status's Files port (H30): the file system of the machine.
 //     The adapter of its SettingsSource port is settings/settingsfile.Reader.
-//   - runtime/ownership is a domain package (B3): the rule for the record of the runtimes the
-//     overlay has installed longterm-mem for (how the record is read as evidence, which names it
-//     vouches for, when the shared binary and the engine's registration record may go). It reads and
-//     writes no file.
-//   - runtime/ownership/app holds the use case of `engine installed-targets` (B3): record a target,
-//     release one, report the record, assess what an uninstall comes to and retire the shared binary
-//     and the record, each read-modify-write one critical section, over the Store and Binaries ports
-//     it owns. It takes no time from the machine, prints nothing and exits nowhere.
-//   - runtime/ownership/fsstore is the adapter of those two ports (B3): the record as the file the
-//     script always kept (appended to, and rewritten through a temporary file and a rename), the lock
-//     around it as an advisory file lock on engine/filelock, and the shared binary as a file. The
-//     words a person reads are the command's, in cmd.
-//   - synctrigger/osproc is the adapter of the Runner port of synctrigger (H34): it starts the
-//     programs of the machine in sessions and process groups of their own and kills a group at a
-//     deadline. synctrigger itself reads neither the clock nor the process table: it is handed both.
 //   - skillregistry is a domain package (T30): the table of skills in a project's .atl/skill-registry.md,
 //     the rules `gentle-ai skill-registry refresh` 4.2.0 follows (which directories hold skills, how a
 //     SKILL.md names itself, which skills are listed, how the file is written around the rows) over
@@ -204,6 +188,7 @@ var rings = map[string]archguard.Ring{
 	"propagator/app":            archguard.Application,
 	"propagator/fsstore":        archguard.Adapter,
 	"repotest":                  archguard.Support,
+	"retirelongterm":            archguard.Adapter,
 	"review":                    archguard.Domain,
 	"review/analyzers":          archguard.Adapter,
 	"review/app":                archguard.Application,
@@ -219,9 +204,6 @@ var rings = map[string]archguard.Ring{
 	"roles/filechain":           archguard.Adapter,
 	"runtime":                   archguard.Adapter,
 	"runtime/core":              archguard.Domain,
-	"runtime/ownership":         archguard.Domain,
-	"runtime/ownership/app":     archguard.Application,
-	"runtime/ownership/fsstore": archguard.Adapter,
 	"settings":                  archguard.Domain,
 	"settings/settingsfile":     archguard.Adapter,
 	"sha256hex":                 archguard.Domain,
@@ -240,8 +222,6 @@ var rings = map[string]archguard.Ring{
 	"statestore":                archguard.Adapter,
 	"status":                    archguard.Application,
 	"status/fsfiles":            archguard.Adapter,
-	"synctrigger":               archguard.Adapter,
-	"synctrigger/osproc":        archguard.Adapter,
 	"testhome":                  archguard.Support,
 	"workflow":                  archguard.Domain,
 	"workflow/filelog":          archguard.Adapter,

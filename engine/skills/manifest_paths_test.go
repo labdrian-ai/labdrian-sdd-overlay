@@ -12,7 +12,7 @@ import (
 // TestEveryManifestRowExistsInTheRepository resolves every row of the repository's
 // overlay.manifest, whatever its tag or route, to the place the overlay keeps it and requires
 // that place to exist. skills validate checks only the rows deployed as skills; the engine,
-// root-level, agent and mcp rows are compared but never copied, so a deleted file left its row
+// root-level and agent rows are compared but never copied, so a deleted file left its row
 // behind unseen until this test.
 func TestEveryManifestRowExistsInTheRepository(t *testing.T) {
 	root := repoRoot(t)

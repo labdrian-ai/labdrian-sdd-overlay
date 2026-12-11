@@ -49,7 +49,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	}
 
 	// A single bound workflow supplies every proof. sdd includes Engram and
-	// excludes longterm-mem, without editing any stored workflow data.
+	// excludes procedural-skills, without editing any stored workflow data.
 	goalText := memoryTestGoalJSON("proj-1", "goal-1")
 	goal := writeMemoryTestFile(t, w.dir, "goal.json", goalText)
 	// The CLI reports the canonical Goal digest, not the authored JSON's hash.
@@ -78,7 +78,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 		"- Read memory only from: engram. A read from any other source is denied.\n" +
 		"- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.\n" +
 		"- Engram and memorycard reads (mem_search, mem_context) name project \"proj-1\".\n" +
-		"- Memory writes (mem_save, promote) are not limited by the plan.\n" +
+		"- Memory writes (mem_save) are not limited by the plan.\n" +
 		"- Procedural candidates: T1 right after a proactive mem_save of type bugfix, pattern, discovery or decision; T2 at session close, beside mem_session (skills/_shared/procedural-candidate-detection.md, section 5). Load skills/procedural-candidates/SKILL.md for the procedure; run `skills candidates` before creating or updating a candidate."
 	// The memorycard store the hook probes is under this world's home; each proof that asks the
 	// probe puts the store where it needs it (a file) or removes it, whatever ran before.
@@ -110,8 +110,9 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	denied := func(t *testing.T) {
 		t.Helper()
 		before := w.stateSnapshot()
-		reason := "trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"longterm-mem\", so this longterm-mem get is denied. Stop following this workflow with 'trysm workflow unbind' to read it."
-		check(t, "excluded source", w.toolHook(w.repo, "mcp__longterm-mem__get", map[string]any{"id": "obs-1"}),
+		writeProceduralLock(t, w.repo)
+		reason := "trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"procedural-skills\", so this use of procedural skill \"deploy-checks\" is denied. Stop following this workflow with 'trysm workflow unbind' to use it."
+		check(t, "excluded source", w.toolHook(w.repo, "Skill", map[string]any{"skill": "deploy-checks"}),
 			`{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":`+strconv.Quote(reason)+"}}\n")
 		unchanged(t, before)
 	}

@@ -1,6 +1,0 @@
-args: unregister --target all
-exit: 2
---- stdout ---
---- stderr ---
-longterm-mem: unregister: unknown --target "all" (want claude)
---- machine ---

@@ -30,6 +30,8 @@ func run(p process, d deps, args []string) {
 		runPluginEnabled(p, rest)
 	case "retire-output-style":
 		runRetireOutputStyle(p, rest)
+	case "retire-longterm-mem":
+		runRetireLongtermMem(p, d, rest)
 	case "status":
 		runStatus(p, d, rest)
 	case "runtime":
@@ -46,10 +48,6 @@ func run(p process, d deps, args []string) {
 		runManifest(p, rest)
 	case "registry":
 		runRegistry(p, d, rest)
-	case "installed-targets":
-		runInstalledTargets(p, rest)
-	case "sync-trigger":
-		runSyncTrigger(p, d, rest)
 	case "review-receipt":
 		runReviewReceipt(p, d, rest)
 	case "roles":

@@ -1,21 +1,21 @@
 $ projection hook --event PreToolUse
-# sdd excludes longterm-mem: a query
+# a Goal that keeps procedural-skills alone excludes engram: a search
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__longterm-mem__query","tool_input":{"query":"q","project":"proj-1"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"query":"q","project":"proj-1"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"longterm-mem\", so this longterm-mem query is denied. Stop following this workflow with 'trysm workflow unbind' to query."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"odd\") does not include source \"engram\", so this Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
-# sdd excludes longterm-mem: a get
+# a Goal that keeps procedural-skills alone excludes engram: a read by id
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__longterm-mem__get","tool_input":{"id":"obs-1"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_engram_engram__mem_get_observation","tool_input":{"id":"obs-1"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"sdd\") does not include source \"longterm-mem\", so this longterm-mem get is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"odd\") does not include source \"engram\", so this Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse

@@ -152,7 +152,7 @@ func TestSourcingTheScriptDefinesItsFunctionsAndPrintsNothingWhateverItIsSourced
 	// One function of each concern the script is made of: the helpers, the targets, the engine, the manifest,
 	// the state, the release, the usage and one command of each kind.
 	const snippet = `for f in path_clean resolve_targets ensure_engine_binary manifest_routes_load compute_target_digest ` +
-		`resolve_latest_release_tag usage cmd_apply cmd_doctor cmd_longterm_mem cmd_self_update; do ` +
+		`resolve_latest_release_tag usage cmd_apply cmd_doctor cmd_retire_longterm_mem cmd_self_update; do ` +
 		`declare -F "$f" >/dev/null || echo "missing function $f"; done; echo "$OVERLAY_DIR"`
 
 	for _, through := range []struct{ name, path string }{{"its path", script}, {"a symlink to it", link}} {

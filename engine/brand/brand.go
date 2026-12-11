@@ -58,9 +58,6 @@ const (
 	// the new one, so a session that has not installed again keeps its hooks.
 	EngineBinaryName       = "trysm"
 	LegacyEngineBinaryName = "gentle-ai-overlay"
-	// ManagedBy signs the registration record of longterm-mem. Nothing reads it back: install
-	// writes the record whole.
-	ManagedBy = "trysm"
 	// ProceduralAuthor is the metadata.author of a procedural skill in a project, and
 	// LegacyProceduralAuthor the one a skill made under the former name keeps when it is revised.
 	ProceduralAuthor       = "trysm procedural"

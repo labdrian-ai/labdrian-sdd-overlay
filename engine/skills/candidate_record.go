@@ -48,8 +48,7 @@ type CandidateRecord struct {
 const goalTopicPrefix = "goal:"
 
 // splitGoalPrefix takes the goal prefix off a topic: `goal:<id>/` with a non-empty id names a goal; any
-// other topic is of no goal and is returned as it is. It is the rule longterm-mem's TopicWithoutGoal states
-// (the two modules cannot share it), and a test holds the cases of both.
+// other topic is of no goal and is returned as it is.
 func splitGoalPrefix(topic string) (goal, rest string) {
 	after, found := strings.CutPrefix(topic, goalTopicPrefix)
 	if !found {

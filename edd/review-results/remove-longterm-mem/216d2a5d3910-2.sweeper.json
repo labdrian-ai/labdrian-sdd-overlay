@@ -1,0 +1,25 @@
+{
+  "kind": "sweeper",
+  "base": "cbf680735373fb8d38f9831b1997e401a042bece",
+  "head": "216d2a5d391059470ccbf6d7ebfd769bd97ead4a",
+  "diff_sha256": "6116ebc2b2cff649f4c4c6e86c3f9d3070bc390333fa9f2b7a76d01804ab8a20",
+  "sweep": "216d2a5d3910-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: tui/testdata/TestPinned_Screens/confirm_memory_install.golden",
+      "disposition": "live",
+      "evidence": "The only mentions of confirm_memory_install in the head tree are in three recorded sweep.json files under edd/review-results/ (labdrian-orchestrator-opencode, phase9-c26-review-contract, phase9-store-agnostic-promotion), which are history and are not edited (remove-longterm-mem-9). `git grep -l confirm_memory_install 216d2a5d` lists nothing else; no test, doc or script reads the golden."
+    },
+    {
+      "candidate": "T1 path: tui/testdata/TestPinned_Sessions/hooks_skills_and_memory.golden",
+      "disposition": "live",
+      "evidence": "Same as the other golden: the name hooks_skills_and_memory appears at the head only in recorded sweep.json files under edd/review-results/ (history). The session was renamed hooks_and_skills in pin_test.go and its golden recorded under the new name in this commit."
+    },
+    {
+      "candidate": "T1 name: --purge",
+      "disposition": "live",
+      "evidence": "What the commit removed was TestNoActionPassesPurge, which asserted that no menu row passes --purge. The flag itself belongs to `longterm-mem uninstall` and `installed-targets assess|retire`, which still exist at this head (bin/lib/longterm_mem.sh, engine/cmd/installed_targets.go, docs/reference.md) and are removed by the units after this one (U3 shell part, U6). Nothing at the head passes --purge to the TUI."
+    }
+  ]
+}

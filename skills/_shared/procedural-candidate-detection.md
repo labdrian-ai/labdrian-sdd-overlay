@@ -787,14 +787,16 @@ count from the record, and then opens the revision draft when the count and
 
 ## 14. Retirement decision procedure
 
-Retirement is a report-then-decision workflow. The retirement detector in
-`longterm-mem` is report-only: it may identify stale references, quiet skills,
-unresolved commands, or a newer global match, but it MUST NOT invoke a
-removal command, delete a target, alter the project lock, alter the overlay
-registry or manifest, commit, or write a memorycard record. A report is evidence
-for a separate, explicit retirement decision; it is never consent.
+Retirement is a report-then-decision workflow. Nothing detects retirement
+candidates automatically: the report is what the agent or the human found,
+such as a stale path or command met while using the skill, a quiet candidate,
+or the `superseded-by` line below. Gathering a report is report-only: it MUST
+NOT invoke a removal command, delete a target, alter the project lock, alter
+the overlay registry or manifest, commit, or write a memorycard record. A
+report is evidence for a separate, explicit retirement decision; it is never
+consent.
 
-`project-status` is an additional report surface. It prints
+`project-status` is a report surface. It prints
 `superseded-by:<path>` when `MatchCandidate(registry, id)` or
 `MatchCandidate(registry, <last candidate slug>)` finds a global registry
 entry. That match is an identity/existence signal only. It does not prove that
@@ -814,17 +816,17 @@ vocabulary on the candidate record before the agent appends the retirement
 | `absorbed` | The skill's procedural content was deliberately consolidated into a verified target skill. |
 | `promoted` | A human promoted the skill globally, so its redundant project-tier copies may be removed without changing global status. |
 | `quiet` | The candidate has remained unobserved beyond the documented quiet interval and a removal decision was made. |
-| `human-request` | A human explicitly requested removal, independently of detector output. |
+| `human-request` | A human explicitly requested removal, independently of any report. |
 
-The vocabulary is a decision record, not a detector classification. A detector
-may provide evidence for one of these reasons, but the agent or human still
+The vocabulary is a decision record, not a classification of the report. A
+report may give evidence for one of these reasons, but the agent or human still
 chooses the reason and confirms the target tier.
 
 ### Project-tier retirement (agent-owned)
 
 For a `registered` project-tier skill, the agent performs retirement only
 after reviewing the report and deciding to remove the skill. It runs the
-explicit command below; it never derives this invocation from detector output
+explicit command below; it never derives this invocation from a report
 without the separate decision:
 
 ```text
@@ -875,13 +877,13 @@ unmodified `engine skills remove <id>` / `RemoveCore` path. The human reviews
 the report and the exact overlay skill, runs that existing command, and
 updates the candidate record only after the overlay removal commit succeeds.
 No project-tier `project-retire` invocation may delete a file under the
-overlay's global `skills/` tree, and no agent or detector may substitute a
-new global-retirement command for `RemoveCore`.
+overlay's global `skills/` tree, and no agent may substitute a new
+global-retirement command for `RemoveCore`.
 
 ### Explicit-decision boundary
 
 A retirement report never causes a removal, a commit, or a record transition
-as a direct effect. Silence, age, a `superseded-by` line, and a detector exit
+as a direct effect. Silence, age, a `superseded-by` line, and a command's exit
 status are not approval. The only mutation paths are the explicitly invoked
 project-tier `project-retire` command after its ownership gate, or the human
 existing `engine skills remove` / `RemoveCore` path at the global tier.

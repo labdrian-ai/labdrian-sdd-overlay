@@ -1,6 +1,6 @@
 package main
 
-// The 'runtime <action>' subcommand: status, install, update and uninstall of the runtime adapters and of the longterm-mem component.
+// The 'runtime <action>' subcommand: status, install, update and uninstall of the runtime adapters and of the owner-rules component.
 // (capabilities and probe are runtime_capabilities.go and runtime_probe.go.)
 
 import (
@@ -19,12 +19,11 @@ func runRuntime(p process, d deps, args []string) {
 	runRuntimeCore(d, args, p.stdout, p.stderr, p.exit)
 }
 
-// componentRuntimeParity and componentLongtermMem are the two values
+// componentRuntimeParity and componentOwnerRules are the two values
 // --component accepts (D4). componentRuntimeParity is the default and
 // preserves every pre-existing --target-based behavior unchanged (10a.7).
 const (
 	componentRuntimeParity = "runtime-parity"
-	componentLongtermMem   = "longterm-mem"
 	componentOwnerRules    = "owner-rules"
 )
 
@@ -62,10 +61,6 @@ func runRuntimeCore(d deps, args []string, stdout io.Writer, stderr io.Writer, e
 
 	cfg := runtimeConfigFromEnv(d.env, d.homeDir)
 
-	if opts.Component == componentLongtermMem {
-		runLongtermMemComponent(opts, cfg, stdout, stderr, exit)
-		return
-	}
 	if opts.Component == componentOwnerRules {
 		cfg.ConfigRoot = opts.ConfigRoot
 		runOwnerRulesComponent(opts, cfg, stdout, stderr, exit)
@@ -100,39 +95,6 @@ func runRuntimeCore(d deps, args []string, stdout io.Writer, stderr io.Writer, e
 	exit(0)
 }
 
-// runLongtermMemComponent runs the action of 'runtime --component longterm-mem': one component
-// that is acted on as a whole and not as a target of the registry.
-func runLongtermMemComponent(opts runtimeOptions, cfg runtimecore.Config, stdout, stderr io.Writer, exit func(int)) {
-	// D4 parse-time refusal: update is rejected here, BEFORE any
-	// LongtermMemAdapter is even constructed — never after running one
-	// and reporting a failing status. "rollback" needs no separate
-	// guard: it is not a recognized action at all (see the action-name
-	// validation in parseRuntimeArgs below), so it is already rejected
-	// at the exact same point, before any adapter call.
-	if opts.Action == runtimecore.ActionUpdate {
-		fmt.Fprintln(stderr, "error: longterm-mem does not support the 'update' action; reinstall instead (--component longterm-mem install)")
-		exit(1)
-		return
-	}
-	// The binary path is DERIVED from --state-dir, never resolved
-	// independently from HOME: the overlay entrypoint deploys the
-	// binary at "$STATE_DIR/bin/longterm-mem" and registers MCP
-	// entries naming that exact path, so an adapter that resolved it
-	// from HOME under an overridden state dir reported a deployed
-	// binary as missing and a genuinely owned entry as unmanaged. An
-	// empty stateDir yields an empty binary path here, which
-	// NewLongtermMemAdapter fills in with the same default it fills
-	// stateDir with — so the un-overridden case is unchanged.
-	adapter := runtimepkg.NewLongtermMemAdapter(cfg, opts.StateDir, runtimepkg.LongtermMemBinaryPathForStateDir(opts.StateDir))
-	result := runtimecore.Perform(adapter, opts.Action)
-	fmt.Fprintln(stdout, result.String())
-	if runtimecore.ComponentFailed(opts.Action, result) {
-		exit(1)
-		return
-	}
-	exit(0)
-}
-
 // runOwnerRulesComponent runs the action of 'runtime --component owner-rules': the owner rules block of the Claude
 // CLAUDE.md alone, which never opens settings.json. Only --target claude names a runtime that has
 // one, so any other target, the default included, is refused before anything is built or written.
@@ -161,10 +123,8 @@ type runtimeOptions struct {
 	Target runtimecore.Target
 	// ConfigRoot, when it is not empty, is the one directory every runtime works in (--config-root).
 	ConfigRoot string
-	// Component is componentRuntimeParity or componentLongtermMem or componentOwnerRules.
+	// Component is componentRuntimeParity or componentOwnerRules.
 	Component string
-	// StateDir is the state directory of the longterm-mem component (--state-dir).
-	StateDir string
 }
 
 // parseRuntimeArgs reads the command line of 'runtime <action>' into its options. The flags are
@@ -205,17 +165,11 @@ func parseRuntimeArgs(args []string, registry *runtimecore.Registry) (runtimeOpt
 				return runtimeOptions{}, fmt.Errorf("error: --component requires a value")
 			}
 			switch args[i] {
-			case componentRuntimeParity, componentLongtermMem, componentOwnerRules:
+			case componentRuntimeParity, componentOwnerRules:
 				opts.Component = args[i]
 			default:
-				return runtimeOptions{}, fmt.Errorf("error: unknown --component %q (expected %q, %q or %q)", args[i], componentRuntimeParity, componentLongtermMem, componentOwnerRules)
+				return runtimeOptions{}, fmt.Errorf("error: unknown --component %q (expected %q or %q)", args[i], componentRuntimeParity, componentOwnerRules)
 			}
-		case "--state-dir":
-			i++
-			if i >= len(args) {
-				return runtimeOptions{}, fmt.Errorf("error: --state-dir requires a value")
-			}
-			opts.StateDir = args[i]
 		default:
 			if strings.HasPrefix(a, "--") {
 				return runtimeOptions{}, fmt.Errorf("error: unknown flag %q", a)

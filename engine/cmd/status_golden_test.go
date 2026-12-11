@@ -270,7 +270,10 @@ func statusGoldenCases() []registryGoldenCase {
 				w.editJSON(worldSettings, edit)
 				w.status(label)
 			}
-			variant("no SessionEnd entry: WARN", func(r map[string]any) { delete(r["hooks"].(map[string]any), "SessionEnd") })
+			variant("the SessionEnd entry of the sync trigger an older install wrote: WARN, and nothing else changes", func(r map[string]any) {
+				r["hooks"].(map[string]any)["SessionEnd"] = []any{map[string]any{"hooks": []any{map[string]any{
+					"type": "command", "command": "command -v " + w.path(worldBinary) + " >/dev/null 2>&1 && " + w.path(worldBinary) + ` sync-trigger --event session-end --cwd "${CLAUDE_PROJECT_DIR:-$PWD}" || true`}}}}
+			})
 			variant("no review-receipt entry: WARN", func(r map[string]any) { dropHooks(r, "PreToolUse", "review-receipt") })
 			variant("no deny rule: the shaper guard is WARN", func(r map[string]any) { delete(r, "permissions") })
 			variant("hooks are disabled altogether: the guards say so", func(r map[string]any) { r["disableAllHooks"] = true })

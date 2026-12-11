@@ -45,11 +45,13 @@ func runManifestWith(ports app.RoutesPorts, args ...string) manifestRun {
 var claudeArgs = []string{"routes", "--overlay-root", "/o", "--target", "claude", "--skills-root", "/h/.claude/skills", "--agents-root", "/h/.claude/agents"}
 
 func TestManifestRoutesTellsEachRowInFiveColumnsSeparatedByATab(t *testing.T) {
+	// The last row is one of the longterm-mem install, which is gone (remove-longterm-mem-1): mcp is a
+	// third column nobody knows and the row is read like any other.
 	run := runManifestWith(manifestPorts("# rows\n\na/SKILL.md managed\nGADU.md custom agent\nengine/go.mod managed\nlongterm-mem/go.mod custom mcp\n"), claudeArgs...)
 	want := "a/SKILL.md\tskill\tskills/a/SKILL.md\t/o/skills/a/SKILL.md\t/h/.claude/skills/a/SKILL.md\n" +
 		"GADU.md\tagent\tagents/GADU.md\t/o/agents/GADU.md\t/h/.claude/agents/GADU.md\n" +
 		"engine/go.mod\tnon-deployable\tengine/go.mod\t\t\n" +
-		"longterm-mem/go.mod\tmcp\tlongterm-mem/go.mod\t/o/longterm-mem/go.mod\t\n"
+		"longterm-mem/go.mod\tmcp\tlongterm-mem/go.mod\t/o/skills/longterm-mem/go.mod\t/h/.claude/skills/longterm-mem/go.mod\n"
 	if run.stdout != want || run.stderr != "" || run.exit != 0 {
 		t.Errorf("run = %q, %q, exit %d, want %q on stdout, nothing on stderr and exit 0", run.stdout, run.stderr, run.exit, want)
 	}
@@ -108,10 +110,6 @@ func TestManifestRoutesRefusesWhatItCannotPlaceAndTellsNothingOnStdout(t *testin
 		args       []string
 		wantStderr string
 	}{
-		{"a longterm-mem row with no route", manifestPorts("a/SKILL.md managed\nlongterm-mem/internal/foo.go custom\n"), claudeArgs,
-			"route_resolve: longterm-mem row 'longterm-mem/internal/foo.go' declares no route (missing third column); must be one of: skill, agent, mcp\n"},
-		{"a longterm-mem row with a route nobody knows", manifestPorts("a/SKILL.md managed\nlongterm-mem/internal/bar.go custom bogus\n"), claudeArgs,
-			"route_resolve: longterm-mem row 'longterm-mem/internal/bar.go' declares an unrecognized route 'bogus'; must be one of: skill, agent, mcp\n"},
 		{"a manifest that is there and cannot be read", app.RoutesPorts{Manifest: func(name string) ([]byte, error) {
 			return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrPermission}
 		}}, claudeArgs, `error: manifest routes: reading manifest "/o/overlay.manifest": open /o/overlay.manifest: permission denied` + "\n"},
@@ -220,10 +218,26 @@ func TestTheScriptPassesManifestRoutesTheFlagsItTakes(t *testing.T) {
 	}
 }
 
+// The mcp route and the guard of the longterm-mem/ rows are gone from the words too.
+func TestTheDocsOfManifestRoutesNameNoRetiredRouteOrGuard(t *testing.T) {
+	for name, text := range map[string]string{
+		"usage()":           docSection(t, captureUsage(t), "  engine manifest routes", "  engine skills <verb>"),
+		"docs/reference.md": docSection(t, readRepositoryFile(t, "docs/reference.md"), "engine manifest routes --overlay-root", "engine registry refresh --cwd"),
+		// The page of development says the routes too.
+		"docs/development.md": docSection(t, readRepositoryFile(t, "docs/development.md"), "**`route` column", "## Usage"),
+	} {
+		for _, stale := range []string{"mcp", "longterm-mem", "route_resolve"} {
+			if strings.Contains(text, stale) {
+				t.Errorf("%s of manifest routes still says %q", name, stale)
+			}
+		}
+	}
+}
+
 func TestUsageNamesTheRoutesManifestRoutesTells(t *testing.T) {
 	// The routes the command tells are the domain's, and the usage text says each of them.
 	section := docSection(t, captureUsage(t), "  engine manifest routes", "  engine skills <verb>")
-	for _, route := range []string{skills.RouteSkill, skills.RouteAgent, skills.RouteMCP, skills.RouteNonDeployable} {
+	for _, route := range []string{skills.RouteSkill, skills.RouteAgent, skills.RouteOutputStyle, skills.RouteNonDeployable} {
 		if !strings.Contains(section, route) {
 			t.Errorf("the usage text of 'manifest routes' does not name the route %q", route)
 		}

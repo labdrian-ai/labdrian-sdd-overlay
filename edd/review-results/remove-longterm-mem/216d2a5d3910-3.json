@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "cbf680735373fb8d38f9831b1997e401a042bece",
+    "head": "216d2a5d391059470ccbf6d7ebfd769bd97ead4a",
+    "diff_sha256": "6116ebc2b2cff649f4c4c6e86c3f9d3070bc390333fa9f2b7a76d01804ab8a20",
+    "paths": [
+      "tui/internal/app/actionrunner_test.go",
+      "tui/internal/domain/action.go",
+      "tui/internal/domain/action_test.go",
+      "tui/internal/domain/declared_test.go",
+      "tui/internal/domain/groups_test.go",
+      "tui/internal/domain/invocation.go",
+      "tui/internal/domain/invocation_test.go",
+      "tui/internal/ui/groups_view_test.go",
+      "tui/internal/ui/model_test.go",
+      "tui/pin_test.go",
+      "tui/testdata/TestPinned_Menu.golden",
+      "tui/testdata/TestPinned_Screens/actions_first_row.golden",
+      "tui/testdata/TestPinned_Screens/actions_last_row.golden",
+      "tui/testdata/TestPinned_Screens/actions_narrow_terminal.golden",
+      "tui/testdata/TestPinned_Screens/actions_on_self_update.golden",
+      "tui/testdata/TestPinned_Screens/confirm_memory_install.golden",
+      "tui/testdata/TestPinned_Screens/restore_with_no_backup_stays_on_the_menu.golden",
+      "tui/testdata/TestPinned_Screens/result_back_to_the_menu.golden",
+      "tui/testdata/TestPinned_ScreensInColor/actions_on_self_update.golden",
+      "tui/testdata/TestPinned_Sessions/hooks_and_skills.golden",
+      "tui/testdata/TestPinned_Sessions/hooks_skills_and_memory.golden",
+      "tui/testdata/TestPinned_Sessions/restore_when_nothing_can_be_restored.golden"
+    ]
+  },
+  "rows": [
+    "default",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "cbf680735373fb8d38f9831b1997e401a042bece",
+      "head": "216d2a5d391059470ccbf6d7ebfd769bd97ead4a",
+      "diff_sha256": "6116ebc2b2cff649f4c4c6e86c3f9d3070bc390333fa9f2b7a76d01804ab8a20"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "tui/internal/app/actionrunner_test.go",
+        "tui/internal/domain/action.go",
+        "tui/internal/domain/action_test.go",
+        "tui/internal/domain/declared_test.go",
+        "tui/internal/domain/groups_test.go",
+        "tui/internal/domain/invocation.go",
+        "tui/internal/domain/invocation_test.go",
+        "tui/internal/ui/groups_view_test.go",
+        "tui/internal/ui/model_test.go",
+        "tui/pin_test.go",
+        "tui/testdata/TestPinned_Menu.golden",
+        "tui/testdata/TestPinned_Screens/actions_first_row.golden",
+        "tui/testdata/TestPinned_Screens/actions_last_row.golden",
+        "tui/testdata/TestPinned_Screens/actions_narrow_terminal.golden",
+        "tui/testdata/TestPinned_Screens/actions_on_self_update.golden",
+        "tui/testdata/TestPinned_Screens/confirm_memory_install.golden",
+        "tui/testdata/TestPinned_Screens/restore_with_no_backup_stays_on_the_menu.golden",
+        "tui/testdata/TestPinned_Screens/result_back_to_the_menu.golden",
+        "tui/testdata/TestPinned_ScreensInColor/actions_on_self_update.golden",
+        "tui/testdata/TestPinned_Sessions/hooks_and_skills.golden",
+        "tui/testdata/TestPinned_Sessions/hooks_skills_and_memory.golden",
+        "tui/testdata/TestPinned_Sessions/restore_when_nothing_can_be_restored.golden"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "tui/internal/domain/invocation.go:29-32",
+        "claim": "The rewritten BuildArgSets doc comment uses `skills status` as its example of a positional subcommand that must survive the target-using routes. It also says that dropping the subcommand would send the backend a bare `skills --target all`. But the skills action is routed target-agnostic and never takes a target-using route. The re-recorded session shows it runs as `skills status` with no --target. The comment's only concrete example therefore describes a path the named action cannot take. This misleads a maintainer about why positional Args must survive target routing. No menu row has that shape any more, as the new invocation_test comment itself admits.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "tui/internal/domain/invocation.go:30-32",
+          "tui/testdata/TestPinned_Sessions/hooks_and_skills.golden:21",
+          "tui/internal/domain/invocation_test.go:230-235"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "tui/internal/domain/action_test.go:139-140",
+        "claim": "The new justification for comparing the menu as Command+Args does not hold for what the test compares. It says \"skills status\" shares its Command with the entries folded into it. Those entries live in Also, and the test builds its sequence only from top-level Actions(). After this change no two top-level rows share a Command. The stated reason for the Command+Args keying no longer applies to anything the test checks.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "tui/internal/domain/action_test.go:139-140",
+          "tui/internal/domain/action_test.go:147-150"
+        ]
+      }
+    ],
+    "evidence": [
+      "action.go: removed only GroupMemory and the three longterm-mem rows. The Actions() doc comment was amended to end the order at skills. No other row, hint, confirm text or ordering is touched in the diff.",
+      "TestPinned_Menu.golden: the only change is the removal of the three Memoria entries after the Skills entry.",
+      "actions_first_row, actions_on_self_update (plain and color), actions_narrow_terminal, restore_with_no_backup_stays_on_the_menu, result_back_to_the_menu and restore_when_nothing_can_be_restored: each change is exactly the removal of the Memoria header, its three rows and one trailing blank line.",
+      "actions_last_row.golden: the cursor marker moves to the Skills row, and the Memoria block plus one blank line are removed. The remaining layout after Skills (two blank lines, then the rule) matches actions_first_row.",
+      "hooks_and_skills.golden equals the first two sections of the deleted hooks_skills_and_memory.golden, byte for byte as shown. Its backend log equals the old log truncated before the second 'targets' line. pin_test.go still walks onRow(rowInstallHooks), enter y, enter, down down, enter, which lands on Skills.",
+      "pin_test.go: removed the rowMemory* constants and the confirm_memory_install screen; the deleted golden matches.",
+      "Not checked (no tools): that no other file in the worktree references GroupMemory, rowMemoryStatus/Install/Uninstall or findActionByCommandArgs, which would be a compile failure; that the golden harness does not flag orphaned or missing golden files; that the tests pass. The shell verb `trysm longterm-mem` is out of scope for this commit, per its description."
+    ]
+  }
+}

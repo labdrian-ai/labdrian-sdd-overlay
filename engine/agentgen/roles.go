@@ -14,8 +14,7 @@ import (
 // memoryLine is the second line of the core prefix every role body starts with: it sends the role to
 // memorycard for the artifacts the prompt locates. A role with no memorycard tool in its list is not
 // sent there, so the projection drops the line for it (slice 2 of the design, L3). memorycard replaced
-// Engram as the memory store: Engram is frozen, read-only history (longterm-mem reads it), so no role
-// lists an Engram tool.
+// Engram as the memory store: Engram is frozen, read-only history, so no role lists an Engram tool.
 const memoryLine = "Read every artifact the prompt locates (file path, or memorycard topic via mem_search, then mem_get) before acting. A missing required locator is a blocker: report it, never substitute another store."
 
 // byIDLine takes the place of memoryLine in the files of a role that can read memorycard by id but

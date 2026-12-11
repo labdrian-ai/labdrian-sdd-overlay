@@ -1,0 +1,35 @@
+{
+  "kind": "sweeper",
+  "base": "4442a88615bc9b05284c4b84574e910dab9886e7",
+  "head": "05805bdd9c0c3ca199e7f12f300b883f2d0e94d4",
+  "diff_sha256": "d1b42ed188ff7eaf9b37d0d11988fea42528aba36b91451a2895d3264a9b666d",
+  "sweep": "05805bdd9c0c-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/skills/ingested_contract_artifact_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: deleted with the document it tested. `git grep` of the file name at head 05805bdd finds nothing outside edd/, odd/, openspec/changes/, docs/architecture/ and docs/playbook/, which are history or the record of this work."
+    },
+    {
+      "candidate": "T1 path: skills/_shared/ingested-observation-contract.md",
+      "disposition": "finding",
+      "evidence": "Deleted on purpose (remove-longterm-mem-7). At head 05805bdd the living spec openspec/specs/knowledge-ingestion/spec.md still requires this contract, and it is deleted by the later documentation unit (U9). The only other references outside history are the test that pins its absence, engine/skills/longterm_skills_retired_test.go. Existing installs keep the deployed copy until the migration moves it, which a later commit of this branch adds."
+    },
+    {
+      "candidate": "T1 path: skills/knowledge-ingestion/.approval.json",
+      "disposition": "live",
+      "evidence": "Not a leftover: the approval record of a skill that is deleted whole. `skills validate` at head 05805bdd passes with 22 registered skills and 22 approvals."
+    },
+    {
+      "candidate": "T1 path: skills/knowledge-ingestion/SKILL.md",
+      "disposition": "finding",
+      "evidence": "Deleted on purpose (remove-longterm-mem-7). At head 05805bdd openspec/specs/knowledge-ingestion/spec.md and openspec/specs/longterm-mem-ingest-extraction/spec.md still describe it, and both are deleted by the later documentation unit (U9). Existing installs keep the deployed copy until the migration moves it, which a later commit of this branch adds."
+    },
+    {
+      "candidate": "T1 name: TestIngestedObservationContractArtifact",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name that `git grep -w` at head 05805bdd finds nowhere outside history."
+    }
+  ]
+}

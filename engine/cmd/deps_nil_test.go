@@ -36,7 +36,7 @@ func TestACommandRunOverAZeroDepsReadsNoEnvironmentAndEndsAsItShould(t *testing.
 		run  func(p *capturedProcess)
 		// wantExits is every exit the command called, in order. None (nil) means it returned
 		// without calling exit at all; {0} means it called exit(0), a deliberate clean exit (the
-		// sync-trigger usage error and the probe report are reported with exit 0 by design).
+		// probe report is reported with exit 0 by design).
 		wantExits []int
 		stream    func(p *capturedProcess) string // the stream the line is on
 		want      string
@@ -54,13 +54,6 @@ func TestACommandRunOverAZeroDepsReadsNoEnvironmentAndEndsAsItShould(t *testing.
 			wantExits: []int{1},
 			stream:    stderrOf,
 			want:      "OVERLAY_DIR is not set",
-		},
-		{
-			name:      "sync-trigger",
-			run:       func(p *capturedProcess) { runSyncTriggerCore(deps{}, []string{"--event", "bogus"}, &p.err, p.exit) },
-			wantExits: []int{0},
-			stream:    stderrOf,
-			want:      `sync-trigger: error:usage event="bogus" cwd=""`,
 		},
 		{
 			name:      "runtime probe",
@@ -229,4 +222,16 @@ func TestAGateHookOverADepsWithNoGateDecidesWithTheDomains(t *testing.T) {
 	d.gate = nil
 
 	assertDenied(t, "a paused workflow", e.gateWith(d, t, e.repo, "Edit", editInput), "paused")
+}
+
+// A deps with no clock reads the machine's. The clock was tested beside the sync-trigger verb, which is gone;
+// the registry refresh dates what it writes with it.
+func TestADepsWithNoClockReadsTheMachinesOwn(t *testing.T) {
+	d := testDeps()
+	if d.now != nil {
+		t.Fatal("testDeps sets a clock; this test is about the deps that set none")
+	}
+	if got := d.clock()(); time.Since(got) > time.Minute || time.Until(got) > time.Minute {
+		t.Errorf("the default clock says %v, want the time of the machine", got)
+	}
 }

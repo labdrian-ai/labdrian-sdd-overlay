@@ -30,7 +30,7 @@ func TestRegistryRefreshFamilyWritesOneQuietUserPromptSubmitEntryThatNeverBlocks
 func TestRegistryRefreshIdentityIsItsOwn(t *testing.T) {
 	ids := []string{
 		RegistryRefreshIdentity, BuilderGuardIdentity, ReviewStopIdentity, ApproveGuardIdentity,
-		ProjectionIdentity, retiredClearanceGuardIdentity, ReviewReceiptIdentity, SyncTriggerIdentity,
+		ProjectionIdentity, retiredClearanceGuardIdentity, ReviewReceiptIdentity, retiredSyncTriggerIdentity,
 		MinimalismIdentity, DesignIdentity,
 	}
 	for i, a := range ids {

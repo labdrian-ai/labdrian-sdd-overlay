@@ -65,8 +65,8 @@ func TestGateRecognizesTheMemorycardReadsByTheirNamesAndNothingLooser(t *testing
 }
 
 // TestTheMemorycardReadsAreOfSourceEngram: a plan that holds engram lets a memorycard read of the
-// right project through, and a plan narrowed to longterm-mem denies every memorycard read, by id
-// too, naming source engram.
+// right project through, and a plan narrowed to procedural-skills denies every memorycard read, by
+// id too, naming source engram.
 func TestTheMemorycardReadsAreOfSourceEngram(t *testing.T) {
 	sdd := engramWorkflow("sdd")
 	for _, tool := range memorycardProjectReads {
@@ -76,10 +76,10 @@ func TestTheMemorycardReadsAreOfSourceEngram(t *testing.T) {
 		allowed(t, "sdd/"+tool, gate(sdd, tool, unnamed))
 	}
 
-	onlyLongterm := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceLongtermMem), nil, nil)
-	onlyLongterm.State.ProjectIdentity = engramIdentity
+	onlyProcedural := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceProceduralSkills), nil, nil)
+	onlyProcedural.State.ProjectIdentity = engramIdentity
 	for _, tool := range append(append([]string{}, memorycardProjectReads...), memorycardIDReads...) {
-		denied(t, "narrowed/"+tool, gate(onlyLongterm, tool, engramRead(engramNameOfProject, false)),
+		denied(t, "narrowed/"+tool, gate(onlyProcedural, tool, engramRead(engramNameOfProject, false)),
 			`does not include source "engram"`, `profile "odd"`, "memorycard read", "trysm workflow unbind")
 	}
 }

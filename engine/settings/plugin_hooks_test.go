@@ -41,9 +41,9 @@ func pluginCommands(t *testing.T) map[string][]string {
 	return out
 }
 
-// The plugin carries every hook an install puts in settings.json but the SessionEnd one, which syncs
-// longterm-mem, a component the plugin does not carry (trysm-launch-11).
-func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
+// The plugin carries every hook an install puts in settings.json, and neither holds a SessionEnd
+// hook: the sync of longterm-mem is gone (remove-longterm-mem-16).
+func TestPluginHooksAreTheInstalledOnes(t *testing.T) {
 	doc, err := Parse([]byte(`{}`))
 	if err != nil {
 		t.Fatal(err)
@@ -58,16 +58,46 @@ func TestPluginHooksAreTheInstalledOnesButTheMemorySync(t *testing.T) {
 
 	plugin := pluginCommands(t)
 
+	if _, present := installed["SessionEnd"]; present {
+		t.Errorf("an install wrote SessionEnd hooks: %v", installed["SessionEnd"])
+	}
+	if got := plugin["SessionEnd"]; len(got) != 0 {
+		t.Errorf("the plugin has SessionEnd hooks: %v", got)
+	}
 	for event, entries := range installed {
 		want := len(entries.([]interface{}))
-		if event == "SessionEnd" {
-			want = 0
-		}
 		if event == "SessionStart" {
 			want += 2 // the download of the engine and the ask-first rule, which are the plugin's own
 		}
 		if got := len(plugin[event]); got != want {
 			t.Errorf("%s: the plugin has %d commands, want %d", event, got, want)
+		}
+	}
+}
+
+// The plugin's hooks hold no matcher or command for a tool of longterm-mem (remove-longterm-mem-5):
+// the plugin never carried the component, and its gate matchers no longer name one. hooks.json is
+// generated from the same families, so this is the check of the file the plugin ships.
+func TestPluginHooksNameNoToolOfLongtermMem(t *testing.T) {
+	data, err := PluginHooks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := string(data); strings.Contains(strings.ToLower(text), "longterm") {
+		t.Errorf("the plugin's hooks name longterm-mem:\n%s", text)
+	}
+}
+
+// The plugin's hooks hold no SessionEnd event and no command of the sync trigger. The plugin never
+// carried the sync (trysm-launch-11), so this is a guard on the file, not a change of it.
+func TestPluginHooksNameNoSessionEndAndNoSyncTrigger(t *testing.T) {
+	data, err := PluginHooks()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, forbidden := range []string{"SessionEnd", "sync-trigger", "session-end"} {
+		if strings.Contains(string(data), forbidden) {
+			t.Errorf("the plugin's hooks name %q:\n%s", forbidden, data)
 		}
 	}
 }

@@ -13,9 +13,15 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
 
-const projectSourcesLine = "- Read memory only from: engram, longterm-mem, procedural-skills. A read from any other source is denied."
+const (
+	projectSourcesLine = "- Read memory only from: engram, procedural-skills. A read from any other source is denied."
+	// projectNameLine is the line that names the Engram project of the workflows of these tests (the
+	// last segment of the identity github.com/acme/proj-1).
+	projectNameLine = `- Engram and memorycard reads (mem_search, mem_context) name project "proj-1".`
+)
 
 // probeAnswering is a probe that answers with av, and records the sources it was asked about.
 func probeAnswering(asked *[]memoryscope.Source, av ...projection.SourceAvailability) projection.SourceProber {
@@ -38,26 +44,63 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 	var asked []memoryscope.Source
 	probe := probeAnswering(&asked,
 		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: true},
-		projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: false, Detail: "the longterm-mem binary did not answer"},
 		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: false, Detail: "no procedural skills lock: none installed"},
 	)
 	got := lines(blockWith(w, probe))
 	want := []string{
 		"trysm memory instructions (workflow wf-1, scope project):",
 		projectSourcesLine,
-		"- Do not read longterm-mem: it is unavailable in this session (the longterm-mem binary did not answer).",
 		"- Do not read procedural-skills: it is unavailable in this session (no procedural skills lock: none installed).",
 		instructionsMemorycard,
-		`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
+		projectNameLine,
 		instructionsWrites,
 		instructionsProcedural,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("InstructionsBlock() lines =\n%q\nwant\n%q", got, want)
 	}
-	wantAsked := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceLongtermMem, memoryscope.SourceProceduralSkills}
+	wantAsked := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
 	if !reflect.DeepEqual(asked, wantAsked) {
 		t.Errorf("the probe was asked about %v, want the sources of the plan %v", asked, wantAsked)
+	}
+
+	// Two sources down: one line for each, in the order of the plan.
+	asked = nil
+	both := probeAnswering(&asked,
+		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: false, Detail: "the memorycard program failed: exit status 1"},
+		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: false, Detail: "no procedural skills lock: none installed"},
+	)
+	wantBoth := []string{
+		"trysm memory instructions (workflow wf-1, scope project):",
+		projectSourcesLine,
+		"- Do not call the memorycard tools: memorycard is unavailable in this session (the memorycard program failed: exit status 1), though the plan allows its reads and does not limit its writes.",
+		"- Do not read procedural-skills: it is unavailable in this session (no procedural skills lock: none installed).",
+		instructionsMemorycard,
+		projectNameLine,
+		instructionsWrites,
+		instructionsProcedural,
+	}
+	if got := lines(blockWith(w, both)); !reflect.DeepEqual(got, wantBoth) {
+		t.Errorf("InstructionsBlock() lines with two sources down =\n%q\nwant\n%q", got, wantBoth)
+	}
+}
+
+// A plan that still lists the retired source longterm-mem (a log written before it was retired,
+// remove-longterm-mem-5) gets the line any source gets that the probe says is unavailable: the block
+// has no text of its own for the source.
+func TestARetiredSourceOfARecordedPlanGetsTheGenericDegradationLine(t *testing.T) {
+	w := withSnapshot(loadedWorkflow("", workflow.StatusRunning), snapshotProfile())
+	w.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem}
+	var asked []memoryscope.Source
+	probe := probeAnswering(&asked,
+		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: true},
+		projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: false, Detail: "no availability check exists for this source"},
+	)
+	if got := lines(blockWith(w, probe)); !slices.Contains(got, "- Do not read longterm-mem: it is unavailable in this session (no availability check exists for this source).") {
+		t.Errorf("the block of a plan that lists the retired source lost its generic line: %q", got)
+	}
+	if want := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceLongtermMem}; !reflect.DeepEqual(asked, want) {
+		t.Errorf("the probe was asked about %v, want the sources of the plan %v", asked, want)
 	}
 }
 
@@ -73,7 +116,6 @@ func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
 		var asked []memoryscope.Source
 		probe := probeAnswering(&asked,
 			projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: false, Detail: tt.detail},
-			projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: true},
 			projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: true},
 		)
 		got := lines(blockWith(w, probe))
@@ -82,7 +124,7 @@ func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
 			projectSourcesLine,
 			tt.line,
 			instructionsMemorycard,
-			`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
+			projectNameLine,
 			instructionsWrites,
 			instructionsProcedural,
 		}
@@ -109,7 +151,6 @@ func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 		var asked []memoryscope.Source
 		probe := probeAnswering(&asked,
 			projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: false, Uncreated: true, Detail: tt.detail},
-			projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: true},
 			projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: true},
 		)
 		got := lines(blockWith(w, probe))
@@ -118,7 +159,7 @@ func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 			projectSourcesLine,
 			tt.line,
 			instructionsMemorycard,
-			`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1"; longterm-mem query and get name project "github.com/acme/proj-1".`,
+			projectNameLine,
 			instructionsWrites,
 			instructionsProcedural,
 		}
@@ -137,10 +178,10 @@ func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 
 	var asked []memoryscope.Source
 	other := probeAnswering(&asked,
-		projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: false, Uncreated: true, Detail: "the longterm-mem binary did not answer"},
+		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: false, Uncreated: true, Detail: "no procedural skills lock: none installed"},
 	)
-	if got := lines(blockWith(w, other)); !slices.Contains(got, "- Do not read longterm-mem: it is unavailable in this session (the longterm-mem binary did not answer).") {
-		t.Errorf("an unavailable longterm-mem marked Uncreated lost its generic line: %q", got)
+	if got := lines(blockWith(w, other)); !slices.Contains(got, "- Do not read procedural-skills: it is unavailable in this session (no procedural skills lock: none installed).") {
+		t.Errorf("an unavailable procedural-skills marked Uncreated lost its generic line: %q", got)
 	}
 }
 
@@ -151,7 +192,6 @@ func TestTheBlockIsUnchangedWhenEverySourceIsAvailableOrThereIsNoProbe(t *testin
 	var asked []memoryscope.Source
 	allUp := probeAnswering(&asked,
 		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: true},
-		projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: true},
 		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: true},
 	)
 	if got := blockWith(w, allUp); got != plain {
@@ -169,7 +209,7 @@ func TestOnlyTheSourcesOfThePlanAreReported(t *testing.T) {
 	w := withIdentity(narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng), nil, nil), "github.com/acme/proj-1")
 	var asked []memoryscope.Source
 	probe := probeAnswering(&asked,
-		projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: false, Detail: "not in the plan"},
+		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: false, Detail: "not in the plan"},
 	)
 	got := blockWith(w, probe)
 	if strings.Contains(got, "Do not read") {

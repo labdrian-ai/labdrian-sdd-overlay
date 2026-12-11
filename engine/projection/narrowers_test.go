@@ -33,18 +33,18 @@ func narrowedWorkflow(goal, handoff, role *memoryscope.Directive) *workflow.Load
 const planPrefix = "memory plan (read-only: it executes no query and grants no memory write): "
 
 func TestTheContextStatesThePlanTheStoredNarrowersMake(t *testing.T) {
-	eng, ltm := memoryscope.SourceEngram, memoryscope.SourceLongtermMem
+	eng, proc := memoryscope.SourceEngram, memoryscope.SourceProceduralSkills
 	tests := []struct {
 		name string
 		w    *workflow.Loaded
 		want string
 	}{
-		{"no narrower", narrowedWorkflow(nil, nil, nil), "scope=project sources=engram,longterm-mem,procedural-skills project_id=proj-1 goal_id=none write=none"},
-		{"the goal", narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, ltm), nil, nil), "scope=project sources=engram,longterm-mem project_id=proj-1 goal_id=none write=none"},
-		{"the goal and the handoff", narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, ltm), narrowerDirective(memoryscope.ScopeGoal, ltm), nil),
-			"scope=goal sources=longterm-mem project_id=proj-1 goal_id=goal-1 write=none"},
+		{"no narrower", narrowedWorkflow(nil, nil, nil), "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none"},
+		{"the goal", narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, proc), nil, nil), "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none"},
+		{"the goal and the handoff", narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, proc), narrowerDirective(memoryscope.ScopeGoal, proc), nil),
+			"scope=goal sources=procedural-skills project_id=proj-1 goal_id=goal-1 write=none"},
 		{"a narrowed role over the base", func() *workflow.Loaded {
-			w := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, ltm), nil, narrowerDirective(memoryscope.ScopeNone))
+			w := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng, proc), nil, narrowerDirective(memoryscope.ScopeNone))
 			w.State.NarrowedHead = hex64("2")
 			w.State.NarrowedDirective = narrowerDirective(memoryscope.ScopeProject, eng)
 			return w
@@ -74,16 +74,16 @@ func TestTheGateEnforcesThePlanTheStoredNarrowersMake(t *testing.T) {
 	denied(t, "a role directive of scope none", gate(none, queryTool, named("proj-1")), "scope none")
 
 	// A later role handoff with no directive gets back to the base, which permits proj-1 from
-	// longterm-mem.
-	back := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceEngram, memoryscope.SourceLongtermMem), nil, narrowerDirective(memoryscope.ScopeNone))
+	// engram.
+	back := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceEngram, memoryscope.SourceProceduralSkills), nil, narrowerDirective(memoryscope.ScopeNone))
 	back.State.NarrowedHead = hex64("2")
 	if got := gate(back, queryTool, named("proj-1")); got.Deny || got.Warning != "" {
 		t.Errorf("after a role with no directive: Gate() = %+v, want an allow without a warning", got)
 	}
-	// The sources a narrower keeps are enforced too: a goal directive of engram alone denies the
-	// query (C23 M4, decision 1).
-	engramOnly := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceEngram), nil, nil)
-	denied(t, "a goal directive of engram alone", gate(engramOnly, queryTool, named("proj-1")), `does not include source "longterm-mem"`)
+	// The sources a narrower keeps are enforced too: a goal directive of procedural-skills alone
+	// denies the Engram read (C23 M4, decision 1).
+	proceduralOnly := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceProceduralSkills), nil, nil)
+	denied(t, "a goal directive of procedural-skills alone", gate(proceduralOnly, queryTool, named("proj-1")), `does not include source "engram"`)
 
 	// A narrower the plan cannot apply: the gate allows, and says it could not check.
 	widening := narrowedWorkflow(narrowerDirective(memoryscope.ScopeGoal, memoryscope.SourceEngram), narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceEngram), nil)

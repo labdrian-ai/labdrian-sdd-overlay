@@ -67,11 +67,19 @@ func installFresh(t *testing.T) (string, *settingsInstaller) {
 }
 
 // projectionFamilySize is the number of entries of the projection family: one UserPromptSubmit
-// entry and a PreToolUse entry per matcher (the edit tools, the longterm-mem query and get, and the
-// Engram reads, and the tools that can use a procedural skill), one SessionStart entry (C23 M6), and
-// a PostToolUse entry per memory-read matcher (C23 M7), then the PreToolUse and PostToolUse entries
-// of the memorycard reads, which came last.
-const projectionFamilySize = 13
+// entry and a PreToolUse entry per matcher (the edit tools, the Engram reads, the tools that can
+// use a procedural skill, and the memorycard reads), one SessionStart entry (C23 M6), and a
+// PostToolUse entry per memory-read matcher (C23 M7: the Engram reads, the procedural skill tools and
+// the memorycard reads). There is none for the tools of longterm-mem (remove-longterm-mem-5).
+const projectionFamilySize = 9
+
+// The matchers the projection family carried for the tools of longterm-mem until remove-longterm-mem-5,
+// as text: no constant of the settings package names them any more. The tests that build an install
+// made before write them, and the tests of the family check that none is installed.
+const (
+	retiredLongtermQueryMatcher = `^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$`
+	retiredLongtermGetMatcher   = `^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$`
+)
 
 func TestInstall_AddsTheProjectionFamily(t *testing.T) {
 	path, _ := installFresh(t)
@@ -79,13 +87,17 @@ func TestInstall_AddsTheProjectionFamily(t *testing.T) {
 	if len(got) != projectionFamilySize {
 		t.Fatalf("projection entries = %d, want %d: %+v", len(got), projectionFamilySize, got)
 	}
+	// In file order: the entries of one event key follow each other, in the order of the family.
 	want := []struct{ event, matcher, hookEvent string }{
 		{"UserPromptSubmit", "", "UserPromptSubmit"},
 		{"PreToolUse", settings.ProjectionEditToolMatcher, "PreToolUse"},
-		{"PreToolUse", settings.ProjectionMemoryQueryMatcher, "PreToolUse"},
-		{"PreToolUse", settings.ProjectionMemoryGetMatcher, "PreToolUse"},
 		{"PreToolUse", settings.ProjectionEngramReadMatcher, "PreToolUse"},
 		{"PreToolUse", settings.ProjectionProceduralSkillMatcher, "PreToolUse"},
+		{"PreToolUse", settings.ProjectionMemorycardReadMatcher, "PreToolUse"},
+		{"SessionStart", "", "SessionStart"},
+		{"PostToolUse", settings.ProjectionEngramReadMatcher, "PostToolUse"},
+		{"PostToolUse", settings.ProjectionProceduralSkillMatcher, "PostToolUse"},
+		{"PostToolUse", settings.ProjectionMemorycardReadMatcher, "PostToolUse"},
 	}
 	for i, w := range want {
 		e := got[i]
@@ -105,12 +117,6 @@ func TestInstall_AddsTheProjectionFamily(t *testing.T) {
 func TestProjectionMatchersAreTheDocumentedOnes(t *testing.T) {
 	if settings.ProjectionEditToolMatcher != "Write|Edit|MultiEdit|NotebookEdit" {
 		t.Errorf("ProjectionEditToolMatcher = %q", settings.ProjectionEditToolMatcher)
-	}
-	if settings.ProjectionMemoryQueryMatcher != `^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$` {
-		t.Errorf("ProjectionMemoryQueryMatcher = %q", settings.ProjectionMemoryQueryMatcher)
-	}
-	if settings.ProjectionMemoryGetMatcher != `^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$` {
-		t.Errorf("ProjectionMemoryGetMatcher = %q", settings.ProjectionMemoryGetMatcher)
 	}
 	if settings.ProjectionProceduralSkillMatcher != "Skill|Read" {
 		t.Errorf("ProjectionProceduralSkillMatcher = %q", settings.ProjectionProceduralSkillMatcher)
@@ -215,8 +221,10 @@ func TestInstall_AddsTheMemorycardMatchersToAnInstallThatPredatesThem(t *testing
 }
 
 // TestInstall_AddsTheMemoryReadMatchersToAnInstallThatPredatesThem: an install made before C23 M4
-// holds the prompt entry, the edit matcher and the query matcher. Status reports exactly the two
-// matchers it lacks, and Install appends them and leaves the three it had as they were.
+// holds the prompt entry and the edit matcher alone (and a matcher of the retired longterm-mem query,
+// which the family has no spec for now, is not part of this test: see
+// TestInstall_RemovesTheLongtermMemEntriesOfAnOlderInstall). Status reports exactly the matchers it
+// lacks, and Install appends them and leaves the two it had as they were.
 func TestInstall_AddsTheMemoryReadMatchersToAnInstallThatPredatesThem(t *testing.T) {
 	path, m := installFresh(t)
 	root := parseJSON(t, path)
@@ -224,8 +232,7 @@ func TestInstall_AddsTheMemoryReadMatchersToAnInstallThatPredatesThem(t *testing
 	var kept []interface{}
 	for _, e := range hooks["PreToolUse"].([]interface{}) {
 		em := e.(map[string]interface{})
-		if em["matcher"] == settings.ProjectionMemoryGetMatcher || em["matcher"] == settings.ProjectionEngramReadMatcher || em["matcher"] == settings.ProjectionProceduralSkillMatcher ||
-			em["matcher"] == settings.ProjectionMemorycardReadMatcher {
+		if entryContainsBinarySubstring(e, settings.ProjectionIdentity) && em["matcher"] != settings.ProjectionEditToolMatcher {
 			continue
 		}
 		kept = append(kept, e)
@@ -240,18 +247,15 @@ func TestInstall_AddsTheMemoryReadMatchersToAnInstallThatPredatesThem(t *testing
 		t.Fatal(err)
 	}
 	older := projectionEntries(t, parseJSON(t, path))
-	if len(older) != 3 {
-		t.Fatalf("test bug: the older install has %d entries, want 3", len(older))
+	if len(older) != 2 {
+		t.Fatalf("test bug: the older install has %d entries, want 2", len(older))
 	}
 	parts := settings.MissingProjectionHookParts(parseJSON(t, path), testHookCommand)
 	wantParts := []string{
-		`PreToolUse matcher="` + settings.ProjectionMemoryGetMatcher + `" projection hook`,
 		`PreToolUse matcher="` + settings.ProjectionEngramReadMatcher + `" projection hook`,
 		`PreToolUse matcher="Skill|Read" projection hook`,
 		`PreToolUse matcher="` + settings.ProjectionMemorycardReadMatcher + `" projection hook`,
 		"SessionStart projection hook",
-		`PostToolUse matcher="` + settings.ProjectionMemoryQueryMatcher + `" projection hook`,
-		`PostToolUse matcher="` + settings.ProjectionMemoryGetMatcher + `" projection hook`,
 		`PostToolUse matcher="` + settings.ProjectionEngramReadMatcher + `" projection hook`,
 		`PostToolUse matcher="Skill|Read" projection hook`,
 		`PostToolUse matcher="` + settings.ProjectionMemorycardReadMatcher + `" projection hook`,
@@ -314,7 +318,9 @@ func foreignSettings() (string, []interface{}, []interface{}) {
 	}
 	pre := []interface{}{
 		map[string]interface{}{"matcher": settings.ProjectionEditToolMatcher, "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/edit-guard", "timeout": float64(5)}}},
-		map[string]interface{}{"matcher": settings.ProjectionMemoryQueryMatcher, "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/mem-guard"}}},
+		map[string]interface{}{"matcher": settings.ProjectionEngramReadMatcher, "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/mem-guard"}}},
+		// A foreign entry of the matcher the family used for the longterm-mem query is as foreign as any.
+		map[string]interface{}{"matcher": retiredLongtermQueryMatcher, "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/ltm-guard"}}},
 		map[string]interface{}{"matcher": "Bash", "hooks": []interface{}{map[string]interface{}{"type": "command", "command": testHookCommand + " other verb"}}},
 	}
 	doc := map[string]interface{}{
@@ -445,12 +451,9 @@ func TestHasProjectionHooks_ReportsMissingAndDriftedParts(t *testing.T) {
 		{"edit matcher removed", mutate(func(h map[string]interface{}) {
 			dropWhere(h, "PreToolUse", func(e map[string]interface{}) bool { return e["matcher"] == settings.ProjectionEditToolMatcher })
 		}), settings.ProjectionEditToolMatcher},
-		{"memory matcher removed", mutate(func(h map[string]interface{}) {
-			dropWhere(h, "PreToolUse", func(e map[string]interface{}) bool { return e["matcher"] == settings.ProjectionMemoryQueryMatcher })
-		}), settings.ProjectionMemoryQueryMatcher},
-		{"get matcher removed", mutate(func(h map[string]interface{}) {
-			dropWhere(h, "PreToolUse", func(e map[string]interface{}) bool { return e["matcher"] == settings.ProjectionMemoryGetMatcher })
-		}), settings.ProjectionMemoryGetMatcher},
+		{"memorycard read matcher removed", mutate(func(h map[string]interface{}) {
+			dropWhere(h, "PreToolUse", func(e map[string]interface{}) bool { return e["matcher"] == settings.ProjectionMemorycardReadMatcher })
+		}), settings.ProjectionMemorycardReadMatcher},
 		{"Engram read matcher removed", mutate(func(h map[string]interface{}) {
 			dropWhere(h, "PreToolUse", func(e map[string]interface{}) bool { return e["matcher"] == settings.ProjectionEngramReadMatcher })
 		}), settings.ProjectionEngramReadMatcher},
@@ -465,11 +468,11 @@ func TestHasProjectionHooks_ReportsMissingAndDriftedParts(t *testing.T) {
 				}
 			}
 		}), "drifted"},
-		{"memory matcher narrowed", mutate(func(h map[string]interface{}) {
+		{"memorycard read matcher narrowed", mutate(func(h map[string]interface{}) {
 			for _, e := range h["PreToolUse"].([]interface{}) {
 				em := e.(map[string]interface{})
-				if em["matcher"] == settings.ProjectionMemoryQueryMatcher {
-					em["matcher"] = "mcp__longterm-mem__query"
+				if em["matcher"] == settings.ProjectionMemorycardReadMatcher {
+					em["matcher"] = "mcp__memorycard__mem_search"
 				}
 			}
 		}), "drifted"},
@@ -505,8 +508,8 @@ func TestInstall_RepairsADriftedProjectionFamilyWithoutDuplicates(t *testing.T) 
 	hooks := root["hooks"].(map[string]interface{})
 	for _, e := range hooks["PreToolUse"].([]interface{}) {
 		em := e.(map[string]interface{})
-		if em["matcher"] == settings.ProjectionMemoryQueryMatcher {
-			em["matcher"] = "mcp__longterm-mem__query"
+		if em["matcher"] == settings.ProjectionEngramReadMatcher {
+			em["matcher"] = "mcp__engram__mem_search"
 		}
 	}
 	// A duplicated user-prompt entry is drift too.
@@ -529,6 +532,118 @@ func TestInstall_RepairsADriftedProjectionFamilyWithoutDuplicates(t *testing.T) 
 	}
 	if n := len(projectionEntries(t, after)); n != projectionFamilySize {
 		t.Errorf("projection entries after repair = %d, want %d", n, projectionFamilySize)
+	}
+}
+
+// TestTheProjectionFamilyHoldsNoLongtermMem (remove-longterm-mem-5): what Install writes names no tool
+// of longterm-mem, in a matcher or in a command.
+func TestTheProjectionFamilyHoldsNoLongtermMem(t *testing.T) {
+	path, _ := installFresh(t)
+	got := projectionEntries(t, parseJSON(t, path))
+	if len(got) != projectionFamilySize {
+		t.Fatalf("projection entries = %d, want %d", len(got), projectionFamilySize)
+	}
+	for _, e := range got {
+		if text := mustJSON(t, e.raw); strings.Contains(text, "longterm") {
+			t.Errorf("the %s entry of the projection family names longterm-mem: %s", e.event, text)
+		}
+		if e.matcher == retiredLongtermQueryMatcher || e.matcher == retiredLongtermGetMatcher {
+			t.Errorf("the family still has a %s entry of the matcher %q", e.event, e.matcher)
+		}
+	}
+}
+
+// withRetiredLongtermEntries appends to the PreToolUse and PostToolUse entries of the file at path the
+// four entries an install made before remove-longterm-mem-5 held for the longterm-mem query and get:
+// the entries of the projection family, as that version wrote them.
+func withRetiredLongtermEntries(t *testing.T, path string) {
+	t.Helper()
+	root := parseJSON(t, path)
+	hooks := root["hooks"].(map[string]interface{})
+	for _, event := range []string{"PreToolUse", "PostToolUse"} {
+		entries, _ := hooks[event].([]interface{})
+		for _, matcher := range []string{retiredLongtermQueryMatcher, retiredLongtermGetMatcher} {
+			entries = append(entries, map[string]interface{}{
+				"matcher": matcher,
+				"hooks":   []interface{}{map[string]interface{}{"type": "command", "command": settings.ProjectionCommand(testHookCommand, event)}},
+			})
+		}
+		hooks[event] = entries
+	}
+	b, err := json.Marshal(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestInstall_RemovesTheLongtermMemEntriesOfAnOlderInstall (remove-longterm-mem-5): an install made
+// before the source was retired holds a PreToolUse and a PostToolUse entry for the longterm-mem
+// query and for its get. The family has no spec for them now, so they are entries of ours that match
+// none: status reports them as drifted, and Install takes them out, with no duplicate and nothing else
+// touched, while an entry of another program that shares their matcher stays.
+func TestInstall_RemovesTheLongtermMemEntriesOfAnOlderInstall(t *testing.T) {
+	path, m := installFresh(t)
+	root := parseJSON(t, path)
+	foreign := map[string]interface{}{"matcher": retiredLongtermQueryMatcher, "hooks": []interface{}{map[string]interface{}{"type": "command", "command": "/opt/other/ltm-guard"}}}
+	hooks := root["hooks"].(map[string]interface{})
+	hooks["PreToolUse"] = append(hooks["PreToolUse"].([]interface{}), foreign)
+	b, _ := json.Marshal(root)
+	if err := os.WriteFile(path, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	withRetiredLongtermEntries(t, path)
+
+	older := parseJSON(t, path)
+	if settings.HasProjectionHooks(older, testHookCommand) {
+		t.Fatal("an install that holds the longterm-mem entries was reported as exactly the family")
+	}
+	joined := strings.Join(settings.MissingProjectionHookParts(older, testHookCommand), "|")
+	for _, want := range []string{"2 drifted or duplicate PreToolUse projection hook entries", "2 drifted or duplicate PostToolUse projection hook entries"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("missing parts %q do not say %q", joined, want)
+		}
+	}
+	if n := len(projectionEntries(t, older)); n != projectionFamilySize+4 {
+		t.Fatalf("test bug: the older install has %d entries of the family, want %d", n, projectionFamilySize+4)
+	}
+
+	if err := m.Install(); err != nil {
+		t.Fatal(err)
+	}
+	after := parseJSON(t, path)
+	if !settings.HasProjectionHooks(after, testHookCommand) {
+		t.Fatalf("still drifted after Install: %v", settings.MissingProjectionHookParts(after, testHookCommand))
+	}
+	entries := projectionEntries(t, after)
+	if len(entries) != projectionFamilySize {
+		t.Errorf("projection entries after Install = %d, want %d", len(entries), projectionFamilySize)
+	}
+	for _, e := range entries {
+		if e.matcher == retiredLongtermQueryMatcher || e.matcher == retiredLongtermGetMatcher {
+			t.Errorf("a %s entry of the retired matcher %q survived Install", e.event, e.matcher)
+		}
+	}
+	if !strings.Contains(mustJSON(t, after["hooks"]), "/opt/other/ltm-guard") {
+		t.Error("the entry of another program with the retired query matcher was removed")
+	}
+	if err := m.Uninstall(); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(projectionEntries(t, parseJSON(t, path))); n != 0 {
+		t.Errorf("projection entries survive Uninstall: %d", n)
+	}
+
+	// An older install is taken out by Uninstall too, without an Install first.
+	path2, m2 := installFresh(t)
+	withRetiredLongtermEntries(t, path2)
+	if err := m2.Uninstall(); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(projectionEntries(t, parseJSON(t, path2))); n != 0 {
+		t.Errorf("Uninstall of an older install left %d entries of the family", n)
 	}
 }
 
@@ -561,7 +676,7 @@ func TestInstall_AddsTheProjectionFamilyToAnOlderInstall(t *testing.T) {
 		t.Fatalf("re-running Install did not complete the state")
 	}
 	// Every pre-existing entry is still there, unchanged.
-	for _, key := range []string{"UserPromptSubmit", "PreToolUse", "SessionEnd"} {
+	for _, key := range []string{"UserPromptSubmit", "PreToolUse"} {
 		have := map[string]bool{}
 		for _, e := range after["hooks"].(map[string]interface{})[key].([]interface{}) {
 			have[mustJSON(t, e)] = true

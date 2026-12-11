@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4015f8dd8970c80fbaba88afb97643d045ba1682",
+    "head": "1daf558e70108356d210ebec27ad1a7e96e2d42e",
+    "diff_sha256": "98503b46c663d02f6ad2474b6de8be09f6698dc9b656d0770c855343379ddbde",
+    "paths": [
+      "docs/reference.md",
+      "edd/review-results/remove-longterm-mem/4015f8dd8970-1.sweep.json",
+      "edd/review-results/remove-longterm-mem/4015f8dd8970-2.json",
+      "engine/retirelongterm/retired_skills_test.go",
+      "engine/retirelongterm/retirelongterm.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4015f8dd8970c80fbaba88afb97643d045ba1682",
+      "head": "1daf558e70108356d210ebec27ad1a7e96e2d42e",
+      "diff_sha256": "98503b46c663d02f6ad2474b6de8be09f6698dc9b656d0770c855343379ddbde"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "edd/review-results/remove-longterm-mem/4015f8dd8970-1.sweep.json",
+        "edd/review-results/remove-longterm-mem/4015f8dd8970-2.json",
+        "engine/retirelongterm/retired_skills_test.go",
+        "engine/retirelongterm/retirelongterm.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/retirelongterm/retirelongterm.go:984-1001",
+        "claim": "A directory that cannot be removed now fails the whole verb. In the base, a failed os.Remove(dir) became a 'the directory %s stays: %v' report line and the run succeeded. Now any error from os.ReadDir(dir) (984-990) or os.Remove(dir) (999-1001) is returned as a run error. This happens in the last step, after every earlier step of the migration has already acted. Two triggers: a skills/ or skills/knowledge-ingestion/ directory that is not writable or not readable, such as one made read-only or immutable by its owner, or an entry that appears between the ReadDir and the Remove (ENOTEMPTY). In both cases the run reports failure on every rerun, so the migration can never finish cleanly. The parent instead degraded gracefully. No test covers this failure path.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:984-990",
+          "engine/retirelongterm/retirelongterm.go:999-1001"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:961-967",
+        "claim": "Links are refused only at the archive's final name (Lstat(to) at 941). The directory components of the archive path are not checked. os.MkdirAll(filepath.Dir(to)) and atomicfile.WriteFile still follow a link at <archive>/skills or <archive>/skills/knowledge-ingestion, so the archived copy can be written into a directory another owner keeps. This half of the earlier review's F6 is not addressed, and only an archive altered by hand reaches it.",
+        "evidence_class": "inferential",
+        "causal_disposition": "pre-existing",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:941",
+          "engine/retirelongterm/retirelongterm.go:962",
+          "engine/retirelongterm/retirelongterm.go:965"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "docs/reference.md:131-132",
+        "claim": "The reference says that a copy that is a link, or one reached through a linked directory, stays and that the run 'says so: move it by hand'. That is true only for the linked-directory case (retirelongterm.go:882). A copy that is itself a link goes through moveRetiredCopy, which reports 'stays: it is not a regular file, so it is not a copy apply made' (927). That message gives no hand-move instruction, so the documented report does not match the real one for that case.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "docs/reference.md:131-132",
+          "engine/retirelongterm/retirelongterm.go:926-928",
+          "engine/retirelongterm/retirelongterm.go:880-884"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retirelongterm.go:876-890",
+        "claim": "The link check is separate from the use. linkOnTheWay runs Lstat on each component before moveRetiredCopy reads, archives and removes the file. Every later operation resolves the path again, so a component that becomes a link between the check and os.Remove(from) is still followed. The window is small and the owner is told to close Claude Code. The same gap exists between 980 and 999 for the directory removal.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retirelongterm.go:876",
+          "engine/retirelongterm/retirelongterm.go:969",
+          "engine/retirelongterm/retirelongterm.go:980",
+          "engine/retirelongterm/retirelongterm.go:999"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/retirelongterm/retired_skills_test.go:131-223",
+        "claim": "Several cases have no test. (1) A failure of os.ReadDir or os.Remove on the skill directory (F1). (2) A link only at skills/_shared, which should keep the contract but still let the skill directory go. (3) A link in a component of the archive path (F2). (4) A dry run for the case where SKILL.md is absent and the directory is already empty, which the first half of TestTheEmptyDirectoryOfTheRetiredSkillIsRemoved runs only for real. (5) That the report says 'stays' in TestACopyThatIsALinkStays.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/retirelongterm/retired_skills_test.go:131-223"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff: moveRetiredCopies, linkOnTheWay, moveRetiredCopy and removeEmptySkillDir (retirelongterm.go:863-1003), the four new tests, the docs change, and the two stored review records, which were not reviewed as code.",
+      "Head line numbers were counted from the @@ +start of each hunk: retirelongterm.go +863, retired_skills_test.go +128, docs/reference.md +128.",
+      "Checked each item of the earlier review against the fix. F1: links at directory components under the Claude Code home are now refused by linkOnTheWay, and the skill directory is removed only when it is not a link and is empty. F2: removeEmptySkillDir runs on every run and is reported in a dry run. F6: a dangling link at the archive's name now stops the run in both dry and real runs. F7: the docs now name the empty directory.",
+      "Not checked, because only the diff is visible and nothing could be run: the value of retiredCopies (that index 0 is the SKILL.md path is inferred from the tests), runner.say/did, Report.NothingToDo, atomicfile.WriteFile, the newWorld/skillCopies helpers, and how the cmd layer reports a run error. No tests were run."
+    ]
+  }
+}

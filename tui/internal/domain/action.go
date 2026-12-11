@@ -26,9 +26,6 @@ const (
 	GroupHooks Group = "Hooks"
 	// GroupSkills is the skills registry: status, validate, list.
 	GroupSkills Group = "Skills"
-	// GroupMemory is the longterm-mem lifecycle: the MCP server registered in
-	// each runtime's own configuration.
-	GroupMemory Group = "Memoria"
 )
 
 // Action is a backend subcommand the TUI can invoke. What the program does
@@ -106,11 +103,10 @@ func (a Action) UsesTargets() bool {
 
 // Actions returns the action menu in display order: Estado, then sync-check,
 // then capture, then apply (the natural usage flow), then restore, then repo
-// maintenance (self-update), then the hooks lifecycle, then skills, then the
-// longterm-mem lifecycle (status, install, uninstall). Related read-only
-// sub-actions (status-hooks, version; skills validate/list) are folded into
-// their primary entry via Also instead of appearing as separate top-level menu
-// rows.
+// maintenance (self-update), then the hooks lifecycle, then skills. Related
+// read-only sub-actions (status-hooks, version; skills validate/list) are folded
+// into their primary entry via Also instead of appearing as separate top-level
+// menu rows.
 //
 // This comment enumerates the menu order, so it is part of the menu: adding,
 // removing or moving a row without amending it here leaves a record that no
@@ -204,39 +200,5 @@ func Actions() []Action {
 				{Command: "skills", Args: []string{"validate"}, TargetAgnostic: true},
 				{Command: "skills", Args: []string{"list"}, TargetAgnostic: true},
 			}},
-		// longterm-mem lifecycle — the MCP server that writes an
-		// ownership-tagged entry into each runtime's OWN configuration file
-		// and manages the Obsidian vault. It installs today as a side effect
-		// of `apply` (overlay.manifest routes it through the mcp step), so
-		// without these rows the operator gets the writes and no way to see
-		// them. All three are target-using: cmd_longterm_mem validates the
-		// positional subcommand first, then resolves --target for every one of
-		// them (defaulting to "all") -- hence TargetAgnostic false and
-		// SupportsAll true on all three. Setting either the other way makes
-		// the TUI hand the backend an invocation it rejects.
-		//
-		// --purge is deliberately NOT exposed here, on any row. It deletes the
-		// SHARED binary that runtimes still registered against it depend on,
-		// the TUI has no second-level destructive confirmation to put in front
-		// of that, and a one-keystroke path to it from a menu is not
-		// proportionate to what it does. It stays a deliberate CLI act.
-		// TestNoActionPassesPurge keeps this omission deliberate.
-		{Name: "Memoria: estado", Command: "longterm-mem", Group: GroupMemory, Args: []string{"status"},
-			Mutating: false, SupportsAll: true,
-			Hint: "Registro MCP de longterm-mem por runtime"},
-		{Name: "Memoria: instalar", Command: "longterm-mem", Group: GroupMemory, Args: []string{"install"},
-			Mutating: true, SupportsAll: true,
-			ConfirmMessage: "Compila el binario de longterm-mem, lo despliega en el directorio de estado del overlay\n" +
-				"y escribe una entrada MCP con marca de propiedad en la configuración propia de cada\n" +
-				"runtime seleccionado (Claude Code). Antes de modificar cualquier\n" +
-				"configuración se escribe un respaldo .bak junto al archivo.",
-			Hint: "Compila, despliega y registra el MCP en cada runtime"},
-		{Name: "Memoria: desinstalar", Command: "longterm-mem", Group: GroupMemory, Args: []string{"uninstall"},
-			Mutating: true, SupportsAll: true,
-			ConfirmMessage: "Elimina únicamente la entrada MCP con marca de propiedad de cada runtime seleccionado.\n" +
-				"Una entrada que longterm-mem no posee se deja intacta y se reporta como no gestionada.\n" +
-				"El binario compartido sobrevive a una desinstalación parcial: solo se elimina al\n" +
-				"desinstalar todos los runtimes, o con --purge desde la CLI (no disponible aquí).",
-			Hint: "Quita la entrada MCP propia de cada runtime"},
 	}
 }

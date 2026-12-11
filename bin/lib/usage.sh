@@ -107,6 +107,12 @@ Commands:
                                    hooks and the deployed copies of what it carries. Keeps what it
                                    does not carry and the data, and backs up what it removes.
                                    DESTRUCTIVE; docs/reference.md says how to go back.
+  retire-longterm-mem [--dry-run]  Take longterm-mem off this installation: archive each vault
+                                   of ~/.@STATE@/vaults.json (the vault stays where it is), move its
+                                   registry and state under ~/.@STATE@/archive/longterm-mem/, remove
+                                   its MCP entry, its SessionEnd sync hook and its binary. Never
+                                   deletes data; --dry-run says what it would do. Run once, by the
+                                   owner; nothing else runs it.
   uninstall-hooks                  Remove our hook entries from ~/.claude/settings.json
                                    (the review stop-hook on Stop and the builder guard
                                    on Agent among them),
@@ -484,39 +490,6 @@ Commands:
                                    roles/<role>/body.md under OVERLAY_DIR. The verb keeps the
                                    name it had when the same run also wrote the GADU operator.
                                    Optional --check verifies freshness without writing.
-  longterm-mem install|status|uninstall
-    [--target claude|all] [--purge]
-                                   Build (install only), copy to the fixed path
-                                   $STATE_DIR/bin/longterm-mem, and report/record
-                                   MCP
-                                   registration via the engine runtime lifecycle
-                                   surface (D4, R-014/R-015). status/uninstall never
-                                   build. The binary is removed only when --target
-                                   all leaves zero install-state targets, or --purge.
-                                   The record of the installed targets is the
-                                   engine's ('engine installed-targets', under
-                                   $STATE_DIR/longterm-mem/installed-targets and a
-                                   lock beside it): install and uninstall need the
-                                   engine, built on first use like the rest.
-                                   Exits: install 0=every named target registered,
-                                   1=at least one named target was not registered.
-                                   status 0=the engine reports a supported status,
-                                   2=it reports a non-supported one (the report
-                                   succeeded; what it reported is unhealthy -- never
-                                   1, which would claim the report itself failed).
-                                   uninstall 0=converged, 1=an unregister call failed
-                                   so a target stays tracked as installed. Any
-                                   subcommand exits 1 on a usage error or a missing
-                                   prerequisite (die).
-  longterm-mem sync-trigger --event session-end|archive --cwd DIR
-                                   Forward to the engine's sync-trigger verb, which
-                                   detaches a bounded longterm-mem sync for the given
-                                   project directory and never blocks the caller. If
-                                   the engine binary is missing or not executable,
-                                   warns and skips instead of building it. Always
-                                   exits 0 (R-003) -- safe to call from a SessionEnd
-                                   hook or archive closure-feedback with no further
-                                   guard needed.
   --help                           Show this help
 
 Targets:

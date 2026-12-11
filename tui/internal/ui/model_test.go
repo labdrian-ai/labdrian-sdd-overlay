@@ -1331,34 +1331,19 @@ func TestUpdateActions_Restore_PartialBackupAvailabilityAmongSelection(t *testin
 	}
 }
 
-// TestLongtermMemActionsRenderUnderTheirOwnHeader pins the one record the
-// operator actually reads.
-//
-// viewActions emits a section header only at i==0, at the first
-// TargetAgnostic row, and at the first "skills" row. The longterm-mem rows
-// match none of those, so before this guard they rendered UNDER "── Skills ──"
-// — an MCP server that edits three runtime configuration files, filed by the
-// menu as a skill, while domain.Actions()' doc comment and the code comment beside
-// the group both called it a separate lifecycle. Two records said one thing
-// and the screen said another; only the screen is read.
-func TestLongtermMemActionsRenderUnderTheirOwnHeader(t *testing.T) {
+// TestTheActionMenuHasNoMemorySection: the Memoria section went with its
+// component (remove-longterm-mem), so the screen shows neither its header nor
+// one of its rows, nor the name of the verb they ran.
+func TestTheActionMenuHasNoMemorySection(t *testing.T) {
 	m := model{actions: domain.Actions(), width: 100, height: 40}
 	out := m.viewActions()
 
-	memHeader := strings.Index(out, "── Memoria ──")
-	if memHeader < 0 {
-		t.Fatalf("action menu has no ── Memoria ── header, so the longterm-mem rows inherit whichever section precedes them:\n%s", out)
+	for _, gone := range []string{"Memoria", "longterm-mem"} {
+		if strings.Contains(out, gone) {
+			t.Errorf("the action menu still shows %q:\n%s", gone, out)
+		}
 	}
-	firstRow := strings.Index(out, "Memoria: estado")
-	if firstRow < 0 {
-		t.Fatalf("action menu does not render the longterm-mem status row:\n%s", out)
-	}
-	if memHeader > firstRow {
-		t.Errorf("── Memoria ── renders AFTER the first longterm-mem row, so the rows still inherit the previous section:\n%s", out)
-	}
-	// The header must sit between the skills section and the memory rows —
-	// otherwise it exists but the grouping it claims does not.
-	if skills := strings.Index(out, "── Skills ──"); skills >= 0 && skills > memHeader {
-		t.Errorf("── Skills ── renders after ── Memoria ──; the group order does not match domain.Actions():\n%s", out)
+	if !strings.Contains(out, "── Skills ──") {
+		t.Errorf("the action menu lost its Skills section:\n%s", out)
 	}
 }

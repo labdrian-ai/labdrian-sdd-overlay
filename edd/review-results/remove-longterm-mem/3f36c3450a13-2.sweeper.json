@@ -1,0 +1,50 @@
+{
+  "kind": "sweeper",
+  "base": "fea420fa1b483735e66bd07c332c73428b83b629",
+  "head": "3f36c3450a13c06f838d1be54bda01a97343f3e5",
+  "diff_sha256": "d58c17bcc251b9dd94080b4bc769d5f881fbdc945453566d9873891275971c2c",
+  "sweep": "3f36c3450a13-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 name: Error",
+      "disposition": "live",
+      "evidence": "The method name of every error type: `func (e *UnknownTargetError) Error() string`, engine/skills/routes.go:131; only UnroutedRowError's method went."
+    },
+    {
+      "candidate": "T1 name: TestDeployableManifestPaths_ExcludesMcpRoute",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head 3f36c345 only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestDeployableManifestPaths_LongtermMemRouteGuardAcceptsEveryValidRoute",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head 3f36c345 only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestDeployableManifestPaths_RejectsUnrecognizedRouteLongtermMemRow",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head 3f36c345 only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestDeployableManifestPaths_RejectsUnroutedLongtermMemRow",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name found at head 3f36c345 only in openspec/changes/archive/ (and edd/, odd/), which is history."
+    },
+    {
+      "candidate": "T1 name: TestRouteDomain_OnDiskCheckAndRoutingAgree",
+      "disposition": "live",
+      "evidence": "Not a leftover: `git grep -w` at head 3f36c345 finds it nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: UnroutedRowError",
+      "disposition": "finding",
+      "evidence": "The type is found nowhere outside history at head 3f36c345, but the living spec openspec/specs/overlay-agent-route/spec.md still requires the refusal it carried (R-012, lines 165-180: a row under longterm-mem/** with no or an unrecognized route is rejected by both parsers). Not touched here; unit U9 of the work's spec (still Open) is the one that rewords the living specs."
+    },
+    {
+      "candidate": "T1 name: validLongtermMemRoutes",
+      "disposition": "finding",
+      "evidence": "The variable is found only in openspec/changes/archive/ (history), but living specs still describe the route domain it held as present at head 3f36c345: openspec/specs/overlay-agent-route/spec.md:17 (`route` in {skill, agent, mcp}) and its mcp scenarios (lines 50-60), and openspec/specs/skills-ondisk-validation/spec.md:116-135 (DeployableManifestPaths excludes mcp-routed rows). Not touched here; unit U9 (still Open) rewords the living specs."
+    }
+  ]
+}

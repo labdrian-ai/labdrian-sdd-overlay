@@ -76,7 +76,7 @@ when deciding what to copy, but the schema constraint is not relaxed.
 > `github.com/labdrian/labdrian-sdd-overlay`); then the name of the directory. There is no failure
 > when a repository has no origin: the directory name answers. The full normalized remote is kept
 > instead of the last path segment so two owners' repositories with the same name stay distinct,
-> and it is the same identity longterm-mem derives. `allowedProjects` entries name projects in that
+> and the memory gate resolves the same identity. `allowedProjects` entries name projects in that
 > form. The text of R-346 and R-347 below is kept for the record and is not a requirement.
 
 #### R-346 — Identity derived from git remote origin repo name (superseded)

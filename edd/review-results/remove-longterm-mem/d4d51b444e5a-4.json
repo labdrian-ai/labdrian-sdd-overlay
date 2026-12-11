@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "70e9612b1e0b186011a8770391df491b537853a4",
+    "head": "d4d51b444e5a0e420ffac27f01e410904a3f8ad1",
+    "diff_sha256": "0ebf302238e7665febf7960bda9af0fa8550aa2c8730d7fd530f2429ff28ac17",
+    "paths": [
+      "bin/lib/apply.sh",
+      "bin/lib/common.sh",
+      "bin/lib/engine_binary.sh",
+      "bin/lib/locations.sh",
+      "bin/lib/longterm_mem.sh",
+      "bin/lib/plugin_migration.sh",
+      "bin/lib/usage.sh",
+      "bin/trysm",
+      "docs/development.md",
+      "docs/playbook/README.md",
+      "docs/playbook/works/remove-longterm-mem/decisions.md",
+      "docs/playbook/works/remove-longterm-mem/spec.md",
+      "docs/reference.md",
+      "engine/installer/longterm_engine_calls_test.go",
+      "engine/installer/longterm_install_test.go",
+      "engine/installer/longterm_pins_install_test.go",
+      "engine/installer/longterm_pins_uninstall_test.go",
+      "engine/installer/longterm_pins_world_test.go",
+      "engine/installer/longterm_script_calls_test.go",
+      "engine/installer/longterm_uninstall_test.go",
+      "engine/installer/routing_pins_golden_test.go",
+      "engine/installer/testdata/longterm_pins.golden",
+      "engine/shelltest/overlay_binary_path_test.go",
+      "engine/shelltest/overlay_location_test.go",
+      "engine/shelltest/overlay_longterm_mem_test.sh",
+      "engine/shelltest/overlay_retired_verbs_test.go",
+      "engine/shelltest/overlay_shell_test.go",
+      "overlay.manifest"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "70e9612b1e0b186011a8770391df491b537853a4",
+      "head": "d4d51b444e5a0e420ffac27f01e410904a3f8ad1",
+      "diff_sha256": "0ebf302238e7665febf7960bda9af0fa8550aa2c8730d7fd530f2429ff28ac17"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/apply.sh",
+        "bin/lib/common.sh",
+        "bin/lib/engine_binary.sh",
+        "bin/lib/locations.sh",
+        "bin/lib/longterm_mem.sh",
+        "bin/lib/plugin_migration.sh",
+        "bin/lib/usage.sh",
+        "bin/trysm",
+        "docs/development.md",
+        "docs/playbook/README.md",
+        "docs/playbook/works/remove-longterm-mem/decisions.md",
+        "docs/playbook/works/remove-longterm-mem/spec.md",
+        "docs/reference.md",
+        "engine/installer/longterm_engine_calls_test.go",
+        "engine/installer/longterm_install_test.go",
+        "engine/installer/longterm_pins_install_test.go",
+        "engine/installer/longterm_pins_uninstall_test.go",
+        "engine/installer/longterm_pins_world_test.go",
+        "engine/installer/longterm_script_calls_test.go",
+        "engine/installer/longterm_uninstall_test.go",
+        "engine/installer/routing_pins_golden_test.go",
+        "engine/installer/testdata/longterm_pins.golden",
+        "engine/shelltest/overlay_binary_path_test.go",
+        "engine/shelltest/overlay_location_test.go",
+        "engine/shelltest/overlay_longterm_mem_test.sh",
+        "engine/shelltest/overlay_retired_verbs_test.go",
+        "engine/shelltest/overlay_shell_test.go",
+        "overlay.manifest"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/shelltest/overlay_shell_test.go:21-23",
+        "claim": "The commit deletes engine/shelltest/overlay_longterm_mem_test.sh and TestOverlayLongtermMemShellHarness, its only driver. About 25 of the harness's cases test code that this commit keeps, not longterm-mem. (1) ensure_engine_binary staleness: case_binary_older_than_engine_source_is_rebuilt, _go_mod_, _go_sum_, case_binary_newer_than_every_source_is_not_rebuilt, case_absent_binary_is_still_built, case_stale_binary_without_go_warns_and_continues, case_stale_binary_with_failing_build_warns_and_continues. (2) The doctor engine-binary check and doctor --fix: case_doctor_reports_a_stale_engine_binary, _absent_, _current_, case_doctor_fix_rebuilds_a_stale_engine_binary, case_doctor_fix_without_go_does_not_claim_a_repair. (3) case_status_hooks_surfaces_a_stale_engine_binary. (4) The guard against messages that name a nonexistent 'overlay' command: case_no_message_names_a_command_called_overlay. (5) Eleven cmd_self_update / selfupdate_converge_main cases: side branch kept, main fast-forwarded in place, main checked out in another worktree refused, main ahead refused (R-006), non-fast-forward refused both off and on main, dirty tracked tree refused before fetch. The head tree has no replacement. A grep of engine/**/_test.go for 'unknown flag', 'could not repair', 'non-fast-forward', 'worktree', 'ensure_engine_binary' and 'cmd_status_hooks' finds none of these cases. The only self-update test left is the success path in overlay_shipping_test.go. A later regression in any of these paths, for example self-update stranding the operator on main or a stale engine not being rebuilt, would now pass CI. The spec rows for U3 and U6 describe the harness as longterm-mem tests only, which it was not. The fix is to keep the non-longterm cases, moved into their own harness or Go tests, before deleting the file.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/overlay_shell_test.go:21-23 (TestOverlayLongtermMemShellHarness removed; it ran the whole harness)",
+          "engine/shelltest/overlay_longterm_mem_test.sh deleted: case list at diff lines 5876-5906 (case_binary_older_than_*, case_doctor_*, case_status_hooks_*, case_no_message_names_a_command_called_overlay, case_self_update_*)",
+          "engine/shelltest/overlay_longterm_mem_test.sh deleted: case_self_update_refuses_a_non_fast_forward_from_main runs selfupdate_converge_main, which stays in bin/lib"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "docs/development.md:76",
+        "claim": "The paragraph about the renamed home directories still tells the owner to 'Run `trysm longterm-mem install` to write the new path into the MCP entry.' After this commit that verb is an unknown command: it dies with 'Unknown command: longterm-mem' and exit 1. The commit edits the lines around this one but leaves this remedy pointing at a command that no longer exists. CHANGELOG.md:8 has the same sentence. The text should point to `trysm retire-longterm-mem` or drop the instruction.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "docs/development.md:76 (context line kept by the hunk @@ -75,7 +75,7)",
+          "bin/trysm dispatch: the `longterm-mem)    cmd_longterm_mem \"$@\" ;;` line is removed, so the verb falls to `*) die \"Unknown command: $COMMAND\"`"
+        ]
+      }
+    ],
+    "evidence": [
+      "I read the whole frozen diff, including every deleted-file part, and checked the head tree at /home/labdrian/labdrian-sdd-overlay-worktrees/review-d4d51b444e5a with Grep and Read.",
+      "No live caller of anything the commit removes is left. A grep of bin/ at head finds no LONGTERM_MEM_*, cmd_longterm_mem, longtermmem_*, longterm_mem module, saw_mcp_row or mcp_install_failed. bin/lib/longterm_retirement.sh uses only path_clean, ensure_engine_binary, ENGINE_BINARY and STATE_DIR, all of which stay.",
+      "apply.sh: removing D13 leaves the order of the remaining steps unchanged. The exit is now gated on deploy_step_failed alone, and an mcp row is skipped by the existing rr_dest guard. Removing the mcp install is intended by the spec.",
+      "overlay.manifest at head has 45 managed and 72 custom rows (117 total), which matches the new figures in docs/development.md. No row names a deleted file, and no Go test reads the real manifest expecting an mcp row; the mcp fixtures in engine/cmd, engine/installer and engine/skills are inline.",
+      "engine/installer still compiles as far as I can see. Helpers defined only in the deleted files (setEnv, env0, stateDir, pinSkipped, holdLock, buildEnv, copyTree, lines, longtermWorld) have no remaining users in the package. routing_pins_golden_test.go drops the embed and its map entry together.",
+      "TestRetiredLongtermMemVerbIsAnUnknownCommand checks exit 1 and the 'Unknown command: longterm-mem' stderr for all four former subcommands, which matches the dispatch's die path.",
+      "No CI workflow or tools file names the deleted tests. Comments that still name them (engine/runtime/ownership/app/app_test.go:757, longterm-mem/internal/register/writer.go:74) are stale but harmless, and their packages belong to U6 and U7.",
+      "Not checked: I ran no commands, so neither go build nor go test was run on the head."
+    ]
+  }
+}

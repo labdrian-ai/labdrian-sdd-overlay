@@ -32,7 +32,7 @@ type namedDirective struct {
 // The plan's project is the shared identity the workflow recorded (C23 M2), or, for a workflow
 // created before it, projectID, the slug that keys the workflow's directory; its goal is the
 // workflow's goal. A narrower that widens is refused with its name and what it widens, for example
-// "the role handoff memory directive widens the plan: adds source longterm-mem not present in the
+// "the role handoff memory directive widens the plan: adds source procedural-skills not present in the
 // current scope". The lifecycle asks the same question before it writes a narrower, so a log it wrote
 // is never refused here; the projection's context and memory gate both call it, so they never
 // disagree.

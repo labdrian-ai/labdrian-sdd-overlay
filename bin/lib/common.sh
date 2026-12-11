@@ -15,16 +15,11 @@
 #
 # It reproduces Go's filepath.Clean on purpose, byte for byte, because that
 # is the OTHER half of a contract this script cannot see. The engine derives
-# the longterm-mem binary path with filepath.Join (which cleans), rebuilds
-# each runtime's MCP entry from it, and decides ownership by comparing that
-# rebuilt entry against the live one as an EXACT STRING fingerprint. This
-# script builds the same path by concatenation (which does not clean) and
-# hands that literal to `longterm-mem register --binary`, which is what
-# actually gets written into the config. The two therefore agreed only while
-# $STATE_DIR happened to be lexically clean already: one trailing slash and
-# the overlay wrote "<dir>//bin/longterm-mem" while the engine looked for
-# "<dir>/bin/longterm-mem" and reported the overlay's own freshly-written
-# entry as unmanaged.
+# paths under the state directory with filepath.Join (which cleans) and
+# compares them as EXACT STRINGS with what this script hands it. This script
+# builds a path by concatenation (which does not clean), so the two agree only
+# while $STATE_DIR happens to be lexically clean already: one trailing slash
+# and the script writes "<dir>//bin/x" where the engine looks for "<dir>/bin/x".
 #
 # Purely lexical, deliberately: it never touches the filesystem and never
 # resolves a symlink, because the Go half it must agree with does not

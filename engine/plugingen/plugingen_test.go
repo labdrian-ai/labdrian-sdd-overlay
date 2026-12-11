@@ -76,7 +76,7 @@ func TestThePluginHoldsWhatItShipsAndNothingElse(t *testing.T) {
 				t.Errorf("the plugin ships %s, of a skill left out", path)
 			}
 		}
-		for _, gone := range []string{".approval.json", "agents/Explore.md", "ingested-observation-contract.md", "procedural-candidate-detection.md", ".claude-plugin/"} {
+		for _, gone := range []string{".approval.json", "agents/Explore.md", "procedural-candidate-detection.md", ".claude-plugin/"} {
 			if strings.Contains(path, gone) {
 				t.Errorf("the plugin ships %s", path)
 			}
@@ -342,7 +342,6 @@ func TestCarriesSaysWhichDeployedFilesThePluginProvides(t *testing.T) {
 	for repoRel, want := range map[string]bool{
 		"skills/role-chain/SKILL.md":                       true,
 		"skills/_shared/minimalism-contract.md":            true,
-		"skills/_shared/ingested-observation-contract.md":  false,
 		"skills/_shared/procedural-candidate-detection.md": false,
 		"skills/adhd-output/SKILL.md":                      false,
 		"agents/builder.md":                                true,

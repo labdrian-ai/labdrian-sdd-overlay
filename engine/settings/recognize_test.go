@@ -9,11 +9,14 @@ func TestAnEmptyWordIsMentionedByNoEntry(t *testing.T) {
 		"SessionEnd": []interface{}{map[string]interface{}{"hooks": []interface{}{
 			map[string]interface{}{"command": "/opt/bin/overlay sync-trigger"}}}},
 	}}
-	if HasHookContaining(root, "SessionEnd", "", SyncTriggerIdentity) {
+	if HasHookContaining(root, "SessionEnd", "", retiredSyncTriggerIdentity) {
 		t.Error("HasHookContaining with an empty binary path matched on the token alone")
 	}
-	if HasOwnedHook(root, "SessionEnd", "", SyncTriggerIdentity) {
+	if HasOwnedHook(root, "SessionEnd", "", retiredSyncTriggerIdentity) {
 		t.Error("HasOwnedHook with an empty binary path matched on the token alone")
+	}
+	if RetiredSyncTriggerLeft(root, "") {
+		t.Error("RetiredSyncTriggerLeft with an empty binary path matched on the token alone")
 	}
 }
 

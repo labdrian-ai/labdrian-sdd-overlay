@@ -39,7 +39,7 @@ func newSkillsDeps(d deps) skills.Deps {
 }
 
 // newProjectIdentity names the project a directory is with the shared resolver (identity/resolve,
-// C23 M2), the one the workflow and longterm-mem name it with, in the owner's order of 2026-10-18:
+// C23 M2), the one the workflow names it with, in the owner's order of 2026-10-18:
 // what the person said with --project-id, then the file .longterm-mem-project at the root of the
 // main checkout, then the origin remote of the repository, then the name of the main checkout's
 // root, and outside a repository the name of the directory. The repository is read by

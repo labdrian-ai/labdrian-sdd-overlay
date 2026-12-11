@@ -30,7 +30,7 @@ func TestReviewStopFamilyWritesOneStopEntryThatNeverBlocks(t *testing.T) {
 func TestReviewStopIdentityIsItsOwn(t *testing.T) {
 	ids := []string{
 		ReviewStopIdentity, ApproveGuardIdentity, ProjectionIdentity, retiredClearanceGuardIdentity,
-		ReviewReceiptIdentity, SyncTriggerIdentity, MinimalismIdentity, DesignIdentity,
+		ReviewReceiptIdentity, retiredSyncTriggerIdentity, MinimalismIdentity, DesignIdentity,
 	}
 	for i, a := range ids {
 		for j, b := range ids {

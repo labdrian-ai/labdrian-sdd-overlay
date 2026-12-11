@@ -32,11 +32,6 @@
 // Where the signals come from:
 //
 //   - memory:engram: <home>/.engram/engram.db, the database Engram keeps by default.
-//   - memory:longterm-mem: <home>/.trysm/longterm-mem-registration.json.
-//     The name and the directory are the convention of engine/runtime
-//     (longtermMemRegistrationFile and DefaultLongtermMemStateDir), copied here
-//     because engine/runtime must not be imported by Phase 7 code. A registration
-//     recorded under a --state-dir other than the default is not seen.
 //   - memory:procedural-skills: the project's own lock,
 //     <project root>/.trysm/procedural-skills.lock.json (or under .trysm/ in
 //     a project that keeps it there), asked of the project
@@ -51,5 +46,7 @@
 //   - credentials:claude-code: the file <home>/.claude/.credentials.json.
 //
 // Any other capability name is unavailable: absence of a check is reported, not
-// guessed.
+// guessed. That is the answer for memory:longterm-mem, which a workflow log
+// written before the source was retired may still have asked for
+// (remove-longterm-mem-5).
 package presence

@@ -76,7 +76,6 @@ func (w narrowWorld) events(t *testing.T) []WorkflowEvent {
 
 var (
 	eng  = memoryscope.SourceEngram
-	ltm  = memoryscope.SourceLongtermMem
 	proc = memoryscope.SourceProceduralSkills
 )
 
@@ -85,7 +84,7 @@ func TestCreateRecordsTheGoalAndTheRoleChainDirectives(t *testing.T) {
 	records := roleChain(t, directiveOf(memoryscope.ScopeGoal, eng))
 	w.chains.set("proj-1", "goal-1", "chain-1", records)
 
-	state, err := w.lc.Create("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)), "odd", "chain-1")
+	state, err := w.lc.Create("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, proc)), "odd", "chain-1")
 	if err != nil {
 		t.Fatalf("Create() = %v, want nil", err)
 	}
@@ -101,7 +100,7 @@ func TestCreateRecordsTheGoalAndTheRoleChainDirectives(t *testing.T) {
 		name      string
 		got, want any
 	}{
-		{"goal_directive", created.GoalDirective, directiveOf(memoryscope.ScopeProject, eng, ltm)},
+		{"goal_directive", created.GoalDirective, directiveOf(memoryscope.ScopeProject, eng, proc)},
 		{"role_directive", created.RoleDirective, directiveOf(memoryscope.ScopeGoal, eng)},
 		{"state goal directive", state.GoalDirective, created.GoalDirective},
 		{"state role directive", state.RoleDirective, created.RoleDirective},
@@ -146,8 +145,8 @@ func TestCreateRefusesAWideningDirectiveNamingItAndAppendsNothing(t *testing.T) 
 		role    *memoryscope.Directive
 		wantErr string
 	}{
-		{"the goal", "sdd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)), nil,
-			"workflow lifecycle: create: the goal memory directive widens the plan: adds source longterm-mem not present in the current scope"},
+		{"the goal", "sdd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, proc)), nil,
+			"workflow lifecycle: create: the goal memory directive widens the plan: adds source procedural-skills not present in the current scope"},
 		{"the role handoff", "odd", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)), directiveOf(memoryscope.ScopeProject, eng, proc),
 			"workflow lifecycle: create: the role handoff memory directive widens the plan: adds source procedural-skills not present in the current scope"},
 	}
@@ -172,14 +171,14 @@ func createBound(t *testing.T, records []roles.ChainRecord) narrowWorld {
 	t.Helper()
 	w := newNarrowWorld(t)
 	w.chains.set("proj-1", "goal-1", "chain-1", records)
-	if _, err := w.lc.Create("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)), "odd", "chain-1"); err != nil {
+	if _, err := w.lc.Create("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, proc)), "odd", "chain-1"); err != nil {
 		t.Fatalf("Create() = %v, want nil", err)
 	}
 	return w
 }
 
 func TestNarrowAppendsTheNewHeadAndItsDirective(t *testing.T) {
-	records := roleChain(t, nil, directiveOf(memoryscope.ScopeGoal, ltm), directiveOf(memoryscope.ScopeNone), directiveOf(memoryscope.ScopeProject, eng, ltm))
+	records := roleChain(t, nil, directiveOf(memoryscope.ScopeGoal, proc), directiveOf(memoryscope.ScopeNone), directiveOf(memoryscope.ScopeProject, eng, proc))
 	w := createBound(t, records[:1])
 	if _, err := w.lc.Start("proj-1", "wf-1"); err != nil {
 		t.Fatal(err)
@@ -191,9 +190,9 @@ func TestNarrowAppendsTheNewHeadAndItsDirective(t *testing.T) {
 		wantSources []memoryscope.Source
 	}
 	steps := []step{
-		{2, memoryscope.ScopeGoal, []memoryscope.Source{ltm}},         // the role narrows the base
-		{3, memoryscope.ScopeNone, []memoryscope.Source{}},            // the next replaces it
-		{4, memoryscope.ScopeProject, []memoryscope.Source{eng, ltm}}, // a later role gets back to the base
+		{2, memoryscope.ScopeGoal, []memoryscope.Source{proc}},         // the role narrows the base
+		{3, memoryscope.ScopeNone, []memoryscope.Source{}},             // the next replaces it
+		{4, memoryscope.ScopeProject, []memoryscope.Source{eng, proc}}, // a later role gets back to the base
 	}
 	for _, s := range steps {
 		w.chains.set("proj-1", "goal-1", "chain-1", records[:s.chain])
@@ -221,7 +220,7 @@ func TestNarrowAppendsTheNewHeadAndItsDirective(t *testing.T) {
 	}
 	// The chain still contains the head bound at creation, so verify passes, with its words.
 	goals := newFakeGoalReader()
-	goals.set("proj-1", "goal-1", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, ltm)))
+	goals.set("proj-1", "goal-1", goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng, proc)))
 	lc := newTestLifecycle(t, w.store, stepClock(), goals, w.chains, UnavailableProber{})
 	if _, err := lc.Verify("proj-1", "wf-1"); err != nil {
 		t.Fatalf("Verify() after narrowing = %v, want nil", err)
@@ -282,7 +281,12 @@ func TestNarrowRefusesAndAppendsNothing(t *testing.T) {
 			return w
 		}, ErrClosed, "workflow lifecycle: narrow: workflow: no event may follow a closed workflow"},
 		{"a widening role directive", func(t *testing.T) narrowWorld {
-			w := createBound(t, records[:1])
+			// The goal holds the workflow to engram, so the role directive that adds procedural-skills widens it.
+			w := newNarrowWorld(t)
+			w.chains.set("proj-1", "goal-1", "chain-1", records[:1])
+			if _, err := w.lc.Create("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", directiveOf(memoryscope.ScopeProject, eng)), "odd", "chain-1"); err != nil {
+				t.Fatalf("Create() = %v, want nil", err)
+			}
 			w.chains.set("proj-1", "goal-1", "chain-1", records)
 			return w
 		}, nil, "workflow lifecycle: narrow: the role handoff memory directive widens the plan: adds source procedural-skills not present in the current scope"},

@@ -246,8 +246,8 @@ func TestActionRunner_RoutesEveryInvocationOfAnAction(t *testing.T) {
 		want     string
 	}{
 		{"a target-agnostic action sends no target", domain.Action{Command: "install-hooks", TargetAgnostic: true}, shown, "install-hooks"},
-		{"positional arguments survive the target-using routes", domain.Action{Command: "longterm-mem", Args: []string{"status"}, SupportsAll: true}, shown[:2],
-			"longterm-mem status --target claude|longterm-mem status --target beta"},
+		{"positional arguments survive the target-using routes", domain.Action{Command: "probe", Args: []string{"status"}, SupportsAll: true}, shown[:2],
+			"probe status --target claude|probe status --target beta"},
 		{"the merged actions follow the primary one", domain.Action{Command: "status", SupportsAll: true,
 			Also: []domain.Action{{Command: "status-hooks", TargetAgnostic: true}, {Command: "version", TargetAgnostic: true}}},
 			shown[:1], "status --target claude|status-hooks|version"},

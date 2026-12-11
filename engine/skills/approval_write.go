@@ -20,7 +20,6 @@ var lintBaselineSkills = []string{
 	"comment-writer",
 	"go-testing",
 	"judgment-day",
-	"knowledge-ingestion",
 	"skill-creator",
 	"skill-improver",
 	"skill-registry",

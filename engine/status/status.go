@@ -176,10 +176,10 @@ const (
 )
 
 // Check makes every check, in the order a report lists them: the binary; the two base hooks,
-// whose absence is a failure; the families added later (the sync-trigger, the review receipt, the
+// whose absence is a failure; the families added later (the review receipt, the
 // projection hooks, the approve guard, the review stop-hook, and the builder guard), whose
-// absence is a warning; the contract; and, when the request names a directory, the registry of the
-// project there.
+// absence is a warning; the entry of the retired sync trigger, when the settings still hold one; the
+// contract; and, when the request names a directory, the registry of the project there.
 //
 // Where the settings enable the plugin, what it carries is replaced by one check of the plugin
 // (besideThePlugin).
@@ -215,10 +215,9 @@ func (s Service) Check(req Request) Report {
 
 // installed are the checks of an installation that wires every hook itself.
 func (s Service) installed(loaded loadedSettings, binaryPath, contractPath string) []Check {
-	return []Check{
+	checks := []Check{
 		checkUserPromptSubmitHook(loaded, binaryPath),
 		checkPreToolUseHook(loaded, binaryPath),
-		checkSessionEndHook(loaded, binaryPath),
 		checkReviewReceiptHook(loaded, binaryPath),
 		checkProjectionHooks(loaded, binaryPath),
 		checkApproveGuard(loaded, binaryPath),
@@ -226,8 +225,9 @@ func (s Service) installed(loaded loadedSettings, binaryPath, contractPath strin
 		checkBuilderGuard(loaded, binaryPath),
 		checkRegistryRefreshHook(loaded, binaryPath),
 		checkCodegraphPromptHook(loaded, binaryPath),
-		CheckContract(contractPath, s.Files),
 	}
+	checks = append(checks, checkRetiredSyncTrigger(loaded, binaryPath)...)
+	return append(checks, CheckContract(contractPath, s.Files))
 }
 
 // besideThePlugin are the checks of an installation whose hooks the plugin runs: the plugin itself, and
@@ -238,11 +238,9 @@ func besideThePlugin(loaded loadedSettings, binaryPath string) []Check {
 		plugin.Level = Warn
 		plugin.Note = "settings.json still holds hooks the plugin runs too, so they run twice; run '" + brand.Name + " install-hooks'"
 	}
-	return []Check{
-		plugin,
-		checkSessionEndHook(loaded, binaryPath),
-		checkCodegraphPromptHook(loaded, binaryPath),
-	}
+	checks := []Check{plugin}
+	checks = append(checks, checkRetiredSyncTrigger(loaded, binaryPath)...)
+	return append(checks, checkCodegraphPromptHook(loaded, binaryPath))
 }
 
 // Registry is the check of the registry of the project in dir (dir/.atl/skill-registry.md) and of
@@ -335,23 +333,26 @@ func checkPreToolUseHook(s loadedSettings, binaryPath string) Check {
 	return Check{Label: label, Level: Fail, Note: `no PreToolUse entry with matcher="Agent" referencing ` + referencing(binaryPath, settings.MinimalismIdentity)}
 }
 
-// checkSessionEndHook verifies the SessionEnd sync-trigger entry references our binary and the
-// sync-trigger identity token. Unreadable settings is a hard failure like the other hook checks; a
-// missing entry only warns, with the remediation: a machine with the first two families and no
-// SessionEnd is one that has not run the upgrade path, not a broken installation.
-func checkSessionEndHook(s loadedSettings, binaryPath string) Check {
-	label := "hook: SessionEnd (sync-trigger)"
-	if c, done := s.beforeEntries(label, Warn, "; "+remediation); done {
-		return c
+// checkRetiredSyncTrigger reports the SessionEnd entry of the sync trigger that an older install wrote:
+// no version writes it now and the verb it runs is gone, so it does nothing at every session end. It is
+// no check of the installation, so a report holds it only when the settings still hold the entry (none
+// for settings that cannot be read or are absent, which hold none): a warning, with the way out, which
+// is install-hooks, since it takes the entry out and writes nothing in its place.
+func checkRetiredSyncTrigger(s loadedSettings, binaryPath string) []Check {
+	if s.err != nil || s.root == nil || !settings.RetiredSyncTriggerLeft(s.root, binaryPath) {
+		return nil
 	}
-	if settings.HasHookContaining(s.root, "SessionEnd", binaryPath, settings.SyncTriggerIdentity) {
-		return Check{Label: label, Level: OK}
-	}
-	return Check{Label: label, Level: Warn, Note: "no SessionEnd entry referencing " + referencing(binaryPath, settings.SyncTriggerIdentity) + "; " + remediation}
+	return []Check{{
+		Label: "hook: SessionEnd (sync-trigger, retired)",
+		Level: Warn,
+		Note:  "settings.json still holds the SessionEnd entry that runs sync-trigger, a verb this version no longer has; run '" + brand.Name + " install-hooks'",
+	}}
 }
 
 // checkReviewReceiptHook verifies the PreToolUse entry for Bash references our binary and the
-// review-receipt identity token. It is judged as checkSessionEndHook is.
+// review-receipt identity token. Unreadable settings is a hard failure like the other hook checks; a
+// missing entry only warns, with the remediation: a machine with the first two families and no
+// review-receipt entry is one that has not run the upgrade path, not a broken installation.
 func checkReviewReceiptHook(s loadedSettings, binaryPath string) Check {
 	label := `hook: PreToolUse matcher="Bash" (review-receipt)`
 	if c, done := s.beforeEntries(label, Warn, "; "+remediation); done {

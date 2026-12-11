@@ -123,9 +123,8 @@ func TestParseCandidateRecordKeepsTheKeyOfARecordItCannotRead(t *testing.T) {
 	}
 }
 
-// splitGoalPrefix is the rule of longterm-mem's memory.TopicWithoutGoal and memory.GoalOfTopic; the engine cannot import
-// that module, so these are the cases of its test (longterm-mem/internal/memory) and both must say the same.
-func TestSplitGoalPrefixIsTheRuleOfTheMemoryModule(t *testing.T) {
+// A topic names a goal only as `goal:<id>/` with a non-empty id.
+func TestSplitGoalPrefixTakesTheGoalOffATopic(t *testing.T) {
 	cases := []struct{ topic, goal, rest string }{
 		{"goal:g-42/architecture/auth", "g-42", "architecture/auth"},
 		{"goal:g-42/", "g-42", ""},

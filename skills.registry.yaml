@@ -152,16 +152,6 @@ skills:
         - claude
     lifecycle:
       updateStrategy: overlay-only
-  - id: knowledge-ingestion
-    path: knowledge-ingestion
-    source:
-      type: custom
-    install:
-      defaultScope: global
-      targets:
-        - claude
-    lifecycle:
-      updateStrategy: overlay-only
   - id: memory-plan
     path: memory-plan
     source:

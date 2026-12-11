@@ -108,40 +108,24 @@ a promoted skill without a human decision.
 - AND the documented human promotion procedure is the only path that can
   apply it
 
-### Requirement: Retirement Detection Is Report-Only
+### Requirement: Retirement Evidence Gathering Is Report-Only
 
-The system MUST provide a retirement detector that inspects, without
-mutating, the paths and commands a procedural skill names — reusing
-`longterm-mem/internal/staleness` for path staleness — plus the
-candidate's `LastObserved` age and whether a newer skill's
-`MatchCandidate` result supersedes it. The detector MUST NOT write, delete,
-or modify any file, record, or registry entry; it MUST only produce a
-report identifying candidate-for-retirement skills and the reason.
+The system provides no detector of retirement candidates. The evidence for a
+retirement is what the agent or the human found, such as a path or a command a
+skill names that is gone, the candidate's `LastObserved` age, or a newer skill
+that `MatchCandidate` finds. Gathering it MUST NOT write, delete, or modify any
+file, record, or registry entry.
+(Previously: the system provided a report-only detector, which was removed
+with the module that held it.)
 
-#### Scenario: A skill naming a git-removed path is flagged
+#### Scenario: Gathering evidence changes nothing
 
 - GIVEN a procedural skill whose body names a file path that was removed in
   the repository's git history
-- WHEN the retirement detector runs
-- THEN the skill is flagged as a retirement candidate with the removed-path
-  reason
-- AND no file, record, or registry entry is modified by the detector
-
-#### Scenario: A skill with no staleness signal is not flagged
-
-- GIVEN a procedural skill whose named paths and commands are all still
-  valid, whose `LastObserved` is recent, and which is not superseded by
-  another skill
-- WHEN the retirement detector runs
-- THEN it is not flagged as a retirement candidate
-
-#### Scenario: The detector performs zero mutation regardless of outcome
-
-- GIVEN a repository containing both flagged and unflagged skills
-- WHEN the retirement detector runs and produces its report
+- WHEN the agent or the human reports it as a retirement candidate
 - THEN no file under `skills/`, `.claude/skills/`, or `.agents/skills/` is
   modified
-- AND no Engram record is modified by the detector itself
+- AND no memory record is modified by gathering the evidence
 
 ### Requirement: Retirement Removal Is a Decision, Scoped by Tier
 
@@ -149,8 +133,8 @@ Acting on a retirement report MUST be a separate decision from producing
 the report. At the project tier, retirement removal MUST be agent-owned,
 performed as a single commit that is revertable with `git revert`. At the
 global tier, retirement removal MUST go through the existing human
-`engine skills remove` (`RemoveCore`) path; the retirement detector itself
-MUST NOT invoke removal.
+`engine skills remove` (`RemoveCore`) path; producing a report MUST NOT invoke
+removal.
 
 #### Scenario: A project-tier retirement is one revertable commit
 
@@ -168,7 +152,7 @@ MUST NOT invoke removal.
 - THEN the removal is performed through `engine skills remove`
   (`RemoveCore`), not by any automated project-tier path
 
-#### Scenario: The detector never triggers removal by itself
+#### Scenario: A report never triggers removal by itself
 
 - GIVEN a retirement report naming one or more flagged skills
 - WHEN the report is produced

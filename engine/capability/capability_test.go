@@ -52,7 +52,7 @@ func TestIsTargetAcceptsExactlyTheDeclaredRuntimes(t *testing.T) {
 			t.Errorf("IsTarget(%q) = false, want true: it is in Targets()", target)
 		}
 	}
-	for _, other := range []string{"", "all", "Claude", " claude", "claude ", "cursor", "longterm-mem"} {
+	for _, other := range []string{"", "all", "Claude", " claude", "claude ", "cursor"} {
 		if capability.IsTarget(other) {
 			t.Errorf("IsTarget(%q) = true, want false: it is not a declared runtime", other)
 		}

@@ -3,7 +3,7 @@
 - **What:** the harness defined in the first paragraph of the root [README.md](../../README.md), which is written for who installs the plugin; [docs/reference.md](../reference.md) is the manual of every command (audit-2026-11-25-2, trysm-launch-25).
 - **For whom:** developers who use Claude Code with the playbook plugin `playbook@playbook`, each working alone; trysm targets Claude Code only (audit-2026-11-25-2, trysm-launch-2, playbook-v5-convergence-2, playbook-v5-convergence-6).
 - **Name and place:** trysm, a product of kadiacompany, no longer an overlay nor an improvement of gentle-ai (trysm-launch-7). Its repository is `labdrian-ai/trysm` and moves to kadiacompany later (trysm-launch-8).
-- **Install:** the Claude Code plugin `trysm@trysm`, with no clone and no Go, for Linux only (trysm-launch-10, -45). It carries the skills, agents, output style and engine with its hooks; the TUI, longterm-mem, telemetry and prespec-malandra stay out (trysm-launch-11, -17). Its hooks judge only its own agents (trysm-launch-48).
+- **Install:** the Claude Code plugin `trysm@trysm`, with no clone and no Go, for Linux only (trysm-launch-10, -45). It carries the skills, agents, output style and engine with its hooks; the TUI, telemetry and prespec-malandra stay out (trysm-launch-11, -17). Its hooks judge only its own agents (trysm-launch-48).
 - **License:** MIT, "Copyright (c) 2026 labdrian-ai"; third-party skills keep theirs, listed in [NOTICE](../../NOTICE) (trysm-launch-5, -9).
 - **Former name:** the former command and variables work as aliases for one version (trysm-launch-3); inside a project, what exists under the former name keeps being read there (trysm-launch-21).
 - **Owner:** labdrian-ai (audit-2026-11-25-2, trysm-launch-26).

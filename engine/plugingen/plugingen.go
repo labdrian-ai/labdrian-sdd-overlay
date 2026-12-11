@@ -39,7 +39,7 @@ var (
 		"skill-improver", "skill-registry", "sweeper", "systemic-issue-triage", "test-first", "work-unit-commits",
 	}
 	LeftOutSkills = []string{
-		"adhd-output", "chat-thread-analyzer", "knowledge-ingestion", "memory-plan", "procedural-candidates",
+		"adhd-output", "chat-thread-analyzer", "memory-plan", "procedural-candidates",
 		brand.Name + "-plugin",
 	}
 	Agents        = []string{"builder", "reviewer", "sweeper", "verifier"}
@@ -47,13 +47,9 @@ var (
 )
 
 // leftOut are files of the shipped folders that stay out: the approval record of a skill is the
-// repository's own, and the two contracts are read only by skills left out.
+// repository's own, and the procedural contract is read only by skills left out.
 func leftOut(rel string) bool {
-	switch rel {
-	case "skills/_shared/ingested-observation-contract.md", "skills/_shared/procedural-candidate-detection.md":
-		return true
-	}
-	return path.Base(rel) == ".approval.json"
+	return rel == "skills/_shared/procedural-candidate-detection.md" || path.Base(rel) == ".approval.json"
 }
 
 // Carries reports whether the plugin provides the file the repository holds at repoRel: a deploy leaves it

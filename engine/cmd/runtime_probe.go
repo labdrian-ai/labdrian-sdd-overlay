@@ -151,7 +151,6 @@ func probeCapabilities(target string) ([]string, error) {
 	}
 	return append(names,
 		presence.CapabilityMemoryEngram,
-		presence.CapabilityMemoryLongtermMem,
 		presence.CapabilityMemoryProcedural,
 		presence.CapabilityGentleAIReview,
 	), nil

@@ -4,7 +4,7 @@ description: "Loads the bound workflow's memory plan as instructions. Trigger: w
 license: MIT
 metadata:
   author: labdrian-ai
-  version: "1.0"
+  version: "2.0"
 ---
 
 # Memory plan
@@ -38,12 +38,14 @@ narrow`): the plan can only shrink, and the old block may name a source that is 
 
 - **Sources.** Read memory only from the sources the block names. Claude Code's PreToolUse gate
   denies reads from sources outside the plan.
-- **Project.** Engram reads name the Engram project the block gives; longterm-mem `query` and `get`
-  name the project id it gives.
-- **Goal.** Under a goal, pass that `goal` to every longterm-mem `query`, and give every Engram
-  record you create for the goal a `topic_key` that begins with `goal:<goal id>/`, for example
-  `goal:g-42/architecture/auth`. A record created without the prefix is visible to every goal.
-- **Writes.** Memory writes (`mem_save`, `promote`) are not limited by the plan.
+- **Store.** memorycard is the source `engram`, a name kept from the store it replaced. The plan
+  requires no memory store: with none installed there is nothing to read, and the work goes on.
+- **Project.** A read that names a project (`mem_search`, `mem_context`) names the one the block
+  gives.
+- **Goal.** Under a goal, give every record you create for it a `topic_key` that begins with
+  `goal:<goal id>/`, for example `goal:g-42/architecture/auth`. A record created without the prefix
+  is visible to every goal.
+- **Writes.** Memory writes (`mem_save`) are not limited by the plan.
 
 ## Procedural candidates (T1/T2)
 
@@ -51,7 +53,6 @@ Load `skills/procedural-candidates/SKILL.md` for the operational procedure, incl
 
 - **T1**, right after a proactive `mem_save` of type `bugfix`, `pattern`, `discovery` or
   `decision`: check whether the saved occurrence makes a procedural candidate.
-- **T2**, at session close, beside `mem_session_summary`: sweep the session for candidates T1
-  missed.
+- **T2**, at session close, beside `mem_session`: sweep the session for candidates T1 missed.
 
 Follow the operational skill and that section for what counts as a candidate and how it is recorded.

@@ -204,7 +204,7 @@ func TestPreToolUseKeepsOnlyTheEventTheDirectoryTheToolAndItsArguments(t *testin
 		"cwd": "/home/u/../v/repo/",
 		"permission_mode": "default",
 		"hook_event_name": "PreToolUse",
-		"tool_name": "mcp__longterm-mem__query",
+		"tool_name": "mcp__engram__mem_search",
 		"tool_input": {"query":"x","project":"proj-1","nested":[1,{"a":null}]},
 		"tool_use_id": "toolu_1",
 		"a_future_field": {"x": [1, 2]}
@@ -213,7 +213,7 @@ func TestPreToolUseKeepsOnlyTheEventTheDirectoryTheToolAndItsArguments(t *testin
 	if err != nil {
 		t.Fatalf("DecodePreToolUse() = %v, want nil", err)
 	}
-	if got.Event != "PreToolUse" || got.Cwd != "/home/v/repo" || got.Tool != "mcp__longterm-mem__query" {
+	if got.Event != "PreToolUse" || got.Cwd != "/home/v/repo" || got.Tool != "mcp__engram__mem_search" {
 		t.Fatalf("DecodePreToolUse() = %+v, want the event, the cleaned cwd and the tool name", got)
 	}
 	if q := got.Query(); !q.Named || q.Project != "proj-1" {
@@ -324,7 +324,7 @@ func TestQueryArgumentsAreReadTheWayTheMemoryGateReadThem(t *testing.T) {
 		{"absent", ``, hookwire.QueryArguments{}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			data := `{"tool_name":"mcp__longterm-mem__query"`
+			data := `{"tool_name":"mcp__engram__mem_search"`
 			if tt.toolInput != "" {
 				data += `,"tool_input":` + tt.toolInput
 			}

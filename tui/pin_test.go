@@ -169,9 +169,6 @@ const (
 	rowInstallHooks
 	rowUninstallHooks
 	rowSkills
-	rowMemoryStatus
-	rowMemoryInstall
-	rowMemoryUninstall
 )
 
 // toActions is the operator accepting the targets as they are: the actions screen.
@@ -295,7 +292,7 @@ var pinnedScreens = []pinnedScreen{
 		return newSession(t).start().toActions().onRow(rowSelfUpdate)
 	}},
 	{"actions_last_row", func(t *testing.T) *session {
-		return newSession(t).start().toActions().onRow(rowMemoryUninstall)
+		return newSession(t).start().toActions().onRow(rowSkills)
 	}},
 	{"actions_narrow_terminal", func(t *testing.T) *session {
 		s := newSession(t).start().toActions()
@@ -313,9 +310,6 @@ var pinnedScreens = []pinnedScreen{
 	}},
 	{"confirm_install_hooks", func(t *testing.T) *session {
 		return newSession(t).start().toActions().onRow(rowInstallHooks).press("enter")
-	}},
-	{"confirm_memory_install", func(t *testing.T) *session {
-		return newSession(t).start().toActions().onRow(rowMemoryInstall).press("enter")
 	}},
 	{"lookup_in_flight", func(t *testing.T) *session {
 		s := newSession(t).start().toActions().onRow(rowRestore)
@@ -566,20 +560,16 @@ func TestPinned_Sessions(t *testing.T) {
 			s.press("y")
 			return s.snap("the refusal")
 		}},
-		{"hooks_skills_and_memory", func(t *testing.T) *session {
+		{"hooks_and_skills", func(t *testing.T) *session {
 			s := newSession(t)
 			s.stub.say("install-hooks", "hooks installed\n")
 			s.stub.say("skills", "skills: ok\n")
-			s.stub.say("longterm-mem", "longterm-mem: ok\n")
 			s.start().toActions().onRow(rowInstallHooks).press("enter", "y")
 			s.snap("the result of Instalar hooks")
 			s.press("enter") // back to the menu, the cursor where it was
 			s.press("down", "down")
 			s.press("enter")
-			s.snap("the result of Skills")
-			s.press("enter", "down", "down")
-			s.press("enter", "y")
-			return s.snap("the result of Memoria: instalar")
+			return s.snap("the result of Skills")
 		}},
 		{"the_catalog_cannot_be_read", func(t *testing.T) *session {
 			s := newSession(t)

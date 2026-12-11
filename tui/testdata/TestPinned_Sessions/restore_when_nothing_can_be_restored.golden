@@ -17,11 +17,6 @@
     ── Skills ──                                                                                
       Skills                          Estado + valida + lista el registro                       
                                                                                                 
-    ── Memoria ──                                                                               
-      Memoria: estado                 Registro MCP de longterm-mem por runtime                  
-      Memoria: instalar               Compila, despliega y registra el MCP en cada runtime      
-      Memoria: desinstalar            Quita la entrada MCP propia de cada runtime               
-                                                                                                
                                                                                                 
     ────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                 

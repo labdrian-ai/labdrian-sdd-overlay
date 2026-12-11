@@ -11,7 +11,6 @@ func namedFamilies() map[string]hookFamily {
 	return map[string]hookFamily{
 		"minimalism":      minimalismFamily,
 		"design":          designFamily,
-		"sync":            syncTriggerFamily,
 		"receipt":         reviewReceiptFamily,
 		"projection":      projectionFamily,
 		"approve":         approveGuardFamily,

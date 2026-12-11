@@ -8,24 +8,6 @@
             "type": "command"
           }
         ],
-        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$"
-      },
-      {
-        "hooks": [
-          {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PostToolUse || true",
-            "type": "command"
-          }
-        ],
-        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$"
-      },
-      {
-        "hooks": [
-          {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PostToolUse || true",
-            "type": "command"
-          }
-        ],
         "matcher": "^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$"
       },
       {
@@ -83,24 +65,6 @@
           }
         ],
         "matcher": "Write|Edit|MultiEdit|NotebookEdit"
-      },
-      {
-        "hooks": [
-          {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
-            "type": "command"
-          }
-        ],
-        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$"
-      },
-      {
-        "hooks": [
-          {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" projection hook --event PreToolUse || true",
-            "type": "command"
-          }
-        ],
-        "matcher": "^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$"
       },
       {
         "hooks": [

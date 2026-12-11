@@ -11,7 +11,6 @@ exit: 0
   "scope": "project",
   "sources": [
     "engram",
-    "longterm-mem",
     "procedural-skills"
   ],
   "filters": {
@@ -41,7 +40,6 @@ exit: 0
 
 observations of the created event:
   memory:engram: unavailable (the Engram database file was not found: no such file)
-  memory:longterm-mem: unavailable (the longterm-mem registration record was not found: no such file)
   memory:procedural-skills: unavailable (the project directory is unknown, so the procedural skills lock was not looked for)
   gentle-ai-review: unavailable (the gentle-ai binary was not found in the absolute PATH directories)
 

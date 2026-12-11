@@ -1,0 +1,160 @@
+{
+  "kind": "sweeper",
+  "base": "6d6fe07f5211fe6e0392c64ed6b1d6e562ee552b",
+  "head": "c93a8942274778860db814f9112d7809f72681f1",
+  "diff_sha256": "d441525688617086f121eaf5156e42a8c44ef3134caaa8100ef36b5e72c897ea",
+  "sweep": "c93a89422747-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: engine/cmd/installed_targets.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit with the installed-targets verb. At head c93a8942 a git grep for the file name finds it only inside stored records under edd/review-results/, which is history (remove-longterm-mem-9)."
+    },
+    {
+      "candidate": "T1 path: engine/cmd/installed_targets_test.go",
+      "disposition": "live",
+      "evidence": "Not a leftover: the file is deleted by this commit with the installed-targets verb. At head c93a8942 a git grep for the file name finds it only inside stored records under edd/review-results/, which is history (remove-longterm-mem-9)."
+    },
+    {
+      "candidate": "T1 name: --binary",
+      "disposition": "live",
+      "evidence": "Another flag of the same spelling stays: git diff-tree --binary in engine/review/gitexec/gitexec.go:160. engine/runtime/longtermmem.go:93 also names `longterm-mem register --binary` at this head."
+    },
+    {
+      "candidate": "T1 name: --only",
+      "disposition": "live",
+      "evidence": "A flag of another verb: `flagOnly = \"--only\"` of `engine status`, engine/cmd/status.go:70."
+    },
+    {
+      "candidate": "T1 name: --purge",
+      "disposition": "finding",
+      "evidence": "Leftover at head c93a8942: outside history the flag is left only in engine/runtime/ownership/app/app_test.go:756 and engine/runtime/ownership/fsstore/fsstore.go:122, packages of the removed verb that nothing outside their own directory imports, whose comments still describe --purge as present, and in longterm-mem/README.md:31,47,51 (the module, deleted by a later unit). The ownership packages are deleted by the next commit, e88d75c5, where a grep for the import path finds nothing."
+    },
+    {
+      "candidate": "T1 name: --state-dir",
+      "disposition": "live",
+      "evidence": "A flag of another verb at this head: `case \"--state-dir\":` of `engine runtime`, engine/cmd/runtime.go:213, listed in engine/cmd/usage.go:45."
+    },
+    {
+      "candidate": "T1 name: --target",
+      "disposition": "live",
+      "evidence": "A flag of other commands: engine/cmd/usage.go:44 (`engine runtime <action> [--target claude|all]`) and bin/lib/capture.sh:22."
+    },
+    {
+      "candidate": "T1 name: --unregister-failed",
+      "disposition": "live",
+      "evidence": "Not a leftover: `git grep -w` at head c93a8942 finds it nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: Append",
+      "disposition": "live",
+      "evidence": "An unrelated method name: `func (evidenceLog) Append(rec projection.ReadRecord) error`, engine/cmd/binding_wiring.go:54."
+    },
+    {
+      "candidate": "T1 name: Delete",
+      "disposition": "live",
+      "evidence": "An unrelated use of the word: engine/skills/project_retire_stager.go:9 (comment of projectRetireStager)."
+    },
+    {
+      "candidate": "T1 name: Lock",
+      "disposition": "live",
+      "evidence": "An unrelated method name: `func (l registryLocker) Lock(registry string)`, engine/cmd/registry.go:97."
+    },
+    {
+      "candidate": "T1 name: Read",
+      "disposition": "live",
+      "evidence": "An unrelated method name: Read of settingsfile.File, engine/settings/settingsfile/file.go:69, called by engine/cmd/settings_hooks.go:66."
+    },
+    {
+      "candidate": "T1 name: Replace",
+      "disposition": "live",
+      "evidence": "An unrelated name: `strings.Replace` in engine/review/fsstore/fsstore.go:145; engine/atomicfile/atomicfile.go:23 speaks of its own Replace."
+    },
+    {
+      "candidate": "T1 name: TestInstalledTargetsReadARecordWhoseModeIs0",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test name that `git grep -w` at head c93a8942 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: args",
+      "disposition": "live",
+      "evidence": "A common identifier: `func runStatus(p process, d deps, args []string)`, engine/cmd/status.go:28."
+    },
+    {
+      "candidate": "T1 name: assess",
+      "disposition": "finding",
+      "evidence": "Leftover at head c93a8942: the only uses outside history are engine/architecture_test.go:87, in a ring comment (lines 86-89) that says runtime/ownership/app holds the use case of `engine installed-targets`, the verb this commit removes, and engine/runtime/ownership/app/app_test.go:762. The three ownership packages are no longer imported from outside their own directory. The next commit, e88d75c5, deletes the packages and the comment (grep for `assess what an uninstall` and `runtime/ownership` at e88d75c5 finds nothing)."
+    },
+    {
+      "candidate": "T1 name: cause",
+      "disposition": "live",
+      "evidence": "A common word: engine/cmd/review_stop_hook.go:224 (comment, `the cause as S6 (a) words it`)."
+    },
+    {
+      "candidate": "T1 name: die",
+      "disposition": "live",
+      "evidence": "The shell helper of the CLI, unrelated to the removed Go method: bin/trysm:114 (`die \"Unknown command: $COMMAND\"`) and bin/lib/status.sh:25."
+    },
+    {
+      "candidate": "T1 name: has",
+      "disposition": "live",
+      "evidence": "A common word: engine/cmd/doc.go:46 (`skill has a valid approval record`)."
+    },
+    {
+      "candidate": "T1 name: list",
+      "disposition": "live",
+      "evidence": "A verb of another subcommand: `engine skills list`, engine/cmd/usage.go:98."
+    },
+    {
+      "candidate": "T1 name: placeBinary",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test helper that `git grep -w` at head c93a8942 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: productionOwnership",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted function that `git grep -w` at head c93a8942 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: record",
+      "disposition": "live",
+      "evidence": "A verb of another subcommand: `review record --role sweeper`, engine/cmd/review.go:17. The stale ownership comment that also uses the word is reported under the candidate assess."
+    },
+    {
+      "candidate": "T1 name: refuse",
+      "disposition": "live",
+      "evidence": "An unrelated local function: `refuse := func(format string, args ...any) error`, engine/review/rolerecords.go:306."
+    },
+    {
+      "candidate": "T1 name: release",
+      "disposition": "live",
+      "evidence": "An unrelated name: `func acquireRegistryLock(lockPath string) (release func(), err error)`, engine/cmd/propagate.go:93. The stale ownership comment that also uses the word is reported under the candidate assess."
+    },
+    {
+      "candidate": "T1 name: retire",
+      "disposition": "live",
+      "evidence": "Live verbs use the word: `case \"retire-longterm-mem\":` and `case \"retire-output-style\":`, engine/cmd/dispatch.go:31-33. The stale ownership comment that also uses the word is reported under the candidate assess."
+    },
+    {
+      "candidate": "T1 name: seed",
+      "disposition": "live",
+      "evidence": "A common word of tests: engine/cmd/main_test.go:2386 (`seed default binary`)."
+    },
+    {
+      "candidate": "T1 name: targetsWorld",
+      "disposition": "live",
+      "evidence": "Not a leftover: a deleted test type that `git grep -w` at head c93a8942 finds nowhere outside edd/ and odd/, which are history."
+    },
+    {
+      "candidate": "T1 name: unreadable",
+      "disposition": "live",
+      "evidence": "A common word: engine/cmd/procedural_lock.go:23 (a lock that is not valid `is reported as unreadable`)."
+    },
+    {
+      "candidate": "T1 name: warn",
+      "disposition": "live",
+      "evidence": "The shell helper of the CLI: `warn() { echo \"WARN: $*\" >&2; }`, bin/lib/common.sh:94."
+    }
+  ]
+}

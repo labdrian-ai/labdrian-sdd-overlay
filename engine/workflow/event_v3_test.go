@@ -369,8 +369,8 @@ func oddProfile(t *testing.T) workflowprofile.WorkflowProfile {
 }
 
 func TestPlanOfAppliesTheStoredNarrowersInOrderAndTheLatestRoleOverTheBase(t *testing.T) {
-	all := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceLongtermMem, memoryscope.SourceProceduralSkills}
-	eng, ltm := memoryscope.SourceEngram, memoryscope.SourceLongtermMem
+	all := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
+	eng, proc := memoryscope.SourceEngram, memoryscope.SourceProceduralSkills
 	tests := []struct {
 		name        string
 		state       func(*testing.T) State
@@ -380,27 +380,27 @@ func TestPlanOfAppliesTheStoredNarrowersInOrderAndTheLatestRoleOverTheBase(t *te
 	}{
 		{"no narrower: the ceiling", func(t *testing.T) State { return planState(t, nil, nil, nil) }, memoryscope.ScopeProject, all, ""},
 		{"the goal narrows", func(t *testing.T) State {
-			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, nil)
-		}, memoryscope.ScopeProject, []memoryscope.Source{eng, ltm}, ""},
+			return planState(t, directiveOf(memoryscope.ScopeProject, eng), nil, nil)
+		}, memoryscope.ScopeProject, []memoryscope.Source{eng}, ""},
 		{"the handoff narrows the goal", func(t *testing.T) State {
-			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), directiveOf(memoryscope.ScopeGoal, eng), nil)
+			return planState(t, directiveOf(memoryscope.ScopeProject, eng, proc), directiveOf(memoryscope.ScopeGoal, eng), nil)
 		}, memoryscope.ScopeGoal, []memoryscope.Source{eng}, "goal-1"},
 		{"the created role directive narrows the base", func(t *testing.T) State {
-			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, directiveOf(memoryscope.ScopeProject, ltm))
-		}, memoryscope.ScopeProject, []memoryscope.Source{ltm}, ""},
+			return planState(t, directiveOf(memoryscope.ScopeProject, eng, proc), nil, directiveOf(memoryscope.ScopeProject, proc))
+		}, memoryscope.ScopeProject, []memoryscope.Source{proc}, ""},
 		{"a narrowed event replaces the created role directive", func(t *testing.T) State {
-			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, directiveOf(memoryscope.ScopeProject, ltm),
+			return planState(t, directiveOf(memoryscope.ScopeProject, eng, proc), nil, directiveOf(memoryscope.ScopeProject, proc),
 				narrowedEventV3(headOf("2"), directiveOf(memoryscope.ScopeGoal, eng)))
 		}, memoryscope.ScopeGoal, []memoryscope.Source{eng}, "goal-1"},
 		{"the latest narrowed event rules, and gets back to the base", func(t *testing.T) State {
-			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, nil,
+			return planState(t, directiveOf(memoryscope.ScopeProject, eng, proc), nil, nil,
 				narrowedEventV3(headOf("2"), directiveOf(memoryscope.ScopeNone)),
-				narrowedEventV3(headOf("3"), directiveOf(memoryscope.ScopeProject, eng, ltm)))
-		}, memoryscope.ScopeProject, []memoryscope.Source{eng, ltm}, ""},
+				narrowedEventV3(headOf("3"), directiveOf(memoryscope.ScopeProject, eng, proc)))
+		}, memoryscope.ScopeProject, []memoryscope.Source{eng, proc}, ""},
 		{"a narrowed event with no directive is the base", func(t *testing.T) State {
-			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, directiveOf(memoryscope.ScopeNone),
+			return planState(t, directiveOf(memoryscope.ScopeProject, eng, proc), nil, directiveOf(memoryscope.ScopeNone),
 				narrowedEventV3(headOf("2"), nil))
-		}, memoryscope.ScopeProject, []memoryscope.Source{eng, ltm}, ""},
+		}, memoryscope.ScopeProject, []memoryscope.Source{eng, proc}, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -419,7 +419,7 @@ func TestPlanOfAppliesTheStoredNarrowersInOrderAndTheLatestRoleOverTheBase(t *te
 }
 
 func TestPlanOfNamesTheDirectiveThatWidens(t *testing.T) {
-	eng, ltm, proc := memoryscope.SourceEngram, memoryscope.SourceLongtermMem, memoryscope.SourceProceduralSkills
+	eng, proc := memoryscope.SourceEngram, memoryscope.SourceProceduralSkills
 	sdd, err := workflowprofile.Resolve("sdd")
 	if err != nil {
 		t.Fatal(err)
@@ -430,8 +430,8 @@ func TestPlanOfNamesTheDirectiveThatWidens(t *testing.T) {
 		wantErr string
 	}{
 		{"the goal", func(t *testing.T) State {
-			return planState(t, directiveOf(memoryscope.ScopeProject, eng, ltm), nil, nil)
-		}, "the goal memory directive widens the plan: adds source longterm-mem not present in the current scope"},
+			return planState(t, directiveOf(memoryscope.ScopeProject, eng, proc), nil, nil)
+		}, "the goal memory directive widens the plan: adds source procedural-skills not present in the current scope"},
 		{"the handoff", func(t *testing.T) State {
 			return planState(t, directiveOf(memoryscope.ScopeGoal, eng), directiveOf(memoryscope.ScopeProject, eng), nil)
 		}, "the handoff memory directive widens the plan: widens scope from goal to project"},
@@ -439,8 +439,8 @@ func TestPlanOfNamesTheDirectiveThatWidens(t *testing.T) {
 			return planState(t, nil, nil, directiveOf(memoryscope.ScopeProject, eng, proc))
 		}, "the role handoff memory directive widens the plan: adds source procedural-skills not present in the current scope"},
 		{"a narrowed role handoff", func(t *testing.T) State {
-			return planState(t, nil, nil, nil, narrowedEventV3(headOf("2"), directiveOf(memoryscope.ScopeProject, ltm)))
-		}, "the role handoff memory directive widens the plan: adds source longterm-mem not present in the current scope"},
+			return planState(t, nil, nil, nil, narrowedEventV3(headOf("2"), directiveOf(memoryscope.ScopeProject, proc)))
+		}, "the role handoff memory directive widens the plan: adds source procedural-skills not present in the current scope"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -12,7 +12,6 @@ import (
 var installedFamilies = []hookFamily{
 	minimalismFamily,
 	designFamily,
-	syncTriggerFamily,
 	reviewReceiptFamily,
 	projectionFamily,
 	approveGuardFamily,
@@ -39,9 +38,19 @@ var retiredFamilies = []hookFamily{
 
 // prunedFamilies are the retired families whose entries Merge removes, because each runs a verb the
 // binary no longer has: an entry left in place fails on every call it matches. A family that still
-// runs something stays in retiredFamilies alone.
+// runs something stays in retiredFamilies alone. The specs of a pruned family name only the events its
+// entries sat under, which are the lists Merge looks in; it writes nothing, so it has no builder.
 var prunedFamilies = []hookFamily{
-	{identity: retiredClearanceGuardIdentity},
+	{identity: retiredClearanceGuardIdentity, specs: []hookSpec{{event: "PreToolUse"}}},
+	retiredSyncTriggerFamily,
+}
+
+// retiredSyncTriggerFamily is the SessionEnd entry that ran the sync trigger. It was an installed
+// family; it is pruned from the files that still hold it (remove-longterm-mem-16). It was never
+// installed on Stop, so Merge looks in SessionEnd alone.
+var retiredSyncTriggerFamily = hookFamily{
+	identity: retiredSyncTriggerIdentity,
+	specs:    []hookSpec{{event: "SessionEnd"}},
 }
 
 // ownedByAFamily reports whether a hook entry belongs to any family, installed or retired, for the
@@ -61,15 +70,19 @@ func ownedByAFamily(e interface{}, hookCommand string) bool {
 // mergeHooks inserts our hook entries if not already present. Returns true if any change was made.
 // Each family is put in place as its upkeep says, so a family that keeps what is installed adds
 // only what is missing and one that repairs makes itself exact; the entries and the permissions.deny
-// rule of the retired clearance guard are pruned. Entries an earlier install wrote for the binary
-// under its former name are taken out first (formerHookCommand), so the families write them again.
+// rule of the retired clearance guard and the entry of the retired sync trigger are pruned. Entries an
+// earlier install wrote for the binary under its former name are taken out first (formerHookCommand),
+// so the families write them again.
 //
-// Where the plugin is enabled, only what it does not carry is put in place (mergeBesideThePlugin).
+// Where the plugin is enabled, only what it does not carry is put in place (mergeBesideThePlugin),
+// which is no hook at all: a hooks object that holds nothing and was not in the file is not written.
 //
 // Identity matching is entirely by family (hookFamily.owns): dropping a family's support means
 // moving it from installedFamilies to retiredFamilies, and Merge simply stops writing it while
-// Remove still finds it.
+// Remove still finds it; a family whose entries run a verb that is gone moves to prunedFamilies, and
+// Merge takes them out as well.
 func mergeHooks(root map[string]interface{}, hookCommand string) bool {
+	found, wasThere := root["hooks"]
 	hooks := ensureHooksMap(root)
 	var changed bool
 	if PluginEnabled(root) {
@@ -82,29 +95,48 @@ func mergeHooks(root map[string]interface{}, hookCommand string) bool {
 			}
 		}
 	}
-	if pruneRetiredClearanceGuard(root, hooks, hookCommand) {
+	if pruneRetired(root, hooks, hookCommand) {
 		changed = true
 	}
 	if wrapCodegraphPrompt(hooks, hookCommand) {
 		changed = true
 	}
-	root["hooks"] = hooks
+	switch {
+	case len(hooks) > 0:
+		root["hooks"] = hooks
+	case wasThere:
+		root["hooks"] = found // nothing of ours to hold: the key stays as the file had it
+	default:
+		delete(root, "hooks")
+	}
 	return changed
 }
 
-// pruneRetiredClearanceGuard removes the entries of prunedFamilies and the retired clearance deny rule
-// from an older install. Returns true if anything was removed.
-func pruneRetiredClearanceGuard(root, hooks map[string]interface{}, hookCommand string) bool {
+// pruneRetired removes the entries of prunedFamilies, each from the events its entries sat under, and
+// the retired clearance deny rule from an older install. A list that is left empty goes with its key.
+// Returns true if anything was removed.
+func pruneRetired(root, hooks map[string]interface{}, hookCommand string) bool {
 	changed := false
-	if entries, ok := hooks["PreToolUse"].([]interface{}); ok {
-		kept := make([]interface{}, 0, len(entries))
-		for _, e := range entries {
-			if !ownedByPrunedFamily(e, hookCommand) {
-				kept = append(kept, e)
+	for _, family := range prunedFamilies {
+		for _, event := range family.events() {
+			entries, ok := hooks[event].([]interface{})
+			if !ok {
+				continue
 			}
-		}
-		if len(kept) != len(entries) {
-			hooks["PreToolUse"] = kept
+			kept := make([]interface{}, 0, len(entries))
+			for _, e := range entries {
+				if !family.owns(e, hookCommand) {
+					kept = append(kept, e)
+				}
+			}
+			switch {
+			case len(kept) == len(entries):
+				continue // a list this family has no entry in is not touched
+			case len(kept) == 0:
+				delete(hooks, event)
+			default:
+				hooks[event] = kept
+			}
 			changed = true
 		}
 	}
@@ -112,15 +144,6 @@ func pruneRetiredClearanceGuard(root, hooks map[string]interface{}, hookCommand 
 		changed = true
 	}
 	return changed
-}
-
-func ownedByPrunedFamily(e interface{}, hookCommand string) bool {
-	for _, family := range prunedFamilies {
-		if family.owns(e, hookCommand) {
-			return true
-		}
-	}
-	return false
 }
 
 // removeDenyRule takes rule out of permissions.deny, dropping the list and the permissions object when
@@ -158,9 +181,9 @@ func removeDenyRule(root map[string]interface{}, rule string) bool {
 // Identity is Trysm-owned entry shape: an entry of any family, installed or
 // retired (ownedByAFamily), not merely any entry that happens to reference the
 // same binary path. SessionEnd, SessionStart and PostToolUse are scanned alongside
-// UserPromptSubmit/PreToolUse so an owned sync-trigger entry, or the projection
-// family's SessionStart (C23 M6) and PostToolUse (C23 M7) entries, is removed the
-// same way. Stop is scanned for the entry of the review stop-hook alone (removable):
+// UserPromptSubmit/PreToolUse so the SessionEnd entry of the retired sync trigger an
+// older install wrote, or the projection family's SessionStart (C23 M6) and PostToolUse
+// (C23 M7) entries, is removed the same way. Stop is scanned for the entry of the review stop-hook alone (removable):
 // nothing else was ever installed there, and an entry of another family that an
 // older version left on Stop stays, as it always has.
 func removeHooks(root map[string]interface{}, hookCommand string) bool {

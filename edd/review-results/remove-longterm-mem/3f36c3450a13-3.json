@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "fea420fa1b483735e66bd07c332c73428b83b629",
+    "head": "3f36c3450a13c06f838d1be54bda01a97343f3e5",
+    "diff_sha256": "d58c17bcc251b9dd94080b4bc769d5f881fbdc945453566d9873891275971c2c",
+    "paths": [
+      "bin/lib/manifest_routes.sh",
+      "docs/reference.md",
+      "engine/cmd/manifest.go",
+      "engine/cmd/manifest_test.go",
+      "engine/cmd/usage.go",
+      "engine/installer/manifest_routes_test.go",
+      "engine/installer/routing_pins_manifest_test.go",
+      "engine/installer/testdata/routing_pins.golden",
+      "engine/skills/app/routes.go",
+      "engine/skills/app/routes_test.go",
+      "engine/skills/manifest_paths_test.go",
+      "engine/skills/ondisk.go",
+      "engine/skills/ondisk_test.go",
+      "engine/skills/route_column_pins_test.go",
+      "engine/skills/routes.go",
+      "engine/skills/routes_output_style_test.go",
+      "engine/skills/routes_retired_test.go",
+      "engine/skills/routes_test.go"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "fea420fa1b483735e66bd07c332c73428b83b629",
+      "head": "3f36c3450a13c06f838d1be54bda01a97343f3e5",
+      "diff_sha256": "d58c17bcc251b9dd94080b4bc769d5f881fbdc945453566d9873891275971c2c"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "bin/lib/manifest_routes.sh",
+        "docs/reference.md",
+        "engine/cmd/manifest.go",
+        "engine/cmd/manifest_test.go",
+        "engine/cmd/usage.go",
+        "engine/installer/manifest_routes_test.go",
+        "engine/installer/routing_pins_manifest_test.go",
+        "engine/installer/testdata/routing_pins.golden",
+        "engine/skills/app/routes.go",
+        "engine/skills/app/routes_test.go",
+        "engine/skills/manifest_paths_test.go",
+        "engine/skills/ondisk.go",
+        "engine/skills/ondisk_test.go",
+        "engine/skills/route_column_pins_test.go",
+        "engine/skills/routes.go",
+        "engine/skills/routes_output_style_test.go",
+        "engine/skills/routes_retired_test.go",
+        "engine/skills/routes_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/skills/routes.go:207-235",
+        "claim": "A row that was valid before this change, `longterm-mem/go.mod custom mcp`, used to resolve to an empty dest, so it was copied nowhere. It now falls through to the skill route with source /o/skills/longterm-mem/go.mod and dest <skills-root>/longterm-mem/go.mod. The same holds for any longterm-mem/ row with no route or an unknown route; these were refused before. Any manifest that still holds such rows now gets a destination inside the skills directory of the target. That includes a manifest passed with --manifest, an older checkout, or an installation that has not yet pulled the U6 manifest. apply, status, sync-check, capture and restore all act on that destination: status and sync-check now report a missing live file, and apply and restore may write into or remove from ~/.claude/skills/longterm-mem/. This is the exact harm the removed guard (R-012) existed to prevent. No rule refuses these retired values loudly in their place. The only protection left is the repository test TestOverlayManifest_EveryThirdColumnIsAKnownRoute, and it covers the repository's own overlay.manifest only, not a manifest a user supplies.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "engine/skills/routes.go:207-235",
+          "engine/cmd/manifest_test.go:50-55",
+          "engine/skills/routes_retired_test.go:19-24"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/skills/ondisk.go:56-62",
+        "claim": "The doc comment says DeployableManifestPaths agrees with ResolveRoutes on what goes to skills/, but the two readers now disagree on a one-column row under longterm-mem/. Before this change both refused it. Now DeployableManifestPaths skips it under the `len(fields) < 2` rule, and the new test pins that skip at routes_retired_test.go:39-42. ResolveRoutes, however, still reads the row through ReadManifestRows with an empty route and places it on the skill route; the deleted 'no tag and no route' case showed ReadManifestRows yields such a row. The same disagreement already existed for one-column rows under other prefixes. This change extends it to longterm-mem/ and adds no test that compares the two readers on a one-column row.",
+        "evidence_class": "inferential",
+        "causal_disposition": "worsened",
+        "proof_refs": [
+          "engine/skills/ondisk.go:39-42",
+          "engine/skills/ondisk.go:56-62",
+          "engine/skills/routes_retired_test.go:36-44"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/installer/routing_pins_manifest_test.go:92",
+        "claim": "The replacement test for 'a refusal stops the script before it acts' covers only status, sync-check, apply and restore. capture and bootstrap are not exercised, yet both ask `manifest routes` too. The deleted refused-managed/capture pin was the only check that capture stops on a refusal, which is the `$(...)`/`|| exit $?` path. The test also compares only the ~/.claude tree. It does not check the overlay repository or its branches, where apply merges upstream and capture commits to upstream. A regression in which a command acts on git before the refusal would therefore pass.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/installer/routing_pins_manifest_test.go:90-100"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/installer/routing_pins_manifest_test.go:72-75",
+        "claim": "The new integration test runs a deployed world and the real script, but it drops the `testing.Short()` skip that the deleted pin tests and the neighbouring pins use, so it now also runs under -short. It also depends on chmod 000 plus `git update-index --assume-unchanged`, and it is skipped whenever euid is 0, which means CI that runs as root loses the stop-on-refusal coverage silently.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/installer/routing_pins_manifest_test.go:72-89"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/manifest.go:119",
+        "claim": "Every refusal is now printed with the `error: manifest routes:` prefix. This is fine for the engine, but other consumers outside this diff may still match the `route_resolve: longterm-mem row` wording or expect the mcp route: tui/, tools/, the plugin generator, openspec/specs/ (which still exist at this head per the brief) and overlay.manifest. None of these could be checked from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/manifest.go:119"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the full diff only; no tools were available, so no files outside the diff were opened and no tests were run.",
+      "routes.go removes the longterm-mem guard and the RouteMCP case; the head test manifest_test.go:55 pins an mcp row with dest /h/.claude/skills/longterm-mem/go.mod (previously empty).",
+      "ondisk.go now applies the `len(fields) < 2` skip before any longterm-mem handling; routes_retired_test.go pins that the on-disk check skips longterm-mem/only-one-field.",
+      "routing_pins_manifest_test.go replaces the refused-* and mcp/* pins with one test over an unreadable manifest that iterates status, sync-check, apply and restore and compares only the ~/.claude tree.",
+      "Not checked: whether overlay.manifest at the head still holds mcp or longterm-mem rows, whether agentRouteTargets contains output-style (needed for TestNonSkillRoutesAreTheRoutesThatLeaveSkills to pass), whether OutputStylesRootError exists, and whether tui/, tools/ or openspec/specs/ still mention mcp or route_resolve."
+    ]
+  }
+}

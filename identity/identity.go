@@ -1,13 +1,11 @@
 // Package identity holds the rules that turn what a git repository says about
 // itself into the name of its project. It is pure: strings in, strings out, no
-// file, no process, no clock, and nothing but the standard library, so the engine
-// and longterm-mem both depend on it and neither depends on the other.
+// file, no process, no clock, and nothing but the standard library.
 //
 // Reading the repository (finding .git, following a linked worktree to its common
-// directory, opening the config file) is not here. Each module keeps its own
-// reader, an adapter that hands the text it read to the rules below, so the rule
-// that two modules must agree on has one owner and the I/O that differs between
-// them stays where it belongs (Phase 9, decision D2).
+// directory, opening the config file) is not here: a reader is an adapter that
+// hands the text it read to the rules below (identity/gitfs), so the rules have
+// one owner and the I/O stays where it belongs (Phase 9, decision D2).
 package identity
 
 import "strings"

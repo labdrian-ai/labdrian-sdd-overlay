@@ -10,8 +10,6 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/review/claudeprint"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/synctrigger"
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/synctrigger/osproc"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflowprofile"
 )
@@ -92,13 +90,9 @@ type deps struct {
 	// (profiles); a test that wants the catalog to fail replaces it.
 	profileCatalog func() workflow.ProfileCatalog
 
-	// now is the clock of the verbs that date what they write (today the log of sync-trigger). Nil,
-	// as in the program, is the clock of the machine. syncRunner starts the programs sync-trigger
-	// needs, the detached child and the sync; nil, as in the program, is the operating system's
-	// (synctrigger/osproc), and a test that wants to see what the verb decides without a process
-	// gives it one that records.
-	now        func() time.Time
-	syncRunner synctrigger.Runner
+	// now is the clock of the verbs that date what they write (the registry refresh). Nil, as in the
+	// program, is the clock of the machine.
+	now func() time.Time
 
 	// claudeRunner starts claude for 'review launch'; nil, as in the program, is the operating system's (execrunner).
 	claudeRunner claudeprint.Runner
@@ -193,14 +187,6 @@ func (d deps) clock() func() time.Time {
 		return d.now
 	}
 	return time.Now
-}
-
-// syncTriggerRunner is the Runner of sync-trigger: the deps' own, or the operating system's.
-func (d deps) syncTriggerRunner() synctrigger.Runner {
-	if d.syncRunner != nil {
-		return d.syncRunner
-	}
-	return osproc.Runner{}
 }
 
 // launchMaxOutput bounds what the program holds of one stream of claude.

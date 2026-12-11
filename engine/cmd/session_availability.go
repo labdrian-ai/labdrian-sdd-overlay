@@ -15,7 +15,6 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/memoryscope"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/projection/app"
-	runtimepkg "github.com/labdrian-ai/labdrian-sdd-overlay/engine/runtime"
 )
 
 // sessionProbeTimeout is how long one source has to answer the session-time probe. The sources are
@@ -41,19 +40,17 @@ type programRunner interface {
 //     removed between them is still created: the check is best-effort over the milliseconds between
 //     the stat and memorycard's open. A missing or empty store is Uncreated: memorycard has not made
 //     it yet, which is not a broken store;
-//   - longterm-mem: its binary answers 'longterm-mem status' and an MCP entry for it is registered in
-//     the config of Claude Code;
 //   - procedural-skills: the procedural skills lock of the session's project exists and is valid.
+//
+// A source it has no check for is unavailable, with the reason, and nothing is run for it. That is
+// what a recorded plan that still lists the retired source longterm-mem gets (remove-longterm-mem-5):
+// the probe no longer asks its binary or its MCP entry.
 //
 // Every source is asked at the same time and has sessionProbeTimeout. It never fails: a source that
 // does not answer, or answers badly, is unavailable with the reason.
 type sessionAvailability struct {
 	runner  programRunner
 	timeout time.Duration
-	// longtermBinary is the path of the longterm-mem binary; entryRegistered says whether a
-	// runtime has its MCP entry.
-	longtermBinary  string
-	entryRegistered func() bool
 	// memorycardStore is the path of memorycard's store, "" when none can be located; stat is how
 	// the probe looks at it (os.Stat in the program, following links).
 	memorycardStore string
@@ -64,17 +61,14 @@ type sessionAvailability struct {
 
 var _ app.SourceAvailabilityProber = sessionAvailability{}
 
-// newSessionAvailability is the probe of the program: the programs of the machine, and the runtimes'
-// configs under the home of the deps.
+// newSessionAvailability is the probe of the program: the programs of the machine, and the store of
+// memorycard under the home of the deps.
 func newSessionAvailability(d deps) sessionAvailability {
-	adapter := runtimepkg.NewLongtermMemAdapter(runtimeConfigFromEnv(d.env, d.homeDir), "", "")
 	return sessionAvailability{
 		runner:          execrunner.New(),
 		timeout:         sessionProbeTimeout,
-		longtermBinary:  adapter.BinaryPath,
 		memorycardStore: memorycardStorePath(d.env, d.homeDir),
 		stat:            os.Stat,
-		entryRegistered: adapter.EntryInAnyRuntime,
 		procedural:      newProceduralLockReader(),
 	}
 }
@@ -125,14 +119,6 @@ func (p sessionAvailability) probeOne(dir string, source memoryscope.Source) pro
 			return projection.SourceAvailability{Source: source, Detail: reason, Uncreated: uncreated}
 		}
 		return p.unlessFailed(source, p.runs(ctx, "memorycard", "memorycard", memorycardProbeArgs...))
-	case memoryscope.SourceLongtermMem:
-		if reason := p.runs(ctx, "longterm-mem", p.longtermBinary, "status"); reason != "" {
-			return unavailableSource(source, reason)
-		}
-		if !p.entryRegistered() {
-			return unavailableSource(source, "no longterm-mem MCP entry is registered in Claude Code")
-		}
-		return projection.SourceAvailability{Source: source, Available: true}
 	case memoryscope.SourceProceduralSkills:
 		lock := p.procedural.Load(dir)
 		switch {

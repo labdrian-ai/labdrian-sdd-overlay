@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Breaking
+
+- longterm-mem is removed (remove-longterm-mem). Memory is memorycard's, and decisions and open work are in `docs/playbook/`; longterm-mem read the frozen Engram, kept a vault nobody read and opened memorycard's database directly. Gone: the MCP server `longterm-mem` and its tools `query`, `get` and `promote`; the verbs `trysm longterm-mem install|status|uninstall|sync-trigger`, `engine sync-trigger` and `engine installed-targets`; the option `engine runtime --component longterm-mem`; the SessionEnd sync hook; the PreToolUse and PostToolUse entries for the longterm-mem tools; the `mcp` route of `overlay.manifest`; the skill `knowledge-ingestion` and its contract; the Go module with its committed binary; and with it `skills-stale`, so nothing detects an unused skill any more.
+- The memory plan of every profile reads from `engram`, which covers memorycard, and `procedural-skills`. `longterm-mem` is still read as a memory source in a workflow log, goal or directive recorded before, and gates nothing there; a directive that names it is refused by `workflow create` and `workflow narrow`.
+- To migrate an installation that has it: close Claude Code, run `trysm retire-longterm-mem --dry-run`, read what it would do, run `trysm retire-longterm-mem`, then `trysm install-hooks` and `trysm apply`. It archives every vault of `~/.trysm/vaults.json` under `~/.trysm/archive/longterm-mem/` and leaves each vault where it is; it removes the MCP entry and the SessionEnd hook it can prove are ours, removes the binary, and moves the deployed copies of `knowledge-ingestion` into the archive. It deletes no data. Run it once more with `CLAUDE_CONFIG_DIR` set for each other Claude Code home.
+
 ### Changed
 
 - The command is `trysm`, the script `bin/trysm` (trysm-launch U4a). For one version `labdrian` keeps working as an alias, both the link an earlier `install-alias` made and the path `bin/labdrian-overlay`, and `LABDRIAN_*` variables are still read.

@@ -1,11 +1,10 @@
-# no SessionEnd entry: WARN
+# the SessionEnd entry of the sync trigger an older install wrote: WARN, and nothing else changes
 $ status
 exit: 2
 --- stdout ---
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[WARN] hook: SessionEnd (sync-trigger) — no SessionEnd entry referencing <WORLD>/home/.claude/bin/trysm and sync-trigger; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -13,6 +12,7 @@ exit: 2
 [OK  ] hook: PreToolUse matcher="Agent" (builder guard) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
 [OK  ] hook: UserPromptSubmit (registry refresh) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] settings: UserPromptSubmit "codegraph prompt-hook" (task notifications skipped) — no codegraph entry, nothing to wrap
+[WARN] hook: SessionEnd (sync-trigger, retired) — settings.json still holds the SessionEnd entry that runs sync-trigger, a verb this version no longer has; run 'trysm install-hooks'
 [OK  ] contract: <WORLD>/home/.claude/skills/_shared/minimalism-contract.md
 [OK  ] registry: <WORLD>/.atl/skill-registry.md — scoped block present
 --- stderr ---
@@ -24,7 +24,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [WARN] hook: PreToolUse matcher="Bash" (review-receipt) — no PreToolUse entry with matcher="Bash" referencing <WORLD>/home/.claude/bin/trysm and review-receipt; run 'trysm uninstall-hooks' then 'trysm install-hooks'
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -43,7 +42,6 @@ exit: 0
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -62,7 +60,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [WARN] guard: skills approve (PreToolUse Bash + file tools) — missing or drifted: hooks enabled (disableAllHooks is true); the agent can run skills approve unguarded (the guard is a speed bump, not a security boundary); run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
@@ -81,7 +78,6 @@ exit: 0
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -100,7 +96,6 @@ exit: 0
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -119,9 +114,8 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
-[WARN] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — missing or drifted: UserPromptSubmit projection hook, PreToolUse matcher="Write|Edit|MultiEdit|NotebookEdit" projection hook, PreToolUse matcher="^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$" projection hook, PreToolUse matcher="^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$" projection hook, PreToolUse matcher="^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$" projection hook, PreToolUse matcher="Skill|Read" projection hook, PreToolUse matcher="^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context|mem_get)$" projection hook; run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
+[WARN] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — missing or drifted: UserPromptSubmit projection hook, PreToolUse matcher="Write|Edit|MultiEdit|NotebookEdit" projection hook, PreToolUse matcher="^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$" projection hook, PreToolUse matcher="Skill|Read" projection hook, PreToolUse matcher="^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context|mem_get)$" projection hook; run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
 [OK  ] hook: Stop (review stop-hook) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] hook: PreToolUse matcher="Agent" (builder guard) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -138,7 +132,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [WARN] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — missing or drifted: UserPromptSubmit projection hook, 1 drifted or duplicate UserPromptSubmit projection hook entries; run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -157,7 +150,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [WARN] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — missing or drifted: 1 drifted or duplicate UserPromptSubmit projection hook entries; run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -176,7 +168,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [WARN] guard: skills approve (PreToolUse Bash + file tools) — missing or drifted: PreToolUse matcher="Bash" skills guard-hook, PreToolUse matcher="Write|Edit|MultiEdit|NotebookEdit" skills guard-hook; the agent can run skills approve unguarded (the guard is a speed bump, not a security boundary); run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
@@ -195,7 +186,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [WARN] guard: skills approve (PreToolUse Bash + file tools) — missing or drifted: PreToolUse matcher="Bash" skills guard-hook, PreToolUse matcher="Write|Edit|MultiEdit|NotebookEdit" skills guard-hook, 2 drifted or duplicate PreToolUse skills guard-hook entries; the agent can run skills approve unguarded (the guard is a speed bump, not a security boundary); run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
@@ -214,7 +204,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -233,7 +222,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -252,7 +240,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -271,7 +258,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -290,7 +276,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -309,7 +294,6 @@ exit: 2
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -328,7 +312,6 @@ exit: 1
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [OK  ] hook: UserPromptSubmit (propagate)
 [FAIL] hook: PreToolUse matcher="Agent" (gate-task) — no PreToolUse entry with matcher="Agent" referencing <WORLD>/home/.claude/bin/trysm and minimalism-contract.md
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [OK  ] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — installed; restart Claude Code to load hook changes if this session started earlier
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier
@@ -347,7 +330,6 @@ exit: 1
 [OK  ] binary: <WORLD>/home/.claude/bin/trysm
 [FAIL] hook: UserPromptSubmit (propagate) — no UserPromptSubmit entry referencing <WORLD>/home/.claude/bin/trysm and minimalism-contract.md
 [OK  ] hook: PreToolUse matcher="Agent" (gate-task)
-[OK  ] hook: SessionEnd (sync-trigger)
 [OK  ] hook: PreToolUse matcher="Bash" (review-receipt)
 [WARN] hooks: projection (SessionStart + UserPromptSubmit + PreToolUse gates + PostToolUse read evidence) — missing or drifted: UserPromptSubmit projection hook; run 'trysm uninstall-hooks' then 'trysm install-hooks'; restart Claude Code to load hook changes
 [OK  ] guard: skills approve (PreToolUse Bash + file tools) — installed; the guard is a speed bump, not a security boundary; restart Claude Code to load hook changes if this session started earlier

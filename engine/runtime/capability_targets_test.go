@@ -45,19 +45,6 @@ func TestShippedRuntimesAreExactlyTheDeclaredTargets(t *testing.T) {
 	}
 }
 
-// TestALabelThatIsNotARuntimeIsNotATarget: the longterm-mem component labels its own aggregate
-// result and is selected by --component, never by --target, so no registry holds it and no
-// capability declares it.
-func TestALabelThatIsNotARuntimeIsNotATarget(t *testing.T) {
-	name := string(engineRuntime.TargetLongtermMem)
-	if _, err := shippedRegistry(t).Parse(name); err == nil {
-		t.Errorf("Parse(%q) accepted a label that is not a runtime", name)
-	}
-	if _, err := capability.Declare(name); err == nil {
-		t.Errorf("capability declares %q, which is not a runtime", name)
-	}
-}
-
 // TestEveryRuntimeBuildsItsOwnAdapter: each Register function binds the factory of its own
 // runtime, and the factory takes the directory the adapter works in from the Config.
 func TestEveryRuntimeBuildsItsOwnAdapter(t *testing.T) {

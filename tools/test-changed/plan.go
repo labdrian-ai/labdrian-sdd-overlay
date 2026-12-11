@@ -47,8 +47,6 @@ type Build struct {
 // `backend` tag, which this tool does not pass, so they never run here.
 var Builds = []Build{
 	{Test: "engine", TestPkg: "skills", Built: "engine", BuiltPkg: "cmd"},
-	{Test: "engine", TestPkg: "installer", Built: "longterm-mem", BuiltPkg: ""},
-	{Test: "longterm-mem", TestPkg: "internal/mcpserver", Built: "longterm-mem", BuiltPkg: "cmd/longterm-mem"},
 }
 
 // WikiZone is the folder of the wiki and of the decisions of the works.

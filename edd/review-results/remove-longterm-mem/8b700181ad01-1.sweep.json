@@ -1,0 +1,33 @@
+{
+  "kind": "sweep",
+  "base": "761b820dd93f33784bae95ad6ff9f65ed126e433",
+  "head": "8b700181ad01c705a02d151db8a480ccb765ee9d",
+  "diff_sha256": "e84a12601ab5cf99fc5c06176915e2b1cc5680b063ca9412b7ac2eab67bb175b",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [],
+    "removed_names": []
+  },
+  "t2": [
+    {
+      "tool": "errcheck",
+      "module": "engine",
+      "new": [
+        "retirelongterm/retirelongterm.go: unchecked error: defer f.Close()",
+        "retirelongterm/retirelongterm_test.go: unchecked error: defer f.Close()"
+      ]
+    },
+    {
+      "tool": "nilerr",
+      "module": "engine",
+      "new": [
+        "engine/retirelongterm/retirelongterm.go: error is not nil but it returns nil"
+      ]
+    }
+  ],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

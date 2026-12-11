@@ -3,8 +3,8 @@
 // existing "Engine Tests" job already runs `go test ./...` from engine/, and
 // these tests drive the script, and a bash harness, next to it.
 //
-// The longterm-mem harness is a plain bash script, runnable on its own
-// (`engine/shelltest/overlay_longterm_mem_test.sh`), so a failure can be
+// The shell cases are a plain bash script, runnable on its own
+// (`engine/shelltest/overlay_shell_cases_test.sh`), so a failure can be
 // reproduced and iterated on without Go in the loop. The dispatch of the
 // engine's commands (overlay_dispatch_test.go) is a table in Go, one row for
 // each command. The world the tests run the script in (where it is, an
@@ -18,7 +18,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/enginetest"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
@@ -30,10 +29,14 @@ func overlayScript(t *testing.T) string {
 	return overlaytest.Script(t)
 }
 
-func TestOverlayLongtermMemShellHarness(t *testing.T) {
+// TestOverlayShellCasesHarness runs the bash harness of the shell functions that no Go test reaches: the engine
+// binary that rebuilds itself when its source moved, doctor and status-hooks saying so, the guard against a message
+// that names a command called overlay, and self-update. The harness gives itself a home of its own; this test never
+// runs it against the home of whoever runs the tests.
+func TestOverlayShellCasesHarness(t *testing.T) {
 	overlaytest.RequireBash(t)
 
-	harness, err := filepath.Abs("overlay_longterm_mem_test.sh")
+	harness, err := filepath.Abs("overlay_shell_cases_test.sh")
 	if err != nil {
 		t.Fatalf("resolve harness path: %v", err)
 	}
@@ -41,11 +44,7 @@ func TestOverlayLongtermMemShellHarness(t *testing.T) {
 		t.Fatalf("harness not found at %s: %v", harness, err)
 	}
 
-	cmd := exec.Command("bash", harness)
-	// The cases that read back or seed the record of the installed targets need a real engine, which
-	// owns it (engine installed-targets); the test builds one from this checkout and hands it over.
-	cmd.Env = append(os.Environ(), "LONGTERM_TEST_ENGINE="+enginetest.Binary(t))
-	output, err := cmd.CombinedOutput()
+	output, err := exec.Command("bash", harness).CombinedOutput()
 	if err != nil {
 		t.Fatalf("shell harness failed: %v\n%s", err, output)
 	}

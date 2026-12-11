@@ -31,7 +31,7 @@ func TestBuilderGuardFamilyWritesOneAgentEntryThatNeverBlocks(t *testing.T) {
 func TestBuilderGuardIdentityIsItsOwn(t *testing.T) {
 	ids := []string{
 		BuilderGuardIdentity, ReviewStopIdentity, ApproveGuardIdentity, ProjectionIdentity,
-		retiredClearanceGuardIdentity, ReviewReceiptIdentity, SyncTriggerIdentity, MinimalismIdentity,
+		retiredClearanceGuardIdentity, ReviewReceiptIdentity, retiredSyncTriggerIdentity, MinimalismIdentity,
 		DesignIdentity,
 	}
 	for i, a := range ids {

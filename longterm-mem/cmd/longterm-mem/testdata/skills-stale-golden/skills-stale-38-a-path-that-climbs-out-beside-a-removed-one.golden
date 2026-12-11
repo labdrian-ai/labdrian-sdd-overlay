@@ -1,8 +1,0 @@
-args: skills-stale --project-root <project> --project skillsgolden
-exit: 0
---- stdout ---
-longterm-mem: skills-stale: checked <project> for project skillsgolden
-climbing-skill candidate:procedural/candidates/repeated-success/climbing-skill status:registered
-  REMOVED removed.go (by c38852feec88fcede50d5639f4d51173993222ad)
-  Nothing was changed. Review this report before making a separate retirement decision.
---- stderr ---

@@ -37,20 +37,18 @@ func PluginEntriesLeft(root map[string]interface{}, hookCommand string) bool {
 }
 
 // carriedByThePlugin reports whether the entry e of event is ours for the binary at hookCommand and the
-// plugin runs it too: every entry of ours but the sync of longterm-mem, which the plugin does not carry.
+// plugin runs it too: every entry of ours but the retired sync trigger, which nothing runs, the plugin
+// included. That entry is pruned (pruneRetired) and reported on its own (RetiredSyncTriggerLeft).
 func carriedByThePlugin(event string, e interface{}, hookCommand string) bool {
-	return removable(event, e, hookCommand) && !syncTriggerFamily.owns(e, hookCommand)
+	return removable(event, e, hookCommand) && !retiredSyncTriggerFamily.owns(e, hookCommand)
 }
 
 // mergeBesideThePlugin is mergeHooks where the plugin is enabled: the entries the plugin runs too are
-// taken out, every entry of the former binary with them, the sync of longterm-mem is put in place, and an
-// output style of ours becomes the one the plugin carries.
+// taken out, every entry of the former binary with them, and an output style of ours becomes the one the
+// plugin carries. Nothing is put in place: the plugin carries every hook.
 func mergeBesideThePlugin(root, hooks map[string]interface{}, hookCommand string) bool {
 	changed := removeEntries(hooks, formerHookCommand(hookCommand))
 	if removeEntriesWhere(hooks, func(event string, e interface{}) bool { return carriedByThePlugin(event, e, hookCommand) }) {
-		changed = true
-	}
-	if syncTriggerFamily.merge(hooks, hookCommand) {
 		changed = true
 	}
 	if outputStyleKey.state(root) == KeyOwned {

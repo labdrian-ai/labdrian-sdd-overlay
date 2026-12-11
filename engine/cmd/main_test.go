@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"sync"
 	"syscall"
@@ -694,16 +693,16 @@ func TestRunMergeSettings_Idempotent(t *testing.T) {
 	}
 	// Two pairs install (minimalism + anti-generic-design) → 2 entries under
 	// UserPromptSubmit; PreToolUse additionally carries the review-receipt
-	// entry → 3. The projection family adds one UserPromptSubmit entry and six
-	// PreToolUse entries → 3 and 9, the approve guard adds two more PreToolUse
-	// entries → 11, and the builder guard one more (matcher Agent) → 12. The
+	// entry → 3. The projection family adds one UserPromptSubmit entry and four
+	// PreToolUse entries (the edit tools, Engram, Skill and Read, memorycard) → 3 and 7, the approve
+	// guard adds two more PreToolUse entries → 9, and the builder guard one more (matcher Agent) → 10. The
 	// registry refresh adds one more UserPromptSubmit entry → 4.
 	// merge-settings run twice stays at these counts (idempotent).
 	if n := countEntries("UserPromptSubmit"); n != 4 {
 		t.Errorf("UserPromptSubmit: expected 4 entries, got %d", n)
 	}
-	if n := countEntries("PreToolUse"); n != 12 {
-		t.Errorf("PreToolUse: expected 12 entries, got %d", n)
+	if n := countEntries("PreToolUse"); n != 10 {
+		t.Errorf("PreToolUse: expected 10 entries, got %d", n)
 	}
 }
 
@@ -2258,155 +2257,6 @@ func TestPropagateLoop_EmptyRegistryExhaustsAfterEarlierWriteClobberedPrefersFai
 	}
 }
 
-// TestComponentFlag_LongtermMemRefusesUpdateRollback is 10a.6 / design.md
-// D4's parse-time refusal: `--component longterm-mem update` must exit 1
-// BEFORE any adapter call, not merely report a failing status after
-// running one. We assert the ordering, not just the exit code, by pointing
-// --state-dir at a fresh temp directory and proving nothing was ever
-// written there — a registration.json write is the only side effect any
-// LongtermMemAdapter call could have produced, so its total absence is
-// direct proof the adapter was never invoked.
-func TestComponentFlag_LongtermMemRefusesUpdateRollback(t *testing.T) {
-	stateDir := t.TempDir() + "/state"
-
-	var outBuf, errBuf bytes.Buffer
-	exitCode := -1
-
-	runRuntimeCore(testDeps(),
-		[]string{"update", "--component", "longterm-mem", "--state-dir", stateDir},
-		&outBuf,
-		&errBuf,
-		func(code int) { exitCode = code },
-	)
-
-	if exitCode != 1 {
-		t.Fatalf("--component longterm-mem update should exit 1, got %d\nstdout=%q\nstderr=%q", exitCode, outBuf.String(), errBuf.String())
-	}
-	if !strings.Contains(errBuf.String(), "update") {
-		t.Fatalf("refusal should mention 'update'; got stderr=%q", errBuf.String())
-	}
-	if outBuf.Len() != 0 {
-		t.Fatalf("a parse-time refusal must not print any lifecycle result on stdout; got %q", outBuf.String())
-	}
-	if _, err := os.Stat(stateDir); !os.IsNotExist(err) {
-		t.Fatalf("--state-dir must not have been created — that would prove an adapter call happened before the refusal (stat err=%v)", err)
-	}
-
-	// "rollback" is not a recognized runtime action at all (design.md D4:
-	// "rollback already absent, main.go:356") — this is a regression guard
-	// that the pre-existing action-name validation still rejects it,
-	// independent of --component, before any adapter call.
-	t.Run("rollback action does not exist at all", func(t *testing.T) {
-		var out2, err2 bytes.Buffer
-		exit2 := -1
-		runRuntimeCore(testDeps(),
-			[]string{"rollback", "--component", "longterm-mem", "--state-dir", stateDir},
-			&out2, &err2, func(code int) { exit2 = code },
-		)
-		if exit2 != 1 {
-			t.Fatalf("rollback should exit 1 (unknown action), got %d\nstdout=%q\nstderr=%q", exit2, out2.String(), err2.String())
-		}
-		if _, err := os.Stat(stateDir); !os.IsNotExist(err) {
-			t.Fatalf("--state-dir must not have been created for the rejected 'rollback' action either (stat err=%v)", err)
-		}
-	})
-}
-
-// TestComponentFlag_LongtermMemLifecycleExitCodes covers the branch's whole
-// success path, which the refusal test above returns before ever reaching:
-// adapter construction, the result line on stdout, and the exit-code
-// mapping for each action (review finding R3-longterm-mem-lifecycle-unproved).
-//
-// The fixture is an empty HOME, so the shared binary does not exist and both
-// inspecting actions land on `partial — missing binary`. Uninstall is the
-// interesting one: it asks a DIFFERENT question — "did I remove what I own?"
-// — and on a machine where nothing was ever registered the answer is yes,
-// the requested end state already holds, so it exits 0. It used to exit 1
-// here, which meant a flawless uninstall on a fully healthy machine also
-// exited 1; there was no input at all for which it exited 0.
-func TestComponentFlag_LongtermMemLifecycleExitCodes(t *testing.T) {
-	cases := []struct {
-		action   string
-		wantExit int
-		why      string
-	}{
-		{action: "status", wantExit: 1, why: "the shared binary is missing, so the component is partial"},
-		{action: "install", wantExit: 1, why: "the shared binary is missing, so the component is partial"},
-		{action: "uninstall", wantExit: 0, why: "nothing was registered, so the requested end state already holds"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.action, func(t *testing.T) {
-			t.Setenv("HOME", t.TempDir())
-			stateDir := filepath.Join(t.TempDir(), "state")
-
-			var outBuf, errBuf bytes.Buffer
-			exitCode := -1
-			runRuntimeCore(testDeps(),
-				[]string{tc.action, "--component", "longterm-mem", "--state-dir", stateDir},
-				&outBuf, &errBuf, func(code int) { exitCode = code },
-			)
-
-			if exitCode != tc.wantExit {
-				t.Fatalf("%s should exit %d (%s), got %d\nstdout=%q\nstderr=%q", tc.action, tc.wantExit, tc.why, exitCode, outBuf.String(), errBuf.String())
-			}
-			// The adapter ran and its result reached stdout -- the refusal
-			// path prints nothing there, so this distinguishes the two.
-			if !strings.Contains(outBuf.String(), "longterm-mem") {
-				t.Fatalf("%s printed no longterm-mem lifecycle result on stdout; got %q", tc.action, outBuf.String())
-			}
-		})
-	}
-}
-
-// TestComponentFlag_LongtermMemDefaultsStateDir: --state-dir is optional and
-// the usage text promises a home-directory default, so an omitted flag must
-// resolve to that default rather than handing an empty path to the adapter.
-//
-// An exit code cannot prove that. This test used to read exit 1 as evidence
-// the adapter had run, but an EMPTY state dir produces exit 1 too — the
-// adapter simply finds no registration and reports the missing binary — so
-// the assertion held equally well whether or not the default was applied.
-//
-// The proof used here instead is content only a correctly defaulted path can
-// produce: a registration record is seeded at the default location
-// ($HOME/.trysm), recording claude while no claude config exists.
-// Reading that record back is the ONLY way to reach "record without entry";
-// an unresolved state dir reports "runtime not installed" for claude instead.
-// The shared binary is seeded at its own default path for the same reason —
-// without it the run stops at "missing binary" before the record is ever
-// consulted, which would make the seeded record unobservable.
-func TestComponentFlag_LongtermMemDefaultsStateDir(t *testing.T) {
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-
-	binPath := filepath.Join(home, ".trysm", "bin", "longterm-mem")
-	if err := os.MkdirAll(filepath.Dir(binPath), 0o755); err != nil {
-		t.Fatalf("mkdir default bin dir: %v", err)
-	}
-	if err := os.WriteFile(binPath, []byte("#!/bin/sh\n"), 0o755); err != nil {
-		t.Fatalf("seed default binary: %v", err)
-	}
-	regPath := filepath.Join(home, ".trysm", "longterm-mem-registration.json")
-	registration := `{"managed_by":"labdrian-sdd-overlay","targets":{"claude":{"fingerprint":"deadbeef","entry_present":true}}}`
-	if err := os.WriteFile(regPath, []byte(registration), 0o644); err != nil {
-		t.Fatalf("seed default registration: %v", err)
-	}
-
-	var outBuf, errBuf bytes.Buffer
-	exitCode := -1
-	runRuntimeCore(testDeps(),
-		[]string{"status", "--component", "longterm-mem"},
-		&outBuf, &errBuf, func(code int) { exitCode = code },
-	)
-
-	if !strings.Contains(outBuf.String(), "claude: partial — record without entry") {
-		t.Fatalf("status without --state-dir did not read the registration seeded at the DEFAULT state dir (%s); the empty path was not defaulted.\nstdout=%q stderr=%q", regPath, outBuf.String(), errBuf.String())
-	}
-	if exitCode != 1 {
-		t.Fatalf("status reporting a partial component should exit 1, got %d\nstdout=%q stderr=%q", exitCode, outBuf.String(), errBuf.String())
-	}
-}
-
 // TestComponentFlag_DefaultIsRuntimeParity is 10a.7's regression guard: with
 // no --component flag, behaviour must be exactly what it was before this
 // slice — the same args used by the pre-existing
@@ -2437,85 +2287,6 @@ func TestComponentFlag_DefaultIsRuntimeParity(t *testing.T) {
 	}
 	if !strings.Contains(outBuf.String(), "[claude] status: unsupported") {
 		t.Fatalf("runtime status should report unsupported Claude lifecycle exactly as before this slice, got %q", outBuf.String())
-	}
-}
-
-// TestSyncTriggerChildArgv_IsTheCommandLineThisCommandParses pins what the parent hands its
-// detached child. The command line is this package's grammar (synctrigger knows none of it), so
-// it is pinned twice: literally, and by reading it back with the parser of the same command.
-func TestSyncTriggerChildArgv_IsTheCommandLineThisCommandParses(t *testing.T) {
-	got := syncTriggerChildArgv("archive", "/project dir", "/state")
-
-	want := []string{"sync-trigger", "--event", "archive", "--cwd", "/project dir", "--state-dir", "/state", "--child"}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("syncTriggerChildArgv = %q, want %q", got, want)
-	}
-	o, child := parseSyncTriggerArgs(got[1:])
-	if !child || o.Event != "archive" || o.Cwd != "/project dir" || o.StateDir != "/state" {
-		t.Errorf("the child's command line reads back as %+v (child %v), want the event, cwd and state directory it was made from", o, child)
-	}
-}
-
-// TestRunSyncTriggerCore_NoArgs_ExitsZero pins R-003: the sync-trigger verb
-// must never surface a non-zero exit to its caller (a Claude Code hook or
-// the archive closure-feedback step), even with no arguments at all --
-// synctrigger.Run classifies that as its own error:usage and still returns
-// 0, and runSyncTriggerCore must forward that 0 through an injected exit,
-// exactly like runRuntimeCore's testable core above.
-func TestRunSyncTriggerCore_NoArgs_ExitsZero(t *testing.T) {
-	exitCode := -1
-
-	runSyncTriggerCore(testDeps(), nil, io.Discard, func(code int) { exitCode = code })
-
-	if exitCode != 0 {
-		t.Fatalf("runSyncTriggerCore(nil) exit = %d, want 0", exitCode)
-	}
-}
-
-// The overlay state directory, when --state-dir is not given, is under the home the deps give,
-// not under whatever HOME the process has: the child finds its longterm-mem there and logs there.
-func TestRunSyncTriggerCore_StateDirDefaultsToTheHomeOfTheDeps(t *testing.T) {
-	home, project := t.TempDir(), t.TempDir()
-	state := filepath.Join(home, ".trysm")
-	marker := filepath.Join(t.TempDir(), "ran")
-	if err := os.MkdirAll(filepath.Join(state, "bin"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	script := "#!/bin/sh\ntouch \"" + marker + "\"\nexit 0\n"
-	if err := os.WriteFile(filepath.Join(state, "bin", "longterm-mem"), []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	d := testDeps()
-	d.userHomeDir = func() (string, error) { return home, nil }
-	exitCode := -1
-
-	runSyncTriggerCore(d, []string{"--child", "--event", "session-end", "--cwd", project}, io.Discard, func(code int) { exitCode = code })
-
-	if exitCode != 0 {
-		t.Fatalf("exit = %d, want 0", exitCode)
-	}
-	if _, err := os.Stat(marker); err != nil {
-		t.Errorf("the longterm-mem under the home of the deps did not run: %v", err)
-	}
-	if log, err := os.ReadFile(filepath.Join(state, "logs", "sync-trigger.log")); err != nil || !strings.Contains(string(log), "outcome=ok") {
-		t.Errorf("log under the home of the deps = %q, %v; want a line with outcome=ok", log, err)
-	}
-}
-
-// TestRunSyncTriggerCore_ChildNoEventNoCwd_ExitsZeroWithoutSpawn pins R3-child-validation-bypass: a malformed "--child" must never spawn.
-func TestRunSyncTriggerCore_ChildNoEventNoCwd_ExitsZeroWithoutSpawn(t *testing.T) {
-	stateDir := t.TempDir()
-	binDir := filepath.Join(stateDir, "bin")
-	os.MkdirAll(binDir, 0o755)
-	marker := filepath.Join(t.TempDir(), "spawned")
-	os.WriteFile(filepath.Join(binDir, "longterm-mem"), []byte("#!/bin/sh\ntouch \""+marker+"\"\nexit 0\n"), 0o755)
-	exitCode := -1
-	runSyncTriggerCore(testDeps(), []string{"--child", "--state-dir", stateDir}, io.Discard, func(code int) { exitCode = code })
-	if exitCode != 0 {
-		t.Fatalf("runSyncTriggerCore exit = %d, want 0", exitCode)
-	}
-	if _, err := os.Stat(marker); err == nil {
-		t.Fatalf("sync-trigger --child with no event/cwd spawned longterm-mem")
 	}
 }
 

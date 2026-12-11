@@ -1,0 +1,133 @@
+{
+  "kind": "sweep",
+  "base": "95e1ee7ca7352188bcb297091d653738275b78e6",
+  "head": "9e863dfea766bdd1998e8e5c4efe6ba138122525",
+  "diff_sha256": "7637cfdf11499983dea892f543e732d57111e43f087076a0a7ef430cf12e28c9",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [
+      "engine/cmd/testdata/hook-golden/pretooluse-gates-the-engram-reads-and-longterm-mem-get.golden"
+    ],
+    "removed_names": [
+      {
+        "name": "--state-dir",
+        "hits": [
+          "bin/lib/locations.sh",
+          "docs/architecture/hexagonal-target.md",
+          "edd/review-results/remove-longterm-mem/d4d51b444e5a-1.sweep.json",
+          "edd/review-results/remove-longterm-mem/d4d51b444e5a-2.sweeper.json",
+          "edd/review-results/remove-longterm-mem/d4d51b444e5a-3.sweeper.json",
+          "engine/cmd/doc.go",
+          "engine/cmd/installed_targets.go",
+          "engine/cmd/installed_targets_test.go",
+          "engine/cmd/longtermmem_statedir_test.go",
+          "engine/cmd/runtime.go",
+          "engine/cmd/runtime_capabilities.go",
+          "engine/cmd/runtime_golden_test.go",
+          "engine/cmd/runtime_options_test.go",
+          "engine/cmd/sync_trigger.go",
+          "engine/cmd/sync_trigger_test.go",
+          "engine/cmd/synctrigger_golden_test.go",
+          "engine/cmd/testdata/runtime-golden/runtime-bad-command-lines.golden",
+          "engine/cmd/testdata/runtime-golden/runtime-longterm-mem-component.golden",
+          "engine/cmd/testdata/synctrigger-golden/a-longterm-mem-that-cannot-run-is-reported.golden",
+          "engine/cmd/testdata/synctrigger-golden/a-relative-cwd-is-made-absolute.golden",
+          "engine/cmd/testdata/synctrigger-golden/an-unknown-event-is-a-usage-line-on-stderr.golden",
+          "engine/cmd/testdata/synctrigger-golden/archive-runs-the-sync-in-the-project.golden",
+          "engine/cmd/testdata/synctrigger-golden/no-cwd-is-a-usage-line-on-stderr.golden",
+          "engine/cmd/testdata/synctrigger-golden/no-event-is-a-usage-line-on-stderr.golden",
+          "engine/cmd/testdata/synctrigger-golden/no-longterm-mem-is-skipped.golden",
+          "engine/cmd/testdata/synctrigger-golden/session-end-runs-the-sync-in-the-project.golden",
+          "engine/cmd/testdata/synctrigger-golden/the-child-reports-a-usage-error.golden",
+          "engine/cmd/testdata/synctrigger-golden/the-child-reports-a-vault-failure.golden",
+          "engine/cmd/testdata/synctrigger-golden/the-child-reports-any-other-exit.golden",
+          "engine/cmd/testdata/synctrigger-golden/the-child-reports-no-project.golden",
+          "engine/cmd/testdata/synctrigger-golden/the-child-reports-no-vault.golden",
+          "engine/cmd/testdata/synctrigger-golden/the-child-reports-store-unavailable.golden",
+          "engine/cmd/testdata/synctrigger-golden/the-child-without-an-event-never-runs-the-sync.golden",
+          "engine/synctrigger/osproc/world_test.go",
+          "longterm-mem/README.md",
+          "longterm-mem/cmd/longterm-mem/cmd_register.go",
+          "longterm-mem/cmd/longterm-mem/cmd_register_test.go",
+          "longterm-mem/cmd/longterm-mem/cmd_unregister.go",
+          "longterm-mem/cmd/longterm-mem/cmd_unregister_test.go",
+          "longterm-mem/cmd/longterm-mem/exit_codes.go",
+          "longterm-mem/cmd/longterm-mem/main_test.go",
+          "longterm-mem/cmd/longterm-mem/register_golden_test.go",
+          "longterm-mem/cmd/longterm-mem/register_messages_test.go",
+          "longterm-mem/cmd/longterm-mem/register_refusal_test.go",
+          "longterm-mem/cmd/longterm-mem/testdata/register-golden/04-register-an-unresolvable-state-directory.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/register-golden/05-register-an-unresolvable-binary.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/register-golden/11-register-with-every-path-given.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/register-golden/12-register-with-a-config-root-that-cannot-be-resolved.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/register-golden/16-unregister-an-unresolvable-state-directory.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/register-golden/21-unregister-with-a-config-root-that-cannot-be-resolved.golden",
+          "longterm-mem/cmd/longterm-mem/testdata/register-golden/22-unregister-claude-with-every-path-given.golden",
+          "longterm-mem/internal/register/decide.go",
+          "longterm-mem/internal/register/golden_writer_test.go",
+          "odd/tasks/consolidation-phase9.md",
+          "odd/tasks/runtime-adapters.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/apply-progress.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/design.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/tasks.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/verify-report.md",
+          "openspec/changes/archive/2026-09-07-union-retrieval/proposal.md",
+          "openspec/changes/archive/2026-09-10-longterm-mem-sync-triggers/apply-progress.md",
+          "openspec/changes/archive/2026-09-10-longterm-mem-sync-triggers/design.md",
+          "openspec/decisions/union-retrieval.md"
+        ]
+      },
+      {
+        "name": "TestPreToolUseChecksTheProjectOfALongtermMemQuery",
+        "hits": [
+          "openspec/decisions/standalone-platform-roadmap.md"
+        ]
+      },
+      {
+        "name": "TestTheADRSampleIsTheScopeGoalBlock",
+        "hits": [
+          "edd/review-results/labdrian-orchestrator-opencode/ced4dcfea11d-3.polisher.json",
+          "odd/tasks/labdrian-orchestrator-opencode.md"
+        ]
+      },
+      {
+        "name": "TestTheInstructionsUnderScopeGoalAreTheADRBlockExactly",
+        "hits": [
+          "odd/tasks/labdrian-orchestrator-opencode.md"
+        ]
+      },
+      {
+        "name": "goalAdvice",
+        "hits": [
+          "edd/review-receipts/consolidation-phase9/review-939c22285467c2b0.review-state.json"
+        ]
+      },
+      {
+        "name": "longtermGoalGate",
+        "hits": [
+          "edd/review-receipts/consolidation-phase9/review-939c22285467c2b0.review-state.json"
+        ]
+      },
+      {
+        "name": "longtermProjectGate",
+        "hits": [
+          "docs/architecture/adr-c23-m4-memory-gate.md",
+          "docs/architecture/adr-c23-m5-goal-filter.md",
+          "odd/tasks/consolidation-phase9.md"
+        ]
+      },
+      {
+        "name": "projectSourcesLine",
+        "hits": [
+          "odd/tasks/labdrian-orchestrator-opencode.md"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

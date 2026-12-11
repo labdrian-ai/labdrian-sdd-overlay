@@ -1,6 +1,6 @@
-// Package runtime holds the adapter of the runtime the overlay is applied to (Claude Code) and of
-// the longterm-mem component, and the Register function of Claude. They implement the Adapter port
-// of runtime/core and reach the machine: the settings file of Claude and the MCP registry.
+// Package runtime holds the adapter of the runtime the overlay is applied to (Claude Code), the
+// adapter of its owner rules block, and the Register functions of Claude. They implement the Adapter
+// port of runtime/core and reach the machine: the settings file of Claude and its CLAUDE.md.
 //
 // What needs no machine lives next to it. runtime/core is the vocabulary, the port, the Registry,
 // the Config and the prompt rules.

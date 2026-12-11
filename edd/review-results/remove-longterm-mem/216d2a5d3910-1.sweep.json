@@ -1,0 +1,48 @@
+{
+  "kind": "sweep",
+  "base": "cbf680735373fb8d38f9831b1997e401a042bece",
+  "head": "216d2a5d391059470ccbf6d7ebfd769bd97ead4a",
+  "diff_sha256": "6116ebc2b2cff649f4c4c6e86c3f9d3070bc390333fa9f2b7a76d01804ab8a20",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [
+      "tui/testdata/TestPinned_Screens/confirm_memory_install.golden",
+      "tui/testdata/TestPinned_Sessions/hooks_skills_and_memory.golden"
+    ],
+    "removed_names": [
+      {
+        "name": "--purge",
+        "hits": [
+          "bin/lib/longterm_mem.sh",
+          "bin/lib/usage.sh",
+          "docs/reference.md",
+          "engine/cmd/doc.go",
+          "engine/cmd/installed_targets.go",
+          "engine/cmd/installed_targets_test.go",
+          "engine/cmd/usage.go",
+          "engine/installer/longterm_engine_calls_test.go",
+          "engine/installer/longterm_pins_uninstall_test.go",
+          "engine/installer/longterm_script_calls_test.go",
+          "engine/installer/longterm_uninstall_test.go",
+          "engine/installer/testdata/longterm_pins.golden",
+          "engine/runtime/ownership/app/app_test.go",
+          "engine/runtime/ownership/fsstore/fsstore.go",
+          "engine/shelltest/overlay_longterm_mem_test.sh",
+          "longterm-mem/README.md",
+          "odd/tasks/consolidation-phase9.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/apply-progress.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/design.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/entry.json",
+          "openspec/changes/archive/2026-09-02-longterm-mem/tasks.md",
+          "openspec/changes/archive/2026-09-02-longterm-mem/verify-report.md"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

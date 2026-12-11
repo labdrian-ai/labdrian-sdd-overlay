@@ -34,7 +34,6 @@ _modules=(
   backups
   discovery_tools
   usage
-  longterm_mem
   skill_registry
   engine_verbs
   tool_runners
@@ -49,6 +48,7 @@ _modules=(
   tui
   hooks
   plugin_migration
+  longterm_retirement
   doctor
 )
 for _module in "${_modules[@]}"; do
@@ -95,6 +95,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     uninstall-hooks) cmd_uninstall_hooks "$@" ;;
     status-hooks)    cmd_status_hooks "$@" ;;
     migrate-to-plugin) cmd_migrate_to_plugin "$@" ;;
+    retire-longterm-mem) cmd_retire_longterm_mem "$@" ;;
     doctor)          cmd_doctor "$@" ;;
     skill-registry)  cmd_skill_registry "$@" ;;
     tui)             cmd_tui "$@" ;;
@@ -108,7 +109,6 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     deterministic-checks) cmd_deterministic_checks "$@" ;;
     archive-reconcile) cmd_archive_reconcile "$@" ;;
     gadu-generate)   cmd_gadu_generate "$@" ;;
-    longterm-mem)    cmd_longterm_mem "$@" ;;
     --help|-h)       usage; exit 0 ;;
     "")              usage >&2; exit 1 ;;
     *)               die "Unknown command: $COMMAND" ;;

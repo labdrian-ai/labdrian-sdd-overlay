@@ -227,19 +227,21 @@ func TestAllArgSetsSelfUpdateActionComposition(t *testing.T) {
 	})
 }
 
-// TestAllArgSetsLongtermMemComposition pins the actual argv the TUI would run:
-// the positional subcommand must survive target routing (cmd_longterm_mem
-// validates it before parsing any flag), --target must be passed, and
-// --target all must be used when every target is selected.
-func TestAllArgSetsLongtermMemComposition(t *testing.T) {
+// TestAllArgSetsPositionalArgsSurviveTargetRouting pins the actual argv the TUI
+// would run for a target-using action with a positional subcommand: the
+// subcommand must survive target routing (a backend verb validates it before
+// parsing any flag), --target must be passed, and --target all must be used
+// when every target is selected. No action of the menu has that shape today
+// (the Memoria rows that had it are gone), so the action is a probe.
+func TestAllArgSetsPositionalArgsSurviveTargetRouting(t *testing.T) {
 	targets := []Target{{Name: "claude"}, {Name: "beta"}}
 
-	for _, verb := range []string{"status", "install", "uninstall"} {
-		a := findActionByCommandArgs(t, "longterm-mem", verb)
+	for _, verb := range []string{"status", "install"} {
+		a := Action{Command: "probe", Args: []string{verb}, SupportsAll: true}
 
 		t.Run(verb+"/all targets", func(t *testing.T) {
 			sets := AllArgSets(a, threeCopyTargets(), true)
-			want := [][]string{{"longterm-mem", verb, "--target", "all"}}
+			want := [][]string{{"probe", verb, "--target", "all"}}
 			if len(sets) != len(want) || strings.Join(sets[0], " ") != strings.Join(want[0], " ") {
 				t.Fatalf("allArgSets = %v, want %v", sets, want)
 			}
@@ -248,8 +250,8 @@ func TestAllArgSetsLongtermMemComposition(t *testing.T) {
 		t.Run(verb+"/subset", func(t *testing.T) {
 			sets := AllArgSets(a, targets, false)
 			want := [][]string{
-				{"longterm-mem", verb, "--target", "claude"},
-				{"longterm-mem", verb, "--target", "beta"},
+				{"probe", verb, "--target", "claude"},
+				{"probe", verb, "--target", "beta"},
 			}
 			if len(sets) != len(want) {
 				t.Fatalf("allArgSets = %v, want %v", sets, want)

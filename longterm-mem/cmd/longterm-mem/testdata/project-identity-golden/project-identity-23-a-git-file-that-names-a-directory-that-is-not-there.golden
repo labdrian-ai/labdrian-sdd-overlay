@@ -1,7 +1,0 @@
-args: stale
-exit: 2
---- stdout ---
---- stderr ---
-longterm-mem: stale: <project>/.git points to <outside>/gone, which is not a git directory (it has no HEAD; was the worktree or the repository moved or removed?)
---- ledger ---
-no ledger

@@ -288,8 +288,8 @@ func TestMerge_Idempotent(t *testing.T) {
 	if n := countOurHooks(root, "UserPromptSubmit", testHookCommand); n != 4 {
 		t.Errorf("UserPromptSubmit: expected exactly 4 entries (minimalism + design + projection + registry refresh), got %d", n)
 	}
-	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 12 {
-		t.Errorf("PreToolUse: expected exactly 12 entries (minimalism + design + review-receipt + 6 projection + 2 approve guard + builder guard), got %d", n)
+	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 10 {
+		t.Errorf("PreToolUse: expected exactly 10 entries (minimalism + design + review-receipt + 4 projection + 2 approve guard + builder guard), got %d", n)
 	}
 	// Both pairs must be distinguishable: exactly one entry per identity per key.
 	if n := countOurHooks(root, "UserPromptSubmit", settings.DesignIdentity); n != 1 {
@@ -303,10 +303,9 @@ func TestMerge_Idempotent(t *testing.T) {
 	if n := countOurHooks(root, "PreToolUse", settings.ReviewReceiptIdentity); n != 1 {
 		t.Errorf("PreToolUse: expected exactly 1 review-receipt entry, got %d", n)
 	}
-	// SessionEnd carries exactly one sync-trigger entry; a second Install adds
-	// no more.
-	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 1 {
-		t.Errorf("SessionEnd: expected exactly 1 sync-trigger entry, got %d", n)
+	// Install writes no SessionEnd entry: the sync trigger is gone (remove-longterm-mem-16).
+	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 0 {
+		t.Errorf("SessionEnd: expected no entry of ours, got %d", n)
 	}
 }
 
@@ -762,7 +761,7 @@ func TestUninstall_EmptiedKey_OtherEntriesPreserved(t *testing.T) {
 // TC-SET-UNINSTALL-COUNT: after Install then Uninstall, both hook keys must
 // contain exactly zero of our entries. This asserts the pair
 // (minimalism + design) is fully removed — previously no count assertion
-// existed. Also asserts the SessionEnd sync-trigger entry is fully removed.
+// existed. SessionEnd holds none of ours after an Install, and none after the Uninstall.
 func TestUninstall_CountIsZeroAfterInstall(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "settings.json")
@@ -773,16 +772,16 @@ func TestUninstall_CountIsZeroAfterInstall(t *testing.T) {
 	}
 
 	// Precondition: both keys carry exactly 2 of our entries after Install,
-	// and SessionEnd carries exactly 1 (the sync-trigger entry).
+	// and SessionEnd carries none (the sync trigger is gone).
 	before := parseJSON(t, path)
-	if n := countOurHooks(before, "SessionEnd", testHookCommand); n != 1 {
-		t.Fatalf("precondition: expected 1 SessionEnd entry after Install, got %d", n)
+	if n := countOurHooks(before, "SessionEnd", testHookCommand); n != 0 {
+		t.Fatalf("precondition: expected no SessionEnd entry after Install, got %d", n)
 	}
 	if n := countOurHooks(before, "UserPromptSubmit", testHookCommand); n != 4 {
 		t.Fatalf("precondition: expected 4 UserPromptSubmit entries after Install, got %d", n)
 	}
-	if n := countOurHooks(before, "PreToolUse", testHookCommand); n != 12 {
-		t.Fatalf("precondition: expected 12 PreToolUse entries after Install, got %d", n)
+	if n := countOurHooks(before, "PreToolUse", testHookCommand); n != 10 {
+		t.Fatalf("precondition: expected 10 PreToolUse entries after Install, got %d", n)
 	}
 
 	if err := m.Uninstall(); err != nil {
@@ -1029,11 +1028,11 @@ func TestSchema_InstallTwice_Idempotent(t *testing.T) {
 	if n := countOurHooks(root, "UserPromptSubmit", testHookCommand); n != 4 {
 		t.Errorf("Install×2: UserPromptSubmit should have exactly 4 entries; got %d", n)
 	}
-	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 12 {
-		t.Errorf("Install×2: PreToolUse should have exactly 12 entries (3 families + 6 projection + 2 approve guard + builder guard); got %d", n)
+	if n := countOurHooks(root, "PreToolUse", testHookCommand); n != 10 {
+		t.Errorf("Install×2: PreToolUse should have exactly 10 entries (3 families + 4 projection + 2 approve guard + builder guard); got %d", n)
 	}
-	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 1 {
-		t.Errorf("Install×2: SessionEnd should have exactly 1 entry; got %d", n)
+	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 0 {
+		t.Errorf("Install×2: SessionEnd should have no entry of ours; got %d", n)
 	}
 }
 
@@ -1127,8 +1126,8 @@ func buildRootWithPairs(hookCommand string, includeMinimalism, includeDesign boo
 
 // TestHasSupportedClaudeLifecycleState_RequiresDesignPair asserts the
 // lifecycle-state check returns false when the anti-generic-design pair is
-// absent. "both" no longer proves true here — the SessionEnd sync-trigger
-// family is also required (TestHasSupportedClaudeLifecycleState_RequiresEveryOwnedFamily
+// absent. "both" no longer proves true here — the review-receipt family
+// is also required (TestHasSupportedClaudeLifecycleState_RequiresEveryOwnedFamily
 // covers the true case).
 func TestHasSupportedClaudeLifecycleState_RequiresDesignPair(t *testing.T) {
 	onlyMinimalism := buildRootWithPairs(testHookCommand, true, false)
@@ -1138,23 +1137,21 @@ func TestHasSupportedClaudeLifecycleState_RequiresDesignPair(t *testing.T) {
 
 	both := buildRootWithPairs(testHookCommand, true, true)
 	if settings.HasSupportedClaudeLifecycleState(both, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false when the SessionEnd sync-trigger family is absent")
+		t.Error("HasSupportedClaudeLifecycleState: expected false when the review-receipt family is absent")
 	}
 }
 
-// withSyncTriggerFamily adds a SessionEnd sync-trigger entry, shaped like
-// the real builders' output, to root's hooks map and returns root. Used to
-// compose a root built via buildRootWithPairs (which only knows about the
-// UserPromptSubmit/PreToolUse pairs) with the third owned family.
-func withSyncTriggerFamily(root map[string]interface{}, hookCommand string) map[string]interface{} {
+// withRetiredSyncTrigger adds the SessionEnd entry of the sync trigger an older install wrote, as that
+// version wrote it, to root's hooks map and returns root.
+func withRetiredSyncTrigger(root map[string]interface{}, hookCommand string) map[string]interface{} {
 	hooks, ok := root["hooks"].(map[string]interface{})
 	if !ok {
 		hooks = map[string]interface{}{}
 		root["hooks"] = hooks
 	}
 	command := fmt.Sprintf(
-		`command -v %s &>/dev/null && %s %s --event session-end --cwd "${CLAUDE_PROJECT_DIR:-.}" || true`,
-		hookCommand, hookCommand, settings.SyncTriggerIdentity,
+		`command -v %s >/dev/null 2>&1 && %s %s --event session-end --cwd "${CLAUDE_PROJECT_DIR:-$PWD}" || true`,
+		hookCommand, hookCommand, retiredSyncTriggerIdentity,
 	)
 	existing, _ := hooks["SessionEnd"].([]interface{})
 	hooks["SessionEnd"] = append(existing, map[string]interface{}{
@@ -1196,6 +1193,9 @@ func withReviewReceiptFamily(root map[string]interface{}, hookCommand string) ma
 const (
 	retiredClearanceGuardIdentity = "shaper guard-hook"
 	retiredClearanceDenyRule      = "Bash(*shaper clearance record*)"
+	// retiredSyncTriggerIdentity is the token of the SessionEnd entry of the sync trigger, as
+	// settings.retiredSyncTriggerIdentity has it.
+	retiredSyncTriggerIdentity = "sync-trigger"
 )
 
 // withRetiredClearanceGuard adds the two PreToolUse entries and the deny rule an older install wrote to
@@ -1224,50 +1224,51 @@ func withRetiredClearanceGuard(root map[string]interface{}, hookCommand string) 
 }
 
 // TestHasSupportedClaudeLifecycleState_RequiresEveryOwnedFamily asserts the
-// lifecycle-state check returns true only once all nine owned families
-// (minimalism pair, design pair, SessionEnd sync-trigger, PreToolUse/Bash
+// lifecycle-state check returns true only once all eight owned families
+// (minimalism pair, design pair, PreToolUse/Bash
 // review-receipt, projection, approve guard, Stop review stop-hook, PreToolUse/Agent
 // builder guard, UserPromptSubmit registry refresh) are present: it adds them
-// one at a time and requires false until the last.
+// one at a time and requires false until the last. The SessionEnd sync trigger is
+// no family any more, so a file that holds its older entry is not more complete
+// for it, and one that lacks it is not less.
 func TestHasSupportedClaudeLifecycleState_RequiresEveryOwnedFamily(t *testing.T) {
 	twoFamilies := buildRootWithPairs(testHookCommand, true, true)
 	if settings.HasSupportedClaudeLifecycleState(twoFamilies, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with only two families")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with only two families (review-receipt missing)")
 	}
 
-	threeFamilies := withSyncTriggerFamily(buildRootWithPairs(testHookCommand, true, true), testHookCommand)
-	if settings.HasSupportedClaudeLifecycleState(threeFamilies, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with only three families (review-receipt missing)")
+	allThree := withReviewReceiptFamily(twoFamilies, testHookCommand)
+	if settings.HasSupportedClaudeLifecycleState(allThree, testHookCommand) {
+		t.Error("HasSupportedClaudeLifecycleState: expected false with three families (projection family missing)")
 	}
 
-	allFour := withReviewReceiptFamily(threeFamilies, testHookCommand)
+	allFour := withProjectionFamily(allThree, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allFour, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with four families (projection family missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with four families (approve guard missing)")
 	}
 
-	allFive := withProjectionFamily(allFour, testHookCommand)
+	allFive := withApproveGuardFamily(allFour, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allFive, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with five families (approve guard missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with five families (review stop-hook missing)")
 	}
 
-	allSix := withApproveGuardFamily(allFive, testHookCommand)
+	allSix := withReviewStopFamily(allFive, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allSix, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with six families (review stop-hook missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with six families (builder guard missing)")
 	}
 
-	allSeven := withReviewStopFamily(allSix, testHookCommand)
+	allSeven := withBuilderGuardFamily(allSix, testHookCommand)
 	if settings.HasSupportedClaudeLifecycleState(allSeven, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with seven families (builder guard missing)")
+		t.Error("HasSupportedClaudeLifecycleState: expected false with seven families (registry refresh missing)")
 	}
 
-	allEight := withBuilderGuardFamily(allSeven, testHookCommand)
-	if settings.HasSupportedClaudeLifecycleState(allEight, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected false with eight families (registry refresh missing)")
+	allEight := withRegistryRefreshFamily(allSeven, testHookCommand)
+	if !settings.HasSupportedClaudeLifecycleState(allEight, testHookCommand) {
+		t.Error("HasSupportedClaudeLifecycleState: expected true once all eight families exist")
 	}
-
-	allNine := withRegistryRefreshFamily(allEight, testHookCommand)
-	if !settings.HasSupportedClaudeLifecycleState(allNine, testHookCommand) {
-		t.Error("HasSupportedClaudeLifecycleState: expected true once all nine families exist")
+	withTheOlderSync := withRetiredSyncTrigger(allEight, testHookCommand)
+	if !settings.HasSupportedClaudeLifecycleState(withTheOlderSync, testHookCommand) {
+		t.Error("HasSupportedClaudeLifecycleState: expected true for a file that also holds the SessionEnd entry of an older install")
 	}
 }
 
@@ -1334,60 +1335,6 @@ func withRegistryRefreshFamily(root map[string]interface{}, hookCommand string) 
 	existing, _ := hooks["UserPromptSubmit"].([]interface{})
 	hooks["UserPromptSubmit"] = append(existing, settings.RegistryRefreshHookEntries(hookCommand)["UserPromptSubmit"]...)
 	return root
-}
-
-// extractCommand returns the inner hooks[0].command string of a hook entry
-// built like findEntry's result, failing the test if the shape is wrong.
-func extractCommand(t *testing.T, entry map[string]interface{}) string {
-	t.Helper()
-	innerHooks, ok := entry["hooks"].([]interface{})
-	if !ok || len(innerHooks) == 0 {
-		t.Fatalf("extractCommand: entry has no inner hooks: %#v", entry)
-	}
-	ihm, ok := innerHooks[0].(map[string]interface{})
-	if !ok {
-		t.Fatalf("extractCommand: inner hook is not a map: %#v", innerHooks[0])
-	}
-	cmd, ok := ihm["command"].(string)
-	if !ok {
-		t.Fatalf("extractCommand: inner hook has no command string: %#v", ihm)
-	}
-	return cmd
-}
-
-// TestBuildSyncTriggerSessionEndEntry_UsesPwdFallbackAndPosixGuard asserts
-// (F1) the emitted SessionEnd command falls back to $PWD, not the relative
-// ".", when CLAUDE_PROJECT_DIR is unset -- a relative fallback made
-// synctrigger.Run reject the cwd as error:usage before the log ever opened
-// -- and (F2) the missing-binary guard uses the POSIX-portable
-// ">/dev/null 2>&1" form rather than the bash-only "&>/dev/null", because
-// Claude Code invokes hooks via "sh -c" (dash), where "&>" is inert.
-func TestBuildSyncTriggerSessionEndEntry_UsesPwdFallbackAndPosixGuard(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "settings.json")
-	m := installerFor(t, path)
-	if err := m.Install(); err != nil {
-		t.Fatalf("Install: %v", err)
-	}
-	root := parseJSON(t, path)
-	entry := findEntry(t, root, "SessionEnd", testHookCommand, settings.SyncTriggerIdentity)
-	cmd := extractCommand(t, entry)
-
-	const wantCwdFallback = `${CLAUDE_PROJECT_DIR:-$PWD}`
-	if !strings.Contains(cmd, wantCwdFallback) {
-		t.Errorf("command %q does not contain %q (relative \".\" fallback disables the sync silently)", cmd, wantCwdFallback)
-	}
-	if strings.Contains(cmd, "${CLAUDE_PROJECT_DIR:-.}") {
-		t.Errorf("command %q still uses the relative \".\" fallback", cmd)
-	}
-
-	const wantPosixGuard = ">/dev/null 2>&1"
-	if !strings.Contains(cmd, wantPosixGuard) {
-		t.Errorf("command %q does not contain the POSIX guard %q", cmd, wantPosixGuard)
-	}
-	if strings.Contains(cmd, "&>/dev/null") {
-		t.Errorf("command %q still uses the bash-only \"&>/dev/null\" guard", cmd)
-	}
 }
 
 // findEntry locates the single hook entry under hooks[hookKey] that carries
@@ -1495,17 +1442,16 @@ func TestInstall_UpgradesOnePairToTwo_PreservesExisting(t *testing.T) {
 	}
 }
 
-// TestInstall_UpgradesTwoFamiliesToThree_PreservesExisting covers the
-// post-#291 upgrade path (design.md "Migration / Rollout"): a machine
-// already carries both owned pairs (minimalism + design) but no SessionEnd
-// sync-trigger entry, and a rebuilt binary re-runs Install(), which must add
-// the SessionEnd family while leaving the pre-existing pairs completely
-// unchanged.
-func TestInstall_UpgradesTwoFamiliesToThree_PreservesExisting(t *testing.T) {
+// TestInstall_UpgradesTwoFamilies_RepairsThemAndWritesNoSessionEnd covers the
+// upgrade path (design.md "Migration / Rollout"): a machine already carries both
+// owned pairs (minimalism + design) with an older command line, and a rebuilt
+// binary re-runs Install(), which repairs each pair and writes no SessionEnd
+// entry (the sync trigger is gone, remove-longterm-mem-16).
+func TestInstall_UpgradesTwoFamilies_RepairsThemAndWritesNoSessionEnd(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "settings.json")
 
-	// Seed fixture: both pairs, no SessionEnd family yet.
+	// Seed fixture: both pairs, an older command line.
 	seed := buildRootWithPairs(testHookCommand, true, true)
 	data, err := json.Marshal(seed)
 	if err != nil {
@@ -1526,9 +1472,9 @@ func TestInstall_UpgradesTwoFamiliesToThree_PreservesExisting(t *testing.T) {
 
 	root := parseJSON(t, path)
 
-	// The SessionEnd sync-trigger entry must now be present, exactly once.
-	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 1 {
-		t.Errorf("expected exactly 1 SessionEnd sync-trigger entry after upgrade install; got %d", n)
+	// No SessionEnd entry of ours is written.
+	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 0 {
+		t.Errorf("expected no SessionEnd entry after upgrade install; got %d", n)
 	}
 
 	// The seed's pairs are an older command line, so each entry is repaired to
@@ -1577,12 +1523,11 @@ func buildForeignSessionEndStopFixture() map[string]interface{} {
 	}
 }
 
-// TestMerge_AddsSessionEndSyncTrigger_CoexistsWithForeign asserts Install
-// adds our SessionEnd sync-trigger entry alongside a pre-existing
-// foreign-owned SessionEnd entry, never puts the sync-trigger on Stop (per the
-// requirement: "MUST NOT install any entry on Stop" for it), and puts on Stop
-// only the entry of the review stop-hook (own-rdd T6a), beside the foreign ones.
-func TestMerge_AddsSessionEndSyncTrigger_CoexistsWithForeign(t *testing.T) {
+// TestMerge_WritesNoSessionEndEntry_CoexistsWithForeign asserts Install
+// writes no SessionEnd entry beside a pre-existing foreign-owned SessionEnd
+// entry, which stays as it was, and puts on Stop only the entry of the review
+// stop-hook (own-rdd T6a), beside the foreign ones.
+func TestMerge_WritesNoSessionEndEntry_CoexistsWithForeign(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "settings.json")
 
@@ -1602,8 +1547,8 @@ func TestMerge_AddsSessionEndSyncTrigger_CoexistsWithForeign(t *testing.T) {
 
 	root := parseJSON(t, path)
 
-	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 1 {
-		t.Errorf("expected exactly 1 owned SessionEnd entry after Install; got %d", n)
+	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 0 {
+		t.Errorf("expected no owned SessionEnd entry after Install; got %d", n)
 	}
 	if !containsInnerCommand(root, "SessionEnd", "moshi-hook session-end") {
 		t.Error("foreign SessionEnd entry (moshi-hook) should be preserved")
@@ -1623,22 +1568,16 @@ func TestMerge_AddsSessionEndSyncTrigger_CoexistsWithForeign(t *testing.T) {
 	if !containsInnerCommand(root, "Stop", "gentle-ai review-stop") {
 		t.Error("foreign Stop entry (gentle-ai) should be preserved")
 	}
-	if settings.HasSyncTriggerHook(root, "Stop", testHookCommand) {
-		t.Error("the sync-trigger should never be installed on Stop")
-	}
 	if n := countOurHooks(root, "Stop", testHookCommand); n != 1 {
 		t.Errorf("exactly one owned entry, the review stop-hook, should be installed on Stop; got %d", n)
 	}
 }
 
-// TestUninstall_RemovesSessionEndSyncTrigger_LeavesForeign asserts Uninstall
-// removes only our SessionEnd sync-trigger entry, leaving the foreign
-// SessionEnd entry and both Stop entries byte-for-byte intact.
-func TestUninstall_RemovesSessionEndSyncTrigger_LeavesForeign(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "settings.json")
-
-	seed := buildForeignSessionEndStopFixture()
+// writeOlderInstallWithForeignSessionEnd writes the settings.json of an older install that held the
+// SessionEnd entry of the sync trigger beside a foreign SessionEnd entry and the foreign Stop entries.
+func writeOlderInstallWithForeignSessionEnd(t *testing.T, path string) {
+	t.Helper()
+	seed := withRetiredSyncTrigger(buildForeignSessionEndStopFixture(), testHookCommand)
 	data, err := json.Marshal(seed)
 	if err != nil {
 		t.Fatalf("marshal seed fixture: %v", err)
@@ -1646,36 +1585,68 @@ func TestUninstall_RemovesSessionEndSyncTrigger_LeavesForeign(t *testing.T) {
 	if err := os.WriteFile(path, data, 0644); err != nil {
 		t.Fatal(err)
 	}
+	if n := countOurHooks(parseJSON(t, path), "SessionEnd", testHookCommand); n != 1 {
+		t.Fatalf("precondition: expected the 1 SessionEnd entry of the older install, got %d", n)
+	}
+}
 
+// TestInstall_TakesTheSessionEndSyncOfAnOlderInstall_LeavesForeign asserts Install takes out the SessionEnd
+// entry of the sync trigger that an older version wrote, leaves the foreign SessionEnd entry and both foreign
+// Stop entries, and that a second Install writes nothing.
+func TestInstall_TakesTheSessionEndSyncOfAnOlderInstall_LeavesForeign(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	writeOlderInstallWithForeignSessionEnd(t, path)
 	m := installerFor(t, path)
+
 	if err := m.Install(); err != nil {
 		t.Fatalf("Install: %v", err)
 	}
 
-	before := parseJSON(t, path)
-	if n := countOurHooks(before, "SessionEnd", testHookCommand); n != 1 {
-		t.Fatalf("precondition: expected 1 owned SessionEnd entry after Install, got %d", n)
+	root := parseJSON(t, path)
+	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 0 {
+		t.Errorf("the SessionEnd entry of the older install is still there (%d)", n)
 	}
-	if n := countOurHooks(before, "Stop", testHookCommand); n != 1 {
-		t.Fatalf("precondition: expected 1 owned Stop entry (the review stop-hook) after Install, got %d", n)
+	hooks := root["hooks"].(map[string]interface{})
+	if got := hooks["SessionEnd"].([]interface{}); len(got) != 1 || !containsInnerCommand(root, "SessionEnd", "moshi-hook session-end") {
+		t.Errorf("SessionEnd = %v, want the foreign entry alone", got)
 	}
+	if !containsInnerCommand(root, "Stop", "moshi-hook stop") || !containsInnerCommand(root, "Stop", "gentle-ai review-stop") {
+		t.Errorf("a foreign Stop entry was lost: %v", hooks["Stop"])
+	}
+	if !settings.HasSupportedClaudeLifecycleState(root, testHookCommand) {
+		t.Error("the file is not a whole install after the Install")
+	}
+	first, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Install(); err != nil {
+		t.Fatalf("second Install: %v", err)
+	}
+	if second, err := os.ReadFile(path); err != nil || string(second) != string(first) {
+		t.Errorf("a second Install changed the file (err %v)", err)
+	}
+}
+
+// TestUninstall_RemovesTheSessionEndSyncOfAnOlderInstall_LeavesForeign asserts Uninstall removes the
+// SessionEnd entry of the sync trigger that an older version wrote and nothing else of the file: the
+// foreign SessionEnd entry and both Stop entries stay.
+func TestUninstall_RemovesTheSessionEndSyncOfAnOlderInstall_LeavesForeign(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	writeOlderInstallWithForeignSessionEnd(t, path)
+	m := installerFor(t, path)
 
 	if err := m.Uninstall(); err != nil {
 		t.Fatalf("Uninstall: %v", err)
 	}
 
 	root := parseJSON(t, path)
-
 	if n := countOurHooks(root, "SessionEnd", testHookCommand); n != 0 {
-		t.Errorf("owned SessionEnd entry should be removed after Uninstall; got %d", n)
-	}
-	if n := countOurHooks(root, "Stop", testHookCommand); n != 0 {
-		t.Errorf("owned Stop entry should be removed after Uninstall; got %d", n)
+		t.Errorf("the SessionEnd entry of the older install should be removed after Uninstall; got %d", n)
 	}
 	if !containsInnerCommand(root, "SessionEnd", "moshi-hook session-end") {
 		t.Error("foreign SessionEnd entry (moshi-hook) should survive Uninstall")
 	}
-
 	hooks, ok := root["hooks"].(map[string]interface{})
 	if !ok {
 		t.Fatal("hooks map should exist")

@@ -32,8 +32,8 @@ func TestRunRoutesEachSubcommandThroughTheProcessItWasHanded(t *testing.T) {
 		{"skills", "stderr", "error: skills requires a verb: list, status, ", []int{1}},
 		{"manifest", "stderr", "error: manifest requires a verb: routes\n", []int{1}},
 		{"registry", "stderr", "error: registry requires a verb: refresh\n", []int{1}},
-		{"installed-targets", "stderr", "error: installed-targets requires a verb: record, release, list, assess, retire\n", []int{1}},
-		{"sync-trigger", "stderr", "sync-trigger: error:usage event=\"\" cwd=\"\"\n", []int{0}},
+		// The record of the runtimes longterm-mem was installed for went with it (remove-longterm-mem-1).
+		{"installed-targets", "stderr", "error: unknown subcommand \"installed-targets\"\n", []int{1}},
 		{"review-receipt", "stderr", "error: review-receipt requires a verb: capture, hook\n", []int{1}},
 		{"roles", "stderr", "error: roles requires a verb: validate, next, resume, append\n", []int{1}},
 		{"review", "stderr", "error: review requires a verb: bind, record, verify, check, exempt, sweep, anchor, launch, frozen-context, proposals, ci\n", []int{1}},

@@ -40,24 +40,6 @@ func (c Config) DefaultClaudeRoot() string {
 	return underHome(c.Home, ".claude")
 }
 
-// DefaultStateDir is ~/.trysm, the directory every overlay-owned record lives in, or empty
-// without a home.
-func (c Config) DefaultStateDir() string {
-	return underHome(c.Home, brand.DataDirName)
-}
-
-// FormerStateDir is DefaultStateDir under its former name, or empty without a home.
-func (c Config) FormerStateDir() string {
-	return underHome(c.Home, brand.LegacyDataDirName)
-}
-
-// DefaultClaudeMCPConfig is ~/.claude.json, the Claude Code MCP server registry, or empty without
-// a home. It is a different file from the settings.json under ClaudeRoot (hooks): a sibling of
-// ~/.claude, not a file inside it, and --config-root does not move it.
-func (c Config) DefaultClaudeMCPConfig() string {
-	return underHome(c.Home, ".claude.json")
-}
-
 // ClaudeRoot is the directory the Claude adapter keeps its settings in.
 func (c Config) ClaudeRoot() string { return firstNonEmpty(c.ConfigRoot, c.DefaultClaudeRoot()) }
 

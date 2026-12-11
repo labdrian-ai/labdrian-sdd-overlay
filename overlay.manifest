@@ -16,8 +16,6 @@ engine/skills/sync_test.go managed
 engine/cmd/runtime_test.go managed
 engine/installer/agent_deploy_test.go managed
 engine/installer/gadu_wrapper_test.go managed
-engine/installer/longterm_install_test.go managed
-engine/installer/longterm_uninstall_test.go managed
 engine/installer/manifest_routes_test.go managed
 engine/installer/overlay_sandbox_test.go managed
 engine/installer/tar_paths_test.go managed
@@ -48,7 +46,6 @@ adhd-output/SKILL.md custom
 adhd-output/LICENSE custom
 chat-thread-analyzer/SKILL.md custom
 anti-generic-design/SKILL.md custom
-knowledge-ingestion/SKILL.md custom
 memory-plan/SKILL.md custom
 procedural-candidates/SKILL.md custom
 role-chain/SKILL.md custom
@@ -88,7 +85,6 @@ _shared/anti-generic-design.md custom
 _shared/entry-contract.schema.json custom
 _shared/actuals-record.schema.json custom
 _shared/procedural-candidate-detection.md custom
-_shared/ingested-observation-contract.md custom
 skills.registry.yaml custom
 builder.md               custom   agent
 sweeper.md               custom   agent
@@ -96,7 +92,6 @@ reviewer.md              custom   agent
 verifier.md              custom   agent
 Explore.md               custom   agent
 trysm.md                 custom   output-style
-longterm-mem/go.mod custom mcp
 security-audit/SKILL.md custom
 security-audit/AI-AND-LLM.md custom
 security-audit/ATTACK-CLASSES.md custom

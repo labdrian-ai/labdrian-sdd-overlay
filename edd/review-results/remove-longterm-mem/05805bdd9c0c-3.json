@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "4442a88615bc9b05284c4b84574e910dab9886e7",
+    "head": "05805bdd9c0c3ca199e7f12f300b883f2d0e94d4",
+    "diff_sha256": "d1b42ed188ff7eaf9b37d0d11988fea42528aba36b91451a2895d3264a9b666d",
+    "paths": [
+      "docs/reference.md",
+      "engine/cmd/memory_acceptance_test.go",
+      "engine/cmd/plan_instructions_test.go",
+      "engine/cmd/projection_gate_test.go",
+      "engine/cmd/usage.go",
+      "engine/plugingen/plugingen.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/projection/instructions_test.go",
+      "engine/projection/render.go",
+      "engine/skills/approval_gate_test.go",
+      "engine/skills/approval_write.go",
+      "engine/skills/ingested_contract_artifact_test.go",
+      "engine/skills/longterm_skills_retired_test.go",
+      "engine/skills/procedural_candidate_contract_test.go",
+      "engine/skills/registryyaml/read_test.go",
+      "overlay.manifest",
+      "skills.registry.yaml",
+      "skills/_shared/ingested-observation-contract.md",
+      "skills/_shared/procedural-candidate-detection.md",
+      "skills/knowledge-ingestion/.approval.json",
+      "skills/knowledge-ingestion/SKILL.md",
+      "skills/memory-plan/.approval.json",
+      "skills/memory-plan/SKILL.md"
+    ]
+  },
+  "rows": [
+    "default",
+    "hunt"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "4442a88615bc9b05284c4b84574e910dab9886e7",
+      "head": "05805bdd9c0c3ca199e7f12f300b883f2d0e94d4",
+      "diff_sha256": "d1b42ed188ff7eaf9b37d0d11988fea42528aba36b91451a2895d3264a9b666d"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/cmd/memory_acceptance_test.go",
+        "engine/cmd/plan_instructions_test.go",
+        "engine/cmd/projection_gate_test.go",
+        "engine/cmd/usage.go",
+        "engine/plugingen/plugingen.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/projection/instructions_test.go",
+        "engine/projection/render.go",
+        "engine/skills/approval_gate_test.go",
+        "engine/skills/approval_write.go",
+        "engine/skills/ingested_contract_artifact_test.go",
+        "engine/skills/longterm_skills_retired_test.go",
+        "engine/skills/procedural_candidate_contract_test.go",
+        "engine/skills/registryyaml/read_test.go",
+        "overlay.manifest",
+        "skills.registry.yaml",
+        "skills/_shared/ingested-observation-contract.md",
+        "skills/_shared/procedural-candidate-detection.md",
+        "skills/knowledge-ingestion/.approval.json",
+        "skills/knowledge-ingestion/SKILL.md",
+        "skills/memory-plan/.approval.json",
+        "skills/memory-plan/SKILL.md"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "skills/memory-plan/SKILL.md:41-42",
+        "claim": "The new Store bullet says memorycard is the source `engram`, 'a name kept from the store it replaced', which tells the agent that Engram itself is gone. The engine output this skill restates does not say that. The instructions block in the test fixtures still says 'Engram and memorycard reads (mem_search, mem_context) name project ...'. The PreToolUse gate text still gates the Engram-only tools mem_get_observation and mem_timeline. So the skill and the engine disagree on whether an Engram store can still be present. The bullet also says that with no store installed 'the work goes on'. No test checks that sentence against the behavior of gate.go.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "skills/memory-plan/SKILL.md:41-42",
+          "engine/cmd/memory_acceptance_test.go:80",
+          "engine/cmd/projection_gate_test.go:766"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/plugingen/plugingen.go:50",
+        "claim": "leftOut no longer names skills/_shared/ingested-observation-contract.md, and the test case that pinned Carries to false for that path was removed. If Carries decides by the shipped-folder prefix, it now reports a stale deployed copy of that removed contract as provided by the plugin. A deploy that trusts Carries would then leave that orphan in place, or misclassify it, although the plugin does not ship it. I could not read the body of Carries to confirm this.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/plugingen/plugingen.go:50",
+          "engine/plugingen/plugingen_test.go:302-306"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read the whole diff. Every changed path is covered by it.",
+      "In render.go, the instructions line now says 'Memory writes (mem_save)'. The fixtures in memory_acceptance_test.go, plan_instructions_test.go and instructions_test.go were updated to match. The ADR-sample test adds a replacer for '(mem_save, promote)' so it still checks the full block less the retired fragments.",
+      "In memory-plan, T2 now says 'beside mem_session'. That agrees with the instructions block rendered at render.go:344, where the base said mem_session_summary.",
+      "Section 14 of procedural-candidate-detection.md still forbids a removal command, deleting a target, changing the lock, registry or manifest, a commit, and a memorycard write. It now binds whoever gathers the report instead of the detector. The 'never consent' and explicit-decision boundary rules are kept. The exit-status rule is broadened from a detector's exit status to any command's.",
+      "The test for the knowledge-ingestion registry entry was turned into a shape check on anti-generic-design. The lines that assert install targets are not in the diff, so I could not check whether the comment's 'one install target' matches them.",
+      "Not checked, because I have no tools: whether TestReadmeDocumentsTheMemoryGateOfC23M4 reads docs/reference.md or README.md. If it reads README.md, which this commit does not change, the new required phrases 'It never denies a write of any memory store' and 'Writes are not recorded' may be absent there.",
+      "Not checked: whether other skills, agents, CLAUDE.md or hook code still name knowledge-ingestion, ingested-observation-contract.md or promote; whether the new memory-plan sha256 in .approval.json matches its SKILL.md; the contents of engine/projection/gate.go."
+    ]
+  }
+}

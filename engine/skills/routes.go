@@ -15,16 +15,16 @@ import (
 // from here.
 //
 // The rules are the script's, kept as they were so that what it does with a manifest does not
-// change: how a line is read (ReadManifestRows), which route a row takes and which rows are never
-// deployed (ResolveRoutes), and what is refused (UnroutedRowError). Where the script was lenient
+// change: how a line is read (ReadManifestRows), and which route a row takes and which rows are never
+// deployed (ResolveRoutes). Where the script was lenient
 // the code says so and keeps the leniency; a change to it is a decision of the owner, not a side
 // effect of moving the code.
 
 // The routes of a row, the value of its third column. A row with no third column takes RouteSkill.
-// A value outside these is not refused by the routing (except under longterm-mem/, see
-// UnroutedRowError): the row takes the skill route, keeps the value as its name and is copied like a
-// skill row. overlay.manifest holds no such value: TestOverlayManifest_EveryThirdColumnIsAKnownRoute
-// fails on one, so a misspelt route is caught before it is deployed.
+// A value outside these is not refused by the routing: the row takes the skill route, keeps the value
+// as its name and is copied like a skill row. overlay.manifest holds no such value:
+// TestOverlayManifest_EveryThirdColumnIsAKnownRoute fails on one, so a misspelt route is caught
+// before it is deployed.
 const (
 	// RouteSkill copies a row from skills/ to the skills directory of Claude Code.
 	RouteSkill = "skill"
@@ -35,9 +35,6 @@ const (
 	// RouteOutputStyle copies a row from output-styles/ to the output styles directory of Claude Code,
 	// the directory beside its agents directory. Like RouteAgent, the row is named by a bare file.
 	RouteOutputStyle = "output-style"
-	// RouteMCP names a row of the longterm-mem install, which is dispatched on its own: the row
-	// has a source in the overlay and is copied nowhere.
-	RouteMCP = "mcp"
 	// RouteNonDeployable names a row that no directory of the overlay holds: an engine source
 	// file, a file at the root. The overlay tracks it for comparison and never copies it.
 	RouteNonDeployable = "non-deployable"
@@ -124,26 +121,8 @@ type ResolvedRoute struct {
 	RepoSource string
 	// Dest is the absolute path the file is copied to for the target; empty when the row goes
 	// nowhere for it: a row of a skills route scoped to another runtime
-	// (claude-skill for any target but Claude Code), an mcp row, a row never deployed.
+	// (claude-skill for any target but Claude Code), a row never deployed.
 	Dest string
-}
-
-// UnroutedRowError is a row under longterm-mem/ whose third column is missing or outside the
-// four routes: it is refused rather than let to take the skill route, which would copy the
-// sources of the longterm-mem binary into the skills directories (R-012 in overlay-agent-route).
-// The words are the ones the overlay script has always said it in, and the pins of the script
-// hold them.
-type UnroutedRowError struct {
-	Path  string
-	Route string
-}
-
-func (e *UnroutedRowError) Error() string {
-	const domain = "must be one of: skill, agent, mcp"
-	if e.Route == "" {
-		return fmt.Sprintf("route_resolve: longterm-mem row '%s' declares no route (missing third column); %s", e.Path, domain)
-	}
-	return fmt.Sprintf("route_resolve: longterm-mem row '%s' declares an unrecognized route '%s'; %s", e.Path, e.Route, domain)
 }
 
 // UnknownTargetError is a target the engine has no runtime by.
@@ -226,9 +205,6 @@ func ResolveRoutes(rows []ManifestRow, managedOnly bool, overlayRoot string, des
 
 // resolveRoute places one row, given the third column its path is known by.
 func resolveRoute(path, declared, overlayRoot string, dest RouteDestinations) (ResolvedRoute, error) {
-	if strings.HasPrefix(path, "longterm-mem/") && !validLongtermMemRoutes[declared] {
-		return ResolvedRoute{}, &UnroutedRowError{Path: path, Route: declared}
-	}
 	route := declared
 	if route == "" {
 		route = RouteSkill
@@ -254,10 +230,6 @@ func resolveRoute(path, declared, overlayRoot string, dest RouteDestinations) (R
 		placed.RepoRel = "output-styles/" + path
 		placed.RepoSource = overlayRoot + "/output-styles/" + path
 		return withOutputStyleDest(placed, path, dest)
-	case RouteMCP:
-		placed.RepoRel = path
-		placed.RepoSource = overlayRoot + "/" + path
-		return placed, nil
 	}
 	// The skill route, claude-skill, and the route of any other third column: the skills directory of
 	// the target, and no copy for a target that a scoped route such as claude-skill is not for. Only skill and claude-skill name the

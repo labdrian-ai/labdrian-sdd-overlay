@@ -107,8 +107,8 @@ require_engine_binary() {
 }
 
 # ensure_engine_binary builds $ENGINE_BINARY on demand if it is missing,
-# mirroring the existing cmd_uninstall_hooks fallback (hooks.sh) — cmd_longterm_mem
-# needs the same binary to invoke 'engine runtime --component longterm-mem'.
+# mirroring the existing cmd_uninstall_hooks fallback (hooks.sh): the verbs that
+# hand work to the engine need the same binary.
 #
 # It also rebuilds when the binary is merely OUT OF DATE. Building only on
 # absence is what let a fast-forwarded repository keep running an eleven-day-old

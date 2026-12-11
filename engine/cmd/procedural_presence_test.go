@@ -101,11 +101,9 @@ func proceduralObservation(t *testing.T, d deps) workflow.Observation {
 // dir, over the reader of the program.
 func sessionAnswer(dir string) projection.SourceAvailability {
 	probe := sessionAvailability{
-		runner:          &fakeRunner{},
-		timeout:         200 * time.Millisecond,
-		longtermBinary:  "longterm-mem",
-		entryRegistered: func() bool { return true },
-		procedural:      newProceduralLockReader(),
+		runner:     &fakeRunner{},
+		timeout:    200 * time.Millisecond,
+		procedural: newProceduralLockReader(),
 	}
 	return probe.Probe(dir, []memoryscope.Source{memoryscope.SourceProceduralSkills})[0]
 }
