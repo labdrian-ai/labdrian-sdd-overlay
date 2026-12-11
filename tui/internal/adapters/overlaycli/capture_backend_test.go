@@ -2,7 +2,7 @@
 
 package overlaycli
 
-// Integration harness for `bin/labdrian-overlay capture`'s upstream-branch
+// Integration harness for `bin/trysm capture`'s upstream-branch
 // reconcile step. This is a Go-to-bash test, following the exact pattern
 // established by selfupdate_backend_test.go (real backend script against
 // hermetic scratch git repos) — it reuses that file's shared helpers

@@ -115,7 +115,7 @@ func newRepo(t *testing.T) string {
 	return repo
 }
 
-// storeResults stores in repo, as `labdrian review record` does, one result of the change for each launch given: a
+// storeResults stores in repo, as `trysm review record` does, one result of the change for each launch given: a
 // launch is the rows it was sent. It returns repo.
 func storeResults(t *testing.T, repo, change string, launches ...[]string) string {
 	t.Helper()

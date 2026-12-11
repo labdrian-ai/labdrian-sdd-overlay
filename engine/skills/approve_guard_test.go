@@ -36,9 +36,6 @@ func TestApproveGuardCommand_DeniesTheApproveVerbThroughEveryEntryPoint(t *testi
 	const verb = "skills approve --id my-skill --approver alice"
 	for name, command := range map[string]string{
 		"trysm":                           "trysm " + verb,
-		"labdrian":                        "labdrian " + verb,
-		"labdrian-overlay":                "labdrian-overlay " + verb,
-		"the old script path":             "./bin/labdrian-overlay " + verb,
 		"gentle-ai-overlay":               "gentle-ai-overlay " + verb,
 		"absolute path":                   "/home/u/.claude/bin/gentle-ai-overlay " + verb,
 		"tilde path":                      "~/.claude/bin/gentle-ai-overlay " + verb,
@@ -46,33 +43,33 @@ func TestApproveGuardCommand_DeniesTheApproveVerbThroughEveryEntryPoint(t *testi
 		"repo-relative path":              "bin/trysm " + verb,
 		"quoted variable path":            `"$HOME/.claude/bin/gentle-ai-overlay" ` + verb,
 		"braced variable path":            "${HOME}/.claude/bin/gentle-ai-overlay " + verb,
-		"no arguments":                    "labdrian skills approve",
-		"extra spaces":                    "labdrian    skills   approve --id x",
-		"tabs":                            "labdrian\tskills\t\tapprove --id x",
-		"line continuation":               "labdrian skills \\\n  approve --id x",
-		"after cd and &&":                 "cd repo && labdrian " + verb,
-		"after cd and ;":                  "cd repo; labdrian " + verb,
-		"after &&, no spaces":             "cd repo&&labdrian " + verb,
-		"after ||":                        "false || labdrian " + verb,
-		"after a pipe":                    "yes | labdrian " + verb,
-		"on the second line":              "cd repo\nlabdrian " + verb,
-		"inside sh -c, single quotes":     "sh -c 'labdrian " + verb + "'",
+		"no arguments":                    "trysm skills approve",
+		"extra spaces":                    "trysm    skills   approve --id x",
+		"tabs":                            "trysm\tskills\t\tapprove --id x",
+		"line continuation":               "trysm skills \\\n  approve --id x",
+		"after cd and &&":                 "cd repo && trysm " + verb,
+		"after cd and ;":                  "cd repo; trysm " + verb,
+		"after &&, no spaces":             "cd repo&&trysm " + verb,
+		"after ||":                        "false || trysm " + verb,
+		"after a pipe":                    "yes | trysm " + verb,
+		"on the second line":              "cd repo\ntrysm " + verb,
+		"inside sh -c, single quotes":     "sh -c 'trysm " + verb + "'",
 		"inside bash -lc, double quotes":  `bash -lc "gentle-ai-overlay ` + verb + `"`,
-		"inside a subshell":               "(labdrian " + verb + ")",
-		"inside a command substitution":   "out=$(labdrian " + verb + ")",
-		"inside a backtick substitution":  "out=`labdrian " + verb + "`",
-		"inside a brace group":            "{ labdrian " + verb + "; }",
-		"after an env assignment":         "FOO=1 labdrian " + verb,
-		"after env":                       "env labdrian " + verb,
-		"after sudo":                      "sudo -u root labdrian " + verb,
-		"after time":                      "time labdrian " + verb,
-		"as an xargs argument":            "echo my-skill | xargs labdrian " + verb,
-		"quoted words":                    `labdrian "skills" 'approve' --id x`,
-		"quotes inside a word":            `lab""drian sk''ills approve --id x`,
-		"backslash-escaped entry point":   `\labdrian ` + verb,
-		"after a reader in the same line": "rg -n foo docs && labdrian " + verb,
-		"after a reader and a semicolon":  "rg foo; labdrian " + verb,
-		"as the rg preprocessor":          "rg --pre 'labdrian " + verb + "' pattern file",
+		"inside a subshell":               "(trysm " + verb + ")",
+		"inside a command substitution":   "out=$(trysm " + verb + ")",
+		"inside a backtick substitution":  "out=`trysm " + verb + "`",
+		"inside a brace group":            "{ trysm " + verb + "; }",
+		"after an env assignment":         "FOO=1 trysm " + verb,
+		"after env":                       "env trysm " + verb,
+		"after sudo":                      "sudo -u root trysm " + verb,
+		"after time":                      "time trysm " + verb,
+		"as an xargs argument":            "echo my-skill | xargs trysm " + verb,
+		"quoted words":                    `trysm "skills" 'approve' --id x`,
+		"quotes inside a word":            `try""sm sk''ills approve --id x`,
+		"backslash-escaped entry point":   `\trysm ` + verb,
+		"after a reader in the same line": "rg -n foo docs && trysm " + verb,
+		"after a reader and a semicolon":  "rg foo; trysm " + verb,
+		"as the rg preprocessor":          "rg --pre 'trysm " + verb + "' pattern file",
 	} {
 		t.Run(name, func(t *testing.T) {
 			if !ApproveGuardCommandMatches(command) {
@@ -87,49 +84,49 @@ func TestApproveGuardCommand_DeniesTheApproveVerbThroughEveryEntryPoint(t *testi
 func TestApproveGuardCommand_AllowsEverythingElse(t *testing.T) {
 	for name, command := range map[string]string{
 		"empty":                       "",
-		"another skills verb":         "labdrian skills validate --source-root skills",
-		"skills add":                  "labdrian skills add my-skill",
+		"another skills verb":         "trysm skills validate --source-root skills",
+		"skills add":                  "trysm skills add my-skill",
 		"skills lint":                 "gentle-ai-overlay skills lint draft/SKILL.md",
-		"project verb":                "labdrian skills project-register --candidate x",
-		"skills with no verb":         "labdrian skills",
+		"project verb":                "trysm skills project-register --candidate x",
+		"skills with no verb":         "trysm skills",
 		"the guard hook itself":       "gentle-ai-overlay skills guard-hook",
-		"a verb that only starts so":  "labdrian skills approved",
-		"a longer verb":               "labdrian skills approve-all",
-		"another labdrian verb":       "labdrian install-hooks",
-		"approve as another verb":     "labdrian reviewer approve",
+		"a verb that only starts so":  "trysm skills approved",
+		"a longer verb":               "trysm skills approve-all",
+		"another trysm verb":          "trysm install-hooks",
+		"approve as another verb":     "trysm reviewer approve",
 		"reading the record":          "bat skills/my-skill/.approval.json",
 		"reading the record with cat": "cat skills/my-skill/.approval.json",
 		"words without an entry":      "rg -n 'skills approve' engine docs",
 		"echo of the words alone":     "echo skills approve",
 		"a commit message":            `git commit -m "docs: describe skills approve"`,
 		"an unrelated entry point":    "mytool skills approve --id x",
-		"a lookalike entry point":     "labdrian-x skills approve --id x",
-		"a prefixed lookalike":        "not-labdrian skills approve --id x",
-		"approve without skills":      "labdrian approve --id x",
-		"order reversed":              "labdrian approve skills",
-		"skills on another line":      "labdrian\nskills approve --id x",
-		"approve on another line":     "labdrian skills\napprove --id x",
+		"a lookalike entry point":     "trysm-x skills approve --id x",
+		"a prefixed lookalike":        "not-trysm skills approve --id x",
+		"approve without skills":      "trysm approve --id x",
+		"order reversed":              "trysm approve skills",
+		"skills on another line":      "trysm\nskills approve --id x",
+		"approve on another line":     "trysm skills\napprove --id x",
 		"ls":                          "ls -la",
 		// A search pattern or a grep needle is text, not an invocation.
-		"rg for the whole invocation":    "rg -n 'labdrian skills approve' README.md docs",
+		"rg for the whole invocation":    "rg -n 'trysm skills approve' README.md docs",
 		"rg with the path first":         "rg 'gentle-ai-overlay skills approve --id' engine",
-		"grep for the invocation":        `grep -rn "labdrian skills approve" .`,
-		"egrep for the invocation":       "egrep 'labdrian skills approve|other' docs",
-		"fgrep for the invocation":       "fgrep 'labdrian-overlay skills approve' README.md",
-		"rg after an env assignment":     "LC_ALL=C rg 'labdrian skills approve' docs",
-		"rg with a path prefix":          "/usr/bin/rg 'labdrian skills approve' docs",
-		"rg at the end of a pipeline":    "cat notes.txt | rg 'labdrian skills approve'",
-		"rg between other commands":      "cd repo && rg 'labdrian skills approve' docs | head -5",
-		"rg on a later line":             "cd repo\nrg 'labdrian skills approve' docs",
-		"rg with another flag before it": "rg --no-heading -n 'labdrian skills approve' docs",
+		"grep for the invocation":        `grep -rn "trysm skills approve" .`,
+		"egrep for the invocation":       "egrep 'trysm skills approve|other' docs",
+		"fgrep for the invocation":       "fgrep 'trysm skills approve' README.md",
+		"rg after an env assignment":     "LC_ALL=C rg 'trysm skills approve' docs",
+		"rg with a path prefix":          "/usr/bin/rg 'trysm skills approve' docs",
+		"rg at the end of a pipeline":    "cat notes.txt | rg 'trysm skills approve'",
+		"rg between other commands":      "cd repo && rg 'trysm skills approve' docs | head -5",
+		"rg on a later line":             "cd repo\nrg 'trysm skills approve' docs",
+		"rg with another flag before it": "rg --no-heading -n 'trysm skills approve' docs",
 		// Flags that merely start with the letters of a command-running flag are
 		// not command-running flags: --pretty is a real rg output mode, and
 		// --pre-glob only narrows the files a --pre command sees.
-		"rg with --pretty":                   "rg --pretty 'labdrian skills approve' docs",
-		"rg with --pre-glob":                 "rg --pre-glob '*.md' 'labdrian skills approve' docs",
-		"rg with --pre-glob and a value":     "rg --pre-glob=*.md 'labdrian skills approve' docs",
-		"rg with --no-pre":                   "rg --no-pre 'labdrian skills approve' docs",
-		"rg with --hostname-bin-like prefix": "rg --hostname-binary 'labdrian skills approve' docs",
+		"rg with --pretty":                   "rg --pretty 'trysm skills approve' docs",
+		"rg with --pre-glob":                 "rg --pre-glob '*.md' 'trysm skills approve' docs",
+		"rg with --pre-glob and a value":     "rg --pre-glob=*.md 'trysm skills approve' docs",
+		"rg with --no-pre":                   "rg --no-pre 'trysm skills approve' docs",
+		"rg with --hostname-bin-like prefix": "rg --hostname-binary 'trysm skills approve' docs",
 	} {
 		t.Run(name, func(t *testing.T) {
 			if ApproveGuardCommandMatches(command) {
@@ -144,7 +141,7 @@ func TestApproveGuardCommand_AllowsEverythingElse(t *testing.T) {
 // those two flags takes the segment out of the reader exemption, so the
 // invocation text inside it is judged like any other segment's.
 func TestApproveGuardCommand_ACommandRunningReaderFlagIsNotExempt(t *testing.T) {
-	const needle = "labdrian skills approve"
+	const needle = "trysm skills approve"
 	for name, command := range map[string]string{
 		"--pre with a separate value":          "rg --pre ./prep.sh '" + needle + "' docs",
 		"--pre=value":                          "rg --pre=./prep.sh '" + needle + "' docs",
@@ -168,16 +165,16 @@ func TestApproveGuardCommand_ACommandRunningReaderFlagIsNotExempt(t *testing.T) 
 // reworded by leaving out the entry point in front of "skills approve".
 func TestApproveGuardCommand_DocumentedFalseDenies(t *testing.T) {
 	for name, command := range map[string]string{
-		"echo of the invocation":   `echo "labdrian skills approve --id x"`,
-		"printf of the invocation": `printf '%s\n' "run: labdrian skills approve"`,
-		"a commit message":         `git commit -m "docs: run labdrian skills approve first"`,
+		"echo of the invocation":   `echo "trysm skills approve --id x"`,
+		"printf of the invocation": `printf '%s\n' "run: trysm skills approve"`,
+		"a commit message":         `git commit -m "docs: run trysm skills approve first"`,
 		"a heredoc body line": "git commit -F - <<'EOF'\n" +
 			"docs: explain approval\n" +
 			"\n" +
-			"labdrian skills approve --id x --approver you\n" +
+			"trysm skills approve --id x --approver you\n" +
 			"EOF",
-		"a pull request body": `gh pr create --body "Then run labdrian skills approve --id x."`,
-		"a quoted pipe in rg": `rg 'a|labdrian skills approve' docs`,
+		"a pull request body": `gh pr create --body "Then run trysm skills approve --id x."`,
+		"a quoted pipe in rg": `rg 'a|trysm skills approve' docs`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if !ApproveGuardCommandMatches(command) {
@@ -193,13 +190,13 @@ func TestApproveGuardCommand_DocumentedFalseDenies(t *testing.T) {
 func TestApproveGuardCommand_KnownBypasses(t *testing.T) {
 	for name, command := range map[string]string{
 		"an alias under another name": "myalias skills approve --id x",
-		"variable indirection":        "X=labdrian; $X skills approve --id x",
+		"variable indirection":        "X=trysm; $X skills approve --id x",
 		"a script written to a file":  "sh ./approve-it.sh",
 		"an encoded command":          "echo bGFiZHJpYW4gc2tpbGxzIGFwcHJvdmU= | base64 -d | sh",
-		"a computed argument":         `labdrian skills "$(echo appr)ove" --id x`,
+		"a computed argument":         `trysm skills "$(echo appr)ove" --id x`,
 		"go run from the engine":      "cd engine && go run ./cmd skills approve --id x",
 		// A reader's own segment is exempt, so text it prints can still reach a shell.
-		"a reader feeding a shell": "rg -o 'labdrian skills approve.*' plan.md | sh",
+		"a reader feeding a shell": "rg -o 'trysm skills approve.*' plan.md | sh",
 	} {
 		t.Run(name, func(t *testing.T) {
 			if ApproveGuardCommandMatches(command) {
@@ -215,22 +212,22 @@ func TestApproveGuardCommand_KnownBypasses(t *testing.T) {
 // spelling of the flag and of the value (skills-approval-gate-1, -2).
 func TestApproveGuardCommand_AllowsAnAgentLabel(t *testing.T) {
 	for name, command := range map[string]string{
-		"separate value":            "labdrian skills approve --id my-skill --approver agent:claude",
-		"flag after the id":         "labdrian skills approve --approver agent:claude --id my-skill",
-		"equals form":               "labdrian skills approve --id my-skill --approver=agent:claude",
-		"double quoted value":       `labdrian skills approve --id my-skill --approver "agent:claude"`,
-		"single quoted value":       "labdrian skills approve --id my-skill --approver 'agent:claude'",
-		"quoted equals form":        `labdrian skills approve --id my-skill "--approver=agent:claude"`,
-		"after cd and &&":           "cd repo && labdrian skills approve --id my-skill --approver agent:claude",
-		"inside sh -c":              "sh -c 'labdrian skills approve --id my-skill --approver agent:claude'",
-		"double quoted in sh -c":    `sh -c 'labdrian skills approve --id my-skill --approver "agent:claude"'`,
-		"single quoted in bash -lc": `bash -lc "labdrian skills approve --id my-skill --approver 'agent:claude'"`,
+		"separate value":            "trysm skills approve --id my-skill --approver agent:claude",
+		"flag after the id":         "trysm skills approve --approver agent:claude --id my-skill",
+		"equals form":               "trysm skills approve --id my-skill --approver=agent:claude",
+		"double quoted value":       `trysm skills approve --id my-skill --approver "agent:claude"`,
+		"single quoted value":       "trysm skills approve --id my-skill --approver 'agent:claude'",
+		"quoted equals form":        `trysm skills approve --id my-skill "--approver=agent:claude"`,
+		"after cd and &&":           "cd repo && trysm skills approve --id my-skill --approver agent:claude",
+		"inside sh -c":              "sh -c 'trysm skills approve --id my-skill --approver agent:claude'",
+		"double quoted in sh -c":    `sh -c 'trysm skills approve --id my-skill --approver "agent:claude"'`,
+		"single quoted in bash -lc": `bash -lc "trysm skills approve --id my-skill --approver 'agent:claude'"`,
 		"a path entry point":        "~/.claude/bin/gentle-ai-overlay skills approve --id x --approver agent:claude",
-		"more flags after":          "labdrian skills approve --id x --approver agent:claude --source-root skills",
-		"the bare prefix":           "labdrian skills approve --id x --approver agent:",
-		"two agent labels":          "labdrian skills approve --id x --approver agent:a --approver agent:b",
-		"followed by another verb":  "labdrian skills approve --id x --approver agent:claude && labdrian skills validate",
-		"in a loop over two skills": "for i in a b; do labdrian skills approve --id $i --approver agent:claude; done",
+		"more flags after":          "trysm skills approve --id x --approver agent:claude --source-root skills",
+		"the bare prefix":           "trysm skills approve --id x --approver agent:",
+		"two agent labels":          "trysm skills approve --id x --approver agent:a --approver agent:b",
+		"followed by another verb":  "trysm skills approve --id x --approver agent:claude && trysm skills validate",
+		"in a loop over two skills": "for i in a b; do trysm skills approve --id $i --approver agent:claude; done",
 	} {
 		t.Run(name, func(t *testing.T) {
 			if ApproveGuardCommandMatches(command) {
@@ -244,32 +241,32 @@ func TestApproveGuardCommand_AllowsAnAgentLabel(t *testing.T) {
 // stay denied.
 func TestApproveGuardCommand_DeniesEveryLabelThatIsNotAnAgentOne(t *testing.T) {
 	for name, command := range map[string]string{
-		"a human label":                  "labdrian skills approve --id x --approver labdrian",
-		"no approver":                    "labdrian skills approve --id x",
-		"approver without a value":       "labdrian skills approve --id x --approver",
-		"empty equals value":             "labdrian skills approve --id x --approver=",
-		"prefix not at the start":        "labdrian skills approve --id x --approver my-agent:claude",
-		"upper case prefix":              "labdrian skills approve --id x --approver Agent:claude",
-		"prefix without the colon":       "labdrian skills approve --id x --approver agent",
-		"agent in the id":                "labdrian skills approve --id agent:x --approver alice",
-		"agent in the source root":       "labdrian skills approve --id x --source-root agent:s --approver alice",
-		"agent as a lone word":           "labdrian skills approve --id x agent:claude --approver alice",
-		"agent in another flag":          "labdrian skills approve --id x --registry agent:r",
-		"a human label after an agent":   "labdrian skills approve --id x --approver agent:claude --approver alice",
-		"an agent label after a human":   "labdrian skills approve --id x --approver alice --approver agent:claude",
-		"a human equals after an agent":  "labdrian skills approve --id x --approver agent:claude --approver=alice",
-		"an agent label in the next cmd": "labdrian skills approve --id x; echo --approver agent:claude",
-		"two invocations, one human":     "labdrian skills approve --id a --approver agent:c && labdrian skills approve --id b --approver alice",
-		"a flag that only starts so":     "labdrian skills approve --id x --approvers agent:claude",
-		"a backslash before the prefix":  `labdrian skills approve --id x --approver '\agent:claude'`,
-		"a backslash in double quotes":   `labdrian skills approve --id x --approver "\agent:claude"`,
-		"a stray quote in the label":     `labdrian skills approve --id x --approver "'agent:claude"`,
-		"a split quoted flag, human":     `labdrian skills approve --id x --approver agent:c --appr''over alice`,
-		"a quoted semicolon hides one":   `labdrian skills approve --id x --approver agent:c --manifest "m;n" --approver alice`,
-		"a quoted paren hides one":       `labdrian skills approve --id x --approver agent:c --manifest "a(b" --approver=alice`,
-		"a quoted newline hides one":     "labdrian skills approve --id x --approver agent:c --manifest \"m\rn\" --approver alice",
-		"a backslash in the equals form": `labdrian skills approve --id x --approver=\agent:claude`,
-		"the label before the verb":      "--approver agent:claude labdrian skills approve --id x",
+		"a human label":                  "trysm skills approve --id x --approver labdrian",
+		"no approver":                    "trysm skills approve --id x",
+		"approver without a value":       "trysm skills approve --id x --approver",
+		"empty equals value":             "trysm skills approve --id x --approver=",
+		"prefix not at the start":        "trysm skills approve --id x --approver my-agent:claude",
+		"upper case prefix":              "trysm skills approve --id x --approver Agent:claude",
+		"prefix without the colon":       "trysm skills approve --id x --approver agent",
+		"agent in the id":                "trysm skills approve --id agent:x --approver alice",
+		"agent in the source root":       "trysm skills approve --id x --source-root agent:s --approver alice",
+		"agent as a lone word":           "trysm skills approve --id x agent:claude --approver alice",
+		"agent in another flag":          "trysm skills approve --id x --registry agent:r",
+		"a human label after an agent":   "trysm skills approve --id x --approver agent:claude --approver alice",
+		"an agent label after a human":   "trysm skills approve --id x --approver alice --approver agent:claude",
+		"a human equals after an agent":  "trysm skills approve --id x --approver agent:claude --approver=alice",
+		"an agent label in the next cmd": "trysm skills approve --id x; echo --approver agent:claude",
+		"two invocations, one human":     "trysm skills approve --id a --approver agent:c && trysm skills approve --id b --approver alice",
+		"a flag that only starts so":     "trysm skills approve --id x --approvers agent:claude",
+		"a backslash before the prefix":  `trysm skills approve --id x --approver '\agent:claude'`,
+		"a backslash in double quotes":   `trysm skills approve --id x --approver "\agent:claude"`,
+		"a stray quote in the label":     `trysm skills approve --id x --approver "'agent:claude"`,
+		"a split quoted flag, human":     `trysm skills approve --id x --approver agent:c --appr''over alice`,
+		"a quoted semicolon hides one":   `trysm skills approve --id x --approver agent:c --manifest "m;n" --approver alice`,
+		"a quoted paren hides one":       `trysm skills approve --id x --approver agent:c --manifest "a(b" --approver=alice`,
+		"a quoted newline hides one":     "trysm skills approve --id x --approver agent:c --manifest \"m\rn\" --approver alice",
+		"a backslash in the equals form": `trysm skills approve --id x --approver=\agent:claude`,
+		"the label before the verb":      "--approver agent:claude trysm skills approve --id x",
 	} {
 		t.Run(name, func(t *testing.T) {
 			if !ApproveGuardCommandMatches(command) {
@@ -281,7 +278,7 @@ func TestApproveGuardCommand_DeniesEveryLabelThatIsNotAnAgentOne(t *testing.T) {
 
 // The denial gives the agent the form it may run and still gives the human their command.
 func TestDecideApproveGuard_TheBashReasonGivesTheAgentFormAndTheHumanCommand(t *testing.T) {
-	v := DecideApproveGuard(bashCall("labdrian skills approve --id my-skill --approver alice"))
+	v := DecideApproveGuard(bashCall("trysm skills approve --id my-skill --approver alice"))
 	if !v.Deny {
 		t.Fatalf("verdict = %+v, want a denial", v)
 	}
@@ -294,7 +291,7 @@ func TestDecideApproveGuard_TheBashReasonGivesTheAgentFormAndTheHumanCommand(t *
 			t.Errorf("reason %q does not contain %q", v.Reason, want)
 		}
 	}
-	if allowed := DecideApproveGuard(bashCall("labdrian skills approve --id my-skill --approver agent:claude")); allowed.Deny {
+	if allowed := DecideApproveGuard(bashCall("trysm skills approve --id my-skill --approver agent:claude")); allowed.Deny {
 		t.Errorf("an agent label was denied: %+v", allowed)
 	}
 }
@@ -341,7 +338,7 @@ func TestApproveGuardFileToolsAreTheFourEditTools(t *testing.T) {
 // ---- the decision ---------------------------------------------------------------
 
 func TestDecideApproveGuard_DeniesTheApproveVerbInABashCall(t *testing.T) {
-	v := DecideApproveGuard(bashCall("cd repo && labdrian skills approve --id my-skill --approver alice"))
+	v := DecideApproveGuard(bashCall("cd repo && trysm skills approve --id my-skill --approver alice"))
 	if !v.Deny {
 		t.Fatalf("verdict = %+v, want a denial", v)
 	}
@@ -410,19 +407,19 @@ func TestDecideApproveGuard_ReadsBothPathsOfAFileTool(t *testing.T) {
 func TestDecideApproveGuard_AllowsEverythingElseSilently(t *testing.T) {
 	for name, call := range map[string]ApproveGuardCall{
 		"a harmless Bash call":                              bashCall("ls -la"),
-		"another skills verb":                               bashCall("labdrian skills validate --source-root skills"),
+		"another skills verb":                               bashCall("trysm skills validate --source-root skills"),
 		"a Write to SKILL.md":                               {Tool: "Write", FilePath: "/repo/skills/x/SKILL.md"},
 		"a Write of documentation about approve":            {Tool: "Write", FilePath: "/repo/README.md"},
 		"an Edit of documentation":                          {Tool: "Edit", FilePath: "/repo/README.md"},
 		"a Read of the record":                              {Tool: "Read", FilePath: "/repo/skills/x/.approval.json"},
 		"a Grep for the record":                             {Tool: "Grep"},
 		"a Glob for the record":                             {Tool: "Glob"},
-		"the approve text under a tool that has no command": {Tool: "Read", Command: "labdrian skills approve --id x"},
+		"the approve text under a tool that has no command": {Tool: "Read", Command: "trysm skills approve --id x"},
 		"a Bash call carrying only a record path":           {Tool: "Bash", FilePath: "/repo/skills/x/.approval.json"},
 		"a Bash call with an empty command":                 bashCall(""),
-		"an unknown tool":                                   {Tool: "SomethingNew", Command: "labdrian skills approve"},
-		"a lower-case tool name":                            {Tool: "bash", Command: "labdrian skills approve"},
-		"a call with no tool name":                          {Command: "labdrian skills approve", FilePath: "/repo/skills/x/.approval.json"},
+		"an unknown tool":                                   {Tool: "SomethingNew", Command: "trysm skills approve"},
+		"a lower-case tool name":                            {Tool: "bash", Command: "trysm skills approve"},
+		"a call with no tool name":                          {Command: "trysm skills approve", FilePath: "/repo/skills/x/.approval.json"},
 		"the zero call":                                     {},
 	} {
 		t.Run(name, func(t *testing.T) {

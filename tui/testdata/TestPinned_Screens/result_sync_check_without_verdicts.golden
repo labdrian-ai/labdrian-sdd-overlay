@@ -4,7 +4,7 @@ Resultado · Verificar sincronización
 No se pudieron analizar veredictos                                                                  
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay sync-check --target all                                                   │
+│ $ bin/trysm sync-check --target all                                                              │
 │ SYNC_CHECK:claude: target dir not found -- skipping                                              │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     

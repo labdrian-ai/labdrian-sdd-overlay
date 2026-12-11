@@ -8,99 +8,99 @@ $ skills guard-hook
 --- stderr ---
 
 $ skills guard-hook
-# Bash: rg 'labdrian skills approve' docs
+# Bash: rg 'trysm skills approve' docs
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"rg 'labdrian skills approve' docs","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"rg 'trysm skills approve' docs","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: grep -rn 'labdrian skills approve' .
+# Bash: grep -rn 'trysm skills approve' .
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"grep -rn 'labdrian skills approve' .","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"grep -rn 'trysm skills approve' .","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: rg --pretty 'labdrian skills approve'
+# Bash: rg --pretty 'trysm skills approve'
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"rg --pretty 'labdrian skills approve'","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"rg --pretty 'trysm skills approve'","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: labdrian skills approved
+# Bash: trysm skills approved
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approved","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"trysm skills approved","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: labdrian skills approve-all
+# Bash: trysm skills approve-all
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approve-all","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"trysm skills approve-all","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: labdrian skills approve --id my-skill --approver agent:claude
+# Bash: trysm skills approve --id my-skill --approver agent:claude
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approve --id my-skill --approver agent:claude","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"trysm skills approve --id my-skill --approver agent:claude","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: labdrian skills approve --id my-skill --approver=agent:claude
+# Bash: trysm skills approve --id my-skill --approver=agent:claude
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approve --id my-skill --approver=agent:claude","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"trysm skills approve --id my-skill --approver=agent:claude","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: labdrian skills list
+# Bash: trysm skills list
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills list","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"trysm skills list","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Bash: echo labdrian skills
+# Bash: echo trysm skills
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"echo labdrian skills","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"echo trysm skills","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Write {"file_path":"/repo/skills/my-skill/SKILL.md","content":"labdrian skills approve --id x"}
+# Write {"file_path":"/repo/skills/my-skill/SKILL.md","content":"trysm skills approve --id x"}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"/repo/skills/my-skill/SKILL.md","content":"labdrian skills approve --id x"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"/repo/skills/my-skill/SKILL.md","content":"trysm skills approve --id x"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# Write {"file_path":"/repo/README.md","content":"Run labdrian skills approve."}
+# Write {"file_path":"/repo/README.md","content":"Run trysm skills approve."}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"/repo/README.md","content":"Run labdrian skills approve."},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"/repo/README.md","content":"Run trysm skills approve."},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -134,27 +134,27 @@ $ skills guard-hook
 --- stderr ---
 
 $ skills guard-hook
-# Read {"command":"labdrian skills approve"}
+# Read {"command":"trysm skills approve"}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"command":"labdrian skills approve"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"command":"trysm skills approve"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# SomethingNew {"command":"labdrian skills approve"}
+# SomethingNew {"command":"trysm skills approve"}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"SomethingNew","tool_input":{"command":"labdrian skills approve"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"SomethingNew","tool_input":{"command":"trysm skills approve"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
 --- stderr ---
 
 $ skills guard-hook
-# bash {"command":"labdrian skills approve"}
+# bash {"command":"trysm skills approve"}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"bash","tool_input":{"command":"labdrian skills approve"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"bash","tool_input":{"command":"trysm skills approve"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---

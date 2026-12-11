@@ -72,7 +72,7 @@ func TestEnter_UnsetsTheVariablesThatNameAPathOfTheMachine(t *testing.T) {
 	enter(t)
 
 	want := []string{
-		"STATE_DIR", "OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR",
+		"STATE_DIR", "OVERLAY_DIR", "TRYSM_OVERLAY_DIR",
 		"GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE",
 	}
 	for _, name := range want {

@@ -3,7 +3,7 @@
 package overlaycli
 
 // Contract tests between the TUI's CLI adapter and the REAL
-// bin/labdrian-overlay: they pin what the TUI assumes about the backend's
+// bin/trysm: they pin what the TUI assumes about the backend's
 // answers, so a backend change that breaks an assumption fails here instead
 // of in front of an operator. Like the other *_backend_test.go files they
 // spawn the actual script, but only ever against scratch directories.

@@ -4,7 +4,7 @@ Resultado · Aplicar cambios
 ✗ Comando falló                                                                                     
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay apply --target all                                                        │
+│ $ bin/trysm apply --target all                                                                   │
 │ [omitido: el catálogo de destinos del backend cambió desde que se mostró: --target all           │
 │ alcanzaría destinos que no viste]                                                                │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

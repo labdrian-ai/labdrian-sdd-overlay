@@ -76,7 +76,7 @@ func TestSyncCheckDashboard_ATargetNamedInTwoInvocationsIsOneVerdict(t *testing.
 	const first = `=== sync-check: claude (/stub/.claude) ===
   OVERLAY_NOT_DEPLOYED: agents/GADU.md (live missing)
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
-ACTION:claude: run labdrian apply --target claude
+ACTION:claude: run trysm apply --target claude
 
 === sync-check: beta (/stub/.config/beta) ===
 VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
@@ -85,7 +85,7 @@ ACTION:beta: in sync with gentle-ai (healthy)
 	const second = `=== sync-check: claude (/stub/.claude) ===
   UPSTREAM_CHANGED: agents/EXTRA.md
 VERDICT:claude:UPSTREAM_CHANGED=2 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.1.0 DIGEST_MATCH=yes
-ACTION:claude: run labdrian capture --target claude
+ACTION:claude: run trysm capture --target claude
 
 === sync-check: gamma (/stub/.gamma) ===
 VERDICT:gamma:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
@@ -101,7 +101,7 @@ ACTION:gamma: in sync with gentle-ai (healthy)
 		"✗ claude     Requiere capture + apply",
 		"  cambios upstream: 2  overlay sin desplegar: 0",
 		"  versión: v1.1.0",
-		"  → run labdrian capture --target claude",
+		"  → run trysm capture --target claude",
 		"  Agents:",
 		"    ! agents/GADU.md",
 		"    ✗ agents/EXTRA.md",
@@ -122,7 +122,7 @@ ACTION:gamma: in sync with gentle-ai (healthy)
 func TestSyncCheckDashboard_AnAgentFileBelongsToTheSectionLastOpenedEvenInAnEarlierInvocation(t *testing.T) {
 	const first = `=== sync-check: claude (/stub/.claude) ===
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
-ACTION:claude: run labdrian apply --target claude
+ACTION:claude: run trysm apply --target claude
 `
 	// The second invocation begins with a file line before any section of its
 	// own: the section open is still claude's.
@@ -138,7 +138,7 @@ ACTION:gamma: in sync with gentle-ai (healthy)
 		"! claude     Pendiente de aplicación",
 		"  cambios upstream: 0  overlay sin desplegar: 1",
 		"  versión: v1.0.0",
-		"  → run labdrian apply --target claude",
+		"  → run trysm apply --target claude",
 		"  Agents:",
 		"    ! agents/CARRIED.md",
 		"✓ gamma      Sincronizado",

@@ -2,7 +2,7 @@
 
 package overlaycli
 
-// Integration harness for `bin/labdrian-overlay`'s release-identity, digest,
+// Integration harness for `bin/trysm`'s release-identity, digest,
 // and state helpers (overlay-release-identity R-001..R-003, overlay-release-state
 // R-001..R-002). This is a Go-to-bash test, following the exact pattern
 // established by selfupdate_backend_test.go: it spawns the REAL backend
@@ -47,7 +47,7 @@ func pushUpstreamTag(t *testing.T, origin, tag, message string) {
 	runGit(t, pub, "push", "origin", tag)
 }
 
-// runBackendFunc sources the real bin/labdrian-overlay script and calls a
+// runBackendFunc sources the real bin/trysm script and calls a
 // single named function directly, rather than exercising it only indirectly
 // through a full subcommand. HOME and OVERLAY_DIR are pointed at the given
 // scratch directories, exactly like runBackendSubcommand.

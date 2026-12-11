@@ -3,14 +3,14 @@ Resultado · Estado
 ! Degradado — revisá la salida                                                                      
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay status --target all                                                       │
+│ $ bin/trysm status --target all                                                                  │
 │ engine: DEGRADED                                                                                 │
 │                                                                                                  │
 │ [exit error: exit status 2]                                                                      │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status-hooks                                                              │
+│ $ bin/trysm status-hooks                                                                         │
 │                                                                                                  │
-│ $ bin/labdrian-overlay version                                                                   │
+│ $ bin/trysm version                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────

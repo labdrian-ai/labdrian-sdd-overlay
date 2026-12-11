@@ -19,7 +19,7 @@ func targetsHermeticEnv(t *testing.T) (env []string, home string) {
 	return append(os.Environ(), "HOME="+home, "STATE_DIR="+home+"/state"), home
 }
 
-// runOverlayTargets runs `labdrian-overlay targets <args...>` and returns
+// runOverlayTargets runs `trysm targets <args...>` and returns
 // stdout and stderr separately, because the catalog is a machine contract:
 // a diagnostic on stderr must never be mistaken for a target line.
 func runOverlayTargets(t *testing.T, args ...string) (stdout, stderr string, exitCode int, home string) {

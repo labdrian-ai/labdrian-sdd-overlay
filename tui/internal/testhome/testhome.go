@@ -44,7 +44,7 @@ var xdgRoots = []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "X
 var overridden = []string{
 	"STATE_DIR",
 	"OVERLAY_DIR",
-	"LABDRIAN_OVERLAY_DIR",
+	"TRYSM_OVERLAY_DIR",
 	"GIT_CONFIG_GLOBAL",
 	"GIT_CONFIG_SYSTEM",
 	"GIT_DIR",

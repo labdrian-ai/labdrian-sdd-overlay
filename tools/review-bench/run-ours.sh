@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Bench driver for our review: on one corpus case of corpus.json beside it, runs `labdrian review sweep` and then one
-# `labdrian review launch --runtime claude` per row of ROWS (default default,hunt), and writes
+# Bench driver for our review: on one corpus case of corpus.json beside it, runs `trysm review sweep` and then one
+# `trysm review launch --runtime claude` per row of ROWS (default default,hunt), and writes
 # $BENCH/out/ours/<id>/summary.json in the shape of run-gentle.sh's, plus the sweep's analyzer lines. RUN=<k>, a
 # positive integer, writes $BENCH/out/ours/run<k>/<id> instead, so one run of a case does not erase another.
 set -u
@@ -39,7 +39,7 @@ t0=$(date +%s)
 state="recorded"
 lenses="[]"
 analyzers="[]"
-if ! labdrian review sweep --feature review-bench --base "$base" --head "$head" --cwd "$repo" \
+if ! trysm review sweep --feature review-bench --base "$base" --head "$head" --cwd "$repo" \
     > "$out/sweep.json" 2> "$out/sweep.err"; then
   state="sweep failed"
 else
@@ -48,7 +48,7 @@ else
     | (if .module == "." then .line else .module + "/" + .line end) + " [" + .tool + "]"]' "$out/sweep.json")
 fi
 if [ "$state" = "recorded" ]; then
-  if ! labdrian review bind --base "$base" --head "$head" --cwd "$repo" > "$out/bind.json" 2> "$out/bind.err"; then
+  if ! trysm review bind --base "$base" --head "$head" --cwd "$repo" > "$out/bind.json" 2> "$out/bind.err"; then
     state="bind failed"
   fi
 fi
@@ -60,7 +60,7 @@ for row in "${row_ids[@]}"; do
     "base: \(.base)", "head: \(.head)", "diff_sha256: \(.diff_sha256)", "worktree: \(.worktree)"' \
     "$out/bind.json" > "$out/brief-$row.txt"
   before=$(compgen -G "$results/${head:0:12}-*.json" | sort)
-  if ! labdrian review launch --runtime claude --feature review-bench --base "$base" --head "$head" --rows "$row" \
+  if ! trysm review launch --runtime claude --feature review-bench --base "$base" --head "$head" --rows "$row" \
       --model "$model" --cwd "$repo" < "$out/brief-$row.txt" > "$out/launch-$row.json" 2> "$out/launch-$row.err"; then
     state="launch failed: $row"
     break

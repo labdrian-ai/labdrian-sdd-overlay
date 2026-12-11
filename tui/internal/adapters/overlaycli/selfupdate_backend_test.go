@@ -2,7 +2,7 @@
 
 package overlaycli
 
-// Integration harness for `bin/labdrian-overlay self-update` (D1-D3, R-004
+// Integration harness for `bin/trysm self-update` (D1-D3, R-004
 // through R-007). This is a Go-to-bash test: it spawns the REAL backend
 // script against hermetic scratch git repos (a bare "origin" plus a working
 // clone, both under t.TempDir()), so it exercises the actual `git`
@@ -114,7 +114,7 @@ func pushUpstreamCommit(t *testing.T, origin, filename, content, message string)
 	runGit(t, pub, "push", "origin", "main")
 }
 
-// realBackendBin locates the actual bin/labdrian-overlay script belonging to
+// realBackendBin locates the actual bin/trysm script belonging to
 // this checkout (never the scratch OVERLAY_DIR under test).
 func realBackendBin(t *testing.T) string {
 	t.Helper()
@@ -124,9 +124,9 @@ func realBackendBin(t *testing.T) string {
 	}
 	root, ok := walkUpForBackend(wd)
 	if !ok {
-		t.Fatalf("could not locate bin/labdrian-overlay above %s", wd)
+		t.Fatalf("could not locate bin/trysm above %s", wd)
 	}
-	return filepath.Join(root, "bin", "labdrian-overlay")
+	return filepath.Join(root, "bin", "trysm")
 }
 
 // builtEngine is the engine of this checkout, built once for the test binary.

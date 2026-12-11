@@ -122,7 +122,7 @@ func TestTargetScope_AllIsRefusedUnlessTheBackendStillListsTheCatalogShown(t *te
 			t.Errorf("the backend received %q after the confirmation, want only the question to the catalog: %q", got, want)
 		}
 		view := s.view()
-		for _, want := range []string{"Comando falló", "[omitido:", "$ bin/labdrian-overlay apply --target all"} {
+		for _, want := range []string{"Comando falló", "[omitido:", "$ bin/trysm apply --target all"} {
 			if !strings.Contains(view, want) {
 				t.Errorf("the result of a refused all should show %q, got:\n%s", want, view)
 			}
@@ -195,7 +195,7 @@ func TestTargetScope_AllIsRefusedUnlessTheBackendStillListsTheCatalogShown(t *te
 			t.Errorf("the backend received %q, want %q", got, want)
 		}
 		view := s.view()
-		for _, want := range []string{"Comando falló", "$ bin/labdrian-overlay self-update", "main is now at origin/main", "$ bin/labdrian-overlay apply --target all", "[omitido:"} {
+		for _, want := range []string{"Comando falló", "$ bin/trysm self-update", "main is now at origin/main", "$ bin/trysm apply --target all", "[omitido:"} {
 			if !strings.Contains(view, want) {
 				t.Errorf("the result should show %q, got:\n%s", want, view)
 			}

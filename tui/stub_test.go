@@ -1,6 +1,6 @@
 package main
 
-// A stand-in for bin/labdrian-overlay that answers like the backend does for the questions the TUI asks and
+// A stand-in for bin/trysm that answers like the backend does for the questions the TUI asks and
 // records every invocation, so a whole session of the program (the catalog, the lookups, the actions, the probe)
 // can be driven against it without a repository, a state directory or a deployed target behind it.
 
@@ -47,7 +47,7 @@ func newStubBackend(t *testing.T) *stubBackend {
 	if err := os.MkdirAll(filepath.Join(root, "bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "bin", "labdrian-overlay"), []byte(stubScript), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "bin", "trysm"), []byte(stubScript), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	for _, sub := range []string{"out", "err", "exit", "on"} {

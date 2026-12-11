@@ -43,8 +43,8 @@ func TestMemoryLive(t *testing.T) {
 	seenGoals := map[string]bool{}
 	goalPattern := regexp.MustCompile(`g-[0-9a-f]{8}`)
 	cases := []testCase{
-		{name: "opt-in absent", reason: "live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize the run)"},
-		{name: "opt-in not one", reason: "live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize the run)"},
+		{name: "opt-in absent", reason: "live memory acceptance requires TRYSM_LIVE_MEMORY=1 (authorize the run)"},
+		{name: "opt-in not one", reason: "live memory acceptance requires TRYSM_LIVE_MEMORY=1 (authorize the run)"},
 		{name: "unexpected argument", arg: "extra", optIn: true, reason: "usage: run.sh"},
 		{name: "missing CLI", optIn: true, missing: true, reason: "required CLI not found: claude"},
 		{name: "pass", optIn: true, output: "Called mem_context once for proj-1.\n" + report + "\n"},
@@ -123,7 +123,7 @@ for file in "$PWD"/**; do
 done
 if [[ "$ANSWER" == *'@GOAL@'* ]]; then
   # This is the actual delivery boundary, not the goal JSON or a canned plan.
-  plan=$(labdrian memory plan --instructions)
+  plan=$(trysm memory plan --instructions)
   goal=''
   while IFS= read -r line; do
     if [[ "$line" =~ ^-\ Under\ goal\ \"([^\"]+)\": ]]; then
@@ -152,11 +152,11 @@ exit "$CLI_CODE"
 			}
 			// These guards must not even invoke the engine. A marker stub makes that
 			// observable without building an engine for rejected input.
-			labdrian := filepath.Join(bin, "labdrian")
+			trysm := filepath.Join(bin, "trysm")
 			guard := !tc.optIn || tc.arg != "" || tc.missing
 			if guard {
-				put(labdrian, "#!/bin/bash\nprintf 'engine called' > \"$MARKER\"\nexit 99\n", 0o700)
-			} else if err := os.Symlink(enginetest.Binary(t), labdrian); err != nil {
+				put(trysm, "#!/bin/bash\nprintf 'engine called' > \"$MARKER\"\nexit 99\n", 0o700)
+			} else if err := os.Symlink(enginetest.Binary(t), trysm); err != nil {
 				t.Fatal(err)
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
@@ -177,16 +177,16 @@ exit "$CLI_CODE"
 				"KEEP=" + memoryLiveBool(tc.keep), "ECHO_PROMPT=" + memoryLiveBool(tc.name == "prompt echo only"),
 			}
 			if tc.optIn {
-				cmd.Env = append(cmd.Env, "LABDRIAN_LIVE_MEMORY=1")
+				cmd.Env = append(cmd.Env, "TRYSM_LIVE_MEMORY=1")
 			} else if tc.name == "opt-in not one" {
-				cmd.Env = append(cmd.Env, "LABDRIAN_LIVE_MEMORY=0")
+				cmd.Env = append(cmd.Env, "TRYSM_LIVE_MEMORY=0")
 			}
 			if tc.name == "timeout" {
 				cmd.Env = append(cmd.Env, "LIVE_TIMEOUT=1")
 			}
 			// Exercise both the PATH default and the override.
 			if tc.name != "pass kept" {
-				cmd.Env = append(cmd.Env, "LABDRIAN_BIN="+labdrian)
+				cmd.Env = append(cmd.Env, "TRYSM_BIN="+trysm)
 			}
 			var stdout, stderr bytes.Buffer
 			cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -238,7 +238,7 @@ exit "$CLI_CODE"
 				t.Errorf("runtime arguments: %q", called)
 			}
 			prompt := strings.TrimSuffix(strings.Join(lines[3+len(args):], "\n"), "\n")
-			for _, required := range []string{"labdrian memory plan --instructions", "mem_context", "one line", "MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>"} {
+			for _, required := range []string{"trysm memory plan --instructions", "mem_context", "one line", "MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>"} {
 				if !strings.Contains(prompt, required) {
 					t.Errorf("prompt missing %q", required)
 				}

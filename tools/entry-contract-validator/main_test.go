@@ -502,7 +502,7 @@ func TestOverlayCLIResolvesValidationPathsFromCaller(t *testing.T) {
 	command := func(instance string) *exec.Cmd {
 		cmd := exec.Command(
 			"bash",
-			filepath.Join(root, "bin", "labdrian-overlay"),
+			filepath.Join(root, "bin", "trysm"),
 			"validate-entry-contract",
 			"--schema", "skills/_shared/entry-contract.schema.json",
 			"--instance", instance,

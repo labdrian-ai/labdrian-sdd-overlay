@@ -1,7 +1,7 @@
 package domain
 
 // TargetKind says how the backend deploys to a target. It is the backend's
-// own classification (the second column of `labdrian-overlay targets`), not a
+// own classification (the second column of `trysm targets`), not a
 // guess made here.
 type TargetKind string
 

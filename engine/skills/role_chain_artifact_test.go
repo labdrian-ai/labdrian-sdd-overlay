@@ -348,12 +348,12 @@ func TestReviewResultsConventionSaysWhereAResultIsStoredAndWhatBindsItToARecord(
 		"`edd/review-results/<feature>/<head12>-<n>.json`", "`odd/tasks/<feature>.md`", "first 12 hex characters",
 		"`candidate`", "`inspection`", "`findings`", "`evidence`", "`agents/reviewer.md`", "`<head12>-<n>.verifier.json`",
 		"`review-report`", "`payload_sha256`", "`review-diff`", "`review-result`", "`verifier-report`", "`<base>..<head>`",
-		"`labdrian review bind`", "`labdrian review record`", "`labdrian review verify`", "the sha256 of the canonical diff", "trusts the record only on equality",
+		"`trysm review bind`", "`trysm review record`", "`trysm review verify`", "the sha256 of the canonical diff", "trusts the record only on equality",
 		"`reviewverdict.Parse`", "`reviewverdict.Decide`", "the correction round of the candidate was spent",
 		"`binding`", "`reply`", "`binding.head`", "git 2.40 or later", "`diff-tree`", "`--attr-source`",
 		"Exit 0 stored, 2 reply refused",
-		"`labdrian roles append` holds a completed `review-report` record to the files", "the message names the evidence kind and its ref",
-		"`labdrian review check`", "at least one result binds it and every one is clear", "A check that did not run never passes",
+		"`trysm roles append` holds a completed `review-report` record to the files", "the message names the evidence kind and its ref",
+		"`trysm review check`", "at least one result binds it and every one is clear", "A check that did not run never passes",
 		"check evidence", "never review authority", "`edd/review-receipts/`", "`interrupted`",
 	} {
 		if !strings.Contains(readme, fragment) {

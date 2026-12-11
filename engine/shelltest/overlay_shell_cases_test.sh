@@ -515,7 +515,7 @@ case_status_hooks_surfaces_a_stale_engine_binary() {
 # ---------------------------------------------------------------------------
 
 # There is no `overlay` on PATH: the entrypoint operators actually have is
-# `labdrian` (install-alias symlinks it). Every "run 'overlay <something>'"
+# `trysm` (install-alias symlinks it). Every "run 'overlay <something>'"
 # handed the operator a command that cannot run.
 #
 # This asserts over the WHOLE script (the entry point and every module in
@@ -544,7 +544,7 @@ case_no_message_names_a_command_called_overlay() {
 
   for sub in $subs; do
     local hits
-    # The leading class rejects 'labdrian-overlay ...' and 'bin/overlay ...',
+    # The leading class rejects '-overlay ...' after a hyphen and 'bin/overlay ...',
     # which are file paths, not the invented command name.
     hits="$(grep -nE "(^|[^-a-zA-Z0-9_./])overlay[[:space:]]+${sub}([^-a-zA-Z0-9_]|$)" "${files[@]}" || true)"
     if [[ -n "$hits" ]]; then

@@ -4,15 +4,15 @@ Resultado · Estado
 ✓ Completado                                                                                        
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay status --target claude                                                    │
+│ $ bin/trysm status --target claude                                                               │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status --target beta                                                      │
+│ $ bin/trysm status --target beta                                                                 │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status --target gamma                                                     │
+│ $ bin/trysm status --target gamma                                                                │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status-hooks                                                              │
+│ $ bin/trysm status-hooks                                                                         │
 │                                                                                                  │
-│ $ bin/labdrian-overlay version                                                                   │
+│ $ bin/trysm version                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────

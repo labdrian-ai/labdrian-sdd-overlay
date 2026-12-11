@@ -4,7 +4,7 @@ Resultado · Instalar hooks
 ✓ Completado                                                                                        
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay install-hooks                                                             │
+│ $ bin/trysm install-hooks                                                                        │
 │ hooks installed                                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     
@@ -18,13 +18,13 @@ Resultado · Skills
 ✓ Completado                                                                                        
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay skills status                                                             │
+│ $ bin/trysm skills status                                                                        │
 │ skills: ok                                                                                       │
 │                                                                                                  │
-│ $ bin/labdrian-overlay skills validate                                                           │
+│ $ bin/trysm skills validate                                                                      │
 │ skills: ok                                                                                       │
 │                                                                                                  │
-│ $ bin/labdrian-overlay skills list                                                               │
+│ $ bin/trysm skills list                                                                          │
 │ skills: ok                                                                                       │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     

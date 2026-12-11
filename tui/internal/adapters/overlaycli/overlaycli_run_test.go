@@ -94,7 +94,7 @@ func TestOverlayCLI_Run_SaysHowTheBackendEnded(t *testing.T) {
 func TestOverlayCLI_Run_ReadsTheSyncCheckReportItsOutputHolds(t *testing.T) {
 	const report = "=== sync-check: claude ===\n" +
 		"VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=0\n" +
-		"ACTION:claude: run labdrian apply --target claude\n"
+		"ACTION:claude: run trysm apply --target claude\n"
 	tests := []struct {
 		name         string
 		script       string

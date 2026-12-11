@@ -13,7 +13,7 @@ func TestRunRuntimeCore_ClaudeUpdateAndUninstallPreserveLegacyBehavior(t *testin
 	configRoot := t.TempDir()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("LABDRIAN_OVERLAY_DIR", overlayRoot)
+	t.Setenv("TRYSM_OVERLAY_DIR", overlayRoot)
 
 	var installOut, installErr bytes.Buffer
 	installExitCode := -1
@@ -72,7 +72,7 @@ func TestRunRuntimeCore_RejectsUnknownRuntimeFlags(t *testing.T) {
 	overlayRoot := writeOwnerRulesOverlayFixture(t)
 	userHome := t.TempDir()
 	t.Setenv("HOME", userHome)
-	t.Setenv("LABDRIAN_OVERLAY_DIR", overlayRoot)
+	t.Setenv("TRYSM_OVERLAY_DIR", overlayRoot)
 
 	var outBuf, errBuf bytes.Buffer
 	exitCode := -1
@@ -96,7 +96,7 @@ func TestRunRuntimeCore_RejectsUnknownRuntimeFlags(t *testing.T) {
 func TestRunRuntimeCore_ReportsTheClaudeTargetAsLifecycleResult(t *testing.T) {
 	overlayRoot := writeOwnerRulesOverlayFixture(t)
 	configRoot := t.TempDir()
-	t.Setenv("LABDRIAN_OVERLAY_DIR", overlayRoot)
+	t.Setenv("TRYSM_OVERLAY_DIR", overlayRoot)
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 
@@ -125,7 +125,7 @@ func TestRunRuntimeCore_ClaudeDefaultsToHOMEWhenConfigRootNotProvided(t *testing
 	overlayRoot := writeOwnerRulesOverlayFixture(t)
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("LABDRIAN_OVERLAY_DIR", overlayRoot)
+	t.Setenv("TRYSM_OVERLAY_DIR", overlayRoot)
 
 	var outBuf, errBuf bytes.Buffer
 	exitCode := -1
@@ -152,7 +152,7 @@ func TestRunRuntimeCore_ClaudeHomeIsTheHomeOfTheDeps(t *testing.T) {
 	processHome, depsHome := t.TempDir(), t.TempDir()
 	t.Setenv("HOME", processHome)
 	d := testDeps()
-	d.getenv = environmentOf(map[string]string{"HOME": depsHome, "LABDRIAN_OVERLAY_DIR": overlayRoot})
+	d.getenv = environmentOf(map[string]string{"HOME": depsHome, "TRYSM_OVERLAY_DIR": overlayRoot})
 
 	var outBuf, errBuf bytes.Buffer
 	exitCode := -1
@@ -174,7 +174,7 @@ func TestRunRuntimeCore_ClaudeExplicitConfigRootIsolatedFromHOME(t *testing.T) {
 	home := t.TempDir()
 	explicitRoot := filepath.Join(t.TempDir(), "explicit")
 	t.Setenv("HOME", home)
-	t.Setenv("LABDRIAN_OVERLAY_DIR", overlayRoot)
+	t.Setenv("TRYSM_OVERLAY_DIR", overlayRoot)
 
 	var outBuf, errBuf bytes.Buffer
 	exitCode := -1

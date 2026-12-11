@@ -3,7 +3,7 @@ Resultado · Aplicar cambios
 ✗ Comando falló                                                                                     
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay apply --target all                                                        │
+│ $ bin/trysm apply --target all                                                                   │
 │ applying...                                                                                      │
 │ boom                                                                                             │
 │                                                                                                  │

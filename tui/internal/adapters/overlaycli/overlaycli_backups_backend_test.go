@@ -3,7 +3,7 @@
 package overlaycli
 
 // Contract tests between the CLI backup query and the REAL
-// `labdrian-overlay restore --target <t> --list`: what the TUI assumes about
+// `trysm restore --target <t> --list`: what the TUI assumes about
 // which backup is the latest, and about whose state directory it reads. They
 // run the actual script under scratch HOME and STATE_DIR (see
 // hermeticBackendEnv in overlaycli_backend_test.go).

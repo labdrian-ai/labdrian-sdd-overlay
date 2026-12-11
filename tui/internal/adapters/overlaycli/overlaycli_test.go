@@ -9,7 +9,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/tui/internal/domain"
 )
 
-// writeScriptBackend installs a fake bin/labdrian-overlay under root whose
+// writeScriptBackend installs a fake bin/trysm under root whose
 // body is the given shell script, for adapter tests that need a backend that
 // fails, is silent, or prints something the contract does not allow.
 func writeScriptBackend(t *testing.T, root, body string) {
@@ -18,12 +18,12 @@ func writeScriptBackend(t *testing.T, root, body string) {
 	if err := os.MkdirAll(binDir, 0o755); err != nil {
 		t.Fatalf("mkdir bin: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(binDir, "labdrian-overlay"), []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(binDir, "trysm"), []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
 		t.Fatalf("write fake backend: %v", err)
 	}
 }
 
-// TestParseTargets pins what the TUI assumes about `labdrian-overlay targets`:
+// TestParseTargets pins what the TUI assumes about `trysm targets`:
 // one "<name><TAB><kind>" line per target, in the backend's order. Anything
 // else is an error, never a guess, because a misread catalog is exactly how
 // the TUI would come to act on a target nobody chose.
@@ -100,7 +100,7 @@ func TestParseTargets(t *testing.T) {
 }
 
 // TestOverlayCLI_Targets_AsksTheBackendFromTheRepoRoot proves the adapter's
-// whole contract with the process: it runs `bin/labdrian-overlay targets`
+// whole contract with the process: it runs `bin/trysm targets`
 // with no other argument, from the repo root, and returns what it parsed.
 func TestOverlayCLI_Targets_AsksTheBackendFromTheRepoRoot(t *testing.T) {
 	root := t.TempDir()
@@ -167,7 +167,7 @@ func TestOverlayCLI_Targets_FailsClosed(t *testing.T) {
 		}
 	})
 
-	t.Run("a repo root without bin/labdrian-overlay", func(t *testing.T) {
+	t.Run("a repo root without bin/trysm", func(t *testing.T) {
 		if got, err := New(t.TempDir()).Targets(); err == nil {
 			t.Fatalf("Targets = %+v, want an error", got)
 		}

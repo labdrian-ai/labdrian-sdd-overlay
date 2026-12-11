@@ -1019,7 +1019,7 @@ func TestViewDashboardShowsAgentsSection(t *testing.T) {
 				Target:             "claude",
 				Status:             domain.SyncNeedsApply,
 				OverlayNotDeployed: 1,
-				Action:             "run 'labdrian apply --target claude'",
+				Action:             "run 'trysm apply --target claude'",
 				AgentFiles: []domain.AgentFileEntry{
 					{Path: "agents/GADU.md", Status: "OVERLAY_NOT_DEPLOYED"},
 				},

@@ -1,6 +1,6 @@
 // Command test-changed runs `go test` only on the modules and packages that
 // a diff reaches, and the whole suite on request (trysm-efficiency-8). It is
-// not deployed by `labdrian apply`.
+// not deployed by `trysm apply`.
 package main
 
 import (
