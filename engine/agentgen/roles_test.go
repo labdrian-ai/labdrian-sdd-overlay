@@ -39,6 +39,8 @@ type wantRole struct {
 	claudeModel       string
 	claudeTools       string
 	effort            string
+	// claudeSkills is the skills line of the Claude file, empty for a role that preloads none.
+	claudeSkills string
 	// memory says that the role has a memorycard tool, so its body keeps the line that sends it there.
 	memory bool
 }
@@ -46,13 +48,13 @@ type wantRole struct {
 // wantRoles are the roles of the builder mode, in the order of the chain.
 var wantRoles = []wantRole{
 	{"builder", "Implements the tasks a trysm workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.",
-		"sonnet", builderClaudeTools, "medium", true},
+		"sonnet", builderClaudeTools, "medium", "skills: [test-first]", true},
 	{"sweeper", "Removal-only cleanup of dead code and stale prose that a work unit left behind; commits one chore(sweep) commit or none.",
-		"sonnet", sweeperClaudeTools, "medium", true},
+		"sonnet", sweeperClaudeTools, "medium", "", true},
 	{"reviewer", "Reviewer role, the read-only reader of a committed diff and its detached worktree (send base, head, diff_sha256, the diff, the worktree path and the lens rows); returns one JSON object of findings.",
-		"opus", "Read, Grep, Glob", "medium", false},
+		"opus", "Read, Grep, Glob", "medium", "", false},
 	{"verifier", "Verifier role, runs the checks a prompt names and reproduces the findings it lists (send the finding ids, the exact checks and the worktree); returns reproduced, not-reproduced or not-run per id, or, with no finding id, the report of an exemption, each check as pass, fail or not-run.",
-		"opus", "Read, Grep, Glob, Bash, mcp__memorycard__mem_get", "medium", true},
+		"opus", "Read, Grep, Glob, Bash, mcp__memorycard__mem_get", "medium", "", true},
 }
 
 // seededRoot is a root with the role sources of this repository under roles/ and nothing else: all
@@ -158,13 +160,17 @@ func TestGenerateWritesTheClaudeFileOfEveryRole(t *testing.T) {
 	}
 }
 
-// The Claude file of a role is its frontmatter (name, description, model, tools, in that order), a
-// blank line and its body, nothing else: the files that exist before this slice, byte for byte.
+// The Claude file of a role is its frontmatter (name, description, model, tools, and the skills of a
+// role that preloads some, in that order), a blank line and its body, nothing else.
 func TestTheClaudeFileOfARoleIsItsFrontmatterAndItsBody(t *testing.T) {
 	root := generated(t)
 	for _, r := range wantRoles {
 		t.Run(r.name, func(t *testing.T) {
-			want := "---\nname: " + r.name + "\ndescription: " + r.description + "\nmodel: " + r.claudeModel + "\ntools: " + r.claudeTools + "\n---\n\n" + wantBody(t, root, r)
+			skills := ""
+			if r.claudeSkills != "" {
+				skills = r.claudeSkills + "\n"
+			}
+			want := "---\nname: " + r.name + "\ndescription: " + r.description + "\nmodel: " + r.claudeModel + "\ntools: " + r.claudeTools + "\n" + skills + "---\n\n" + wantBody(t, root, r)
 			if got := readText(t, filepath.Join(root, "agents", r.name+".md")); got != want {
 				t.Errorf("agents/%s.md =\n%s\nwant\n%s", r.name, got, want)
 			}

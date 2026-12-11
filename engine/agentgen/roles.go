@@ -44,6 +44,11 @@ type role struct {
 	// them. The Claude files that existed before the generator are the oracle for these lists, byte
 	// for byte.
 	tools []string
+	// skills are the skills Claude Code loads into the role's context when it starts. A role that is told
+	// to follow a skill lists it here: it has no tool to load a skill, and an agent of a plugin does not
+	// know where the file of one is. The name is bare, which resolves in a plugin install and in an
+	// install that deploys the skills under the user's level.
+	skills []string
 }
 
 // roles are the four roles of the builder mode, in the order of the chain.
@@ -58,6 +63,7 @@ var roles = []role{
 			"mcp__memorycard__mem_search", "mcp__memorycard__mem_get", "mcp__memorycard__mem_save", "mcp__memorycard__mem_update",
 			"mcp__codegraph__codegraph_explore",
 		},
+		skills: []string{"test-first"},
 	},
 	{
 		name:        "sweeper",
@@ -136,10 +142,15 @@ func (r role) project(source string, models ModelTable) ([]Artifact, error) {
 	return []Artifact{file}, nil
 }
 
-// claudeFile is the Claude agent file: the four keys of claudeKeys, a blank line and the body.
+// claudeFile is the Claude agent file: the four keys of claudeKeys, the skills line of a role that
+// preloads skills, a blank line and the body.
 func (r role) claudeFile(model, body string) string {
+	skills := ""
+	if len(r.skills) > 0 {
+		skills = "\n" + claudeSkillsKey + ": [" + strings.Join(r.skills, ", ") + "]"
+	}
 	return "---\nname: " + r.name + "\ndescription: " + r.description + "\nmodel: " + model +
-		"\ntools: " + strings.Join(r.tools, ", ") + "\n---\n\n" + body
+		"\ntools: " + strings.Join(r.tools, ", ") + skills + "\n---\n\n" + body
 }
 
 // projectClaude makes the Claude file of a role: its source and the model of its tier from the table.

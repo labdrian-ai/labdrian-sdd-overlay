@@ -53,7 +53,9 @@ func TestClaudeInstructionsRefusesAFileTheGeneratorDidNotWrite(t *testing.T) {
 		{"no closing fence", "---\n" + keys + "\nbody\n", "tools"},
 		{"a missing key", "---\nname: reviewer\ndescription: d\ntools: Read\n---\n\nbody\n", "model"},
 		{"keys out of order", "---\ndescription: d\nname: reviewer\nmodel: sonnet\ntools: Read\n---\n\nbody\n", "name"},
-		{"a fifth key", "---\n" + keys + "thinking: high\n---\n\nbody\n", "closing"},
+		{"a fifth key that is not skills", "---\n" + keys + "thinking: high\n---\n\nbody\n", "closing"},
+		{"skills before tools", "---\nname: builder\ndescription: d\nmodel: sonnet\nskills: [test-first]\ntools: Read\n---\n\nbody\n", "tools"},
+		{"a sixth key after skills", "---\n" + keys + "skills: [test-first]\nthinking: high\n---\n\nbody\n", "closing"},
 		{"no blank line after the fence", "---\n" + keys + "---\nbody\n", "blank"},
 		{"a comment line before name", "---\n# x\n" + keys + "---\n\nbody\n", "name"},
 		{"a key line before name", "---\nfoo: bar\n" + keys + "---\n\nbody\n", "name"},
@@ -65,5 +67,14 @@ func TestClaudeInstructionsRefusesAFileTheGeneratorDidNotWrite(t *testing.T) {
 				t.Errorf("ClaudeInstructions = %q, %v; want an error naming %q", got, err, c.want)
 			}
 		})
+	}
+}
+
+// The skills line a role may carry after its tools is part of the shape the generator writes, and the body
+// after it is read back as it is.
+func TestClaudeInstructionsReadsTheBodyAfterASkillsLine(t *testing.T) {
+	file := "---\nname: builder\ndescription: d\nmodel: sonnet\ntools: Read\nskills: [test-first]\n---\n\nbody\n"
+	if got, err := ClaudeInstructions([]byte(file)); err != nil || got != "body\n" {
+		t.Errorf("ClaudeInstructions = %q, %v; want %q", got, err, "body\n")
 	}
 }

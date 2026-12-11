@@ -35,7 +35,7 @@ Every `SKILL.md` MUST use this order unless a section is truly irrelevant:
 
 Run `trysm skills lint <path>` to check a skill against every rule below, or `trysm skills lint --rules` to print this table yourself.
 
-<!-- BEGIN GENERATED: skill-lint-rules (source: engine/skills/lint.go; print with `trysm skills lint --rules`) -->
+<!-- BEGIN GENERATED: skill-lint-rules (print with `trysm skills lint --rules`) -->
 | ID | Severity | Check |
 |---|---|---|
 | `frontmatter-fence` | hard | The file starts with a `---` line and has a closing `---` line. |

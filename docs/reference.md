@@ -740,7 +740,11 @@ engine plugin-generate [--check]
     so in the first session after an install the SessionStart hook that runs the engine finds none; those of later events do.
     Another SessionStart hook runs no engine: it prints `hooks/ask-first.md`, which Claude Code adds to the session when it
     starts, resumes, is cleared or is compacted. The file is the ask-first line of instructions/owner-rules.md; the
-    generator fails unless that file holds exactly one such line.
+    generator fails unless that file holds exactly one such line. The hook prints nothing when the `CLAUDE.md` of the Claude
+    directory (`CLAUDE_CONFIG_DIR`, else `~/.claude`) already holds that line, as the owner rules block of `trysm apply`
+    does, so a machine with both gets it once.
+    The two `propagate` hooks name the plugin's copy of their contract (`--contract-path`), so the row they write in
+    `.atl/skill-registry.md` points at a file that exists: a project of a plugin install holds no `skills/_shared/`.
 
 engine plugin-release --version <version> --assets-url <https url> --checksums <file>
     Engine verb, for the release workflow, which runs it as `OVERLAY_DIR=<repo-root> go run ./cmd/ plugin-release` on

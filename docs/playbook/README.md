@@ -4,15 +4,17 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 
 ## Open work
 
-- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1, U15 (trysm-cleanup-8) and U2 done. U3 built, in its pull request. Next: U4.
+- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1, U15 (trysm-cleanup-8), U2 and U3 done; U4 built, awaiting its merge. Next: U5, which asks the owner a question (spec, U5).
 - [remove-longterm-mem](works/remove-longterm-mem/spec.md): delivered as U15 of trysm-cleanup (trysm-cleanup-8). Left: the owner runs the migration (remove-longterm-mem-4), and `close`.
 - Telemetry, after the cleanup: Phase 10 of the roadmap written before the playbook (audit-2026-12-10-5). The store-agnostic tasks it carried are in the cleanup (trysm-cleanup-2, -8).
 
 ## Closed works
 
-- [trysm-ask-first](works/trysm-ask-first/spec.md): the plugin carries the ask-first rule (trysm-ask-first-3), released in v4.4.0 although T7 does not meet its check (trysm-ask-first-4; [report](works/trysm-ask-first/report.md)). The spec's "Left open" holds what is left.
-- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label (skills-approval-gate-1, -2). The spec's "Left open" holds what is left.
-- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin, Linux only (trysm-launch-2, -45). The former name's aliases are dropped (trysm-launch-3, U3 of trysm-cleanup); the spec's "Left open" sections hold the rest.
+Each spec's "Left open" holds what is left.
+
+- [trysm-ask-first](works/trysm-ask-first/spec.md): the plugin carries the ask-first rule (trysm-ask-first-3), released in v4.4.0 although T7 does not meet its check (trysm-ask-first-4; [report](works/trysm-ask-first/report.md)).
+- [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label (skills-approval-gate-1, -2).
+- [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin, Linux only (trysm-launch-2, -45). The former name's aliases are dropped (trysm-launch-3, U3 of trysm-cleanup).
 - [edd-rename](works/edd-rename/spec.md): the flow is Evidence-Driven Development, and `odd/review-*` became `edd/` with legacy reads (edd-rename-1, -2).
 - [peer-benchmark](works/peer-benchmark/spec.md): defects against playbook and gentle-ai ([report](works/peer-benchmark/report.md)); built on `chore/on-demand-owner-rules`.
 - [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut.

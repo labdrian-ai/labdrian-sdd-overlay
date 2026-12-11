@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "skill-creator",
-  "sha256": "899b73199ef8e394043ee8e4ea673a08844d04edf22b84cbf39e233f10420c2f",
-  "approved_at": "2026-12-06T15:26:40Z",
+  "sha256": "a866f7b3842c6fba19b4c9d7e5ce8d54455a579932f9052843d33cf21aa79f71",
+  "approved_at": "2026-12-11T18:33:09Z",
   "approver": "agent:claude"
 }

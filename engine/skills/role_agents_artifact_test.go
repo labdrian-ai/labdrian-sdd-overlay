@@ -122,13 +122,19 @@ func frontmatterKeys(frontmatter string) []string {
 }
 
 // Each role has an agent file whose frontmatter is the v3 row of the role: its name, a one-line
-// description, the model and the tools, and nothing else.
+// description, the model and the tools, and nothing else, but the skills the builder preloads because it is
+// told to follow test-first and has no tool to load a skill (U4 of trysm-cleanup).
 func TestRoleAgentFilesCarryTheFrontmatterOfTheirRole(t *testing.T) {
 	root := skillsRepoRoot(t)
 	for _, spec := range roleAgentSpecs() {
 		t.Run(spec.role, func(t *testing.T) {
 			_, frontmatter, _ := agentFile(t, root, spec.role)
-			if got, want := frontmatterKeys(frontmatter), []string{"name", "description", "model", "tools"}; !reflect.DeepEqual(got, want) {
+			want := []string{"name", "description", "model", "tools"}
+			if spec.role == "builder" {
+				want = append(want, "skills")
+				assertStringValue(t, parseYAMLScalar(t, frontmatter, "skills"), "[test-first]")
+			}
+			if got := frontmatterKeys(frontmatter); !reflect.DeepEqual(got, want) {
 				t.Fatalf("frontmatter keys = %v, want %v", got, want)
 			}
 			assertStringValue(t, parseYAMLScalar(t, frontmatter, "name"), spec.role)

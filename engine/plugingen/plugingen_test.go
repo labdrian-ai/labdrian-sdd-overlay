@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -367,6 +368,85 @@ func TestCarriesAgreesWithTheFilesOfThePlugin(t *testing.T) {
 		top, _, _ := strings.Cut(f.Path, "/")
 		if (top == "skills" || top == "agents" || top == "output-styles") && !plugingen.Carries(f.Path) {
 			t.Errorf("the plugin holds %s and Carries says no", f.Path)
+		}
+	}
+}
+
+// namesASource finds a path under engine/ or roles/: folders of this repository that a plugin does not carry,
+// so a shipped file that names one points its reader at a file that is not there (trysm-launch-50, U4 of
+// trysm-cleanup). It reads a path that starts after a space, a quote, a backtick or an opening bracket, so
+// "${CLAUDE_PLUGIN_ROOT}/engine/..." or a longer path that ends in engine/ is not one.
+var namesASource = regexp.MustCompile("(^|[ \"'`(\\[<])(engine|roles)/[A-Za-z0-9_.*-]")
+
+func TestNoShippedFileNamesAFileOfTheEngineOrTheRoles(t *testing.T) {
+	for path, f := range planned(t) {
+		for i, line := range strings.Split(string(f.Content), "\n") {
+			if namesASource.MatchString(line) {
+				t.Errorf("%s:%d names a source the plugin does not carry: %s", path, i+1, strings.TrimSpace(line))
+			}
+		}
+	}
+}
+
+func TestTheScanForSourcesSeesAPathAndNotAFolderOfTheUser(t *testing.T) {
+	for _, c := range []struct {
+		line string
+		want bool
+	}{
+		{"`engine/gate/gate.go` matches the type", true},
+		{"(source: engine/skills/lint.go; print with", true},
+		{"engine/agentgen reads the ids", true},
+		{"see roles/builder/body.md", true},
+		{"the engine reads the table", false},
+		{"/home/me/project/engine/ of the user", false},
+		{"a docs/playbook/works/<work>/spec.md of the user", false},
+	} {
+		if got := namesASource.MatchString(c.line); got != c.want {
+			t.Errorf("%q: names a source = %v, want %v", c.line, got, c.want)
+		}
+	}
+}
+
+// An agent that preloads a skill (the skills line of its file) names one the plugin ships: Claude Code skips
+// a name that does not resolve, with a line in its debug log and nothing else, so the agent would go on
+// without the rule it is told to follow.
+func TestEverySkillAnAgentPreloadsIsOneThePluginShips(t *testing.T) {
+	files := planned(t)
+	preloaded := 0
+	for _, agent := range plugingen.Agents {
+		for _, line := range strings.Split(string(files["agents/"+agent+".md"].Content), "\n") {
+			list, ok := strings.CutPrefix(line, "skills: [")
+			if !ok {
+				continue
+			}
+			for _, name := range strings.Split(strings.TrimSuffix(list, "]"), ", ") {
+				preloaded++
+				if !slices.Contains(plugingen.Skills, name) {
+					t.Errorf("agents/%s.md preloads %q, a skill the plugin does not ship", agent, name)
+				}
+			}
+		}
+	}
+	if preloaded == 0 {
+		t.Error("no agent of the plugin preloads a skill; the builder is told to follow test-first and has no tool to load it")
+	}
+}
+
+// pluginContractPath finds a file a hook of the plugin hands to the engine as the path of a contract.
+// It reads the text of hooks.json, in which the quotes of a command are escaped.
+var pluginContractPath = regexp.MustCompile(`--contract-path \\?"\$\{CLAUDE_PLUGIN_ROOT\}/([^"\\]+)`)
+
+// A registry row that names the plugin's copy of a contract points at a file the plugin holds (U4 of
+// trysm-cleanup, 'bd491c70a22b-2' F2): the four hooks that name one, two that inject and two that propagate.
+func TestEveryContractPathOfThePluginsHooksIsAFileThePluginHolds(t *testing.T) {
+	files := planned(t)
+	matches := pluginContractPath.FindAllStringSubmatch(string(files["hooks/hooks.json"].Content), -1)
+	if len(matches) != 4 {
+		t.Errorf("hooks/hooks.json has %d contract paths, want 4", len(matches))
+	}
+	for _, m := range matches {
+		if _, ok := files[m[1]]; !ok {
+			t.Errorf("a hook names %s as a contract, and the plugin holds no such file", m[1])
 		}
 	}
 }

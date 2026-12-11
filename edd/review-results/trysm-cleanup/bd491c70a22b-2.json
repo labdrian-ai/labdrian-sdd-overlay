@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b8705a31147449be7c3190e22b23220f3ec3dd74",
+    "head": "bd491c70a22bc7b5ee1fcabfa0b1d0af470de5d0",
+    "diff_sha256": "da3ef3f1f13216399ec0d629365a02550c3791d51a0730a6c7bc8926f98d5792",
+    "paths": [
+      "agents/builder.md",
+      "docs/development.md",
+      "docs/reference.md",
+      "engine/agentgen/claude.go",
+      "engine/agentgen/claude_test.go",
+      "engine/agentgen/roles.go",
+      "engine/agentgen/roles_test.go",
+      "engine/cmd/plugin_ask_first_docs_test.go",
+      "engine/plugingen/plugingen_test.go",
+      "engine/settings/plugin_hooks.go",
+      "engine/settings/plugin_hooks_test.go",
+      "engine/skills/role_agents_artifact_test.go",
+      "plugins/trysm/agents/builder.md",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b8705a31147449be7c3190e22b23220f3ec3dd74",
+      "head": "bd491c70a22bc7b5ee1fcabfa0b1d0af470de5d0",
+      "diff_sha256": "da3ef3f1f13216399ec0d629365a02550c3791d51a0730a6c7bc8926f98d5792"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "agents/builder.md",
+        "docs/development.md",
+        "docs/reference.md",
+        "engine/agentgen/claude.go",
+        "engine/agentgen/claude_test.go",
+        "engine/agentgen/roles.go",
+        "engine/agentgen/roles_test.go",
+        "engine/cmd/plugin_ask_first_docs_test.go",
+        "engine/plugingen/plugingen_test.go",
+        "engine/settings/plugin_hooks.go",
+        "engine/settings/plugin_hooks_test.go",
+        "engine/skills/role_agents_artifact_test.go",
+        "plugins/trysm/agents/builder.md",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "plugins/trysm/hooks/hooks.json:165-173",
+        "claim": "The --contract-path value is expanded by the shell from ${CLAUDE_PLUGIN_ROOT}, which is a machine-specific and usually version-specific plugin cache directory. That absolute path is then written into the project file .atl/skill-registry.md. If the project tracks that file, every machine and every plugin update rewrites the row, which causes churn. A collaborator's checkout also holds a path that does not exist on their machine until their own hook rewrites it. A row that dangled before (the relative default) can now dangle in a different way.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "plugins/trysm/hooks/hooks.json:165",
+          "plugins/trysm/hooks/hooks.json:173",
+          "engine/settings/plugin_hooks.go:90-93"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin_hooks.go:93",
+        "claim": "For an --embedded-contract, pluginPropagate builds the row path as ${CLAUDE_PLUGIN_ROOT}/skills/_shared/<name>.md. It assumes the plugin ships a file with that exact name. Nothing in the change or its tests checks that plugins/trysm/skills/_shared/anti-generic-design.md exists. The tests only compare strings. If that file is not shipped, the row still points at a missing file, which is the defect S1 is meant to fix.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/settings/plugin_hooks.go:93",
+          "engine/settings/plugin_hooks_test.go:227-228"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "engine/settings/plugin_hooks.go:59-61",
+        "claim": "The hook decides whether to print the rule with `grep -qsF -f ask-first.md CLAUDE.md`, and every line of ask-first.md becomes a substring pattern. Three cases fail. (1) A blank line in ask-first.md, such as a trailing blank line, gives an empty pattern that matches any line, so any non-empty CLAUDE.md suppresses the rule. (2) The rule appearing inside an HTML comment, a quoted example or a negated sentence also suppresses it, even though it is not an active instruction. (3) Only CLAUDE_CONFIG_DIR/CLAUDE.md is checked; a rule held in an imported file is not seen. The generator check that the source holds 'exactly one such line' does not guarantee ask-first.md has no blank line.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin_hooks.go:61",
+          "plugins/trysm/hooks/hooks.json:137"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "plugins/trysm/hooks/hooks.json:165-173",
+        "claim": "Both propagate hooks end in `|| true`. If the engine binary cached in ${CLAUDE_PLUGIN_DATA}/bin does not accept --contract-path together with --contract-file or --embedded-contract, propagate now fails silently and the registry row is never written, where before it was written with the default path. The diff does not show the engine accepting these flag combinations for these commands.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "plugins/trysm/hooks/hooks.json:165",
+          "plugins/trysm/hooks/hooks.json:173"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/settings/plugin_hooks.go:86-93",
+        "claim": "pluginPropagate selects commands with a bare substring test for ' propagate '. For a propagate command that has neither --contract-file nor --embedded-contract, the ReplaceAllString call on line 93 matches nothing and returns the command unchanged. No error is raised, so a future propagate hook would silently keep the default path that S1 says is wrong.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/settings/plugin_hooks.go:87",
+          "engine/settings/plugin_hooks.go:93"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/agentgen/claude.go:29-34",
+        "claim": "Once a skills line has been consumed, a missing closing fence still reports 'no closing --- line after the key tools', which names the wrong line. Separately, ClaudeInstructions accepts any 'skills: ' line, including an empty value or a non-list value, for any role. A file the generator never writes therefore reads back as valid.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/agentgen/claude.go:29",
+          "engine/agentgen/claude.go:32-34"
+        ]
+      }
+    ],
+    "evidence": [
+      "plugin_hooks.go:61 builds `grep -qsF -f \"$ROOT/hooks/ask-first.md\" \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md\" || cat ...`; with -f, each line of the file is a fixed-string pattern and an empty line matches everything.",
+      "plugin_hooks.go:90-93 rewrites propagate commands to add --contract-path with ${CLAUDE_PLUGIN_ROOT}; hooks.json:165,173 show the generated commands writing into ${CLAUDE_PROJECT_DIR}/.atl/skill-registry.md.",
+      "plugin_hooks_test.go:226-229 checks only string equality of the --contract-path values, not that the plugin ships skills/_shared/anti-generic-design.md.",
+      "claude.go:29-31 accepts any line prefixed 'skills: ' after tools; the error on line 34 still names the key tools.",
+      "roles.go writes the skills line only for builder; agents/builder.md and plugins/trysm/agents/builder.md match the generator output."
+    ]
+  }
+}
