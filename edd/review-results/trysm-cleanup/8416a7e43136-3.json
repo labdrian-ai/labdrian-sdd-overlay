@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b02d5e71855421e7f60a5c35f451c5b0d6f26772",
+    "head": "8416a7e43136cddad62e1741fc1ff25bd105eef9",
+    "diff_sha256": "b240a1518c7e72747d8718990da55da6b62dc9b83c58464b60624a561778bb09",
+    "paths": [
+      "CHANGELOG.md",
+      "bin/labdrian-overlay",
+      "bin/lib/apply.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/migration.sh",
+      "bin/trysm",
+      "docs/development.md",
+      "docs/playbook/product.md",
+      "docs/playbook/technology.md",
+      "docs/reference.md",
+      "engine/architecture_brand_test.go",
+      "engine/architecture_retired_longterm_test.go",
+      "engine/architecture_stranger_test.go",
+      "engine/architecture_test.go",
+      "engine/brand/brand.go",
+      "engine/brand/brand_test.go",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/main.go",
+      "engine/cmd/migrate_home.go",
+      "engine/cmd/migrate_home_test.go",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/cmd/runtime_owner_rules_test.go",
+      "engine/cmd/runtime_registry_test.go",
+      "engine/cmd/usage.go",
+      "engine/homemigration/homemigration.go",
+      "engine/homemigration/homemigration_test.go",
+      "engine/projection/fsstore/store.go",
+      "engine/retirelongterm/retirelongterm.go",
+      "engine/runtime/core/config.go",
+      "engine/shelltest/apply_claude_runtime_test.go",
+      "engine/shelltest/overlay_alias_test.go",
+      "engine/shelltest/overlay_former_name_test.go",
+      "engine/shelltest/overlay_migration_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go",
+      "engine/testhome/testhome.go",
+      "engine/testhome/testhome_test.go",
+      "engine/workflow/filelog/store.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b02d5e71855421e7f60a5c35f451c5b0d6f26772",
+      "head": "8416a7e43136cddad62e1741fc1ff25bd105eef9",
+      "diff_sha256": "b240a1518c7e72747d8718990da55da6b62dc9b83c58464b60624a561778bb09"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "bin/labdrian-overlay",
+        "bin/lib/apply.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/migration.sh",
+        "bin/trysm",
+        "docs/development.md",
+        "docs/playbook/product.md",
+        "docs/playbook/technology.md",
+        "docs/reference.md",
+        "engine/architecture_brand_test.go",
+        "engine/architecture_retired_longterm_test.go",
+        "engine/architecture_stranger_test.go",
+        "engine/architecture_test.go",
+        "engine/brand/brand.go",
+        "engine/brand/brand_test.go",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/main.go",
+        "engine/cmd/migrate_home.go",
+        "engine/cmd/migrate_home_test.go",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/cmd/runtime_owner_rules_test.go",
+        "engine/cmd/runtime_registry_test.go",
+        "engine/cmd/usage.go",
+        "engine/homemigration/homemigration.go",
+        "engine/homemigration/homemigration_test.go",
+        "engine/projection/fsstore/store.go",
+        "engine/retirelongterm/retirelongterm.go",
+        "engine/runtime/core/config.go",
+        "engine/shelltest/apply_claude_runtime_test.go",
+        "engine/shelltest/overlay_alias_test.go",
+        "engine/shelltest/overlay_former_name_test.go",
+        "engine/shelltest/overlay_migration_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go",
+        "engine/testhome/testhome.go",
+        "engine/testhome/testhome_test.go",
+        "engine/workflow/filelog/store.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/skills/approve_guard.go:75-78",
+        "claim": "The guard stops matching `labdrian` and `labdrian-overlay`, but scripts under those names still exist on disk independently of the agent and still run `skills approve`. One case is any checkout or worktree at a commit before this one: this repository keeps review worktrees of other commits, and each holds `bin/labdrian-overlay`. Another is a `~/.local/bin/labdrian` link in a clone that has not pulled yet, while the engine that judges the hook is newer, for example from the plugin, which ships separately. `/path/old-worktree/bin/labdrian-overlay skills approve --id x --approver <human>` was denied before and is allowed now. The agent does not have to create a new alias for this, so it is not merely the rename of the command. The CHANGELOG says the `labdrian` link 'no longer resolves', which is true only once the clone is updated. I could not show from the diff that such a worktree exists on a given machine.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/approve_guard.go:75-78",
+          "engine/skills/approve_guard_test.go:453-461"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "WARNING",
+        "location": "bin/lib/apply.sh:45-46",
+        "claim": "apply no longer exports LABDRIAN_OVERLAY_DIR=$OVERLAY_DIR. docs/development.md still says the script falls back to the engine under the former name (gentle-ai-overlay) when the new one cannot be built, for example with no Go. An engine that old reads only LABDRIAN_OVERLAY_DIR. A caller who exported LABDRIAN_OVERLAY_DIR=/elsewhere therefore now overrides the checkout for that engine, and the owner rules are written from /elsewhere. The comment this change deleted described exactly this case. It is reached only on the fallback path with a stale binary and the variable exported.",
+        "evidence_class": "inferential",
+        "causal_disposition": "behavior-activated",
+        "proof_refs": [
+          "bin/lib/apply.sh:45-46",
+          "docs/development.md:74"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "WARNING",
+        "location": "bin/lib/brand.sh:13-17",
+        "claim": "BRAND_LEGACY_DATA_DIR_NAME, BRAND_LEGACY_STATE_NAMESPACE and BRAND_LEGACY_ENV_PREFIX are removed from the shell. The diff fixes only apply.sh. Any other module of bin/lib that still references them would expand to empty, or abort under `set -u`. Candidates are bin/lib/longterm_retirement.sh, whose engine side must still recognise the former data directory, and doctor.sh. I could not verify this, because those files are outside the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "bin/lib/brand.sh:13-17"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/architecture_stranger_test.go:43-45",
+        "claim": "This change removes the whole-file exemption for bin/lib/brand.sh. That file still holds BRAND_REPOSITORY=\"labdrian-ai/trysm\", because engine/architecture_brand_test.go compares it to brand.Repository, and may hold the former output style name, which must stay. Whether the stranger test now flags those lines, or whether they are exempt by another rule, cannot be seen from the diff.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/architecture_stranger_test.go:43-45"
+        ]
+      },
+      {
+        "id": "F5",
+        "severity": "SUGGESTION",
+        "location": "engine/testhome/testhome_test.go:313-314",
+        "claim": "The case 'an override that is set' was changed to TRYSM_OVERLAY_DIR and is now identical to 'the same override under its new name'. The second name refers to an old name that no case uses any more. The duplicate proves nothing new.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/testhome/testhome_test.go:313-314"
+        ]
+      },
+      {
+        "id": "F6",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/overlay_former_name_test.go:21-33",
+        "claim": "The install-alias part of TestAnInstallLeavesNoCommandOfTheFormerName passes at base as well. Base install-alias already linked only `trysm`; the `labdrian` link came from an older install-alias. Only the Lstat of bin/labdrian-overlay on lines 34-39 fails if the removal is undone. The other new tests (brand, runtime_registry, approve_guard, TestADirectoryUnderTheFormerNameIsLeftWhereItIs) do fail when it is undone.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/overlay_former_name_test.go:21-39"
+        ]
+      },
+      {
+        "id": "F7",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/main.go:15",
+        "claim": "The deleted migrate_home_test.go also exercised behaviour that is still there: the engine with no arguments, --help or -h exits 1 with the usage, and `runtime capabilities` prints a JSON report. Unless another test covers these, that coverage left with the file. I could not see from the diff whether one does.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/cmd/main.go:15"
+        ]
+      }
+    ],
+    "evidence": [
+      "approve_guard.go head drops brand.LegacyName and brand.LegacyScriptName from approveGuardEntryPoints, and the new test asserts that `./bin/labdrian-overlay skills approve` is no longer denied.",
+      "apply.sh head passes only ${BRAND_ENV_PREFIX}_OVERLAY_DIR. The deleted comment said an older engine binary still read the alias, and development.md still documents the fallback to the engine under its former name.",
+      "brand.sh head removes three BRAND_LEGACY_* variables, and only apply.sh is updated in the diff.",
+      "testhome_test.go head lines 313-314 are two identical cases on TRYSM_OVERLAY_DIR.",
+      "brand.LegacyDataDirName, the output style, the owner-rules markers, .labdrian/ and gentle-ai-overlay are kept in the diff.",
+      "The CHANGELOG entry covers the removed command, the LABDRIAN_* variables, migrate-home and the manual rename for installations older than v3.69.0."
+    ]
+  }
+}
