@@ -125,7 +125,7 @@ func TestApproveGuardIdentityIsItsOwn(t *testing.T) {
 // approve", and that phrase is in the content of documentation, tests, and help
 // text the agent legitimately writes, so a fail-closed fallback would deny
 // ordinary edits whenever the binary is missing. And the entry points cannot
-// approve without the binary: the labdrian wrapper stops when
+// approve without the binary: the trysm script stops when
 // ~/.claude/bin/gentle-ai-overlay is not executable, which is the very path the
 // hook runs.
 func TestApproveGuardCommandNeverBlocksAndSkipsAMissingBinary(t *testing.T) {
@@ -142,7 +142,7 @@ func TestApproveGuardCommand_RunsUnderShWithoutEverBlocking(t *testing.T) {
 	if _, err := exec.LookPath("sh"); err != nil {
 		t.Skipf("sh unavailable: %v", err)
 	}
-	const approveCall = `{"tool_name":"Bash","tool_input":{"command":"labdrian skills approve --id x --approver y"}}`
+	const approveCall = `{"tool_name":"Bash","tool_input":{"command":"trysm skills approve --id x --approver y"}}`
 	install := func(t *testing.T, bin string) string {
 		t.Helper()
 		path := filepath.Join(t.TempDir(), "settings.json")

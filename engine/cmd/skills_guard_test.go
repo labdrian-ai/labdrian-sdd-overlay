@@ -97,9 +97,9 @@ func decodeGuardDenial(t *testing.T, r guardRun) string {
 }
 
 func TestSkillsGuardHook_DeniesAnApproveInvocationWithTheDocumentedJSON(t *testing.T) {
-	r := runGuardHook(guardToolInput(t, "Bash", map[string]any{"command": "cd repo && labdrian skills approve --id my-skill --approver alice"}))
+	r := runGuardHook(guardToolInput(t, "Bash", map[string]any{"command": "cd repo && trysm skills approve --id my-skill --approver alice"}))
 	reason := decodeGuardDenial(t, r)
-	if want := skills.DecideApproveGuard(skills.ApproveGuardCall{Tool: "Bash", Command: "labdrian skills approve"}).Reason; reason != want {
+	if want := skills.DecideApproveGuard(skills.ApproveGuardCall{Tool: "Bash", Command: "trysm skills approve"}).Reason; reason != want {
 		t.Errorf("reason = %q, want the decision's reason %q", reason, want)
 	}
 	// The reason is read by people: <id> and <name> stay as they are.
@@ -125,8 +125,8 @@ func TestSkillsGuardHook_AnAllowPrintsNothingAtAll(t *testing.T) {
 	// Never an explicit allow: that would bypass Claude Code's own permission flow.
 	for name, input := range map[string]string{
 		"a harmless Bash call":          guardToolInput(t, "Bash", map[string]any{"command": "ls -la"}),
-		"another skills verb":           guardToolInput(t, "Bash", map[string]any{"command": "labdrian skills validate --source-root skills"}),
-		"a Write of documentation":      guardToolInput(t, "Write", map[string]any{"file_path": "/repo/README.md", "content": "run labdrian skills approve"}),
+		"another skills verb":           guardToolInput(t, "Bash", map[string]any{"command": "trysm skills validate --source-root skills"}),
+		"a Write of documentation":      guardToolInput(t, "Write", map[string]any{"file_path": "/repo/README.md", "content": "run trysm skills approve"}),
 		"a Read of the record":          guardToolInput(t, "Read", map[string]any{"file_path": "/repo/skills/x/.approval.json"}),
 		"a Write to another file":       guardToolInput(t, "Write", map[string]any{"file_path": "/repo/skills/x/SKILL.md"}),
 		"a payload with unknown fields": `{"tool_name":"Bash","tool_input":{"command":"true"},"new_field":[1,2]}`,
@@ -142,12 +142,12 @@ func TestSkillsGuardHook_NothingItDoesCanBlockACall(t *testing.T) {
 	t.Run("unusable input", func(t *testing.T) {
 		for name, input := range map[string]string{
 			"empty":         "",
-			"not JSON":      "labdrian skills approve",
-			"truncated":     `{"tool_name":"Bash","tool_input":{"command":"labdrian skills app`,
+			"not JSON":      "trysm skills approve",
+			"truncated":     `{"tool_name":"Bash","tool_input":{"command":"trysm skills app`,
 			"binary":        "\x00\x01\xff\xfe",
 			"an array":      `[1,2,3]`,
 			"a null":        `null`,
-			"a wrong shape": `{"tool_name":"Bash","tool_input":"labdrian skills approve"}`,
+			"a wrong shape": `{"tool_name":"Bash","tool_input":"trysm skills approve"}`,
 		} {
 			assertGuardSilent(t, name, runGuardHook(input))
 		}
@@ -160,7 +160,7 @@ func TestSkillsGuardHook_NothingItDoesCanBlockACall(t *testing.T) {
 	t.Run("an answer that cannot be written", func(t *testing.T) {
 		var codes []int
 		runSkillsWithStdin(testDeps(), []string{"guard-hook"},
-			strings.NewReader(guardToolInput(t, "Bash", map[string]any{"command": "labdrian skills approve"})),
+			strings.NewReader(guardToolInput(t, "Bash", map[string]any{"command": "trysm skills approve"})),
 			failingWriter{}, io.Discard, func(c int) { codes = append(codes, c) })
 		if !reflect.DeepEqual(codes, []int{0}) {
 			t.Errorf("exits %v, want a single exit 0 when stdout cannot be written", codes)
@@ -168,7 +168,7 @@ func TestSkillsGuardHook_NothingItDoesCanBlockACall(t *testing.T) {
 	})
 
 	t.Run("a panic in the decision", func(t *testing.T) {
-		r := runGuardHookBefore(guardToolInput(t, "Bash", map[string]any{"command": "labdrian skills approve"}), func() { panic("boom") })
+		r := runGuardHookBefore(guardToolInput(t, "Bash", map[string]any{"command": "trysm skills approve"}), func() { panic("boom") })
 		if !reflect.DeepEqual(r.codes, []int{0}) {
 			t.Errorf("exits %v, want a single exit 0 (a Go panic exits 2, which blocks the call)", r.codes)
 		}
@@ -187,7 +187,7 @@ func TestSkillsGuardHook_NothingItDoesCanBlockACall(t *testing.T) {
 // user one short sanitized systemMessage, the way the projection hook does for a
 // PreToolUse panic, and still never decides: exit 0, no permission decision.
 func TestSkillsGuardHook_ADegradedGuardSaysSo(t *testing.T) {
-	r := runGuardHookBefore(guardToolInput(t, "Bash", map[string]any{"command": "labdrian skills approve --id x"}),
+	r := runGuardHookBefore(guardToolInput(t, "Bash", map[string]any{"command": "trysm skills approve --id x"}),
 		func() { panic("boom\nsecond line \x1b[31mred " + strings.Repeat("x", 5000)) })
 	if !reflect.DeepEqual(r.codes, []int{0}) || !strings.Contains(r.stderr, "internal error: boom") {
 		t.Fatalf("exits %v, stderr %q, want exit 0 and the panic reported on stderr", r.codes, r.stderr)
@@ -238,7 +238,7 @@ func TestSkillsGuardHook_ACallOverTheBoundIsDeniedBecauseOfTheBound(t *testing.T
 	padded := func(prefix string, size int) string {
 		return prefix + strings.Repeat("a", size-len(prefix)-len(suffix)) + suffix
 	}
-	const matching = `{"tool_name":"Bash","tool_input":{"command":"labdrian skills approve --id x","padding":"`
+	const matching = `{"tool_name":"Bash","tool_input":{"command":"trysm skills approve --id x","padding":"`
 	const unrelated = `{"tool_name":"Bash","tool_input":{"command":"ls","padding":"`
 	for name, size := range map[string]int{
 		"well within the bound": hookwire.MaxToolCallBytes - 1024,
@@ -303,7 +303,7 @@ func runtimeErrorOf(t *testing.T) (recovered any) {
 
 func TestSkillsGuardHook_RefusesAnArgumentItDoesNotUnderstand(t *testing.T) {
 	for _, args := range [][]string{{"--event", "PreToolUse"}, {"extra"}, {"--"}} {
-		r := runGuardHookWith(strings.NewReader(guardToolInput(t, "Bash", map[string]any{"command": "labdrian skills approve"})), args...)
+		r := runGuardHookWith(strings.NewReader(guardToolInput(t, "Bash", map[string]any{"command": "trysm skills approve"})), args...)
 		if !reflect.DeepEqual(r.codes, []int{1}) || r.stdout != "" || !strings.Contains(r.stderr, "guard-hook") {
 			t.Errorf("args %v: exits %v, stdout %q, stderr %q, want exit 1, no stdout, and a message naming guard-hook", args, r.codes, r.stdout, r.stderr)
 		}

@@ -36,10 +36,28 @@ func anInstallationWithLongtermMem(t *testing.T) (home string) {
 	return home
 }
 
+type commandRun struct {
+	stdout, stderr string
+	exits          []int
+}
+
+// runInHomeOfItsOwn runs a command line over home, with HOME the only variable set.
+func runInHomeOfItsOwn(t *testing.T, home string, args ...string) commandRun {
+	t.Helper()
+	var stdout, stderr bytes.Buffer
+	var got commandRun
+	d := productionDeps()
+	d.userHomeDir = func() (string, error) { return home, nil }
+	d.getenv = environmentOf(map[string]string{"HOME": home})
+	run(process{stdin: strings.NewReader(""), stdout: &stdout, stderr: &stderr, exit: func(c int) { got.exits = append(got.exits, c) }}, d, args)
+	got.stdout, got.stderr = stdout.String(), stderr.String()
+	return got
+}
+
 func TestRetireLongtermMemMigratesTheHomeItIsGiven(t *testing.T) {
 	home := anInstallationWithLongtermMem(t)
 
-	got := startIn(t, home, "retire-longterm-mem")
+	got := runInHomeOfItsOwn(t, home, "retire-longterm-mem")
 
 	if len(got.exits) != 0 {
 		t.Fatalf("exits = %v, want none; stderr: %s", got.exits, got.stderr)
@@ -61,7 +79,7 @@ func TestRetireLongtermMemDryRunChangesNothingAndSaysSo(t *testing.T) {
 	home := anInstallationWithLongtermMem(t)
 	before := readTree(t, home)
 
-	got := startIn(t, home, "retire-longterm-mem", "--dry-run")
+	got := runInHomeOfItsOwn(t, home, "retire-longterm-mem", "--dry-run")
 
 	if len(got.exits) != 0 {
 		t.Fatalf("exits = %v, want none; stderr: %s", got.exits, got.stderr)
@@ -84,7 +102,7 @@ func TestRetireLongtermMemTakesTheSettingsAndTheDataDirectoryItIsNamed(t *testin
 		t.Fatal(err)
 	}
 
-	got := startIn(t, home, "retire-longterm-mem", "--settings", other, "--data-dir", filepath.Join(home, ".trysm"))
+	got := runInHomeOfItsOwn(t, home, "retire-longterm-mem", "--settings", other, "--data-dir", filepath.Join(home, ".trysm"))
 
 	if len(got.exits) != 0 {
 		t.Fatalf("exits = %v; stderr: %s", got.exits, got.stderr)
@@ -99,9 +117,9 @@ func TestRetireLongtermMemTakesTheSettingsAndTheDataDirectoryItIsNamed(t *testin
 
 func TestRetireLongtermMemTwiceSaysThereIsNothingToDo(t *testing.T) {
 	home := anInstallationWithLongtermMem(t)
-	startIn(t, home, "retire-longterm-mem")
+	runInHomeOfItsOwn(t, home, "retire-longterm-mem")
 
-	got := startIn(t, home, "retire-longterm-mem")
+	got := runInHomeOfItsOwn(t, home, "retire-longterm-mem")
 
 	if len(got.exits) != 0 || !strings.Contains(got.stdout, "retire-longterm-mem: nothing to do") {
 		t.Errorf("a second run says nothing to do; exits %v, stdout:\n%s", got.exits, got.stdout)
@@ -111,7 +129,7 @@ func TestRetireLongtermMemTwiceSaysThereIsNothingToDo(t *testing.T) {
 func TestRetireLongtermMemRefusesWhatItDoesNotKnow(t *testing.T) {
 	home := t.TempDir()
 	for _, args := range [][]string{{"--bogus"}, {"--settings"}, {"--dry-run", "--dry-run"}, {"extra"}, {"--data-dir", "relative/dir"}} {
-		got := startIn(t, home, append([]string{"retire-longterm-mem"}, args...)...)
+		got := runInHomeOfItsOwn(t, home, append([]string{"retire-longterm-mem"}, args...)...)
 		if len(got.exits) != 1 || got.exits[0] != 1 || got.stdout != "" || !strings.HasPrefix(got.stderr, "error: retire-longterm-mem: ") {
 			t.Errorf("%v: exits %v, stdout %q, stderr %q; want one exit 1 and an error: retire-longterm-mem line", args, got.exits, got.stdout, got.stderr)
 		}

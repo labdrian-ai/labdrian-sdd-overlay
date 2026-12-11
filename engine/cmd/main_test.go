@@ -2265,7 +2265,7 @@ func TestPropagateLoop_EmptyRegistryExhaustsAfterEarlierWriteClobberedPrefersFai
 func TestComponentFlag_DefaultIsRuntimeParity(t *testing.T) {
 	overlayRoot := writeOwnerRulesOverlayFixture(t)
 	configRoot := t.TempDir()
-	t.Setenv("LABDRIAN_OVERLAY_DIR", overlayRoot)
+	t.Setenv("TRYSM_OVERLAY_DIR", overlayRoot)
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 

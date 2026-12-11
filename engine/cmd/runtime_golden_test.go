@@ -58,7 +58,7 @@ func (w *registryWorld) files(label string) {
 func (w *registryWorld) ownerRulesOverlay() {
 	w.t.Helper()
 	w.put("overlay/instructions/owner-rules.md", "## Rules\n\n- a rule\n- another rule\n")
-	w.setenv("LABDRIAN_OVERLAY_DIR", w.path("overlay"))
+	w.setenv("TRYSM_OVERLAY_DIR", w.path("overlay"))
 }
 
 func runtimeGoldenCases() []registryGoldenCase {

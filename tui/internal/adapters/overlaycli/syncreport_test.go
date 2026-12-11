@@ -18,12 +18,12 @@ ACTION:claude: in sync with gentle-ai (healthy)
 === sync-check: beta ===
   OVERLAY_NOT_DEPLOYED: skills/bar (live missing)
 VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=NA
-ACTION:beta: run 'labdrian apply --target beta'
+ACTION:beta: run 'trysm apply --target beta'
 
 === sync-check: gamma ===
   UPSTREAM_CHANGED: skills/baz
 VERDICT:gamma:UPSTREAM_CHANGED=3 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=5
-ACTION:gamma: gentle-ai sync detected: run 'labdrian capture --target gamma' then 'labdrian apply'
+ACTION:gamma: gentle-ai sync detected: run 'trysm capture --target gamma' then 'trysm apply'
 `
 
 	verdicts := parseSyncCheck(sample)
@@ -70,7 +70,7 @@ func TestParseSyncCheckAgentFiles(t *testing.T) {
   IN_SYNC: skills/foo
   OVERLAY_NOT_DEPLOYED: agents/GADU.md (live missing)
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1
-ACTION:claude: run 'labdrian apply --target claude'
+ACTION:claude: run 'trysm apply --target claude'
 
 === sync-check: beta (/home/user/.config/beta) ===
   IN_SYNC: skills/bar
@@ -144,7 +144,7 @@ func TestParseSyncCheck_ReleaseFields(t *testing.T) {
 	sample := `
 === sync-check: claude ===
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=2 RECORDED_VERSION=v1.3.0 DIGEST_MATCH=no
-ACTION:claude: run 'labdrian apply --target claude' (release v1.4.0 available)
+ACTION:claude: run 'trysm apply --target claude' (release v1.4.0 available)
 
 === sync-check: beta ===
 VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.4.0 DIGEST_MATCH=yes
@@ -152,7 +152,7 @@ ACTION:beta: in sync with gentle-ai at v1.4.0
 
 === sync-check: gamma ===
 VERDICT:gamma:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=NA RECORDED_VERSION=NA DIGEST_MATCH=NA
-ACTION:gamma: run 'labdrian apply --target gamma'
+ACTION:gamma: run 'trysm apply --target gamma'
 `
 	verdicts := parseSyncCheck(sample)
 	if len(verdicts) != 3 {
@@ -253,7 +253,7 @@ func TestParseSyncCheck_OutputThatIsNoReportHoldsNoVerdict(t *testing.T) {
 	for name, output := range map[string]string{
 		"nothing":                         "",
 		"a target skipped":                "\nSYNC_CHECK:claude: target dir not found -- skipping\n",
-		"the transcript of another verb":  "$ bin/labdrian-overlay status --target claude\nclaude: deployed\n",
+		"the transcript of another verb":  "$ bin/trysm status --target claude\nclaude: deployed\n",
 		"garbage":                         "not even close to a sync-check line\n\x00\xff binary noise",
 		"a verdict line with no counts":   "VERDICT:claude",
 		"a section header and no verdict": "=== sync-check: claude ===\n  IN_SYNC: skills/foo\n",

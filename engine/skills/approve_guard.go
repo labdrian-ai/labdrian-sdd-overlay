@@ -71,7 +71,8 @@ import (
 
 // approveGuardEntryPoints are the base names of the executables a session would
 // use to run `skills approve`: the command, the two names it had before, which
-// still run it, and the former name of the engine binary, whose current name is brand.Name.
+// no longer run it from a current checkout but may from an older one, and the former
+// name of the engine binary, whose current name is brand.Name.
 var approveGuardEntryPoints = map[string]bool{
 	brand.Name:                   true,
 	brand.LegacyName:             true,

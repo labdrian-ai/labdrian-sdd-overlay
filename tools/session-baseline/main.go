@@ -1,7 +1,7 @@
 // Command session-baseline reads Claude Code transcripts (`.jsonl`) and
 // prints, per session and per subagent, the tokens and the wall time, and
 // the latency and output size of hooks and verbs. It is
-// read-only and is not deployed by `labdrian apply` (trysm-efficiency-3).
+// read-only and is not deployed by `trysm apply` (trysm-efficiency-3).
 package main
 
 import (

@@ -11,7 +11,7 @@ import (
 // machine-generated lint rule table inside skills/skill-creator/references/
 // skill-style-guide.md (design.md's "LintSkill rule table is the single
 // source" decision). There is no file-writing generator: a human runs
-// `labdrian skills lint --rules` and pastes the output between these exact
+// `trysm skills lint --rules` and pastes the output between these exact
 // markers.
 const (
 	generatedBlockBeginMarker = "<!-- BEGIN GENERATED: skill-lint-rules (source: engine/skills/lint.go; print with `trysm skills lint --rules`) -->"

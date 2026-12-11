@@ -42,9 +42,8 @@ runtime_install_and_report() {
     return 0
   fi
   local result
-  # The checkout goes under both names of the variable: it wins over whatever the caller exported
-  # under either, and an engine binary older than the first name still reads the alias.
-  if ! result="$(env "${BRAND_ENV_PREFIX}_OVERLAY_DIR=$OVERLAY_DIR" "${BRAND_LEGACY_ENV_PREFIX}_OVERLAY_DIR=$OVERLAY_DIR" "$ENGINE_BINARY" runtime install --target "$target" ${component_args[@]+"${component_args[@]}"} 2>&1)"; then
+  # The checkout wins over whatever the caller exported.
+  if ! result="$(env "${BRAND_ENV_PREFIX}_OVERLAY_DIR=$OVERLAY_DIR" "$ENGINE_BINARY" runtime install --target "$target" ${component_args[@]+"${component_args[@]}"} 2>&1)"; then
     indent_lines <<<"$result" >&2
     return 1
   fi

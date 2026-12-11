@@ -164,9 +164,9 @@ func TestReviewBenchScore(t *testing.T) {
 	})
 }
 
-// stubLabdrian logs each call, answers sweep and bind, and makes a launch pipe its brief through the claude on the
+// stubTrysm logs each call, answers sweep and bind, and makes a launch pipe its brief through the claude on the
 // PATH (the bench shim) and store a result as the next <head12>-<n>.json, unless STUB_FAIL_ROW names its row.
-const stubLabdrian = `#!/usr/bin/env bash
+const stubTrysm = `#!/usr/bin/env bash
 echo "$*" >> "$STUB_DIR/calls.log"
 verb="$1 $2"
 shift 2
@@ -236,7 +236,7 @@ func oursFixture(t *testing.T) (script, bench, head string, env []string) {
 		t.Fatal(err)
 	}
 	stubs := t.TempDir()
-	if err := os.WriteFile(filepath.Join(stubs, "labdrian"), []byte(stubLabdrian), 0700); err != nil {
+	if err := os.WriteFile(filepath.Join(stubs, "trysm"), []byte(stubTrysm), 0700); err != nil {
 		t.Fatal(err)
 	}
 	home := t.TempDir()

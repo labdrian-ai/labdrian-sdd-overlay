@@ -9,7 +9,7 @@ import (
 
 // backendName is how the transcript names the backend in the "$" line of each
 // invocation: the script under the repository, as an operator would type it.
-const backendName = "bin/labdrian-overlay"
+const backendName = "bin/trysm"
 
 // transcript is the text the result screen shows for an action: each
 // invocation after its "$" line, what it printed, and how it failed (or why it

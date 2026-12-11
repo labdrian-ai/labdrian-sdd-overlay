@@ -14,7 +14,7 @@ import (
 // fix named, and nothing else refuses it: `runtime update` and `runtime install` run on it and
 // write the entry (labdrian-orchestrator-opencode T30 commit d, correction 3).
 func TestAnInstallWithoutTheRegistryRefreshHookIsPartialAndUpdateRepairsIt(t *testing.T) {
-	t.Setenv("LABDRIAN_OVERLAY_DIR", writeOwnerRulesOverlayFixture(t))
+	t.Setenv("TRYSM_OVERLAY_DIR", writeOwnerRulesOverlayFixture(t))
 	t.Setenv("HOME", t.TempDir())
 	configRoot := t.TempDir()
 	run := func(args ...string) (int, string, string) {

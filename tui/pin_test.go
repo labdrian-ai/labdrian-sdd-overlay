@@ -233,13 +233,13 @@ ACTION:claude: in sync with gentle-ai (healthy)
   OVERLAY_NOT_DEPLOYED: agents/GADU.md (live missing)
   IN_SYNC: agents/SDD.md (same)
 VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.1.0 DIGEST_MATCH=no
-ACTION:beta: run 'labdrian apply --target beta'
+ACTION:beta: run 'trysm apply --target beta'
 
 === sync-check: gamma (/stub/.gamma) ===
   UPSTREAM_CHANGED: skills/baz
   UPSTREAM_CHANGED: agents/Orchestrator.md (differs)
 VERDICT:gamma:UPSTREAM_CHANGED=3 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=5 REPO_BEHIND_RELEASE=2 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=yes
-ACTION:gamma: gentle-ai sync detected: run 'labdrian capture --target gamma' then 'labdrian apply'
+ACTION:gamma: gentle-ai sync detected: run 'trysm capture --target gamma' then 'trysm apply'
 
 === sync-check: delta (/stub/delta) ===
 VERDICT:delta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=0 REPO_BEHIND_ORIGIN=NA REPO_BEHIND_RELEASE=2 RECORDED_VERSION=NA DIGEST_MATCH=NA
@@ -276,11 +276,11 @@ var pinnedScreens = []pinnedScreen{
 	{"targets_catalog_unreadable", func(t *testing.T) *session {
 		s := newSession(t)
 		s.stub.exit("targets", 3)
-		s.stub.complain("targets", "labdrian-overlay targets: catalog unreadable\n")
+		s.stub.complain("targets", "trysm targets: catalog unreadable\n")
 		return s.start()
 	}},
 	{"targets_no_backend_root", func(t *testing.T) *session {
-		return newSessionOver(t, "", errors.New("could not locate overlay repo root (bin/labdrian-overlay not found); set OVERLAY_DIR")).start()
+		return newSessionOver(t, "", errors.New("could not locate overlay repo root (bin/trysm not found); set OVERLAY_DIR")).start()
 	}},
 	{"targets_narrow_terminal", func(t *testing.T) *session {
 		s := newSession(t).start()
@@ -574,7 +574,7 @@ func TestPinned_Sessions(t *testing.T) {
 		{"the_catalog_cannot_be_read", func(t *testing.T) *session {
 			s := newSession(t)
 			s.stub.exit("targets", 3)
-			s.stub.complain("targets", "labdrian-overlay targets: catalog unreadable\n")
+			s.stub.complain("targets", "trysm targets: catalog unreadable\n")
 			s.stub.say("sync-check", probeReport("3", "2"))
 			s.start()
 			s.snap("the targets screen")
@@ -648,7 +648,7 @@ func TestPinned_TheRunningProgram(t *testing.T) {
 		return len(received) > 0 && received[len(received)-1] == "version"
 	})
 	teatest.WaitFor(t, tm.Output(), func(b []byte) bool {
-		return strings.Contains(string(b), "$ bin/labdrian-overlay version")
+		return strings.Contains(string(b), "$ bin/trysm version")
 	}, teatest.WithDuration(5*time.Second))
 	tm.Send(keyNamed("q"))
 	tm.WaitFinished(t, teatest.WithFinalTimeout(5*time.Second))

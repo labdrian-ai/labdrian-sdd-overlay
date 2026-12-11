@@ -37,7 +37,7 @@ func prefix(action Action) []string {
 //  1. TargetAgnostic: single invocation with NO --target. The three hooks
 //     subcommands (status-hooks, install-hooks, uninstall-hooks) operate on
 //     ~/.claude/settings.json globally and do not accept --target. Verified
-//     against bin/labdrian-overlay: cmd_status_hooks, cmd_install_hooks, and
+//     against bin/trysm: cmd_status_hooks, cmd_install_hooks, and
 //     cmd_uninstall_hooks receive "$@" from the dispatcher but parse no
 //     arguments; extra flags are silently ignored. We omit --target anyway
 //     because it is semantically incorrect and future-proofs against stricter

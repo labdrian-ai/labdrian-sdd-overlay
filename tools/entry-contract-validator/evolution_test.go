@@ -487,7 +487,7 @@ func TestExistsRootRejectsMissingArtifactPath(t *testing.T) {
 // rather than quietly deleting: they claimed it "proves the overlay wrapper
 // normalizes --exists-root the same way it normalizes --schema and --instance".
 // It never proved that, and could not have. cmd_validate_entry_contract in
-// bin/labdrian-overlay normalizes exactly two flags — --schema and --instance —
+// bin/trysm normalizes exactly two flags — --schema and --instance —
 // against CALLER_CWD, and passes every other argument through untouched. This
 // test passes anyway because that function never changes directory before
 // exec'ing the validator (its only `cd` is inside a build subshell), so the
@@ -512,7 +512,7 @@ func TestOverlayCLIAcceptsARelativeExistsRootFromCaller(t *testing.T) {
 
 	cmd := exec.Command(
 		"bash",
-		filepath.Join(root, "bin", "labdrian-overlay"),
+		filepath.Join(root, "bin", "trysm"),
 		"validate-entry-contract",
 		"--schema", filepath.Join(root, "skills", "_shared", "entry-contract.schema.json"),
 		"--instance", "entry.json",

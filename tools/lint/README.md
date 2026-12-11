@@ -1,6 +1,6 @@
 # tools/lint
 
-Pins the `staticcheck` that CI runs and the `errcheck` and `nilerr` that `labdrian review sweep` runs. `go.mod` names the versions and `go.sum` holds the checksum of each
+Pins the `staticcheck` that CI runs and the `errcheck` and `nilerr` that `trysm review sweep` runs. `go.mod` names the versions and `go.sum` holds the checksum of each
 and of every module it is built from, so a CI job no longer resolves a version tag at run time.
 The module has no code of its own: `doc.go` only gives the per-module checks of the repository a package to look at.
 

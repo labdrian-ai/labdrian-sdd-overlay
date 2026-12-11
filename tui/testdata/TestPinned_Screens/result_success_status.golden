@@ -3,16 +3,16 @@ Resultado · Estado
 ✓ Completado                                                                                        
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay status --target all                                                       │
+│ $ bin/trysm status --target all                                                                  │
 │ claude: deployed                                                                                 │
 │ beta: deployed                                                                                   │
 │ gamma: deployed                                                                                  │
 │ delta: deployed                                                                                  │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status-hooks                                                              │
+│ $ bin/trysm status-hooks                                                                         │
 │ hooks: installed                                                                                 │
 │                                                                                                  │
-│ $ bin/labdrian-overlay version                                                                   │
+│ $ bin/trysm version                                                                              │
 │ claude v1.2.0                                                                                    │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     

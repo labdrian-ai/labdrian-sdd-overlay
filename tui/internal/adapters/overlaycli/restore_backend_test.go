@@ -2,7 +2,7 @@
 
 package overlaycli
 
-// Integration harness for `bin/labdrian-overlay`'s backup/restore and
+// Integration harness for `bin/trysm`'s backup/restore and
 // surfacing additions (overlay-backup-restore R-001..R-003,
 // overlay-release-surfacing R-001..R-002). This is a Go-to-bash test,
 // following the exact pattern established by selfupdate_backend_test.go and

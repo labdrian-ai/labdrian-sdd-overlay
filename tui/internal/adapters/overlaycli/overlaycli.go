@@ -1,5 +1,5 @@
 // Package overlaycli is the TUI's driven adapter over the bash backend,
-// bin/labdrian-overlay: it answers the ports the domain owns (the target
+// bin/trysm: it answers the ports the domain owns (the target
 // catalog, the backups, running an invocation, the launch probe) by running
 // the script, and it knows the script's wire formats. It also finds where the
 // script is (RepoRoot). Only the composition root imports it.
@@ -25,11 +25,11 @@ import (
 const backendQueryTimeout = 15 * time.Second
 
 // CLI is the driven adapter behind the TUI's ports: it answers by
-// asking the bash backend, bin/labdrian-overlay, which stays the single
+// asking the bash backend, bin/trysm, which stays the single
 // source of truth for everything it reports. It parses the backend's wire
 // formats into the TUI's own types; nothing outside this package knows them.
 type CLI struct {
-	// root is the overlay repo root that holds bin/labdrian-overlay; empty
+	// root is the overlay repo root that holds bin/trysm; empty
 	// when it could not be located.
 	root string
 	// env is the environment of the backend's read-only questions (Targets,
@@ -46,7 +46,7 @@ type CLI struct {
 func New(root string) CLI { return CLI{root: root} }
 
 // binary is the path of the backend script under the repo root.
-func (c CLI) binary() string { return filepath.Join(c.root, "bin", "labdrian-overlay") }
+func (c CLI) binary() string { return filepath.Join(c.root, "bin", "trysm") }
 
 // Run implements domain.Backend: it runs one invocation of the backend script
 // from the repo root and returns what it printed, standard output and standard
@@ -85,7 +85,7 @@ func (c CLI) Report() []domain.TargetVerdict {
 	return parseSyncCheck(string(out))
 }
 
-// Targets implements TargetCatalog with `labdrian-overlay targets`.
+// Targets implements TargetCatalog with `trysm targets`.
 func (c CLI) Targets() ([]domain.Target, error) {
 	out, err := c.query("targets")
 	if err != nil {
@@ -93,12 +93,12 @@ func (c CLI) Targets() ([]domain.Target, error) {
 	}
 	targets, err := parseTargets(out)
 	if err != nil {
-		return nil, fmt.Errorf("labdrian-overlay targets: %w", err)
+		return nil, fmt.Errorf("trysm targets: %w", err)
 	}
 	return targets, nil
 }
 
-// LatestBackup implements BackupQuery with `labdrian-overlay restore --target
+// LatestBackup implements BackupQuery with `trysm restore --target
 // <target> --list`. The backend owns the backup layout and the STATE_DIR it
 // lives under, so the TUI no longer reads that directory itself.
 func (c CLI) LatestBackup(target string) (domain.Backup, bool, error) {
@@ -108,7 +108,7 @@ func (c CLI) LatestBackup(target string) (domain.Backup, bool, error) {
 	}
 	backup, ok, err := parseBackupList(out, target)
 	if err != nil {
-		return domain.Backup{}, false, fmt.Errorf("labdrian-overlay restore --target %s --list: %w", target, err)
+		return domain.Backup{}, false, fmt.Errorf("trysm restore --target %s --list: %w", target, err)
 	}
 	return backup, ok, nil
 }
@@ -157,7 +157,7 @@ func parseBackupList(output, target string) (domain.Backup, bool, error) {
 // the backend's own stderr, which is where it explains itself.
 func (c CLI) query(args ...string) (string, error) {
 	if c.root == "" {
-		return "", errors.New("could not locate the overlay backend (bin/labdrian-overlay); set OVERLAY_DIR")
+		return "", errors.New("could not locate the overlay backend (bin/trysm); set OVERLAY_DIR")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), backendQueryTimeout)
 	defer cancel()
@@ -174,14 +174,14 @@ func (c CLI) query(args ...string) (string, error) {
 			cause = fmt.Sprintf("no answer within %s", backendQueryTimeout)
 		}
 		if cause == "" {
-			return "", fmt.Errorf("labdrian-overlay %s: %w", strings.Join(args, " "), err)
+			return "", fmt.Errorf("trysm %s: %w", strings.Join(args, " "), err)
 		}
-		return "", fmt.Errorf("labdrian-overlay %s: %w: %s", strings.Join(args, " "), err, cause)
+		return "", fmt.Errorf("trysm %s: %w: %s", strings.Join(args, " "), err, cause)
 	}
 	return stdout.String(), nil
 }
 
-// parseTargets reads the output of `labdrian-overlay targets`: one
+// parseTargets reads the output of `trysm targets`: one
 // "<name><TAB><kind>" line per target. It is strict on purpose. An empty
 // catalog, a malformed or blank line, or a repeated name is an error and
 // yields no targets at all, because a half-understood catalog is how a front

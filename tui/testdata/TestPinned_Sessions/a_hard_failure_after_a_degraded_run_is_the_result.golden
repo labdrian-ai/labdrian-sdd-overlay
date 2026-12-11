@@ -4,13 +4,13 @@ Resultado · Estado
 ✗ Comando falló                                                                                     
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay status --target all                                                       │
+│ $ bin/trysm status --target all                                                                  │
 │                                                                                                  │
 │ [exit error: exit status 2]                                                                      │
 │                                                                                                  │
-│ $ bin/labdrian-overlay status-hooks                                                              │
+│ $ bin/trysm status-hooks                                                                         │
 │                                                                                                  │
-│ $ bin/labdrian-overlay version                                                                   │
+│ $ bin/trysm version                                                                              │
 │                                                                                                  │
 │ [exit error: exit status 1]                                                                      │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

@@ -19,10 +19,10 @@ func TestTranscript_NamesEachInvocationItsOutputAndItsFailure(t *testing.T) {
 		{Args: []string{"apply"}, Run: domain.Execution{Output: "boom\n", ExitCode: 1, Err: errors.New("exit status 1")}},
 	}
 
-	want := "$ bin/labdrian-overlay status --target claude\n" +
+	want := "$ bin/trysm status --target claude\n" +
 		"claude: deployed\n" +
 		"\n" +
-		"$ bin/labdrian-overlay apply\n" +
+		"$ bin/trysm apply\n" +
 		"boom\n" +
 		"\n[exit error: exit status 1]\n"
 	if got := transcript(invocations); got != want {
@@ -39,13 +39,13 @@ func TestTranscript_ARefusedInvocationIsOmittedWithItsReason(t *testing.T) {
 		{Args: []string{"version"}, Run: domain.Execution{Output: "v1\n"}},
 	}
 
-	want := "$ bin/labdrian-overlay self-update\n" +
+	want := "$ bin/trysm self-update\n" +
 		"updated\n" +
 		"\n" +
-		"$ bin/labdrian-overlay apply --target all\n" +
+		"$ bin/trysm apply --target all\n" +
 		"[omitido: el catálogo cambió]\n" +
 		"\n" +
-		"$ bin/labdrian-overlay version\n" +
+		"$ bin/trysm version\n" +
 		"v1\n"
 	if got := transcript(invocations); got != want {
 		t.Errorf("transcript =\n%q\nwant\n%q", got, want)
@@ -62,13 +62,13 @@ func TestTranscript_ShowsOutputAsPrintedAndARunThatPrintedNothing(t *testing.T) 
 		want        string
 	}{
 		{"no invocation, no transcript", nil, ""},
-		{"a run that printed nothing", []domain.Invocation{{Args: []string{"install-hooks"}}}, "$ bin/labdrian-overlay install-hooks\n"},
+		{"a run that printed nothing", []domain.Invocation{{Args: []string{"install-hooks"}}}, "$ bin/trysm install-hooks\n"},
 		{"output with no final newline, then a failure",
 			[]domain.Invocation{{Args: []string{"apply"}, Run: domain.Execution{Output: "half a line", Err: errors.New("signal: killed"), ExitCode: domain.NoExitStatus}}},
-			"$ bin/labdrian-overlay apply\nhalf a line\n[exit error: signal: killed]\n"},
+			"$ bin/trysm apply\nhalf a line\n[exit error: signal: killed]\n"},
 		{"a run that failed without a word",
 			[]domain.Invocation{{Args: []string{"apply"}, Run: domain.Execution{Err: errors.New("fork/exec: no such file"), ExitCode: domain.NoExitStatus}}},
-			"$ bin/labdrian-overlay apply\n\n[exit error: fork/exec: no such file]\n"},
+			"$ bin/trysm apply\n\n[exit error: fork/exec: no such file]\n"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -121,10 +121,10 @@ func TestResultScreen_ShowsTheTranscriptAsItWasWhenTheResultArrived(t *testing.T
 	invocations[0].Args = []string{"another"}
 
 	rendered := stripANSI(m.View())
-	if strings.Contains(rendered, "changed after the result arrived") || strings.Contains(rendered, "$ bin/labdrian-overlay another") {
+	if strings.Contains(rendered, "changed after the result arrived") || strings.Contains(rendered, "$ bin/trysm another") {
 		t.Errorf("the screen shows what became of the invocations after the result arrived:\n%s", rendered)
 	}
-	if !strings.Contains(rendered, "$ bin/labdrian-overlay status") || !strings.Contains(rendered, "[lines 1-5 of 8]") {
+	if !strings.Contains(rendered, "$ bin/trysm status") || !strings.Contains(rendered, "[lines 1-5 of 8]") {
 		t.Errorf("the screen should show the transcript made when the result arrived (8 lines in a pane of 5), got:\n%s", rendered)
 	}
 	if got := m.maxScroll(); got != 3 {

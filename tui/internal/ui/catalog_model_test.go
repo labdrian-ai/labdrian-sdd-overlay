@@ -101,7 +101,7 @@ func TestCatalogLoaded_ShowsEveryBackendTargetSelected(t *testing.T) {
 // the TUI says so and offers no target action. Falling back to a guessed list
 // is the drift this whole change removes.
 func TestCatalogFailure_FailsClosed(t *testing.T) {
-	boom := errors.New("labdrian-overlay targets: exit status 3: catalog unreadable")
+	boom := errors.New("trysm targets: exit status 3: catalog unreadable")
 	m := newTestModelWith(t, &fakeCatalog{err: boom})
 
 	t.Run("the error is shown and no target is", func(t *testing.T) {

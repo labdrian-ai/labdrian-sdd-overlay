@@ -10,8 +10,8 @@ import (
 //
 // Resolution order:
 //  1. OVERLAY_DIR env var (set by the bash wrapper when launching the TUI)
-//  2. walk up from the executable's directory looking for bin/labdrian-overlay
-//  3. walk up from the current working directory looking for bin/labdrian-overlay
+//  2. walk up from the executable's directory looking for bin/trysm
+//  3. walk up from the current working directory looking for bin/trysm
 func RepoRoot() (string, error) {
 	if dir := os.Getenv("OVERLAY_DIR"); dir != "" {
 		if hasBackend(dir) {
@@ -31,11 +31,11 @@ func RepoRoot() (string, error) {
 		}
 	}
 
-	return "", fmt.Errorf("could not locate overlay repo root (bin/labdrian-overlay not found); set OVERLAY_DIR")
+	return "", fmt.Errorf("could not locate overlay repo root (bin/trysm not found); set OVERLAY_DIR")
 }
 
 func hasBackend(root string) bool {
-	info, err := os.Stat(filepath.Join(root, "bin", "labdrian-overlay"))
+	info, err := os.Stat(filepath.Join(root, "bin", "trysm"))
 	return err == nil && !info.IsDir()
 }
 

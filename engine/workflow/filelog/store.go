@@ -21,8 +21,8 @@
 // JSON line per event (workflow.WorkflowEvent.MarshalLine), each ending in a
 // newline. testdata holds a log recorded from the version that kept this code in
 // the workflow package, and the tests read it, extend it, and write it again, byte
-// for byte. The first directory had the product's former name then:
-// engine/homemigration renames it, and nothing under it changed.
+// for byte. The first directory had the product's former name then: only the name
+// of the directory changed, and nothing under it.
 //
 // It is built on engine/statestore (the state home, the directory chain, the
 // no-follow read), engine/filelock (the append lock) and engine/atomicfile (the

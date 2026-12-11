@@ -12,7 +12,7 @@ import (
 // directory of the process to the code that runs the subcommand, and that code reaches the machine
 // through nothing else (deps.go; process_boundary_test.go keeps it so).
 func main() {
-	start(productionProcess(), productionDeps(), os.Args[1:])
+	run(productionProcess(), productionDeps(), os.Args[1:])
 }
 
 // productionProcess is the process the program runs in.

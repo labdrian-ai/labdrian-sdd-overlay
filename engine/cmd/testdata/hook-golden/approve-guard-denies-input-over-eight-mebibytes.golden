@@ -1,7 +1,7 @@
 $ skills guard-hook
 # a denied command in an input of exactly 8 MiB is judged
 --- stdin ---
-<8388608 bytes, sha256 00ec14e77b3d, starting "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"labdrian skills">
+<8388608 bytes, sha256 686ea722e431, starting "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"trysm skills ap">
 --- exit ---
 0
 --- stdout ---
@@ -21,7 +21,7 @@ $ skills guard-hook
 $ skills guard-hook
 # the same command in an input of 8 MiB and one byte is denied for the size
 --- stdin ---
-<8388609 bytes, sha256 8f78eb17f7ce, starting "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"labdrian skills">
+<8388609 bytes, sha256 eab8b95d9dc3, starting "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"trysm skills ap">
 --- exit ---
 0
 --- stdout ---

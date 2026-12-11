@@ -29,7 +29,7 @@ const modulePath = "github.com/labdrian-ai/labdrian-sdd-overlay/tui"
 //   - app holds the use cases (running an action, planning a restore, reading
 //     how far the repository is behind) over those ports.
 //   - adapters/overlaycli is the driven adapter: it answers the ports by running
-//     bin/labdrian-overlay, and it knows the script's wire formats.
+//     bin/trysm, and it knows the script's wire formats.
 //   - ui is the driving adapter: the bubbletea model and the screens. It is an
 //     adapter because it imports bubbletea and lipgloss, which the domain and
 //     the use cases may not.

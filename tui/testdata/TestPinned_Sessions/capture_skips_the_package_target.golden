@@ -16,11 +16,11 @@ Resultado · Capturar (actualizar upstream)
 ✓ Completado                                                                                        
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay capture --target claude                                                   │
+│ $ bin/trysm capture --target claude                                                              │
 │                                                                                                  │
-│ $ bin/labdrian-overlay capture --target beta                                                     │
+│ $ bin/trysm capture --target beta                                                                │
 │                                                                                                  │
-│ $ bin/labdrian-overlay capture --target gamma                                                    │
+│ $ bin/trysm capture --target gamma                                                               │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────

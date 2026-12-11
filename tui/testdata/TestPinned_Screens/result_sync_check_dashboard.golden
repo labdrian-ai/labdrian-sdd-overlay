@@ -10,14 +10,14 @@ Resultado · Verificar sincronización
 │ ! beta       Pendiente de aplicación                                                             │
 │   cambios upstream: 0  overlay sin desplegar: 2                                                  │
 │   versión: v1.1.0 (digest desactualizado)                                                        │
-│   → run 'labdrian apply --target beta'                                                           │
+│   → run 'trysm apply --target beta'                                                              │
 │   Agents:                                                                                        │
 │     ! agents/GADU.md                                                                             │
 │     ✓ agents/SDD.md                                                                              │
 │ ✗ gamma      Requiere capture + apply                                                            │
 │   cambios upstream: 3  overlay sin desplegar: 1  detrás del release: 2  detrás de origin: 5      │
 │   versión: v1.0.0                                                                                │
-│   → gentle-ai sync detected: run 'labdrian capture --target gamma' then 'labdrian apply'         │
+│   → gentle-ai sync detected: run 'trysm capture --target gamma' then 'trysm apply'               │
 │   Agents:                                                                                        │
 │     ✗ agents/Orchestrator.md                                                                     │
 │ ~ delta      Detrás del release                                                                  │
@@ -27,7 +27,7 @@ Resultado · Verificar sincronización
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
 salida  [lines 1-15 of 23]                                                                          
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay sync-check --target all                                                   │
+│ $ bin/trysm sync-check --target all                                                              │
 │                                                                                                  │
 │ === sync-check: claude (/stub/.claude) ===                                                       │
 │   IN_SYNC: skills/foo                                                                            │
@@ -41,7 +41,7 @@ salida  [lines 1-15 of 23]
 │   IN_SYNC: agents/SDD.md (same)                                                                  │
 │ VERDICT:beta:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=2 REPO_BEHIND_ORIGIN=0                      │
 │ REPO_BEHIND_RELEASE=0 RECORDED_VERSION=v1.1.0 DIGEST_MATCH=no                                    │
-│ ACTION:beta: run 'labdrian apply --target beta'                                                  │
+│ ACTION:beta: run 'trysm apply --target beta'                                                     │
 │                                                                                                  │
 │ === sync-check: gamma (/stub/.gamma) ===                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

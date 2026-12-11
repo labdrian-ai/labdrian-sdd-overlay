@@ -25,7 +25,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
-var brandSpelling = regexp.MustCompile(`(?i)` + brand.LegacyEnvPrefix + `|` + brand.EnvPrefix)
+var brandSpelling = regexp.MustCompile(`(?i)labdrian|` + brand.EnvPrefix)
 
 // notTheBrand are the lines of the script that spell the same letters and name something else.
 var notTheBrand = map[string]string{
@@ -142,13 +142,10 @@ func TestTheScriptAndTheEngineAgreeOnTheBrand(t *testing.T) {
 		assigned[m[1]] = m[2]
 	}
 	for name, want := range map[string]string{
-		"BRAND_NAME":                   brand.Name,
-		"BRAND_DATA_DIR_NAME":          brand.DataDirName,
-		"BRAND_LEGACY_DATA_DIR_NAME":   brand.LegacyDataDirName,
-		"BRAND_LEGACY_STATE_NAMESPACE": brand.LegacyStateNamespace,
-		"BRAND_ENV_PREFIX":             brand.EnvPrefix,
-		"BRAND_LEGACY_ENV_PREFIX":      brand.LegacyEnvPrefix,
-		"BRAND_STATE_NAMESPACE":        brand.StateNamespace,
+		"BRAND_NAME":            brand.Name,
+		"BRAND_DATA_DIR_NAME":   brand.DataDirName,
+		"BRAND_ENV_PREFIX":      brand.EnvPrefix,
+		"BRAND_STATE_NAMESPACE": brand.StateNamespace,
 
 		"BRAND_REPOSITORY":                brand.Repository,
 		"BRAND_ENGINE_BINARY_NAME":        brand.EngineBinaryName,

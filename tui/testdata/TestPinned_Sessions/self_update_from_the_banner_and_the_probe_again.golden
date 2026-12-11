@@ -29,10 +29,10 @@ Resultado · Actualizar repositorio
 ✓ Completado                                                                                        
 salida                                                                                              
 ╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
-│ $ bin/labdrian-overlay self-update                                                               │
+│ $ bin/trysm self-update                                                                          │
 │ main is now at origin/main                                                                       │
 │                                                                                                  │
-│ $ bin/labdrian-overlay apply --target all                                                        │
+│ $ bin/trysm apply --target all                                                                   │
 │ deployed                                                                                         │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
                                                                                                     

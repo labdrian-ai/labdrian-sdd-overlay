@@ -24,7 +24,7 @@ func transcriptOf(outputs []string) string {
 		if i > 0 {
 			sb.WriteString("\n")
 		}
-		sb.WriteString("$ bin/labdrian-overlay sync-check --target claude\n")
+		sb.WriteString("$ bin/trysm sync-check --target claude\n")
 		sb.WriteString(out)
 	}
 	return sb.String()
@@ -45,7 +45,7 @@ func TestSyncLines_AddUpLikeTheOneReaderTheyReplaced(t *testing.T) {
   OVERLAY_NOT_DEPLOYED: agents/GADU.md (live missing)
   IN_SYNC: skills/foo
 VERDICT:claude:UPSTREAM_CHANGED=0 OVERLAY_NOT_DEPLOYED=1 REPO_BEHIND_ORIGIN=0 REPO_BEHIND_RELEASE=2 RECORDED_VERSION=v1.0.0 DIGEST_MATCH=no
-ACTION:claude: run 'labdrian apply --target claude'
+ACTION:claude: run 'trysm apply --target claude'
 `
 	tests := []struct {
 		name    string
@@ -74,7 +74,7 @@ ACTION:claude: run 'labdrian apply --target claude'
 			"VERDICT:claude:UPSTREAM_CHANGED=2 REPO_BEHIND_ORIGIN=7 REPO_BEHIND_RELEASE=y OVERLAY_NOT_DEPLOYED\n",
 		}},
 		{"a key given twice on one line", []string{"VERDICT:claude:REPO_BEHIND_ORIGIN=5 REPO_BEHIND_ORIGIN=x UPSTREAM_CHANGED=1 UPSTREAM_CHANGED=y\n"}},
-		{"lines that are not about anything", []string{"noise\n\nVERDICT:nocolon\nACTION:nocolon\n$ bin/labdrian-overlay x\n"}},
+		{"lines that are not about anything", []string{"noise\n\nVERDICT:nocolon\nACTION:nocolon\n$ bin/trysm x\n"}},
 		{"an action before its verdict, with colons in its text", []string{"ACTION:claude: run: this: now\nVERDICT:claude:UPSTREAM_CHANGED=1\n"}},
 		{"output with no final newline, then another", []string{"VERDICT:claude:UPSTREAM_CHANGED=1", "ACTION:claude: after"}},
 		{"carriage returns", []string{"=== sync-check: claude ===\r\nVERDICT:claude:UPSTREAM_CHANGED=1\r\n"}},
@@ -100,7 +100,7 @@ func TestSyncLines_AddUpLikeTheOneReaderTheyReplacedOverGeneratedReports(t *test
 		"VERDICT:gamma:REPO_BEHIND_RELEASE=7 DIGEST_MATCH=yes", "VERDICT:delta:", "VERDICT:nocolon", "VERDICT:delta:REPO_BEHIND_ORIGIN=NA RECORDED_VERSION=NA",
 		"ACTION:claude: run a:b", "ACTION:gamma: x", "ACTION:delta", "ACTION:beta:  spaced  ",
 		"  IN_SYNC: agents/A.md (same)", "  OVERLAY_NOT_DEPLOYED: agents/B.md", "  UPSTREAM_CHANGED: agents/C.md (x)",
-		"  IN_SYNC: skills/foo", "  UPSTREAM_CHANGED: agents/", "", "noise", "$ bin/labdrian-overlay sync-check",
+		"  IN_SYNC: skills/foo", "  UPSTREAM_CHANGED: agents/", "", "noise", "$ bin/trysm sync-check",
 	}
 	rng := rand.New(rand.NewSource(44))
 	for i := 0; i < 400; i++ {

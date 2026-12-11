@@ -12,7 +12,7 @@ $ skills guard-hook
 $ skills guard-hook
 # a short panic value
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approve","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"trysm skills approve","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---

@@ -16,7 +16,7 @@ func TestReviewResultsConventionSaysWhatAnExemptionIsAndWhatClearsAHeadByIt(t *t
 		fragments []string
 	}{
 		{"where an exemption is stored and what the stored file holds", []string{
-			"## The exemption of a head from review", "`labdrian review exempt`", "`edd/review-results/<feature>/<head12>-<n>.exempt.json`",
+			"## The exemption of a head from review", "`trysm review exempt`", "`edd/review-results/<feature>/<head12>-<n>.exempt.json`",
 			"a verdict and an exemption count", "`binding`", "`risk`", "`report`",
 		}},
 		{"who may exempt a head and on what evidence", []string{
@@ -25,7 +25,7 @@ func TestReviewResultsConventionSaysWhatAnExemptionIsAndWhatClearsAHeadByIt(t *t
 			"a check that failed or did not run never passes", "2 report refused", "a risk that is refused or any other failure",
 		}},
 		{"what the record of the chain that closes an exemption is held to", []string{
-			"`review-exemption`", "`labdrian roles append` holds a completed `review-exemption` record to the exemption",
+			"`review-exemption`", "`trysm roles append` holds a completed `review-exemption` record to the exemption",
 			"`review.CheckExemption`", "an exemption that was edited after it was made is refused for what it now says",
 		}},
 		{"what clears a head by an exemption", []string{

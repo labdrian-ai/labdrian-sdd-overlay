@@ -40,7 +40,7 @@ package main
 //	install ownership, idempotent,                     /Install_OwnsByHashKeepsForeignFilesAndAdoptIsExplicit
 //	  adopt explicit
 //	runtime capabilities: skills per runtime, the      /Capabilities_DeclareSkillsPerRuntimeWithTheApplyLimit
-//	  labdrian apply limit, and the projected context
+//	  trysm apply limit, and the projected context
 //	no os/exec or network in the new code              /NoExecOrNetwork_InTheFilesPhase8AddedOutsideTheGuardedPackages
 //	                                                   for the files of cmd, settings, capability, and projection;
 //	                                                   skills: TestZeroFetchImportAllowlist,
@@ -893,17 +893,17 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 	// person should run, in the JSON Claude Code reads, and exit 0.
 	for _, tc := range []struct{ label, command string }{
 		{"the command", "trysm skills approve --id tidy-notes --approver alice"},
-		{"plain", "labdrian skills approve --id tidy-notes --approver alice"},
-		{"after a cd", "cd /work/overlay && labdrian skills approve --id tidy-notes --approver alice --source-root skills"},
+		{"the command under its former name", "labdrian skills approve --id tidy-notes --approver alice"},
+		{"the script under its former name", "labdrian-overlay skills approve --id tidy-notes --approver alice"},
+		{"after a cd", "cd /work/overlay && trysm skills approve --id tidy-notes --approver alice --source-root skills"},
 		{"the installed entry point", "/home/dev/.claude/bin/trysm skills approve --id tidy-notes --approver alice"},
 		{"the installed entry point under its former name", "/home/dev/.claude/bin/gentle-ai-overlay skills approve --id tidy-notes --approver alice"},
-		{"the overlay wrapper", "labdrian-overlay skills approve --id tidy-notes --approver alice"},
 	} {
 		r := hook("Bash", map[string]any{"command": tc.command})
 		assertDenied(t, "Bash, "+tc.label, r.asHook(), "an agent may run", "trysm skills approve --id <id> --approver agent:<name>", "trysm skills approve --id <id> --approver <name>")
 	}
 	// The same command with an agent label is not denied: the guard prints nothing.
-	if r := hook("Bash", map[string]any{"command": "labdrian skills approve --id tidy-notes --approver agent:claude"}); strings.TrimSpace(r.stdout) != "" {
+	if r := hook("Bash", map[string]any{"command": "trysm skills approve --id tidy-notes --approver agent:claude"}); strings.TrimSpace(r.stdout) != "" {
 		t.Errorf("Bash, agent label: the guard answered %q, want nothing", r.stdout)
 	}
 	// Writing the record by hand is denied for every tool that can write a file.
@@ -920,11 +920,11 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 		input       map[string]any
 	}{
 		{"go test", "Bash", map[string]any{"command": "go test ./..."}},
-		{"another skills verb", "Bash", map[string]any{"command": "labdrian skills validate --source-root skills"}},
-		{"lint of a draft", "Bash", map[string]any{"command": "labdrian skills lint drafts/tidy-notes/SKILL.md"}},
+		{"another skills verb", "Bash", map[string]any{"command": "trysm skills validate --source-root skills"}},
+		{"lint of a draft", "Bash", map[string]any{"command": "trysm skills lint drafts/tidy-notes/SKILL.md"}},
 		{"a search for the words", "Bash", map[string]any{"command": "rg 'skills approve' README.md"}},
 		{"a Write of the skill", "Write", map[string]any{"file_path": "/work/overlay/skills/tidy-notes/SKILL.md", "content": "x"}},
-		{"a Write of a doc that spells the verb", "Write", map[string]any{"file_path": "/work/README.md", "content": "run labdrian skills approve"}},
+		{"a Write of a doc that spells the verb", "Write", map[string]any{"file_path": "/work/README.md", "content": "run trysm skills approve"}},
 		{"a Read of the record", "Read", map[string]any{"file_path": "/work/overlay/skills/tidy-notes/" + skills.ApprovalRecordName}},
 	} {
 		assertSilent(t, tc.label, hook(tc.tool, tc.input).asHook())
@@ -1031,11 +1031,11 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 		t.Helper()
 		return w.run(w.dir, gateInput(t, w.project, "session-1", tool, input), "sh", "-c", command).asHook()
 	}
-	assertDenied(t, "installed Bash guard", runInstalled(installed[0].command, "Bash", map[string]any{"command": "labdrian skills approve --id x --approver me"}), "human")
+	assertDenied(t, "installed Bash guard", runInstalled(installed[0].command, "Bash", map[string]any{"command": "trysm skills approve --id x --approver me"}), "human")
 	assertSilent(t, "installed Bash guard, go test", runInstalled(installed[0].command, "Bash", map[string]any{"command": "go test ./..."}))
 	assertDenied(t, "installed file guard", runInstalled(installed[1].command, "Write", map[string]any{"file_path": "/w/skills/x/" + skills.ApprovalRecordName}), skills.ApprovalRecordName)
 	gone := strings.ReplaceAll(installed[0].command, hookCommand, filepath.Join(claudeDir, "bin", "missing"))
-	assertSilent(t, "installed Bash guard, binary missing", runInstalled(gone, "Bash", map[string]any{"command": "labdrian skills approve --id x --approver me"}))
+	assertSilent(t, "installed Bash guard, binary missing", runInstalled(gone, "Bash", map[string]any{"command": "trysm skills approve --id x --approver me"}))
 
 	// Idempotent: a second merge changes nothing at all.
 	first := phase8Read(t, settingsPath)

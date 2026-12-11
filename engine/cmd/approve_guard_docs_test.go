@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/brand"
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/overlaytest"
 )
 
@@ -50,6 +51,14 @@ func TestDocsDescribeTheApproveGuard(t *testing.T) {
 				t.Errorf("%s does not say %q", name, want)
 			}
 		}
+	}
+	// The entry points the guard matches, all of them: the sentence is written from the names the
+	// guard holds, so a name it stops matching, or one it starts to, makes the reference false.
+	entryPoints := "the entry point (" + brand.Name + ", which names the command and the engine binary; " + brand.LegacyName + " and " +
+		brand.LegacyScriptName + ", the command's former names, as a script under them can be on disk; or " + brand.LegacyEngineBinaryName +
+		", the binary's former name; with or without a path)"
+	if !strings.Contains(sections["README"], entryPoints) {
+		t.Errorf("README does not say %q", entryPoints)
 	}
 }
 

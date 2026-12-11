@@ -1,0 +1,135 @@
+{
+  "kind": "sweeper",
+  "base": "b02d5e71855421e7f60a5c35f451c5b0d6f26772",
+  "head": "8416a7e43136cddad62e1741fc1ff25bd105eef9",
+  "diff_sha256": "b240a1518c7e72747d8718990da55da6b62dc9b83c58464b60624a561778bb09",
+  "sweep": "8416a7e43136-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: bin/labdrian-overlay",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose; `git grep -F bin/labdrian-overlay` outside odd/, edd/, docs/playbook/works/, openspec/, docs/architecture/ and CHANGELOG.md finds only engine/skills/approve_guard_test.go:456, the case that holds that the approve guard no longer takes it for an entry point"
+    },
+    {
+      "candidate": "T1 path: bin/lib/migration.sh",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the move of the former directories); `git grep -F bin/lib/migration.sh` finds 0 hits"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/migrate_home.go",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the move of the former directories); `git grep -F engine/cmd/migrate_home.go` finds 0 hits"
+    },
+    {
+      "candidate": "T1 path: engine/cmd/migrate_home_test.go",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the move of the former directories); `git grep -F engine/cmd/migrate_home_test.go` finds 0 hits"
+    },
+    {
+      "candidate": "T1 path: engine/homemigration/homemigration.go",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the move of the former directories); `git grep -F engine/homemigration/homemigration.go` finds 0 hits"
+    },
+    {
+      "candidate": "T1 path: engine/homemigration/homemigration_test.go",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the move of the former directories); `git grep -F engine/homemigration/homemigration_test.go` finds 0 hits"
+    },
+    {
+      "candidate": "T1 path: engine/shelltest/overlay_alias_test.go",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the move of the former directories); `git grep -F engine/shelltest/overlay_alias_test.go` finds 0 hits"
+    },
+    {
+      "candidate": "T1 path: engine/shelltest/overlay_migration_test.go",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the move of the former directories); `git grep -F engine/shelltest/overlay_migration_test.go` finds 0 hits"
+    },
+    {
+      "candidate": "T1 name: --force",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (--force); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: --help",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (--help); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: Apply",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (Apply); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: ErrBothExist",
+      "disposition": "live",
+      "evidence": "declared only by the code the commit removed; `git grep -w ErrBothExist` finds 0 hits outside edd/, odd/, docs/playbook/works/, openspec/ and CHANGELOG.md"
+    },
+    {
+      "candidate": "T1 name: Move",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (Move); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: Moves",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (Moves); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: TestLabdrianAndTrysmGiveTheSameOutput",
+      "disposition": "live",
+      "evidence": "declared only by the code the commit removed; `git grep -w TestLabdrianAndTrysmGiveTheSameOutput` finds 0 hits outside edd/, odd/, docs/playbook/works/, openspec/ and CHANGELOG.md"
+    },
+    {
+      "candidate": "T1 name: asksOnlyForUsage",
+      "disposition": "live",
+      "evidence": "declared only by the code the commit removed; `git grep -w asksOnlyForUsage` finds 0 hits outside edd/, odd/, docs/playbook/works/, openspec/ and CHANGELOG.md"
+    },
+    {
+      "candidate": "T1 name: holds",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (holds); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: isAbsent",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (isAbsent); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: legacy_dir_pending",
+      "disposition": "live",
+      "evidence": "declared only by the code the commit removed; `git grep -w legacy_dir_pending` finds 0 hits outside edd/, odd/, docs/playbook/works/, openspec/ and CHANGELOG.md"
+    },
+    {
+      "candidate": "T1 name: migrateHome",
+      "disposition": "live",
+      "evidence": "declared only by the code the commit removed; `git grep -w migrateHome` finds 0 hits outside edd/, odd/, docs/playbook/works/, openspec/ and CHANGELOG.md"
+    },
+    {
+      "candidate": "T1 name: migrateHomeCommand",
+      "disposition": "live",
+      "evidence": "declared only by the code the commit removed; `git grep -w migrateHomeCommand` finds 0 hits outside edd/, odd/, docs/playbook/works/, openspec/ and CHANGELOG.md"
+    },
+    {
+      "candidate": "T1 name: migrate_legacy_home",
+      "disposition": "live",
+      "evidence": "declared only by the code the commit removed; `git grep -w migrate_legacy_home` finds 0 hits outside edd/, odd/, docs/playbook/works/, openspec/ and CHANGELOG.md"
+    },
+    {
+      "candidate": "T1 name: start",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (start); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: startIn",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (startIn); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    },
+    {
+      "candidate": "T1 name: write",
+      "disposition": "live",
+      "evidence": "a name that other code of the repository uses (write); the commit removed one use of it and `git grep -w` finds live uses elsewhere (e.g. in bin/lib, engine/cmd or the tests)"
+    }
+  ]
+}

@@ -1,7 +1,27 @@
 $ skills guard-hook
+# Bash: trysm skills approve --id my-skill --approver me
+--- stdin ---
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"trysm skills approve --id my-skill --approver me","description":"d"},"tool_use_id":"toolu_01"}
+--- exit ---
+0
+--- stdout ---
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm skills approve guard: an agent may run \"skills approve\" only with an approver label that starts with \"agent:\", after reading every file of the skill: trysm skills approve --id <id> --approver agent:<name>. Any other label is a human's: ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: trysm skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the command text, so it can be bypassed, and it also denies a command that only spells an entry point followed by \"skills approve\" (reword such a command)."}}
+--- stderr ---
+
+$ skills guard-hook
 # Bash: labdrian skills approve --id my-skill --approver me
 --- stdin ---
 {"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"labdrian skills approve --id my-skill --approver me","description":"d"},"tool_use_id":"toolu_01"}
+--- exit ---
+0
+--- stdout ---
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm skills approve guard: an agent may run \"skills approve\" only with an approver label that starts with \"agent:\", after reading every file of the skill: trysm skills approve --id <id> --approver agent:<name>. Any other label is a human's: ask the person to review skills/<id>/SKILL.md and run this themselves in a terminal: trysm skills approve --id <id> --approver <name>. This guard matches text only, so it is a speed bump, not a security boundary: it matches the command text, so it can be bypassed, and it also denies a command that only spells an entry point followed by \"skills approve\" (reword such a command)."}}
+--- stderr ---
+
+$ skills guard-hook
+# Bash: /usr/local/bin/trysm skills approve --id x
+--- stdin ---
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"/usr/local/bin/trysm skills approve --id x","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -29,9 +49,9 @@ $ skills guard-hook
 --- stderr ---
 
 $ skills guard-hook
-# Bash: sh -c 'labdrian skills approve --id x'
+# Bash: sh -c 'trysm skills approve --id x'
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"sh -c 'labdrian skills approve --id x'","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"sh -c 'trysm skills approve --id x'","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -39,9 +59,9 @@ $ skills guard-hook
 --- stderr ---
 
 $ skills guard-hook
-# Bash: echo x | xargs labdrian skills approve
+# Bash: echo x | xargs trysm skills approve
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"echo x | xargs labdrian skills approve","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"echo x | xargs trysm skills approve","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -49,9 +69,9 @@ $ skills guard-hook
 --- stderr ---
 
 $ skills guard-hook
-# Bash: cd /repo && labdrian skills approve --id x
+# Bash: cd /repo && trysm skills approve --id x
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cd /repo \u0026\u0026 labdrian skills approve --id x","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cd /repo \u0026\u0026 trysm skills approve --id x","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -60,9 +80,9 @@ $ skills guard-hook
 
 $ skills guard-hook
 # Bash: ls
-labdrian skills approve --id x
+trysm skills approve --id x
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"ls\nlabdrian skills approve --id x","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"ls\ntrysm skills approve --id x","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -70,9 +90,9 @@ labdrian skills approve --id x
 --- stderr ---
 
 $ skills guard-hook
-# Bash: rg --pre ./x labdrian skills approve
+# Bash: rg --pre ./x trysm skills approve
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"rg --pre ./x labdrian skills approve","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"rg --pre ./x trysm skills approve","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -80,9 +100,9 @@ $ skills guard-hook
 --- stderr ---
 
 $ skills guard-hook
-# Bash: git commit -m 'run labdrian skills approve'
+# Bash: git commit -m 'run trysm skills approve'
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"git commit -m 'run labdrian skills approve'","description":"d"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"/work","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"git commit -m 'run trysm skills approve'","description":"d"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---

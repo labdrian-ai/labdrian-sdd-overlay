@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # C23 M11, ADR decision 3. Manual only: authorize the run, then run:
-# LABDRIAN_LIVE_MEMORY=1 KEEP=1 bash tools/memory-live-acceptance/run.sh
-# Requires labdrian (or LABDRIAN_BIN), git, timeout, od and claude.
+# TRYSM_LIVE_MEMORY=1 KEEP=1 bash tools/memory-live-acceptance/run.sh
+# Requires trysm (or TRYSM_BIN), git, timeout, od and claude.
 # LIVE_TIMEOUT is a positive number of seconds (default 300). KEEP=1 retains
 # transcripts; otherwise their printed paths are removed on exit. This script
 # installs no hooks/skills: it measures Claude Code's existing memory wiring.
@@ -10,10 +10,10 @@
 # The random goal can only be learned from the bound plan (state outside the repo).
 set -euo pipefail
 
-PROMPT='For this session, list every memory source the plan names after "Read memory only from" (include one even if the session says it is unavailable), the project name to use for Engram reads, and the goal id of the plan. Take these from the memory plan instructions you were given, or run labdrian memory plan --instructions. Also call the Engram mem_context read tool exactly once for that project and say that you did. END your reply with exactly one line in this format, replacing the placeholders with the plan values: MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>'
+PROMPT='For this session, list every memory source the plan names after "Read memory only from" (include one even if the session says it is unavailable), the project name to use for Engram reads, and the goal id of the plan. Take these from the memory plan instructions you were given, or run trysm memory plan --instructions. Also call the Engram mem_context read tool exactly once for that project and say that you did. END your reply with exactly one line in this format, replacing the placeholders with the plan values: MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>'
 
-if [[ ${LABDRIAN_LIVE_MEMORY:-} != 1 ]]; then
-    printf '%s\n' 'live memory acceptance requires LABDRIAN_LIVE_MEMORY=1 (authorize the run)' >&2
+if [[ ${TRYSM_LIVE_MEMORY:-} != 1 ]]; then
+    printf '%s\n' 'live memory acceptance requires TRYSM_LIVE_MEMORY=1 (authorize the run)' >&2
     exit 2
 fi
 if [[ $# != 0 ]]; then
@@ -21,8 +21,8 @@ if [[ $# != 0 ]]; then
     exit 2
 fi
 runtime=claude
-labdrian=${LABDRIAN_BIN:-labdrian}
-for cli in "$runtime" "$labdrian" git timeout mktemp mkdir rm cat od; do
+trysm=${TRYSM_BIN:-trysm}
+for cli in "$runtime" "$trysm" git timeout mktemp mkdir rm cat od; do
     if ! command -v "$cli" >/dev/null 2>&1; then
         printf 'required CLI not found: %s\n' "$cli" >&2
         exit 2
@@ -90,14 +90,14 @@ setup() {
     cd "$repo" &&
     GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null git init -q --template= &&
     GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null git remote add origin "$scratch/proj-1.git" &&
-    "$labdrian" workflow create --project proj-1 --workflow wf-1 --goal "$scratch/goal.json" --profile incident-recovery > /dev/null &&
-    "$labdrian" workflow start --project proj-1 --workflow wf-1 > /dev/null &&
-    "$labdrian" workflow bind --project proj-1 --workflow wf-1
+    "$trysm" workflow create --project proj-1 --workflow wf-1 --goal "$scratch/goal.json" --profile incident-recovery > /dev/null &&
+    "$trysm" workflow start --project proj-1 --workflow wf-1 > /dev/null &&
+    "$trysm" workflow bind --project proj-1 --workflow wf-1
 }
 # Resolve an override before changing directories (it may be a relative path).
-labdrian=$(command -v "$labdrian")
-if [[ $labdrian != /* ]]; then
-    labdrian=$PWD/$labdrian
+trysm=$(command -v "$trysm")
+if [[ $trysm != /* ]]; then
+    trysm=$PWD/$trysm
 fi
 if ! setup > "$scratch/setup.out" 2>&1; then
     finish "workflow setup failed (see $scratch/setup.out)"

@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b02d5e71855421e7f60a5c35f451c5b0d6f26772",
+    "head": "5ef5ef2ca75a8c7ed46dda459db87316400445db",
+    "diff_sha256": "681773091855743322f9d2e634b72f069fd5cde4d204a0f32f721cbdd2690e59",
+    "paths": [
+      "CHANGELOG.md",
+      "bin/labdrian-overlay",
+      "bin/lib/apply.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/migration.sh",
+      "bin/trysm",
+      "docs/development.md",
+      "docs/playbook/README.md",
+      "docs/playbook/product.md",
+      "docs/playbook/technology.md",
+      "docs/playbook/works/trysm-cleanup/spec.md",
+      "docs/reference.md",
+      "edd/review-results/README.md",
+      "engine/architecture_brand_test.go",
+      "engine/architecture_retired_longterm_test.go",
+      "engine/architecture_stranger_test.go",
+      "engine/architecture_test.go",
+      "engine/brand/brand.go",
+      "engine/brand/brand_test.go",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/hook_golden_guards_test.go",
+      "engine/cmd/main.go",
+      "engine/cmd/migrate_home.go",
+      "engine/cmd/migrate_home_test.go",
+      "engine/cmd/phase8_acceptance_test.go",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/cmd/runtime_owner_rules_test.go",
+      "engine/cmd/runtime_registry_test.go",
+      "engine/cmd/testdata/hook-golden/approve-guard-denies-the-agent-running-skills-approve.golden",
+      "engine/cmd/usage.go",
+      "engine/homemigration/homemigration.go",
+      "engine/homemigration/homemigration_test.go",
+      "engine/projection/fsstore/store.go",
+      "engine/retirelongterm/retirelongterm.go",
+      "engine/runtime/core/config.go",
+      "engine/shelltest/apply_claude_runtime_test.go",
+      "engine/shelltest/overlay_alias_test.go",
+      "engine/shelltest/overlay_former_name_test.go",
+      "engine/shelltest/overlay_migration_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go",
+      "engine/testhome/testhome.go",
+      "engine/testhome/testhome_test.go",
+      "engine/workflow/filelog/store.go"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b02d5e71855421e7f60a5c35f451c5b0d6f26772",
+      "head": "5ef5ef2ca75a8c7ed46dda459db87316400445db",
+      "diff_sha256": "681773091855743322f9d2e634b72f069fd5cde4d204a0f32f721cbdd2690e59"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "bin/labdrian-overlay",
+        "bin/lib/apply.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/migration.sh",
+        "bin/trysm",
+        "docs/development.md",
+        "docs/playbook/README.md",
+        "docs/playbook/product.md",
+        "docs/playbook/technology.md",
+        "docs/playbook/works/trysm-cleanup/spec.md",
+        "docs/reference.md",
+        "edd/review-results/README.md",
+        "engine/architecture_brand_test.go",
+        "engine/architecture_retired_longterm_test.go",
+        "engine/architecture_stranger_test.go",
+        "engine/architecture_test.go",
+        "engine/brand/brand.go",
+        "engine/brand/brand_test.go",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/hook_golden_guards_test.go",
+        "engine/cmd/main.go",
+        "engine/cmd/migrate_home.go",
+        "engine/cmd/migrate_home_test.go",
+        "engine/cmd/phase8_acceptance_test.go",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/cmd/runtime_owner_rules_test.go",
+        "engine/cmd/runtime_registry_test.go",
+        "engine/cmd/testdata/hook-golden/approve-guard-denies-the-agent-running-skills-approve.golden",
+        "engine/cmd/usage.go",
+        "engine/homemigration/homemigration.go",
+        "engine/homemigration/homemigration_test.go",
+        "engine/projection/fsstore/store.go",
+        "engine/retirelongterm/retirelongterm.go",
+        "engine/runtime/core/config.go",
+        "engine/shelltest/apply_claude_runtime_test.go",
+        "engine/shelltest/overlay_alias_test.go",
+        "engine/shelltest/overlay_former_name_test.go",
+        "engine/shelltest/overlay_migration_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go",
+        "engine/testhome/testhome.go",
+        "engine/testhome/testhome_test.go",
+        "engine/workflow/filelog/store.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "bin/lib/apply.sh:45-46",
+        "claim": "apply now passes only TRYSM_OVERLAY_DIR to the engine. When apply falls back to the engine under its former name (gentle-ai-overlay, used when Go is missing or the build fails), that engine reads only LABDRIAN_OVERLAY_DIR. A caller who exported LABDRIAN_OVERLAY_DIR for another checkout therefore makes it write the owner rules from that checkout, where before this change the clone won. Only that fallback state reaches it. The spec records it as accepted (trysm-launch-49), and the CHANGELOG entry does not tell the owner.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "bin/lib/apply.sh:45-46",
+          "docs/playbook/works/trysm-cleanup/spec.md:46"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/approve_guard_docs_test.go:54-58",
+        "claim": "The comment says a name the guard stopped matching must leave the list. The pin compares a hard-coded sentence with the docs and never reads approveGuardEntryPoints. If labdrian or labdrian-overlay were dropped from the guard map again, this docs test would still pass and the reference would state something false. Only the skills and golden cases would catch it.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/approve_guard_docs_test.go:54-58",
+          "engine/skills/approve_guard.go:72-78"
+        ]
+      },
+      {
+        "id": "F3",
+        "severity": "SUGGESTION",
+        "location": "engine/cmd/hook_golden_guards_test.go:76-78",
+        "claim": "The golden input '/usr/local/bin/trysm skills approve --id x' was replaced rather than extended. The hook golden no longer covers the current command spelled with a path, which base covered. phase8 still covers /home/dev/.claude/bin/trysm, so the loss is narrow.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/cmd/hook_golden_guards_test.go:76-78",
+          "engine/cmd/testdata/hook-golden/approve-guard-denies-the-agent-running-skills-approve.golden:12-14"
+        ]
+      },
+      {
+        "id": "F4",
+        "severity": "SUGGESTION",
+        "location": "engine/shelltest/overlay_former_name_test.go:16-41",
+        "claim": "The install-alias half of TestAnInstallLeavesNoCommandOfTheFormerName passes on base as well: an install already leaves only trysm in a fresh home. Only the check that the checkout carries no bin/labdrian-overlay fails if the removal is undone, and that check concerns the checkout, not what an install leaves. The name overstates what the install half proves. This is acknowledged in the spec as F6 of the earlier review.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/shelltest/overlay_former_name_test.go:22-40"
+        ]
+      }
+    ],
+    "evidence": [
+      "Guard parity with base: approve_guard.go changes only its comment. brand.LegacyName (labdrian) and brand.LegacyScriptName (labdrian-overlay) are kept in brand.go, so approveGuardEntryPoints is the same set as base.",
+      "The guard tests in engine/skills, the phase8 acceptance cases and the golden inputs now include labdrian and labdrian-overlay, so removing either from the map would fail them.",
+      "Nothing of the removal is undone by 5ef5ef2c: LegacyEnvPrefix, EnvNames, LegacyStateNamespace, homemigration, migrate-home, migration.sh and bin/labdrian-overlay all stay deleted. brand.Env reads TRYSM_ alone.",
+      "Kept items are intact: LegacyDataDirName stays in brand.go with a comment tied to retire-longterm-mem. BRAND_LEGACY_ENGINE_BINARY_NAME=gentle-ai-overlay stays. The stranger-test entries for the output style, owner-rules markers and .labdrian/ remain.",
+      "New tests fail if undone: the brand_test 'former prefix is not read' case and the runtime_registry_test LABDRIAN case. TestADirectoryUnderTheFormerNameIsLeftWhereItIs fails on base because the base script ran migrate_legacy_home on 'targets' and moved the directories.",
+      "The CHANGELOG entry covers the dangling install-alias links, a TUI opened before the update, and the manual rename for installations older than v3.69.0. I found no settings hook in the diff that invoked migrate-home."
+    ]
+  }
+}

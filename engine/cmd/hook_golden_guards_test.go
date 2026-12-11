@@ -73,15 +73,17 @@ func approveGuardGoldenCases() []hookGoldenCase {
 	return []hookGoldenCase{
 		{"approve-guard-denies-the-agent-running-skills-approve", func(w *hookWorld) {
 			for _, command := range []string{
+				"trysm skills approve --id my-skill --approver me",
 				"labdrian skills approve --id my-skill --approver me",
+				"/usr/local/bin/trysm skills approve --id x",
 				"/usr/local/bin/labdrian-overlay skills approve --id x",
 				`"gentle-ai-overlay" 'skills' "approve"`,
-				`sh -c 'labdrian skills approve --id x'`,
-				"echo x | xargs labdrian skills approve",
-				"cd /repo && labdrian skills approve --id x",
-				"ls\nlabdrian skills approve --id x",
-				"rg --pre ./x labdrian skills approve",
-				"git commit -m 'run labdrian skills approve'",
+				`sh -c 'trysm skills approve --id x'`,
+				"echo x | xargs trysm skills approve",
+				"cd /repo && trysm skills approve --id x",
+				"ls\ntrysm skills approve --id x",
+				"rg --pre ./x trysm skills approve",
+				"git commit -m 'run trysm skills approve'",
 			} {
 				w.skillsGuard("Bash: "+command, bash(command))
 			}
@@ -102,27 +104,27 @@ func approveGuardGoldenCases() []hookGoldenCase {
 		{"approve-guard-lets-the-rest-through", func(w *hookWorld) {
 			for _, command := range []string{
 				"ls -la",
-				"rg 'labdrian skills approve' docs",
-				"grep -rn 'labdrian skills approve' .",
-				"rg --pretty 'labdrian skills approve'",
-				"labdrian skills approved",
-				"labdrian skills approve-all",
-				"labdrian skills approve --id my-skill --approver agent:claude",
-				"labdrian skills approve --id my-skill --approver=agent:claude",
-				"labdrian skills list",
-				"echo labdrian skills",
+				"rg 'trysm skills approve' docs",
+				"grep -rn 'trysm skills approve' .",
+				"rg --pretty 'trysm skills approve'",
+				"trysm skills approved",
+				"trysm skills approve-all",
+				"trysm skills approve --id my-skill --approver agent:claude",
+				"trysm skills approve --id my-skill --approver=agent:claude",
+				"trysm skills list",
+				"echo trysm skills",
 			} {
 				w.skillsGuard("Bash: "+command, bash(command))
 			}
 			for _, tc := range []struct{ tool, input string }{
-				{"Write", `{"file_path":"/repo/skills/my-skill/SKILL.md","content":"labdrian skills approve --id x"}`},
-				{"Write", `{"file_path":"/repo/README.md","content":"Run labdrian skills approve."}`},
+				{"Write", `{"file_path":"/repo/skills/my-skill/SKILL.md","content":"trysm skills approve --id x"}`},
+				{"Write", `{"file_path":"/repo/README.md","content":"Run trysm skills approve."}`},
 				{"Read", `{"file_path":"/repo/skills/my-skill/.approval.json"}`},
 				{"Grep", `{"pattern":".approval.json","path":"/repo"}`},
 				{"Bash", `{"file_path":"/repo/skills/x/.approval.json"}`},
-				{"Read", `{"command":"labdrian skills approve"}`},
-				{"SomethingNew", `{"command":"labdrian skills approve"}`},
-				{"bash", `{"command":"labdrian skills approve"}`},
+				{"Read", `{"command":"trysm skills approve"}`},
+				{"SomethingNew", `{"command":"trysm skills approve"}`},
+				{"bash", `{"command":"trysm skills approve"}`},
 				{"Write", `{}`},
 				{"Bash", `{}`},
 			} {
@@ -135,11 +137,11 @@ func approveGuardGoldenCases() []hookGoldenCase {
 			}
 		}},
 		{"approve-guard-reads-the-fields-it-names", func(w *hookWorld) {
-			const denied = `"command":"labdrian skills approve"`
+			const denied = `"command":"trysm skills approve"`
 			w.skillsGuard("tool_name of the wrong type with a denied command", `{"tool_name":7,"tool_input":{`+denied+`}}`)
 			w.skillsGuard("tool_name an object", `{"tool_name":{},"tool_input":{`+denied+`}}`)
 			w.skillsGuard("tool_name missing", `{"tool_input":{`+denied+`}}`)
-			w.skillsGuard("tool_input a string", `{"tool_name":"Bash","tool_input":"labdrian skills approve"}`)
+			w.skillsGuard("tool_input a string", `{"tool_name":"Bash","tool_input":"trysm skills approve"}`)
 			w.skillsGuard("tool_input an array", `{"tool_name":"Bash","tool_input":[1]}`)
 			w.skillsGuard("tool_input a number", `{"tool_name":"Bash","tool_input":5}`)
 			w.skillsGuard("tool_input null", `{"tool_name":"Bash","tool_input":null}`)
@@ -148,13 +150,13 @@ func approveGuardGoldenCases() []hookGoldenCase {
 			w.skillsGuard("file_path of the wrong type beside a denied command", `{"tool_name":"Bash","tool_input":{`+denied+`,"file_path":5}}`)
 			w.skillsGuard("notebook_path of the wrong type", `{"tool_name":"NotebookEdit","tool_input":{"notebook_path":["x"]}}`)
 			w.skillsGuard("fields of the envelope it does not read, of the wrong type", `{"cwd":5,"hook_event_name":7,"session_id":{},"tool_name":"Bash","tool_input":{`+denied+`}}`)
-			w.skillsGuard("keys in other cases", `{"TOOL_NAME":"Bash","TOOL_INPUT":{"COMMAND":"labdrian skills approve"}}`)
-			w.skillsGuard("a key twice: the last one wins", `{"tool_name":"Bash","tool_input":{"command":"ls","command":"labdrian skills approve"}}`)
-			w.skillsGuard("a command with an escaped line break", `{"tool_name":"Bash","tool_input":{"command":"ls\nlabdrian skills approve"}}`)
+			w.skillsGuard("keys in other cases", `{"TOOL_NAME":"Bash","TOOL_INPUT":{"COMMAND":"trysm skills approve"}}`)
+			w.skillsGuard("a key twice: the last one wins", `{"tool_name":"Bash","tool_input":{"command":"ls","command":"trysm skills approve"}}`)
+			w.skillsGuard("a command with an escaped line break", `{"tool_name":"Bash","tool_input":{"command":"ls\ntrysm skills approve"}}`)
 		}},
 		{"approve-guard-denies-input-over-eight-mebibytes", func(w *hookWorld) {
 			const mebibyte = 1 << 20
-			const prefix = `{"tool_name":"Bash","tool_input":{"command":"labdrian skills approve","padding":"`
+			const prefix = `{"tool_name":"Bash","tool_input":{"command":"trysm skills approve","padding":"`
 			w.skillsGuard("a denied command in an input of exactly 8 MiB is judged", padded(prefix, `"}}`, 8*mebibyte))
 			w.skillsGuard("an unrelated command in an input of 8 MiB and one byte is denied without being judged", padded(`{"tool_name":"Bash","tool_input":{"command":"ls","padding":"`, `"}}`, 8*mebibyte+1))
 			w.skillsGuard("the same command in an input of 8 MiB and one byte is denied for the size", padded(prefix, `"}}`, 8*mebibyte+1))
@@ -164,10 +166,10 @@ func approveGuardGoldenCases() []hookGoldenCase {
 		}},
 		{"approve-guard-turns-a-panic-into-a-warning", func(w *hookWorld) {
 			w.skillsGuardPanicking("a panic where the guard decides", bash("ls"), "boom\nsecond line \x1b[31mred "+strings.Repeat("x", 5000))
-			w.skillsGuardPanicking("a short panic value", bash("labdrian skills approve"), "boom")
+			w.skillsGuardPanicking("a short panic value", bash("trysm skills approve"), "boom")
 		}},
 		{"approve-guard-exits-zero-when-stdout-cannot-be-written", func(w *hookWorld) {
-			w.skillsGuardWriter("the denial cannot be written", bash("labdrian skills approve"), failingMemoryWriter{})
+			w.skillsGuardWriter("the denial cannot be written", bash("trysm skills approve"), failingMemoryWriter{})
 		}},
 		{"approve-guard-refuses-arguments", func(w *hookWorld) {
 			w.skillsGuard("an argument", bash("ls"), "extra")

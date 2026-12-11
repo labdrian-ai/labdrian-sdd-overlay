@@ -34,7 +34,7 @@ const (
 // needs to know "is this the one that..." asks a field.
 type Action struct {
 	Name            string   // label shown in the menu
-	Command         string   // bin/labdrian-overlay subcommand
+	Command         string   // bin/trysm subcommand
 	Args            []string // additional positional args appended after Command
 	Mutating        bool     // requires confirmation
 	SupportsAll     bool     // can pass --target all when the selection is the whole catalog

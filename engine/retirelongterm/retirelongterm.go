@@ -1005,7 +1005,7 @@ func (run *runner) removeEmptySkillDir(claudeHome string, moving map[string]bool
 // --- the binary ---
 
 func (run *runner) removeBinary() error {
-	var seen []os.FileInfo // the files reached so far: the former directory is a link to the data directory after migrate-home
+	var seen []os.FileInfo // the files reached so far: the former directory may be a link to the data directory, which an earlier version left
 	var kept []os.FileInfo
 	for _, path := range run.keep {
 		if info, err := os.Stat(path); err == nil {

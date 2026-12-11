@@ -13,8 +13,8 @@ It is not part of the product and never runs against the main repository.
 - `run-gentle.sh <id>`: runs gentle-ai native review (lenses `reliability,risk`, committed range `base..head`) on one
   case and writes `$BENCH/out/<id>/summary.json` (`id`, `state`, `secs`, `lenses[]` with `lens`, `n`, `findings`,
   `runs[]` with the stdin and stdout bytes of every model process).
-- `run-ours.sh <id>`: runs our review on one case: `labdrian review sweep` (feature `review-bench`), then
-  `labdrian review bind` and one `labdrian review launch --runtime claude` per row of `ROWS` (default `default,hunt`;
+- `run-ours.sh <id>`: runs our review on one case: `trysm review sweep` (feature `review-bench`), then
+  `trysm review bind` and one `trysm review launch --runtime claude` per row of `ROWS` (default `default,hunt`;
   C27 measures `ROWS=recall,hunt`, where `recall` is the `default` row with its gating relaxed; rows read from `ROWS_FILE`, default `skills/role-chain/references/reviewer-rows.json`; model `MODEL`, default `claude-sonnet-5-5`), each with
   a brief of five lines, `Lens: <the row's sentence>` and the binding's `base:`, `head:`, `diff_sha256:` and `worktree:`
   (the `worktree:` line only because `review launch` requires the brief to name it); the launch puts its lean preamble

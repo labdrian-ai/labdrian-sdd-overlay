@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "b02d5e71855421e7f60a5c35f451c5b0d6f26772",
+    "head": "8416a7e43136cddad62e1741fc1ff25bd105eef9",
+    "diff_sha256": "b240a1518c7e72747d8718990da55da6b62dc9b83c58464b60624a561778bb09",
+    "paths": [
+      "CHANGELOG.md",
+      "bin/labdrian-overlay",
+      "bin/lib/apply.sh",
+      "bin/lib/brand.sh",
+      "bin/lib/migration.sh",
+      "bin/trysm",
+      "docs/development.md",
+      "docs/playbook/product.md",
+      "docs/playbook/technology.md",
+      "docs/reference.md",
+      "engine/architecture_brand_test.go",
+      "engine/architecture_retired_longterm_test.go",
+      "engine/architecture_stranger_test.go",
+      "engine/architecture_test.go",
+      "engine/brand/brand.go",
+      "engine/brand/brand_test.go",
+      "engine/cmd/approve_guard_docs_test.go",
+      "engine/cmd/dispatch.go",
+      "engine/cmd/main.go",
+      "engine/cmd/migrate_home.go",
+      "engine/cmd/migrate_home_test.go",
+      "engine/cmd/retire_longterm_mem_test.go",
+      "engine/cmd/runtime_owner_rules_test.go",
+      "engine/cmd/runtime_registry_test.go",
+      "engine/cmd/usage.go",
+      "engine/homemigration/homemigration.go",
+      "engine/homemigration/homemigration_test.go",
+      "engine/projection/fsstore/store.go",
+      "engine/retirelongterm/retirelongterm.go",
+      "engine/runtime/core/config.go",
+      "engine/shelltest/apply_claude_runtime_test.go",
+      "engine/shelltest/overlay_alias_test.go",
+      "engine/shelltest/overlay_former_name_test.go",
+      "engine/shelltest/overlay_migration_test.go",
+      "engine/skills/approve_guard.go",
+      "engine/skills/approve_guard_test.go",
+      "engine/testhome/testhome.go",
+      "engine/testhome/testhome_test.go",
+      "engine/workflow/filelog/store.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "b02d5e71855421e7f60a5c35f451c5b0d6f26772",
+      "head": "8416a7e43136cddad62e1741fc1ff25bd105eef9",
+      "diff_sha256": "b240a1518c7e72747d8718990da55da6b62dc9b83c58464b60624a561778bb09"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "CHANGELOG.md",
+        "bin/labdrian-overlay",
+        "bin/lib/apply.sh",
+        "bin/lib/brand.sh",
+        "bin/lib/migration.sh",
+        "bin/trysm",
+        "docs/development.md",
+        "docs/playbook/product.md",
+        "docs/playbook/technology.md",
+        "docs/reference.md",
+        "engine/architecture_brand_test.go",
+        "engine/architecture_retired_longterm_test.go",
+        "engine/architecture_stranger_test.go",
+        "engine/architecture_test.go",
+        "engine/brand/brand.go",
+        "engine/brand/brand_test.go",
+        "engine/cmd/approve_guard_docs_test.go",
+        "engine/cmd/dispatch.go",
+        "engine/cmd/main.go",
+        "engine/cmd/migrate_home.go",
+        "engine/cmd/migrate_home_test.go",
+        "engine/cmd/retire_longterm_mem_test.go",
+        "engine/cmd/runtime_owner_rules_test.go",
+        "engine/cmd/runtime_registry_test.go",
+        "engine/cmd/usage.go",
+        "engine/homemigration/homemigration.go",
+        "engine/homemigration/homemigration_test.go",
+        "engine/projection/fsstore/store.go",
+        "engine/retirelongterm/retirelongterm.go",
+        "engine/runtime/core/config.go",
+        "engine/shelltest/apply_claude_runtime_test.go",
+        "engine/shelltest/overlay_alias_test.go",
+        "engine/shelltest/overlay_former_name_test.go",
+        "engine/shelltest/overlay_migration_test.go",
+        "engine/skills/approve_guard.go",
+        "engine/skills/approve_guard_test.go",
+        "engine/testhome/testhome.go",
+        "engine/testhome/testhome_test.go",
+        "engine/workflow/filelog/store.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "engine/testhome/testhome_test.go:313",
+        "claim": "After the edit, the case 'an override that is set' sets TRYSM_OVERLAY_DIR, the same variable and expected message as the next case 'the same override under its new name'. The two cases are now identical, and the second name ('under its new name') describes nothing. The Check coverage of the removed LABDRIAN_OVERLAY_DIR is not replaced by anything. The duplicate should be deleted or renamed.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/testhome/testhome_test.go:313-314"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/approve_guard.go:73-76",
+        "claim": "The guard no longer takes `labdrian` as an entry point. A `labdrian` link that still resolves to bin/trysm, for example one a user made by hand or one an earlier install-alias made directly to it, now runs `skills approve` with a human label without being denied. The CHANGELOG says only that the old link 'no longer resolves', which holds only for links aimed at the deleted bin/labdrian-overlay. I could not show from the diff that such a link exists. The new guard test only checks that the text is not denied, and does not check that the command fails to run.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/approve_guard.go:73-76",
+          "engine/skills/approve_guard_test.go:453-461",
+          "CHANGELOG.md:7"
+        ]
+      }
+    ],
+    "evidence": [
+      "Read all hunks of the diff; no tools were available, so nothing was executed.",
+      "The kept items on the protected list are untouched: brand.LegacyDataDirName, LegacyEngineBinaryName, gentle-ai-overlay, the output style 'labdrian' and the owner-rules markers.",
+      "The new tests overlay_former_name_test.go, the brand and cmd cases and TestApproveGuardTakesNoFormerNameOfTheCommand would fail if the removal were undone."
+    ]
+  }
+}

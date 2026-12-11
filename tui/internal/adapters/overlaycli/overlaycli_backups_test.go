@@ -9,7 +9,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/tui/internal/domain"
 )
 
-// TestParseBackupList pins what the TUI assumes about `labdrian-overlay
+// TestParseBackupList pins what the TUI assumes about `trysm
 // restore --target <t> --list`: either the no-backups sentence, or a header
 // naming the target followed by one "  <timestamp> (<version>)" line per
 // retained backup, newest last. Anything else is an error, never a guess,

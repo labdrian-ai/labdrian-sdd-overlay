@@ -43,7 +43,7 @@ func TestRuntimeConfigFromEnv(t *testing.T) {
 		"HOME":      "  /home/p  ",
 		"STATE_DIR": "/state",
 		// The checkout the owner rules are read from. It is handed down as set; the adapter judges it.
-		"LABDRIAN_OVERLAY_DIR": "  relative/overlay  ",
+		"TRYSM_OVERLAY_DIR": "  relative/overlay  ",
 	}
 	env := func(k string) string { return environ[k] }
 	failing := func() (string, error) { return "", errors.New("no home") }
@@ -59,12 +59,10 @@ func TestRuntimeConfigFromEnv(t *testing.T) {
 		}
 	})
 
-	t.Run("the checkout is read under either name of its variable", func(t *testing.T) {
-		for _, name := range []string{"TRYSM_OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR"} {
-			got := runtimeConfigFromEnv(environmentOf(map[string]string{"HOME": "/home/p", name: "/checkout"}), failing)
-			if got.OverlayDir != "/checkout" {
-				t.Errorf("with %s set, OverlayDir = %q, want /checkout", name, got.OverlayDir)
-			}
+	t.Run("the variable under the former prefix is not read (trysm-launch-3)", func(t *testing.T) {
+		got := runtimeConfigFromEnv(environmentOf(map[string]string{"HOME": "/home/p", "LABDRIAN_OVERLAY_DIR": "/checkout"}), failing)
+		if got.OverlayDir != "" {
+			t.Errorf("OverlayDir = %q, want none", got.OverlayDir)
 		}
 	})
 
