@@ -1054,7 +1054,7 @@ engine skills guard-hook
     human the command to run in their own terminal: `trysm skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
     contents that merely mention the verb are never denied.
     It is a speed bump, not a security boundary. It matches text only: the entry point (trysm, which names the command and the engine
-    binary, or gentle-ai-overlay, the binary's former name, with or without a path) followed by `skills approve` anywhere in a Bash command, including after
+    binary; labdrian and labdrian-overlay, the command's former names, as a script under them can be on disk; or gentle-ai-overlay, the binary's former name; with or without a path) followed by `skills approve` anywhere in a Bash command, including after
     `cd x &&` and inside `sh -c '...'`, or a file tool whose target file is named `.approval.json` (the last path component
     is compared, case-insensitively, in any directory; a longer name that merely ends in it is not matched). It is not a shell parser, so
     it can be bypassed (an alias under another name, a variable that holds the entry point, a script written to a file

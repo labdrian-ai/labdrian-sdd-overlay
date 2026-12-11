@@ -52,7 +52,7 @@ func TestDocsDescribeTheApproveGuard(t *testing.T) {
 		}
 	}
 	// The entry points the guard matches, all of them: a name it stopped matching must leave the list.
-	const entryPoints = "the entry point (trysm, which names the command and the engine binary, or gentle-ai-overlay, the binary's former name, with or without a path)"
+	const entryPoints = "the entry point (trysm, which names the command and the engine binary; labdrian and labdrian-overlay, the command's former names, as a script under them can be on disk; or gentle-ai-overlay, the binary's former name; with or without a path)"
 	if !strings.Contains(sections["README"], entryPoints) {
 		t.Errorf("README does not say %q", entryPoints)
 	}

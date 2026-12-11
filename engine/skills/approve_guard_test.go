@@ -36,6 +36,9 @@ func TestApproveGuardCommand_DeniesTheApproveVerbThroughEveryEntryPoint(t *testi
 	const verb = "skills approve --id my-skill --approver alice"
 	for name, command := range map[string]string{
 		"trysm":                           "trysm " + verb,
+		"its former name":                 "labdrian " + verb,
+		"its former script name":          "labdrian-overlay " + verb,
+		"the former script path":          "./bin/labdrian-overlay " + verb,
 		"gentle-ai-overlay":               "gentle-ai-overlay " + verb,
 		"absolute path":                   "/home/u/.claude/bin/gentle-ai-overlay " + verb,
 		"tilde path":                      "~/.claude/bin/gentle-ai-overlay " + verb,
@@ -447,15 +450,5 @@ func TestApproveGuardTooLarge_DeniesInOneLineNamingTheVerbAndTheBound(t *testing
 	}
 	if strings.ContainsAny(v.Reason, "\n\r") {
 		t.Errorf("reason %q is not one line", v.Reason)
-	}
-}
-
-// The former names of the command run nothing since their one version (trysm-launch-3), so the guard
-// does not take them for an entry point.
-func TestApproveGuardTakesNoFormerNameOfTheCommand(t *testing.T) {
-	for _, command := range []string{"labdrian skills approve --id x", "./bin/labdrian-overlay skills approve --id x"} {
-		if v := DecideApproveGuard(bashCall(command)); v.Deny {
-			t.Errorf("%q is denied: %s", command, v.Reason)
-		}
 	}
 }

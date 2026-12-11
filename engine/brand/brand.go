@@ -9,6 +9,12 @@ const (
 	// Name is the command a person types, the file of that command under bin/, and what begins the
 	// messages and the temporary files of the engine.
 	Name = "trysm"
+	// LegacyName and LegacyScriptName are what the command was typed and filed as. Nothing runs
+	// under them any more (trysm-launch-3, U3 of trysm-cleanup), but a checkout from before the
+	// rename still holds the script and a link made by hand may still lead to the current one, so
+	// the approve guard goes on taking both for an entry point.
+	LegacyName       = "labdrian"
+	LegacyScriptName = "labdrian-overlay"
 	// DataDirName is the directory under the home where the product keeps what it deploys, and
 	// LegacyDataDirName what it was called: an MCP entry of ~/.claude.json registered then still
 	// names it, and the verb that retires what registered it has to recognise it.

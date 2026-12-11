@@ -20,7 +20,7 @@ package skills
 //
 // Choices, each pinned by a test:
 //   - The invocation is the token sequence "<entry point> skills approve", where
-//     the entry point is brand.Name or brand.LegacyEngineBinaryName by
+//     the entry point is brand.Name, brand.LegacyName, brand.LegacyScriptName, or brand.LegacyEngineBinaryName by
 //     base name (so any path prefix, quoting, or variable path ends up the
 //     same). It is found anywhere in the command text, so sh -c, xargs, sudo,
 //     env, time, and a cd in front are all caught without modeling them. The
@@ -70,10 +70,13 @@ import (
 )
 
 // approveGuardEntryPoints are the base names of the executables a session would
-// use to run `skills approve`: the command, and the former name of the engine
-// binary, which an install leaves linked to the current one.
+// use to run `skills approve`: the command, the two names it had before, which
+// no longer run it from a current checkout but may from an older one, and the former
+// name of the engine binary, whose current name is brand.Name.
 var approveGuardEntryPoints = map[string]bool{
 	brand.Name:                   true,
+	brand.LegacyName:             true,
+	brand.LegacyScriptName:       true,
 	brand.LegacyEngineBinaryName: true,
 }
 

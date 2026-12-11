@@ -893,6 +893,8 @@ func phase8ApproveGuard(t *testing.T, binary string) {
 	// person should run, in the JSON Claude Code reads, and exit 0.
 	for _, tc := range []struct{ label, command string }{
 		{"the command", "trysm skills approve --id tidy-notes --approver alice"},
+		{"the command under its former name", "labdrian skills approve --id tidy-notes --approver alice"},
+		{"the script under its former name", "labdrian-overlay skills approve --id tidy-notes --approver alice"},
 		{"after a cd", "cd /work/overlay && trysm skills approve --id tidy-notes --approver alice --source-root skills"},
 		{"the installed entry point", "/home/dev/.claude/bin/trysm skills approve --id tidy-notes --approver alice"},
 		{"the installed entry point under its former name", "/home/dev/.claude/bin/gentle-ai-overlay skills approve --id tidy-notes --approver alice"},

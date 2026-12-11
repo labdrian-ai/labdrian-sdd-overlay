@@ -74,7 +74,8 @@ func approveGuardGoldenCases() []hookGoldenCase {
 		{"approve-guard-denies-the-agent-running-skills-approve", func(w *hookWorld) {
 			for _, command := range []string{
 				"trysm skills approve --id my-skill --approver me",
-				"/usr/local/bin/trysm skills approve --id x",
+				"labdrian skills approve --id my-skill --approver me",
+				"/usr/local/bin/labdrian-overlay skills approve --id x",
 				`"gentle-ai-overlay" 'skills' "approve"`,
 				`sh -c 'trysm skills approve --id x'`,
 				"echo x | xargs trysm skills approve",

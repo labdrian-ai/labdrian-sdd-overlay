@@ -48,6 +48,7 @@ var formerNames = []formerNameEntry{
 	{"skills/_shared/entry-contract.schema.json", "https://labdrian.ai/schemas/", "the id of a schema, kept as the one its records name"},
 	{"docs/development.md", "or its former name `labdrian`", "the former output style value an uninstall removes (trysm-launch-3)"},
 	{"docs/reference.md", "or its former name \"labdrian\"", "the former output style value an uninstall removes (trysm-launch-3)"},
+	{"docs/reference.md", "labdrian and labdrian-overlay, the command's former names", "the former names of the command, which the approve guard still matches: a script under them can be on disk (U3 of trysm-cleanup)"},
 	{"docs/reference.md", "or `\"labdrian\"`, its former", "the former output style value an uninstall removes (trysm-launch-3)"},
 	{"docs/reference.md", "former name keeps it at .labdrian/", "the project directory of a lock taken under the former name (trysm-launch-21)"},
 	{"docs/reference.md", "labdrian:owner-rules", "the markers of the owner rules an earlier install wrote (trysm-launch-21)"},
