@@ -1,7 +1,7 @@
 {
   "version": 2,
   "skill": "skill-improver",
-  "sha256": "9a383219f4850d7042dd7fd29bb35c65cf4865a6806b2c2f107bd9af4e2b10ae",
-  "approved_at": "2026-12-06T15:26:41Z",
+  "sha256": "5f01723824ea0db48587c131b6cab3d25d6eb8c5ab84aa3a66bc2e0091d18243",
+  "approved_at": "2026-12-11T18:33:09Z",
   "approver": "agent:claude"
 }

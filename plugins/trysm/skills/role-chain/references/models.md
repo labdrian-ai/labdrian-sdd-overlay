@@ -10,7 +10,7 @@ The agent file names the model. A per-launch `model` still overrides it: the sec
 
 ## Tier table
 
-`engine/agentgen` reads the model ids of the generated files from this table, so each id is written here once. Keep one row per tier (`frontier`, `mid`, `light`) and the `claude` column, each id in backticks.
+`trysm gadu-generate` reads the model ids of the generated agent files from this table, so each id is written here once. Keep one row per tier (`frontier`, `mid`, `light`) and the `claude` column, each id in backticks.
 
 | tier | claude |
 | --- | --- |

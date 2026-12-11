@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -367,6 +368,41 @@ func TestCarriesAgreesWithTheFilesOfThePlugin(t *testing.T) {
 		top, _, _ := strings.Cut(f.Path, "/")
 		if (top == "skills" || top == "agents" || top == "output-styles") && !plugingen.Carries(f.Path) {
 			t.Errorf("the plugin holds %s and Carries says no", f.Path)
+		}
+	}
+}
+
+// namesASource finds a path under engine/ or roles/: folders of this repository that a plugin does not carry,
+// so a shipped file that names one points its reader at a file that is not there (trysm-launch-50, U4 of
+// trysm-cleanup). It reads a path that starts after a space, a quote, a backtick or an opening bracket, so
+// "${CLAUDE_PLUGIN_ROOT}/engine/..." or a longer path that ends in engine/ is not one.
+var namesASource = regexp.MustCompile("(^|[ \"'`(\\[<])(engine|roles)/[A-Za-z0-9_.*-]")
+
+func TestNoShippedFileNamesAFileOfTheEngineOrTheRoles(t *testing.T) {
+	for path, f := range planned(t) {
+		for i, line := range strings.Split(string(f.Content), "\n") {
+			if namesASource.MatchString(line) {
+				t.Errorf("%s:%d names a source the plugin does not carry: %s", path, i+1, strings.TrimSpace(line))
+			}
+		}
+	}
+}
+
+func TestTheScanForSourcesSeesAPathAndNotAFolderOfTheUser(t *testing.T) {
+	for _, c := range []struct {
+		line string
+		want bool
+	}{
+		{"`engine/gate/gate.go` matches the type", true},
+		{"(source: engine/skills/lint.go; print with", true},
+		{"engine/agentgen reads the ids", true},
+		{"see roles/builder/body.md", true},
+		{"the engine reads the table", false},
+		{"/home/me/project/engine/ of the user", false},
+		{"a docs/playbook/works/<work>/spec.md of the user", false},
+	} {
+		if got := namesASource.MatchString(c.line); got != c.want {
+			t.Errorf("%q: names a source = %v, want %v", c.line, got, c.want)
 		}
 	}
 }
