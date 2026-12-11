@@ -97,10 +97,10 @@ func TestEveryRoutedReviewVerbIsDocumentedWhereTheOtherVerbsAre(t *testing.T) {
 	}
 
 	readme := readRepositoryFile(t, "docs/reference.md")
-	readmeStart := strings.Index(readme, "overlay review <verb>\n")
-	readmeEnd := strings.Index(readme, "\noverlay memory <verb>\n")
+	readmeStart := strings.Index(readme, "trysm review <verb>\n")
+	readmeEnd := strings.Index(readme, "\ntrysm memory <verb>\n")
 	if readmeStart < 0 || readmeEnd < readmeStart {
-		t.Fatal("README.md: the review section, from overlay review <verb> to overlay memory <verb>, is not there")
+		t.Fatal("README.md: the review section, from trysm review <verb> to trysm memory <verb>, is not there")
 	}
 	readmeReview := readme[readmeStart:readmeEnd]
 

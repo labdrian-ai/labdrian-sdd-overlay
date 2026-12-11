@@ -34,7 +34,7 @@ func TestDocsDescribeTheSkillsLockAndTheBusyExit(t *testing.T) {
 	overlay := overlaytest.ScriptText(t)
 	// Each document's own description of the skills verbs, not the rest of the text.
 	sections := map[string]string{
-		"README":  docSection(t, string(readme), "overlay skills <verb>\n", "overlay roles <verb>\n"),
+		"README":  docSection(t, string(readme), "trysm skills <verb>\n", "trysm roles <verb>\n"),
 		"usage()": docSection(t, captureUsage(t), "  engine skills <verb>", "  engine skills guard-hook\n"),
 		"help":    docSection(t, overlay, "  skills <verb>                    Forward", "  roles <verb>                     Forward"),
 	}

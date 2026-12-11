@@ -79,9 +79,9 @@ func TestInstallHooksSummariesNameTheReviewStopHook(t *testing.T) {
 	table := readRepositoryFile(t, "docs/development.md")
 	overlay := overlaytest.ScriptText(t)
 	sections := map[string]string{
-		"README install-hooks":          docSection(t, readme, "overlay install-hooks\n", "overlay uninstall-hooks\n"),
-		"README uninstall-hooks":        docSection(t, readme, "overlay uninstall-hooks\n", "overlay status-hooks\n"),
-		"README status-hooks":           docSection(t, readme, "overlay status-hooks\n", "overlay doctor"),
+		"README install-hooks":          docSection(t, readme, "trysm install-hooks\n", "trysm uninstall-hooks\n"),
+		"README uninstall-hooks":        docSection(t, readme, "trysm uninstall-hooks\n", "trysm status-hooks\n"),
+		"README status-hooks":           docSection(t, readme, "trysm status-hooks\n", "trysm doctor"),
 		"README table install-hooks":    docSection(t, table, "| `install-hooks` |", "| `uninstall-hooks` |"),
 		"README table uninstall-hooks":  docSection(t, table, "| `uninstall-hooks` |", "| `status-hooks` |"),
 		"README table status-hooks":     docSection(t, table, "| `status-hooks` |", "| `doctor [--fix]` |"),
@@ -90,7 +90,7 @@ func TestInstallHooksSummariesNameTheReviewStopHook(t *testing.T) {
 		"--help for install-hooks":      docSection(t, overlay, "  install-hooks                    Build + deploy", "  uninstall-hooks "),
 		"--help for uninstall-hooks":    docSection(t, overlay, "  uninstall-hooks                  Remove our hook entries", "  status-hooks "),
 		"--help for status-hooks":       docSection(t, overlay, "  status-hooks                     Read-only check", "  doctor "),
-		"README review verbs":           docSection(t, readme, "overlay review <verb>\n", "overlay memory <verb>"),
+		"README review verbs":           docSection(t, readme, "trysm review <verb>\n", "trysm memory <verb>"),
 		"--help for the review command": docSection(t, overlay, "  review <verb>                    Forward review", "  memory <verb> "),
 	}
 	for name, text := range sections {
@@ -118,7 +118,7 @@ func TestOtherTextsOfTheReviewStopHookSayWhatItAsksFor(t *testing.T) {
 				"it blocks the stop for the first commit that misses anything review check asks of it, with the command for each thing it misses, " +
 				"asking for each thing once for each session and commit, and never for the whole branch; " +
 				"it lets the stop happen on anything it cannot tell (exit 0 always, 1 usage error)"},
-		{"the stop-hook entry of README.md", docSection(t, readme, "    stop-hook\n", "overlay memory <verb>"),
+		{"the stop-hook entry of README.md", docSection(t, readme, "    stop-hook\n", "trysm memory <verb>"),
 			"It asks the agent for what the first commit with unfinished review steps misses, each thing once for each session and commit."},
 		{"bin/lib/hooks.sh", readRepositoryFile(t, "bin/lib/hooks.sh"),
 			"(on Stop, asks the agent for each thing the first commit with unfinished review steps misses, once for each session and commit),"},

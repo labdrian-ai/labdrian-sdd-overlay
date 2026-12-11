@@ -17,9 +17,9 @@ func TestReadmeDocumentsReviewExemptWhereItDocumentsTheOtherReviewVerbs(t *testi
 	if err != nil {
 		t.Fatalf("read README.md: %v", err)
 	}
-	const reviewVerbs, rolesVerbs = "overlay review <verb>", "overlay roles <verb>"
+	const reviewVerbs, rolesVerbs = "trysm review <verb>", "trysm roles <verb>"
 	sections := map[string]string{
-		reviewVerbs: docSection(t, string(readme), reviewVerbs+"\n", "overlay memory <verb>\n"),
+		reviewVerbs: docSection(t, string(readme), reviewVerbs+"\n", "trysm memory <verb>\n"),
 		rolesVerbs:  docSection(t, string(readme), rolesVerbs+"\n", reviewVerbs+"\n"),
 	}
 	for _, rule := range []struct {

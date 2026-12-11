@@ -231,7 +231,7 @@ func TestUsageDocumentsCapabilitiesExitCodes(t *testing.T) {
 // appear there.
 func TestRuntimeCapabilitiesCreatesNothingEvenWhenEveryRootIsSet(t *testing.T) {
 	home := t.TempDir()
-	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "CODEX_HOME", "STATE_DIR", "OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR"} {
+	for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "STATE_DIR", "OVERLAY_DIR", "LABDRIAN_OVERLAY_DIR"} {
 		t.Setenv(name, home)
 	}
 	if r := runCapabilitiesTest(); r.code != 0 {

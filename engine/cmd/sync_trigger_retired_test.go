@@ -44,7 +44,7 @@ func TestTheUsageNamesNoSyncTrigger(t *testing.T) {
 // in the reference and in the summaries of the wrapper.
 func TestTheDocsOfTheHooksSayThereIsNoSessionEndSync(t *testing.T) {
 	reference := readRepositoryFile(t, "docs/reference.md")
-	install := docSection(t, reference, "overlay install-hooks\n", "overlay migrate-to-plugin\n")
+	install := docSection(t, reference, "trysm install-hooks\n", "trysm migrate-to-plugin\n")
 	for _, stale := range []string{"a SessionEnd entry that fires", "non-blocking", "keeps the SessionEnd"} {
 		if strings.Contains(install, stale) {
 			t.Errorf("the reference of install-hooks still says %q", stale)
@@ -59,11 +59,11 @@ func TestTheDocsOfTheHooksSayThereIsNoSessionEndSync(t *testing.T) {
 			t.Errorf("the reference of install-hooks does not say %q", want)
 		}
 	}
-	uninstall := docSection(t, reference, "overlay uninstall-hooks\n", "overlay status-hooks\n")
+	uninstall := docSection(t, reference, "trysm uninstall-hooks\n", "trysm status-hooks\n")
 	if !strings.Contains(uninstall, "SessionEnd entry that an older version wrote to run sync-trigger") {
 		t.Errorf("the reference of uninstall-hooks does not say it removes the older SessionEnd entry:\n%s", uninstall)
 	}
-	status := docSection(t, reference, "overlay status-hooks\n", "overlay doctor [--fix]\n")
+	status := docSection(t, reference, "trysm status-hooks\n", "trysm doctor [--fix]\n")
 	if !strings.Contains(status, "reports the SessionEnd entry that an older version wrote to run sync-trigger") {
 		t.Errorf("the reference of status-hooks does not say it reports the older SessionEnd entry:\n%s", status)
 	}

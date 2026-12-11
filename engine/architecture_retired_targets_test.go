@@ -11,11 +11,11 @@ import (
 	"testing"
 )
 
-// The overlay targets Claude Code alone (playbook-v5-convergence-6). Codex, OpenCode and Pi are retired
-// targets: no Go file of the engine names one, so no code of the engine can still deploy to it, read its
+// The overlay targets Claude Code alone (playbook-v5-convergence-6). Codex, OpenCode, Pi and Hermes
+// (playbook-v5-convergence-7) are retired targets: no Go file of the engine names one, so no code of the engine can still deploy to it, read its
 // files or say it supports it. This guard reads every .go file under engine/ and fails on a line that
-// names a retired target as a word: codex, opencode, pi, gentle-pi, and the two packages that served Pi,
-// pipkg and piguard.
+// names a retired target as a word: codex, opencode, pi, gentle-pi, hermes, the variable CODEX_HOME, and
+// the two packages that served Pi, pipkg and piguard.
 //
 // "labdrian-orchestrator-opencode" is not a mention: it is the name of an earlier work of this
 // repository (odd/tasks/labdrian-orchestrator-opencode.md), which comments cite as the place a decision
@@ -24,7 +24,7 @@ import (
 // A file or directory in exemptFromRetiredTargets is read for what it is, and each entry says why. An
 // exemption is deleted with the last mention it covers: one that covers none fails the guard, so none is
 // left behind (the way knownDebt works in architecture_test.go).
-var retiredTarget = regexp.MustCompile(`(?i)(?:^|[^\w-])(codex|opencode|pipkg|piguard|gentle-pi|pi)(?:$|[^\w])`)
+var retiredTarget = regexp.MustCompile(`(?i)(?:^|[^\w-])(codex_home|codex|opencode|hermes|pipkg|piguard|gentle-pi|pi)(?:$|[^\w])`)
 
 // citedWork is the earlier work whose name holds a retired target.
 const citedWork = "labdrian-orchestrator-opencode"
@@ -83,6 +83,8 @@ func TestTheRetiredTargetGuardReadsWordsAndNotPartsOfWords(t *testing.T) {
 		`.opencode/skills`:                        true,
 		`the Pi package`:                          true,
 		`gentle-pi child`:                         true,
+		`a Hermes section`:                        true,
+		`"CODEX_HOME", "STATE_DIR"`:               true,
 		`pipkg build`:                             true,
 		`"pi"`:                                    true,
 		`api, pivot, pie, spice, piped, topic`:    false,

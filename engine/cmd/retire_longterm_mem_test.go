@@ -130,7 +130,7 @@ func TestTheDocsSayWhatRetireLongtermMemDoes(t *testing.T) {
 		{"engine usage (archive)", engineUsage, "archives each vault of vaults.json as a tar.gz and leaves the vault where it is"},
 		{"engine usage (never deletes)", engineUsage, "never deletes data"},
 		{"shell usage", shellUsage, "retire-longterm-mem [--dry-run]"},
-		{"docs/reference.md (heading)", reference, "overlay retire-longterm-mem [--dry-run]"},
+		{"docs/reference.md (heading)", reference, "trysm retire-longterm-mem [--dry-run]"},
 		{"docs/reference.md (archive)", reference, "archives each vault of ~/.trysm/vaults.json as a tar.gz under ~/.trysm/archive/longterm-mem/vaults/ and leaves the vault where it is"},
 		{"docs/reference.md (never deletes)", reference, "Nothing is deleted but the binary"},
 		{"docs/reference.md (MCP entry)", reference, "removes the longterm-mem entry of ~/.claude.json only when it is exactly the one this product registered"},

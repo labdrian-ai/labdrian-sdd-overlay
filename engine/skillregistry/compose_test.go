@@ -171,22 +171,22 @@ func TestComposeLeavesOneRowForASkillTheTableNowLists(t *testing.T) {
 }
 
 // The migration reaches the table block only. An executor-scope row inside a section someone else owns
-// (the Hermes section is checked by a hash of its bytes) or below a heading is not the old repair's and
+// (another tool's section may be checked by a hash of its bytes) or below a heading is not the old repair's and
 // survives byte for byte, while the table's executor rows are dropped.
 func TestComposeDropsTheExecutorRowsOnlyInTheTableBlock(t *testing.T) {
 	rows := append([]Row{{"sdd-apply", "Apply", ScopeProject, "/p/skills/sdd-apply/SKILL.md"}}, testRows...)
 	const executorOld = "| `sdd-apply` | Apply | executor | `/h/.cursor/skills/sdd-apply/SKILL.md` |\n" +
 		"| `sdd-verify` | Verify | executor | `/h/.cursor/skills/sdd-verify/SKILL.md` |\n"
-	const hermes = "<!-- labdrian-hermes sha256=0123abcd root=ffee -->\n" +
-		"| `sdd-apply` | hermes copy | executor | `/h/.hermes/skills/sdd-apply/SKILL.md` |\n" +
-		"| `sdd-verify` | hermes copy | executor | `/h/.hermes/skills/sdd-verify/SKILL.md` |\n" +
-		"<!-- /labdrian-hermes -->\n"
+	const foreign = "<!-- other-tool sha256=0123abcd root=ffee -->\n" +
+		"| `sdd-apply` | other copy | executor | `/h/.other/skills/sdd-apply/SKILL.md` |\n" +
+		"| `sdd-verify` | other copy | executor | `/h/.other/skills/sdd-verify/SKILL.md` |\n" +
+		"<!-- /other-tool -->\n"
 	const below = "### Other\n\n| `sdd-apply` | below a heading | executor | `/x` |\n\n"
-	existing := wantHead + tableHead + "\n" + executorOld + "\n" + hermes + below + wantProtocol
+	existing := wantHead + tableHead + "\n" + executorOld + "\n" + foreign + below + wantProtocol
 
 	got := compose(t, existing, testHeader, rows)
 
-	if !strings.Contains(got, hermes) || !strings.Contains(got, below) {
+	if !strings.Contains(got, foreign) || !strings.Contains(got, below) {
 		t.Errorf("a row outside the table block was changed:\n%s", got)
 	}
 	if strings.Contains(got, executorOld) || strings.Contains(got, "/.cursor/skills/") || strings.Count(got, "`sdd-apply`") != 3 {
@@ -223,13 +223,13 @@ func TestComposeKeepsTheBlankLinesOfTheHeadByteForByte(t *testing.T) {
 	}
 }
 
-func TestComposeKeepsTheHermesSectionByteForByte(t *testing.T) {
-	const hermes = "<!-- labdrian-hermes sha256=0123abcd root=ffee -->\n" +
-		"| `hermes-skill` | Hermes | user | `/h/.hermes/skills/x/SKILL.md` |\n" +
-		"<!-- /labdrian-hermes -->\n"
-	existing := wantHead + tableHead + "| `stale` | row | user | `/x` |\n" + "\n" + hermes + wantProtocol
+func TestComposeKeepsAnotherToolsSectionByteForByte(t *testing.T) {
+	const foreign = "<!-- other-tool sha256=0123abcd root=ffee -->\n" +
+		"| `other-skill` | Other | user | `/h/.other/skills/x/SKILL.md` |\n" +
+		"<!-- /other-tool -->\n"
+	existing := wantHead + tableHead + "| `stale` | row | user | `/x` |\n" + "\n" + foreign + wantProtocol
 	got := compose(t, existing, testHeader, testRows)
-	want := wantHead + tableHead + testRowLines + "\n" + hermes + wantProtocol
+	want := wantHead + tableHead + testRowLines + "\n" + foreign + wantProtocol
 	if got != want {
 		t.Fatalf("registry =\n%s\nwant\n%s", got, want)
 	}

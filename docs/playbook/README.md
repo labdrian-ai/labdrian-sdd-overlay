@@ -4,7 +4,7 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 
 ## Open work
 
-- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1 and U15 done (trysm-cleanup-8). Next: U2.
+- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1 and U15 done (trysm-cleanup-8). U2 built, in its pull request. Next: U3.
 - [remove-longterm-mem](works/remove-longterm-mem/spec.md): delivered as U15 of trysm-cleanup (trysm-cleanup-8). Left: the owner runs the migration (remove-longterm-mem-4), and `close`.
 - Telemetry, after the cleanup: Phase 10 of the roadmap written before the playbook (audit-2026-12-10-5). The store-agnostic tasks it carried are in the cleanup (trysm-cleanup-2, -8).
 
