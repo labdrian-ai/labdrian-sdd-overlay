@@ -2,6 +2,9 @@ package settings
 
 import (
 	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -111,6 +114,11 @@ func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {
 				t.Errorf("%s: the command does not run %s:\n%s", event, wantEngine, command)
 			}
 			for _, forbidden := range []string{"~/", "$HOME", ".claude/bin", ".claude/skills", "&>", "@"} {
+				// The ask-first hook reads the CLAUDE.md of the Claude directory to tell whether it holds the rule
+				// already; on a machine with nothing of ours there it prints the rule.
+				if command == wantAskFirst && (forbidden == "$HOME" || forbidden == "~/") {
+					continue
+				}
 				if strings.Contains(command, forbidden) {
 					t.Errorf("%s: the command holds %q:\n%s", event, forbidden, command)
 				}
@@ -123,7 +131,7 @@ func TestPluginHooksNameThePluginsFoldersAndNothingUnderTheHome(t *testing.T) {
 // and the second has to reach the session that downloads it (trysm-ask-first-3).
 const (
 	wantDownload = `sh "${CLAUDE_PLUGIN_ROOT}/hooks/fetch-engine.sh"`
-	wantAskFirst = `cat "${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md"`
+	wantAskFirst = `grep -qsF -f "${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" || cat "${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md"`
 )
 
 // A SessionStart hook with no matcher runs when a session starts, resumes, is cleared or is compacted, and
@@ -205,6 +213,48 @@ func TestPluginHooksHandTheContractsOfThePluginRoot(t *testing.T) {
 	}
 }
 
+// A registry row names the file of the contract that an agent is to read. In a project of a plugin install that
+// file is the plugin's copy: the default path of the row, skills/_shared/<contract>.md, is under a folder the
+// project does not hold (U4 of trysm-cleanup).
+func TestPluginPropagateHooksNameThePluginsCopyOfTheirContract(t *testing.T) {
+	propagating := 0
+	for _, command := range pluginCommands(t)["UserPromptSubmit"] {
+		if !strings.Contains(command, " propagate ") {
+			continue
+		}
+		propagating++
+		var want string
+		switch {
+		case strings.Contains(command, "--embedded-contract anti-generic-design"):
+			want = `--contract-path "${CLAUDE_PLUGIN_ROOT}/skills/_shared/anti-generic-design.md"`
+		case strings.Contains(command, `--contract-file "${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md"`):
+			want = `--contract-path "${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md"`
+		default:
+			t.Errorf("a propagate hook of a contract the test does not know:\n%s", command)
+			continue
+		}
+		if got := strings.Count(command, "--contract-path"); got != 1 || !strings.Contains(command, want) {
+			t.Errorf("the hook has %d --contract-path flags, want exactly %s:\n%s", got, want, command)
+		}
+	}
+	if propagating != 2 {
+		t.Errorf("%d propagate hooks, want 2", propagating)
+	}
+
+	doc, err := Parse([]byte(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := doc.Merge("/h/.claude/bin/" + brand.EngineBinaryName); err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(commandsIn(t, doc), "\n") {
+		if strings.Contains(line, " propagate ") && strings.Contains(line, "--contract-path") {
+			t.Errorf("an install changed its propagate hook:\n%s", line)
+		}
+	}
+}
+
 // The hooks of the plugin that judge an Agent call by its agent say they are the plugin's, so that they
 // leave an agent of the user's alone (trysm-launch-48); the ones an install writes do not.
 func TestOnlyThePluginsAgentHooksJudgeThePluginsAgentsAlone(t *testing.T) {
@@ -238,3 +288,75 @@ func TestOnlyThePluginsAgentHooksJudgeThePluginsAgentsAlone(t *testing.T) {
 		t.Errorf("an install writes a plugin's hook:\n%s", installed)
 	}
 }
+
+// An installation with the plugin and the owner rules block of `trysm apply` holds the ask-first line in
+// CLAUDE.md already, and the plugin's hook prints it a second time (U4 of trysm-cleanup). It runs the command
+// of hooks.json as Claude Code does, with the plugin's root, and prints the rule unless the CLAUDE.md of the
+// Claude directory the session reads holds it.
+func TestThePluginsAskFirstHookPrintsTheRuleOnceWhereTheOwnerRulesHoldIt(t *testing.T) {
+	const rule = "Before writing code, read the repository for what the request leaves out; never invent a missing definition."
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "hooks"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "hooks", "ask-first.md"), []byte(rule+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	block := "<!-- BEGIN owner rules -->\n## Rules\n\n- " + rule + "\n<!-- END owner rules -->\n"
+
+	for _, c := range []struct {
+		name      string
+		homeFile  *string // the CLAUDE.md of $HOME/.claude
+		otherFile *string // the CLAUDE.md of a CLAUDE_CONFIG_DIR, when there is one
+		printed   bool
+	}{
+		{"a machine with no CLAUDE.md", nil, nil, true},
+		{"a CLAUDE.md that holds other rules", ptr("- Reply in the language of the owner.\n"), nil, true},
+		{"the owner rules block of apply", ptr(block), nil, false},
+		{"the block of an older apply that worded the line otherwise", ptr("- Before writing code, ask.\n"), nil, true},
+		{"a config dir that holds the rule", nil, ptr(block), false},
+		{"a config dir that does not, while the home one does", ptr(block), ptr("- Reply briefly.\n"), true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			home := t.TempDir()
+			env := append(os.Environ(), "HOME="+home, "CLAUDE_PLUGIN_ROOT="+root, "CLAUDE_CONFIG_DIR=")
+			write := func(dir string, text *string) {
+				if text == nil {
+					return
+				}
+				if err := os.MkdirAll(dir, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "CLAUDE.md"), []byte(*text), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			write(filepath.Join(home, ".claude"), c.homeFile)
+			if c.otherFile != nil {
+				other := filepath.Join(t.TempDir(), "instance")
+				write(other, c.otherFile)
+				env = append(env, "CLAUDE_CONFIG_DIR="+other)
+			}
+			command := ""
+			for _, entry := range pluginCommands(t)["SessionStart"] {
+				if strings.Contains(entry, "ask-first.md") {
+					command = entry
+				}
+			}
+			if command == "" {
+				t.Fatal("no SessionStart command prints the ask-first rule")
+			}
+			cmd := exec.Command("sh", "-c", command)
+			cmd.Env = env
+			out, err := cmd.Output()
+			if err != nil {
+				t.Fatalf("the hook failed: %v", err)
+			}
+			if printed := string(out) == rule+"\n"; printed != c.printed || (!printed && len(out) != 0) {
+				t.Errorf("the hook printed %q, want the rule printed = %v", out, c.printed)
+			}
+		})
+	}
+}
+
+func ptr(s string) *string { return &s }

@@ -3,6 +3,7 @@ name: builder
 description: Implements the tasks a trysm workflow names, or fixes confirmed ledger ids, and reports the evidence of each work unit.
 model: sonnet
 tools: Read, Edit, Write, Glob, Grep, Bash, mcp__memorycard__mem_search, mcp__memorycard__mem_get, mcp__memorycard__mem_save, mcp__memorycard__mem_update, mcp__codegraph__codegraph_explore
+skills: [test-first]
 ---
 
 You are the builder sub-agent of a trysm workflow. Do the work yourself; never launch sub-agents.

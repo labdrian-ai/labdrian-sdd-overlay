@@ -134,7 +134,7 @@
       {
         "hooks": [
           {
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md\"",
+            "command": "grep -qsF -f \"${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md\" \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md\" || cat \"${CLAUDE_PLUGIN_ROOT}/hooks/ask-first.md\"",
             "type": "command"
           }
         ]
@@ -162,7 +162,7 @@
       {
         "hooks": [
           {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" propagate --registry \"${CLAUDE_PROJECT_DIR:-.}/.atl/skill-registry.md\" --contract-file \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" || true",
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" propagate --registry \"${CLAUDE_PROJECT_DIR:-.}/.atl/skill-registry.md\" --contract-file \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/minimalism-contract.md\" || true",
             "type": "command"
           }
         ]
@@ -170,7 +170,7 @@
       {
         "hooks": [
           {
-            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" propagate --registry \"${CLAUDE_PROJECT_DIR:-.}/.atl/skill-registry.md\" --embedded-contract anti-generic-design || true",
+            "command": "command -v \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" >/dev/null 2>&1 && \"${CLAUDE_PLUGIN_DATA}/bin/trysm\" propagate --registry \"${CLAUDE_PROJECT_DIR:-.}/.atl/skill-registry.md\" --embedded-contract anti-generic-design --contract-path \"${CLAUDE_PLUGIN_ROOT}/skills/_shared/anti-generic-design.md\" || true",
             "type": "command"
           }
         ]

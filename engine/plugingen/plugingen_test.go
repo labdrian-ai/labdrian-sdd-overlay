@@ -406,3 +406,28 @@ func TestTheScanForSourcesSeesAPathAndNotAFolderOfTheUser(t *testing.T) {
 		}
 	}
 }
+
+// An agent that preloads a skill (the skills line of its file) names one the plugin ships: Claude Code skips
+// a name that does not resolve, with a line in its debug log and nothing else, so the agent would go on
+// without the rule it is told to follow.
+func TestEverySkillAnAgentPreloadsIsOneThePluginShips(t *testing.T) {
+	files := planned(t)
+	preloaded := 0
+	for _, agent := range plugingen.Agents {
+		for _, line := range strings.Split(string(files["agents/"+agent+".md"].Content), "\n") {
+			list, ok := strings.CutPrefix(line, "skills: [")
+			if !ok {
+				continue
+			}
+			for _, name := range strings.Split(strings.TrimSuffix(list, "]"), ", ") {
+				preloaded++
+				if !slices.Contains(plugingen.Skills, name) {
+					t.Errorf("agents/%s.md preloads %q, a skill the plugin does not ship", agent, name)
+				}
+			}
+		}
+	}
+	if preloaded == 0 {
+		t.Error("no agent of the plugin preloads a skill; the builder is told to follow test-first and has no tool to load it")
+	}
+}
