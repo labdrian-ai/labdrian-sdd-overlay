@@ -52,6 +52,10 @@ func TestDocsDescribeTheApproveGuard(t *testing.T) {
 			}
 		}
 	}
+	// A quoted label may hold spaces (a label read apart at the white space was denied).
+	if want := "a quoted label may hold spaces"; !strings.Contains(sections["README"], want) {
+		t.Errorf("README does not say %q", want)
+	}
 	// The entry points the guard matches, all of them: the sentence is written from the names the
 	// guard holds, so a name it stops matching, or one it starts to, makes the reference false.
 	entryPoints := "the entry point (" + brand.Name + ", which names the command and the engine binary; " + brand.LegacyName + " and " +
