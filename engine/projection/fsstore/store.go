@@ -16,8 +16,8 @@
 // directories of mode 0700. testdata holds a sequence of states recorded from the
 // version that kept this code in the projection package, and the tests read them,
 // extend them, and write them again, byte for byte. The first directory had the
-// product's former name then: engine/homemigration renames it, and nothing under it
-// changed.
+// product's former name then: only the name of the directory changed, and nothing
+// under it.
 //
 // It is built on engine/statestore (the directory chain and the no-follow read),
 // engine/filelock (the lock) and engine/atomicfile (the publish). Its error messages

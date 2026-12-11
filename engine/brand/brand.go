@@ -9,29 +9,21 @@ const (
 	// Name is the command a person types, the file of that command under bin/, and what begins the
 	// messages and the temporary files of the engine.
 	Name = "trysm"
-	// LegacyName and LegacyScriptName are what the command was typed and filed as. Both keep
-	// working as aliases of Name for one version (trysm-launch-3).
-	LegacyName       = "labdrian"
-	LegacyScriptName = "labdrian-overlay"
 	// DataDirName is the directory under the home where the product keeps what it deploys, and
-	// LegacyDataDirName what it was called: engine/homemigration moves an installation that holds
-	// it, and leaves the old path linked to the new one for one version (trysm-launch-22).
+	// LegacyDataDirName what it was called: an MCP entry of ~/.claude.json registered then still
+	// names it, and the verb that retires what registered it has to recognise it.
 	DataDirName       = ".trysm"
 	LegacyDataDirName = ".labdrian-overlay"
 	// EnvPrefix begins the name of every environment variable of the product.
 	EnvPrefix = "TRYSM"
-	// LegacyEnvPrefix is read as an alias of EnvPrefix.
-	LegacyEnvPrefix = "LABDRIAN"
 )
 
 // Spellings that an installation or a project that exists already holds. Each is written out and
 // none is derived from the names above: changing one needs a way to read, or to move, what is
 // already there.
 const (
-	// StateNamespace is the product's directory under the XDG state home, and LegacyStateNamespace
-	// what it was called: it is moved as DataDirName is.
-	StateNamespace       = "trysm"
-	LegacyStateNamespace = "labdrian"
+	// StateNamespace is the product's directory under the XDG state home.
+	StateNamespace = "trysm"
 	// ProjectDirName is the product's directory in a project, and LegacyProjectDirName what it was
 	// called: a project that keeps its lock there goes on keeping it there, so that no working tree
 	// is changed under its owner (trysm-launch-21).
@@ -70,18 +62,8 @@ const Repository = "labdrian-ai/trysm"
 // OverlayDirVariable names, without a prefix, the checkout the owner rules are read from.
 const OverlayDirVariable = "OVERLAY_DIR"
 
-// EnvNames are the names the product's variable is read under, the one that wins first.
-func EnvNames(variable string) []string {
-	return []string{EnvPrefix + "_" + variable, LegacyEnvPrefix + "_" + variable}
-}
+// EnvName is the name the product's variable is read under.
+func EnvName(variable string) string { return EnvPrefix + "_" + variable }
 
-// Env is the value of the product's variable as getenv gives it: the first of EnvNames that is
-// not empty, as set, neither trimmed nor judged; empty when none is.
-func Env(getenv func(string) string, variable string) string {
-	for _, name := range EnvNames(variable) {
-		if value := getenv(name); value != "" {
-			return value
-		}
-	}
-	return ""
-}
+// Env is the value of the product's variable as getenv gives it, neither trimmed nor judged.
+func Env(getenv func(string) string, variable string) string { return getenv(EnvName(variable)) }

@@ -48,7 +48,6 @@ var longtermKept = map[string]string{
 	"bin/lib/longterm_retirement.sh":            "the shell verb of the migration",
 	"bin/lib/usage.sh":                          "the usage of the shell verb",
 	"bin/trysm":                                 "the dispatch of the shell verb",
-	"bin/labdrian-overlay":                      "the former path of that script, which dispatches the same verbs",
 	"docs/reference.md":                         "the reference of the migration and of what stays readable",
 	"docs/development.md":                       "points at the migration",
 	"engine/memoryscope/memoryscope.go":         "the retired source still parses (remove-longterm-mem-5)",

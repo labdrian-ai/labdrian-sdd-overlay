@@ -39,7 +39,7 @@ var xdgRoots = []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "X
 // the home of the run (the state directory is $HOME/.trysm) and not the path whoever runs the tests
 // exported. It is unset and not pinned under the home because a test that hands the script a home of its own
 // (HOME=...) expects the state directory to follow it.
-var overridden = append([]string{"STATE_DIR", brand.OverlayDirVariable}, brand.EnvNames(brand.OverlayDirVariable)...)
+var overridden = []string{"STATE_DIR", brand.OverlayDirVariable, brand.EnvName(brand.OverlayDirVariable)}
 
 // gitProtocols are the transports git may use in a test: files on this machine. The overlay script fetches tags
 // and branches from `origin` (version, update, self-update, apply, sync-check --check-origin), and a test that

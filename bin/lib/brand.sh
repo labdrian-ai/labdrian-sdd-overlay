@@ -12,12 +12,9 @@
 
 BRAND_NAME="trysm"
 BRAND_DATA_DIR_NAME=".trysm"
-BRAND_LEGACY_DATA_DIR_NAME=".labdrian-overlay"
 BRAND_ENV_PREFIX="TRYSM"
-BRAND_LEGACY_ENV_PREFIX="LABDRIAN"
 # Persisted: an installation or a clone that exists already holds these.
 BRAND_STATE_NAMESPACE="trysm"
-BRAND_LEGACY_STATE_NAMESPACE="labdrian"
 BRAND_ENGINE_BINARY_NAME="trysm"
 BRAND_LEGACY_ENGINE_BINARY_NAME="gentle-ai-overlay"
 # Where the marketplace of the plugin is added from.

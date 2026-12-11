@@ -831,7 +831,7 @@ engine runtime install|update|uninstall|status --target claude
     `<!-- trysm:owner-rules -->` and `<!-- /trysm:owner-rules -->`. A block an earlier install wrote between the
     `labdrian:owner-rules` lines is the same block: `install` and `update` rewrite it between the new lines, in its
     place, `status` calls it stale, and `uninstall` removes it. The rules are read from the overlay checkout
-    in `TRYSM_OVERLAY_DIR`, or its alias `LABDRIAN_OVERLAY_DIR` (the first wins when both are set), else the nearest one
+    in `TRYSM_OVERLAY_DIR`, else the nearest one
     above the working directory. `install` and `update` append the block after one blank line when it is absent (a missing file is created with the block alone) and replace it in place when
     it is there; every byte outside the two lines stays as it was, the `gentle-ai:` blocks and `user:memorycard-store`
     included; the file keeps its line ending (CRLF too) and a missing final newline. `uninstall` removes the block and
@@ -1054,7 +1054,7 @@ engine skills guard-hook
     human the command to run in their own terminal: `trysm skills approve --id <id> --approver <name>`. Reading the record, the other skills verbs, and file
     contents that merely mention the verb are never denied.
     It is a speed bump, not a security boundary. It matches text only: the entry point (trysm, which names the command and the engine
-    binary, labdrian, labdrian-overlay, or gentle-ai-overlay, the binary's former name, with or without a path) followed by `skills approve` anywhere in a Bash command, including after
+    binary, or gentle-ai-overlay, the binary's former name, with or without a path) followed by `skills approve` anywhere in a Bash command, including after
     `cd x &&` and inside `sh -c '...'`, or a file tool whose target file is named `.approval.json` (the last path component
     is compared, case-insensitively, in any directory; a longer name that merely ends in it is not matched). It is not a shell parser, so
     it can be bypassed (an alias under another name, a variable that holds the entry point, a script written to a file

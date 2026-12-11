@@ -27,7 +27,6 @@ _modules=(
   locations
   targets
   engine_binary
-  migration
   manifest_routes
   deploy_state
   release
@@ -74,11 +73,6 @@ unset _modules _module
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
   COMMAND="${1:-}"
   shift || true
-
-  # Whatever the command, an installation under the old name is moved first.
-  if [[ -n "$COMMAND" && "$COMMAND" != "--help" && "$COMMAND" != "-h" ]]; then
-    migrate_legacy_home
-  fi
 
   case "$COMMAND" in
     bootstrap)       cmd_bootstrap "$@" ;;
