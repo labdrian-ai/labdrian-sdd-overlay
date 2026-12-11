@@ -4,7 +4,7 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 
 ## Open work
 
-- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1 removed the 87 worktrees and 166 branches that were clean and in `main`; next, the owner's answer on each group of what is left, then U15, the delivery of `feat/remove-longterm-mem` (trysm-cleanup-8).
+- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1 done. Next: U15, deliver `feat/remove-longterm-mem` (trysm-cleanup-8).
 - Telemetry, after the cleanup: Phase 10 of the roadmap written before the playbook (audit-2026-12-10-5). The store-agnostic tasks it carried are in the cleanup (trysm-cleanup-2, -8).
 
 ## Closed works

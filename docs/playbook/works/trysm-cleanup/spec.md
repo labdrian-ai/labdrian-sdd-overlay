@@ -34,6 +34,11 @@ In this order. U10 and U11 take their detail from `odd/tasks/phase9-store-agnost
 | U11 | T19 and T20: the projection gate and the skills linter. | The acceptance of S15 and S16. |
 | U14 | Tag `archive/pre-cleanup-history`, delete `odd/` and `openspec/`, retire the CI jobs, tools and tests that read them, and fix the links and rules that name them. Issue #761 loses its subject; ask before closing it. | `git ls-files odd openspec` lists 0 files, the tag holds them, CI is green and the wiki check passes. |
 
+## Progress
+
+- U1 done on 2026-12-11: of 143 extra worktrees and 209 local branches, 2 and 4 are left (`main`, the work's branch, `feat/remove-longterm-mem`, `feat/procedural-memory`). Kept on this machine only: `.git/trysm-cleanup-u1-removed.txt` (what each was), `.git/trysm-cleanup-u1*.bundle` (the commits no ref holds), `.git/trysm-cleanup-u1-dirty.tar.gz` (uncommitted files) and the `archive/*` tags, which are not on the remote.
+- For U15: the owner's `~/.claude-instances/shared/memorycard.md` tells sessions to use longterm-mem's `promote`; ask before changing it.
+
 ## Done when
 
 Every unit meets its check, CI is green on `main`, and the acceptance script passes on the release that follows U14.
