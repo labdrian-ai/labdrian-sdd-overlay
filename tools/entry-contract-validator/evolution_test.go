@@ -10,12 +10,14 @@ import (
 	"testing"
 )
 
-// realEntryContract names a real entry contract in the repository tree. These
-// files are read-only inputs: archived contracts are an immutable historical
-// record and must never be edited to satisfy the validator.
-func realEntryContract(t *testing.T, elements ...string) string {
+// realEntryContract names a real entry contract kept under testdata/archived.
+// The files are byte copies of contracts that lived under openspec/changes/archive/
+// until the tag archive/pre-cleanup-history, and they are read-only inputs: an
+// archived contract is an immutable historical record and must never be edited
+// to satisfy the validator.
+func realEntryContract(t *testing.T, name string) string {
 	t.Helper()
-	return filepath.Join(append([]string{repoRoot(t), "openspec", "changes"}, elements...)...)
+	return filepath.Join("testdata", "archived", name+".json")
 }
 
 // runValidator runs the CLI entry point and returns its exit code plus the
@@ -62,7 +64,7 @@ func writeJSONTemp(t *testing.T, dir, name string, document any) string {
 // predict, and it is an immutable record: the validator must be taught the
 // vocabulary rather than the file rewritten.
 func TestValidatorAcceptsArchivedDeliveryTimeSizeException(t *testing.T) {
-	instance := realEntryContract(t, "archive", "2026-09-02-longterm-mem", "entry.json")
+	instance := realEntryContract(t, "2026-09-02-longterm-mem")
 	code, output := runValidator(t, "--schema", schemaPath(t), "--instance", instance)
 	if code != exitOK {
 		t.Fatalf("archived longterm-mem contract exit code = %d, want %d; output=%q", code, exitOK, output)
@@ -74,7 +76,7 @@ func TestValidatorAcceptsArchivedDeliveryTimeSizeException(t *testing.T) {
 // contract_version at all) and a corrupt one. A legacy file must be reported as
 // not-validated, not buried under a wall of schema-shape errors.
 func TestValidatorReportsLegacyContractWithoutContractVersion(t *testing.T) {
-	instance := realEntryContract(t, "archive", "2026-07-21-restore-skill-registry-scoped-blocks", "entry.json")
+	instance := realEntryContract(t, "2026-07-21-restore-skill-registry-scoped-blocks")
 	code, output := runValidator(t, "--schema", schemaPath(t), "--instance", instance)
 	if code != exitLegacyContract {
 		t.Fatalf("pre-v2 contract exit code = %d, want %d; output=%q", code, exitLegacyContract, output)
@@ -128,8 +130,8 @@ func TestValidatorAcceptsCurrentBundleContractVersion(t *testing.T) {
 func TestValidatorStillAcceptsSupersededContractVersions(t *testing.T) {
 	instances := []string{
 		fixturePath(t, "valid-entry-contract.json"),
-		realEntryContract(t, "archive", "2026-10-31-overlay-versioned-releases", "entry.json"),
-		realEntryContract(t, "archive", "2026-08-05-skills-validate-ondisk-gate", "entry.json"),
+		realEntryContract(t, "2026-10-31-overlay-versioned-releases"),
+		realEntryContract(t, "2026-08-05-skills-validate-ondisk-gate"),
 	}
 	for _, instance := range instances {
 		t.Run(filepath.Base(filepath.Dir(instance)), func(t *testing.T) {
@@ -531,7 +533,7 @@ func TestOverlayCLIAcceptsARelativeExistsRootFromCaller(t *testing.T) {
 func TestExistsRootDefaultsOff(t *testing.T) {
 	instances := []string{
 		fixturePath(t, "valid-entry-contract.json"),
-		realEntryContract(t, "archive", "2026-09-02-longterm-mem", "entry.json"),
+		realEntryContract(t, "2026-09-02-longterm-mem"),
 	}
 	for _, instance := range instances {
 		t.Run(filepath.Base(filepath.Dir(instance)), func(t *testing.T) {
