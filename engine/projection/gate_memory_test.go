@@ -160,7 +160,7 @@ func TestNoToolOfLongtermMemIsAMemoryRead(t *testing.T) {
 			allowed(t, "a legacy workflow, no arguments", gate(legacy, tool, unnamed))
 			reads := 0
 			got := projection.Gate(projection.GateInput{
-				Binding: ownedBinding(), Workflow: legacy, EditTools: editTools, EngramName: lastSegment,
+				Binding: ownedBinding(), Workflow: legacy, EditTools: editTools, MemoryProjectName: lastSegment,
 				Call: projection.ToolCall{Name: tool, ReadQuery: func() projection.QueryArguments { reads++; return engramRead("other", true) }},
 			})
 			allowed(t, "arguments", got)
@@ -214,7 +214,7 @@ func TestGateLetsAReadByIDThroughWhenThePlanIncludesItsSource(t *testing.T) {
 	for _, tool := range append([]string{"mcp__memorycard__mem_get", "mcp__plugin_x_memorycard__mem_get"}, engramIDReads...) {
 		reads := 0
 		got := projection.Gate(projection.GateInput{
-			Binding: ownedBinding(), Workflow: w, EditTools: editTools, EngramName: lastSegment,
+			Binding: ownedBinding(), Workflow: w, EditTools: editTools, MemoryProjectName: lastSegment,
 			Call: projection.ToolCall{Name: tool, ReadQuery: func() projection.QueryArguments { reads++; return engramRead("other", true) }},
 		})
 		allowed(t, tool, got)
@@ -270,7 +270,7 @@ func TestGateComparesTheProjectOfAnEngramReadWithTheEngramNameOfTheIdentity(t *t
 func TestTheEngramProjectCheckUsesTheCallersNamingRule(t *testing.T) {
 	w := engramWorkflow("odd")
 	with := func(name func(string) string, args projection.QueryArguments) projection.GateResult {
-		return projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: w, EditTools: editTools, EngramName: name,
+		return projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: w, EditTools: editTools, MemoryProjectName: name,
 			Call: projection.ToolCall{Name: searchTool, ReadQuery: reading(args)}})
 	}
 	marked := func(identity string) string { return "engram:" + identity }

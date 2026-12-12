@@ -295,14 +295,14 @@ func TestOnToolCallAsksThePolicyItWasGiven(t *testing.T) {
 }
 
 // TestOnToolCallGivesTheGateTheEngramNamingRuleItWasGiven: the service has no rule of its own for
-// how Engram names a project; it hands the gate the one its caller wires (identity.EngramName in
+// how Engram names a project; it hands the gate the one its caller wires (identity.MemoryProjectName in
 // the engine), and an Engram read reaches the stores like any other memory read.
 func TestOnToolCallGivesTheGateTheEngramNamingRuleItWasGiven(t *testing.T) {
 	w := newHookWorld(workflow.StatusRunning)
 	running := owned(workflow.StatusRunning)
 	running.State.Profile, running.State.ProjectIdentity = "odd", "github.com/acme/proj-1"
 	w.workflows.put("proj-1", "wf-1", running)
-	w.service.EngramName = func(identity string) string { return "engram:" + identity }
+	w.service.MemoryProjectName = func(identity string) string { return "engram:" + identity }
 	search := func(project string) app.ToolCallRequest {
 		return app.ToolCallRequest{InputDir: repoDir, Call: projection.ToolCall{Name: "mcp__plugin_engram_engram__mem_search",
 			ReadQuery: func() projection.QueryArguments { return projection.QueryArguments{Named: true, Project: project} }}}

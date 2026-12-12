@@ -25,7 +25,7 @@ package projection
 //     not include the read's source denies it. Then an Engram or memorycard
 //     mem_search or mem_context must name the project Engram knows the shared
 //     identity the workflow recorded at create (C23 M2) by (the caller's
-//     GateInput.EngramName) and must not ask for every project. A read by id
+//     GateInput.MemoryProjectName) and must not ask for every project. A read by id
 //     (mem_get_observation, mem_timeline, mem_get) names no project and passes
 //     once its source is in the plan. A workflow that recorded no identity
 //     (created before M2) does not say which project the stores know it by, so
@@ -79,11 +79,11 @@ type GateInput struct {
 	// gate denies, matched exactly. The caller says which: the gate has no list of
 	// its own, and with none it gates no edit.
 	EditTools []string
-	// EngramName is how Engram names the project of a shared identity (identity.EngramName in the
+	// MemoryProjectName is how Engram names the project of a shared identity (identity.MemoryProjectName in the
 	// engine), which the Engram project check compares a read's project with. The caller says how:
 	// the gate has no rule of its own, and with none it cannot check an Engram project, which is an
 	// allow with a warning.
-	EngramName func(identity string) string
+	MemoryProjectName func(identity string) string
 	// Procedural is what the project's procedural skills lock says, as the caller read it: the gate
 	// reads no file. The caller reads it only for a call that can use a procedural skill (the Skill
 	// tool, or a Read of a SKILL.md); its zero value is a project with no lock.
@@ -300,9 +300,9 @@ const (
 	// checkSourceOnly is a read by id: it names no project, so its source is all
 	// there is to check (C23 M4, decision 4).
 	checkSourceOnly projectCheck = iota
-	// checkEngramProject compares the project argument with the Engram name of the
+	// checkMemoryProject compares the project argument with the Engram name of the
 	// workflow's identity, and refuses every project (C23 M4, decision 3).
-	checkEngramProject
+	checkMemoryProject
 )
 
 // memoryReads are the memory reads, by the pattern of their tool name.
@@ -310,9 +310,9 @@ var memoryReads = []struct {
 	tool *regexp.Regexp
 	read memoryRead
 }{
-	{engramProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "Engram read", unbindTo: "read it", check: checkEngramProject}},
+	{engramProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "Engram read", unbindTo: "read it", check: checkMemoryProject}},
 	{engramIDReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "Engram read", unbindTo: "read it", check: checkSourceOnly}},
-	{memorycardProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkEngramProject}},
+	{memorycardProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkMemoryProject}},
 	{memorycardIDReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkSourceOnly}},
 }
 
@@ -462,18 +462,18 @@ func memoryGate(in GateInput, s workflow.State, read memoryRead) GateResult {
 		return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " names no project although its scope is " +
 			strconv.Quote(sanitizeLine(string(plan.Scope))) + ", so this " + read.what + " was not checked against it."}
 	}
-	return engramProjectGate(b, read.what, in.EngramName, s.ProjectIdentity, in.Call)
+	return memoryProjectGate(b, read.what, in.MemoryProjectName, s.ProjectIdentity, in.Call)
 }
 
-// engramProjectGate checks the project an Engram or memorycard mem_search or
+// memoryProjectGate checks the project an Engram or memorycard mem_search or
 // mem_context names (what names the read in a sentence) against the name Engram
-// gives the workflow's identity (engramName of identity, C23 M2 decision 3), which
+// gives the workflow's identity (memoryProjectName of identity, C23 M2 decision 3), which
 // is the name memorycard gives it too: another project, none, or every project is
 // denied.
-func engramProjectGate(b Binding, what string, engramName func(string) string, identity string, call ToolCall) GateResult {
+func memoryProjectGate(b Binding, what string, memoryProjectName func(string) string, identity string, call ToolCall) GateResult {
 	var want string
-	if engramName != nil {
-		want = engramName(identity)
+	if memoryProjectName != nil {
+		want = memoryProjectName(identity)
 	}
 	if want == "" {
 		return GateResult{Warning: brand.Name + ": the Engram name of the project of " + workflowRef(b) +
@@ -484,7 +484,7 @@ func engramProjectGate(b Binding, what string, engramName func(string) string, i
 		return GateResult{Warning: brand.Name + ": the input of this " + what + " is not a JSON object, so its project was not checked against the memory plan of " +
 			workflowRef(b) + "."}
 	}
-	permits := "the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(want)) + ". " + engramAdvice(want)
+	permits := "the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(want)) + ". " + memoryAdvice(want)
 	switch {
 	case read.AllProjects:
 		return GateResult{Deny: true, Reason: brand.Name + ": this " + what + " asks for every project (all_projects is true), but " + permits}
@@ -497,8 +497,8 @@ func engramProjectGate(b Binding, what string, engramName func(string) string, i
 	return GateResult{}
 }
 
-// engramAdvice tells the model and the user how to go on after a denied Engram read.
-func engramAdvice(want string) string {
+// memoryAdvice tells the model and the user how to go on after a denied Engram read.
+func memoryAdvice(want string) string {
 	return "Name project " + strconv.Quote(sanitizeLine(want)) + " without all_projects, or stop following this workflow with '" + brand.Name + " workflow unbind'."
 }
 

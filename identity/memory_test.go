@@ -2,11 +2,11 @@ package identity
 
 import "testing"
 
-// Engram names a project by its repository: the last segment of the path its origin remote
-// names, or the name of the directory where there is no remote. EngramName gives that name from
-// the shared identity, so that the memory gate can compare an Engram read's project with the
+// The memory store names a project by its repository: the last segment of the path its origin remote
+// names, or the name of the directory where there is no remote. MemoryProjectName gives that name from
+// the shared identity, so that the memory gate can compare a memory read's project with the
 // workflow's identity by exact equality (C23, decision 3 of M2; wired by M4).
-func TestEngramNameIsTheNameEngramComputesForTheIdentity(t *testing.T) {
+func TestMemoryProjectNameIsTheNameMemorycardComputesForTheIdentity(t *testing.T) {
 	for _, tt := range []struct {
 		name     string
 		identity string
@@ -22,8 +22,8 @@ func TestEngramNameIsTheNameEngramComputesForTheIdentity(t *testing.T) {
 		{"nothing is nothing", "", ""},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := EngramName(tt.identity); got != tt.want {
-				t.Errorf("EngramName(%q) = %q, want %q", tt.identity, got, tt.want)
+			if got := MemoryProjectName(tt.identity); got != tt.want {
+				t.Errorf("MemoryProjectName(%q) = %q, want %q", tt.identity, got, tt.want)
 			}
 		})
 	}

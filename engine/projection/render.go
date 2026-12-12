@@ -303,7 +303,7 @@ func memoryPlanLines(state workflow.State, projectID string) []string {
 // resolvePlan computes, the one the context states and the gate enforces, so
 // the SessionStart hook, the gate-task rewrite and 'memory plan --instructions'
 // say the same thing. A project is named only for a source the plan includes;
-// the Engram name is engramName of the identity the workflow recorded, the rule
+// the Engram name is memoryProjectName of the identity the workflow recorded, the rule
 // the gate's Engram project check compares with (memorycard's project reads
 // included, gate.go), and is left out when there is
 // no identity or no rule, as the gate then checks no Engram project. The goal
@@ -311,7 +311,7 @@ func memoryPlanLines(state workflow.State, projectID string) []string {
 // no memory. A plan that cannot be computed is one line saying so. The block
 // adds no rule: M4 and M5 enforce what it says. A probe (C23 M8) adds one line after the sources
 // line for each source of the plan it found unavailable; with a nil probe the block has none.
-func InstructionsBlock(b Binding, state workflow.State, engramName func(identity string) string, probe SourceProber) string {
+func InstructionsBlock(b Binding, state workflow.State, memoryProjectName func(identity string) string, probe SourceProber) string {
 	head := brand.Name + " memory instructions (workflow " + sanitizeLine(b.WorkflowID)
 	plan, err := resolvePlan(state, b.ProjectID)
 	if err != nil {
@@ -327,7 +327,7 @@ func InstructionsBlock(b Binding, state workflow.State, engramName func(identity
 		}
 		lines = append(lines, "- Read memory only from: "+orElse(strings.Join(sources, ", "), noneField)+". A read from any other source is denied.")
 		lines = append(lines, degradationLines(plan.Sources, probe)...)
-		if line := instructionsProjectLine(plan, state.ProjectIdentity, engramName); line != "" {
+		if line := instructionsProjectLine(plan, state.ProjectIdentity, memoryProjectName); line != "" {
 			lines = append(lines, line)
 		}
 		if goal := sanitizeLine(plan.Filters.GoalID); plan.Scope == memoryscope.ScopeGoal && goal != "" {
@@ -347,11 +347,11 @@ func InstructionsBlock(b Binding, state workflow.State, engramName func(identity
 // gate.go). It is "" when the plan holds no memorycard or no name is known. No other
 // source of the plan names a project: a source the gate has no tool for, the retired longterm-mem
 // that a recorded plan can still list (remove-longterm-mem-5), is given none.
-func instructionsProjectLine(plan memoryscope.Plan, identity string, engramName func(string) string) string {
-	if !slices.Contains(plan.Sources, memoryscope.SourceMemorycard) || identity == "" || engramName == nil {
+func instructionsProjectLine(plan memoryscope.Plan, identity string, memoryProjectName func(string) string) string {
+	if !slices.Contains(plan.Sources, memoryscope.SourceMemorycard) || identity == "" || memoryProjectName == nil {
 		return ""
 	}
-	name := sanitizeLine(engramName(identity))
+	name := sanitizeLine(memoryProjectName(identity))
 	if name == "" {
 		return ""
 	}

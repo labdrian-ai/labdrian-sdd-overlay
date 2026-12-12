@@ -18,7 +18,7 @@ func TestOnToolCallChecksAMemorycardReadAgainstTheMemoryPlan(t *testing.T) {
 	running := owned(workflow.StatusRunning)
 	running.State.Profile, running.State.ProjectIdentity = "odd", "github.com/acme/proj-1"
 	w.workflows.put("proj-1", "wf-1", running)
-	w.service.EngramName = func(identity string) string { return identity[strings.LastIndex(identity, "/")+1:] }
+	w.service.MemoryProjectName = func(identity string) string { return identity[strings.LastIndex(identity, "/")+1:] }
 	search := func(project string) app.ToolCallRequest {
 		return app.ToolCallRequest{InputDir: repoDir, Call: projection.ToolCall{Name: "mcp__memorycard__mem_search",
 			ReadQuery: func() projection.QueryArguments { return projection.QueryArguments{Named: true, Project: project} }}}

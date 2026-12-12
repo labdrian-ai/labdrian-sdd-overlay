@@ -36,7 +36,7 @@ func readCall(path string) projection.ToolCall {
 
 // proceduralGate runs the gate for workflow w with the lock it is given.
 func proceduralGate(w *workflow.Loaded, call projection.ToolCall, lock projection.ProceduralSkills) projection.GateResult {
-	return projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: w, EditTools: editTools, EngramName: lastSegment, Procedural: lock, Call: call})
+	return projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: w, EditTools: editTools, MemoryProjectName: lastSegment, Procedural: lock, Call: call})
 }
 
 // --- which calls can use a procedural skill ---------------------------------------

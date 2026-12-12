@@ -310,7 +310,7 @@ func TestPreToolUseDeniesTheReadsOfASourceThePlanExcludes(t *testing.T) {
 
 // TestPreToolUseChecksTheProjectOfAnEngramReadAgainstItsEngramName: the workflow records the
 // identity its directory's origin names, github.com/acme/proj-1, and Engram knows that project by
-// its last segment (identity.EngramName, C23 M4 decision 3), which the engine wires.
+// its last segment (identity.MemoryProjectName, C23 M4 decision 3), which the engine wires.
 func TestPreToolUseChecksTheProjectOfAnEngramReadAgainstItsEngramName(t *testing.T) {
 	e := newHookEnv(t)
 	writeFixtureFile(t, filepath.Join(e.dir, ".git", "HEAD"), "ref: refs/heads/main\n")

@@ -55,15 +55,15 @@ func reading(q projection.QueryArguments) func() projection.QueryArguments {
 // tools of editTools, and lastSegment as the rule of how Engram names a project.
 func gate(w *workflow.Loaded, tool string, query projection.QueryArguments) projection.GateResult {
 	return projection.Gate(projection.GateInput{
-		Binding:    ownedBinding(),
-		Workflow:   w,
-		EditTools:  editTools,
-		EngramName: lastSegment,
-		Call:       projection.ToolCall{Name: tool, ReadQuery: reading(query)},
+		Binding:           ownedBinding(),
+		Workflow:          w,
+		EditTools:         editTools,
+		MemoryProjectName: lastSegment,
+		Call:              projection.ToolCall{Name: tool, ReadQuery: reading(query)},
 	})
 }
 
-// lastSegment is what identity.EngramName does, which the engine gives the gate: the gate has no
+// lastSegment is what identity.MemoryProjectName does, which the engine gives the gate: the gate has no
 // rule of its own (TestTheEngramProjectCheckUsesTheCallersNamingRule), and the commands test that
 // the engine wires the real one.
 func lastSegment(identity string) string {
@@ -130,7 +130,7 @@ func TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery(t *testing.T) {
 			t.Run(string(status)+"/"+tool, func(t *testing.T) {
 				reads := 0
 				projection.Gate(projection.GateInput{
-					Binding: ownedBinding(), Workflow: loadedWorkflow("odd", status), EditTools: editTools, EngramName: lastSegment,
+					Binding: ownedBinding(), Workflow: loadedWorkflow("odd", status), EditTools: editTools, MemoryProjectName: lastSegment,
 					Call: projection.ToolCall{Name: tool, ReadQuery: func() projection.QueryArguments {
 						reads++
 						return named("proj-1")
@@ -160,7 +160,7 @@ func TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery(t *testing.T) {
 	}
 	// A caller that gives no way to read them has a query whose arguments are not named.
 	running := loadedWorkflow("odd", workflow.StatusRunning)
-	withNone := projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: running, EditTools: editTools, EngramName: lastSegment, Call: projection.ToolCall{Name: queryTool}})
+	withNone := projection.Gate(projection.GateInput{Binding: ownedBinding(), Workflow: running, EditTools: editTools, MemoryProjectName: lastSegment, Call: projection.ToolCall{Name: queryTool}})
 	if withNone != gate(running, queryTool, unnamed) || withNone.Warning == "" {
 		t.Errorf("a query with no reader = %+v, want what arguments that are not named give: %+v", withNone, gate(running, queryTool, unnamed))
 	}
@@ -186,7 +186,7 @@ func TestTheEditToolsAreTheCallers(t *testing.T) {
 	}
 	// The memory gate does not depend on the list.
 	denied(t, "a memory query with no list", projection.Gate(projection.GateInput{
-		Binding: ownedBinding(), Workflow: loadedWorkflow("odd", workflow.StatusRunning), EngramName: lastSegment, Call: projection.ToolCall{Name: queryTool, ReadQuery: reading(named("other"))},
+		Binding: ownedBinding(), Workflow: loadedWorkflow("odd", workflow.StatusRunning), MemoryProjectName: lastSegment, Call: projection.ToolCall{Name: queryTool, ReadQuery: reading(named("other"))},
 	}), `"other"`)
 }
 

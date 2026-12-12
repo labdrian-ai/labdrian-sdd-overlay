@@ -112,7 +112,7 @@ func TestGateLetsAMemorycardGetThroughWithoutReadingIt(t *testing.T) {
 	for _, tool := range memorycardIDReads {
 		reads := 0
 		got := projection.Gate(projection.GateInput{
-			Binding: ownedBinding(), Workflow: w, EditTools: editTools, EngramName: lastSegment,
+			Binding: ownedBinding(), Workflow: w, EditTools: editTools, MemoryProjectName: lastSegment,
 			Call: projection.ToolCall{Name: tool, ReadQuery: func() projection.QueryArguments { reads++; return engramRead("other", true) }},
 		})
 		allowed(t, tool, got)
