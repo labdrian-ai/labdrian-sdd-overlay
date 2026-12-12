@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "3e9ec80a3e2de8e21087076797e5f827f2f1603d",
+    "head": "e306ddc07a8c3be4f75d5f8d39a36e2abde81fe0",
+    "diff_sha256": "85634b044d17fe413498eb0a621d08da12069aab24c6158fe8a17bbdd92193f9",
+    "paths": [
+      "engine/skills/candidate_record.go",
+      "engine/skills/lint.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "3e9ec80a3e2de8e21087076797e5f827f2f1603d",
+      "head": "e306ddc07a8c3be4f75d5f8d39a36e2abde81fe0",
+      "diff_sha256": "85634b044d17fe413498eb0a621d08da12069aab24c6158fe8a17bbdd92193f9"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/skills/candidate_record.go",
+        "engine/skills/lint.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/lint.go:499",
+        "claim": "The new incident-log-shape warning reads \"body contains an memory reference (...)\". The article is wrong: it should be \"a memory reference\". Any body that matches memoryRefRe, such as \"See memorycard:3401 for context.\", shows this text to the user. The message still names both engram:<id> and memorycard:<id>, so the requested behaviour is met. Only the wording of the user-visible text is off.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/lint.go:499 +msgs = append(msgs, \"body contains an memory reference (engram:<id> or memorycard:<id>), which reads as an incident-log entry rather than a lesson\")"
+        ]
+      }
+    ],
+    "evidence": [
+      "engine/skills/lint.go:264: memoryRefRe = regexp.MustCompile(`(?:engram|memorycard):\\d+`). It matches both engram:<digits> and memorycard:<digits> and has no word boundary, as before. Legacy engram bodies are still flagged and memorycard bodies are now flagged.",
+      "engine/skills/lint.go:498-499: the warning names both forms, so TestLintSkill_IncidentLogShapeNamesBothReferenceForms is satisfied for engram:12 and memorycard:12.",
+      "engine/skills/lint.go:495-503: the hunk changes only the reference branch of checkIncidentLogShape. The ISO date and PR/issue branches are unchanged. No rule id or severity is touched in the diff.",
+      "engine/skills/candidate_record.go:9: the comment now calls the candidate record 'the memory of skills/_shared/procedural-candidate-detection.md'. This is less specific than 'memorycard memory' but is not false.",
+      "engine/skills/candidate_record.go:40: the comment says Occurrences hold memorycard:<id> or legacy engram:<id> references. This matches S16, which says old records are still parsed.",
+      "The variable engramRefRe is renamed to memoryRefRe. The diff shows no other use of the old name. Other files that might reference it cannot be checked from the diff, so whether the build is affected is unknown, and no finding is raised."
+    ]
+  }
+}

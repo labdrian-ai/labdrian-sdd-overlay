@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "3e9ec80a3e2de8e21087076797e5f827f2f1603d",
+    "head": "e306ddc07a8c3be4f75d5f8d39a36e2abde81fe0",
+    "diff_sha256": "85634b044d17fe413498eb0a621d08da12069aab24c6158fe8a17bbdd92193f9",
+    "paths": [
+      "engine/skills/candidate_record.go",
+      "engine/skills/lint.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "3e9ec80a3e2de8e21087076797e5f827f2f1603d",
+      "head": "e306ddc07a8c3be4f75d5f8d39a36e2abde81fe0",
+      "diff_sha256": "85634b044d17fe413498eb0a621d08da12069aab24c6158fe8a17bbdd92193f9"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "engine/skills/candidate_record.go",
+        "engine/skills/lint.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "engine/skills/lint.go:499",
+        "claim": "The new warning text is ungrammatical: it says \"body contains an memory reference\" instead of \"a memory reference\". The article \"an\" was kept from the old \"an observation reference\". Any skill body holding `memorycard:12` or `engram:12` shows this text to the user.",
+        "evidence_class": "deterministic",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/skills/lint.go:499"
+        ]
+      }
+    ],
+    "evidence": [
+      "engine/skills/lint.go: `(?:engram|memorycard):\\d+` matches both `engram:<digits>` and `memorycard:<digits>` with no word boundary, as before. No body flagged by the old pattern stops being flagged.",
+      "engine/skills/lint.go:499: the warning names both `engram:<id>` and `memorycard:<id>`.",
+      "The lint.go hunks change only the incident-log-shape regexp, its variable name and its message. No rule id or severity line is changed.",
+      "engine/skills/candidate_record.go: only comments changed. The record parser is not in the diff, so the comment's statement that Occurrences holds `memorycard:<id>` or legacy `engram:<id>` references was not checked against the parsing code.",
+      "No build or test was run, since this review had only the diff."
+    ]
+  }
+}
