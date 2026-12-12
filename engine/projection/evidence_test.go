@@ -40,17 +40,17 @@ func TestEvidenceRecordsEveryMemoryReadTheGateChecks(t *testing.T) {
 		want projection.ReadEvidence
 	}{
 		{evidenceCall("mcp__plugin_engram_engram__mem_search", q, "", "", "9"),
-			projection.ReadEvidence{Tool: "mcp__plugin_engram_engram__mem_search", Source: memoryscope.SourceEngram, Project: "p", Goal: "g"}},
+			projection.ReadEvidence{Tool: "mcp__plugin_engram_engram__mem_search", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
 		{evidenceCall("mcp__engram__mem_context", q, "", "", ""),
-			projection.ReadEvidence{Tool: "mcp__engram__mem_context", Source: memoryscope.SourceEngram, Project: "p", Goal: "g"}},
+			projection.ReadEvidence{Tool: "mcp__engram__mem_context", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
 		{evidenceCall("mcp__engram__mem_get_observation", q, "", "", "4216"),
-			projection.ReadEvidence{Tool: "mcp__engram__mem_get_observation", Source: memoryscope.SourceEngram, IDs: []string{"4216"}}},
+			projection.ReadEvidence{Tool: "mcp__engram__mem_get_observation", Source: memoryscope.SourceMemorycard, IDs: []string{"4216"}}},
 		{evidenceCall("mcp__engram__mem_timeline", q, "", "", "17"),
-			projection.ReadEvidence{Tool: "mcp__engram__mem_timeline", Source: memoryscope.SourceEngram, IDs: []string{"17"}}},
+			projection.ReadEvidence{Tool: "mcp__engram__mem_timeline", Source: memoryscope.SourceMemorycard, IDs: []string{"17"}}},
 		{evidenceCall("mcp__memorycard__mem_search", q, "", "", ""),
-			projection.ReadEvidence{Tool: "mcp__memorycard__mem_search", Source: memoryscope.SourceEngram, Project: "p", Goal: "g"}},
+			projection.ReadEvidence{Tool: "mcp__memorycard__mem_search", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
 		{evidenceCall("mcp__memorycard__mem_get", q, "", "", "42"),
-			projection.ReadEvidence{Tool: "mcp__memorycard__mem_get", Source: memoryscope.SourceEngram, IDs: []string{"42"}}},
+			projection.ReadEvidence{Tool: "mcp__memorycard__mem_get", Source: memoryscope.SourceMemorycard, IDs: []string{"42"}}},
 		{evidenceCall("Skill", q, "deploy", "", ""),
 			projection.ReadEvidence{Tool: "Skill", Source: memoryscope.SourceProceduralSkills, Skill: "deploy"}},
 		{evidenceCall("Read", q, "", "/repo/.claude/skills/deploy/SKILL.md", ""),
@@ -92,7 +92,7 @@ func TestEvidenceRecordsNoOtherCall(t *testing.T) {
 // catalog or in one whose recorded profile snapshot still lists the retired source.
 func TestEvidenceRecordsNoCallOfLongtermMem(t *testing.T) {
 	legacy := withSnapshot(loadedWorkflow("", workflow.StatusRunning), snapshotProfile())
-	legacy.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem}
+	legacy.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceMemorycard, workflowprofile.MemorySourceLongtermMem}
 	q := projection.QueryArguments{Named: true, Project: "p", Goal: "g"}
 	for _, w := range []*workflow.Loaded{loadedWorkflow("sdd", workflow.StatusRunning), loadedWorkflow("odd", workflow.StatusPaused), legacy} {
 		for _, tool := range retiredLongtermTools {
@@ -135,7 +135,7 @@ func TestEvidenceKeepsEachValueOnOneBoundedLine(t *testing.T) {
 }
 
 func TestEvidenceWarningSaysTheReadWasNotRecordedAndWhy(t *testing.T) {
-	ev := projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_search", Source: memoryscope.SourceEngram}
+	ev := projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_search", Source: memoryscope.SourceMemorycard}
 	got := projection.EvidenceWarning(ev, errors.New("lock busy\nnow"))
 	for _, want := range []string{"trysm:", "mcp__engram__mem_search", "was not recorded", "workflow wf-1 of project proj-1", "(lock busy now)"} {
 		if !strings.Contains(got, want) {

@@ -487,7 +487,7 @@ func TestGateUsesTheProfilesPlanForEveryProfile(t *testing.T) {
 					sources = value
 				}
 			}
-			permitted = permitted && slices.Contains(strings.Split(sources, ","), "engram")
+			permitted = permitted && slices.Contains(strings.Split(sources, ","), "memorycard")
 
 			right := gate(w, queryTool, named("proj-1"))
 			wrong := gate(w, queryTool, named("proj-2"))

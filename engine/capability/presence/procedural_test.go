@@ -130,13 +130,13 @@ func TestTheReasonOfAnInvalidLockIsMadeToFitAnObservation(t *testing.T) {
 func TestTheProjectIsAskedOnlyWhenTheProceduralSkillsAre(t *testing.T) {
 	spy := &project{reading: presence.LockReading{State: presence.LockValid}}
 	p := presence.Prober{Home: fixtureHome(t), Path: binDir(t), Project: spy}
-	if _, err := p.Probe(context.Background(), []string{"memory:engram", "gentle-ai-review", "credentials:claude-code", "unknown"}); err != nil {
+	if _, err := p.Probe(context.Background(), []string{"memory:memorycard", "gentle-ai-review", "credentials:claude-code", "unknown"}); err != nil {
 		t.Fatal(err)
 	}
 	if spy.asked != 0 {
 		t.Errorf("the project was asked %d times for capabilities that are not the procedural skills, want none", spy.asked)
 	}
-	got, err := p.Probe(context.Background(), []string{proceduralCapability, "memory:engram", proceduralCapability})
+	got, err := p.Probe(context.Background(), []string{proceduralCapability, "memory:memorycard", proceduralCapability})
 	if err != nil || len(got) != 3 || spy.asked != 2 {
 		t.Errorf("Probe = %+v, %v with the project asked %d times, want three observations and two questions", got, err, spy.asked)
 	}

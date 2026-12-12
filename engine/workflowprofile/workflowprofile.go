@@ -34,7 +34,13 @@ const (
 type MemorySource string
 
 const (
-	MemorySourceEngram MemorySource = "engram"
+	// MemorySourceMemorycard is memorycard, the store every profile of the catalog reads from.
+	MemorySourceMemorycard MemorySource = "memorycard"
+	// MemorySourceLegacyEngram is the name of it in a snapshot a workflow log recorded before the plan
+	// named memorycard (trysm-cleanup U10): it stays a value that parses, because the digest of that
+	// snapshot is over these bytes and refusing it would make the log unreadable. No profile of the
+	// catalog grants it, and engine/memoryscope reads it as memorycard.
+	MemorySourceLegacyEngram MemorySource = "engram"
 	// MemorySourceLongtermMem is a source that was retired (remove-longterm-mem-1) and stays a value
 	// that parses (remove-longterm-mem-5): a snapshot a workflow log recorded before then lists it,
 	// and refusing it would make that log unreadable. No profile of the catalog grants it.
@@ -93,12 +99,12 @@ var edd = WorkflowProfile{
 	Stages:         chain("authorize", "explore", "resolve-uncertainty", "classify", "track-if-substantial", "implement-task-by-task", "close"),
 	Roles:          []string{"human", "coordinator", "explorer", "implementer", "verifier"},
 	Checks:         []string{"TDD only when configured", "applicable functional checks", "coordinator spot-check"},
-	MemoryPolicy:   "durable task ledger and Engram mirror for substantial work; store evidence as well as status; may read project evidence from Engram and procedural skills",
+	MemoryPolicy:   "durable task ledger and memorycard mirror for substantial work; store evidence as well as status; may read project evidence from memorycard and procedural skills",
 	ReviewPolicy:   "inherit user-owned RDD switch; candidate consent remains separate",
 	DeliveryPolicy: "one work unit per task; Conventional Commit only within authorization and repo policy; push/PR/merge remain separate decisions",
 	// The policy names both stores directly, so the ceiling is the whole project; a request
 	// for a single feature narrows from it to scope goal.
-	MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceEngram, MemorySourceProceduralSkills}},
+	MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceMemorycard, MemorySourceProceduralSkills}},
 	ReliesOnGentleReview: true,
 }
 
@@ -123,9 +129,9 @@ var catalog = index(
 		ReviewPolicy:   "inherit RDD and per-candidate consent; no inferred approval",
 		DeliveryPolicy: "strategy declared for the change; default proposal ask-on-risk; remote delivery follows ordinary policy",
 		// A change's artifacts are project-scoped (topic keys are sdd/{change-name}/..., not tied to
-		// one goal), and the ceiling is the single store SDD resolves to by default, Engram, so the
+		// one goal), and the ceiling is the single store SDD resolves to by default, memorycard, so the
 		// unnarrowed plan never mixes stores.
-		MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceEngram}},
+		MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceMemorycard}},
 		ReliesOnGentleReview: true,
 	}},
 	definition{profile: WorkflowProfile{
@@ -145,12 +151,12 @@ var catalog = index(
 		Stages:         chain("inspect", "isolate-smallest-change", "repair", "validate", "report"),
 		Roles:          []string{"human", "investigator", "maintainer", "verifier"},
 		Checks:         []string{"before/after evidence", "focused checks", "expand with impact, not ceremony"},
-		MemoryPolicy:   "record substantial work units; do not promote transient incidents to reusable memory; may read project evidence from Engram and procedural skills",
+		MemoryPolicy:   "record substantial work units; do not promote transient incidents to reusable memory; may read project evidence from memorycard and procedural skills",
 		ReviewPolicy:   "inherit RDD; use applicable candidate review only when enabled",
 		DeliveryPolicy: "bounded local change; delivery follows repository policy, with no automatic publication",
 		// The policy names both stores directly, so the ceiling is the whole project; a request
 		// for one bounded unit narrows from it to scope goal.
-		MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceEngram, MemorySourceProceduralSkills}},
+		MemoryDefault:        MemoryDefault{Scope: MemoryScopeProject, Sources: []MemorySource{MemorySourceMemorycard, MemorySourceProceduralSkills}},
 		ReliesOnGentleReview: true,
 	}, optionalChecks: []string{"expand with impact, not ceremony"}},
 	definition{profile: WorkflowProfile{
@@ -158,12 +164,12 @@ var catalog = index(
 		Stages:         chain("preserve-evidence", "classify", "identify-supported-recovery", "obtain-required-authorization", "recover", "verify", "report"),
 		Roles:          []string{"human-incident-owner", "investigator", "recovery-operator", "verifier"},
 		Checks:         []string{"capture initial state", "use only supported audited recovery", "confirm final state", "stop when evidence is missing"},
-		MemoryPolicy:   "case-bounded evidence; exclude secrets/raw logs; preserve verifiable references; may read the case's Engram evidence and procedural skills",
+		MemoryPolicy:   "case-bounded evidence; exclude secrets/raw logs; preserve verifiable references; may read the case's memorycard evidence and procedural skills",
 		ReviewPolicy:   "does not bypass RDD or maintenance authorization; use only supported native recovery",
 		DeliveryPolicy: "recover only authorized scope; no publication or opportunistic scope expansion",
 		// "Case-bounded" means one goal (the incident case), and the policy names exactly those two
 		// stores, not the whole of the project's memory.
-		MemoryDefault:        MemoryDefault{Scope: MemoryScopeGoal, Sources: []MemorySource{MemorySourceEngram, MemorySourceProceduralSkills}},
+		MemoryDefault:        MemoryDefault{Scope: MemoryScopeGoal, Sources: []MemorySource{MemorySourceMemorycard, MemorySourceProceduralSkills}},
 		ReliesOnGentleReview: true,
 	}},
 )

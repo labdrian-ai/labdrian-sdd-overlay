@@ -42,7 +42,15 @@ var scopeOrder = map[Scope]int{
 type Source string
 
 const (
-	SourceEngram Source = "engram"
+	// SourceMemorycard is memorycard, the memory store of the plan (trysm-cleanup, U10). Every plan
+	// and every default names it.
+	SourceMemorycard Source = "memorycard"
+	// SourceLegacyEngram is the name memorycard's source had while the plan was written for Engram
+	// (trysm-cleanup-2): a workflow log, a goal record or a handoff written then holds it, and its
+	// bytes are hashed (the digest of a profile snapshot, the chain of a log), so it is neither
+	// rewritten nor refused. It parses and validates, and Canonical, DefaultFor, CheckNarrows and
+	// Resolve read it as SourceMemorycard. Nothing writes it: no default grants it.
+	SourceLegacyEngram Source = "engram"
 	// SourceLongtermMem was retired with the component of its name (remove-longterm-mem-1) and stays
 	// in the closed set so that a workflow log, a goal record or a directive written while it was
 	// granted still parses (remove-longterm-mem-5). No profile default grants it, no tool of the
@@ -52,9 +60,36 @@ const (
 )
 
 var knownSources = map[Source]bool{
-	SourceEngram:           true,
+	SourceMemorycard:       true,
+	SourceLegacyEngram:     true,
 	SourceLongtermMem:      true,
 	SourceProceduralSkills: true,
+}
+
+// Canonical is the source a plan names for s: memorycard for the legacy name of it, s otherwise.
+func Canonical(s Source) Source {
+	if s == SourceLegacyEngram {
+		return SourceMemorycard
+	}
+	return s
+}
+
+// CanonicalDirective is a copy of d with every source read as Canonical, for a record written now:
+// a directive that lists the former name of memorycard is copied into a new event under the current
+// one, and nothing new is written with the former name. It is nil for nil, keeps a nil list of
+// sources nil, and never changes d, which may be a stored record.
+func CanonicalDirective(d *Directive) *Directive {
+	if d == nil {
+		return nil
+	}
+	out := *d
+	if d.Sources != nil {
+		out.Sources = make([]Source, len(d.Sources))
+		for i, s := range d.Sources {
+			out.Sources[i] = Canonical(s)
+		}
+	}
+	return &out
 }
 
 // Directive is one MemoryDirective v1 record: a declared scope, a
@@ -133,10 +168,10 @@ func (d Directive) Validate() error {
 		if !knownSources[s] {
 			return fmt.Errorf("unknown source %q", s)
 		}
-		if seen[s] {
+		if seen[Canonical(s)] {
 			return fmt.Errorf("duplicate source %q", s)
 		}
-		seen[s] = true
+		seen[Canonical(s)] = true
 	}
 	if d.Scope == ScopeNone && len(d.Sources) != 0 {
 		return fmt.Errorf("scope %q requires empty sources, got %v", ScopeNone, d.Sources)
@@ -166,7 +201,7 @@ func DefaultFor(profile workflowprofile.WorkflowProfile) (Directive, error) {
 	if declared.Sources != nil {
 		d.Sources = make([]Source, len(declared.Sources))
 		for i, source := range declared.Sources {
-			d.Sources[i] = Source(source)
+			d.Sources[i] = Canonical(Source(source))
 		}
 	}
 	if err := d.Validate(); err != nil {
@@ -261,7 +296,7 @@ func CheckNarrows(running, narrower Directive) error {
 	}
 	runningSources := toSourceSet(running.Sources)
 	for _, s := range narrower.Sources {
-		if !runningSources[s] {
+		if !runningSources[Canonical(s)] {
 			return fmt.Errorf("adds source %s not present in the current scope", s)
 		}
 	}
@@ -318,7 +353,9 @@ func newPlan(effective Directive, projectID, goalID string) (Plan, error) {
 	// null sources array, and the Plan should hold itself to the same
 	// standard.
 	sources := make([]Source, 0, len(effective.Sources))
-	sources = append(sources, effective.Sources...)
+	for _, s := range effective.Sources {
+		sources = append(sources, Canonical(s))
+	}
 	omittedFilters := make([]string, 0, len(omitted))
 	omittedFilters = append(omittedFilters, omitted...)
 	return Plan{
@@ -334,7 +371,7 @@ func newPlan(effective Directive, projectID, goalID string) (Plan, error) {
 func toSourceSet(sources []Source) map[Source]bool {
 	set := make(map[Source]bool, len(sources))
 	for _, s := range sources {
-		set[s] = true
+		set[Canonical(s)] = true
 	}
 	return set
 }

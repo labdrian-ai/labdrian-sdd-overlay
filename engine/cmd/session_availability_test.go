@@ -88,7 +88,7 @@ func byName(got []projection.SourceAvailability) map[memoryscope.Source]projecti
 	return m
 }
 
-var allSources = []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
+var allSources = []memoryscope.Source{memoryscope.SourceMemorycard, memoryscope.SourceProceduralSkills}
 
 func TestEverySourceThatAnswersIsAvailable(t *testing.T) {
 	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{
@@ -133,13 +133,13 @@ func TestASourceThatFailsIsUnavailableWithTheReason(t *testing.T) {
 		want      string // <store> stands for the path store gives
 		uncreated bool   // the answer says memorycard has no store yet
 	}{
-		{"no store can be located", map[string]func(context.Context, []string) error{"memorycard": succeeds}, nil, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store cannot be located: MEMORYCARD_DB is unset or empty and no home directory is known", false},
-		{"the store does not exist", map[string]func(context.Context, []string) error{"memorycard": succeeds}, absent, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> does not exist", true},
-		{"the store is empty", map[string]func(context.Context, []string) error{"memorycard": succeeds}, emptyStoreFile, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> is empty", true},
-		{"the store is a directory", map[string]func(context.Context, []string) error{"memorycard": succeeds}, dir, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> is not a regular file", false},
-		{"the store is under a regular file", map[string]func(context.Context, []string) error{"memorycard": succeeds}, underAFile, true, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard store <store> cannot be read: ", false},
-		{"memorycard is not on PATH", nil, storeFile, false, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard program was not found", false},
-		{"memorycard fails", failing("exit status 1"), storeFile, false, projection.ProceduralSkills{}, memoryscope.SourceEngram, "the memorycard program failed: exit status 1", false},
+		{"no store can be located", map[string]func(context.Context, []string) error{"memorycard": succeeds}, nil, true, projection.ProceduralSkills{}, memoryscope.SourceMemorycard, "the memorycard store cannot be located: MEMORYCARD_DB is unset or empty and no home directory is known", false},
+		{"the store does not exist", map[string]func(context.Context, []string) error{"memorycard": succeeds}, absent, true, projection.ProceduralSkills{}, memoryscope.SourceMemorycard, "the memorycard store <store> does not exist", true},
+		{"the store is empty", map[string]func(context.Context, []string) error{"memorycard": succeeds}, emptyStoreFile, true, projection.ProceduralSkills{}, memoryscope.SourceMemorycard, "the memorycard store <store> is empty", true},
+		{"the store is a directory", map[string]func(context.Context, []string) error{"memorycard": succeeds}, dir, true, projection.ProceduralSkills{}, memoryscope.SourceMemorycard, "the memorycard store <store> is not a regular file", false},
+		{"the store is under a regular file", map[string]func(context.Context, []string) error{"memorycard": succeeds}, underAFile, true, projection.ProceduralSkills{}, memoryscope.SourceMemorycard, "the memorycard store <store> cannot be read: ", false},
+		{"memorycard is not on PATH", nil, storeFile, false, projection.ProceduralSkills{}, memoryscope.SourceMemorycard, "the memorycard program was not found", false},
+		{"memorycard fails", failing("exit status 1"), storeFile, false, projection.ProceduralSkills{}, memoryscope.SourceMemorycard, "the memorycard program failed: exit status 1", false},
 		{"there is no procedural lock", nil, nil, false, projection.ProceduralSkills{}, memoryscope.SourceProceduralSkills, "no procedural skills lock: none installed", false},
 		{"the procedural lock is unreadable", nil, nil, false, projection.ProceduralSkills{Unreadable: "unsupported version 2"}, memoryscope.SourceProceduralSkills, "the procedural skills lock cannot be read: unsupported version 2", false},
 	}
@@ -249,7 +249,7 @@ func TestASourceThatNeverAnswersIsUnavailableWithinTheDeadline(t *testing.T) {
 	}
 	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{"memorycard": hang}}
 	start := time.Now()
-	asked := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
+	asked := []memoryscope.Source{memoryscope.SourceMemorycard, memoryscope.SourceMemorycard, memoryscope.SourceProceduralSkills}
 	answers := probeOf(runner, storeFile(t), projection.ProceduralSkills{Locked: true}).Probe("/repo", asked)
 	got := byName(answers)
 	if most.Load() != 2 {
@@ -259,7 +259,7 @@ func TestASourceThatNeverAnswersIsUnavailableWithinTheDeadline(t *testing.T) {
 		t.Errorf("the probe took %v with two hung sources and a 200ms deadline each", elapsed)
 	}
 	for _, a := range answers[:2] {
-		if a.Source != memoryscope.SourceEngram || a.Available || !strings.Contains(a.Detail, "did not answer within 200ms") {
+		if a.Source != memoryscope.SourceMemorycard || a.Available || !strings.Contains(a.Detail, "did not answer within 200ms") {
 			t.Errorf("%+v, want engram unavailable because it did not answer within 200ms", a)
 		}
 	}
@@ -296,7 +296,7 @@ func TestAProbeThatPanicsMakesItsSourceUnavailable(t *testing.T) {
 	runner := &fakeRunner{known: map[string]func(context.Context, []string) error{
 		"memorycard": func(context.Context, []string) error { panic("boom") },
 	}}
-	got := probeOf(runner, storeFile(t), projection.ProceduralSkills{Locked: true}).Probe("/repo", []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills})
+	got := probeOf(runner, storeFile(t), projection.ProceduralSkills{Locked: true}).Probe("/repo", []memoryscope.Source{memoryscope.SourceMemorycard, memoryscope.SourceProceduralSkills})
 	if got[0].Available || !strings.Contains(got[0].Detail, "boom") || !got[1].Available {
 		t.Errorf("Probe = %+v, want engram unavailable with the panic and procedural-skills answered", got)
 	}
@@ -355,7 +355,7 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 		d := e.deps
 		d.sourceProber = func() app.SourceAvailabilityProber {
 			return fixedProber{unavailable: map[memoryscope.Source]string{
-				memoryscope.SourceEngram:           reason,
+				memoryscope.SourceMemorycard:       reason,
 				memoryscope.SourceProceduralSkills: reason,
 			}}
 		}
@@ -391,7 +391,7 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 		want := generic.Replace(strings.TrimPrefix(line, "- "))
 		forSources := `" for procedural-skills`
 		if strings.HasPrefix(line, "- Do not call the memorycard tools") {
-			forSources = `" for engram`
+			forSources = `" for memorycard`
 		}
 		for name, text := range texts {
 			if !strings.Contains(text, want+forSources) {
@@ -418,8 +418,8 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 		d := e.deps
 		d.sourceProber = func() app.SourceAvailabilityProber {
 			return fixedProber{
-				unavailable: map[memoryscope.Source]string{memoryscope.SourceEngram: reason},
-				uncreated:   map[memoryscope.Source]bool{memoryscope.SourceEngram: true},
+				unavailable: map[memoryscope.Source]string{memoryscope.SourceMemorycard: reason},
+				uncreated:   map[memoryscope.Source]bool{memoryscope.SourceMemorycard: true},
 			}
 		}
 		r := runProjectionArgsWith(d, []string{"hook", "--event", "SessionStart"}, sessionStartInput(t, e.repo, "startup"), e.dir)
@@ -454,7 +454,7 @@ func TestUsageAndReadmeGiveTheDegradationLinesTheHookGives(t *testing.T) {
 		t.Errorf("the no-store line with no reason is %q, want the first run's line without \" (<reason>)\": %q", withoutReason, want)
 	}
 	for name, text := range texts {
-		if want := strings.TrimPrefix(withReason, "- ") + `" for engram when memorycard's store does not exist or is empty`; !strings.Contains(text, want) {
+		if want := strings.TrimPrefix(withReason, "- ") + `" for memorycard when its store does not exist or is empty`; !strings.Contains(text, want) {
 			t.Errorf("%s does not contain the no-store line followed by its case: %q", name, want)
 		}
 	}

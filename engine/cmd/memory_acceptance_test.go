@@ -75,9 +75,8 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 	check(t, "bind", bound, fmt.Sprintf("{\n  \"classification\": \"owned\",\n  \"binding\": {\n    \"version\": 1,\n    \"repo_key\": %q,\n    \"project_id\": \"proj-1\",\n    \"workflow_id\": \"wf-1\",\n    \"bound_at\": %q\n  }\n}\n", wantRepoKey(t, filepath.Join(w.repo, ".git")), binding.Binding.BoundAt))
 
 	const block = "trysm memory instructions (workflow wf-1, scope project):\n" +
-		"- Read memory only from: engram. A read from any other source is denied.\n" +
-		"- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.\n" +
-		"- Engram and memorycard reads (mem_search, mem_context) name project \"proj-1\".\n" +
+		"- Read memory only from: memorycard. A read from any other source is denied.\n" +
+		"- memorycard reads (mem_search, mem_context) name project \"proj-1\".\n" +
 		"- Memory writes (mem_save) are not limited by the plan.\n" +
 		"- Procedural candidates: T1 right after a proactive mem_save of type bugfix, pattern, discovery or decision; T2 at session close, beside mem_session (skills/_shared/procedural-candidate-detection.md, section 5). Load skills/procedural-candidates/SKILL.md for the procedure; run `skills candidates` before creating or updating a candidate."
 	// The memorycard store the hook probes is under this world's home; each proof that asks the
@@ -120,7 +119,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 		withoutStore(t)
 		instructions(t)
 		before := w.stateSnapshot()
-		degraded := strings.Replace(block, "- memorycard is", unavailable+"- memorycard is", 1)
+		degraded := strings.Replace(block, "- memorycard reads", unavailable+"- memorycard reads", 1)
 		check(t, "SessionStart", w.engine(w.dir, sessionStartInput(t, w.repo, "startup"), "projection", "hook", "--event", "SessionStart"), sessionOutput(degraded))
 		contract := writeMemoryTestFile(t, w.dir, "contract.md", contractContentForE2E)
 		prompt := "Do the task.\n\n## Skills to load before work\n" + contract + "\n\n" + block + "\n"
@@ -157,7 +156,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 			t.Fatalf("invalid evidence timestamp %q: %v", at, err)
 		}
 		sum := sha256.Sum256([]byte(strconv.Quote(response)))
-		want := fmt.Sprintf(`{"version":1,"at":%q,"tool":%q,"source":"engram","project":"","goal":"","ids":["4216"],"skill":"","call_id":"toolu_1","session":"session-1","response_sha256":%q,"response_bytes":%d}`+"\n", at, allowedTool, hex.EncodeToString(sum[:]), len(strconv.Quote(response)))
+		want := fmt.Sprintf(`{"version":1,"at":%q,"tool":%q,"source":"memorycard","project":"","goal":"","ids":["4216"],"skill":"","call_id":"toolu_1","session":"session-1","response_sha256":%q,"response_bytes":%d}`+"\n", at, allowedTool, hex.EncodeToString(sum[:]), len(strconv.Quote(response)))
 		if string(data) != want || strings.Contains(string(data), response) {
 			t.Fatalf("evidence = %q, want metadata only %q", data, want)
 		}
@@ -191,7 +190,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 			t.Fatal(err)
 		}
 		before := w.stateSnapshot()
-		check(t, "SessionStart with no store", w.engine(w.dir, sessionStartInput(t, w.repo, "startup"), "projection", "hook", "--event", "SessionStart"), sessionOutput(strings.Replace(block, "- memorycard is", unavailable+"- memorycard is", 1)))
+		check(t, "SessionStart with no store", w.engine(w.dir, sessionStartInput(t, w.repo, "startup"), "projection", "hook", "--event", "SessionStart"), sessionOutput(strings.Replace(block, "- memorycard reads", unavailable+"- memorycard reads", 1)))
 		if _, err := os.Stat(marker); !errors.Is(err, fs.ErrNotExist) {
 			t.Fatalf("memorycard ran with no store (marker stat: %v)", err)
 		}
@@ -203,7 +202,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 		withoutStore(t)
 		writeFixtureFile(t, store, "")
 		emptyLine := strings.Replace(unavailable, "does not exist", "is empty", 1)
-		check(t, "SessionStart with an empty store", w.engine(w.dir, sessionStartInput(t, w.repo, "startup"), "projection", "hook", "--event", "SessionStart"), sessionOutput(strings.Replace(block, "- memorycard is", emptyLine+"- memorycard is", 1)))
+		check(t, "SessionStart with an empty store", w.engine(w.dir, sessionStartInput(t, w.repo, "startup"), "projection", "hook", "--event", "SessionStart"), sessionOutput(strings.Replace(block, "- memorycard reads", emptyLine+"- memorycard reads", 1)))
 		if _, err := os.Stat(marker); !errors.Is(err, fs.ErrNotExist) {
 			t.Fatalf("memorycard ran on an empty store (marker stat: %v)", err)
 		}

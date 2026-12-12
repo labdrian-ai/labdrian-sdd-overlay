@@ -19,8 +19,8 @@ package projection
 //   - The memory gate (C23 M4, docs/architecture/adr-c23-m4-memory-gate.md). A
 //     memory read is checked against the workflow's memory plan: the Engram
 //     mem_search, mem_context, mem_get_observation and mem_timeline, and the
-//     memorycard mem_search, mem_context and mem_get, which are of source engram
-//     (memorycard replaced Engram and names a project as Engram does). A plan
+//     memorycard mem_search, mem_context and mem_get; all of them are of source
+//     memorycard (memorycard replaced Engram and names a project as Engram does). A plan
 //     with no project (scope none) permits no read at all, and a plan that does
 //     not include the read's source denies it. Then an Engram or memorycard
 //     mem_search or mem_context must name the project Engram knows the shared
@@ -275,7 +275,7 @@ var (
 	engramIDReadTool      = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*engram__(mem_get_observation|mem_timeline)$`)
 	// memorycard replaced Engram as the episodic memory store and holds its imported history, and it
 	// names a project as Engram does (the last segment of the origin remote), so its reads are of
-	// source engram: memorycardProjectReadTool reads name a project and are checked like the Engram
+	// source memorycard, as the Engram ones are while they are gated: memorycardProjectReadTool reads name a project and are checked like the Engram
 	// ones; memorycardIDReadTool reads a memory by its id. Its writes (mem_save, mem_update,
 	// mem_session) are not reads.
 	memorycardProjectReadTool = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context)$`)
@@ -310,10 +310,10 @@ var memoryReads = []struct {
 	tool *regexp.Regexp
 	read memoryRead
 }{
-	{engramProjectReadTool, memoryRead{source: memoryscope.SourceEngram, what: "Engram read", unbindTo: "read it", check: checkEngramProject}},
-	{engramIDReadTool, memoryRead{source: memoryscope.SourceEngram, what: "Engram read", unbindTo: "read it", check: checkSourceOnly}},
-	{memorycardProjectReadTool, memoryRead{source: memoryscope.SourceEngram, what: "memorycard read", unbindTo: "read it", check: checkEngramProject}},
-	{memorycardIDReadTool, memoryRead{source: memoryscope.SourceEngram, what: "memorycard read", unbindTo: "read it", check: checkSourceOnly}},
+	{engramProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "Engram read", unbindTo: "read it", check: checkEngramProject}},
+	{engramIDReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "Engram read", unbindTo: "read it", check: checkSourceOnly}},
+	{memorycardProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkEngramProject}},
+	{memorycardIDReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkSourceOnly}},
 }
 
 // memoryReadOf is the memory read a tool is, by its name.

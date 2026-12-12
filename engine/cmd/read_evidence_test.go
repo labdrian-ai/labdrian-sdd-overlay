@@ -49,7 +49,7 @@ func TestPostToolUseRecordsAMemoryReadOfTheBoundWorkflow(t *testing.T) {
 	}
 	sum := sha256.Sum256([]byte(`{"text":"a record"}`))
 	for key, want := range map[string]any{
-		"version": 1.0, "tool": "mcp__plugin_engram_engram__mem_get_observation", "source": "engram",
+		"version": 1.0, "tool": "mcp__plugin_engram_engram__mem_get_observation", "source": "memorycard",
 		"call_id": "toolu_1", "session": "session-1", "response_sha256": hex.EncodeToString(sum[:]), "response_bytes": 19.0,
 	} {
 		if got[key] != want {

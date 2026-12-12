@@ -601,6 +601,13 @@ trysm memory <verb>
         from that Goal. Exit 0 on a resolved
         plan, 2 on a refused or invalid input, 1 on a usage error or a failed write of the plan.
         This form tries a directive before a workflow records it.
+        The source of memorycard is named `memorycard`. A directive, a Goal, a handoff or a workflow log
+        written while the plan named it `engram` is read as `memorycard`, and nothing is rewritten:
+        its bytes stay as they were, because the digest of a profile snapshot and the chain of a log are
+        over them, and what a verb appends after them names `memorycard`: the dependencies
+        (`memory:memorycard`) and the directives of a Goal or a role handoff that `create` and `narrow`
+        copy into the event, which are written under `memorycard` while the Goal and the handoff stay as
+        they are. A directive that lists both names lists the source twice and is refused.
     plan --project <id> --workflow <id>
         Print the plan the memory gate applies to the workflow, computed from its log alone, in
         the same JSON: the profile's ceiling (from the profile snapshot the log carries) narrowed
@@ -615,9 +622,9 @@ trysm memory <verb>
     plan --instructions [--project <id> --workflow <id>]
         Print that plan as the memory instructions an agent follows (C23 M6), the same block the
         SessionStart hook puts into a session and gate-task appends to a sub-agent's prompt:
-        the sources to read from, the project each source is read with (Engram by the name it
+        the sources to read from, the project each source is read with (memorycard by the name it
         gives the workflow's identity), under scope goal the `goal:<id>/` topic_key prefix of a
-        goal's Engram records, that writes are not limited, and the T1/T2 procedural-candidate contract;
+        goal's memorycard records, that writes are not limited, and the T1/T2 procedural-candidate contract;
         under scope none it says to read no memory. With --project and --workflow it is that
         workflow's; without them, `trysm memory plan --instructions` reads the binding of the
         repository of the working directory, and when no workflow is bound it prints that no
@@ -635,8 +642,8 @@ trysm workflow <verb>
     worktree of a project observes the same workflow. Lifecycle operations never need Gentle AI,
     a runtime, memory, or auth to be present: a declared dependency that is
     unavailable is recorded as an "unavailable" observation on the event, never hidden; a
-    dependency is recorded "available" only when its file or binary is seen by stat (the Engram
-    database, gentle-ai on PATH), never opened, run, or
+    dependency is recorded "available" only when its file or binary is seen by stat (the memorycard
+    store, gentle-ai on PATH), never opened, run, or
     trusted, and the detail says what presence does not prove. No verb here executes a workflow step or check; that is a runtime adapter's
     responsibility outside this overlay (Phase 7).
     create --project <id> --workflow <id> --goal <path> --profile <name> [--role-chain <id>]
@@ -900,8 +907,8 @@ engine runtime probe [--target claude|all]
     Engine verb (Phase 7), run on the installed engine binary like runtime capabilities. Read-only: it
     prints, as JSON ({"version":1,"observations":[...]}), one observation per signal, from the
     real HOME and PATH: whether each selected runtime's credentials file is present (credentials:claude-code;
-    default --target all) and, on every run, whether the Engram database
-    (memory:engram) and the gentle-ai binary on
+    default --target all) and, on every run, whether the memorycard store
+    (memory:memorycard, `~/.memorycard/memory.db`) and the gentle-ai binary on
     PATH (gentle-ai-review) are present, stat only; and whether the project's procedural skills lock can be read
     (memory:procedural-skills), the one file it reads, through the same reader session start uses, so a lock that
     is present but invalid is unavailable with the reason. It never opens, reads, hashes, or prints the contents
@@ -944,12 +951,12 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
     {"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"..."}}: the block
     `trysm memory plan --instructions` prints, plus (C23 M8) one line for each source of the plan that
     the hook found it cannot read, "memorycard has no store yet (<reason>): memorycard creates it when it
-    first opens it, so its reads find nothing until a record is saved." for engram when memorycard's store
+    first opens it, so its reads find nothing until a record is saved." for memorycard when its store
     does not exist or is empty, "Do not call the memorycard tools: memorycard is unavailable in this
-    session (<reason>), though the plan allows its reads and does not limit its writes." for engram
+    session (<reason>), though the plan allows its reads and does not limit its writes." for memorycard
     otherwise and "Do not read <source>: it is unavailable in this session (<reason>)." for
-    procedural-skills, without " (<reason>)" when the probe gives no reason: for engram it checks that
-    memorycard's store (`MEMORYCARD_DB`, else `~/.memorycard/memory.db`) is a regular file that is not
+    procedural-skills, without " (<reason>)" when the probe gives no reason: for memorycard it checks that
+    its store (`MEMORYCARD_DB`, else `~/.memorycard/memory.db`) is a regular file that is not
     empty and only then runs `memorycard list`, so it runs nothing on a missing or empty store and never
     runs `engram` (best-effort: a store removed between the check and the run is created by memorycard);
     for procedural-skills it reads the project's procedural skills lock, with a three-second deadline. A source
@@ -1008,15 +1015,15 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
         plan the context states: the profile ceiling narrowed by the directives the log stored). It checks
         the memory reads: the Engram `mem_search`, `mem_context`, `mem_get_observation` and
         `mem_timeline` tools, and the memorycard `mem_search`, `mem_context` and `mem_get` tools (memorycard
-        reads are of source engram), each by its MCP name, bare (mcp__engram__mem_search) or
+        reads are of source memorycard, and so are the Engram ones, until the gate stops checking them), each by its MCP name, bare (mcp__engram__mem_search) or
         plugin-prefixed (mcp__plugin_engram_engram__mem_search); a lookalike server
         name (mcp__engramx__mem_search) is not one. No tool of longterm-mem is a memory read, whatever
         project it names (remove-longterm-mem-5). A plan with no project (scope none, the
         standalone-minimal profile) permits no read at all, and a read of a source the plan does not
-        include is denied (a Goal that narrows a plan to procedural-skills alone leaves out engram, so an
-        Engram read is denied; the reason names the source and the profile and says to unbind). Then a
+        include is denied (a Goal that narrows a plan to procedural-skills alone leaves out memorycard, so a
+        memory read is denied; the reason names the source and the profile and says to unbind). Then a
         `mem_search` or `mem_context` is denied when its `project` is missing, not a string, empty, or
-        other than the name Engram gives the workflow's identity (its last path segment:
+        other than the name memorycard gives the workflow's identity (its last path segment:
         github.com/acme/proj-1 is proj-1), or when it sets `all_projects` to true; under scope goal it
         checks no goal, since no tool of a plan names one. A read by id (`mem_get_observation`,
         `mem_timeline`, a memorycard `mem_get`) passes once its source is in the plan. A workflow that

@@ -80,7 +80,7 @@ func TestTheMemorycardReadsAreOfSourceEngram(t *testing.T) {
 	onlyProcedural.State.ProjectIdentity = engramIdentity
 	for _, tool := range append(append([]string{}, memorycardProjectReads...), memorycardIDReads...) {
 		denied(t, "narrowed/"+tool, gate(onlyProcedural, tool, engramRead(engramNameOfProject, false)),
-			`does not include source "engram"`, `profile "odd"`, "memorycard read", "trysm workflow unbind")
+			`does not include source "memorycard"`, `profile "odd"`, "memorycard read", "trysm workflow unbind")
 	}
 }
 

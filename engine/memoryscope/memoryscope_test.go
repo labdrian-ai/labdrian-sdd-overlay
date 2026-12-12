@@ -2,6 +2,7 @@ package memoryscope
 
 import (
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -27,14 +28,14 @@ func TestParseDirectiveAcceptsValidRecords(t *testing.T) {
 			name:        "scope goal with one source",
 			json:        `{"version":1,"scope":"goal","sources":["engram"],"write":"none"}`,
 			wantScope:   ScopeGoal,
-			wantSources: []Source{SourceEngram},
+			wantSources: []Source{SourceLegacyEngram},
 			wantWrite:   "none",
 		},
 		{
 			name:        "scope project with every source that parses, the retired longterm-mem among them (remove-longterm-mem-5)",
 			json:        `{"version":1,"scope":"project","sources":["engram","longterm-mem","procedural-skills"],"write":"none"}`,
 			wantScope:   ScopeProject,
-			wantSources: []Source{SourceEngram, SourceLongtermMem, SourceProceduralSkills},
+			wantSources: []Source{SourceLegacyEngram, SourceLongtermMem, SourceProceduralSkills},
 			wantWrite:   "none",
 		},
 	}
@@ -148,7 +149,7 @@ func TestParseDirectiveRejectsInvalidRecords(t *testing.T) {
 // retiredSources are the members of the closed set that no profile default grants any more, and
 // that still parse, so a record written while they were granted still loads
 // (remove-longterm-mem-5).
-var retiredSources = map[Source]bool{SourceLongtermMem: true}
+var retiredSources = map[Source]bool{SourceLongtermMem: true, SourceLegacyEngram: true}
 
 // Narrowers can only narrow, so a source or scope absent from every
 // profile default is unreachable from any request. Every member of the
@@ -199,11 +200,11 @@ func TestDefaultForKnownProfiles(t *testing.T) {
 		wantScope   Scope
 		wantSources []Source
 	}{
-		{"odd", ScopeProject, []Source{SourceEngram, SourceProceduralSkills}},
-		{"sdd", ScopeProject, []Source{SourceEngram}},
+		{"odd", ScopeProject, []Source{SourceMemorycard, SourceProceduralSkills}},
+		{"sdd", ScopeProject, []Source{SourceMemorycard}},
 		{"standalone-minimal", ScopeNone, nil},
-		{"maintenance", ScopeProject, []Source{SourceEngram, SourceProceduralSkills}},
-		{"incident-recovery", ScopeGoal, []Source{SourceEngram, SourceProceduralSkills}},
+		{"maintenance", ScopeProject, []Source{SourceMemorycard, SourceProceduralSkills}},
+		{"incident-recovery", ScopeGoal, []Source{SourceMemorycard, SourceProceduralSkills}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.profile, func(t *testing.T) {
@@ -279,7 +280,7 @@ func TestTheDefaultIsDetachedFromTheProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	d.Sources[0] = SourceProceduralSkills
-	if profile.MemoryDefault.Sources[0] != workflowprofile.MemorySourceEngram {
+	if profile.MemoryDefault.Sources[0] != workflowprofile.MemorySourceMemorycard {
 		t.Errorf("the profile's sources became %v through the directive", profile.MemoryDefault.Sources)
 	}
 }
@@ -293,7 +294,7 @@ func TestResolveDoesNotListWhitespaceOnlyIdentifiersAsOmitted(t *testing.T) {
 	if len(plan.OmittedFilters) != 0 {
 		t.Errorf("plan.OmittedFilters = %v, want none for whitespace-only identifiers", plan.OmittedFilters)
 	}
-	project := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram}, Write: "none"}
+	project := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
 	plan, err = Resolve(project, "proj-1", " ")
 	if err != nil {
 		t.Fatalf("Resolve error = %v, want nil", err)
@@ -304,9 +305,9 @@ func TestResolveDoesNotListWhitespaceOnlyIdentifiersAsOmitted(t *testing.T) {
 }
 
 func TestResolveAppliesNarrowersInOrder(t *testing.T) {
-	base := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram, SourceLongtermMem, SourceProceduralSkills}, Write: "none"}
-	goalNarrower := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram, SourceLongtermMem}, Write: "none"}
-	handoffNarrower := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	base := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard, SourceLongtermMem, SourceProceduralSkills}, Write: "none"}
+	goalNarrower := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard, SourceLongtermMem}, Write: "none"}
+	handoffNarrower := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 
 	plan, err := Resolve(base, "proj-1", "goal-1", goalNarrower, handoffNarrower)
 	if err != nil {
@@ -315,8 +316,8 @@ func TestResolveAppliesNarrowersInOrder(t *testing.T) {
 	if plan.Scope != ScopeGoal {
 		t.Errorf("plan.Scope = %q, want %q", plan.Scope, ScopeGoal)
 	}
-	if len(plan.Sources) != 1 || plan.Sources[0] != SourceEngram {
-		t.Errorf("plan.Sources = %v, want [engram]", plan.Sources)
+	if len(plan.Sources) != 1 || plan.Sources[0] != SourceMemorycard {
+		t.Errorf("plan.Sources = %v, want [memorycard]", plan.Sources)
 	}
 	if plan.Filters.ProjectID != "proj-1" || plan.Filters.GoalID != "goal-1" {
 		t.Errorf("plan.Filters = %+v, want project_id=proj-1 goal_id=goal-1", plan.Filters)
@@ -330,12 +331,12 @@ func TestResolveAppliesNarrowersInOrder(t *testing.T) {
 }
 
 func TestResolveWithNoNarrowersUsesBase(t *testing.T) {
-	base := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	base := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 	plan, err := Resolve(base, "proj-1", "goal-1")
 	if err != nil {
 		t.Fatalf("Resolve error = %v, want nil", err)
 	}
-	if plan.Scope != ScopeGoal || len(plan.Sources) != 1 || plan.Sources[0] != SourceEngram {
+	if plan.Scope != ScopeGoal || len(plan.Sources) != 1 || plan.Sources[0] != SourceMemorycard {
 		t.Errorf("plan = %+v, want the base directive unchanged", plan)
 	}
 }
@@ -359,8 +360,8 @@ func TestResolvePlanSourcesIsNonNilEvenWhenEmpty(t *testing.T) {
 }
 
 func TestResolveRefusesWideningScope(t *testing.T) {
-	base := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
-	widerNarrower := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram}, Write: "none"}
+	base := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
+	widerNarrower := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
 
 	_, err := Resolve(base, "proj-1", "goal-1", widerNarrower)
 	if err == nil {
@@ -372,8 +373,8 @@ func TestResolveRefusesWideningScope(t *testing.T) {
 }
 
 func TestResolveRefusesAddingSource(t *testing.T) {
-	base := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
-	extraSourceNarrower := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram, SourceLongtermMem}, Write: "none"}
+	base := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
+	extraSourceNarrower := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard, SourceLongtermMem}, Write: "none"}
 
 	_, err := Resolve(base, "proj-1", "goal-1", extraSourceNarrower)
 	if err == nil {
@@ -385,8 +386,8 @@ func TestResolveRefusesAddingSource(t *testing.T) {
 }
 
 func TestResolveRejectsInvalidBaseOrNarrower(t *testing.T) {
-	validBase := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
-	invalid := Directive{Version: 99, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	validBase := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
+	invalid := Directive{Version: 99, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 
 	if _, err := Resolve(invalid, "proj-1", "goal-1"); err == nil {
 		t.Fatal("Resolve with invalid base error = nil, want an error")
@@ -399,32 +400,32 @@ func TestResolveRejectsInvalidBaseOrNarrower(t *testing.T) {
 // A goal-scoped plan without a goal_id would advertise single-goal reads
 // while its filters cover the whole project, so a blank goal_id is refused.
 func TestResolveRequiresGoalIDForGoalScope(t *testing.T) {
-	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 	for _, goalID := range []string{"", "   "} {
 		if plan, err := Resolve(goalScope, "proj-1", goalID); err == nil {
 			t.Errorf("Resolve(scope goal, goal_id %q) = %+v, nil; want an error", goalID, plan)
 		}
 	}
-	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram}, Write: "none"}
-	narrowToGoal := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
+	narrowToGoal := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 	if plan, err := Resolve(projectScope, "proj-1", "", narrowToGoal); err == nil {
 		t.Errorf("Resolve narrowed to scope goal with blank goal_id = %+v, nil; want an error", plan)
 	}
 }
 
 func TestResolveRequiresProjectIDForGoalAndProjectScope(t *testing.T) {
-	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 	if _, err := Resolve(goalScope, "", "goal-1"); err == nil {
 		t.Fatal("Resolve with blank project_id and scope goal error = nil, want an error")
 	}
-	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram}, Write: "none"}
+	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
 	if _, err := Resolve(projectScope, "", ""); err == nil {
 		t.Fatal("Resolve with blank project_id and scope project error = nil, want an error")
 	}
 }
 
 func TestResolveOmitsGoalIDForProjectScope(t *testing.T) {
-	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram}, Write: "none"}
+	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
 	plan, err := Resolve(projectScope, "proj-1", "goal-1")
 	if err != nil {
 		t.Fatalf("Resolve error = %v, want nil", err)
@@ -479,7 +480,7 @@ func TestResolveOmittedFiltersNamesEveryUnusedSuppliedIdentifier(t *testing.T) {
 		t.Errorf("plan.OmittedFilters = %v, want empty: no blank identifier is listed", plan.OmittedFilters)
 	}
 
-	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram}, Write: "none"}
+	projectScope := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
 	plan, err = Resolve(projectScope, "proj-1", "goal-1")
 	if err != nil {
 		t.Fatalf("Resolve error = %v, want nil", err)
@@ -496,7 +497,7 @@ func TestResolveOmittedFiltersNamesEveryUnusedSuppliedIdentifier(t *testing.T) {
 		t.Errorf("plan.OmittedFilters = %v, want empty: a blank goal_id is not listed", plan.OmittedFilters)
 	}
 
-	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 	plan, err = Resolve(goalScope, "proj-1", "goal-1")
 	if err != nil {
 		t.Fatalf("Resolve error = %v, want nil", err)
@@ -509,7 +510,7 @@ func TestResolveOmittedFiltersNamesEveryUnusedSuppliedIdentifier(t *testing.T) {
 // OmittedFilters must serialize as [] rather than null when empty, matching
 // Sources's own non-nil-when-empty discipline.
 func TestResolveOmittedFiltersSerializesAsEmptyArrayNotNull(t *testing.T) {
-	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	goalScope := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 	plan, err := Resolve(goalScope, "proj-1", "goal-1")
 	if err != nil {
 		t.Fatalf("Resolve error = %v, want nil", err)
@@ -553,13 +554,13 @@ func TestPlanJSONWireShape(t *testing.T) {
 		},
 		{
 			name:    "scope goal",
-			base:    Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"},
+			base:    Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"},
 			project: "proj-1",
 			goal:    "goal-1",
 			wantJSON: `{
   "scope": "goal",
   "sources": [
-    "engram"
+    "memorycard"
   ],
   "filters": {
     "project_id": "proj-1",
@@ -572,13 +573,13 @@ func TestPlanJSONWireShape(t *testing.T) {
 		},
 		{
 			name:    "scope project",
-			base:    Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceEngram, SourceLongtermMem}, Write: "none"},
+			base:    Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard, SourceLongtermMem}, Write: "none"},
 			project: "proj-1",
 			goal:    "goal-1",
 			wantJSON: `{
   "scope": "project",
   "sources": [
-    "engram",
+    "memorycard",
     "longterm-mem"
   ],
   "filters": {
@@ -606,5 +607,97 @@ func TestPlanJSONWireShape(t *testing.T) {
 				t.Errorf("plan JSON = %s, want %s", data, tt.wantJSON)
 			}
 		})
+	}
+}
+
+// TestAStoredEngramSourceIsReadAsMemorycard: a directive written while the plan named Engram
+// (trysm-cleanup U10) parses with the value it was written with, because the bytes of a log are
+// hashed, and every reading that builds a plan takes it as memorycard: the ceiling, the check that
+// a narrower narrows, and the plan itself. Nothing is rewritten and nothing new is written with it.
+func TestAStoredEngramSourceIsReadAsMemorycard(t *testing.T) {
+	stored, err := ParseDirective([]byte(`{"version":1,"scope":"project","sources":["engram","procedural-skills"],"write":"none"}`))
+	if err != nil {
+		t.Fatalf("ParseDirective(stored) error = %v, want nil", err)
+	}
+	if stored.Sources[0] != SourceLegacyEngram {
+		t.Fatalf("parsed source = %q, want the value as written, %q", stored.Sources[0], SourceLegacyEngram)
+	}
+	current := Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
+
+	for name, c := range map[string]struct{ base, narrower Directive }{
+		"a stored ceiling and a current narrower": {stored, current},
+		"a current ceiling and a stored narrower": {current, Directive{Version: DirectiveVersion, Scope: ScopeGoal, Sources: []Source{SourceLegacyEngram}, Write: "none"}},
+	} {
+		plan, err := Resolve(c.base, "proj-1", "goal-1", c.narrower)
+		if err != nil {
+			t.Fatalf("%s: Resolve error = %v, want nil", name, err)
+		}
+		if !reflect.DeepEqual(plan.Sources, []Source{SourceMemorycard}) {
+			t.Errorf("%s: plan.Sources = %v, want [memorycard]", name, plan.Sources)
+		}
+	}
+	plan, err := Resolve(stored, "proj-1", "")
+	if err != nil {
+		t.Fatalf("Resolve(stored) error = %v, want nil", err)
+	}
+	if !reflect.DeepEqual(plan.Sources, []Source{SourceMemorycard, SourceProceduralSkills}) {
+		t.Errorf("plan.Sources = %v, want [memorycard procedural-skills]", plan.Sources)
+	}
+	if stored.Sources[0] != SourceLegacyEngram {
+		t.Errorf("Resolve changed the stored directive: Sources[0] = %q", stored.Sources[0])
+	}
+}
+
+// TestTheTwoNamesOfMemorycardAreOneSource: a directive that lists the stored name and the current
+// one lists the source twice, and the narrowing that adds the other name adds nothing.
+func TestTheTwoNamesOfMemorycardAreOneSource(t *testing.T) {
+	both := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceLegacyEngram, SourceMemorycard}, Write: "none"}
+	if err := both.Validate(); err == nil || !strings.Contains(err.Error(), "duplicate source") {
+		t.Errorf("Validate(both names) = %v, want a duplicate source", err)
+	}
+	stored := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceLegacyEngram}, Write: "none"}
+	current := Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
+	if err := CheckNarrows(stored, current); err != nil {
+		t.Errorf("CheckNarrows(stored, current) = %v, want nil", err)
+	}
+	if err := CheckNarrows(current, stored); err != nil {
+		t.Errorf("CheckNarrows(current, stored) = %v, want nil", err)
+	}
+}
+
+// TestNoProfileGrantsTheStoredEngramName: the catalog names memorycard, so a workflow created now
+// records the current name and the stored one is only ever read.
+func TestNoProfileGrantsTheStoredEngramName(t *testing.T) {
+	for _, name := range builtinProfileNames {
+		profile := builtinProfile(t, name)
+		for _, source := range profile.MemoryDefault.Sources {
+			if source == workflowprofile.MemorySourceLegacyEngram {
+				t.Errorf("profile %q grants the stored name %q", name, source)
+			}
+		}
+	}
+}
+
+// CanonicalDirective is what a new record holds in place of a directive that was stored: the former
+// name of memorycard written as the current one, nothing else changed, and the original untouched.
+func TestCanonicalDirectiveWritesTheCurrentNameAndLeavesTheStoredDirectiveAlone(t *testing.T) {
+	if got := CanonicalDirective(nil); got != nil {
+		t.Errorf("CanonicalDirective(nil) = %+v, want nil", got)
+	}
+	stored := &Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceLegacyEngram, SourceLongtermMem, SourceProceduralSkills}, Write: "none"}
+	got := CanonicalDirective(stored)
+	want := &Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard, SourceLongtermMem, SourceProceduralSkills}, Write: "none"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("CanonicalDirective(stored) = %+v, want %+v", got, want)
+	}
+	if stored.Sources[0] != SourceLegacyEngram {
+		t.Errorf("CanonicalDirective changed the stored directive: Sources[0] = %q", stored.Sources[0])
+	}
+	empty := &Directive{Version: DirectiveVersion, Scope: ScopeNone, Sources: []Source{}, Write: "none"}
+	if got := CanonicalDirective(empty); got.Sources == nil || len(got.Sources) != 0 {
+		t.Errorf("CanonicalDirective(empty).Sources = %#v, want an empty list that is not nil", got.Sources)
+	}
+	if got := CanonicalDirective(&Directive{Version: DirectiveVersion}); got.Sources != nil {
+		t.Errorf("CanonicalDirective of a nil list of sources = %#v, want nil", got.Sources)
 	}
 }

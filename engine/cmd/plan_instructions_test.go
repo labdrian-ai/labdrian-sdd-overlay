@@ -17,9 +17,8 @@ import (
 // oddInstructions is the block of a running odd workflow wf-1 of proj-1 created in a bindEnv,
 // whose identity, and so Engram name, is proj-1.
 const oddInstructions = "trysm memory instructions (workflow wf-1, scope project):\n" +
-	"- Read memory only from: engram, procedural-skills. A read from any other source is denied.\n" +
-	"- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.\n" +
-	`- Engram and memorycard reads (mem_search, mem_context) name project "proj-1".` + "\n" +
+	"- Read memory only from: memorycard, procedural-skills. A read from any other source is denied.\n" +
+	`- memorycard reads (mem_search, mem_context) name project "proj-1".` + "\n" +
 	"- Memory writes (mem_save) are not limited by the plan.\n" +
 	"- Procedural candidates: T1 right after a proactive mem_save of type bugfix, pattern, discovery or decision; T2 at session close, beside mem_session (skills/_shared/procedural-candidate-detection.md, section 5). Load skills/procedural-candidates/SKILL.md for the procedure; run `skills candidates` before creating or updating a candidate."
 

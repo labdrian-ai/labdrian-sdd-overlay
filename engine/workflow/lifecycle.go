@@ -442,13 +442,14 @@ func roleChainDigest(records []roles.ChainRecord) string {
 	return chainRecordDigest(records[len(records)-1])
 }
 
-// roleChainDirective is the memory directive of records' last record, nil
-// for a chain with no record.
+// roleChainDirective is the memory directive of records' last record as a new event records it (a
+// source stored under the former name of memorycard is written under the current one), nil for a
+// chain with no record.
 func roleChainDirective(records []roles.ChainRecord) *memoryscope.Directive {
 	if len(records) == 0 {
 		return nil
 	}
-	return records[len(records)-1].Handoff.MemoryDirective
+	return memoryscope.CanonicalDirective(records[len(records)-1].Handoff.MemoryDirective)
 }
 
 // roleChainContainsDigest reports whether any record in records has
@@ -559,7 +560,7 @@ func (l Lifecycle) Create(projectID, workflowID, projectIdentity string, g goal.
 		ProfileDigest:   snapshotDigest,
 		RoleChainID:     roleChainID,
 		RoleChainHead:   roleChainHead,
-		GoalDirective:   g.MemoryDirective,
+		GoalDirective:   memoryscope.CanonicalDirective(g.MemoryDirective),
 		RoleDirective:   roleDirective,
 	}
 	if _, err := PlanOf(applyEvent(State{}, payload), projectID, profile); err != nil {

@@ -1,0 +1,26 @@
+{
+  "kind": "sweep",
+  "base": "dced7bb306043099a0289827fcb24f249cecf170",
+  "head": "12096fb7ba5ee3e9ebdfa23d1f72c5a4b4b52fff",
+  "diff_sha256": "a1d03f961d333394801dd0cb0263e606f0e7237d693bf59d1c22400f107dbcfe",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [],
+    "removed_names": [
+      {
+        "name": "memorycardLine",
+        "hits": [
+          "edd/review-results/labdrian-orchestrator-opencode/6b227420edd2-4.json",
+          "edd/review-results/labdrian-orchestrator-opencode/6b227420edd2-5.json",
+          "edd/review-results/labdrian-orchestrator-opencode/6b227420edd2-5.verifier.json"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

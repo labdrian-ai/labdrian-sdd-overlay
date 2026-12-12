@@ -103,7 +103,7 @@ func probeFixture(t *testing.T) (home, path string) {
 	t.Helper()
 	home = t.TempDir()
 	for _, rel := range [][]string{
-		{".engram", "engram.db"},
+		{".memorycard", "memory.db"},
 		{".trysm", "longterm-mem-registration.json"},
 		{".claude", ".credentials.json"},
 	} {
@@ -133,7 +133,7 @@ func TestRuntimeProbeDefaultsToAllTargetsAndReportsPresenceOnly(t *testing.T) {
 	if rep.Version != 1 {
 		t.Errorf("version = %d, want 1", rep.Version)
 	}
-	want := []string{"credentials:claude-code", "memory:engram", "memory:procedural-skills", "gentle-ai-review"}
+	want := []string{"credentials:claude-code", "memory:memorycard", "memory:procedural-skills", "gentle-ai-review"}
 	if got := names(rep.Observations); !reflect.DeepEqual(got, want) {
 		t.Fatalf("capabilities = %v, want %v", got, want)
 	}
@@ -160,7 +160,7 @@ func TestRuntimeProbeTargetSelectsTheCredentialsSignalAndKeepsTheOthers(t *testi
 	home, path := probeFixture(t)
 	for target, credentials := range map[string]string{"claude": "credentials:claude-code"} {
 		rep := decodeProbe(t, runProbeTest(home, path, "--target", target))
-		want := []string{credentials, "memory:engram", "memory:procedural-skills", "gentle-ai-review"}
+		want := []string{credentials, "memory:memorycard", "memory:procedural-skills", "gentle-ai-review"}
 		if got := names(rep.Observations); !reflect.DeepEqual(got, want) {
 			t.Errorf("--target %s: capabilities = %v, want %v", target, got, want)
 		}

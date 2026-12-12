@@ -18,7 +18,7 @@ import (
 // goalScoped is a running odd workflow whose Goal narrows its plan to scope goal over engram: the
 // plan's project is proj-1 and its goal goal-1 (loadedWorkflow's).
 func goalScoped() *workflow.Loaded {
-	return narrowedWorkflow(narrowerDirective(memoryscope.ScopeGoal, memoryscope.SourceEngram), nil, nil)
+	return narrowedWorkflow(narrowerDirective(memoryscope.ScopeGoal, memoryscope.SourceMemorycard), nil, nil)
 }
 
 // namedWithGoal is a read that names project and goal ("" when it names none: missing, null, not

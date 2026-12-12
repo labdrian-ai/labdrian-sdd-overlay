@@ -38,8 +38,9 @@ narrow`): the plan can only shrink, and the old block may name a source that is 
 
 - **Sources.** Read memory only from the sources the block names. Claude Code's PreToolUse gate
   denies reads from sources outside the plan.
-- **Store.** memorycard is the source `engram`, a name kept from the store it replaced. The plan
-  requires no memory store: with none installed there is nothing to read, and the work goes on.
+- **Store.** memorycard is the source `memorycard`. A workflow stored while the plan named it `engram`
+  still loads, and its plan says `memorycard`. The plan requires no memory store: with none
+  installed there is nothing to read, and the work goes on.
 - **Project.** A read that names a project (`mem_search`, `mem_context`) names the one the block
   gives.
 - **Goal.** Under a goal, give every record you create for it a `topic_key` that begins with

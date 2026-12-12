@@ -31,7 +31,7 @@ type programRunner interface {
 // (C23 M8, docs/architecture/adr-c23-m8-session-availability.md). It asks each source of the plan
 // whether it can be read, instead of looking for a file:
 //
-//   - engram: memorycard is the store of source engram (Engram is frozen), so the probe asks it. The
+//   - memorycard: the probe asks the store itself (a plan that holds the legacy name engram is read as memorycard, memoryscope.Canonical). The
 //     store file (MEMORYCARD_DB, else ~/.memorycard/memory.db) is statted first and must be a regular
 //     file that is not empty, because every memorycard command that opens the store creates a missing
 //     one and initialises an empty one, and a probe should not write; then 'memorycard list' on a
@@ -114,7 +114,7 @@ func (p sessionAvailability) probeOne(dir string, source memoryscope.Source) pro
 	ctx, cancel := context.WithTimeout(context.Background(), p.timeout)
 	defer cancel()
 	switch source {
-	case memoryscope.SourceEngram:
+	case memoryscope.SourceMemorycard:
 		if reason, uncreated := p.storeProblem(); reason != "" {
 			return projection.SourceAvailability{Source: source, Detail: reason, Uncreated: uncreated}
 		}

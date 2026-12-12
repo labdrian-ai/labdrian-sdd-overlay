@@ -60,7 +60,7 @@ func TestACommandRunOverAZeroDepsReadsNoEnvironmentAndEndsAsItShould(t *testing.
 			run:       func(p *capturedProcess) { runRuntimeProbe(deps{}, nil, &p.out, &p.err, p.exit) },
 			wantExits: []int{0},
 			stream:    stdoutOf,
-			want:      "the home directory is unknown, so the Engram database file was not looked for",
+			want:      "the home directory is unknown, so the memorycard store file was not looked for",
 		},
 		{
 			name: "runtime status",
@@ -157,8 +157,8 @@ func TestTheProbeOfADepsWithNoTimeoutIsBoundByTheDefault(t *testing.T) {
 	rep := decodeProbe(t, runProbeTestWith(d))
 
 	for _, o := range rep.Observations {
-		if o.Capability == "memory:engram" && o.Status != workflow.ObservationAvailable {
-			t.Errorf("memory:engram = %+v, want available: a zero timeout must not mean an expired one", o)
+		if o.Capability == "memory:memorycard" && o.Status != workflow.ObservationAvailable {
+			t.Errorf("memory:memorycard = %+v, want available: a zero timeout must not mean an expired one", o)
 		}
 	}
 }
@@ -181,8 +181,8 @@ func TestAWorkflowVerbOverADepsWithNoProberProbesThePresenceOfThatDeps(t *testin
 	for _, o := range events[0].Observations {
 		available[o.Capability] = o.Status == workflow.ObservationAvailable
 	}
-	if !available["memory:engram"] || !available["gentle-ai-review"] {
-		t.Errorf("observations %v, want memory:engram and gentle-ai-review available from the home and PATH of the deps", available)
+	if !available["memory:memorycard"] || !available["gentle-ai-review"] {
+		t.Errorf("observations %v, want memory:memorycard and gentle-ai-review available from the home and PATH of the deps", available)
 	}
 }
 
@@ -193,10 +193,10 @@ func TestTheDefaultProberOfADepsUsesItsStatAccess(t *testing.T) {
 	d.workflowProber = nil
 	d.probeFS = absentEverywhereFS{}
 
-	got, err := d.dependencyProber().Probe(context.Background(), []string{"memory:engram"})
+	got, err := d.dependencyProber().Probe(context.Background(), []string{"memory:memorycard"})
 
 	if err != nil || len(got) != 1 || got[0].Status != workflow.ObservationUnavailable {
-		t.Errorf("Probe = %+v, %v; want memory:engram unavailable through the stat access of the deps", got, err)
+		t.Errorf("Probe = %+v, %v; want memory:memorycard unavailable through the stat access of the deps", got, err)
 	}
 }
 

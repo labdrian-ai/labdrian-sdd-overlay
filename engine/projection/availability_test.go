@@ -17,10 +17,10 @@ import (
 )
 
 const (
-	projectSourcesLine = "- Read memory only from: engram, procedural-skills. A read from any other source is denied."
-	// projectNameLine is the line that names the Engram project of the workflows of these tests (the
+	projectSourcesLine = "- Read memory only from: memorycard, procedural-skills. A read from any other source is denied."
+	// projectNameLine is the line that names the memorycard project of the workflows of these tests (the
 	// last segment of the identity github.com/acme/proj-1).
-	projectNameLine = `- Engram and memorycard reads (mem_search, mem_context) name project "proj-1".`
+	projectNameLine = `- memorycard reads (mem_search, mem_context) name project "proj-1".`
 )
 
 // probeAnswering is a probe that answers with av, and records the sources it was asked about.
@@ -43,7 +43,7 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 	w := withIdentity(loadedWorkflow("odd", workflow.StatusRunning), "github.com/acme/proj-1")
 	var asked []memoryscope.Source
 	probe := probeAnswering(&asked,
-		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: true},
+		projection.SourceAvailability{Source: memoryscope.SourceMemorycard, Available: true},
 		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: false, Detail: "no procedural skills lock: none installed"},
 	)
 	got := lines(blockWith(w, probe))
@@ -51,7 +51,6 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 		"trysm memory instructions (workflow wf-1, scope project):",
 		projectSourcesLine,
 		"- Do not read procedural-skills: it is unavailable in this session (no procedural skills lock: none installed).",
-		instructionsMemorycard,
 		projectNameLine,
 		instructionsWrites,
 		instructionsProcedural,
@@ -59,7 +58,7 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("InstructionsBlock() lines =\n%q\nwant\n%q", got, want)
 	}
-	wantAsked := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
+	wantAsked := []memoryscope.Source{memoryscope.SourceMemorycard, memoryscope.SourceProceduralSkills}
 	if !reflect.DeepEqual(asked, wantAsked) {
 		t.Errorf("the probe was asked about %v, want the sources of the plan %v", asked, wantAsked)
 	}
@@ -67,7 +66,7 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 	// Two sources down: one line for each, in the order of the plan.
 	asked = nil
 	both := probeAnswering(&asked,
-		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: false, Detail: "the memorycard program failed: exit status 1"},
+		projection.SourceAvailability{Source: memoryscope.SourceMemorycard, Available: false, Detail: "the memorycard program failed: exit status 1"},
 		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: false, Detail: "no procedural skills lock: none installed"},
 	)
 	wantBoth := []string{
@@ -75,7 +74,6 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 		projectSourcesLine,
 		"- Do not call the memorycard tools: memorycard is unavailable in this session (the memorycard program failed: exit status 1), though the plan allows its reads and does not limit its writes.",
 		"- Do not read procedural-skills: it is unavailable in this session (no procedural skills lock: none installed).",
-		instructionsMemorycard,
 		projectNameLine,
 		instructionsWrites,
 		instructionsProcedural,
@@ -90,24 +88,24 @@ func TestAnUnavailableSourceOfThePlanGetsOneDegradationLine(t *testing.T) {
 // has no text of its own for the source.
 func TestARetiredSourceOfARecordedPlanGetsTheGenericDegradationLine(t *testing.T) {
 	w := withSnapshot(loadedWorkflow("", workflow.StatusRunning), snapshotProfile())
-	w.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem}
+	w.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceMemorycard, workflowprofile.MemorySourceLongtermMem}
 	var asked []memoryscope.Source
 	probe := probeAnswering(&asked,
-		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: true},
+		projection.SourceAvailability{Source: memoryscope.SourceMemorycard, Available: true},
 		projection.SourceAvailability{Source: memoryscope.SourceLongtermMem, Available: false, Detail: "no availability check exists for this source"},
 	)
 	if got := lines(blockWith(w, probe)); !slices.Contains(got, "- Do not read longterm-mem: it is unavailable in this session (no availability check exists for this source).") {
 		t.Errorf("the block of a plan that lists the retired source lost its generic line: %q", got)
 	}
-	if want := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceLongtermMem}; !reflect.DeepEqual(asked, want) {
+	if want := []memoryscope.Source{memoryscope.SourceMemorycard, memoryscope.SourceLongtermMem}; !reflect.DeepEqual(asked, want) {
 		t.Errorf("the probe was asked about %v, want the sources of the plan %v", asked, want)
 	}
 }
 
-// The probe of source engram asks memorycard, whose reads are of source engram, so when it is
-// unavailable the block names the memorycard tools and says the plan still allows its reads: the gate
-// reads no probe. A source other than engram keeps its own line.
-func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
+// The probe of source memorycard asks memorycard itself, so when it is unavailable the block names
+// the memorycard tools and says the plan still allows its reads: the gate reads no probe. A source
+// other than memorycard keeps its own line.
+func TestAnUnavailableMemorycardSourceNamesTheMemorycardTools(t *testing.T) {
 	w := withIdentity(loadedWorkflow("odd", workflow.StatusRunning), "github.com/acme/proj-1")
 	for name, tt := range map[string]struct{ detail, line string }{
 		"with a detail": {"the memorycard program failed: exit status 1", "- Do not call the memorycard tools: memorycard is unavailable in this session (the memorycard program failed: exit status 1), though the plan allows its reads and does not limit its writes."},
@@ -115,7 +113,7 @@ func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
 	} {
 		var asked []memoryscope.Source
 		probe := probeAnswering(&asked,
-			projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: false, Detail: tt.detail},
+			projection.SourceAvailability{Source: memoryscope.SourceMemorycard, Available: false, Detail: tt.detail},
 			projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: true},
 		)
 		got := lines(blockWith(w, probe))
@@ -123,7 +121,6 @@ func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
 			"trysm memory instructions (workflow wf-1, scope project):",
 			projectSourcesLine,
 			tt.line,
-			instructionsMemorycard,
 			projectNameLine,
 			instructionsWrites,
 			instructionsProcedural,
@@ -133,16 +130,16 @@ func TestAnUnavailableEngramSourceNamesTheMemorycardTools(t *testing.T) {
 		}
 		for _, line := range got {
 			if strings.HasPrefix(line, "- Do not read ") || (strings.HasPrefix(line, "- Do not call the ") && !strings.HasPrefix(line, "- Do not call the memorycard tools")) {
-				t.Errorf("%s: the block says not to read a source or names tools other than memorycard's, though only the engram source is down: %q", name, line)
+				t.Errorf("%s: the block says not to read a source or names tools other than memorycard's, though only the memorycard source is down: %q", name, line)
 			}
 		}
 	}
 }
 
-// An engram source with no store yet (memorycard creates it when it first opens it) gets a line that
+// A memorycard source with no store yet (memorycard creates it when it first opens it) gets a line that
 // names memorycard and forbids no tool: the write that creates the store is never banned. The mark
 // changes nothing for any other source.
-func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
+func TestAMemorycardSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 	w := withIdentity(loadedWorkflow("odd", workflow.StatusRunning), "github.com/acme/proj-1")
 	for name, tt := range map[string]struct{ detail, line string }{
 		"with a detail": {"the memorycard store /h/.memorycard/memory.db does not exist", "- memorycard has no store yet (the memorycard store /h/.memorycard/memory.db does not exist): memorycard creates it when it first opens it, so its reads find nothing until a record is saved."},
@@ -150,7 +147,7 @@ func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 	} {
 		var asked []memoryscope.Source
 		probe := probeAnswering(&asked,
-			projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: false, Uncreated: true, Detail: tt.detail},
+			projection.SourceAvailability{Source: memoryscope.SourceMemorycard, Available: false, Uncreated: true, Detail: tt.detail},
 			projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: true},
 		)
 		got := lines(blockWith(w, probe))
@@ -158,7 +155,6 @@ func TestAnEngramSourceWithNoStoreYetForbidsNoTool(t *testing.T) {
 			"trysm memory instructions (workflow wf-1, scope project):",
 			projectSourcesLine,
 			tt.line,
-			instructionsMemorycard,
 			projectNameLine,
 			instructionsWrites,
 			instructionsProcedural,
@@ -191,7 +187,7 @@ func TestTheBlockIsUnchangedWhenEverySourceIsAvailableOrThereIsNoProbe(t *testin
 	plain := blockWith(w, nil)
 	var asked []memoryscope.Source
 	allUp := probeAnswering(&asked,
-		projection.SourceAvailability{Source: memoryscope.SourceEngram, Available: true},
+		projection.SourceAvailability{Source: memoryscope.SourceMemorycard, Available: true},
 		projection.SourceAvailability{Source: memoryscope.SourceProceduralSkills, Available: true},
 	)
 	if got := blockWith(w, allUp); got != plain {
@@ -205,7 +201,7 @@ func TestTheBlockIsUnchangedWhenEverySourceIsAvailableOrThereIsNoProbe(t *testin
 // A source the plan does not include is never reported, even if the probe answers for it, and a
 // source the probe says nothing about is not reported either.
 func TestOnlyTheSourcesOfThePlanAreReported(t *testing.T) {
-	eng := memoryscope.SourceEngram
+	eng := memoryscope.SourceMemorycard
 	w := withIdentity(narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, eng), nil, nil), "github.com/acme/proj-1")
 	var asked []memoryscope.Source
 	probe := probeAnswering(&asked,
@@ -243,7 +239,7 @@ func TestADegradationReasonIsSanitizedAndBounded(t *testing.T) {
 	for prefix, uncreated := range map[string]bool{"- Do not call the memorycard tools": false, "- memorycard has no store yet": true} {
 		var asked []memoryscope.Source
 		probe := probeAnswering(&asked, projection.SourceAvailability{
-			Source:    memoryscope.SourceEngram,
+			Source:    memoryscope.SourceMemorycard,
 			Available: false,
 			Uncreated: uncreated,
 			Detail:    "line one\nline two\x1b[31m" + strings.Repeat("x", 4000),

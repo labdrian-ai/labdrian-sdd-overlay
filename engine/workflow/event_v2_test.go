@@ -65,7 +65,7 @@ func fixtureSnapshot() workflowprofile.Snapshot {
 		MemoryPolicy:         "m",
 		ReviewPolicy:         "rv",
 		DeliveryPolicy:       "d",
-		MemoryDefault:        workflowprofile.MemoryDefault{Scope: workflowprofile.MemoryScopeGoal, Sources: []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram}},
+		MemoryDefault:        workflowprofile.MemoryDefault{Scope: workflowprofile.MemoryScopeGoal, Sources: []workflowprofile.MemorySource{workflowprofile.MemorySourceLegacyEngram}},
 		ReliesOnGentleReview: true,
 	}.Snapshot()
 }

@@ -33,7 +33,7 @@ func loadedWorkflow(profile string, status workflow.Status, stages ...string) *w
 				{Capability: "memory:early-only", Status: workflow.ObservationUnavailable},
 			}},
 			{Kind: workflow.KindStarted, At: "2026-09-29T10:05:00Z", Observations: []workflow.Observation{
-				{Capability: "memory:engram", Status: workflow.ObservationUnavailable, Detail: "not probed"},
+				{Capability: "memory:memorycard", Status: workflow.ObservationUnavailable, Detail: "not probed"},
 				{Capability: "memory:procedural-skills", Status: workflow.ObservationAvailable},
 				{Capability: "gentle-ai-review", Status: workflow.ObservationUnavailable},
 			}},
@@ -419,7 +419,7 @@ func TestProjectContextOfARunningWorkflowExactly(t *testing.T) {
 		"omitted filters: project_id, goal_id",
 		claudeLimits(t),
 		"progress commands: trysm workflow stage --project proj-1 --workflow wf-1 --stage <name>; trysm workflow verify --project proj-1 --workflow wf-1 --goal <goal file>; trysm workflow close --project proj-1 --workflow wf-1 --outcome completed|abandoned",
-		"unavailable dependencies at the last recorded event: memory:engram, gentle-ai-review",
+		"unavailable dependencies at the last recorded event: memory:memorycard, gentle-ai-review",
 		"stages recorded (2): authorize, bound-scope",
 	}, "\n")
 	if got.Context != want {
@@ -534,10 +534,10 @@ func TestProjectContextStatesTheMemoryPlanOfTheProfile(t *testing.T) {
 		wantPlan    string
 		wantOmitted string // "" when the plan omits nothing
 	}{
-		{"odd", "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
-		{"maintenance", "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
-		{"sdd", "scope=project sources=engram project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
-		{"incident-recovery", "scope=goal sources=engram,procedural-skills project_id=proj-1 goal_id=goal-1 write=none", ""},
+		{"odd", "scope=project sources=memorycard,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
+		{"maintenance", "scope=project sources=memorycard,procedural-skills project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
+		{"sdd", "scope=project sources=memorycard project_id=proj-1 goal_id=none write=none", "omitted filters: goal_id"},
+		{"incident-recovery", "scope=goal sources=memorycard,procedural-skills project_id=proj-1 goal_id=goal-1 write=none", ""},
 		{"standalone-minimal", "scope=none sources=none project_id=none goal_id=none write=none", "omitted filters: project_id, goal_id"},
 	} {
 		t.Run(tt.profile, func(t *testing.T) {
@@ -562,14 +562,14 @@ func TestProjectContextStatesTheProjectIdentityTheWorkflowRecorded(t *testing.T)
 	w := loadedWorkflow("odd", workflow.StatusRunning)
 	w.State.ProjectIdentity = "github.com/acme/proj-1"
 	ctx := project(ownedBinding(), w).Context
-	if want := preface + "scope=project sources=engram,procedural-skills project_id=github.com/acme/proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
+	if want := preface + "scope=project sources=memorycard,procedural-skills project_id=github.com/acme/proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
 		t.Errorf("no memory plan line %q in:\n%s", want, ctx)
 	}
 
 	old := loadedWorkflow("odd", workflow.StatusRunning)
 	old.State.ProjectIdentity = ""
 	ctx = project(ownedBinding(), old).Context
-	if want := preface + "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
+	if want := preface + "scope=project sources=memorycard,procedural-skills project_id=proj-1 goal_id=none write=none"; !hasLine(ctx, want) {
 		t.Errorf("a workflow with no identity: no memory plan line %q in:\n%s", want, ctx)
 	}
 }
@@ -598,7 +598,7 @@ func TestProjectContextSaysWhyAMemoryPlanIsNotAvailable(t *testing.T) {
 
 func TestProjectContextListsOnlyTheUnavailableObservationsOfTheLastEvent(t *testing.T) {
 	ctx := project(ownedBinding(), loadedWorkflow("odd", workflow.StatusRunning)).Context
-	if !hasLine(ctx, "unavailable dependencies at the last recorded event: memory:engram, gentle-ai-review") {
+	if !hasLine(ctx, "unavailable dependencies at the last recorded event: memory:memorycard, gentle-ai-review") {
 		t.Errorf("wrong unavailable-dependencies line in:\n%s", ctx)
 	}
 	for _, leaked := range []string{"early-only", "memory:procedural-skills", "not probed"} {

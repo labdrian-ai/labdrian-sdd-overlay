@@ -48,7 +48,7 @@ func TestOnToolResultAppendsTheEvidenceOfAMemorycardRead(t *testing.T) {
 		t.Fatalf("%d records, want 1", len(log.records))
 	}
 	ev := log.records[0].Evidence
-	if ev.Tool != "mcp__memorycard__mem_search" || ev.Source != memoryscope.SourceEngram || ev.Project != "p" ||
+	if ev.Tool != "mcp__memorycard__mem_search" || ev.Source != memoryscope.SourceMemorycard || ev.Project != "p" ||
 		ev.ProjectID != "proj-1" || ev.WorkflowID != "wf-1" {
 		t.Errorf("evidence = %+v, want the memorycard read of source engram and project p", ev)
 	}

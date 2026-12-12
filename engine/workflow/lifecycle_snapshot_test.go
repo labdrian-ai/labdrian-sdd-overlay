@@ -121,7 +121,7 @@ func TestCreateRecordsTheProfileTheCatalogGaveWhateverItDeclares(t *testing.T) {
 	custom := builtIn(t, "maintenance")
 	custom.Stages = append([]workflowprofile.Stage{{Name: "custom-first"}}, custom.Stages...)
 	custom.Stages[1].DependsOn = []string{"custom-first"}
-	custom.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram}
+	custom.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceMemorycard}
 	custom.ReliesOnGentleReview = false
 	if _, err := w.lifecycle(catalogOf(custom)).Create("proj-1", "wf-1", "github.com/acme/proj-1", w.g, "maintenance", ""); err != nil {
 		t.Fatalf("Create() = %v, want nil", err)
@@ -238,7 +238,7 @@ func TestAVersion2WorkflowObservesTheDependenciesOfItsSnapshot(t *testing.T) {
 	for _, o := range w.events()[1].Observations {
 		got = append(got, o.Capability)
 	}
-	want := []string{"memory:engram", "memory:procedural-skills", gentleAIReviewCapability}
+	want := []string{"memory:memorycard", "memory:procedural-skills", gentleAIReviewCapability}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("observed %v, want %v: those of the snapshot", got, want)
 	}
@@ -251,7 +251,7 @@ func TestAVersion2WorkflowObservesTheDependenciesOfItsSnapshot(t *testing.T) {
 func TestAVersion2WorkflowWhoseSnapshotListsLongtermMemStillObservesIt(t *testing.T) {
 	w := newSnapshotWorld(t)
 	old := builtIn(t, "maintenance")
-	old.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem, workflowprofile.MemorySourceProceduralSkills}
+	old.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceMemorycard, workflowprofile.MemorySourceLongtermMem, workflowprofile.MemorySourceProceduralSkills}
 	if _, err := w.lifecycle(catalogOf(old)).Create("proj-1", "wf-1", "github.com/acme/proj-1", w.g, "maintenance", ""); err != nil {
 		t.Fatalf("Create() with a profile that lists longterm-mem = %v, want nil", err)
 	}
@@ -263,7 +263,7 @@ func TestAVersion2WorkflowWhoseSnapshotListsLongtermMemStillObservesIt(t *testin
 	for _, o := range w.events()[1].Observations {
 		got = append(got, o.Capability)
 	}
-	want := []string{"memory:engram", "memory:longterm-mem", "memory:procedural-skills", gentleAIReviewCapability}
+	want := []string{"memory:memorycard", "memory:longterm-mem", "memory:procedural-skills", gentleAIReviewCapability}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("observed %v, want %v: those of the snapshot", got, want)
 	}

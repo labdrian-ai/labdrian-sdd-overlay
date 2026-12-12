@@ -31,7 +31,7 @@ func TestParseRoleHandoffV2CarriesItsMemoryDirective(t *testing.T) {
 	if h.Version != HandoffVersionV2 {
 		t.Errorf("Version = %d, want %d", h.Version, HandoffVersionV2)
 	}
-	want := &memoryscope.Directive{Version: 1, Scope: memoryscope.ScopeGoal, Sources: []memoryscope.Source{memoryscope.SourceEngram}, Write: "none"}
+	want := &memoryscope.Directive{Version: 1, Scope: memoryscope.ScopeGoal, Sources: []memoryscope.Source{memoryscope.SourceLegacyEngram}, Write: "none"}
 	if !reflect.DeepEqual(h.MemoryDirective, want) {
 		t.Errorf("MemoryDirective = %+v, want %+v", h.MemoryDirective, want)
 	}

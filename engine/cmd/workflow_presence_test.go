@@ -17,14 +17,14 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
 
-// presenceWorld makes a home holding the Engram database and, left over from an install that was
+// presenceWorld makes a home holding the memorycard store and, left over from an install that was
 // retired, the longterm-mem registration record (and no credentials), and a PATH directory holding
 // gentle-ai, and points the process at them. No workflow looks for the registration record now
 // (remove-longterm-mem-5), which the first test proves by the observations it records.
 func presenceWorld(t *testing.T) (stateHome string) {
 	t.Helper()
 	home, stateHome := phase6IsolatedHome(t)
-	for _, rel := range [][]string{{".engram", "engram.db"}, {".trysm", "longterm-mem-registration.json"}} {
+	for _, rel := range [][]string{{".memorycard", "memory.db"}, {".trysm", "longterm-mem-registration.json"}} {
 		p := filepath.Join(append([]string{home}, rel...)...)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
@@ -67,7 +67,7 @@ func TestWorkflowRecordsWhatThePresenceProberFindsInTheHomeAndPath(t *testing.T)
 		t.Fatal("no events recorded")
 	}
 	want := map[string]string{
-		"memory:engram":            workflow.ObservationAvailable,
+		"memory:memorycard":        workflow.ObservationAvailable,
 		"memory:procedural-skills": workflow.ObservationUnavailable,
 		"gentle-ai-review":         workflow.ObservationAvailable,
 	}
@@ -86,7 +86,7 @@ func TestWorkflowRecordsWhatThePresenceProberFindsInTheHomeAndPath(t *testing.T)
 			t.Errorf("%s detail %q does not state the stat-level limit", o.Capability, o.Detail)
 		}
 	}
-	for _, capName := range []string{"gentle-ai-review", "memory:engram"} {
+	for _, capName := range []string{"gentle-ai-review", "memory:memorycard"} {
 		if !seen[capName] {
 			t.Errorf("the odd profile recorded no %s observation", capName)
 		}
@@ -112,7 +112,7 @@ func TestWorkflowDepsKeepTheUnavailableProberAvailable(t *testing.T) {
 
 func TestWorkflowDefaultProberUsesTheProcessHomeAndPath(t *testing.T) {
 	presenceWorld(t)
-	got, err := testDeps().dependencyProber().Probe(context.Background(), []string{"memory:engram", "gentle-ai-review", "credentials:cursor"})
+	got, err := testDeps().dependencyProber().Probe(context.Background(), []string{"memory:memorycard", "gentle-ai-review", "credentials:cursor"})
 	if err != nil || len(got) != 3 {
 		t.Fatalf("Probe() = %v, %v", got, err)
 	}
@@ -144,7 +144,7 @@ func TestProjectedContextListsOnlyTheDependenciesThePresenceProberDidNotFind(t *
 	if strings.Contains(line, "gentle-ai-review") {
 		t.Errorf("line %q lists gentle-ai-review, which is on PATH", line)
 	}
-	if !strings.Contains(line, "memory:engram") || !strings.Contains(line, "memory:procedural-skills") {
+	if !strings.Contains(line, "memory:memorycard") || !strings.Contains(line, "memory:procedural-skills") {
 		t.Errorf("line %q lost the dependencies that were not found", line)
 	}
 }

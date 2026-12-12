@@ -10,7 +10,7 @@ exit: 0
 {
   "scope": "project",
   "sources": [
-    "engram",
+    "memorycard",
     "procedural-skills"
   ],
   "filters": {
@@ -39,7 +39,7 @@ exit: 0
 --- stderr ---
 
 observations of the created event:
-  memory:engram: unavailable (the Engram database file was not found: no such file)
+  memory:memorycard: unavailable (the memorycard store file was not found: no such file)
   memory:procedural-skills: unavailable (the project directory is unknown, so the procedural skills lock was not looked for)
   gentle-ai-review: unavailable (the gentle-ai binary was not found in the absolute PATH directories)
 

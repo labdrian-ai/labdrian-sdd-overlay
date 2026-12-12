@@ -59,7 +59,7 @@ func TestOnToolResultAppendsTheEvidenceOfAMemoryRead(t *testing.T) {
 	}
 	r := log.records[0]
 	want := projection.ReadRecord{
-		Evidence: projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_search", Source: memoryscope.SourceEngram, Project: "p"},
+		Evidence: projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_search", Source: memoryscope.SourceMemorycard, Project: "p"},
 		At:       firstInstant, CallID: "toolu_1", SessionID: "s-1", ResponseSHA256: "abc", ResponseBytes: 3,
 	}
 	if r.Evidence.ProjectID != want.Evidence.ProjectID || r.Evidence.WorkflowID != want.Evidence.WorkflowID || r.Evidence.Tool != want.Evidence.Tool ||

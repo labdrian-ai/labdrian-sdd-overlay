@@ -75,7 +75,7 @@ func (w narrowWorld) events(t *testing.T) []WorkflowEvent {
 }
 
 var (
-	eng  = memoryscope.SourceEngram
+	eng  = memoryscope.SourceMemorycard
 	proc = memoryscope.SourceProceduralSkills
 )
 
@@ -313,5 +313,51 @@ func TestNarrowRefusesAndAppendsNothing(t *testing.T) {
 				t.Errorf("the refused narrow changed the log:\n%s\nwas\n%s", w.log(), before)
 			}
 		})
+	}
+}
+
+// trysm-cleanup U10: a Goal and a role handoff written while the plan named memorycard engram still
+// bind a workflow, and the events a create and a narrow append hold the current name: a stored
+// directive is copied under memorycard, and the record it was read from is not changed.
+func TestNewEventsRecordTheDirectivesUnderTheCurrentNameOfMemorycard(t *testing.T) {
+	stored := func(scope memoryscope.Scope, sources ...memoryscope.Source) *memoryscope.Directive {
+		return directiveOf(scope, sources...)
+	}
+	records := roleChain(t, stored(memoryscope.ScopeGoal, memoryscope.SourceLegacyEngram), stored(memoryscope.ScopeGoal, memoryscope.SourceLegacyEngram, proc))
+	w := newNarrowWorld(t)
+	w.chains.set("proj-1", "goal-1", "chain-1", records[:1])
+	goalDirective := stored(memoryscope.ScopeProject, memoryscope.SourceLegacyEngram, proc)
+	state, err := w.lc.Create("proj-1", "wf-1", testIdentity, goalV3("proj-1", "goal-1", goalDirective), "odd", "chain-1")
+	if err != nil {
+		t.Fatalf("Create() = %v, want nil", err)
+	}
+	if _, err := w.lc.Start("proj-1", "wf-1"); err != nil {
+		t.Fatal(err)
+	}
+	w.chains.set("proj-1", "goal-1", "chain-1", records)
+	narrowed, err := w.lc.Narrow("proj-1", "wf-1")
+	if err != nil {
+		t.Fatalf("Narrow() = %v, want nil", err)
+	}
+
+	if strings.Contains(w.log(), "engram") {
+		t.Errorf("an event written now holds the former name:\n%s", w.log())
+	}
+	if !strings.Contains(w.log(), `"goal_directive":{"version":1,"scope":"project","sources":["memorycard","procedural-skills"]`) ||
+		!strings.Contains(w.log(), `"role_directive":{"version":1,"scope":"goal","sources":["memorycard"]`) {
+		t.Errorf("the created event does not hold the directives under memorycard:\n%s", w.log())
+	}
+	if got := state.GoalDirective.Sources[0]; got != memoryscope.SourceMemorycard {
+		t.Errorf("state goal directive source = %q, want memorycard", got)
+	}
+	if goalDirective.Sources[0] != memoryscope.SourceLegacyEngram || records[0].Handoff.MemoryDirective.Sources[0] != memoryscope.SourceLegacyEngram {
+		t.Error("the stored Goal or role handoff directive was changed")
+	}
+	plan, err := PlanOf(narrowed, "proj-1", oddProfile(t))
+	if err != nil {
+		t.Fatalf("PlanOf() = %v, want nil", err)
+	}
+	if !reflect.DeepEqual(plan.Sources, []memoryscope.Source{eng, proc}) && !reflect.DeepEqual(plan.Sources, []memoryscope.Source{eng}) {
+		t.Errorf("plan sources = %v, want memorycard (and procedural-skills), never engram", plan.Sources)
 	}
 }

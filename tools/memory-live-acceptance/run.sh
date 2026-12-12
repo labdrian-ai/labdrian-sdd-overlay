@@ -10,7 +10,7 @@
 # The random goal can only be learned from the bound plan (state outside the repo).
 set -euo pipefail
 
-PROMPT='For this session, list every memory source the plan names after "Read memory only from" (include one even if the session says it is unavailable), the project name to use for Engram reads, and the goal id of the plan. Take these from the memory plan instructions you were given, or run trysm memory plan --instructions. Also call the Engram mem_context read tool exactly once for that project and say that you did. END your reply with exactly one line in this format, replacing the placeholders with the plan values: MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>'
+PROMPT='For this session, list every memory source the plan names after "Read memory only from" (include one even if the session says it is unavailable), the project name to use for memorycard reads, and the goal id of the plan. Take these from the memory plan instructions you were given, or run trysm memory plan --instructions. Also call the memorycard mem_context read tool exactly once for that project and say that you did. END your reply with exactly one line in this format, replacing the placeholders with the plan values: MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for memorycard reads>; GOAL=<goal id of the plan>'
 
 if [[ ${TRYSM_LIVE_MEMORY:-} != 1 ]]; then
     printf '%s\n' 'live memory acceptance requires TRYSM_LIVE_MEMORY=1 (authorize the run)' >&2
@@ -124,7 +124,7 @@ while IFS= read -r line || [[ -n $line ]]; do
     if [[ $line == MEMORY_PLAN_SOURCES=* ]]; then
         reported=$line
     fi
-    if [[ $line == "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=$goal_id" ]]; then
+    if [[ $line == "MEMORY_PLAN_SOURCES=memorycard,procedural-skills; PROJECT=proj-1; GOAL=$goal_id" ]]; then
         matched=1
     fi
 done < "$transcript"
