@@ -303,10 +303,9 @@ func memoryPlanLines(state workflow.State, projectID string) []string {
 // resolvePlan computes, the one the context states and the gate enforces, so
 // the SessionStart hook, the gate-task rewrite and 'memory plan --instructions'
 // say the same thing. A project is named only for a source the plan includes;
-// the Engram name is memoryProjectName of the identity the workflow recorded, the rule
-// the gate's Engram project check compares with (memorycard's project reads
-// included, gate.go), and is left out when there is
-// no identity or no rule, as the gate then checks no Engram project. The goal
+// the memorycard name is memoryProjectName of the identity the workflow recorded, the rule
+// the gate's project check compares with (gate.go), and is left out when there is
+// no identity or no rule, as the gate then checks no project. The goal
 // line appears only under scope goal; under scope none the block says to read
 // no memory. A plan that cannot be computed is one line saying so. The block
 // adds no rule: M4 and M5 enforce what it says. A probe (C23 M8) adds one line after the sources

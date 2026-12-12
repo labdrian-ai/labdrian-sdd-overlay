@@ -26,9 +26,9 @@ type HookService struct {
 	// without reading either store) and which it denies while the workflow is paused. The caller
 	// says which; with none, the gate denies no edit.
 	EditTools []string
-	// MemoryProjectName is how Engram names the project of a shared identity, which the gate's Engram
+	// MemoryProjectName is how the memory store names the project of a shared identity, which the gate's
 	// project check compares a read's project with. The caller says how (identity.MemoryProjectName in the
-	// engine); with none, the gate checks no Engram project and says so.
+	// engine); with none, the gate checks no project and says so.
 	MemoryProjectName func(identity string) string
 	// ProceduralSkills reads the procedural skills lock, which the service does only for a call that
 	// can use a skill (projection.CanUseASkill: the Skill tool, or a Read of a SKILL.md) in a
@@ -138,7 +138,7 @@ type InstructionsOutcome struct {
 
 // OnInstructions decides the memory instructions of the workflow the repository of req follows
 // (C23 M6): it reads the binding and the workflow as OnPrompt does and asks the domain
-// (projection.Instructions) with the service's Engram naming rule, the one the gate checks with. The
+// (projection.Instructions) with the service's project naming rule, the one the gate checks with. The
 // session-start hook, the gate-task rewrite and 'memory plan --instructions' ask it. It is strictly
 // read-only: the binding of a closed workflow is left for the prompt hook to remove.
 func (s HookService) OnInstructions(req PromptRequest) InstructionsOutcome {

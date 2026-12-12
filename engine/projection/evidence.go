@@ -17,11 +17,11 @@ type ReadEvidence struct {
 	ProjectID, WorkflowID string
 	Tool                  string
 	Source                memoryscope.Source
-	// Project and Goal are what a read that names a project names (an Engram or memorycard
+	// Project and Goal are what a read that names a project names (a memorycard
 	// mem_search or mem_context); empty for any other read. No read the gate knows names a goal
 	// now (remove-longterm-mem-5), but the line of the evidence keeps its goal.
 	Project, Goal string
-	// IDs holds the record a read by id names (mem_get_observation, mem_timeline, mem_get), and is
+	// IDs holds the record a read by id names (mem_get), and is
 	// empty otherwise.
 	IDs []string
 	// Skill is the procedural skill a Skill call, or a Read of its SKILL.md, used; empty otherwise.
@@ -55,7 +55,7 @@ type ReadEvidenceLog interface {
 }
 
 // Evidence is what is recorded of the call in in, which ran, and whether there is anything to
-// record. It is exactly the memory reads the gate checks (decision 2): an Engram or memorycard
+// record. It is exactly the memory reads the gate checks (decision 2): a memorycard
 // read, or a use of a procedural skill the lock records, in a repository bound
 // to a workflow of ours that is not closed. Every other call, a write and promote included, is
 // not recorded, and nor is a use of a skill under a lock that could not be read: whether it was
