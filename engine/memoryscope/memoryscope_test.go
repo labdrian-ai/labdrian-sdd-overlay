@@ -677,3 +677,27 @@ func TestNoProfileGrantsTheStoredEngramName(t *testing.T) {
 		}
 	}
 }
+
+// CanonicalDirective is what a new record holds in place of a directive that was stored: the former
+// name of memorycard written as the current one, nothing else changed, and the original untouched.
+func TestCanonicalDirectiveWritesTheCurrentNameAndLeavesTheStoredDirectiveAlone(t *testing.T) {
+	if got := CanonicalDirective(nil); got != nil {
+		t.Errorf("CanonicalDirective(nil) = %+v, want nil", got)
+	}
+	stored := &Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceLegacyEngram, SourceLongtermMem, SourceProceduralSkills}, Write: "none"}
+	got := CanonicalDirective(stored)
+	want := &Directive{Version: DirectiveVersion, Scope: ScopeProject, Sources: []Source{SourceMemorycard, SourceLongtermMem, SourceProceduralSkills}, Write: "none"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("CanonicalDirective(stored) = %+v, want %+v", got, want)
+	}
+	if stored.Sources[0] != SourceLegacyEngram {
+		t.Errorf("CanonicalDirective changed the stored directive: Sources[0] = %q", stored.Sources[0])
+	}
+	empty := &Directive{Version: DirectiveVersion, Scope: ScopeNone, Sources: []Source{}, Write: "none"}
+	if got := CanonicalDirective(empty); got.Sources == nil || len(got.Sources) != 0 {
+		t.Errorf("CanonicalDirective(empty).Sources = %#v, want an empty list that is not nil", got.Sources)
+	}
+	if got := CanonicalDirective(&Directive{Version: DirectiveVersion}); got.Sources != nil {
+		t.Errorf("CanonicalDirective of a nil list of sources = %#v, want nil", got.Sources)
+	}
+}

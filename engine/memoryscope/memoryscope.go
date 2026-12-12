@@ -74,6 +74,24 @@ func Canonical(s Source) Source {
 	return s
 }
 
+// CanonicalDirective is a copy of d with every source read as Canonical, for a record written now:
+// a directive that lists the former name of memorycard is copied into a new event under the current
+// one, and nothing new is written with the former name. It is nil for nil, keeps a nil list of
+// sources nil, and never changes d, which may be a stored record.
+func CanonicalDirective(d *Directive) *Directive {
+	if d == nil {
+		return nil
+	}
+	out := *d
+	if d.Sources != nil {
+		out.Sources = make([]Source, len(d.Sources))
+		for i, s := range d.Sources {
+			out.Sources[i] = Canonical(s)
+		}
+	}
+	return &out
+}
+
 // Directive is one MemoryDirective v1 record: a declared scope, a
 // duplicate-free subset of the closed source set, and a write mode that is
 // always "none". Reading memory never grants writing it.

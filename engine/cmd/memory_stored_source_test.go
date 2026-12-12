@@ -81,7 +81,7 @@ func TestTheDocsSayTheStoredNameOfMemorycardIsReadAsMemorycard(t *testing.T) {
 	reference := flatText(readRepositoryFile(t, "docs/reference.md"))
 	for _, sentence := range []string{
 		"The source of memorycard is named `memorycard`. A directive, a Goal, a handoff or a workflow log written while the plan named it `engram` is read as `memorycard`, and nothing is rewritten:",
-		"and what a verb appends after them names `memorycard` (`memory:memorycard`). A directive that lists both names lists the source twice and is refused.",
+		"and what a verb appends after them names `memorycard`: the dependencies (`memory:memorycard`) and the directives of a Goal or a role handoff that `create` and `narrow` copy into the event, which are written under `memorycard` while the Goal and the handoff stay as they are. A directive that lists both names lists the source twice and is refused.",
 		"whether the memorycard store (memory:memorycard, `~/.memorycard/memory.db`) and the gentle-ai binary on PATH (gentle-ai-review) are present",
 	} {
 		if !strings.Contains(reference, sentence) {

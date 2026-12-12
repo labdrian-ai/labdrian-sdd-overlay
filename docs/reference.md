@@ -604,8 +604,10 @@ trysm memory <verb>
         The source of memorycard is named `memorycard`. A directive, a Goal, a handoff or a workflow log
         written while the plan named it `engram` is read as `memorycard`, and nothing is rewritten:
         its bytes stay as they were, because the digest of a profile snapshot and the chain of a log are
-        over them, and what a verb appends after them names `memorycard` (`memory:memorycard`). A
-        directive that lists both names lists the source twice and is refused.
+        over them, and what a verb appends after them names `memorycard`: the dependencies
+        (`memory:memorycard`) and the directives of a Goal or a role handoff that `create` and `narrow`
+        copy into the event, which are written under `memorycard` while the Goal and the handoff stay as
+        they are. A directive that lists both names lists the source twice and is refused.
     plan --project <id> --workflow <id>
         Print the plan the memory gate applies to the workflow, computed from its log alone, in
         the same JSON: the profile's ceiling (from the profile snapshot the log carries) narrowed

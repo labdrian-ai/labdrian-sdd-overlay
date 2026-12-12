@@ -42,7 +42,8 @@ func directiveJSONOf(scope string, sources ...string) string {
 }
 
 // workflow create records the Goal's directive and prints it in the state, and takes no --handoff: the
-// flag belonged to a retired role, so it is an unknown flag now.
+// flag belonged to a retired role, so it is an unknown flag now. The Goal here was written while the plan
+// named memorycard engram: the event holds the directive under memorycard and the Goal file is as it was.
 func TestWorkflowCreateRecordsTheGoalDirective(t *testing.T) {
 	workflowTestStateHome(t)
 	dir := t.TempDir()
@@ -53,10 +54,16 @@ func TestWorkflowCreateRecordsTheGoalDirective(t *testing.T) {
 		t.Fatalf("create: code=%d stderr=%q, want exit 0 and nothing on stderr", r.code, r.stderr)
 	}
 	log, _ := workflowLog(t, "proj-1", "wf-1")
-	for _, want := range []string{`"goal_directive":` + directiveJSONOf("project", "engram", "procedural-skills"), `{"version":3,`} {
+	for _, want := range []string{`"goal_directive":` + directiveJSONOf("project", "memorycard", "procedural-skills"), `{"version":3,`} {
 		if !strings.Contains(log, want) {
 			t.Errorf("the log lacks %s:\n%s", want, log)
 		}
+	}
+	if strings.Contains(log, `"engram"`) {
+		t.Errorf("the log holds the former name of memorycard:\n%s", log)
+	}
+	if goalFile, err := os.ReadFile(goalPath); err != nil || !strings.Contains(string(goalFile), `"engram"`) {
+		t.Errorf("the Goal file was changed (%v):\n%s", err, goalFile)
 	}
 	for _, absent := range []string{"handoff_digest", "handoff_directive"} {
 		if strings.Contains(log, absent) {
