@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The candidate record is the Engram observation of skills/_shared/procedural-candidate-detection.md
+// The candidate record is the memory of skills/_shared/procedural-candidate-detection.md
 // sections 2 and 9: a block of `**Field**: value` lines, with two lists (Occurrences and History). The
 // agent writes it by hand, so a record may be wrong in ways a program would not make it. The parser
 // keeps what it can read and reports what is wrong as anomalies; it repairs nothing (ADR C23 M10,
@@ -37,7 +37,7 @@ type CandidateRecord struct {
 	Status          CandidateStatus
 	Threshold       int
 	OccurrenceCount int
-	// Occurrences are the `engram:<id>` references listed, in order.
+	// Occurrences are the `memorycard:<id>` (or legacy `engram:<id>`) references listed, in order.
 	Occurrences []string
 	Disposition string
 	// Draft is the topic key of the candidate's draft, "" when it has none.

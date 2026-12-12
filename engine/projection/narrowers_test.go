@@ -81,7 +81,7 @@ func TestTheGateEnforcesThePlanTheStoredNarrowersMake(t *testing.T) {
 		t.Errorf("after a role with no directive: Gate() = %+v, want an allow without a warning", got)
 	}
 	// The sources a narrower keeps are enforced too: a goal directive of procedural-skills alone
-	// denies the Engram read (C23 M4, decision 1).
+	// denies the memorycard read (C23 M4, decision 1).
 	proceduralOnly := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceProceduralSkills), nil, nil)
 	denied(t, "a goal directive of procedural-skills alone", gate(proceduralOnly, queryTool, named("proj-1")), `does not include source "memorycard"`)
 

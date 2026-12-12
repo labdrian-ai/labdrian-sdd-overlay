@@ -18,7 +18,7 @@ func TestOnToolCallChecksAMemorycardReadAgainstTheMemoryPlan(t *testing.T) {
 	running := owned(workflow.StatusRunning)
 	running.State.Profile, running.State.ProjectIdentity = "odd", "github.com/acme/proj-1"
 	w.workflows.put("proj-1", "wf-1", running)
-	w.service.EngramName = func(identity string) string { return identity[strings.LastIndex(identity, "/")+1:] }
+	w.service.MemoryProjectName = func(identity string) string { return identity[strings.LastIndex(identity, "/")+1:] }
 	search := func(project string) app.ToolCallRequest {
 		return app.ToolCallRequest{InputDir: repoDir, Call: projection.ToolCall{Name: "mcp__memorycard__mem_search",
 			ReadQuery: func() projection.QueryArguments { return projection.QueryArguments{Named: true, Project: project} }}}
@@ -38,7 +38,7 @@ func TestOnToolCallChecksAMemorycardReadAgainstTheMemoryPlan(t *testing.T) {
 }
 
 // TestOnToolResultAppendsTheEvidenceOfAMemorycardRead: a memorycard read that ran is recorded like
-// an Engram one, as a read of source engram with the project it named.
+// an Engram one, as a read of source memorycard with the project it named.
 func TestOnToolResultAppendsTheEvidenceOfAMemorycardRead(t *testing.T) {
 	w, log := evidenceWorld(workflow.StatusRunning)
 	if got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_search")); got.Warning != "" {
@@ -50,7 +50,7 @@ func TestOnToolResultAppendsTheEvidenceOfAMemorycardRead(t *testing.T) {
 	ev := log.records[0].Evidence
 	if ev.Tool != "mcp__memorycard__mem_search" || ev.Source != memoryscope.SourceMemorycard || ev.Project != "p" ||
 		ev.ProjectID != "proj-1" || ev.WorkflowID != "wf-1" {
-		t.Errorf("evidence = %+v, want the memorycard read of source engram and project p", ev)
+		t.Errorf("evidence = %+v, want the memorycard read of source memorycard and project p", ev)
 	}
 	if got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_save")); got.Warning != "" || len(log.records) != 1 {
 		t.Errorf("a memorycard write: warning %q, %d records, want none added", got.Warning, len(log.records))

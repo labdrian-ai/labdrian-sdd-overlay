@@ -15,7 +15,7 @@ package main
 // and writes the answer; hook_translate.go maps between it and the policy).
 // PreToolUse gates a tool call against the same two: engine/projection's Gate
 // denies the file-edit tools while the workflow is paused and checks a memory
-// read of Engram or memorycard against the workflow's memory plan. SessionStart
+// read of memorycard against the workflow's memory plan. SessionStart
 // (C23 M6) puts into the session the memory instructions of the bound workflow
 // (engine/projection's Instructions), once per start, resume, clear or compact,
 // and is silent otherwise. The contract with Claude Code:

@@ -261,7 +261,7 @@ type lintRule struct {
 
 var (
 	isoDateRe    = regexp.MustCompile(`\b\d{4}-\d{2}-\d{2}\b`)
-	engramRefRe  = regexp.MustCompile(`engram:\d+`)
+	memoryRefRe  = regexp.MustCompile(`(?:engram|memorycard):\d+`)
 	prIssueRe    = regexp.MustCompile(`(?i)\bPR ?#\d+|#\d{3,}`)
 	homePathRe   = regexp.MustCompile(`(/home/[^/\s]+/|/Users/[^/\s]+/|C:\\Users\\[^\\]+\\)`)
 	inlineCodeRe = regexp.MustCompile("`([^`\n]+)`")
@@ -495,8 +495,8 @@ func checkIncidentLogShape(body string) []string {
 	if isoDateRe.MatchString(body) {
 		msgs = append(msgs, "body contains an ISO date, which reads as an incident-log entry rather than a lesson")
 	}
-	if engramRefRe.MatchString(body) {
-		msgs = append(msgs, "body contains an observation reference (engram:<id>), which reads as an incident-log entry rather than a lesson")
+	if memoryRefRe.MatchString(body) {
+		msgs = append(msgs, "body contains a memory reference (engram:<id> or memorycard:<id>), which reads as an incident-log entry rather than a lesson")
 	}
 	if prIssueRe.MatchString(body) {
 		msgs = append(msgs, "body contains a PR or issue number, which reads as an incident-log entry rather than a lesson")

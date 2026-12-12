@@ -36,7 +36,7 @@ func TestPostToolUseRecordsAMemoryReadOfTheBoundWorkflow(t *testing.T) {
 	e := newHookEnv(t)
 	e.running(t, "proj-1", "wf-1", "odd")
 	args := []string{"hook", "--event", "PostToolUse"}
-	in := postToolUseInput(t, e.repo, "mcp__plugin_engram_engram__mem_get_observation", map[string]any{"id": 4216}, map[string]any{"text": "a record"})
+	in := postToolUseInput(t, e.repo, "mcp__plugin_memorycard_memorycard__mem_get", map[string]any{"id": 4216}, map[string]any{"text": "a record"})
 	assertSilent(t, "a recorded read", runProjectionArgsWith(e.deps, args, in, e.dir))
 
 	data, err := os.ReadFile(e.evidenceFile("proj-1", "wf-1"))
@@ -49,7 +49,7 @@ func TestPostToolUseRecordsAMemoryReadOfTheBoundWorkflow(t *testing.T) {
 	}
 	sum := sha256.Sum256([]byte(`{"text":"a record"}`))
 	for key, want := range map[string]any{
-		"version": 1.0, "tool": "mcp__plugin_engram_engram__mem_get_observation", "source": "memorycard",
+		"version": 1.0, "tool": "mcp__plugin_memorycard_memorycard__mem_get", "source": "memorycard",
 		"call_id": "toolu_1", "session": "session-1", "response_sha256": hex.EncodeToString(sum[:]), "response_bytes": 19.0,
 	} {
 		if got[key] != want {
@@ -68,11 +68,11 @@ func TestPostToolUseRecordsNothingWithoutAReadToRecord(t *testing.T) {
 	e := newHookEnv(t)
 	e.create(t, "proj-1", "wf-1", "odd")
 	args := []string{"hook", "--event", "PostToolUse"}
-	read := postToolUseInput(t, e.repo, "mcp__engram__mem_search", map[string]any{"project": "proj-1"}, "ok")
+	read := postToolUseInput(t, e.repo, "mcp__memorycard__mem_search", map[string]any{"project": "proj-1"}, "ok")
 	assertSilent(t, "nothing bound", runProjectionArgsWith(e.deps, args, read, e.dir))
 
 	mustBindOK(t, e.repo, "proj-1", "wf-1")
-	assertSilent(t, "a write", runProjectionArgsWith(e.deps, args, postToolUseInput(t, e.repo, "mcp__engram__mem_save", map[string]any{"title": "x"}, "ok"), e.dir))
+	assertSilent(t, "a write", runProjectionArgsWith(e.deps, args, postToolUseInput(t, e.repo, "mcp__memorycard__mem_save", map[string]any{"title": "x"}, "ok"), e.dir))
 	assertSilent(t, "an edit", runProjectionArgsWith(e.deps, args, postToolUseInput(t, e.repo, "Edit", map[string]any{"file_path": "/x"}, "ok"), e.dir))
 	assertSilent(t, "input that is not JSON", runProjectionArgsWith(e.deps, args, "not json", e.dir))
 	assertSilent(t, "another event's input", runProjectionArgsWith(e.deps, args, sessionStartInput(t, e.repo, "startup"), e.dir))
@@ -87,7 +87,7 @@ func TestPostToolUseWarnsTheAgentWhenTheEvidenceCannotBeWritten(t *testing.T) {
 	if err := os.MkdirAll(e.evidenceFile("proj-1", "wf-1"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	in := postToolUseInput(t, e.repo, "mcp__engram__mem_search", map[string]any{"project": "proj-1"}, "ok")
+	in := postToolUseInput(t, e.repo, "mcp__memorycard__mem_search", map[string]any{"project": "proj-1"}, "ok")
 	r := runProjectionArgsWith(e.deps, []string{"hook", "--event", "PostToolUse"}, in, e.dir)
 	var out struct {
 		HookSpecificOutput struct {
@@ -99,7 +99,7 @@ func TestPostToolUseWarnsTheAgentWhenTheEvidenceCannotBeWritten(t *testing.T) {
 		t.Fatalf("exits %v, stdout %q, stderr %q", r.codes, r.stdout, r.stderr)
 	}
 	if out.HookSpecificOutput.HookEventName != "PostToolUse" ||
-		!strings.Contains(out.HookSpecificOutput.AdditionalContext, "mcp__engram__mem_search) was not recorded for workflow wf-1 of project proj-1") {
+		!strings.Contains(out.HookSpecificOutput.AdditionalContext, "mcp__memorycard__mem_search) was not recorded for workflow wf-1 of project proj-1") {
 		t.Errorf("reply = %+v", out)
 	}
 }

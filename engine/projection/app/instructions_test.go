@@ -13,18 +13,18 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
 
-func engramName(identity string) string { return "engram:" + identity }
+func memoryProjectName(identity string) string { return "marked:" + identity }
 
 func TestOnInstructionsGivesTheDomainsBlockForTheWorkflowTheRepositoryFollows(t *testing.T) {
 	w := newHookWorld(workflow.StatusRunning)
-	w.service.EngramName = engramName
+	w.service.MemoryProjectName = memoryProjectName
 
 	got := w.service.OnInstructions(prompt(repoDir, ""))
 
 	want := projection.Instructions(projection.ProjectionInput{
 		Binding:  projection.Loaded{Classification: projection.ClassificationOwned, Binding: w.bindings.bound(repoKey)},
 		Workflow: ptr(owned(workflow.StatusRunning)),
-	}, engramName, nil)
+	}, memoryProjectName, nil)
 	if got.Kind != app.PromptProjection || got.Result != want || want.Block == "" {
 		t.Fatalf("OnInstructions = %+v, want the domain's block %+v", got, want)
 	}

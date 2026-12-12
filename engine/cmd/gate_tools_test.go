@@ -42,7 +42,7 @@ func installedMatchersCover(name string) bool {
 			}
 		}
 	}
-	for _, pattern := range []string{settings.ProjectionEngramReadMatcher, settings.ProjectionMemorycardReadMatcher} {
+	for _, pattern := range []string{settings.ProjectionMemorycardReadMatcher} {
 		if regexp.MustCompile(pattern).MatchString(name) {
 			return true
 		}
@@ -55,8 +55,6 @@ func TestInstalledMatchersCoverEveryToolTheGateHasAnOpinionAbout(t *testing.T) {
 		"Write", "Edit", "MultiEdit", "NotebookEdit",
 		"mcp__memorycard__mem_search", "mcp__plugin_x_memorycard__mem_context", "mcp__a-b_c_memorycard__mem_search",
 		"mcp__memorycard__mem_get", "mcp__plugin_x_memorycard__mem_get",
-		"mcp__engram__mem_search", "mcp__plugin_engram_engram__mem_search", "mcp__plugin_engram_engram__mem_context",
-		"mcp__plugin_engram_engram__mem_get_observation", "mcp__plugin_engram_engram__mem_timeline",
 		// The tools that can use a procedural skill (C23 M4 decision 5); the hook narrows Read to a
 		// SKILL.md itself, from the path, before it reads anything.
 		"Skill", "Read",
@@ -67,6 +65,10 @@ func TestInstalledMatchersCoverEveryToolTheGateHasAnOpinionAbout(t *testing.T) {
 		// The tools of longterm-mem, which the gate had matchers for until remove-longterm-mem-5: no
 		// installed matcher routes them to the hook, and the gate has no opinion about them.
 		"mcp__longterm-mem__query", "mcp__plugin_x_longterm-mem__query", "mcp__longterm-mem__get", "mcp__plugin_x_longterm-mem__get", "mcp__longterm-mem__promote",
+		// The tools of Engram, which the gate checked until S15 of phase 9: Engram is no memory store of the
+		// plan, so no installed matcher routes them to the hook and the gate has no opinion about them.
+		"mcp__engram__mem_search", "mcp__plugin_engram_engram__mem_search", "mcp__plugin_engram_engram__mem_context",
+		"mcp__plugin_engram_engram__mem_get_observation", "mcp__plugin_engram_engram__mem_timeline",
 		"mcp__plugin_engram_engram__mem_save", "mcp__plugin_engram_engram__mem_update", "mcp__engram__mem_session_summary", "",
 	}
 	for _, name := range append(append([]string{}, gated...), ignored...) {
@@ -91,7 +93,6 @@ func TestInstalledMatchersCoverEveryToolTheGateHasAnOpinionAbout(t *testing.T) {
 // so it is never narrower than what the hook re-checks (C23 M4 decision 6).
 func TestTheMemoryMatchersAreTheGatesOwnPatterns(t *testing.T) {
 	for matcher, want := range map[string]string{
-		settings.ProjectionEngramReadMatcher:     `^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$`,
 		settings.ProjectionMemorycardReadMatcher: `^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context|mem_get)$`,
 	} {
 		if matcher != want {

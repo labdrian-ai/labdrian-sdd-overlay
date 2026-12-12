@@ -71,9 +71,9 @@ $ projection hook --event PreToolUse
 --- stderr ---
 
 $ projection hook --event PreToolUse
-# a paused workflow and mcp__engram__mem_save
+# a paused workflow and mcp__memorycard__mem_save
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_save","tool_input":{"command":"ls"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_save","tool_input":{"command":"ls"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---

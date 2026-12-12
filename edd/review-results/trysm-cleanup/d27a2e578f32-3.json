@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "d838b7be4efec62a8b049b3eb968c0a1e49ad95c",
+    "head": "d27a2e578f32cafec5a42db7205999faf5d6774d",
+    "diff_sha256": "300f2e01112acebece6ba9879d27478e3bf611d19c5df050ea993dbe42bba3c6",
+    "paths": [
+      "docs/reference.md",
+      "engine/capability/declarations.go",
+      "engine/cmd/binding_wiring.go",
+      "engine/cmd/projection_hook.go",
+      "engine/cmd/usage.go",
+      "engine/cmd/workflow.go",
+      "engine/hookwire/posttooluse.go",
+      "engine/projection/app/hook.go",
+      "engine/projection/context.go",
+      "engine/projection/evidence.go",
+      "engine/projection/gate.go",
+      "engine/projection/render.go",
+      "engine/settings/projection.go",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "d838b7be4efec62a8b049b3eb968c0a1e49ad95c",
+      "head": "d27a2e578f32cafec5a42db7205999faf5d6774d",
+      "diff_sha256": "300f2e01112acebece6ba9879d27478e3bf611d19c5df050ea993dbe42bba3c6"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/capability/declarations.go",
+        "engine/cmd/binding_wiring.go",
+        "engine/cmd/projection_hook.go",
+        "engine/cmd/usage.go",
+        "engine/cmd/workflow.go",
+        "engine/hookwire/posttooluse.go",
+        "engine/projection/app/hook.go",
+        "engine/projection/context.go",
+        "engine/projection/evidence.go",
+        "engine/projection/gate.go",
+        "engine/projection/render.go",
+        "engine/settings/projection.go",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "engine/projection/gate.go: only the two Engram patterns and their memoryReads entries are removed. The memorycard patterns for mem_search, mem_context and mem_get are unchanged context lines, as is the project check apart from its wording.",
+      "engine/settings/projection.go: the two Engram specs and ProjectionEngramReadMatcher are removed. The remaining specs are UserPromptSubmit, three PreToolUse, SessionStart and two PostToolUse, which is seven entries and agrees with the count in docs/reference.md. The memorycard matcher specs are unchanged.",
+      "engine/hookwire/posttooluse.go: recordIDKeys is now [\"id\"], so memorycard's id is still returned and observation_id is no longer read.",
+      "plugins/trysm/hooks/hooks.json: exactly the PreToolUse and PostToolUse Engram entries are deleted. The neighbouring entries are untouched.",
+      "The changed usage text, capability claim, docs and comments describe only memorycard reads as gated. No changed line still says that an Engram tool is gated.",
+      "This was a static reading of the diff only. Nothing was built or run. The existing merge, uninstall and status code that handles drifted entries is not in the diff, so its behaviour was not inspected."
+    ]
+  }
+}

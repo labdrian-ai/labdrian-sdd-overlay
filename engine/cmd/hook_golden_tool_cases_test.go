@@ -20,7 +20,7 @@ func (w *hookWorld) toolHook(label string, e hookEnv, cwd, tool, toolInput strin
 
 const (
 	editToolInput = `{"file_path":"/repo/main.go","old_string":"a","new_string":"b"}`
-	queryTool     = "mcp__engram__mem_search"
+	queryTool     = "mcp__memorycard__mem_search"
 )
 
 func toolHookGoldenCases() []hookGoldenCase {
@@ -40,7 +40,7 @@ func toolHookGoldenCases() []hookGoldenCase {
 			e := w.env()
 			e.running(w.t, "proj-1", "wf-1", "odd")
 			e.step(w.t, "proj-1", "wf-1", "pause")
-			for _, tool := range []string{"Bash", "Read", "Grep", "Task", "write", "Writer", "mcp__longterm-mem__get", "mcp__longterm-mem__promote", "mcp__engram__mem_save", ""} {
+			for _, tool := range []string{"Bash", "Read", "Grep", "Task", "write", "Writer", "mcp__longterm-mem__get", "mcp__longterm-mem__promote", "mcp__memorycard__mem_save", ""} {
 				w.toolHook("a paused workflow and "+tool, e, e.repo, tool, `{"command":"ls"}`)
 			}
 		}},
@@ -62,7 +62,7 @@ func toolHookGoldenCases() []hookGoldenCase {
 		{"pretooluse-denies-a-memory-query-for-another-project", func(w *hookWorld) {
 			e := w.env()
 			e.running(w.t, "proj-1", "wf-1", "odd")
-			for _, tool := range []string{queryTool, "mcp__plugin_x_engram__mem_search"} {
+			for _, tool := range []string{queryTool, "mcp__plugin_x_memorycard__mem_search"} {
 				w.toolHook(tool+", the plan's project", e, e.repo, tool, `{"query":"q","project":"proj-1"}`)
 				w.toolHook(tool+", another project", e, e.repo, tool, `{"query":"q","project":"proj-2"}`)
 				w.toolHook(tool+", no project", e, e.repo, tool, `{"query":"q"}`)
@@ -93,37 +93,41 @@ func toolHookGoldenCases() []hookGoldenCase {
 			for _, in := range []string{`{"project":"proj-1"}`, `{"project":"other"}`, `{}`, `{"project":""}`, `"a string"`} {
 				w.toolHook("scope none, "+in, e, e.repo, queryTool, in)
 			}
-			w.toolHook("a read by id is denied too: scope none has no source", e, e.repo, "mcp__plugin_engram_engram__mem_get_observation", `{"id":"e1"}`)
-			w.toolHook("so is another Engram read", e, e.repo, "mcp__plugin_engram_engram__mem_context", `{"query":"q","project":"proj-1"}`)
-			w.toolHook("a write is never touched", e, e.repo, "mcp__plugin_engram_engram__mem_save", `{"title":"t"}`)
+			w.toolHook("a read by id is denied too: scope none has no source", e, e.repo, "mcp__plugin_memorycard_memorycard__mem_get", `{"id":"e1"}`)
+			w.toolHook("so is another memorycard read", e, e.repo, "mcp__plugin_memorycard_memorycard__mem_context", `{"query":"q","project":"proj-1"}`)
+			w.toolHook("an Engram read is no memory read (S15 of phase 9)", e, e.repo, "mcp__plugin_engram_engram__mem_context", `{"query":"q","project":"proj-1"}`)
+			w.toolHook("a write is never touched", e, e.repo, "mcp__plugin_memorycard_memorycard__mem_save", `{"title":"t"}`)
 			w.toolHook("a longterm-mem query is no memory read (remove-longterm-mem-5)", e, e.repo, "mcp__longterm-mem__query", `{"query":"q","project":"other"}`)
 			w.toolHook("nor is a longterm-mem get", e, e.repo, "mcp__longterm-mem__get", `{"engine_id":"e1"}`)
 		}},
-		// C23 M4: the Engram reads are gated by the plan's sources, and an Engram read that names a
-		// project must name the workflow's.
-		{"pretooluse-gates-the-engram-reads", func(w *hookWorld) {
+		// C23 M4: the memorycard reads are gated by the plan's sources, and a memorycard read that names a
+		// project must name the workflow's. S15 of phase 9: an Engram read is no memory read.
+		{"pretooluse-gates-the-memorycard-reads", func(w *hookWorld) {
 			e := w.env()
 			e.running(w.t, "proj-1", "wf-1", "odd")
-			for _, tool := range []string{"mcp__plugin_engram_engram__mem_search", "mcp__engram__mem_context"} {
+			for _, tool := range []string{"mcp__plugin_memorycard_memorycard__mem_search", "mcp__memorycard__mem_context"} {
 				w.toolHook(tool+", the plan's project", e, e.repo, tool, `{"query":"q","project":"proj-1"}`)
 				w.toolHook(tool+", another project", e, e.repo, tool, `{"query":"q","project":"proj-2"}`)
 				w.toolHook(tool+", no project", e, e.repo, tool, `{"query":"q"}`)
 				w.toolHook(tool+", every project", e, e.repo, tool, `{"query":"q","project":"proj-1","all_projects":true}`)
 				w.toolHook(tool+", a tool input that is not an object", e, e.repo, tool, `"a string"`)
 			}
-			for _, tool := range []string{"mcp__plugin_engram_engram__mem_get_observation", "mcp__plugin_engram_engram__mem_timeline"} {
+			for _, tool := range []string{"mcp__plugin_memorycard_memorycard__mem_get", "mcp__memorycard__mem_get"} {
 				w.toolHook(tool+", a read by id passes", e, e.repo, tool, `{"id":42,"project":"proj-2","all_projects":true}`)
 			}
-			w.toolHook("an Engram write is never touched", e, e.repo, "mcp__plugin_engram_engram__mem_save", `{"title":"t","project":"proj-2"}`)
+			w.toolHook("a memorycard write is never touched", e, e.repo, "mcp__plugin_memorycard_memorycard__mem_save", `{"title":"t","project":"proj-2"}`)
+			for _, tool := range []string{"mcp__plugin_engram_engram__mem_search", "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_get_observation", "mcp__engram__mem_timeline"} {
+				w.toolHook(tool+", an Engram read is no memory read", e, e.repo, tool, `{"query":"q","project":"proj-2","all_projects":true}`)
+			}
 		}},
 		{"pretooluse-denies-the-reads-of-a-source-the-plan-excludes", func(w *hookWorld) {
 			narrowed := w.env()
 			narrowed.runningNarrowedBy(w.t, "proj-1", "wf-1", directiveJSONOf("project", "procedural-skills"))
-			w.toolHook("a Goal that keeps procedural-skills alone excludes engram: a search", narrowed, narrowed.repo, queryTool, `{"query":"q","project":"proj-1"}`)
-			w.toolHook("a Goal that keeps procedural-skills alone excludes engram: a read by id", narrowed, narrowed.repo, "mcp__plugin_engram_engram__mem_get_observation", `{"id":"obs-1"}`)
+			w.toolHook("a Goal that keeps procedural-skills alone excludes memorycard: a search", narrowed, narrowed.repo, queryTool, `{"query":"q","project":"proj-1"}`)
+			w.toolHook("a Goal that keeps procedural-skills alone excludes memorycard: a read by id", narrowed, narrowed.repo, "mcp__plugin_memorycard_memorycard__mem_get", `{"id":"obs-1"}`)
 			sdd := w.env()
 			sdd.running(w.t, "proj-1", "wf-1", "sdd")
-			w.toolHook("sdd includes engram", sdd, sdd.repo, "mcp__plugin_engram_engram__mem_search", `{"query":"q","project":"proj-1"}`)
+			w.toolHook("sdd includes memorycard", sdd, sdd.repo, "mcp__plugin_memorycard_memorycard__mem_search", `{"query":"q","project":"proj-1"}`)
 		}},
 		{"pretooluse-applies-the-memory-gate-while-paused-too", func(w *hookWorld) {
 			e := w.env()

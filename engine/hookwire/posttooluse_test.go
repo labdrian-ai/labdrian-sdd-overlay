@@ -18,14 +18,14 @@ import (
 func TestPostToolUseKeepsTheCallAndADigestOfTheResponse(t *testing.T) {
 	response := `{"result":"two observations","ids":[1,2]}`
 	in := `{"hook_event_name":"PostToolUse","cwd":"/repo/./sub/","session_id":"s-1","tool_use_id":"toolu_1",` +
-		`"tool_name":"mcp__engram__mem_search","tool_input":{"project":"p","goal":"g","all_projects":true},` +
+		`"tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"p","goal":"g","all_projects":true},` +
 		`"tool_response":` + response + `,"later_field":[1,2,3]}`
 	got, err := hookwire.DecodePostToolUse(strings.NewReader(in))
 	if err != nil {
 		t.Fatalf("DecodePostToolUse: %v", err)
 	}
 	sum := sha256.Sum256([]byte(response))
-	if got.Event != "PostToolUse" || got.Cwd != "/repo/sub" || got.Tool != "mcp__engram__mem_search" ||
+	if got.Event != "PostToolUse" || got.Cwd != "/repo/sub" || got.Tool != "mcp__memorycard__mem_search" ||
 		got.SessionID != "s-1" || got.CallID != "toolu_1" {
 		t.Errorf("call = %+v", got)
 	}
@@ -45,7 +45,9 @@ func TestPostToolUseReadsTheSkillTheFileAndTheID(t *testing.T) {
 		{`{"skill":"memory-plan"}`, "memory-plan", "", ""},
 		{`{"file_path":"/x/SKILL.md"}`, "", "/x/SKILL.md", ""},
 		{`{"id":4216}`, "", "", "4216"},
-		{`{"observation_id":17}`, "", "", "17"},
+		// Engram's mem_timeline named its record "observation_id"; that tool is no read the gate checks (S15 of
+		// phase 9), so no read by id is looked up by that argument.
+		{`{"observation_id":17}`, "", "", ""},
 		// longterm-mem's get named its record "engram_id"; the source is retired (remove-longterm-mem-5), so
 		// no read by id is looked up by that argument.
 		{`{"engram_id":"42"}`, "", "", ""},
@@ -67,7 +69,7 @@ func TestPostToolUseReadsTheSkillTheFileAndTheID(t *testing.T) {
 
 func TestPostToolUseHashesAResponseOverTheEnvelopeBound(t *testing.T) {
 	response := `"` + strings.Repeat("a", hookwire.MaxEnvelopeBytes+10) + `"`
-	in := `{"tool_name":"mcp__engram__mem_get_observation","tool_input":{"id":1},"tool_response":` + response + `}`
+	in := `{"tool_name":"mcp__memorycard__mem_get","tool_input":{"id":1},"tool_response":` + response + `}`
 	got, err := hookwire.DecodePostToolUse(strings.NewReader(in))
 	if err != nil {
 		t.Fatalf("DecodePostToolUse: %v", err)

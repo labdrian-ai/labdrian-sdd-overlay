@@ -220,7 +220,7 @@ trysm skills <verb>
     list         [--registry <path>]                                               print sorted registry entries (id, source type, update strategy, targets)
     status       [--registry <path>]                                               print count summary (total / core / custom)
     candidates   [--project-root <abs>] [--status <status>]... [--kind <kind>] [--drafts] [--json]
-                 read-only Engram candidate and draft listing with reconciliation anomalies; source failures exit 2
+                 read-only memorycard candidate and draft listing with reconciliation anomalies; source failures exit 2
     validate     [--registry <path>] [--manifest <path>] --source-root <path>      cross-check registry vs manifest and skills/ on disk vs manifest, and that every global skill has a valid approval record of all its files (see "What the approval digest covers"); none is excused, and the summary line counts the skills approved, and how many of them an agent approved (approver label starts with `agent:`) and how many a human; exit 1 on any divergence
     install      [--registry <path>] [--source-root <path>] [--project-id <id>]   install the project-scoped skills admitted for the project into <cwd>/.claude/skills/, replacing only what it installed and left unmodified (see below)
     adopt        [--registry <path>] [--source-root <path>] [--project-id <id>]   record skill directories already in the project as installed by `skills install`, only when they are exactly the current source
@@ -888,8 +888,8 @@ engine runtime capabilities [--target claude|all]
     unsupported, with the limit written. It reads no configuration, HOME, or file and starts no
     session. Exit 0 on success, 2 on an unknown --target value, 1 on a usage error (including an unknown flag).
     Claude Code memory-enforcement is partial: the PreToolUse gate denies a memory read of a source the plan
-    excludes (Engram and memorycard reads, a procedural skill of the project lock), and every read
-    with no project; Engram and memorycard searches must name the plan's project. Not
+    excludes (memorycard reads, a procedural skill of the project lock), and every read
+    with no project; memorycard searches must name the plan's project. Not
     enforced: a skill file read through Bash, and the project of a read by id. Writes are never blocked.
     The skills claim (Phase 8) says what carrying the overlay's governed skills into a runtime's skill
     directories is proven to do, and it is partial. The project tier -- skills install
@@ -926,19 +926,21 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
     before each tool call (PreToolUse), when a session starts (SessionStart) and after a memory read has run (PostToolUse); a person does
     not. There is no `overlay projection` wrapper, so it runs on the installed engine binary,
     ~/.claude/bin/trysm. `install-hooks` installs it into Claude Code settings.json
-    (one UserPromptSubmit entry and four PreToolUse entries: the file-edit tools, the Engram reads mem_search,
-    mem_context, mem_get_observation and mem_timeline, the Skill and Read tools, and the memorycard reads
-    mem_search, mem_context and mem_get; plus one SessionStart entry, and three PostToolUse entries with the same
-    memory-read matchers: the Engram reads, Skill and Read, and the memorycard reads); removing the hooks removes all of them;
+    (one UserPromptSubmit entry and three PreToolUse entries: the file-edit tools, the Skill and Read tools,
+    and the memorycard reads mem_search, mem_context and mem_get; plus one SessionStart entry, and two
+    PostToolUse entries with the same memory-read matchers: Skill and Read, and the memorycard reads);
+    removing the hooks removes all of them;
     on an existing install, re-run `install-hooks` and restart Claude Code to load it, because Claude Code reads
     hooks only at start and `status-hooks` reports degraded until the entries are in place. An install made
     before longterm-mem was taken out holds two more PreToolUse entries and two more PostToolUse entries, for
     its query and get tools: nothing runs them now, so `status-hooks` reports them as drifted entries,
-    and `install-hooks` removes them. Its tests feed it hook JSON.
+    and `install-hooks` removes them. An install made before the gate stopped checking Engram holds one more
+    PreToolUse entry and one more PostToolUse entry, for the Engram reads: they are drifted in the same way,
+    reported by `status-hooks` and removed by `install-hooks` and by the removal of the hooks, and an entry of
+    another program that shares their matcher is left as it is. Its tests feed it hook JSON.
     UserPromptSubmit, PreToolUse, SessionStart and PostToolUse are the events supported.
     PostToolUse (C23 M7, docs/architecture/adr-c23-m7-read-evidence.md): after a memory read the PreToolUse
-    gate checks has run (an Engram mem_search, mem_context, mem_get_observation or mem_timeline; a memorycard
-    mem_search, mem_context or mem_get; the Skill tool for a procedural skill of the lock, or a Read of its SKILL.md), while an open
+    gate checks has run (a memorycard mem_search, mem_context or mem_get; the Skill tool for a procedural skill of the lock, or a Read of its SKILL.md), while an open
     workflow is bound, append one line to `<state home>/trysm/workflows/<project>/<workflow>.memory.jsonl`
     (0600, its own lock; the workflow log is never touched): the tool, the source, the project and goal or
     the id or skill the call named, the call and session ids, and the SHA-256 and length of tool_response,
@@ -1013,20 +1015,20 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
         reliably), a read, or any other tool.
       - Memory gate, for a created, running, or paused workflow, against the workflow's memory plan (the
         plan the context states: the profile ceiling narrowed by the directives the log stored). It checks
-        the memory reads: the Engram `mem_search`, `mem_context`, `mem_get_observation` and
-        `mem_timeline` tools, and the memorycard `mem_search`, `mem_context` and `mem_get` tools (memorycard
-        reads are of source memorycard, and so are the Engram ones, until the gate stops checking them), each by its MCP name, bare (mcp__engram__mem_search) or
-        plugin-prefixed (mcp__plugin_engram_engram__mem_search); a lookalike server
-        name (mcp__engramx__mem_search) is not one. No tool of longterm-mem is a memory read, whatever
-        project it names (remove-longterm-mem-5). A plan with no project (scope none, the
+        the memory reads: the memorycard `mem_search`, `mem_context` and `mem_get` tools (all of source
+        memorycard), each by its MCP name, bare (mcp__memorycard__mem_search) or
+        plugin-prefixed (mcp__plugin_memorycard_memorycard__mem_search); a lookalike server
+        name (mcp__memorycardx__mem_search) is not one. No tool of longterm-mem is a memory read, whatever
+        project it names (remove-longterm-mem-5). No tool of Engram is a memory read either (S15 of
+        phase 9): an Engram read passes whatever it names. A plan with no project (scope none, the
         standalone-minimal profile) permits no read at all, and a read of a source the plan does not
         include is denied (a Goal that narrows a plan to procedural-skills alone leaves out memorycard, so a
         memory read is denied; the reason names the source and the profile and says to unbind). Then a
         `mem_search` or `mem_context` is denied when its `project` is missing, not a string, empty, or
         other than the name memorycard gives the workflow's identity (its last path segment:
         github.com/acme/proj-1 is proj-1), or when it sets `all_projects` to true; under scope goal it
-        checks no goal, since no tool of a plan names one. A read by id (`mem_get_observation`,
-        `mem_timeline`, a memorycard `mem_get`) passes once its source is in the plan. A workflow that
+        checks no goal, since no tool of a plan names one. A read by id (a memorycard `mem_get`)
+        passes once its source is in the plan. A workflow that
         recorded no project identity (created before workflows recorded one) has its project checks
         skipped with one warning. The project's procedural skills are of source `procedural-skills`: the
         Skill tool for a skill the project's procedural skills lock records
@@ -1045,7 +1047,7 @@ engine projection hook --event UserPromptSubmit|PreToolUse|SessionStart|PostTool
     {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"..."}},
     with exit 0 (the JSON decides; exit 2 is never used). An allow prints nothing, or only a
     {"systemMessage":"..."} warning when the gate had something to check and could not (a memory plan it
-    cannot compute, an Engram or memorycard read whose input is not an object, a procedural skills lock it cannot read, a recovered internal error, which also goes to
+    cannot compute, a memorycard read whose input is not an object, a procedural skills lock it cannot read, a recovered internal error, which also goes to
     stderr in full); it never prints permissionDecision "allow", which would bypass Claude Code's normal
     permission flow. It stays silent for a binding or workflow it cannot follow, because it runs on every
     tool call and UserPromptSubmit already warns once per prompt. An in-flight tool call cannot be

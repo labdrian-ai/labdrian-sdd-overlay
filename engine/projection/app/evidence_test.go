@@ -51,7 +51,7 @@ func resultRequest(tool string) app.ToolResultRequest {
 
 func TestOnToolResultAppendsTheEvidenceOfAMemoryRead(t *testing.T) {
 	w, log := evidenceWorld(workflow.StatusRunning)
-	if got := w.service.OnToolResult(resultRequest("mcp__engram__mem_search")); got.Warning != "" {
+	if got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_search")); got.Warning != "" {
 		t.Fatalf("OnToolResult warned %q", got.Warning)
 	}
 	if len(log.records) != 1 {
@@ -59,7 +59,7 @@ func TestOnToolResultAppendsTheEvidenceOfAMemoryRead(t *testing.T) {
 	}
 	r := log.records[0]
 	want := projection.ReadRecord{
-		Evidence: projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_search", Source: memoryscope.SourceMemorycard, Project: "p"},
+		Evidence: projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__memorycard__mem_search", Source: memoryscope.SourceMemorycard, Project: "p"},
 		At:       firstInstant, CallID: "toolu_1", SessionID: "s-1", ResponseSHA256: "abc", ResponseBytes: 3,
 	}
 	if r.Evidence.ProjectID != want.Evidence.ProjectID || r.Evidence.WorkflowID != want.Evidence.WorkflowID || r.Evidence.Tool != want.Evidence.Tool ||
@@ -71,7 +71,7 @@ func TestOnToolResultAppendsTheEvidenceOfAMemoryRead(t *testing.T) {
 
 func TestOnToolResultKeepsTheCallAndSessionIDsOnOneBoundedLine(t *testing.T) {
 	w, log := evidenceWorld(workflow.StatusRunning)
-	req := resultRequest("mcp__engram__mem_search")
+	req := resultRequest("mcp__memorycard__mem_search")
 	req.SessionID, req.CallID = "sess\nX"+strings.Repeat("s", 1000), "tu\x1b[31m"+strings.Repeat("c", 1000)
 	w.service.OnToolResult(req)
 	if len(log.records) != 1 {
@@ -86,7 +86,7 @@ func TestOnToolResultKeepsTheCallAndSessionIDsOnOneBoundedLine(t *testing.T) {
 
 func TestOnToolResultRecordsNothingForAnotherToolWithoutTouchingAnyStore(t *testing.T) {
 	w, log := evidenceWorld(workflow.StatusRunning)
-	for _, tool := range []string{"Edit", "Bash", "mcp__engram__mem_save", "mcp__memorycard__mem_save"} {
+	for _, tool := range []string{"Edit", "Bash", "mcp__engram__mem_save", "mcp__memorycard__mem_save", "mcp__engram__mem_search"} {
 		if got := w.service.OnToolResult(resultRequest(tool)); got.Warning != "" {
 			t.Errorf("%s: warned %q", tool, got.Warning)
 		}
@@ -99,7 +99,7 @@ func TestOnToolResultRecordsNothingForAnotherToolWithoutTouchingAnyStore(t *test
 func TestOnToolResultIsSilentWithoutAnOpenWorkflowOfOurs(t *testing.T) {
 	t.Run("no repository", func(t *testing.T) {
 		w, log := evidenceWorld(workflow.StatusRunning)
-		req := resultRequest("mcp__engram__mem_search")
+		req := resultRequest("mcp__memorycard__mem_search")
 		req.InputDir = "/elsewhere"
 		if got := w.service.OnToolResult(req); got.Warning != "" || len(log.records) != 0 {
 			t.Errorf("OnToolResult = %+v, %d records", got, len(log.records))
@@ -108,13 +108,13 @@ func TestOnToolResultIsSilentWithoutAnOpenWorkflowOfOurs(t *testing.T) {
 	t.Run("a binding store that cannot be read", func(t *testing.T) {
 		w, log := evidenceWorld(workflow.StatusRunning)
 		w.bindings.loadErr = errStoreDown
-		if got := w.service.OnToolResult(resultRequest("mcp__engram__mem_search")); got.Warning != "" || len(log.records) != 0 {
+		if got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_search")); got.Warning != "" || len(log.records) != 0 {
 			t.Errorf("OnToolResult = %+v, %d records", got, len(log.records))
 		}
 	})
 	t.Run("a closed workflow", func(t *testing.T) {
 		w, log := evidenceWorld(workflow.StatusClosed)
-		if got := w.service.OnToolResult(resultRequest("mcp__engram__mem_search")); got.Warning != "" || len(log.records) != 0 {
+		if got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_search")); got.Warning != "" || len(log.records) != 0 {
 			t.Errorf("OnToolResult = %+v, %d records", got, len(log.records))
 		}
 	})
@@ -123,16 +123,16 @@ func TestOnToolResultIsSilentWithoutAnOpenWorkflowOfOurs(t *testing.T) {
 func TestOnToolResultWarnsOnceWhenTheEvidenceCannotBeWritten(t *testing.T) {
 	w, log := evidenceWorld(workflow.StatusRunning)
 	log.err = errors.New("lock busy")
-	got := w.service.OnToolResult(resultRequest("mcp__engram__mem_search"))
+	got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_search"))
 	if !strings.Contains(got.Warning, "was not recorded") || !strings.Contains(got.Warning, "(lock busy)") {
 		t.Errorf("warning = %q", got.Warning)
 	}
 	w.service.Evidence = nil
-	if got := w.service.OnToolResult(resultRequest("mcp__engram__mem_search")); !strings.Contains(got.Warning, "was not recorded") {
+	if got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_search")); !strings.Contains(got.Warning, "was not recorded") {
 		t.Errorf("with no log: warning = %q", got.Warning)
 	}
 	w.service.Evidence, w.service.Clock = &fakeEvidence{}, nil
-	if got := w.service.OnToolResult(resultRequest("mcp__engram__mem_search")); !strings.Contains(got.Warning, "was not recorded") {
+	if got := w.service.OnToolResult(resultRequest("mcp__memorycard__mem_search")); !strings.Contains(got.Warning, "was not recorded") {
 		t.Errorf("with no clock: warning = %q", got.Warning)
 	}
 }

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "d838b7be4efec62a8b049b3eb968c0a1e49ad95c",
+    "head": "d27a2e578f32cafec5a42db7205999faf5d6774d",
+    "diff_sha256": "300f2e01112acebece6ba9879d27478e3bf611d19c5df050ea993dbe42bba3c6",
+    "paths": [
+      "docs/reference.md",
+      "engine/capability/declarations.go",
+      "engine/cmd/binding_wiring.go",
+      "engine/cmd/projection_hook.go",
+      "engine/cmd/usage.go",
+      "engine/cmd/workflow.go",
+      "engine/hookwire/posttooluse.go",
+      "engine/projection/app/hook.go",
+      "engine/projection/context.go",
+      "engine/projection/evidence.go",
+      "engine/projection/gate.go",
+      "engine/projection/render.go",
+      "engine/settings/projection.go",
+      "plugins/trysm/hooks/hooks.json"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "d838b7be4efec62a8b049b3eb968c0a1e49ad95c",
+      "head": "d27a2e578f32cafec5a42db7205999faf5d6774d",
+      "diff_sha256": "300f2e01112acebece6ba9879d27478e3bf611d19c5df050ea993dbe42bba3c6"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/capability/declarations.go",
+        "engine/cmd/binding_wiring.go",
+        "engine/cmd/projection_hook.go",
+        "engine/cmd/usage.go",
+        "engine/cmd/workflow.go",
+        "engine/hookwire/posttooluse.go",
+        "engine/projection/app/hook.go",
+        "engine/projection/context.go",
+        "engine/projection/evidence.go",
+        "engine/projection/gate.go",
+        "engine/projection/render.go",
+        "engine/settings/projection.go",
+        "plugins/trysm/hooks/hooks.json"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "engine/projection/gate.go: only the two engram regexps and their two memoryReads entries are removed. memorycardProjectReadTool (^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context)$) and memorycardIDReadTool (^mcp__([A-Za-z0-9-]+_)*memorycard__mem_get$) and their table entries are unchanged, so memorycard reads (bare and plugin-prefixed) are still checked. The lookalike server mcp__memorycardx__ and memorycard writes (mem_save, mem_update, mem_session) still do not match.",
+      "engine/projection/gate.go: the comment examples are consistent with the memorycard regexes. mcp__plugin_x_memorycard__mem_search matches. mcp__a__memorycard__mem_search does not match, because after the segment 'a_' the remainder '_memorycard__' cannot match a segment followed by memorycard__.",
+      "engine/projection/gate.go memoryProjectGate: only the warning wording changes (Engram name -> memorycard name). There is no new return path, panic path or exit-code change.",
+      "engine/settings/projection.go: removes ProjectionEngramReadMatcher and its PreToolUse and PostToolUse specs. That leaves 7 specs: UserPromptSubmit, PreToolUse edit, PreToolUse procedural, SessionStart, PostToolUse procedural, PreToolUse memorycard, PostToolUse memorycard. The memorycard matchers are untouched, so they are no narrower or broader than the gate's patterns.",
+      "plugins/trysm/hooks/hooks.json: removes exactly the PreToolUse and PostToolUse entries whose matcher is the Engram pattern. This is consistent with the 7 remaining specs.",
+      "engine/hookwire/posttooluse.go: recordIDKeys becomes []string{\"id\"}. RecordID returns memorycard's id and no longer reads observation_id.",
+      "docs/reference.md: the stated counts (one UserPromptSubmit, three PreToolUse, one SessionStart, two PostToolUse) total 7 and match the specs. The text describes the drifted Engram entries being removed by install-hooks and by uninstall, with a foreign entry left as it is, and no longer says an Engram tool is gated.",
+      "engine/cmd/usage.go and engine/capability/declarations.go: they no longer claim an Engram read is gated. The memorycard claims are consistent with gate.go.",
+      "The remaining comment-only edits (binding_wiring.go, projection_hook.go, workflow.go, app/hook.go, context.go, evidence.go, render.go) change no code.",
+      "The installer merge and uninstall logic that removes drifted family entries is not in the diff. It is described by the brief as existing behaviour, as for the longterm-mem entries, and nothing in the diff contradicts it."
+    ]
+  }
+}

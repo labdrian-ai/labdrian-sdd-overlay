@@ -15,7 +15,7 @@ import (
 )
 
 // oddInstructions is the block of a running odd workflow wf-1 of proj-1 created in a bindEnv,
-// whose identity, and so Engram name, is proj-1.
+// whose identity, and so memorycard name, is proj-1.
 const oddInstructions = "trysm memory instructions (workflow wf-1, scope project):\n" +
 	"- Read memory only from: memorycard, procedural-skills. A read from any other source is denied.\n" +
 	`- memorycard reads (mem_search, mem_context) name project "proj-1".` + "\n" +

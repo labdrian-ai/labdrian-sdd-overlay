@@ -248,7 +248,7 @@ func runWorkflowCreate(d deps, args []string, cwd string, stdout, stderr io.Writ
 }
 
 // workflowProjectIdentity is the project's shared identity, as the skills verbs name it
-// (C23 M2): the memory gate compares the project of an Engram or memorycard read with it. The slug (--project) stays the
+// (C23 M2): the memory gate compares the project of a memorycard read with it. The slug (--project) stays the
 // key of the workflow's directory. A repository that cannot be read does not stop create or open, which never
 // needed one, and an identity the log cannot hold (a control character, too long) is treated the same way, so
 // the goal/slug check stays create's only new refusal. Either way the workflow records its slug as its

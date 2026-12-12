@@ -35,9 +35,9 @@ func (d deps) promptHook() app.HookService {
 		Bindings:     d.runBindings(),
 		Workflows:    workflowReader{},
 		EditTools:    gatedEditTools(),
-		// Engram names a project by the last segment of its shared identity (C23 M2 decision 3),
-		// which the gate's Engram project check compares a read with.
-		EngramName: identity.EngramName,
+		// memorycard names a project by the last segment of its shared identity (C23 M2 decision 3),
+		// which the gate's project check compares a read with.
+		MemoryProjectName: identity.MemoryProjectName,
 		// The procedural skills of the lock are of source procedural-skills (C23 M4 decision 5).
 		ProceduralSkills: newProceduralLockReader(),
 		// The memory-read evidence of a workflow is a sidecar beside its log (C23 M7 decision 1).
@@ -72,7 +72,7 @@ func (d deps) gateHook() app.HookService {
 // (nothing bound, no repository, a binding or workflow that cannot be followed, a store that
 // cannot be read: the prompt hook already warns about those). The directory is the one the hook
 // input names, and processCwd stands in when it names none. The reading is the prompt hook's
-// (HookService.OnInstructions), with the Engram naming rule the gate checks with, so the block the
+// (HookService.OnInstructions), with the project naming rule the gate checks with, so the block the
 // hooks inject and the gate cannot disagree. A panic in it is an empty block: the hooks that ask
 // must never fail the call they serve.
 func boundInstructions(d deps, processCwd string) func(inputDir string) string {

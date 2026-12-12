@@ -306,8 +306,7 @@ func checkGoldenFile(t *testing.T, doc goldenDocument, root, label, path string,
 // program wrote before it is compared with the recording, after checking, for a file a merge just
 // wrote, that each is there as often as the edit-tool entry (a starting file, or its backup, predates
 // them). Everything else must still be byte for byte what was recorded.
-var addedProjectionMatchers = []string{settings.ProjectionEngramReadMatcher, settings.ProjectionProceduralSkillMatcher,
-	settings.ProjectionMemorycardReadMatcher}
+var addedProjectionMatchers = []string{settings.ProjectionProceduralSkillMatcher, settings.ProjectionMemorycardReadMatcher}
 
 // THE RETIRED LONGTERM-MEM SOURCE (remove-longterm-mem-5) took the entry of its query out of the family:
 // the recording holds it, in the family it recorded, and the program no longer writes it, and takes

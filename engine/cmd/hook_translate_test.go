@@ -70,7 +70,7 @@ func TestOccasionOfNamesWhatTheHookWasDoing(t *testing.T) {
 // --- the call the gate is asked about --------------------------------------------------------
 
 func TestGateCallCarriesTheNameAndReadsTheArgumentsOfAMemoryQueryWhenAsked(t *testing.T) {
-	const query = `{"hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":`
+	const query = `{"hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":`
 	for name, tc := range map[string]struct {
 		input string
 		want  projection.QueryArguments
@@ -80,14 +80,14 @@ func TestGateCallCarriesTheNameAndReadsTheArgumentsOfAMemoryQueryWhenAsked(t *te
 		"a project of the wrong type":  {query + `{"project":5}}`, projection.QueryArguments{Named: true}},
 		"arguments that are not named": {query + `[1]}`, projection.QueryArguments{}},
 		"arguments that are a string":  {query + `"proj-1"}`, projection.QueryArguments{}},
-		"no arguments":                 {`{"tool_name":"mcp__engram__mem_search"}`, projection.QueryArguments{}},
+		"no arguments":                 {`{"tool_name":"mcp__memorycard__mem_search"}`, projection.QueryArguments{}},
 		"every project":                {query + `{"project":"p","all_projects":true}}`, projection.QueryArguments{Named: true, Project: "p", AllProjects: true}},
 		"a goal":                       {query + `{"project":"p","goal":"goal-1"}}`, projection.QueryArguments{Named: true, Project: "p", Goal: "goal-1"}},
 		"a goal of the wrong type":     {query + `{"project":"p","goal":7}}`, projection.QueryArguments{Named: true, Project: "p"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			call := gateCall(decodePreToolUse(t, tc.input))
-			if call.Name != "mcp__engram__mem_search" {
+			if call.Name != "mcp__memorycard__mem_search" {
 				t.Errorf("Name = %q, want the tool's name", call.Name)
 			}
 			if call.ReadQuery == nil {

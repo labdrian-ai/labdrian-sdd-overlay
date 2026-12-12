@@ -26,10 +26,10 @@ type HookService struct {
 	// without reading either store) and which it denies while the workflow is paused. The caller
 	// says which; with none, the gate denies no edit.
 	EditTools []string
-	// EngramName is how Engram names the project of a shared identity, which the gate's Engram
-	// project check compares a read's project with. The caller says how (identity.EngramName in the
-	// engine); with none, the gate checks no Engram project and says so.
-	EngramName func(identity string) string
+	// MemoryProjectName is how the memory store names the project of a shared identity, which the gate's
+	// project check compares a read's project with. The caller says how (identity.MemoryProjectName in the
+	// engine); with none, the gate checks no project and says so.
+	MemoryProjectName func(identity string) string
 	// ProceduralSkills reads the procedural skills lock, which the service does only for a call that
 	// can use a skill (projection.CanUseASkill: the Skill tool, or a Read of a SKILL.md) in a
 	// repository bound to a workflow of ours. With none, the gate knows of no procedural skill.
@@ -138,7 +138,7 @@ type InstructionsOutcome struct {
 
 // OnInstructions decides the memory instructions of the workflow the repository of req follows
 // (C23 M6): it reads the binding and the workflow as OnPrompt does and asks the domain
-// (projection.Instructions) with the service's Engram naming rule, the one the gate checks with. The
+// (projection.Instructions) with the service's project naming rule, the one the gate checks with. The
 // session-start hook, the gate-task rewrite and 'memory plan --instructions' ask it. It is strictly
 // read-only: the binding of a closed workflow is left for the prompt hook to remove.
 func (s HookService) OnInstructions(req PromptRequest) InstructionsOutcome {
@@ -166,7 +166,7 @@ func (s HookService) instructions(req PromptRequest, probe projection.SourceProb
 	if stop != nil {
 		return InstructionsOutcome{Kind: stop.Kind, Warning: stop.Warning}
 	}
-	return InstructionsOutcome{Kind: PromptProjection, Result: projection.Instructions(input, s.EngramName, probe)}
+	return InstructionsOutcome{Kind: PromptProjection, Result: projection.Instructions(input, s.MemoryProjectName, probe)}
 }
 
 // ToolCallRequest is a tool call about to run: the working directory the hook input names, or ""
@@ -204,7 +204,7 @@ func (s HookService) OnToolCall(req ToolCallRequest) ToolCallOutcome {
 		return ToolCallOutcome{}
 	}
 
-	input := projection.GateInput{Binding: binding, EditTools: s.EditTools, EngramName: s.EngramName, Call: call}
+	input := projection.GateInput{Binding: binding, EditTools: s.EditTools, MemoryProjectName: s.MemoryProjectName, Call: call}
 	if binding.Classification == projection.ClassificationOwned {
 		w := s.Workflows.Load(binding.Binding.ProjectID, binding.Binding.WorkflowID)
 		input.Workflow = &w

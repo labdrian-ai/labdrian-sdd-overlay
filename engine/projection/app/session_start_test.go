@@ -43,7 +43,7 @@ func (p *recordingProber) Probe(dir string, sources []memoryscope.Source) []proj
 func TestOnSessionStartGivesTheDomainsBlockWithTheProbeOfTheSessionsDirectory(t *testing.T) {
 	w := newHookWorld(workflow.StatusRunning)
 	w.workflows.put("proj-1", "wf-1", oddRunning())
-	w.service.EngramName = engramName
+	w.service.MemoryProjectName = memoryProjectName
 	prober := &recordingProber{}
 	w.service.Availability = prober
 
@@ -55,7 +55,7 @@ func TestOnSessionStartGivesTheDomainsBlockWithTheProbeOfTheSessionsDirectory(t 
 	want := projection.Instructions(projection.ProjectionInput{
 		Binding:  projection.Loaded{Classification: projection.ClassificationOwned, Binding: w.bindings.bound(repoKey)},
 		Workflow: ptr(oddRunning()),
-	}, engramName, func(sources []memoryscope.Source) []projection.SourceAvailability {
+	}, memoryProjectName, func(sources []memoryscope.Source) []projection.SourceAvailability {
 		return (&recordingProber{}).Probe(repoDir, sources)
 	})
 	if got.Kind != app.PromptProjection || got.Result != want || !strings.Contains(want.Block, "Do not read") {
@@ -81,7 +81,7 @@ func TestOnInstructionsNeverProbes(t *testing.T) {
 
 func TestOnSessionStartWithoutAProberIsOnInstructions(t *testing.T) {
 	w := newHookWorld(workflow.StatusRunning)
-	w.service.EngramName = engramName
+	w.service.MemoryProjectName = memoryProjectName
 	if got, want := w.service.OnSessionStart(prompt(repoDir, "")), w.service.OnInstructions(prompt(repoDir, "")); got != want {
 		t.Errorf("OnSessionStart with no prober = %+v, want OnInstructions's %+v", got, want)
 	}

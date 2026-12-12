@@ -17,21 +17,19 @@ package projection
 //     (a shell command cannot be classified reliably), and neither is anything
 //     that only reads.
 //   - The memory gate (C23 M4, docs/architecture/adr-c23-m4-memory-gate.md). A
-//     memory read is checked against the workflow's memory plan: the Engram
-//     mem_search, mem_context, mem_get_observation and mem_timeline, and the
-//     memorycard mem_search, mem_context and mem_get; all of them are of source
-//     memorycard (memorycard replaced Engram and names a project as Engram does). A plan
-//     with no project (scope none) permits no read at all, and a plan that does
-//     not include the read's source denies it. Then an Engram or memorycard
-//     mem_search or mem_context must name the project Engram knows the shared
-//     identity the workflow recorded at create (C23 M2) by (the caller's
-//     GateInput.EngramName) and must not ask for every project. A read by id
-//     (mem_get_observation, mem_timeline, mem_get) names no project and passes
-//     once its source is in the plan. A workflow that recorded no identity
-//     (created before M2) does not say which project the stores know it by, so
-//     its reads pass, with a warning. Every write (every Engram and memorycard
-//     write) and every other tool are never touched: the plan grants no write,
-//     and it does not forbid one.
+//     memory read is checked against the workflow's memory plan: the
+//     memorycard mem_search, mem_context and mem_get, all of source memorycard.
+//     A plan with no project (scope none) permits no read at all, and a plan
+//     that does not include the read's source denies it. Then a memorycard
+//     mem_search or mem_context must name the project memorycard knows the
+//     shared identity the workflow recorded at create (C23 M2) by (the caller's
+//     GateInput.MemoryProjectName) and must not ask for every project. A read
+//     by id (mem_get) names no project and passes once its source is in the
+//     plan. A workflow that recorded no identity (created before M2) does not
+//     say which project the store knows it by, so its reads pass, with a
+//     warning. Every write (every memorycard write) and every other tool, an
+//     Engram tool among them (S15 of phase 9), are never touched: the plan
+//     grants no write, and it does not forbid one.
 //   - No tool of longterm-mem is a memory read (remove-longterm-mem-5). The source
 //     name still parses in a plan a recorded log carries, but the gate has no tool
 //     that reads it, so a call of the longterm-mem server is a call the gate has no
@@ -79,11 +77,11 @@ type GateInput struct {
 	// gate denies, matched exactly. The caller says which: the gate has no list of
 	// its own, and with none it gates no edit.
 	EditTools []string
-	// EngramName is how Engram names the project of a shared identity (identity.EngramName in the
-	// engine), which the Engram project check compares a read's project with. The caller says how:
-	// the gate has no rule of its own, and with none it cannot check an Engram project, which is an
-	// allow with a warning.
-	EngramName func(identity string) string
+	// MemoryProjectName is how the memory store names the project of a shared identity
+	// (identity.MemoryProjectName in the engine), which the project check compares a read's project
+	// with. The caller says how: the gate has no rule of its own, and with none it cannot check a
+	// project, which is an allow with a warning.
+	MemoryProjectName func(identity string) string
 	// Procedural is what the project's procedural skills lock says, as the caller read it: the gate
 	// reads no file. The caller reads it only for a call that can use a procedural skill (the Skill
 	// tool, or a Read of a SKILL.md); its zero value is a project with no lock.
@@ -120,7 +118,7 @@ type ToolCall struct {
 	Name string
 	// ReadQuery reads what the call names as the project of a memory read. Reading the
 	// arguments of a call is the caller's work and costs a decode of its whole input, so Gate
-	// calls it only for a read whose project it checks (an Engram or memorycard mem_search or
+	// calls it only for a read whose project it checks (a memorycard mem_search or
 	// mem_context), at most once, and never for any other call. It is nil for a
 	// caller with no way to read them, which is read as arguments that are not named.
 	ReadQuery func() QueryArguments
@@ -186,7 +184,6 @@ func (r GateResult) Explanation() string {
 
 // GateRelevant reports whether Gate can ever have an opinion about a tool: a
 // file-edit tool of editTools (paused edit gate) or a memory read (memory gate:
-// the Engram mem_search, mem_context, mem_get_observation and mem_timeline, and
 // the memorycard mem_search, mem_context and mem_get). It is decided from the name alone, so a
 // caller can answer for every other tool without reading the binding or the
 // workflow. Gate itself denies or warns only for tools this reports true for.
@@ -263,21 +260,17 @@ func readArg(read func() string) string {
 // The MCP names of the memory reads, each matched as strictly as the others and
 // nothing looser: "mcp__", an optional plugin prefix made of one or more
 // [A-Za-z0-9-] segments each followed by a single underscore, the server name,
-// and the tool. So "mcp__engram__mem_search", "mcp__plugin_x_engram__mem_search"
-// and "mcp__plugin_engram_engram__mem_search" match, and
-// "mcp__engramx__mem_search", "mcp__a__engram__mem_search",
-// "engram__mem_search", and every write ("mcp__engram__mem_save") do not. No tool
-// of longterm-mem matches (remove-longterm-mem-5).
+// and the tool. So "mcp__memorycard__mem_search", "mcp__plugin_x_memorycard__mem_search"
+// and "mcp__plugin_memorycard_memorycard__mem_search" match, and
+// "mcp__memorycardx__mem_search", "mcp__a__memorycard__mem_search",
+// "memorycard__mem_search", and every write ("mcp__memorycard__mem_save") do not. No tool
+// of longterm-mem matches (remove-longterm-mem-5), and none of Engram (S15 of phase 9).
 var (
-	// engramProjectReadTool reads name a project; engramIDReadTool reads look an
-	// observation up by its id.
-	engramProjectReadTool = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context)$`)
-	engramIDReadTool      = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*engram__(mem_get_observation|mem_timeline)$`)
 	// memorycard replaced Engram as the episodic memory store and holds its imported history, and it
-	// names a project as Engram does (the last segment of the origin remote), so its reads are of
-	// source memorycard, as the Engram ones are while they are gated: memorycardProjectReadTool reads name a project and are checked like the Engram
-	// ones; memorycardIDReadTool reads a memory by its id. Its writes (mem_save, mem_update,
-	// mem_session) are not reads.
+	// names a project by the last segment of the origin remote, so its reads are of source memorycard:
+	// memorycardProjectReadTool reads name a project and are checked against the workflow's;
+	// memorycardIDReadTool reads a memory by its id. Its writes (mem_save, mem_update, mem_session)
+	// are not reads.
 	memorycardProjectReadTool = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*memorycard__(mem_search|mem_context)$`)
 	memorycardIDReadTool      = regexp.MustCompile(`^mcp__([A-Za-z0-9-]+_)*memorycard__mem_get$`)
 )
@@ -286,7 +279,7 @@ var (
 // reads, how a sentence names it, and the project check it carries.
 type memoryRead struct {
 	source memoryscope.Source
-	// what names the read in a reason: "Engram read", "memorycard read".
+	// what names the read in a reason: "memorycard read".
 	what string
 	// unbindTo ends the advice to unbind: "... 'trysm workflow unbind' to query."
 	unbindTo string
@@ -300,9 +293,9 @@ const (
 	// checkSourceOnly is a read by id: it names no project, so its source is all
 	// there is to check (C23 M4, decision 4).
 	checkSourceOnly projectCheck = iota
-	// checkEngramProject compares the project argument with the Engram name of the
+	// checkMemoryProject compares the project argument with the memorycard name of the
 	// workflow's identity, and refuses every project (C23 M4, decision 3).
-	checkEngramProject
+	checkMemoryProject
 )
 
 // memoryReads are the memory reads, by the pattern of their tool name.
@@ -310,9 +303,7 @@ var memoryReads = []struct {
 	tool *regexp.Regexp
 	read memoryRead
 }{
-	{engramProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "Engram read", unbindTo: "read it", check: checkEngramProject}},
-	{engramIDReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "Engram read", unbindTo: "read it", check: checkSourceOnly}},
-	{memorycardProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkEngramProject}},
+	{memorycardProjectReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkMemoryProject}},
 	{memorycardIDReadTool, memoryRead{source: memoryscope.SourceMemorycard, what: "memorycard read", unbindTo: "read it", check: checkSourceOnly}},
 }
 
@@ -462,21 +453,20 @@ func memoryGate(in GateInput, s workflow.State, read memoryRead) GateResult {
 		return GateResult{Warning: brand.Name + ": the memory plan of " + workflowRef(b) + " names no project although its scope is " +
 			strconv.Quote(sanitizeLine(string(plan.Scope))) + ", so this " + read.what + " was not checked against it."}
 	}
-	return engramProjectGate(b, read.what, in.EngramName, s.ProjectIdentity, in.Call)
+	return memoryProjectGate(b, read.what, in.MemoryProjectName, s.ProjectIdentity, in.Call)
 }
 
-// engramProjectGate checks the project an Engram or memorycard mem_search or
-// mem_context names (what names the read in a sentence) against the name Engram
-// gives the workflow's identity (engramName of identity, C23 M2 decision 3), which
-// is the name memorycard gives it too: another project, none, or every project is
-// denied.
-func engramProjectGate(b Binding, what string, engramName func(string) string, identity string, call ToolCall) GateResult {
+// memoryProjectGate checks the project a memorycard mem_search or mem_context
+// names (what names the read in a sentence) against the name memorycard gives the
+// workflow's identity (memoryProjectName of identity, C23 M2 decision 3): another
+// project, none, or every project is denied.
+func memoryProjectGate(b Binding, what string, memoryProjectName func(string) string, identity string, call ToolCall) GateResult {
 	var want string
-	if engramName != nil {
-		want = engramName(identity)
+	if memoryProjectName != nil {
+		want = memoryProjectName(identity)
 	}
 	if want == "" {
-		return GateResult{Warning: brand.Name + ": the Engram name of the project of " + workflowRef(b) +
+		return GateResult{Warning: brand.Name + ": the memorycard name of the project of " + workflowRef(b) +
 			" is not known here, so the project of this " + what + " was not checked against its memory plan."}
 	}
 	read := call.query()
@@ -484,7 +474,7 @@ func engramProjectGate(b Binding, what string, engramName func(string) string, i
 		return GateResult{Warning: brand.Name + ": the input of this " + what + " is not a JSON object, so its project was not checked against the memory plan of " +
 			workflowRef(b) + "."}
 	}
-	permits := "the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(want)) + ". " + engramAdvice(want)
+	permits := "the memory plan of " + workflowRef(b) + " permits only project " + strconv.Quote(sanitizeLine(want)) + ". " + memoryAdvice(want)
 	switch {
 	case read.AllProjects:
 		return GateResult{Deny: true, Reason: brand.Name + ": this " + what + " asks for every project (all_projects is true), but " + permits}
@@ -497,8 +487,8 @@ func engramProjectGate(b Binding, what string, engramName func(string) string, i
 	return GateResult{}
 }
 
-// engramAdvice tells the model and the user how to go on after a denied Engram read.
-func engramAdvice(want string) string {
+// memoryAdvice tells the model and the user how to go on after a denied memorycard read.
+func memoryAdvice(want string) string {
 	return "Name project " + strconv.Quote(sanitizeLine(want)) + " without all_projects, or stop following this workflow with '" + brand.Name + " workflow unbind'."
 }
 

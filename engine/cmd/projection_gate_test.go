@@ -63,7 +63,7 @@ func (e hookEnv) gateWith(d deps, t *testing.T, cwd, tool string, toolInput any)
 
 var (
 	editInput  = map[string]any{"file_path": "/repo/main.go", "old_string": "a", "new_string": "b"}
-	queryTools = []string{"mcp__engram__mem_search", "mcp__plugin_x_engram__mem_search"}
+	queryTools = []string{"mcp__memorycard__mem_search", "mcp__plugin_x_memorycard__mem_search"}
 )
 
 func queryArgs(project any) map[string]any {
@@ -222,7 +222,7 @@ func TestPreToolUseAllowsEditsOnceTheWorkflowIsResumedOrWhileItRuns(t *testing.T
 
 // --- the memory gate --------------------------------------------------------
 
-func TestPreToolUseChecksTheProjectOfAnEngramSearch(t *testing.T) {
+func TestPreToolUseChecksTheProjectOfAMemorycardSearch(t *testing.T) {
 	for _, tool := range queryTools {
 		t.Run(tool, func(t *testing.T) {
 			e := newHookEnv(t)
@@ -271,8 +271,31 @@ func TestPreToolUseNeverTouchesTheMemoryToolsThatCarryNoProject(t *testing.T) {
 	}
 	e := newHookEnv(t)
 	e.running(t, "proj-1", "wf-1", "odd")
-	for _, tool := range []string{"mcp__plugin_engram_engram__mem_get_observation", "mcp__engram__mem_timeline"} {
+	for _, tool := range []string{"mcp__plugin_memorycard_memorycard__mem_get", "mcp__memorycard__mem_get", "mcp__plugin_engram_engram__mem_get_observation", "mcp__engram__mem_timeline"} {
 		assertSilent(t, "odd/"+tool, e.gate(t, e.repo, tool, map[string]any{"id": "x", "project": "other", "all_projects": true}))
+	}
+}
+
+// TestPreToolUseChecksNoEngramRead (S15 of phase 9): an Engram read is no memory read the gate checks,
+// so it passes whatever project it names, under a plan with no project, under a plan that excludes
+// the source, and while the workflow is paused.
+func TestPreToolUseChecksNoEngramRead(t *testing.T) {
+	engramReads := []string{
+		"mcp__engram__mem_search", "mcp__plugin_x_engram__mem_search", "mcp__plugin_engram_engram__mem_context",
+		"mcp__plugin_engram_engram__mem_get_observation", "mcp__engram__mem_timeline",
+	}
+	none := newHookEnv(t)
+	none.running(t, "proj-1", "wf-1", "standalone-minimal")
+	narrowed := newHookEnv(t)
+	narrowed.runningNarrowedBy(t, "proj-1", "wf-1", directiveJSONOf("project", "procedural-skills"))
+	paused := pausedEnv(t, "odd")
+	for label, e := range map[string]hookEnv{"scope none": none, "narrowed plan": narrowed, "paused": paused} {
+		for _, tool := range engramReads {
+			for _, project := range []any{"proj-1", "other", nil} {
+				assertSilent(t, label+"/"+tool, e.gate(t, e.repo, tool, queryArgs(project)))
+			}
+			assertSilent(t, label+"/"+tool+" all_projects", e.gate(t, e.repo, tool, map[string]any{"query": "q", "all_projects": true}))
+		}
 	}
 }
 
@@ -280,46 +303,46 @@ func TestPreToolUseDeniesEveryQueryWhenThePlanHasNoProject(t *testing.T) {
 	e := newHookEnv(t)
 	e.running(t, "proj-1", "wf-1", "standalone-minimal")
 	for _, project := range []any{"proj-1", "other", nil, ""} {
-		assertDenied(t, "scope none", e.gate(t, e.repo, "mcp__engram__mem_search", queryArgs(project)),
-			"standalone-minimal", "permits no project", "every Engram read is denied", "trysm workflow unbind")
+		assertDenied(t, "scope none", e.gate(t, e.repo, "mcp__memorycard__mem_search", queryArgs(project)),
+			"standalone-minimal", "permits no project", "every memorycard read is denied", "trysm workflow unbind")
 		assertSilent(t, "a longterm-mem query is no memory read", e.gate(t, e.repo, "mcp__longterm-mem__query", queryArgs(project)))
 	}
 	assertSilent(t, "a longterm-mem get is no memory read", e.gate(t, e.repo, "mcp__longterm-mem__get", map[string]any{"engine_id": "e1"}))
-	for _, tool := range []string{"mcp__plugin_engram_engram__mem_search", "mcp__plugin_engram_engram__mem_context", "mcp__plugin_engram_engram__mem_get_observation", "mcp__plugin_engram_engram__mem_timeline"} {
+	for _, tool := range []string{"mcp__plugin_memorycard_memorycard__mem_search", "mcp__plugin_memorycard_memorycard__mem_context", "mcp__plugin_memorycard_memorycard__mem_get"} {
 		assertDenied(t, tool+" under scope none", e.gate(t, e.repo, tool, queryArgs("proj-1")),
-			"permits no project", "every Engram read is denied", "trysm workflow unbind")
+			"permits no project", "every memorycard read is denied", "trysm workflow unbind")
 	}
 }
 
 // TestPreToolUseDeniesTheReadsOfASourceThePlanExcludes: a plan whose Goal narrows it to
-// procedural-skills alone does not include engram (C23 M4 decision 1), so the reads of Engram are
-// denied, by name and by id; the plan of sdd holds engram, so the same reads pass there.
+// procedural-skills alone does not include memorycard (C23 M4 decision 1), so the reads of memorycard
+// are denied, by name and by id; the plan of sdd holds memorycard, so the same reads pass there.
 func TestPreToolUseDeniesTheReadsOfASourceThePlanExcludes(t *testing.T) {
 	e := newHookEnv(t)
 	e.runningNarrowedBy(t, "proj-1", "wf-1", directiveJSONOf("project", "procedural-skills"))
-	for _, tool := range append([]string{"mcp__engram__mem_get_observation", "mcp__plugin_x_engram__mem_timeline"}, queryTools...) {
+	for _, tool := range append([]string{"mcp__memorycard__mem_get", "mcp__plugin_x_memorycard__mem_get"}, queryTools...) {
 		assertDenied(t, tool, e.gate(t, e.repo, tool, queryArgs("proj-1")),
 			`the memory plan of workflow wf-1 of project proj-1 (profile "odd") does not include source "memorycard"`, "trysm workflow unbind")
 	}
 
 	sdd := newHookEnv(t)
 	sdd.running(t, "proj-1", "wf-1", "sdd")
-	assertSilent(t, "an Engram read of the project", sdd.gate(t, sdd.repo, "mcp__plugin_engram_engram__mem_search", queryArgs("proj-1")))
-	assertSilent(t, "an Engram read by id", sdd.gate(t, sdd.repo, "mcp__plugin_engram_engram__mem_get_observation", map[string]any{"id": 1}))
+	assertSilent(t, "a memorycard read of the project", sdd.gate(t, sdd.repo, "mcp__plugin_memorycard_memorycard__mem_search", queryArgs("proj-1")))
+	assertSilent(t, "a memorycard read by id", sdd.gate(t, sdd.repo, "mcp__plugin_memorycard_memorycard__mem_get", map[string]any{"id": 1}))
 }
 
-// TestPreToolUseChecksTheProjectOfAnEngramReadAgainstItsEngramName: the workflow records the
-// identity its directory's origin names, github.com/acme/proj-1, and Engram knows that project by
-// its last segment (identity.EngramName, C23 M4 decision 3), which the engine wires.
-func TestPreToolUseChecksTheProjectOfAnEngramReadAgainstItsEngramName(t *testing.T) {
+// TestPreToolUseChecksTheProjectOfAMemorycardReadAgainstItsMemoryProjectName: the workflow records the
+// identity its directory's origin names, github.com/acme/proj-1, and memorycard knows that project by
+// its last segment (identity.MemoryProjectName, C23 M4 decision 3), which the engine wires.
+func TestPreToolUseChecksTheProjectOfAMemorycardReadAgainstItsMemoryProjectName(t *testing.T) {
 	e := newHookEnv(t)
 	writeFixtureFile(t, filepath.Join(e.dir, ".git", "HEAD"), "ref: refs/heads/main\n")
 	writeFixtureFile(t, filepath.Join(e.dir, ".git", "config"),
 		"[core]\n\trepositoryformatversion = 0\n[remote \"origin\"]\n\turl = git@github.com:acme/proj-1.git\n")
 	e.running(t, "proj-1", "wf-1", "odd")
 
-	for _, tool := range []string{"mcp__plugin_engram_engram__mem_search", "mcp__engram__mem_context"} {
-		assertSilent(t, tool+" the Engram name", e.gate(t, e.repo, tool, queryArgs("proj-1")))
+	for _, tool := range []string{"mcp__plugin_memorycard_memorycard__mem_search", "mcp__memorycard__mem_context"} {
+		assertSilent(t, tool+" the memorycard name", e.gate(t, e.repo, tool, queryArgs("proj-1")))
 		assertDenied(t, tool+" the identity", e.gate(t, e.repo, tool, queryArgs("github.com/acme/proj-1")),
 			`asks for project "github.com/acme/proj-1"`, `permits only project "proj-1"`, `Name project "proj-1" without all_projects`)
 		assertDenied(t, tool+" no project", e.gate(t, e.repo, tool, queryArgs(nil)), "names no project")
@@ -469,8 +492,8 @@ func TestPreToolUseWarnsOnceWhenTheLockCannotBeRead(t *testing.T) {
 
 func TestPreToolUseAppliesTheMemoryGateWhilePausedToo(t *testing.T) {
 	e := pausedEnv(t, "odd")
-	assertDenied(t, "paused, wrong project", e.gate(t, e.repo, "mcp__engram__mem_search", queryArgs("other")), `"other"`)
-	assertSilent(t, "paused, right project", e.gate(t, e.repo, "mcp__engram__mem_search", queryArgs("proj-1")))
+	assertDenied(t, "paused, wrong project", e.gate(t, e.repo, "mcp__memorycard__mem_search", queryArgs("other")), `"other"`)
+	assertSilent(t, "paused, right project", e.gate(t, e.repo, "mcp__memorycard__mem_search", queryArgs("proj-1")))
 }
 
 // --- states it cannot follow ------------------------------------------------
@@ -485,7 +508,7 @@ func TestPreToolUseNeverUnbindsAClosedWorkflow(t *testing.T) {
 	contents, tree := snapshotContents(t, e.state), snapshotTree(t, e.state)
 
 	assertSilent(t, "Edit on a closed workflow", e.gate(t, e.repo, "Edit", editInput))
-	assertSilent(t, "a wrong-project query on a closed workflow", e.gate(t, e.repo, "mcp__engram__mem_search", queryArgs("other")))
+	assertSilent(t, "a wrong-project query on a closed workflow", e.gate(t, e.repo, "mcp__memorycard__mem_search", queryArgs("other")))
 	if loaded := loadStoredBinding(t, e.repo); loaded.Classification != projection.ClassificationOwned {
 		t.Errorf("binding = %+v, want it kept: the gate never unbinds", loaded)
 	}
@@ -533,7 +556,7 @@ func TestPreToolUseAllowsWhatItCannotFollow(t *testing.T) {
 			// A paused workflow's edit and a query that scope none would deny are
 			// both allowed, silently: the prompt hook is the one that warns.
 			assertSilent(t, "Edit", e.gate(t, e.repo, "Edit", editInput))
-			assertSilent(t, "query", e.gate(t, e.repo, "mcp__engram__mem_search", queryArgs("other")))
+			assertSilent(t, "query", e.gate(t, e.repo, "mcp__memorycard__mem_search", queryArgs("other")))
 			if !reflect.DeepEqual(snapshotContents(t, e.state), contents) {
 				t.Error("the gate changed the state directory")
 			}
@@ -559,8 +582,8 @@ func TestPreToolUseChangesNothingOnDisk(t *testing.T) {
 	}
 	calls := []call{
 		{"Edit", editInput}, {"Write", editInput}, {"Bash", map[string]any{"command": "ls"}},
-		{"mcp__engram__mem_search", queryArgs("proj-1")}, {"mcp__engram__mem_search", queryArgs("other")},
-		{"mcp__engram__mem_get_observation", map[string]any{"id": "1"}},
+		{"mcp__memorycard__mem_search", queryArgs("proj-1")}, {"mcp__memorycard__mem_search", queryArgs("other")},
+		{"mcp__memorycard__mem_get", map[string]any{"id": "1"}},
 	}
 	for _, profile := range []string{"odd", "standalone-minimal"} {
 		for _, status := range []string{"created", "running", "paused", "closed"} {
@@ -725,8 +748,8 @@ func TestPreToolUseTouchesNoStoreForAToolTheGateDoesNotCheck(t *testing.T) {
 	}
 
 	// The seam is live: the tools the gate does check do reach the stores.
-	for _, tool := range append([]string{"Write", "Edit", "MultiEdit", "NotebookEdit", "mcp__engram__mem_get_observation",
-		"mcp__plugin_engram_engram__mem_search", "mcp__plugin_engram_engram__mem_timeline"}, queryTools...) {
+	for _, tool := range append([]string{"Write", "Edit", "MultiEdit", "NotebookEdit", "mcp__memorycard__mem_get",
+		"mcp__plugin_memorycard_memorycard__mem_search", "mcp__plugin_memorycard_memorycard__mem_context"}, queryTools...) {
 		before := accesses
 		e.gateWith(d, t, e.repo, tool, editInput)
 		if accesses != before+1 {
@@ -763,7 +786,7 @@ func TestUsageDocumentsThePreToolUseGate(t *testing.T) {
 		"permissionDecision",
 		"Write, Edit, MultiEdit, and NotebookEdit",
 		"never Bash",
-		"mem_search, mem_context, mem_get_observation or mem_timeline",
+		"a memorycard mem_search, mem_context or mem_get",
 		"a read of a source the plan excludes",
 		"all_projects",
 		"never touches a write of any memory store",
@@ -774,6 +797,12 @@ func TestUsageDocumentsThePreToolUseGate(t *testing.T) {
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("usage does not contain %q", want)
+		}
+	}
+	// Engram's tools were memory reads the gate checked until S15 of phase 9.
+	for _, stale := range []string{"an Engram mem_search", "mem_get_observation", "mem_timeline", "an Engram or memorycard", "the one Engram knows"} {
+		if strings.Contains(text, stale) {
+			t.Errorf("usage still says %q", stale)
 		}
 	}
 	// longterm-mem was a memory source until remove-longterm-mem-5.
@@ -793,17 +822,18 @@ func TestReadmeDocumentsTheMemoryGateOfC23M4(t *testing.T) {
 	}
 	text := strings.Join(strings.Fields(strings.ReplaceAll(string(readme), "`", "")), " ")
 	for _, want := range []string{
-		"one UserPromptSubmit entry and four PreToolUse entries",
-		"three PostToolUse entries",
+		"one UserPromptSubmit entry and three PreToolUse entries",
+		"two PostToolUse entries",
 		"the Skill and Read tools",
 		"the Skill tool for a skill the project's procedural skills lock records",
 		"A Read of any other file is not looked at",
 		"A lock that cannot be read allows, with one warning",
-		"the Engram mem_search, mem_context, mem_get_observation and mem_timeline tools, and the memorycard mem_search, mem_context and mem_get tools",
+		"the memorycard mem_search, mem_context and mem_get tools",
+		"No tool of Engram is a memory read",
 		"No tool of longterm-mem is a memory read",
 		"a read of a source the plan does not include is denied",
 		"sets all_projects to true",
-		"A read by id (mem_get_observation, mem_timeline, a memorycard mem_get) passes once its source is in the plan",
+		"A read by id (a memorycard mem_get) passes once its source is in the plan",
 		"It never denies a write of any memory store",
 		"Writes are not recorded",
 	} {
@@ -813,6 +843,9 @@ func TestReadmeDocumentsTheMemoryGateOfC23M4(t *testing.T) {
 	}
 	for _, stale := range []string{
 		"It never denies get, promote, Engram tools", "it does not check the plan's sources",
+		// Engram's tools were memory reads until S15 of phase 9.
+		"the Engram mem_search, mem_context, mem_get_observation", "the Engram reads mem_search", "a read by id (mem_get_observation",
+		"mcp__engram__mem_search", "mcp__plugin_engram_engram__mem_search", "an Engram mem_search, mem_context, mem_get_observation or mem_timeline",
 		// longterm-mem was a memory source until remove-longterm-mem-5.
 		"the longterm-mem query and get tools", "the longterm-mem query tool", "so a longterm-mem query or get is denied",
 		"goal-scoped queries its goal", "when its goal argument is missing", "the longterm-mem registration record",
@@ -872,10 +905,10 @@ func TestPreToolUseHookRunsAsASeparateProcess(t *testing.T) {
 		}
 	}
 	// The memory gate through the process, with a plugin-prefixed name.
-	if stdout, _, code := run(e.dir, gateInput(t, e.repo, "s", "mcp__plugin_x_engram__mem_search", queryArgs("other")), hook...); code != 0 || !strings.Contains(stdout, `\"other\"`) || !strings.Contains(stdout, `"permissionDecision":"deny"`) {
+	if stdout, _, code := run(e.dir, gateInput(t, e.repo, "s", "mcp__plugin_x_memorycard__mem_search", queryArgs("other")), hook...); code != 0 || !strings.Contains(stdout, `\"other\"`) || !strings.Contains(stdout, `"permissionDecision":"deny"`) {
 		t.Errorf("a wrong-project query: exit %d, stdout %q, want exit 0 and a denial naming the project", code, stdout)
 	}
-	if stdout, stderr, code := run(e.dir, gateInput(t, e.repo, "s", "mcp__engram__mem_search", queryArgs("proj-1")), hook...); code != 0 || stdout != "" || stderr != "" {
+	if stdout, stderr, code := run(e.dir, gateInput(t, e.repo, "s", "mcp__memorycard__mem_search", queryArgs("proj-1")), hook...); code != 0 || stdout != "" || stderr != "" {
 		t.Errorf("a right-project query: exit %d, stdout %q, stderr %q, want a silent exit 0", code, stdout, stderr)
 	}
 	// A longterm-mem query is no memory read, whatever project it names.

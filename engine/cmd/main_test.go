@@ -701,8 +701,8 @@ func TestRunMergeSettings_Idempotent(t *testing.T) {
 	if n := countEntries("UserPromptSubmit"); n != 4 {
 		t.Errorf("UserPromptSubmit: expected 4 entries, got %d", n)
 	}
-	if n := countEntries("PreToolUse"); n != 10 {
-		t.Errorf("PreToolUse: expected 10 entries, got %d", n)
+	if n := countEntries("PreToolUse"); n != 9 {
+		t.Errorf("PreToolUse: expected 9 entries, got %d", n)
 	}
 }
 

@@ -59,8 +59,8 @@ func TestClaudeInstallWritesTheProjectionHookFamily(t *testing.T) {
 		t.Errorf("UserPromptSubmit projection commands = %v", ups)
 	}
 	pre := projectionCommands(got, "PreToolUse", hookCommand)
-	if len(pre) != 4 {
-		t.Fatalf("PreToolUse projection commands = %v, want 4: the edit tools, Engram, Skill and Read, memorycard", pre)
+	if len(pre) != 3 {
+		t.Fatalf("PreToolUse projection commands = %v, want 3: the edit tools, Skill and Read, memorycard", pre)
 	}
 	for _, c := range pre {
 		if !strings.Contains(c, hookCommand+" projection hook --event PreToolUse") {
@@ -113,8 +113,8 @@ func TestClaudeStatusIsPartialWhenAProjectionEntryDrifted(t *testing.T) {
 	}
 	drifted := parseClaudeSettingsFile(t, settingsPath)
 	for _, e := range drifted["hooks"].(map[string]interface{})["PreToolUse"].([]interface{}) {
-		if em := e.(map[string]interface{}); em["matcher"] == settings.ProjectionEngramReadMatcher {
-			em["matcher"] = "mcp__engram__mem_search" // narrower than the gate
+		if em := e.(map[string]interface{}); em["matcher"] == settings.ProjectionMemorycardReadMatcher {
+			em["matcher"] = "mcp__memorycard__mem_search" // narrower than the gate
 		}
 	}
 	writeClaudeSettings(t, settingsPath, drifted)
@@ -145,7 +145,7 @@ func TestClaudeStatusIsPartialForAnInstallThatHoldsTheLongtermMemMatchers(t *tes
 	pre := hooks["PreToolUse"].([]interface{})
 	for _, e := range pre {
 		em := e.(map[string]interface{})
-		if em["matcher"] != settings.ProjectionEngramReadMatcher {
+		if em["matcher"] != settings.ProjectionMemorycardReadMatcher {
 			continue
 		}
 		for _, retired := range []string{`^mcp__([A-Za-z0-9-]+_)*longterm-mem__query$`, `^mcp__([A-Za-z0-9-]+_)*longterm-mem__get$`} {

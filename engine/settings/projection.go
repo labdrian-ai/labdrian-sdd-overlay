@@ -13,16 +13,6 @@ const (
 	// runs the paused-workflow edit gate. It lists the same file-edit tools the
 	// approve guard lists.
 	ProjectionEditToolMatcher = "Write|Edit|MultiEdit|NotebookEdit"
-	// ProjectionEngramReadMatcher is the PreToolUse matcher of the entry that
-	// runs the memory gate for the Engram reads (C23 M4): mem_search and
-	// mem_context, which must name the workflow's project, and
-	// mem_get_observation and mem_timeline, which read by id. It is the union
-	// of the gate's two Engram patterns, with a plugin prefix such as
-	// mcp__plugin_engram_engram__mem_search allowed, and no Engram write. Claude
-	// Code reads a matcher holding characters outside letters, digits,
-	// underscore, and pipe as a regular expression, so this is the gate's own
-	// tool-name pattern: it is not narrower than what the hook itself re-checks.
-	ProjectionEngramReadMatcher = `^mcp__([A-Za-z0-9-]+_)*engram__(mem_search|mem_context|mem_get_observation|mem_timeline)$`
 	// ProjectionProceduralSkillMatcher is the PreToolUse matcher of the entry
 	// that runs the memory gate for the tools that can use a procedural skill
 	// (C23 M4 decision 5): the Skill tool and Read. Made of letters and a pipe,
@@ -52,15 +42,17 @@ const (
 // install made before holds a PreToolUse and a PostToolUse entry for the longterm-mem query and for
 // its get, which are entries of this family that match none of its specs, so they are drifted: a
 // merge takes them out, an uninstall too, and status reports them until the install is run again.
+//
+// Nor has it one for a tool of Engram (S15 of phase 9): the gate checks none. An install made before
+// holds a PreToolUse and a PostToolUse entry for the Engram reads, which are drifted in the same way,
+// and which a merge and an uninstall take out as they do the longterm-mem ones.
 var projectionFamily = hookFamily{
 	identity: ProjectionIdentity,
 	specs: []hookSpec{
 		{event: "UserPromptSubmit"},
 		{event: "PreToolUse", matcher: ProjectionEditToolMatcher},
-		{event: "PreToolUse", matcher: ProjectionEngramReadMatcher},
 		{event: "PreToolUse", matcher: ProjectionProceduralSkillMatcher},
 		{event: "SessionStart"},
-		{event: "PostToolUse", matcher: ProjectionEngramReadMatcher},
 		{event: "PostToolUse", matcher: ProjectionProceduralSkillMatcher},
 		{event: "PreToolUse", matcher: ProjectionMemorycardReadMatcher},
 		{event: "PostToolUse", matcher: ProjectionMemorycardReadMatcher},

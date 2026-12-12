@@ -39,13 +39,14 @@ func (p PostToolUse) Skill() string { return textArgument(p.input, "skill") }
 // FilePath is the file a Read call names: its "file_path" argument when that is text, else "".
 func (p PostToolUse) FilePath() string { return textArgument(p.input, "file_path") }
 
-// recordIDKeys are the arguments a read by id names its record by: Engram's mem_get_observation
-// ("id") and mem_timeline ("observation_id"), and memorycard's mem_get ("id"). The "engram_id" of the
-// longterm-mem get is not one: that source is retired (remove-longterm-mem-5).
-var recordIDKeys = []string{"id", "observation_id"}
+// recordIDKeys are the arguments a read by id names its record by: memorycard's mem_get ("id"). The
+// "engram_id" of the longterm-mem get is not one: that source is retired (remove-longterm-mem-5), and
+// neither is the "observation_id" of Engram's mem_timeline: no Engram tool is a read the gate checks (S15
+// of phase 9).
+var recordIDKeys = []string{"id"}
 
-// RecordID is the record a read by id names: the first of its "id" and "observation_id"
-// arguments that is a JSON number or text, as text; "" when there is none.
+// RecordID is the record a read by id names: its "id" argument when that is a JSON number or text,
+// as text; "" when there is none.
 func (p PostToolUse) RecordID() string {
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(p.input, &fields); err != nil {
