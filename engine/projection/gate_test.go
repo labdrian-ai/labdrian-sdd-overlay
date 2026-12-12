@@ -29,11 +29,11 @@ var (
 )
 
 // queryTool and pluginQueryTool are memory reads that name a project and are checked against the
-// plan's: an Engram mem_search, bare and through a plugin prefix. (They were the longterm-mem query
-// until remove-longterm-mem-5 retired that source.)
+// plan's: a memorycard mem_search, bare and through a plugin prefix. (They were the longterm-mem query
+// until remove-longterm-mem-5 retired that source, and then an Engram mem_search until S15 of phase 9.)
 const (
-	queryTool       = "mcp__engram__mem_search"
-	pluginQueryTool = "mcp__plugin_x_engram__mem_search"
+	queryTool       = "mcp__memorycard__mem_search"
+	pluginQueryTool = "mcp__plugin_x_memorycard__mem_search"
 )
 
 // named is what a memory query names as its project: the arguments are named, and project is
@@ -52,7 +52,7 @@ func reading(q projection.QueryArguments) func() projection.QueryArguments {
 }
 
 // gate runs the gate for an owned binding to wf-1 of proj-1 and the workflow w, with the edit
-// tools of editTools, and lastSegment as the rule of how Engram names a project.
+// tools of editTools, and lastSegment as the rule of how the memory store names a project.
 func gate(w *workflow.Loaded, tool string, query projection.QueryArguments) projection.GateResult {
 	return projection.Gate(projection.GateInput{
 		Binding:           ownedBinding(),
@@ -64,7 +64,7 @@ func gate(w *workflow.Loaded, tool string, query projection.QueryArguments) proj
 }
 
 // lastSegment is what identity.MemoryProjectName does, which the engine gives the gate: the gate has no
-// rule of its own (TestTheEngramProjectCheckUsesTheCallersNamingRule), and the commands test that
+// rule of its own (TestTheProjectCheckUsesTheCallersNamingRule), and the commands test that
 // the engine wires the real one.
 func lastSegment(identity string) string {
 	return identity[strings.LastIndex(identity, "/")+1:]
@@ -101,7 +101,7 @@ func denied(t *testing.T, label string, got projection.GateResult, wantIn ...str
 func TestGateRelevantSelectsOnlyTheToolsTheGateChecks(t *testing.T) {
 	for _, tool := range []string{
 		"Write", "Edit", "MultiEdit", "NotebookEdit", queryTool, pluginQueryTool,
-		"mcp__memorycard__mem_get", "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_get_observation",
+		"mcp__memorycard__mem_get", "mcp__memorycard__mem_context", "mcp__plugin_memorycard_memorycard__mem_get",
 		"Skill", "Read",
 	} {
 		if !projection.GateRelevant(editTools, tool) {
@@ -111,6 +111,8 @@ func TestGateRelevantSelectsOnlyTheToolsTheGateChecks(t *testing.T) {
 	for _, tool := range []string{
 		"", "Bash", "skill", "read", "Grep", "Glob", "Task", "WebFetch", "TodoWrite", "write", "Writer",
 		"mcp__engramx__mem_search", "mcp__memorycard__mem_save", "mcp__engram__mem_save",
+		// No Engram tool is a memory read the gate checks (S15 of phase 9).
+		"mcp__engram__mem_search", "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_get_observation", "mcp__engram__mem_timeline",
 	} {
 		if projection.GateRelevant(editTools, tool) {
 			t.Errorf("GateRelevant(%q) = true, want false", tool)
@@ -120,11 +122,11 @@ func TestGateRelevantSelectsOnlyTheToolsTheGateChecks(t *testing.T) {
 
 // TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery: reading the arguments of a call costs the
 // caller a decode of the whole input, which for a file edit is the file, so the gate asks for
-// them only for the tools whose project it checks (an Engram or memorycard mem_search or
+// them only for the tools whose project it checks (a memorycard mem_search or
 // mem_context), and at most once. It is the gate that decides that, and not its caller, who would
 // have to know which tool it is.
 func TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery(t *testing.T) {
-	tools := append(append([]string{}, editTools...), "Bash", "Read", "mcp__memorycard__mem_get", "mcp__engram__mem_get_observation", queryTool, pluginQueryTool, "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_context", "mcp__memorycard__mem_search")
+	tools := append(append([]string{}, editTools...), "Bash", "Read", "mcp__memorycard__mem_get", "mcp__engram__mem_get_observation", queryTool, pluginQueryTool, "mcp__memorycard__mem_context", "mcp__plugin_memorycard_memorycard__mem_context", "mcp__engram__mem_search")
 	for _, status := range []workflow.Status{workflow.StatusCreated, workflow.StatusRunning, workflow.StatusPaused, workflow.StatusClosed} {
 		for _, tool := range tools {
 			t.Run(string(status)+"/"+tool, func(t *testing.T) {
@@ -137,7 +139,7 @@ func TestTheArgumentsOfACallAreReadOnlyForAMemoryQuery(t *testing.T) {
 					}},
 				})
 				want := 0
-				projectRead := slices.Contains([]string{queryTool, pluginQueryTool, "mcp__engram__mem_context", "mcp__plugin_engram_engram__mem_context", "mcp__memorycard__mem_search"}, tool)
+				projectRead := slices.Contains([]string{queryTool, pluginQueryTool, "mcp__memorycard__mem_context", "mcp__plugin_memorycard_memorycard__mem_context"}, tool)
 				if projectRead && status != workflow.StatusClosed {
 					want = 1
 				}
@@ -317,46 +319,49 @@ func TestGateNamesTheWorkflowOfThePausedDenial(t *testing.T) {
 
 // --- rule 5: the memory gate -------------------------------------------------
 
-func TestGateRecognizesOnlyTheEngramSearchToolName(t *testing.T) {
+func TestGateRecognizesOnlyTheMemorycardSearchToolName(t *testing.T) {
 	// A wrong project, so a recognized search is denied and anything else is not.
 	// Every open status applies.
 	for _, tool := range []struct {
 		name  string
 		query bool
 	}{
-		{"mcp__engram__mem_search", true},
-		{"mcp__plugin_x_engram__mem_search", true},
-		{"mcp__plugin_labdrian_engram__mem_search", true},
-		{"mcp__a_b_c_engram__mem_search", true},
-		{"mcp__my-plugin_engram__mem_search", true},
 		{"mcp__memorycard__mem_search", true},
 		{"mcp__plugin_x_memorycard__mem_search", true},
-		{"mcp__engram__mem_save", false},
-		{"mcp__engram__mem_searches", false},
-		{"mcp__engram__mem_search_all", false},
-		{"mcp__engram__Mem_search", false},
-		{"mcp__engramx__mem_search", false},
-		{"mcp__xengram__mem_search", false},
-		{"mcp__plugin_xengram__mem_search", false},
-		{"mcp__plugin_x_engram_y__mem_search", false},
-		{"mcp__engram__search", false},
+		{"mcp__plugin_labdrian_memorycard__mem_search", true},
+		{"mcp__a_b_c_memorycard__mem_search", true},
+		{"mcp__my-plugin_memorycard__mem_search", true},
+		// Engram's tools are no memory read the gate checks (S15 of phase 9), whatever the project they name.
+		{"mcp__engram__mem_search", false},
+		{"mcp__plugin_x_engram__mem_search", false},
+		{"mcp__plugin_labdrian_engram__mem_search", false},
+		{"mcp__a_b_c_engram__mem_search", false},
+		{"mcp__memorycard__mem_save", false},
+		{"mcp__memorycard__mem_searches", false},
+		{"mcp__memorycard__mem_search_all", false},
+		{"mcp__memorycard__Mem_search", false},
+		{"mcp__memorycardx__mem_search", false},
+		{"mcp__xmemorycard__mem_search", false},
+		{"mcp__plugin_xmemorycard__mem_search", false},
+		{"mcp__plugin_x_memorycard_y__mem_search", false},
+		{"mcp__memorycard__search", false},
 		{"mcp__other__mem_search", false},
-		{"engram__mem_search", false},
-		{"mcp_engram__mem_search", false},
-		{"mcp__engram_mem_search", false},
-		{"mcp__engram__mem_search__extra", false},
-		{"mcp____engram__mem_search", false},
-		{"mcp__a____engram__mem_search", false},
-		{"mcp__a__engram__mem_search", false},
-		{"mcp___engram__mem_search", false},
-		{"mcp__engram__", false},
+		{"memorycard__mem_search", false},
+		{"mcp_memorycard__mem_search", false},
+		{"mcp__memorycard_mem_search", false},
+		{"mcp__memorycard__mem_search__extra", false},
+		{"mcp____memorycard__mem_search", false},
+		{"mcp__a____memorycard__mem_search", false},
+		{"mcp__a__memorycard__mem_search", false},
+		{"mcp___memorycard__mem_search", false},
+		{"mcp__memorycard__", false},
 		{"mcp__mem_search", false},
 		{"mem_search", false},
 		{"", false},
-		{"MCP__engram__mem_search", false},
-		{" mcp__engram__mem_search", false},
-		{"mcp__engram__mem_search ", false},
-		{"mcp__engram__mem_search\n", false},
+		{"MCP__memorycard__mem_search", false},
+		{" mcp__memorycard__mem_search", false},
+		{"mcp__memorycard__mem_search ", false},
+		{"mcp__memorycard__mem_search\n", false},
 	} {
 		for _, status := range openStatuses {
 			t.Run(fmt.Sprintf("%q/%s", tool.name, status), func(t *testing.T) {

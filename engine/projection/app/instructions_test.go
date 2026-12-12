@@ -13,7 +13,7 @@ import (
 	"github.com/labdrian-ai/labdrian-sdd-overlay/engine/workflow"
 )
 
-func memoryProjectName(identity string) string { return "engram:" + identity }
+func memoryProjectName(identity string) string { return "marked:" + identity }
 
 func TestOnInstructionsGivesTheDomainsBlockForTheWorkflowTheRepositoryFollows(t *testing.T) {
 	w := newHookWorld(workflow.StatusRunning)

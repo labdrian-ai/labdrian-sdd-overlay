@@ -39,14 +39,10 @@ func TestEvidenceRecordsEveryMemoryReadTheGateChecks(t *testing.T) {
 		call projection.ToolCall
 		want projection.ReadEvidence
 	}{
-		{evidenceCall("mcp__plugin_engram_engram__mem_search", q, "", "", "9"),
-			projection.ReadEvidence{Tool: "mcp__plugin_engram_engram__mem_search", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
-		{evidenceCall("mcp__engram__mem_context", q, "", "", ""),
-			projection.ReadEvidence{Tool: "mcp__engram__mem_context", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
-		{evidenceCall("mcp__engram__mem_get_observation", q, "", "", "4216"),
-			projection.ReadEvidence{Tool: "mcp__engram__mem_get_observation", Source: memoryscope.SourceMemorycard, IDs: []string{"4216"}}},
-		{evidenceCall("mcp__engram__mem_timeline", q, "", "", "17"),
-			projection.ReadEvidence{Tool: "mcp__engram__mem_timeline", Source: memoryscope.SourceMemorycard, IDs: []string{"17"}}},
+		{evidenceCall("mcp__plugin_memorycard_memorycard__mem_search", q, "", "", "9"),
+			projection.ReadEvidence{Tool: "mcp__plugin_memorycard_memorycard__mem_search", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
+		{evidenceCall("mcp__memorycard__mem_context", q, "", "", ""),
+			projection.ReadEvidence{Tool: "mcp__memorycard__mem_context", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
 		{evidenceCall("mcp__memorycard__mem_search", q, "", "", ""),
 			projection.ReadEvidence{Tool: "mcp__memorycard__mem_search", Source: memoryscope.SourceMemorycard, Project: "p", Goal: "g"}},
 		{evidenceCall("mcp__memorycard__mem_get", q, "", "", "42"),
@@ -73,8 +69,13 @@ func TestEvidenceRecordsNoOtherCall(t *testing.T) {
 	q := named("p")
 	lock := projection.ProceduralSkills{Skills: []projection.ProceduralSkill{{ID: "deploy"}}}
 	for _, call := range []projection.ToolCall{
+		evidenceCall("mcp__memorycard__mem_save", q, "", "", ""),
+		evidenceCall("mcp__memorycardx__mem_search", q, "", "", ""),
+		// No Engram tool is a memory read the gate checks, so none is recorded (S15 of phase 9).
+		evidenceCall("mcp__engram__mem_search", q, "", "", ""),
+		evidenceCall("mcp__plugin_engram_engram__mem_get_observation", q, "", "", "4216"),
+		evidenceCall("mcp__engram__mem_timeline", q, "", "", "17"),
 		evidenceCall("mcp__engram__mem_save", q, "", "", ""),
-		evidenceCall("mcp__engramx__mem_search", q, "", "", ""),
 		evidenceCall("Write", q, "", "", ""),
 		evidenceCall("Bash", q, "", "", ""),
 		evidenceCall("Skill", q, "not-procedural", "", ""),
@@ -104,7 +105,7 @@ func TestEvidenceRecordsNoCallOfLongtermMem(t *testing.T) {
 }
 
 func TestEvidenceNeedsAnOpenWorkflowOfOurs(t *testing.T) {
-	call := evidenceCall("mcp__engram__mem_search", named("p"), "", "", "")
+	call := evidenceCall("mcp__memorycard__mem_search", named("p"), "", "", "")
 	if _, ok := evidenceOf(loadedWorkflow("sdd", workflow.StatusClosed), call, projection.ProceduralSkills{}); ok {
 		t.Error("a closed workflow recorded a read")
 	}
@@ -124,7 +125,7 @@ func TestEvidenceNeedsAnOpenWorkflowOfOurs(t *testing.T) {
 func TestEvidenceKeepsEachValueOnOneBoundedLine(t *testing.T) {
 	long := strings.Repeat("x", 1000)
 	q := projection.QueryArguments{Named: true, Project: "a\nb", Goal: long}
-	got, ok := evidenceOf(loadedWorkflow("sdd", workflow.StatusRunning), evidenceCall("mcp__engram__mem_search", q, "", "", ""), projection.ProceduralSkills{})
+	got, ok := evidenceOf(loadedWorkflow("sdd", workflow.StatusRunning), evidenceCall("mcp__memorycard__mem_search", q, "", "", ""), projection.ProceduralSkills{})
 	if !ok {
 		t.Fatal("not recorded")
 	}
@@ -135,9 +136,9 @@ func TestEvidenceKeepsEachValueOnOneBoundedLine(t *testing.T) {
 }
 
 func TestEvidenceWarningSaysTheReadWasNotRecordedAndWhy(t *testing.T) {
-	ev := projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_search", Source: memoryscope.SourceMemorycard}
+	ev := projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__memorycard__mem_search", Source: memoryscope.SourceMemorycard}
 	got := projection.EvidenceWarning(ev, errors.New("lock busy\nnow"))
-	for _, want := range []string{"trysm:", "mcp__engram__mem_search", "was not recorded", "workflow wf-1 of project proj-1", "(lock busy now)"} {
+	for _, want := range []string{"trysm:", "mcp__memorycard__mem_search", "was not recorded", "workflow wf-1 of project proj-1", "(lock busy now)"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("warning %q lacks %q", got, want)
 		}

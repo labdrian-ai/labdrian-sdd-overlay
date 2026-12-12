@@ -204,7 +204,7 @@ func TestPreToolUseKeepsOnlyTheEventTheDirectoryTheToolAndItsArguments(t *testin
 		"cwd": "/home/u/../v/repo/",
 		"permission_mode": "default",
 		"hook_event_name": "PreToolUse",
-		"tool_name": "mcp__engram__mem_search",
+		"tool_name": "mcp__memorycard__mem_search",
 		"tool_input": {"query":"x","project":"proj-1","nested":[1,{"a":null}]},
 		"tool_use_id": "toolu_1",
 		"a_future_field": {"x": [1, 2]}
@@ -213,7 +213,7 @@ func TestPreToolUseKeepsOnlyTheEventTheDirectoryTheToolAndItsArguments(t *testin
 	if err != nil {
 		t.Fatalf("DecodePreToolUse() = %v, want nil", err)
 	}
-	if got.Event != "PreToolUse" || got.Cwd != "/home/v/repo" || got.Tool != "mcp__engram__mem_search" {
+	if got.Event != "PreToolUse" || got.Cwd != "/home/v/repo" || got.Tool != "mcp__memorycard__mem_search" {
 		t.Fatalf("DecodePreToolUse() = %+v, want the event, the cleaned cwd and the tool name", got)
 	}
 	if q := got.Query(); !q.Named || q.Project != "proj-1" {
@@ -300,7 +300,7 @@ func TestQueryArgumentsAreReadTheWayTheMemoryGateReadThem(t *testing.T) {
 		{"a key in another case is another key", `{"PROJECT":"proj-1"}`, hookwire.QueryArguments{Named: true}},
 		{"the last of two keys wins", `{"project":"a","project":"proj-1"}`, hookwire.QueryArguments{Named: true, Project: "proj-1"}},
 		{"an empty object", `{}`, hookwire.QueryArguments{Named: true}},
-		// all_projects is true only for the JSON value true (an Engram read that asks for every project).
+		// all_projects is true only for the JSON value true (a memorycard read that asks for every project).
 		{"all projects", `{"project":"proj-1","all_projects":true}`, hookwire.QueryArguments{Named: true, Project: "proj-1", AllProjects: true}},
 		{"all projects with no project", `{"all_projects":true}`, hookwire.QueryArguments{Named: true, AllProjects: true}},
 		{"all projects false", `{"all_projects":false}`, hookwire.QueryArguments{Named: true}},
@@ -324,7 +324,7 @@ func TestQueryArgumentsAreReadTheWayTheMemoryGateReadThem(t *testing.T) {
 		{"absent", ``, hookwire.QueryArguments{}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			data := `{"tool_name":"mcp__engram__mem_search"`
+			data := `{"tool_name":"mcp__memorycard__mem_search"`
 			if tt.toolInput != "" {
 				data += `,"tool_input":` + tt.toolInput
 			}

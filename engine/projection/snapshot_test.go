@@ -120,7 +120,7 @@ func TestGateHoldsAMemoryQueryToThePlanOfTheSnapshot(t *testing.T) {
 
 	// A profile in no catalog is gated by its snapshot: the plan's project is allowed, another is not,
 	// and nothing is left unchecked. Its sources are the snapshot's too (C23 M4): procedural-skills
-	// alone denies every Engram read, and with engram added the read is held to the project (and to
+	// alone denies every memorycard read, and with memorycard added the read is held to the project (and to
 	// no goal, whatever the snapshot's scope).
 	retired := snapshotProfile()
 	retired.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceProceduralSkills}
