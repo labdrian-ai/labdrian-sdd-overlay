@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "dced7bb306043099a0289827fcb24f249cecf170",
+    "head": "12096fb7ba5ee3e9ebdfa23d1f72c5a4b4b52fff",
+    "diff_sha256": "a1d03f961d333394801dd0cb0263e606f0e7237d693bf59d1c22400f107dbcfe",
+    "paths": [
+      "docs/reference.md",
+      "engine/capability/presence/doc.go",
+      "engine/capability/presence/presence.go",
+      "engine/cmd/runtime_probe.go",
+      "engine/cmd/session_availability.go",
+      "engine/cmd/usage.go",
+      "engine/memoryscope/memoryscope.go",
+      "engine/projection/availability.go",
+      "engine/projection/gate.go",
+      "engine/projection/render.go",
+      "engine/settings/projection.go",
+      "engine/workflowprofile/snapshot.go",
+      "engine/workflowprofile/workflowprofile.go",
+      "skills/memory-plan/.approval.json",
+      "skills/memory-plan/SKILL.md",
+      "tools/memory-live-acceptance/run.sh"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "dced7bb306043099a0289827fcb24f249cecf170",
+      "head": "12096fb7ba5ee3e9ebdfa23d1f72c5a4b4b52fff",
+      "diff_sha256": "a1d03f961d333394801dd0cb0263e606f0e7237d693bf59d1c22400f107dbcfe"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/capability/presence/doc.go",
+        "engine/capability/presence/presence.go",
+        "engine/cmd/runtime_probe.go",
+        "engine/cmd/session_availability.go",
+        "engine/cmd/usage.go",
+        "engine/memoryscope/memoryscope.go",
+        "engine/projection/availability.go",
+        "engine/projection/gate.go",
+        "engine/projection/render.go",
+        "engine/settings/projection.go",
+        "engine/workflowprofile/snapshot.go",
+        "engine/workflowprofile/workflowprofile.go",
+        "skills/memory-plan/.approval.json",
+        "skills/memory-plan/SKILL.md",
+        "tools/memory-live-acceptance/run.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/memoryscope/memoryscope.go:62-67",
+        "claim": "knownSources now accepts SourceLegacyEngram for every directive Validate checks, not only for persisted ones. A directive supplied after this commit (for example `trysm memory narrow` or a new Goal listing `engram`) therefore validates. Directive.Validate (lines 150-156) and CheckNarrows (line 281) accept it without canonicalising the stored value, and only newPlan maps it to memorycard. If the write path records the directive as given, a new event or goal record holds `engram`. The specification forbids this: nothing new is written with `engram`. The diff does not show whether the narrow or goal write path canonicalises before writing, so whether this is reached cannot be shown.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/memoryscope/memoryscope.go:62-67",
+          "engine/memoryscope/memoryscope.go:150-156",
+          "engine/memoryscope/memoryscope.go:281",
+          "engine/memoryscope/memoryscope.go:338-340"
+        ]
+      }
+    ],
+    "evidence": [
+      "memoryscope.Canonical is applied in Validate's duplicate check (memoryscope.go:153,156). A directive listing both engram and memorycard is therefore refused as a duplicate, as required.",
+      "DefaultFor (memoryscope.go:186), CheckNarrows (memoryscope.go:281), toSourceSet (memoryscope.go:356) and newPlan (memoryscope.go:338-340) canonicalise. A plan built from an engram snapshot or directive therefore lists memorycard, and narrowing does not treat the two names as different sources.",
+      "Snapshot.Validate (snapshot.go:102) still accepts engram without rewriting it, so the snapshot digest and the log chain are preserved.",
+      "The gate's memoryReads (gate.go:313-316) map every Engram and memorycard read to SourceMemorycard. Because plan sources are canonical, a plan holding engram or memorycard allows the same reads as before, provided the gate tests plan.Sources. The gate's comparison code is not in the diff.",
+      "render.go removes memorycardLine, and instructionsProjectLine and degradationLines key on SourceMemorycard. No path in the diff prints the source engram, given that plan sources are canonical.",
+      "presence.go:120-123 probes <home>/.memorycard/memory.db under memory:memorycard. CapabilityMemoryEngram is removed, and runtime_probe.go:153 uses the new name.",
+      "Not verifiable from the diff: the tests in the base commit; any remaining reference to the removed identifiers (SourceEngram, MemorySourceEngram, CapabilityMemoryEngram) outside the changed files, which would fail compilation; whether recorded `memory:engram` observation names are only printed and never checked against the capability set; whether workflow dependency names are derived from canonical plan sources; and that skills/memory-plan/.approval.json's sha256 matches the new SKILL.md."
+    ]
+  }
+}

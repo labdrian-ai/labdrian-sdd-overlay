@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "dced7bb306043099a0289827fcb24f249cecf170",
+    "head": "f21de15ad8869c6d5ee454c6d038b0f363115ca3",
+    "diff_sha256": "0385109ebb891383751ff649ad09c4935a2ed379b0ff0e2c75ae5add9989309a",
+    "paths": [
+      "docs/reference.md",
+      "engine/capability/presence/doc.go",
+      "engine/capability/presence/presence.go",
+      "engine/cmd/memory_stored_source_test.go",
+      "engine/cmd/runtime_probe.go",
+      "engine/cmd/session_availability.go",
+      "engine/cmd/usage.go",
+      "engine/cmd/workflow_narrow_test.go",
+      "engine/memoryscope/memoryscope.go",
+      "engine/memoryscope/memoryscope_test.go",
+      "engine/projection/availability.go",
+      "engine/projection/gate.go",
+      "engine/projection/render.go",
+      "engine/settings/projection.go",
+      "engine/workflow/lifecycle.go",
+      "engine/workflow/lifecycle_v3_test.go",
+      "engine/workflowprofile/snapshot.go",
+      "engine/workflowprofile/workflowprofile.go",
+      "skills/memory-plan/.approval.json",
+      "skills/memory-plan/SKILL.md",
+      "tools/memory-live-acceptance/run.sh"
+    ]
+  },
+  "rows": [
+    "recall"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "dced7bb306043099a0289827fcb24f249cecf170",
+      "head": "f21de15ad8869c6d5ee454c6d038b0f363115ca3",
+      "diff_sha256": "0385109ebb891383751ff649ad09c4935a2ed379b0ff0e2c75ae5add9989309a"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/capability/presence/doc.go",
+        "engine/capability/presence/presence.go",
+        "engine/cmd/memory_stored_source_test.go",
+        "engine/cmd/runtime_probe.go",
+        "engine/cmd/session_availability.go",
+        "engine/cmd/usage.go",
+        "engine/cmd/workflow_narrow_test.go",
+        "engine/memoryscope/memoryscope.go",
+        "engine/memoryscope/memoryscope_test.go",
+        "engine/projection/availability.go",
+        "engine/projection/gate.go",
+        "engine/projection/render.go",
+        "engine/settings/projection.go",
+        "engine/workflow/lifecycle.go",
+        "engine/workflow/lifecycle_v3_test.go",
+        "engine/workflowprofile/snapshot.go",
+        "engine/workflowprofile/workflowprofile.go",
+        "skills/memory-plan/.approval.json",
+        "skills/memory-plan/SKILL.md",
+        "tools/memory-live-acceptance/run.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/capability/presence/presence.go:120-123",
+        "claim": "The memory:memorycard presence signal stats only <home>/.memorycard/memory.db and ignores MEMORYCARD_DB. The session probe (session_availability.go) honors MEMORYCARD_DB first. A user whose store lives at a MEMORYCARD_DB path therefore gets 'unavailable' for memory:memorycard from `engine runtime probe` and in the dependency observations that workflow verbs record. In the same session, the SessionStart probe finds the store readable. The two signals for one source now disagree on the same input.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/capability/presence/presence.go:120-123",
+          "engine/cmd/session_availability.go:34-35"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "engine/workflow/lifecycle.go:452",
+        "claim": "The diff applies the fix for `narrow` only through roleChainDirective. Neither the Narrow function body nor the computation of `roleDirective` in Create appears in the diff, so two things cannot be confirmed from it. First, that every created or narrowed event takes its role directive from this helper rather than reading records[...].Handoff.MemoryDirective directly. Second, that Narrow has no equality or 'no change' comparison between a stored event directive and a new canonical one. If such a comparison exists, a log whose prior event holds `engram` would compare unequal to the canonical `memorycard` and treat the same source as a change.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "engine/workflow/lifecycle.go:448-452",
+          "engine/workflow/lifecycle.go:563"
+        ]
+      }
+    ],
+    "evidence": [
+      "memoryscope.go: CanonicalDirective copies *d, allocates a new Sources slice only when d.Sources != nil, and maps each source through Canonical. It keeps nil as nil and empty as empty, does not mutate its argument, and changes no other field.",
+      "memoryscope.go: Validate, CheckNarrows (via Canonical on the narrower plus a canonical toSourceSet on running), DefaultFor and newPlan all canonicalize. engram plus memorycard together is refused as a duplicate, and narrowing treats the two names as one source.",
+      "lifecycle.go:563: Create records CanonicalDirective(g.MemoryDirective). lifecycle.go:452: roleChainDirective returns the canonical copy. The stored Goal and chain records are not mutated.",
+      "gate.go: all four read patterns now map to SourceMemorycard, and plan sources are canonical, so a plan holding engram or memorycard allows the same reads as before.",
+      "render.go: the memorycardLine was removed, and the project line keys on SourceMemorycard against canonical plan sources. No path shown prints the source engram.",
+      "Not verifiable from the diff: the Narrow body and any other event-building paths (e.g. role handoff writers) that might copy a directive without CanonicalDirective, and the outcome of the tests (the lifecycle_v3 and workflow_narrow tests are shown but not run)."
+    ]
+  }
+}

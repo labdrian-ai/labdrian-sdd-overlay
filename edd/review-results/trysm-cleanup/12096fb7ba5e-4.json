@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "dced7bb306043099a0289827fcb24f249cecf170",
+    "head": "12096fb7ba5ee3e9ebdfa23d1f72c5a4b4b52fff",
+    "diff_sha256": "a1d03f961d333394801dd0cb0263e606f0e7237d693bf59d1c22400f107dbcfe",
+    "paths": [
+      "docs/reference.md",
+      "engine/capability/presence/doc.go",
+      "engine/capability/presence/presence.go",
+      "engine/cmd/runtime_probe.go",
+      "engine/cmd/session_availability.go",
+      "engine/cmd/usage.go",
+      "engine/memoryscope/memoryscope.go",
+      "engine/projection/availability.go",
+      "engine/projection/gate.go",
+      "engine/projection/render.go",
+      "engine/settings/projection.go",
+      "engine/workflowprofile/snapshot.go",
+      "engine/workflowprofile/workflowprofile.go",
+      "skills/memory-plan/.approval.json",
+      "skills/memory-plan/SKILL.md",
+      "tools/memory-live-acceptance/run.sh"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "dced7bb306043099a0289827fcb24f249cecf170",
+      "head": "12096fb7ba5ee3e9ebdfa23d1f72c5a4b4b52fff",
+      "diff_sha256": "a1d03f961d333394801dd0cb0263e606f0e7237d693bf59d1c22400f107dbcfe"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        "docs/reference.md",
+        "engine/capability/presence/doc.go",
+        "engine/capability/presence/presence.go",
+        "engine/cmd/runtime_probe.go",
+        "engine/cmd/session_availability.go",
+        "engine/cmd/usage.go",
+        "engine/memoryscope/memoryscope.go",
+        "engine/projection/availability.go",
+        "engine/projection/gate.go",
+        "engine/projection/render.go",
+        "engine/settings/projection.go",
+        "engine/workflowprofile/snapshot.go",
+        "engine/workflowprofile/workflowprofile.go",
+        "skills/memory-plan/.approval.json",
+        "skills/memory-plan/SKILL.md",
+        "tools/memory-live-acceptance/run.sh"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "WARNING",
+        "location": "engine/memoryscope/memoryscope.go:150-156",
+        "claim": "Validate still accepts the legacy name `engram` for any directive, with no distinction between a directive read from a stored record and one supplied fresh. A new narrowing directive typed with `engram` (e.g. on the narrow/directive verbs) passes validation and is probably persisted verbatim in the log event written after this commit. That would contradict the requirement that nothing new is written with `engram`. The docs claim that what a verb appends names `memorycard`, but only plan construction canonicalizes. The write path is not in the diff, so this is unverified.",
+        "evidence_class": "inferential",
+        "causal_disposition": "introduced",
+        "proof_refs": [
+          "engine/memoryscope/memoryscope.go:150-156 (Validate accepts SourceLegacyEngram, stored value kept as written)",
+          "docs/reference.md (claims appended events name memorycard)"
+        ]
+      }
+    ],
+    "evidence": [
+      "Reviewed all hunks. Canonical is applied in Validate (duplicate detection), DefaultFor, CheckNarrows, toSourceSet and newPlan, so engram and memorycard are treated as one source in duplicate, narrowing and plan checks.",
+      "The gate, render, availability and probe code now compare against SourceMemorycard and the plan is canonicalized, so the read allow/deny result should be unchanged. The `mcp__engram__*` tools are still checked, as the spec allows.",
+      "The presence capability and probe now name memory:memorycard and .memorycard/memory.db. The old constant is removed, so any leftover use would fail to compile.",
+      "Not verifiable because the tests and unchanged code are not in the diff: Resolve and the narrow-verb write path, how directives are persisted, any dependency-name construction elsewhere, the .approval.json sha256 against SKILL.md, and the effect of the changed memory_policy prose on `workflow status`."
+    ]
+  }
+}

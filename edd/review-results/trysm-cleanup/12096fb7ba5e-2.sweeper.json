@@ -1,0 +1,15 @@
+{
+  "kind": "sweeper",
+  "base": "dced7bb306043099a0289827fcb24f249cecf170",
+  "head": "12096fb7ba5ee3e9ebdfa23d1f72c5a4b4b52fff",
+  "diff_sha256": "a1d03f961d333394801dd0cb0263e606f0e7237d693bf59d1c22400f107dbcfe",
+  "sweep": "12096fb7ba5e-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 name: memorycardLine",
+      "disposition": "live",
+      "evidence": "deleted by the commit on purpose (the instructions line that said memorycard was the source engram has no reason to exist once the source is memorycard); `git grep -w memorycardLine` outside odd/, edd/, docs/playbook/works/, openspec/, docs/architecture/ and CHANGELOG.md finds 0 hits, and the 3 hits in edd/review-results/labdrian-orchestrator-opencode/ are stored reviews of an older feature, which are history"
+    }
+  ]
+}
