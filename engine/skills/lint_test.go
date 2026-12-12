@@ -500,6 +500,7 @@ func TestLintSkill_IncidentLogShape(t *testing.T) {
 	}{
 		{name: "ISO date", body: validBody() + "\nThis happened on 2026-09-18.\n"},
 		{name: "engram reference", body: validBody() + "\nSee engram:1234 for context.\n"},
+		{name: "memorycard reference", body: validBody() + "\nSee memorycard:3401 for context.\n"},
 		{name: "PR number", body: validBody() + "\nFixed in PR #351.\n"},
 	}
 
@@ -510,6 +511,26 @@ func TestLintSkill_IncidentLogShape(t *testing.T) {
 				t.Errorf("expected incident-log-shape warning, got %v", warnings)
 			}
 		})
+	}
+}
+
+// A memory reference is flagged in either form, and the warning names both, so an author who wrote
+// `memorycard:<id>` is not told about a form they did not use (S16 of phase 9, R13).
+func TestLintSkill_IncidentLogShapeNamesBothReferenceForms(t *testing.T) {
+	for _, ref := range []string{"engram:12", "memorycard:12"} {
+		_, warnings := LintSkill(validFrontmatter(), validBody()+"\nSee "+ref+".\n")
+		var found bool
+		for _, w := range warnings {
+			if w.Rule == "incident-log-shape" {
+				found = true
+				if !strings.Contains(w.Msg, "engram:<id>") || !strings.Contains(w.Msg, "memorycard:<id>") {
+					t.Errorf("the warning for %s names %q, want both reference forms", ref, w.Msg)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("no incident-log-shape warning for %s: %v", ref, warnings)
+		}
 	}
 }
 
