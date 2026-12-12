@@ -99,9 +99,9 @@ func (s Snapshot) Validate() error {
 	}
 	for _, source := range s.MemoryDefault.Sources {
 		switch source {
-		case MemorySourceEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills:
+		case MemorySourceMemorycard, MemorySourceLegacyEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills:
 		default:
-			return fmt.Errorf("%w: the memory source %q is not one of %q, %q, %q", ErrInvalidProfile, source, MemorySourceEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills)
+			return fmt.Errorf("%w: the memory source %q is not one of %q, %q, %q, %q", ErrInvalidProfile, source, MemorySourceMemorycard, MemorySourceLegacyEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills)
 		}
 	}
 	return nil

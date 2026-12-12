@@ -30,10 +30,10 @@ type SourceProber func(sources []memoryscope.Source) []SourceAvailability
 // They are information only: they change neither the plan nor what the gate allows. With no probe
 // or no source there are none, and a probe that panics costs these lines and never the block.
 //
-// The line for engram names memorycard, not the source: the probe of source engram asks memorycard
-// (engine/cmd/session_availability.go), whose reads are of source engram. The gate reads no probe, so
+// The line for memorycard names the tools, not the source (engine/cmd/session_availability.go asks
+// memorycard itself). The gate reads no probe, so
 // the plan still allows those reads, and the block says writes are not limited. The three forms are the
-// generic line of every other source; for engram the tool line, for a store that cannot be used (the
+// generic line of every other source; for memorycard the tool line, for a store that cannot be used (the
 // plan allows its reads and does not limit its writes); and, when the answer is Uncreated, the
 // no-store line, which forbids no tool, because a write is what creates the store and a ban on it
 // would repeat every session. Uncreated changes nothing for any other source.
@@ -53,7 +53,7 @@ func degradationLines(sources []memoryscope.Source, probe SourceProber) (lines [
 			continue
 		}
 		line, tail := "- Do not read "+sanitizeLine(string(source))+": it is unavailable in this session", "."
-		if source == memoryscope.SourceEngram {
+		if source == memoryscope.SourceMemorycard {
 			if answers[i].Uncreated {
 				line, tail = "- memorycard has no store yet", ": memorycard creates it when it first opens it, so its reads find nothing until a record is saved."
 			} else {

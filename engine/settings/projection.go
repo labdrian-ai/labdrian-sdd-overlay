@@ -31,7 +31,7 @@ const (
 	ProjectionProceduralSkillMatcher = "Skill|Read"
 	// ProjectionMemorycardReadMatcher is the PreToolUse and PostToolUse matcher of
 	// the entries that run the memory gate for the memorycard reads, which are of
-	// plan source engram: mem_search and mem_context, which must name the
+	// plan source memorycard: mem_search and mem_context, which must name the
 	// workflow's project, and mem_get, which reads by id. It is the union of the
 	// gate's two memorycard patterns, with a plugin prefix allowed, and no
 	// memorycard write.

@@ -31,7 +31,7 @@
 //
 // Where the signals come from:
 //
-//   - memory:engram: <home>/.engram/engram.db, the database Engram keeps by default.
+//   - memory:memorycard: <home>/.memorycard/memory.db, the store memorycard keeps by default.
 //   - memory:procedural-skills: the project's own lock,
 //     <project root>/.trysm/procedural-skills.lock.json (or under .trysm/ in
 //     a project that keeps it there), asked of the project
