@@ -2,7 +2,7 @@
 
 | Technology | Version | Why |
 |---|---|---|
-| Go, 13 separate modules (engine, tui, identity, telemetry, archguard, 8 under `tools/`; audit-2026-12-01-1) | `go 1.21` in most; `1.26.1` in tui; `1.26.0` in tools/lint | Open |
+| Go, 12 separate modules (engine, tui, identity, telemetry, archguard, 7 under `tools/`; audit-2026-12-01-1) | `go 1.21` in most; `1.26.1` in tui; `1.26.0` in tools/lint | Open |
 | Bubbletea, Bubbles, Lipgloss (TUI) | v1.3.10, v1.0.0, v1.1.0 | Open |
 | staticcheck (`honnef.co/go/tools`, from `tools/lint`), deadcode (`golang.org/x/tools/cmd/deadcode`), shellcheck (CI) | v0.7.0, v0.48.0, unpinned | Open |
 | Node.js and `@anthropic-ai/claude-code` (CI: `ci.yml` and `acceptance.yml`) | 22, 2.1.337 | Open |
