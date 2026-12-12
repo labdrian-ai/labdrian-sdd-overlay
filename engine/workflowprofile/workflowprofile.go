@@ -35,6 +35,10 @@ type MemorySource string
 
 const (
 	MemorySourceEngram MemorySource = "engram"
+	// MemorySourceMemorycard and MemorySourceLegacyEngram are the names the next commit puts in place of
+	// MemorySourceEngram.
+	MemorySourceMemorycard   MemorySource = "memorycard"
+	MemorySourceLegacyEngram MemorySource = "engram"
 	// MemorySourceLongtermMem is a source that was retired (remove-longterm-mem-1) and stays a value
 	// that parses (remove-longterm-mem-5): a snapshot a workflow log recorded before then lists it,
 	// and refusing it would make that log unreadable. No profile of the catalog grants it.

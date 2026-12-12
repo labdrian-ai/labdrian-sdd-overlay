@@ -772,11 +772,11 @@ func TestLifecycleObservesTheDependenciesTheCatalogsProfileDeclares(t *testing.T
 		edit   func(p *workflowprofile.WorkflowProfile)
 		wanted []string
 	}{
-		{"as the built-in profile", func(*workflowprofile.WorkflowProfile) {}, []string{"memory:engram", "memory:procedural-skills", gentleAIReviewCapability}},
+		{"as the built-in profile", func(*workflowprofile.WorkflowProfile) {}, []string{"memory:memorycard", "memory:procedural-skills", gentleAIReviewCapability}},
 		{"with a narrower memory default", func(p *workflowprofile.WorkflowProfile) {
-			p.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram}
-		}, []string{"memory:engram", gentleAIReviewCapability}},
-		{"with no review dependency", func(p *workflowprofile.WorkflowProfile) { p.ReliesOnGentleReview = false }, []string{"memory:engram", "memory:procedural-skills"}},
+			p.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceMemorycard}
+		}, []string{"memory:memorycard", gentleAIReviewCapability}},
+		{"with no review dependency", func(p *workflowprofile.WorkflowProfile) { p.ReliesOnGentleReview = false }, []string{"memory:memorycard", "memory:procedural-skills"}},
 		{"with a review dependency and no memory", func(p *workflowprofile.WorkflowProfile) {
 			p.MemoryDefault = workflowprofile.MemoryDefault{Scope: workflowprofile.MemoryScopeNone, Sources: []workflowprofile.MemorySource{}}
 		}, []string{gentleAIReviewCapability}},

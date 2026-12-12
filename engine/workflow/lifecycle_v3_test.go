@@ -75,7 +75,7 @@ func (w narrowWorld) events(t *testing.T) []WorkflowEvent {
 }
 
 var (
-	eng  = memoryscope.SourceEngram
+	eng  = memoryscope.SourceMemorycard
 	proc = memoryscope.SourceProceduralSkills
 )
 

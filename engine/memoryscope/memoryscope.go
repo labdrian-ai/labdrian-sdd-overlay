@@ -43,6 +43,9 @@ type Source string
 
 const (
 	SourceEngram Source = "engram"
+	// SourceMemorycard and SourceLegacyEngram are the names the next commit puts in place of SourceEngram.
+	SourceMemorycard   Source = "memorycard"
+	SourceLegacyEngram Source = "engram"
 	// SourceLongtermMem was retired with the component of its name (remove-longterm-mem-1) and stays
 	// in the closed set so that a workflow log, a goal record or a directive written while it was
 	// granted still parses (remove-longterm-mem-5). No profile default grants it, no tool of the

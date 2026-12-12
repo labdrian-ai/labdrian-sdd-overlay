@@ -446,8 +446,8 @@ func contextLineWithPrefix(ctx, prefix string) string {
 func TestProjectionHookStatesTheMemoryPlanOfTheProfile(t *testing.T) {
 	const preface = "memory plan (read-only: it executes no query and grants no memory write): "
 	for _, tt := range []struct{ profile, want string }{
-		{"odd", "scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none"},
-		{"sdd", "scope=project sources=engram project_id=proj-1 goal_id=none write=none"},
+		{"odd", "scope=project sources=memorycard,procedural-skills project_id=proj-1 goal_id=none write=none"},
+		{"sdd", "scope=project sources=memorycard project_id=proj-1 goal_id=none write=none"},
 		{"standalone-minimal", "scope=none sources=none project_id=none goal_id=none write=none"},
 	} {
 		t.Run(tt.profile, func(t *testing.T) {
@@ -478,7 +478,7 @@ func TestProjectionHookNamesTheUnavailableDependenciesAndTheCapabilityLimits(t *
 	ctx := decodeHookOutput(t, e.hook(t, e.repo)).Context
 
 	line := contextLineWithPrefix(ctx, "unavailable dependencies at the last recorded event:")
-	for _, want := range []string{"memory:engram", "memory:procedural-skills", "gentle-ai-review"} {
+	for _, want := range []string{"memory:memorycard", "memory:procedural-skills", "gentle-ai-review"} {
 		if !strings.Contains(line, want) {
 			t.Errorf("unavailable-dependencies line %q does not name %q", line, want)
 		}

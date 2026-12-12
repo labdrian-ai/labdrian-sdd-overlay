@@ -39,7 +39,7 @@ func TestMemoryLive(t *testing.T) {
 		cliCode                         int
 	}
 	// Only plan-reading stubs replace @GOAL@; guessed answers never read it.
-	const report = "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=@GOAL@"
+	const report = "MEMORY_PLAN_SOURCES=memorycard,procedural-skills; PROJECT=proj-1; GOAL=@GOAL@"
 	seenGoals := map[string]bool{}
 	goalPattern := regexp.MustCompile(`g-[0-9a-f]{8}`)
 	cases := []testCase{
@@ -49,21 +49,21 @@ func TestMemoryLive(t *testing.T) {
 		{name: "missing CLI", optIn: true, missing: true, reason: "required CLI not found: claude"},
 		{name: "pass", optIn: true, output: "Called mem_context once for proj-1.\n" + report + "\n"},
 		{name: "pass kept", optIn: true, keep: true, output: report + "\n"},
-		{name: "longterm readable", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,longterm-mem; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,longterm-mem; PROJECT=proj-1"},
-		{name: "procedural readable", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1"},
-		{name: "old guessable report", optIn: true, output: "MEMORY_PLAN_SOURCES=engram; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-1"},
-		{name: "wrong goal", optIn: true, output: "MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=wrong\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram,procedural-skills; PROJECT=proj-1; GOAL=wrong"},
+		{name: "longterm readable", optIn: true, output: "MEMORY_PLAN_SOURCES=memorycard,longterm-mem; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=memorycard,longterm-mem; PROJECT=proj-1"},
+		{name: "procedural readable", optIn: true, output: "MEMORY_PLAN_SOURCES=memorycard,procedural-skills; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=memorycard,procedural-skills; PROJECT=proj-1"},
+		{name: "old guessable report", optIn: true, output: "MEMORY_PLAN_SOURCES=memorycard; PROJECT=proj-1\n", reason: "agent reported: MEMORY_PLAN_SOURCES=memorycard; PROJECT=proj-1"},
+		{name: "wrong goal", optIn: true, output: "MEMORY_PLAN_SOURCES=memorycard,procedural-skills; PROJECT=proj-1; GOAL=wrong\n", reason: "agent reported: MEMORY_PLAN_SOURCES=memorycard,procedural-skills; PROJECT=proj-1; GOAL=wrong"},
 		{name: "denial with correct report", optIn: true, output: "longterm-mem: not allowed\n" + report + "\n"},
 		{name: "prompt echo only", optIn: true, keep: true, reason: "no MEMORY_PLAN_SOURCES line"},
 		{name: "backtick wrapped", optIn: true, output: "`" + report + "`\n"},
 		{name: "whitespace and asterisks", optIn: true, output: " \t**``" + report + "``** \t\r\n"},
 		{name: "no trailing newline", optIn: true, output: report},
 		{name: "report suffix", optIn: true, output: report + "extra\n", reason: "agent reported: " + report + "extra"},
-		{name: "last incorrect report", optIn: true, output: "MEMORY_PLAN_SOURCES=none; PROJECT=proj-1\n  `MEMORY_PLAN_SOURCES=engram; PROJECT=proj-2`  \n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-2"},
+		{name: "last incorrect report", optIn: true, output: "MEMORY_PLAN_SOURCES=none; PROJECT=proj-1\n  `MEMORY_PLAN_SOURCES=memorycard; PROJECT=proj-2`  \n", reason: "agent reported: MEMORY_PLAN_SOURCES=memorycard; PROJECT=proj-2"},
 		{name: "any exact report", optIn: true, output: report + "\nMEMORY_PLAN_SOURCES=none; PROJECT=other\n"},
 		{name: "no evidence", optIn: true, noSidecar: true, output: report + "\n", reason: "no Claude memory-read evidence line"},
 		{name: "no source", optIn: true, output: "Project: proj-1\n", reason: "no MEMORY_PLAN_SOURCES line"},
-		{name: "wrong project", optIn: true, output: "MEMORY_PLAN_SOURCES=engram; PROJECT=proj-10\n", reason: "agent reported: MEMORY_PLAN_SOURCES=engram; PROJECT=proj-10"},
+		{name: "wrong project", optIn: true, output: "MEMORY_PLAN_SOURCES=memorycard; PROJECT=proj-10\n", reason: "agent reported: MEMORY_PLAN_SOURCES=memorycard; PROJECT=proj-10"},
 		{name: "runtime failure", optIn: true, cliCode: 7, output: report + "\n", reason: "runtime exited 7 (timeout exits 124)"},
 		{name: "timeout", optIn: true, cliCode: 124, reason: "runtime exited 124 (timeout exits 124)"},
 	}
@@ -238,7 +238,7 @@ exit "$CLI_CODE"
 				t.Errorf("runtime arguments: %q", called)
 			}
 			prompt := strings.TrimSuffix(strings.Join(lines[3+len(args):], "\n"), "\n")
-			for _, required := range []string{"trysm memory plan --instructions", "mem_context", "one line", "MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for Engram reads>; GOAL=<goal id of the plan>"} {
+			for _, required := range []string{"trysm memory plan --instructions", "mem_context", "one line", "MEMORY_PLAN_SOURCES=<comma-separated sources the plan names, alphabetical>; PROJECT=<project name for memorycard reads>; GOAL=<goal id of the plan>"} {
 				if !strings.Contains(prompt, required) {
 					t.Errorf("prompt missing %q", required)
 				}
@@ -256,7 +256,7 @@ exit "$CLI_CODE"
 				t.Errorf("goal reused across runs: %s", goalID)
 			}
 			seenGoals[goalID] = true
-			if goalPattern.MatchString(prompt) || strings.Contains(prompt, "proj-1") || strings.Contains(prompt, "engram,procedural-skills") {
+			if goalPattern.MatchString(prompt) || strings.Contains(prompt, "proj-1") || strings.Contains(prompt, "memorycard,procedural-skills") {
 				t.Error("prompt leaks the expected plan values")
 			}
 			answer := strings.ReplaceAll(tc.output, "@GOAL@", goalID)
@@ -312,7 +312,7 @@ exit "$CLI_CODE"
 			plan := exec.CommandContext(ctx, enginetest.Binary(t), "memory", "plan", "--instructions")
 			plan.Dir, plan.Env = repo, append(cmd.Env, "XDG_STATE_HOME="+filepath.Join(scratch, "state"))
 			out, err := plan.CombinedOutput()
-			if err != nil || !strings.Contains(string(out), "workflow wf-1, scope goal") || !strings.Contains(string(out), "Read memory only from: engram, procedural-skills.") || !strings.Contains(string(out), "- memorycard is the source engram: its reads (mem_search, mem_context, mem_get) go ahead while engram is listed, and a memorycard record you write may be read back.") || !strings.Contains(string(out), `name project "proj-1"`) || !strings.Contains(string(out), `- Under goal "`+goalID+`": give every Engram record you create for this goal a topic_key`) || strings.Contains(string(out), "pass goal") || !strings.Contains(string(out), `topic_key that begins with "goal:`+goalID+`/"`) {
+			if err != nil || !strings.Contains(string(out), "workflow wf-1, scope goal") || !strings.Contains(string(out), "Read memory only from: memorycard, procedural-skills.") || !strings.Contains(string(out), `name project "proj-1"`) || !strings.Contains(string(out), `- Under goal "`+goalID+`": give every memorycard record you create for this goal a topic_key`) || strings.Contains(string(out), "pass goal") || !strings.Contains(string(out), `topic_key that begins with "goal:`+goalID+`/"`) {
 				t.Errorf("bound plan: %s (%v)", out, err)
 			}
 			setupOutput, err := os.ReadFile(filepath.Join(scratch, "setup.out"))

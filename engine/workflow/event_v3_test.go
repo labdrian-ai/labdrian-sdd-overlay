@@ -69,9 +69,9 @@ func itoa(n int) string { return strconv.Itoa(n) }
 // back to the same event.
 func TestAVersion3CreatedEventCarriesItsNarrowers(t *testing.T) {
 	e := validCreatedEventV3(t)
-	e.GoalDirective = directiveOf(memoryscope.ScopeProject, memoryscope.SourceEngram, memoryscope.SourceLongtermMem)
+	e.GoalDirective = directiveOf(memoryscope.ScopeProject, memoryscope.SourceLegacyEngram, memoryscope.SourceLongtermMem)
 	e.HandoffDigest = headOf("d")
-	e.HandoffDirective = directiveOf(memoryscope.ScopeGoal, memoryscope.SourceEngram)
+	e.HandoffDirective = directiveOf(memoryscope.ScopeGoal, memoryscope.SourceLegacyEngram)
 	e.RoleDirective = directiveOf(memoryscope.ScopeNone)
 	line, err := e.MarshalLine()
 	if err != nil {
@@ -176,7 +176,7 @@ func TestTheNarrowedPayloadBelongsToTheNarrowedKindAlone(t *testing.T) {
 		}, `narrowed must be present for kind "narrowed"`},
 		{"a malformed head", func(*testing.T) WorkflowEvent { return narrowedEventV3("2", nil) }, `narrowed.role_chain_head must be 64 lowercase hex characters, got "2"`},
 		{"an invalid directive", func(*testing.T) WorkflowEvent {
-			return narrowedEventV3(headOf("2"), &memoryscope.Directive{Version: 1, Scope: "none", Sources: []memoryscope.Source{memoryscope.SourceEngram}, Write: "none"})
+			return narrowedEventV3(headOf("2"), &memoryscope.Directive{Version: 1, Scope: "none", Sources: []memoryscope.Source{memoryscope.SourceLegacyEngram}, Write: "none"})
 		}, `narrowed.memory_directive: scope "none" requires empty sources, got [engram]`},
 		{"a narrowed event with a created field", func(*testing.T) WorkflowEvent {
 			e := narrowedEventV3(headOf("2"), nil)
@@ -201,7 +201,7 @@ func TestTheNarrowedPayloadBelongsToTheNarrowedKindAlone(t *testing.T) {
 			}
 		})
 	}
-	for _, d := range []*memoryscope.Directive{nil, directiveOf(memoryscope.ScopeGoal, memoryscope.SourceEngram)} {
+	for _, d := range []*memoryscope.Directive{nil, directiveOf(memoryscope.ScopeGoal, memoryscope.SourceMemorycard)} {
 		e := narrowedEventV3(headOf("2"), d)
 		line, err := e.MarshalLine()
 		if err != nil {
@@ -267,7 +267,7 @@ func narrowedLog(t *testing.T, created WorkflowEvent, rest ...WorkflowEvent) []W
 
 func TestANarrowedEventIsLegalWhileTheWorkflowIsOpenAndChangesNoStatus(t *testing.T) {
 	created := validCreatedEventV3(t)
-	narrowed := narrowedEventV3(headOf("2"), directiveOf(memoryscope.ScopeGoal, memoryscope.SourceEngram))
+	narrowed := narrowedEventV3(headOf("2"), directiveOf(memoryscope.ScopeGoal, memoryscope.SourceMemorycard))
 	tests := []struct {
 		name   string
 		before []WorkflowEvent
@@ -369,8 +369,8 @@ func oddProfile(t *testing.T) workflowprofile.WorkflowProfile {
 }
 
 func TestPlanOfAppliesTheStoredNarrowersInOrderAndTheLatestRoleOverTheBase(t *testing.T) {
-	all := []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceProceduralSkills}
-	eng, proc := memoryscope.SourceEngram, memoryscope.SourceProceduralSkills
+	all := []memoryscope.Source{memoryscope.SourceMemorycard, memoryscope.SourceProceduralSkills}
+	eng, proc := memoryscope.SourceMemorycard, memoryscope.SourceProceduralSkills
 	tests := []struct {
 		name        string
 		state       func(*testing.T) State
@@ -419,7 +419,7 @@ func TestPlanOfAppliesTheStoredNarrowersInOrderAndTheLatestRoleOverTheBase(t *te
 }
 
 func TestPlanOfNamesTheDirectiveThatWidens(t *testing.T) {
-	eng, proc := memoryscope.SourceEngram, memoryscope.SourceProceduralSkills
+	eng, proc := memoryscope.SourceMemorycard, memoryscope.SourceProceduralSkills
 	sdd, err := workflowprofile.Resolve("sdd")
 	if err != nil {
 		t.Fatal(err)

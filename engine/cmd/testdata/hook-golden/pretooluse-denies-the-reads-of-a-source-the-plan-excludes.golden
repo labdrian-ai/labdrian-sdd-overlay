@@ -5,7 +5,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"odd\") does not include source \"engram\", so this Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"odd\") does not include source \"memorycard\", so this Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
@@ -15,7 +15,7 @@ $ projection hook --event PreToolUse
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"odd\") does not include source \"engram\", so this Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: the memory plan of workflow wf-1 of project proj-1 (profile \"odd\") does not include source \"memorycard\", so this Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse

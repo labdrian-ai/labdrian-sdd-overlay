@@ -106,7 +106,7 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 		}
 		return m.stdout
 	}
-	if got := plan(); !strings.Contains(got, `"scope": "project"`) || !strings.Contains(got, `"engram"`) || strings.Contains(got, "procedural-skills") {
+	if got := plan(); !strings.Contains(got, `"scope": "project"`) || !strings.Contains(got, `"memorycard"`) || strings.Contains(got, "procedural-skills") {
 		t.Errorf("the plan after create is %s, want the goal's directive over the ceiling", got)
 	}
 
@@ -134,8 +134,8 @@ func TestWorkflowNarrowRecordsEachLaterRoleHandoff(t *testing.T) {
 	if len(events) != 2 || last.Kind != workflow.KindNarrowed || last.Narrowed.RoleChainHead != head || last.Narrowed.MemoryDirective == nil {
 		t.Fatalf("the log is %+v, want created then one narrowed event of head %s with its directive", events, head)
 	}
-	if got := plan(); !strings.Contains(got, `"scope": "goal"`) || !strings.Contains(got, `"goal_id": "goal-1"`) || !strings.Contains(got, `"engram"`) || strings.Contains(got, "procedural-skills") {
-		t.Errorf("the plan after narrow is %s, want the role's goal [engram]", got)
+	if got := plan(); !strings.Contains(got, `"scope": "goal"`) || !strings.Contains(got, `"goal_id": "goal-1"`) || !strings.Contains(got, `"memorycard"`) || strings.Contains(got, "procedural-skills") {
+		t.Errorf("the plan after narrow is %s, want the role's goal [memorycard]", got)
 	}
 
 	r3 := rolesV2HandoffJSON(3, sha256hex.Sum([]byte(r2)), "reviewer", "builder", `{"version": 1, "scope": "project", "sources": ["procedural-skills"], "write": "none"}`)

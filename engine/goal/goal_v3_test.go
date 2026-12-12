@@ -18,7 +18,7 @@ func sampleDirective() *memoryscope.Directive {
 	return &memoryscope.Directive{
 		Version: 1,
 		Scope:   memoryscope.ScopeGoal,
-		Sources: []memoryscope.Source{memoryscope.SourceEngram, memoryscope.SourceLongtermMem},
+		Sources: []memoryscope.Source{memoryscope.SourceLegacyEngram, memoryscope.SourceLongtermMem},
 		Write:   "none",
 	}
 }

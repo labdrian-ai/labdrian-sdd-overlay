@@ -43,7 +43,7 @@ func TestMemoryPlanSkillIsStatedForMemorycard(t *testing.T) {
 		}
 	}
 	for _, required := range []string{
-		"memorycard is the source `engram`",
+		"memorycard is the source `memorycard`",
 		"The plan requires no memory store",
 		"`topic_key` that begins with `goal:<goal id>/`",
 		"beside `mem_session`",

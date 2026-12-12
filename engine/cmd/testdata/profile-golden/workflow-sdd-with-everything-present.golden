@@ -10,7 +10,7 @@ exit: 0
 {
   "scope": "project",
   "sources": [
-    "engram"
+    "memorycard"
   ],
   "filters": {
     "project_id": "proj-1"
@@ -38,7 +38,7 @@ exit: 0
 --- stderr ---
 
 observations of the created event:
-  memory:engram: available (the Engram database file is present (not opened, so its contents and health are unverified))
+  memory:memorycard: available (the memorycard store file is present (not opened, so its contents and health are unverified))
   gentle-ai-review: available (the gentle-ai binary is on PATH (not executed; review mode and consent are unverified))
 
 $ workflow start --project proj-1 --workflow wf-1

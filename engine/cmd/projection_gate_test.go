@@ -299,7 +299,7 @@ func TestPreToolUseDeniesTheReadsOfASourceThePlanExcludes(t *testing.T) {
 	e.runningNarrowedBy(t, "proj-1", "wf-1", directiveJSONOf("project", "procedural-skills"))
 	for _, tool := range append([]string{"mcp__engram__mem_get_observation", "mcp__plugin_x_engram__mem_timeline"}, queryTools...) {
 		assertDenied(t, tool, e.gate(t, e.repo, tool, queryArgs("proj-1")),
-			`the memory plan of workflow wf-1 of project proj-1 (profile "odd") does not include source "engram"`, "trysm workflow unbind")
+			`the memory plan of workflow wf-1 of project proj-1 (profile "odd") does not include source "memorycard"`, "trysm workflow unbind")
 	}
 
 	sdd := newHookEnv(t)

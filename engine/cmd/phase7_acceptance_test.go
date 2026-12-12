@@ -417,7 +417,7 @@ func phase7Running(t *testing.T, binary string) {
 		"status: running",
 		"current stage: explore",
 		"next stage: " + odd.Stages[2].Name,
-		"memory plan (read-only: it executes no query and grants no memory write): scope=project sources=engram,procedural-skills project_id=proj-1 goal_id=none write=none",
+		"memory plan (read-only: it executes no query and grants no memory write): scope=project sources=memorycard,procedural-skills project_id=proj-1 goal_id=none write=none",
 		"stages recorded (2): authorize, explore",
 	} {
 		if !hasContextLine(msg.Context, want) {
@@ -755,7 +755,7 @@ func phase7PresenceProber(t *testing.T, binary string) {
 	// Claude Code's credentials file cannot be read by its owner, so a prober that
 	// opened it would fail; a stat still sees it. Engram's is ordinary.
 	writeFile(0, ".claude", ".credentials.json")
-	writeFile(0o600, ".engram", "engram.db")
+	writeFile(0o600, ".memorycard", "memory.db")
 	// gentle-ai is on PATH, and would leave a marker if anything ran it.
 	marker := filepath.Join(t.TempDir(), "gentle-ai-was-run")
 	if err := os.WriteFile(filepath.Join(w.bin, "gentle-ai"), []byte("#!/bin/sh\ntouch "+marker+"\n"), 0o755); err != nil {
@@ -776,7 +776,7 @@ func phase7PresenceProber(t *testing.T, binary string) {
 	type expectation struct{ status, detail string }
 	want := map[string]expectation{
 		"credentials:claude-code":  {"available", "the Claude Code credentials file is present (not opened; this does not prove the runtime is authenticated)"},
-		"memory:engram":            {"available", "the Engram database file is present (not opened, so its contents and health are unverified)"},
+		"memory:memorycard":        {"available", "the memorycard store file is present (not opened, so its contents and health are unverified)"},
 		"memory:procedural-skills": {"unavailable", "the procedural skills lock"},
 		"gentle-ai-review":         {"available", "not executed; review mode and consent are unverified"},
 	}
@@ -818,11 +818,11 @@ func phase7PresenceProber(t *testing.T, binary string) {
 	for _, o := range events[len(events)-1].Observations {
 		seen[o.Capability] = o.Status
 	}
-	if seen["memory:engram"] != "available" || seen["gentle-ai-review"] != "available" || seen["memory:procedural-skills"] != "unavailable" {
+	if seen["memory:memorycard"] != "available" || seen["gentle-ai-review"] != "available" || seen["memory:procedural-skills"] != "unavailable" {
 		t.Errorf("observations the last workflow event recorded = %v", seen)
 	}
 	line := contextLineWithPrefix(decodeHookOutput(t, w.promptHook(w.repo).asHook()).Context, "unavailable dependencies at the last recorded event:")
-	if strings.Contains(line, "memory:engram") || strings.Contains(line, "gentle-ai-review") || !strings.Contains(line, "memory:procedural-skills") || strings.Contains(line, "longterm-mem") {
+	if strings.Contains(line, "memory:memorycard") || strings.Contains(line, "gentle-ai-review") || !strings.Contains(line, "memory:procedural-skills") || strings.Contains(line, "longterm-mem") {
 		t.Errorf("unavailable-dependencies line %q, want only what the probe did not find", line)
 	}
 	if _, err := os.Stat(marker); err == nil {

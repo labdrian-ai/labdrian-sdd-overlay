@@ -140,8 +140,8 @@ var retiredLongtermTools = []string{
 func TestNoToolOfLongtermMemIsAMemoryRead(t *testing.T) {
 	legacy := withSnapshot(loadedWorkflow("", workflow.StatusRunning), snapshotProfile())
 	legacy.State.ProjectIdentity = engramIdentity
-	legacy.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceEngram, workflowprofile.MemorySourceLongtermMem}
-	if got := project(ownedBinding(), legacy).Context; !hasLine(got, planPrefix+"scope=goal sources=engram,longterm-mem project_id="+engramIdentity+" goal_id=goal-1 write=none") {
+	legacy.State.ProfileSnapshot.MemoryDefault.Sources = []workflowprofile.MemorySource{workflowprofile.MemorySourceMemorycard, workflowprofile.MemorySourceLongtermMem}
+	if got := project(ownedBinding(), legacy).Context; !hasLine(got, planPrefix+"scope=goal sources=memorycard,longterm-mem project_id="+engramIdentity+" goal_id=goal-1 write=none") {
 		t.Fatalf("test bug: the legacy snapshot does not give a plan that lists longterm-mem:\n%s", got)
 	}
 	for _, tool := range retiredLongtermTools {
@@ -191,7 +191,7 @@ func TestGateDeniesAReadOfASourceThePlanExcludes(t *testing.T) {
 	onlyProcedural.State.ProjectIdentity = engramIdentity
 	for _, tool := range append(append([]string{}, engramProjectReads...), engramIDReads...) {
 		denied(t, "narrowed/"+tool, gate(onlyProcedural, tool, engramRead(engramNameOfProject, false)),
-			`does not include source "engram"`, `profile "odd"`, "Engram read", "workflow wf-1 of project proj-1", "trysm workflow unbind")
+			`does not include source "memorycard"`, `profile "odd"`, "Engram read", "workflow wf-1 of project proj-1", "trysm workflow unbind")
 	}
 }
 
@@ -309,7 +309,7 @@ func TestTheMemoryReadsAreGatedInEveryOpenStatusAndOnlyThen(t *testing.T) {
 		w.State.ProjectIdentity = engramIdentity
 		onlyProcedural := narrowedWorkflow(narrowerDirective(memoryscope.ScopeProject, memoryscope.SourceProceduralSkills), nil, nil)
 		onlyProcedural.State.Status = status
-		denied(t, string(status)+"/get", gate(onlyProcedural, observationTool, unnamed), `"engram"`)
+		denied(t, string(status)+"/get", gate(onlyProcedural, observationTool, unnamed), `"memorycard"`)
 		denied(t, string(status)+"/search", gate(w, searchTool, engramRead("other", false)), `"other"`)
 	}
 	closed := loadedWorkflow("sdd", workflow.StatusClosed)

@@ -42,7 +42,7 @@ func fixtureHome(t *testing.T) string {
 	t.Helper()
 	home := t.TempDir()
 	for _, rel := range [][]string{
-		{".engram", "engram.db"},
+		{".memorycard", "memory.db"},
 		{".claude", ".credentials.json"},
 	} {
 		writeFixture(t, filepath.Join(append([]string{home}, rel...)...), 0o600)
@@ -102,7 +102,7 @@ func TestPresenceProberReportsEachFileSignalFromTheFixtureHome(t *testing.T) {
 	home := fixtureHome(t)
 	p := presence.Prober{Home: home}
 	for name, want := range map[string]string{
-		"memory:engram":           "the Engram database file is present (not opened, so its contents and health are unverified)",
+		"memory:memorycard":       "the memorycard store file is present (not opened, so its contents and health are unverified)",
 		"credentials:claude-code": "the Claude Code credentials file is present (not opened; this does not prove the runtime is authenticated)",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -132,7 +132,7 @@ func TestThereIsNoPresenceCheckForTheRetiredLongtermMemCapability(t *testing.T) 
 
 func TestPresenceProberNeverReportsAuthenticatedOrHealthy(t *testing.T) {
 	p := presence.Prober{Home: fixtureHome(t), Path: binDir(t)}
-	names := []string{"memory:engram", "gentle-ai-review", "credentials:claude-code"}
+	names := []string{"memory:memorycard", "gentle-ai-review", "credentials:claude-code"}
 	got, err := p.Probe(context.Background(), names)
 	if err != nil {
 		t.Fatal(err)
@@ -159,7 +159,7 @@ func TestPresenceProberReportsAMissingFileAsUnavailableWithoutThePath(t *testing
 	home := t.TempDir()
 	p := presence.Prober{Home: home}
 	for name, subject := range map[string]string{
-		"memory:engram":           "the Engram database file was not found",
+		"memory:memorycard":       "the memorycard store file was not found",
 		"credentials:claude-code": "the Claude Code credentials file was not found",
 	} {
 		got := probeOne(t, p, name)
@@ -187,7 +187,7 @@ func TestPresenceProberFixedSignalsAndUnknownCapabilities(t *testing.T) {
 
 func TestPresenceProberAnswersInTheOrderAndLengthOfTheRequest(t *testing.T) {
 	p := presence.Prober{Home: fixtureHome(t)}
-	names := []string{"credentials:claude-code", "nope", "memory:engram", "credentials:claude-code"}
+	names := []string{"credentials:claude-code", "nope", "memory:memorycard", "credentials:claude-code"}
 	got, err := p.Probe(context.Background(), names)
 	if err != nil || len(got) != len(names) {
 		t.Fatalf("Probe() = %v, %v, want %d observations", got, err, len(names))
@@ -208,7 +208,7 @@ func TestPresenceProberWithoutAHomeReportsEveryHomeSignalUnavailable(t *testing.
 		t.Run(name, func(t *testing.T) {
 			rec := &recordingFS{}
 			p := presence.Prober{Home: home, ProbeFS: rec}
-			for _, signal := range []string{"memory:engram", "credentials:claude-code"} {
+			for _, signal := range []string{"memory:memorycard", "credentials:claude-code"} {
 				got := probeOne(t, p, signal)
 				if got.Status != workflow.ObservationUnavailable || !strings.Contains(got.Detail, "home directory is unknown") {
 					t.Errorf("%s = %+v, want unavailable because the home is unknown", signal, got)
@@ -311,7 +311,7 @@ func TestPresenceProberOnlyStatsTheExpectedPaths(t *testing.T) {
 	bin := binDir(t)
 	rec := &recordingFS{}
 	p := presence.Prober{Home: home, Path: bin, ProbeFS: rec}
-	names := []string{"memory:engram", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "unknown"}
+	names := []string{"memory:memorycard", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "unknown"}
 	if _, err := p.Probe(context.Background(), names); err != nil {
 		t.Fatal(err)
 	}
@@ -320,7 +320,7 @@ func TestPresenceProberOnlyStatsTheExpectedPaths(t *testing.T) {
 		binary = "gentle-ai.exe"
 	}
 	want := []string{
-		"lstat " + filepath.Join(home, ".engram", "engram.db"),
+		"lstat " + filepath.Join(home, ".memorycard", "memory.db"),
 		"lstat " + filepath.Join(bin, binary),
 		"lstat " + filepath.Join(home, ".claude", ".credentials.json"),
 	}
@@ -408,7 +408,7 @@ func TestPresenceProberHonorsAContextThatIsAlreadyDone(t *testing.T) {
 	p := presence.Prober{Home: fixtureHome(t), Path: binDir(t), ProbeFS: rec}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	got, err := p.Probe(ctx, []string{"memory:engram", "gentle-ai-review"})
+	got, err := p.Probe(ctx, []string{"memory:memorycard", "gentle-ai-review"})
 	if !errors.Is(err, context.Canceled) || got != nil {
 		t.Errorf("Probe() = %v, %v, want no observations and the context's error", got, err)
 	}
@@ -436,7 +436,7 @@ func TestPresenceProberStopsBetweenCapabilitiesAndBetweenPathDirectories(t *test
 		ctx, cancel := context.WithCancel(context.Background())
 		fsys := &cancelingFS{cancel: cancel}
 		p := presence.Prober{Home: fixtureHome(t), ProbeFS: fsys}
-		got, err := p.Probe(ctx, []string{"memory:engram", "credentials:claude-code"})
+		got, err := p.Probe(ctx, []string{"memory:memorycard", "credentials:claude-code"})
 		if !errors.Is(err, context.Canceled) || got != nil {
 			t.Errorf("Probe() = %v, %v, want the context's error", got, err)
 		}
@@ -469,7 +469,7 @@ func TestPresenceProberDetailsStayWithinTheObservationBounds(t *testing.T) {
 		{},
 		{Home: home, ProbeFS: &failingFS{err: errors.New(strings.Repeat("x", 10000))}},
 	} {
-		names := []string{"memory:engram", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "other"}
+		names := []string{"memory:memorycard", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code", "other"}
 		got, err := p.Probe(context.Background(), names)
 		if err != nil {
 			t.Fatal(err)
@@ -490,7 +490,7 @@ func TestPresenceProberDetailsStayWithinTheObservationBounds(t *testing.T) {
 // memoryscope source.
 func TestPresenceCapabilityNamesMatchWhatTheLifecycleRequests(t *testing.T) {
 	for source, name := range map[memoryscope.Source]string{
-		memoryscope.SourceEngram:           presence.CapabilityMemoryEngram,
+		memoryscope.SourceMemorycard:       presence.CapabilityMemoryMemorycard,
 		memoryscope.SourceProceduralSkills: presence.CapabilityMemoryProcedural,
 	} {
 		if want := "memory:" + string(source); name != want {
@@ -521,7 +521,7 @@ func TestCredentialsCapabilityMapsTheRuntimeThatHasOne(t *testing.T) {
 // time by the assertion in the source; this test keeps the behavior of the zero
 // value, which is the safe default when nothing is configured.
 func TestPresenceProberZeroValueReportsEverythingUnavailable(t *testing.T) {
-	names := []string{"memory:engram", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code"}
+	names := []string{"memory:memorycard", "memory:procedural-skills", "gentle-ai-review", "credentials:claude-code"}
 	got, err := presence.Prober{}.Probe(context.Background(), names)
 	if err != nil {
 		t.Fatal(err)

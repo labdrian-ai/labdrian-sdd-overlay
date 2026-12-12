@@ -141,7 +141,7 @@ func TestUnknownProfileFailsClosed(t *testing.T) {
 // Each built-in profile carries, as typed data, how far its memory read reaches by default and
 // whether it relies on Gentle AI's review, so that no consumer decides either by the profile's name.
 func TestBuiltinsCarryTheirMemoryDefaultAndReviewDependencyAsTypedData(t *testing.T) {
-	all := []MemorySource{MemorySourceEngram, MemorySourceProceduralSkills}
+	all := []MemorySource{MemorySourceMemorycard, MemorySourceProceduralSkills}
 	for _, tc := range []struct {
 		profile     string
 		scope       MemoryScope
@@ -150,10 +150,10 @@ func TestBuiltinsCarryTheirMemoryDefaultAndReviewDependencyAsTypedData(t *testin
 	}{
 		{"edd", MemoryScopeProject, all, true},
 		{"odd", MemoryScopeProject, all, true},
-		{"sdd", MemoryScopeProject, []MemorySource{MemorySourceEngram}, true},
+		{"sdd", MemoryScopeProject, []MemorySource{MemorySourceMemorycard}, true},
 		{"standalone-minimal", MemoryScopeNone, []MemorySource{}, false},
 		{"maintenance", MemoryScopeProject, all, true},
-		{"incident-recovery", MemoryScopeGoal, []MemorySource{MemorySourceEngram, MemorySourceProceduralSkills}, true},
+		{"incident-recovery", MemoryScopeGoal, []MemorySource{MemorySourceMemorycard, MemorySourceProceduralSkills}, true},
 	} {
 		t.Run(tc.profile, func(t *testing.T) {
 			profile, err := Resolve(tc.profile)
@@ -237,7 +237,7 @@ func TestAResolvedProfileIsDetachedFromTheCatalog(t *testing.T) {
 	first.Stages[0].Name = "tampered"
 	first.Checks[0] = "tampered"
 	second, _ := Resolve("odd")
-	if second.MemoryDefault.Sources[0] != MemorySourceEngram || second.MemoryDefault.Scope != MemoryScopeProject || !second.ReliesOnGentleReview || second.Stages[0].Name != "authorize" || second.Checks[0] != "TDD only when configured" {
+	if second.MemoryDefault.Sources[0] != MemorySourceMemorycard || second.MemoryDefault.Scope != MemoryScopeProject || !second.ReliesOnGentleReview || second.Stages[0].Name != "authorize" || second.Checks[0] != "TDD only when configured" {
 		t.Errorf("the catalog changed through a resolved profile: %+v", second)
 	}
 }
@@ -313,7 +313,7 @@ func TestValidateRequiresTheCatalogsTypedData(t *testing.T) {
 				if len(p.MemoryDefault.Sources) > 0 {
 					p.MemoryDefault.Sources = p.MemoryDefault.Sources[1:]
 				} else {
-					p.MemoryDefault.Sources = []MemorySource{MemorySourceEngram}
+					p.MemoryDefault.Sources = []MemorySource{MemorySourceMemorycard}
 				}
 			}},
 			{"the review dependency flipped", func(p *WorkflowProfile) { p.ReliesOnGentleReview = !p.ReliesOnGentleReview }},

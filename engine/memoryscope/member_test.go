@@ -21,7 +21,7 @@ func TestParseDirectiveMemberReadsAnOptionalNestedDirective(t *testing.T) {
 		{
 			name: "valid member",
 			data: `{"memory_directive":{"version":1,"scope":"goal","sources":["engram"],"write":"none"}}`,
-			want: &Directive{Version: 1, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"},
+			want: &Directive{Version: 1, Scope: ScopeGoal, Sources: []Source{SourceLegacyEngram}, Write: "none"},
 		},
 		{
 			name:    "case-variant nested key",
@@ -75,7 +75,7 @@ func TestParseDirectiveMemberNamesTheMemberItWasAsked(t *testing.T) {
 // TestCheckNarrowsSaysWhatWidens covers the step Resolve applies to every narrower, exported so a
 // caller that names its narrowers can say which one widened.
 func TestCheckNarrowsSaysWhatWidens(t *testing.T) {
-	project := Directive{Version: 1, Scope: ScopeProject, Sources: []Source{SourceEngram}, Write: "none"}
+	project := Directive{Version: 1, Scope: ScopeProject, Sources: []Source{SourceMemorycard}, Write: "none"}
 	tests := []struct {
 		name      string
 		narrower  Directive
@@ -83,7 +83,7 @@ func TestCheckNarrowsSaysWhatWidens(t *testing.T) {
 	}{
 		{name: "equal", narrower: project},
 		{name: "narrower scope, fewer sources", narrower: Directive{Version: 1, Scope: ScopeGoal, Sources: []Source{}, Write: "none"}},
-		{name: "added source", narrower: Directive{Version: 1, Scope: ScopeProject, Sources: []Source{SourceEngram, SourceLongtermMem}, Write: "none"}, wantError: "adds source longterm-mem not present in the current scope"},
+		{name: "added source", narrower: Directive{Version: 1, Scope: ScopeProject, Sources: []Source{SourceMemorycard, SourceLongtermMem}, Write: "none"}, wantError: "adds source longterm-mem not present in the current scope"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -99,7 +99,7 @@ func TestCheckNarrowsSaysWhatWidens(t *testing.T) {
 			}
 		})
 	}
-	goalScope := Directive{Version: 1, Scope: ScopeGoal, Sources: []Source{SourceEngram}, Write: "none"}
+	goalScope := Directive{Version: 1, Scope: ScopeGoal, Sources: []Source{SourceMemorycard}, Write: "none"}
 	if err := CheckNarrows(goalScope, project); err == nil || err.Error() != "widens scope from goal to project" {
 		t.Fatalf("CheckNarrows(goal, project) = %v, want %q", err, "widens scope from goal to project")
 	}

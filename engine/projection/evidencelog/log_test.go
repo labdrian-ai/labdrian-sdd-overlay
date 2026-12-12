@@ -18,7 +18,7 @@ import (
 func record(callID string) projection.ReadRecord {
 	return projection.ReadRecord{
 		Evidence: projection.ReadEvidence{ProjectID: "proj-1", WorkflowID: "wf-1", Tool: "mcp__engram__mem_get_observation",
-			Source: memoryscope.SourceEngram, IDs: []string{"4216"}},
+			Source: memoryscope.SourceMemorycard, IDs: []string{"4216"}},
 		At:     time.Date(2026, 10, 19, 22, 40, 0, 0, time.FixedZone("x", 3600)),
 		CallID: callID, SessionID: "s-1", ResponseSHA256: strings.Repeat("a", 64), ResponseBytes: 5120,
 	}
@@ -64,7 +64,7 @@ func TestAppendWritesOneLinePerReadBesideTheWorkflowLog(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("%d lines, want 2", len(got))
 	}
-	want := `{"version":1,"at":"2026-10-19T21:40:00Z","tool":"mcp__engram__mem_get_observation","source":"engram","project":"","goal":"","ids":["4216"],"skill":"","call_id":"toolu_1","session":"s-1","response_sha256":"` +
+	want := `{"version":1,"at":"2026-10-19T21:40:00Z","tool":"mcp__engram__mem_get_observation","source":"memorycard","project":"","goal":"","ids":["4216"],"skill":"","call_id":"toolu_1","session":"s-1","response_sha256":"` +
 		strings.Repeat("a", 64) + `","response_bytes":5120}`
 	data, _ := os.ReadFile(path)
 	if first := strings.SplitN(string(data), "\n", 2)[0]; first != want {

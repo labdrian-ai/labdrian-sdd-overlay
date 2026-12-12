@@ -18,7 +18,7 @@ func fixtureProfile() WorkflowProfile {
 		MemoryPolicy:         "m",
 		ReviewPolicy:         "rv",
 		DeliveryPolicy:       "d",
-		MemoryDefault:        MemoryDefault{Scope: MemoryScopeGoal, Sources: []MemorySource{MemorySourceEngram}},
+		MemoryDefault:        MemoryDefault{Scope: MemoryScopeGoal, Sources: []MemorySource{MemorySourceMemorycard}},
 		ReliesOnGentleReview: true,
 	}
 }
@@ -40,8 +40,8 @@ func builtInProfiles(t *testing.T) []WorkflowProfile {
 // written here by hand and their SHA-256 was computed outside the program (printf | sha256sum), so a
 // change to the field order, the names, the escaping or the way an empty list is written fails.
 func TestASnapshotIsEncodedAndDigestedAsRecordedInTheLog(t *testing.T) {
-	const encoded = `{"name":"fixture","stages":[{"name":"a","depends_on":[]},{"name":"b","depends_on":["a"]}],"roles":["r"],"checks":["c"],"memory_policy":"m","review_policy":"rv","delivery_policy":"d","memory_default":{"scope":"goal","sources":["engram"]},"relies_on_gentle_review":true}`
-	const digest = "773466a9e0f9d3bd8345669581f724c2ff8c0435f40ef976edaa43fb31b0715d"
+	const encoded = `{"name":"fixture","stages":[{"name":"a","depends_on":[]},{"name":"b","depends_on":["a"]}],"roles":["r"],"checks":["c"],"memory_policy":"m","review_policy":"rv","delivery_policy":"d","memory_default":{"scope":"goal","sources":["memorycard"]},"relies_on_gentle_review":true}`
+	const digest = "8e97efae7bdb78088134a16c8d905ebaecd3629d6e4e12cf99c9da4b9f7ecdb9"
 	snapshot := fixtureProfile().Snapshot()
 	got, err := json.Marshal(snapshot)
 	if err != nil {
@@ -56,6 +56,49 @@ func TestASnapshotIsEncodedAndDigestedAsRecordedInTheLog(t *testing.T) {
 	}
 	if gotDigest != digest {
 		t.Errorf("digest = %s, want %s", gotDigest, digest)
+	}
+}
+
+// trysm-cleanup U10: a snapshot a log recorded while the plan named Engram lists "engram", and the
+// digest the log holds is over those bytes. The snapshot still parses, is still valid, keeps its
+// value and its digest, so the log still verifies; it is memoryscope that reads the value as
+// memorycard. The encoding and the digest were computed outside the program, as above.
+func TestASnapshotStoredWithTheFormerNameOfMemorycardKeepsItsDigest(t *testing.T) {
+	const encoded = `{"name":"fixture","stages":[{"name":"a","depends_on":[]},{"name":"b","depends_on":["a"]}],"roles":["r"],"checks":["c"],"memory_policy":"m","review_policy":"rv","delivery_policy":"d","memory_default":{"scope":"goal","sources":["engram"]},"relies_on_gentle_review":true}`
+	const digest = "773466a9e0f9d3bd8345669581f724c2ff8c0435f40ef976edaa43fb31b0715d"
+	var stored Snapshot
+	if err := json.Unmarshal([]byte(encoded), &stored); err != nil {
+		t.Fatal(err)
+	}
+	if err := stored.Validate(); err != nil {
+		t.Fatalf("Validate() of a snapshot stored with engram = %v, want it valid", err)
+	}
+	if got := stored.MemoryDefault.Sources; len(got) != 1 || got[0] != MemorySourceLegacyEngram {
+		t.Errorf("sources = %v, want the value as stored, %q", got, MemorySourceLegacyEngram)
+	}
+	if got, err := stored.Digest(); err != nil || got != digest {
+		t.Errorf("Digest() = %s, %v; want the digest the log holds, %s", got, err, digest)
+	}
+	if again, err := json.Marshal(stored); err != nil || string(again) != encoded {
+		t.Errorf("re-encoding = %s, %v; want the bytes it was read from", again, err)
+	}
+	current := fixtureProfile().Snapshot()
+	if got := stored.DifferingFields(current); len(got) != 1 || got[0] != "memory_default" {
+		t.Errorf("the stored snapshot differs from the current in %v, want only memory_default", got)
+	}
+}
+
+// No profile of the catalog is written with the former name.
+func TestNoProfileOfTheCatalogListsTheFormerNameOfMemorycard(t *testing.T) {
+	for _, p := range builtInProfiles(t) {
+		for _, source := range p.MemoryDefault.Sources {
+			if source == MemorySourceLegacyEngram {
+				t.Errorf("profile %q lists %q", p.Name, source)
+			}
+		}
+		if strings.Contains(p.MemoryPolicy, "Engram") {
+			t.Errorf("the memory policy of profile %q names Engram: %q", p.Name, p.MemoryPolicy)
+		}
 	}
 }
 
@@ -77,13 +120,13 @@ func TestASnapshotThatListsTheRetiredLongtermMemSourceIsStillValid(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	p.MemoryDefault.Sources = []MemorySource{MemorySourceEngram, MemorySourceLongtermMem, MemorySourceProceduralSkills}
+	p.MemoryDefault.Sources = []MemorySource{MemorySourceMemorycard, MemorySourceLongtermMem, MemorySourceProceduralSkills}
 	snapshot := p.Snapshot()
 	data, err := json.Marshal(snapshot)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), `"sources":["engram","longterm-mem","procedural-skills"]`) {
+	if !strings.Contains(string(data), `"sources":["memorycard","longterm-mem","procedural-skills"]`) {
 		t.Fatalf("test bug: the encoding does not list the retired source: %s", data)
 	}
 	var back Snapshot

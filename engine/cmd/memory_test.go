@@ -179,8 +179,8 @@ func TestMemoryPlanNarrowsWithTheDirectiveOfAGoalV3(t *testing.T) {
 	if err := json.Unmarshal([]byte(r.stdout), &plan); err != nil {
 		t.Fatalf("unmarshal stdout: %v\nstdout=%s", err, r.stdout)
 	}
-	if plan.Scope != "goal" || strings.Join(plan.Sources, ",") != "engram" || plan.Filters.ProjectID != "proj-1" || plan.Filters.GoalID != "goal-1" {
-		t.Errorf("plan = %+v, want the Goal's scope goal with engram only, for proj-1/goal-1", plan)
+	if plan.Scope != "goal" || strings.Join(plan.Sources, ",") != "memorycard" || plan.Filters.ProjectID != "proj-1" || plan.Filters.GoalID != "goal-1" {
+		t.Errorf("plan = %+v, want the Goal's scope goal with memorycard only, for proj-1/goal-1", plan)
 	}
 
 	wideningPath := writeMemoryTestFile(t, dir, "widening.json", memoryTestDirectiveJSON("goal", "engram", "procedural-skills"))

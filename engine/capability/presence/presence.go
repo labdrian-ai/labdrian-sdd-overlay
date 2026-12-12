@@ -23,6 +23,7 @@ import (
 // belong to the prober and not to engine/capability's vocabulary.
 const (
 	CapabilityMemoryEngram      = "memory:engram"
+	CapabilityMemoryMemorycard  = "memory:memorycard" // the name the next commit puts in place of the line above
 	CapabilityMemoryProcedural  = "memory:procedural-skills"
 	CapabilityGentleAIReview    = "gentle-ai-review"
 	CapabilityCredentialsClaude = "credentials:claude-code"
