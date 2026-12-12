@@ -32,7 +32,6 @@ var longtermHistory = []string{
 	"docs/architecture/",
 	"docs/playbook/works/",
 	"tools/review-bench/",
-	"tools/archive-anchor-gate/",
 	"tools/entry-contract-validator/",
 	"CHANGELOG.md",
 }

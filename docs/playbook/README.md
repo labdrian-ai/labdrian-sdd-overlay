@@ -4,9 +4,9 @@ A harness for one developer who works with Claude Code: the playbook defines a c
 
 ## Open work
 
-- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1, U15 (trysm-cleanup-8), U2, U3, U4 and U5 done; U10 (`feat/trysm-cleanup-u10`) and U11 (`feat/trysm-cleanup-u11`, made on top of it) built, their pull requests wait for the merge. Next: U14 (spec, U14).
+- [trysm-cleanup](works/trysm-cleanup/spec.md): accepted (trysm-cleanup-7). U1 to U5 and U15 done; U10 (#830), U11 (#831) and U14 (#832, stacked on U11) built, their pull requests wait for the merge. Left for the owner: pushing the tag `archive/pre-cleanup-history`.
 - [remove-longterm-mem](works/remove-longterm-mem/spec.md): delivered as U15 of trysm-cleanup (trysm-cleanup-8). Left: the owner runs the migration (remove-longterm-mem-4), and `close`.
-- Telemetry, after the cleanup: Phase 10 of the roadmap written before the playbook (audit-2026-12-10-5). The store-agnostic tasks it carried are in the cleanup (trysm-cleanup-2, -8).
+- Telemetry, after the cleanup: Phase 10 of the roadmap written before the playbook (audit-2026-12-10-5); its store-agnostic tasks are in the cleanup (trysm-cleanup-2, -8).
 
 ## Closed works
 
@@ -16,7 +16,7 @@ Each spec's "Left open" holds what is left.
 - [skills-approval-gate](works/skills-approval-gate/spec.md): an agent approves a skill under an `agent:` label (skills-approval-gate-1, -2).
 - [trysm-launch](works/trysm-launch/spec.md): the public launch as trysm, a Claude Code plugin, Linux only (trysm-launch-2, -45). The former name's aliases are dropped (trysm-launch-3, U3 of trysm-cleanup).
 - [edd-rename](works/edd-rename/spec.md): the flow is Evidence-Driven Development, and `odd/review-*` became `edd/` with legacy reads (edd-rename-1, -2).
-- [peer-benchmark](works/peer-benchmark/spec.md): defects against playbook and gentle-ai ([report](works/peer-benchmark/report.md)); built on `chore/on-demand-owner-rules`.
+- [peer-benchmark](works/peer-benchmark/spec.md): defects against playbook and gentle-ai ([report](works/peer-benchmark/report.md)).
 - [trysm-efficiency](works/trysm-efficiency/spec.md): measured first, then cut.
 - [playbook-v5-convergence](works/playbook-v5-convergence/spec.md): converged with playbook v5.7.0, Claude Code only.
 - Closed without delivery (playbook-v5-convergence-7): Hermes runtime (tag `archive/hermes-runtime`) and review-efficiency (tag `archive/review-efficiency`).

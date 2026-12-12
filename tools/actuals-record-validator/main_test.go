@@ -836,32 +836,18 @@ func TestStoredResultThatIsNotAResultExitsSevenNamingTheFile(t *testing.T) {
 	}
 }
 
-// TestSpecZeroCaseScenarioWordingIsAccepted pins the rule to the SCENARIO that
-// documents it. The zero case is the one where a writer has nothing to itemize,
-// and openspec/specs/actuals-instrumentation/spec.md spells out what the record
-// must then say. The half-disclosure guard requires BOTH stems, so a scenario
-// whose own words name only the durable half describes a record the validator
-// hard-stops at exit 6 — the spec and the rule disagreeing about the same
-// sentence, which is the defect class this instrument exists to remove.
-// Feeding the scenario's own words through the validator is the only check that
-// cannot drift from it.
-func TestSpecZeroCaseScenarioWordingIsAccepted(t *testing.T) {
-	specPath := filepath.Join(repoRoot(t), filepath.FromSlash("openspec/specs/actuals-instrumentation/spec.md"))
-	body, err := os.ReadFile(specPath)
-	if err != nil {
-		t.Fatalf("read spec: %v", err)
-	}
-	const marker = "explicitly states that all counted checkpoints"
-	var scenario string
-	for _, line := range strings.Split(string(body), "\n") {
-		if strings.Contains(line, marker) {
-			scenario = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "- THEN"))
-			break
-		}
-	}
-	if scenario == "" {
-		t.Fatalf("spec.md no longer carries the zero-case scenario (%q)", marker)
-	}
+// TestZeroCaseScenarioWordingIsAccepted pins the rule to the wording of the
+// scenario that documented it. The zero case is the one where a writer has
+// nothing to itemize, and the spec of the capability (openspec/specs/
+// actuals-instrumentation/spec.md, deleted at the tag archive/pre-cleanup-history)
+// spelled out what the record must then say. The half-disclosure guard requires
+// BOTH stems, so a scenario whose own words name only the durable half describes
+// a record the validator hard-stops at exit 6 — the spec and the rule
+// disagreeing about the same sentence, which is the defect class this
+// instrument exists to remove. Feeding the scenario's own words through the
+// validator is the only check that cannot drift from it, so they are kept here.
+func TestZeroCaseScenarioWordingIsAccepted(t *testing.T) {
+	const scenario = "`variance_vs_plan` explicitly states that all counted checkpoints were durably observed and that zero were reconstructed from the closure narrative, not silently omitting comment — the zero case names BOTH halves of the split, because the half-disclosure rule rejects prose that names only one"
 	record := validRecord()
 	record["checkpoint_count"] = 1
 	record["variance_vs_plan"] = scenario

@@ -294,42 +294,18 @@ func TestActualsInstrumentationContract(t *testing.T) {
 	})
 }
 
-// TestAbolishedVocabularySweptFromCurrentSections is the structural sweep guard Phase 9
-// (work unit 2) adds. Three consecutive verify rounds found the same defect class — abolished
-// path-scan/first-parent/receipt-bound vocabulary surviving in a CURRENT section — because each
+// TestAbolishedVocabularySweptFromShippedArtifacts is the structural sweep guard Phase 9
+// (work unit 2) added. Three consecutive verify rounds found the same defect class — abolished
+// path-scan/first-parent/receipt-bound vocabulary surviving in a current section — because each
 // remediation fixed only the exact line a report cited by number and never swept the rest of
-// the artifact (Engram obs #2888, "a file:line citation is a SAMPLE, never the extent"). This
-// test converts "somebody remembered to sweep" into "the suite fails if anyone doesn't": it
-// greps every shipped artifact this change's D2 revision 3 touches for that vocabulary, with
-// exactly one exception — design.md's own explicitly-marked
-// "### D2 (revision 2 — SUPERSEDED, retained for provenance)" section, which intentionally
-// preserves the abolished mechanism's description for historical record. Every other file, and
-// every other section of design.md, must have zero hits.
-func TestAbolishedVocabularySweptFromCurrentSections(t *testing.T) {
+// the artifact (a file:line citation is a SAMPLE, never the extent). This test converts
+// "somebody remembered to sweep" into "the suite fails if anyone doesn't": it greps every
+// shipped artifact this change's D2 revision 3 touched for that vocabulary, and none of them has a
+// carve-out. The design, proposal, spec and archive report of sdd-cycle-timestamp-instrumentation
+// were swept too while they were in the tree; they went with openspec/ (tag
+// archive/pre-cleanup-history), and the history is no longer a shipped artifact.
+func TestAbolishedVocabularySweptFromShippedArtifacts(t *testing.T) {
 	repoRoot := actualsInstrumentationRepoRoot(t)
-	// sdd-cycle-timestamp-instrumentation was archived to
-	// openspec/changes/archive/2026-08-19-sdd-cycle-timestamp-instrumentation/ — design.md and
-	// proposal.md moved with it, byte-identical, so this guard follows them there. The delta spec
-	// no longer exists as a standalone shipped artifact: it was merged into the canonical capability
-	// spec, which is what future readers and future changes actually consult, so specRelPath now
-	// points at the merged canonical file rather than the archived (historical) delta copy.
-	const designRelPath = "openspec/changes/archive/2026-08-19-sdd-cycle-timestamp-instrumentation/design.md"
-	const proposalRelPath = "openspec/changes/archive/2026-08-19-sdd-cycle-timestamp-instrumentation/proposal.md"
-	const specRelPath = "openspec/specs/actuals-instrumentation/spec.md"
-	// archiveReportRelPath closes the exact gap a review correction found (2026-08-19,
-	// lineage review-d2ddff54c94f83b4): the abolished "receipt-bound" resolution-path
-	// language reappeared in this change's own archive-report.md, a shipped artifact this
-	// sweep never checked. Scoped to this change's own report only, not every archived
-	// change's report — this vocabulary describes sdd-cycle-timestamp-instrumentation's own
-	// abolished D2 mechanism, and no other archive-report.md in the repo contains any of it
-	// (swept directly before adding this path).
-	const archiveReportRelPath = "openspec/changes/archive/2026-08-19-sdd-cycle-timestamp-instrumentation/archive-report.md"
-	const supersededHeading = "### D2 (revision 2 — SUPERSEDED, retained for provenance)"
-	// The exact heading that terminates the SUPERSEDED carve-out. Pinned by exact text
-	// (including its "###" level) rather than inferred by level — see stripMarkdownSection's
-	// doc comment and verify round 4's W2 finding.
-	const supersededTerminatorHeading = "### D3 — Where anchors are written"
-
 	abolished := []string{
 		"path-scan",
 		"first-parent",
@@ -338,59 +314,22 @@ func TestAbolishedVocabularySweptFromCurrentSections(t *testing.T) {
 		"earliest commit on the default branch carrying",
 		// Phase 13: the abolished tautological `approved_tree` definition — see
 		// R016_R017_R018_closure_feedback_anchor_prose's FORBID list above for the
-		// full rationale. Swept across every shipped artifact, not only SKILL.md,
-		// per Engram obs #2888 ("a citation is a sample, never the extent").
+		// full rationale. Swept across every shipped artifact, not only SKILL.md.
 		"otherwise `landing_commit`'s own tree",
 	}
 
-	t.Run("design_md_current_sections", func(t *testing.T) {
-		doc := readRepoFile(t, repoRoot, designRelPath)
-		current, err := stripMarkdownSection(doc, supersededHeading, supersededTerminatorHeading)
-		if err != nil {
-			t.Fatalf("stripping design.md's SUPERSEDED block (heading %q, terminator %q): %v — the terminator heading may have been renamed, deleted, or demoted (verify round 4, W2)", supersededHeading, supersededTerminatorHeading, err)
-		}
-		if current == doc {
-			t.Fatal("stripMarkdownSection made no change — the SUPERSEDED heading text drifted, so this guard is not exercising the carve-out it claims to")
-		}
+	for _, path := range []string{
+		actualsSchemaRelPath,
+		correctedActualsFixtureRelPath,
+		correctedActualsSkillsValidateOndiskGateFixtureRelPath,
+	} {
+		body := readRepoFile(t, repoRoot, path)
 		for _, word := range abolished {
-			if strings.Contains(current, word) {
-				t.Fatalf("design.md's CURRENT (non-SUPERSEDED) sections must not contain %q — a file:line citation is a SAMPLE, never the extent (Engram obs #2888)", word)
+			if strings.Contains(body, word) {
+				t.Fatalf("%s must not contain %q — this file has no carve-out", path, word)
 			}
 		}
-	})
-
-	t.Run("design_md_superseded_block_still_carries_the_provenance", func(t *testing.T) {
-		// The inverse guard: the SUPERSEDED block is a deliberate carve-out, not a second
-		// place for the vocabulary to quietly vanish from. If a future edit deletes the
-		// whole block, this must fail loudly rather than let the check above pass vacuously
-		// only because there is nothing left to find anywhere.
-		doc := readRepoFile(t, repoRoot, designRelPath)
-		body, err := sliceMarkdownSection(doc, supersededHeading)
-		if err != nil {
-			t.Fatalf("design.md must still carry the heading %q: %v", supersededHeading, err)
-		}
-		if !strings.Contains(body, "receipt-bound") || !strings.Contains(body, "path-scan") {
-			t.Fatal("design.md's SUPERSEDED block must still document the abolished receipt-bound/path-scan mechanism it retains for provenance")
-		}
-	})
-
-	t.Run("other_shipped_artifacts_have_no_carve_out", func(t *testing.T) {
-		for _, path := range []string{
-			proposalRelPath,
-			specRelPath,
-			actualsSchemaRelPath,
-			correctedActualsFixtureRelPath,
-			correctedActualsSkillsValidateOndiskGateFixtureRelPath,
-			archiveReportRelPath,
-		} {
-			body := readRepoFile(t, repoRoot, path)
-			for _, word := range abolished {
-				if strings.Contains(body, word) {
-					t.Fatalf("%s must not contain %q — this file has no SUPERSEDED carve-out", path, word)
-				}
-			}
-		}
-	})
+	}
 }
 
 // TestReviewLensCountIsCountedFromTheRowsOfTheStoredResults pins what own-rdd T5 (S8) moves: the lens count of the
@@ -825,8 +764,9 @@ func sliceMarkdownSection(doc, heading string) (string, error) {
 // removed — the heading line itself and its body, up to (not including) the exact
 // terminatorHeading line. It is the complement of sliceMarkdownSection: where that function
 // extracts a section, this one extracts everything BUT that section, so a sweep can assert
-// "nowhere else" for content deliberately preserved in one marked carve-out (design.md's
-// "SUPERSEDED, retained for provenance" block — see TestAbolishedVocabularySweptFromCurrentSections).
+// "nowhere else" for content deliberately preserved in one marked carve-out (the "SUPERSEDED,
+// retained for provenance" block of a design document, which the sweep of the actuals
+// instrumentation used while that design was in the tree).
 //
 // terminatorHeading is matched by its EXACT text, including its "#" level, not merely by
 // "the next heading whose level is <= heading's level" the way sliceMarkdownSection's own

@@ -1,0 +1,25 @@
+{
+  "kind": "sweeper",
+  "base": "3c479753277ec4ca8bdeece30ffa2bc06e95ba77",
+  "head": "0fcd38b2588f6d1963fa5dd77505256322c9c9af",
+  "diff_sha256": "3b64fac45eced3c544ee26a34562e61ab4ed32f06e384fd0f59e690fcd56ff24",
+  "sweep": "0fcd38b2588f-1.sweep.json",
+  "commit": null,
+  "candidates": [
+    {
+      "candidate": "T1 path: tools/archive-reconcile/known-gaps.txt",
+      "disposition": "live",
+      "evidence": "deleted on purpose: the ledger of the live step of CI against this checkout's openspec/changes, which the commit removes with the step; `git grep -I -F tools/archive-reconcile/known-gaps.txt` at the head outside odd/, openspec/, edd/, docs/playbook/works/, docs/architecture/adr-*, role-design, tools/review-bench and CHANGELOG.md finds 0 hits, and what is left is history that records what was (U14 of the work's spec, and the stored reviews)"
+    },
+    {
+      "candidate": "T1 name: --repo",
+      "disposition": "live",
+      "evidence": "the flag the removed CI step passed to `trysm archive-reconcile` and the removed test passed to run(); it is a flag the tool and the verb still have: `git grep -F -e --repo` at the head finds it in tools/archive-reconcile/main.go (usageText and the flag set), bin/lib/usage.sh, docs/reference.md, docs/development.md and the actuals-record step of .github/workflows/ci.yml, which the commit leaves as they are"
+    },
+    {
+      "candidate": "T1 name: TestShippedLedgerMatchesThisRepository",
+      "disposition": "live",
+      "evidence": "removed on purpose with the ledger it pinned (its subject, tools/archive-reconcile/known-gaps.txt, no longer exists); `git grep -I -w TestShippedLedgerMatchesThisRepository` at the head outside the history paths finds 0 hits, and the 2 files that name it, odd/tasks/phase9-c11-openspec-archive.md and openspec/changes/archive/2026-09-10-longterm-mem-sync-triggers/verify-report.md, are history that records what was"
+    }
+  ]
+}

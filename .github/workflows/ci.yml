@@ -205,32 +205,6 @@ jobs:
           fi
           test "$status" -eq 5
 
-      # The fixtures above prove the validator's edges. This step proves the
-      # contracts the repository actually carries still pass, so a schema or
-      # validator change cannot silently invalidate real history.
-      # --exists-root is deliberately NOT used here: archived contracts point at
-      # change directories that archiving consumed.
-      - name: Validate real entry contracts
-        run: |
-          go build -C tools/entry-contract-validator -o "$RUNNER_TEMP/entry-contract-validator" .
-          shopt -s globstar nullglob
-          validated=0
-          skipped=0
-          failed=0
-          for contract in openspec/changes/**/entry.json; do
-            status=0
-            "$RUNNER_TEMP/entry-contract-validator" \
-              --schema skills/_shared/entry-contract.schema.json \
-              --instance "$contract" || status=$?
-            case "$status" in
-              0) validated=$((validated + 1)) ;;
-              7) skipped=$((skipped + 1)); echo "SKIPPED pre-v2 legacy contract: $contract" ;;
-              *) failed=$((failed + 1)); echo "::error file=$contract::entry-contract validation failed with exit $status" ;;
-            esac
-          done
-          echo "entry contracts: $validated validated, $skipped skipped (pre-v2 legacy), $failed failed"
-          test "$failed" -eq 0
-
   test-deterministic-check-runner:
     name: Deterministic Check Runner
     runs-on: ubuntu-latest
@@ -302,50 +276,6 @@ jobs:
               --repo "$PWD"
           done
 
-  test-archive-anchor-gate:
-    name: Archive Anchor Gate
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # The gate resolves recorded landing commits with `git show`, so a
-          # shallow clone would make a truthful anchor look unresolvable.
-          fetch-depth: 0
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: tools/archive-anchor-gate/go.mod
-
-      - name: Gofmt
-        working-directory: tools/archive-anchor-gate
-        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
-
-      - name: Vet
-        working-directory: tools/archive-anchor-gate
-        run: go vet ./...
-
-      - name: Test
-        working-directory: tools/archive-anchor-gate
-        run: go test ./... -cover
-
-      # The behavioural half. Every archive report written under the anchor
-      # convention either carries a resolvable landing commit — verified against
-      # `git show -s --format=%T` when a tree was recorded — or explicitly
-      # records the absent/self-asserted/rejected outcome. Declared gaps live in
-      # known-gaps.txt; a gap that closes fails the run as a stale waiver, so the
-      # ledger cannot outlive the gap it describes.
-      - name: Archive reports carry a resolvable anchor
-        run: |
-          set -euo pipefail
-          # -C changes the process working directory, so --repo is absolute and
-          # --known-gaps is resolved inside the tool's own module directory.
-          go run -C tools/archive-anchor-gate . \
-            --repo "$PWD" \
-            --known-gaps known-gaps.txt
-
   review-anchor:
     name: Merge Lands A Reviewed Tree
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
@@ -391,45 +321,6 @@ jobs:
       - name: Test
         working-directory: tools/archive-reconcile
         run: go test ./... -cover
-
-      # This job, not lint-shell, owns the end-to-end assertion: reaching the
-      # guard itself requires building it, so it belongs where the toolchain is
-      # pinned by go-version-file rather than assumed present on the runner.
-      #
-      # Unlike the module's own tests above, this step is a live gate on this
-      # checkout's actual openspec/changes/ state, not a fixture. It is
-      # expected to be RED whenever a stranded change is genuinely present —
-      # that is the exact condition this guard exists to surface, not a test
-      # bug. Do not add tolerance for a non-zero exit here to keep this job
-      # green; that would defeat the guard it exists to run.
-      #
-      # Declared gaps live in known-gaps.txt, exactly as they do for the
-      # sibling archive-anchor-gate job: every line there is a change this
-      # guard genuinely fails on today. That ledger is a record, not an
-      # exemption — a NEW stranded or undetermined change is not on it and
-      # still fails this step, and a listed change that stops failing fails
-      # this step as a stale waiver until its line is deleted. Do not add
-      # entries to keep the job green.
-      # Invoked through the overlay wrapper, not `go run` directly. The wrapper
-      # is the only surface a maintainer actually types, and it carries real
-      # behaviour of its own: it builds the guard, runs it from $CALLER_CWD,
-      # and remaps the one exit-1 case that would otherwise read as "stranded
-      # change found" when the caller's directory has vanished. This step is
-      # its ONLY invocation anywhere -- nothing in engine/shelltest covers it --
-      # so calling the binary directly here would leave that wrapper untested
-      # while this comment still claimed the job owns the end-to-end assertion.
-      #
-      # The ledger path is REPOSITORY-RELATIVE on purpose: the wrapper runs the
-      # guard from $CALLER_CWD, so "known-gaps.txt" alone would resolve against
-      # whatever directory the caller happened to be in, not the tool's module
-      # directory. That is the same trap that made --exists-root a gate no
-      # contract could pass.
-      - name: Archive reconcile guard against this repository
-        run: |
-          set -euo pipefail
-          bin/trysm archive-reconcile \
-            --repo "$PWD" \
-            --known-gaps tools/archive-reconcile/known-gaps.txt
 
   test-tui:
     name: TUI Tests

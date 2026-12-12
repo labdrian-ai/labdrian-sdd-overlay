@@ -513,9 +513,8 @@ trysm review <verb>
         `{"feature", "outcome": clear or refused, "reason"}`, `[]` for `no-feature`). Every refusal and any failure of
         git or of the store is one line `error: review anchor: <reason>` on stderr and nothing on stdout. Nothing is
         stored. The job refuses a merge only once the owner marks it a required check in the branch protection of the
-        repository, and a pull request whose commits were reviewed only by gentle-ai receipts is refused. The gate
-        for openspec archives (`tools/archive-anchor-gate`) is not changed. Exit 0 verified or no-feature, 1 usage
-        error, refusal or any other failure.
+        repository, and a pull request whose commits were reviewed only by gentle-ai receipts is refused. Exit 0
+        verified or no-feature, 1 usage error, refusal or any other failure.
     launch --runtime claude --feature <name> --base <rev> --head <rev> --rows <id,id> --model <model> [--cwd <repo>]
         This is the one verb that starts a reviewer, on Claude Code with no tool. It reads the brief on stdin, binds the candidate as
         `bind` does (making or reusing the detached worktree) and runs one tool-free `claude --print

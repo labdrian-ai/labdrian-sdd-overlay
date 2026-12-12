@@ -849,8 +849,7 @@ func writeLedger(t *testing.T, dir, content string) string {
 
 // TestWaivedStrandedChangeDoesNotFailTheRun pins (a): a stranded change listed
 // in the ledger is recorded as a known gap and does not carry the run's exit
-// status, exactly as the sibling archive-anchor-gate waives a non-compliant
-// report it already knows about.
+// status.
 func TestWaivedStrandedChangeDoesNotFailTheRun(t *testing.T) {
 	root := t.TempDir()
 	newChange(t, root, "stranded-known", allChecked)
@@ -1067,45 +1066,13 @@ func TestLedgerParsingAndUnreadableLedger(t *testing.T) {
 	})
 }
 
-// TestLedgerIsDocumentedInUsage pins requirement 1: the flag is documented the
-// way the sibling gate documents its own, so an operator reading the usage
-// text learns both properties rather than only that the flag exists.
+// TestLedgerIsDocumentedInUsage pins requirement 1: an operator reading the
+// usage text learns both properties of the ledger rather than only that the
+// flag exists.
 func TestLedgerIsDocumentedInUsage(t *testing.T) {
 	for _, want := range []string{"--known-gaps", "stale waiver"} {
 		if !strings.Contains(usageText, want) {
 			t.Errorf("usageText does not mention %q:\n%s", want, usageText)
 		}
-	}
-}
-
-// TestShippedLedgerMatchesThisRepository pins the ledger file itself: every
-// line in tools/archive-reconcile/known-gaps.txt must be a gap this repository
-// genuinely has right now. If one of them closes, this test and the guard both
-// fail until the line is deleted.
-func TestShippedLedgerMatchesThisRepository(t *testing.T) {
-	root := repoRoot(t)
-	if _, err := os.Stat(filepath.Join(root, "openspec", "changes")); err != nil {
-		t.Skipf("live openspec/changes not found under %s, skipping: %v", root, err)
-	}
-
-	var stdout, stderr bytes.Buffer
-	got := run([]string{"--repo", root, "--known-gaps", "known-gaps.txt"}, &stdout, &stderr)
-
-	if got != outcomeClean {
-		t.Fatalf("run() against this repository with the shipped ledger = exit %d, want %d (outcomeClean); stdout=%q stderr=%q", got, outcomeClean, stdout.String(), stderr.String())
-	}
-	waived, err := readKnownGaps("known-gaps.txt")
-	if err != nil {
-		t.Fatalf("read the shipped ledger: %v", err)
-	}
-	if len(waived) == 0 {
-		// An empty ledger waives nothing, so the run reports a plain clean.
-		if !strings.HasPrefix(stdout.String(), "archive-reconcile: clean — ") || !strings.Contains(stdout.String(), "none stranded.") {
-			t.Errorf("stdout %q does not report a clean run for an empty ledger", stdout.String())
-		}
-		return
-	}
-	if !strings.Contains(stdout.String(), "known gap(s)") {
-		t.Errorf("stdout %q does not state the waived count", stdout.String())
 	}
 }

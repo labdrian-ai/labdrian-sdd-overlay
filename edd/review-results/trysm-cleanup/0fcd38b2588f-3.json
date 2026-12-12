@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "3c479753277ec4ca8bdeece30ffa2bc06e95ba77",
+    "head": "0fcd38b2588f6d1963fa5dd77505256322c9c9af",
+    "diff_sha256": "3b64fac45eced3c544ee26a34562e61ab4ed32f06e384fd0f59e690fcd56ff24",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "docs/reference.md",
+      "engine/cmd/review_anchor_test.go",
+      "tools/archive-reconcile/known-gaps.txt",
+      "tools/archive-reconcile/main.go",
+      "tools/archive-reconcile/main_test.go"
+    ]
+  },
+  "rows": [
+    "recall",
+    "readability"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "3c479753277ec4ca8bdeece30ffa2bc06e95ba77",
+      "head": "0fcd38b2588f6d1963fa5dd77505256322c9c9af",
+      "diff_sha256": "3b64fac45eced3c544ee26a34562e61ab4ed32f06e384fd0f59e690fcd56ff24"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "docs/reference.md",
+        "engine/cmd/review_anchor_test.go",
+        "tools/archive-reconcile/known-gaps.txt",
+        "tools/archive-reconcile/main.go",
+        "tools/archive-reconcile/main_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "severity": "SUGGESTION",
+        "location": "tools/archive-reconcile/main_test.go:1076-1078",
+        "claim": "The removed TestShippedLedgerMatchesThisRepository was the only visible caller of the helper repoRoot(t) in this hunk. If no other test calls it, the helper is now dead code. gofmt and go vet, the checks this job runs, do not flag an unused function, so CI stays green. The diff alone cannot show whether other callers exist.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "tools/archive-reconcile/main_test.go base 1083-1086: `root := repoRoot(t)` inside the deleted test"
+        ]
+      },
+      {
+        "id": "F2",
+        "severity": "SUGGESTION",
+        "location": "docs/reference.md:513-517",
+        "claim": "TestUsageReadmeAndWrapperDocumentReviewAnchor (engine/cmd/review_anchor_test.go, ending at line 312) checks documentation of `review anchor`. If it asserts on text in docs/reference.md that included the removed sentence about `tools/archive-anchor-gate`, it would now fail. The diff does not show its assertions, so this cannot be confirmed. The commit leaves the test unchanged.",
+        "evidence_class": "inferential",
+        "causal_disposition": "unknown",
+        "proof_refs": [
+          "docs/reference.md:515-517 removes `The gate for openspec archives (`tools/archive-anchor-gate`) is not changed.`"
+        ]
+      }
+    ],
+    "evidence": [
+      "ci.yml: test-entry-contract-validator keeps its fixture steps (the context above hunk 1 ends with `test \"$status\" -eq 5`), so the job still has steps after the removal of 'Validate real entry contracts'.",
+      "ci.yml: test-archive-anchor-gate is removed whole. The review-anchor job header and the context lines after it are not in the changed lines, so its text, its `if` and its position are untouched.",
+      "ci.yml: test-archive-reconcile keeps its Test step (`go test ./... -cover`) after the removal of the guard step, and no remaining shown step references known-gaps.txt, openspec/changes or tools/archive-anchor-gate.",
+      "review_anchor_test.go:344-346 keeps the exact-text containment check of the review-anchor block immediately followed by `  test-archive-reconcile:`. Only the ordering check against the removed job is dropped, so the check of the review-anchor text is not weakened.",
+      "main.go and main_test.go: only comments change apart from the deleted shipped-ledger test. usageText, the --known-gaps flag and the other ledger tests (e.g. TestWaivedStrandedChangeDoesNotFailTheRun, TestLedgerIsDocumentedInUsage) remain.",
+      "docs/reference.md: the exit-code sentence 'Exit 0 verified or no-feature, 1 usage error, refusal or any other failure.' is preserved verbatim after reflow.",
+      "bin/lib/tool_runners.sh is not touched by this diff, so the diff cannot break the archive-reconcile wrapper."
+    ]
+  }
+}

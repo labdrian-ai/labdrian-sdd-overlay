@@ -312,7 +312,7 @@ func TestUsageReadmeAndWrapperDocumentReviewAnchor(t *testing.T) {
 }
 
 // The CI job runs the verb on the merge GitHub prepares and on a push to main, and nowhere else (own-rdd T7b, S7 a, h):
-// the job is the one block below, after the job of the archive gate and before the next job.
+// the job is the one block below, before the job of the archive reconcile guard.
 func TestCIJobRunsReviewAnchorOnPullRequestsAndMain(t *testing.T) {
 	raw, err := os.ReadFile("../../.github/workflows/ci.yml")
 	if err != nil {
@@ -342,9 +342,6 @@ func TestCIJobRunsReviewAnchorOnPullRequestsAndMain(t *testing.T) {
 `
 	text := string(raw)
 	if !strings.Contains(text, "\n"+job+"  test-archive-reconcile:") {
-		t.Errorf("ci.yml lacks the job review-anchor as S7 (a) gives it, between test-archive-anchor-gate and test-archive-reconcile")
-	}
-	if strings.Index(text, "\n  test-archive-anchor-gate:") > strings.Index(text, "\n  review-anchor:") {
-		t.Errorf("ci.yml puts the job review-anchor before the job test-archive-anchor-gate")
+		t.Errorf("ci.yml lacks the job review-anchor as S7 (a) gives it, right before test-archive-reconcile")
 	}
 }
