@@ -35,9 +35,9 @@ func queryArgsWithGoal(project, goal any) map[string]any {
 	return in
 }
 
-// TestPreToolUseChecksNoGoalOfAnEngramSearchUnderScopeGoal: a search of the plan's project passes
+// TestPreToolUseChecksNoGoalOfAMemorycardSearchUnderScopeGoal: a search of the plan's project passes
 // whatever goal it names, or none, and a search of another project is denied for its project alone.
-func TestPreToolUseChecksNoGoalOfAnEngramSearchUnderScopeGoal(t *testing.T) {
+func TestPreToolUseChecksNoGoalOfAMemorycardSearchUnderScopeGoal(t *testing.T) {
 	for _, tool := range queryTools {
 		t.Run(tool, func(t *testing.T) {
 			e := newHookEnv(t)
@@ -64,6 +64,6 @@ func TestPreToolUseNeverChecksTheGoalOfASearchUnderScopeProject(t *testing.T) {
 	e := newHookEnv(t)
 	e.running(t, "proj-1", "wf-1", "odd")
 	for _, goal := range []any{nil, "goal-2", "goal-1", 7} {
-		assertSilent(t, "scope project", e.gate(t, e.repo, "mcp__engram__mem_search", queryArgsWithGoal("proj-1", goal)))
+		assertSilent(t, "scope project", e.gate(t, e.repo, "mcp__memorycard__mem_search", queryArgsWithGoal("proj-1", goal)))
 	}
 }

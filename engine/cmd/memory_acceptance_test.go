@@ -104,7 +104,7 @@ func TestMemoryWiringAcceptance(t *testing.T) {
 		check(t, "bound instructions", w.engine(w.repo, "", "memory", "plan", "--instructions"), block+"\n")
 		unchanged(t, before)
 	}
-	allowedTool := "mcp__plugin_engram_engram__mem_get_observation"
+	allowedTool := "mcp__plugin_memorycard_memorycard__mem_get"
 	allowedInput := map[string]any{"id": 4216}
 	denied := func(t *testing.T) {
 		t.Helper()
