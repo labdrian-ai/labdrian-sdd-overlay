@@ -496,7 +496,7 @@ func checkIncidentLogShape(body string) []string {
 		msgs = append(msgs, "body contains an ISO date, which reads as an incident-log entry rather than a lesson")
 	}
 	if memoryRefRe.MatchString(body) {
-		msgs = append(msgs, "body contains an memory reference (engram:<id> or memorycard:<id>), which reads as an incident-log entry rather than a lesson")
+		msgs = append(msgs, "body contains a memory reference (engram:<id> or memorycard:<id>), which reads as an incident-log entry rather than a lesson")
 	}
 	if prIssueRe.MatchString(body) {
 		msgs = append(msgs, "body contains a PR or issue number, which reads as an incident-log entry rather than a lesson")
