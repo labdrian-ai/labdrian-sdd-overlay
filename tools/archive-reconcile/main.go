@@ -19,10 +19,9 @@ func main() {
 // usageText names the flags this guard accepts. --repo lets it scan a
 // repository other than the caller's own working directory, which is what
 // makes it testable against a temp fixture directory instead of only the live
-// repo it ships in. --known-gaps is documented the way the sibling
-// tools/archive-anchor-gate documents its own ledger: not just that the flag
-// exists, but the two properties that make the ledger a record of a gap rather
-// than a permission to keep it.
+// repo it ships in. --known-gaps is documented with more than the fact that
+// the flag exists: the two properties that make the ledger a record of a gap
+// rather than a permission to keep it.
 const usageText = `usage: archive-reconcile [--repo <path>] [--known-gaps <path>]
 
   --repo PATH        repository root to scan (default: the caller's working
