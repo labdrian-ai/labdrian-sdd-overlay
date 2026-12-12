@@ -2,7 +2,7 @@
 
 Read-only cost and efficiency report over Claude Code session logs.
 Standard library only; imports nothing else from this repository.
-Design record: `docs/architecture/adr-telemetry-cost-baseline.md`. Ledger: `odd/tasks/telemetry-cost-baseline.md`.
+Design record: `docs/architecture/adr-telemetry-cost-baseline.md`. Ledger: `odd/tasks/telemetry-cost-baseline.md`, at the tag `archive/pre-cleanup-history`.
 
 ```bash
 cd telemetry

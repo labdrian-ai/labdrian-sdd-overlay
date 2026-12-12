@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Plans live in docs/playbook/works/<work>/ and odd/tasks/ is history (playbook-v5-convergence-5, -29). No Go file of
+// Plans live in docs/playbook/works/<work>/ and odd/tasks/ was deleted (playbook-v5-convergence-5, -29, trysm-cleanup-3). No Go file of
 // the engine that is not a test names odd/tasks, so no code reads a task document, derives a feature from one or tells
 // a user to look there. A test may cite a ledger of odd/tasks as the history of what it pins.
 func TestNoCodeOfTheEngineNamesOddTasks(t *testing.T) {

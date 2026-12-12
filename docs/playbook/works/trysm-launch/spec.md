@@ -5,7 +5,7 @@ Learned: 2026-12-10
 
 ## What and why
 
-labdrian-sdd-overlay launches publicly as **trysm**, a product of kadiacompany, no longer an overlay nor an improvement of gentle-ai (trysm-launch-7). It is for developers who use Claude Code: anyone installs it in one step, without cloning the repository, installing Go, or knowing labdrian (trysm-launch-2). It is the Phase 11 release of the [roadmap](../../../../openspec/decisions/standalone-platform-roadmap.md), launched without the Phase 10 metrics and with the Engram code paths still in (accepted cost, memorycard #6178).
+labdrian-sdd-overlay launches publicly as **trysm**, a product of kadiacompany, no longer an overlay nor an improvement of gentle-ai (trysm-launch-7). It is for developers who use Claude Code: anyone installs it in one step, without cloning the repository, installing Go, or knowing labdrian (trysm-launch-2). It is the Phase 11 release of the roadmap (`openspec/decisions/standalone-platform-roadmap.md`, at the tag `archive/pre-cleanup-history`), launched without the Phase 10 metrics and with the Engram code paths still in (accepted cost, memorycard #6178).
 
 - **Name:** a complete rename with migration: command `trysm`, variables `TRYSM_*`, folder `~/.trysm`; for one version `labdrian` and `LABDRIAN_*` keep working as aliases and `~/.labdrian-overlay` migrates by itself (trysm-launch-3).
 - **Repository:** `labdrian-ai/labdrian-sdd-overlay` renamed to `labdrian-ai/trysm`; it moves to kadiacompany later (trysm-launch-8).
