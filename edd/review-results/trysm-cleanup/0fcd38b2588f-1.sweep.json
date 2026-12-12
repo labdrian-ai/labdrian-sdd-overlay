@@ -1,0 +1,93 @@
+{
+  "kind": "sweep",
+  "base": "3c479753277ec4ca8bdeece30ffa2bc06e95ba77",
+  "head": "0fcd38b2588f6d1963fa5dd77505256322c9c9af",
+  "diff_sha256": "3b64fac45eced3c544ee26a34562e61ab4ed32f06e384fd0f59e690fcd56ff24",
+  "outcome": "fired",
+  "t1": {
+    "deleted_or_renamed": [
+      "tools/archive-reconcile/known-gaps.txt"
+    ],
+    "removed_names": [
+      {
+        "name": "--repo",
+        "hits": [
+          "CHANGELOG.md",
+          "bin/lib/usage.sh",
+          "docs/development.md",
+          "edd/review-receipts/consolidation-phase9/review-55260927969e0526.review-state.json",
+          "edd/review-receipts/consolidation-phase9/review-94bcf88f55185c66.review-state.json",
+          "edd/review-receipts/own-rdd/review-008db681cb5f73bd.review-state.json",
+          "edd/review-receipts/own-rdd/review-87630674cf9a2b24.review-state.json",
+          "edd/review-receipts/own-rdd/review-dda16bddb8ccdfda.review-state.json",
+          "edd/review-receipts/phase9-c25-review-hunt/review-55260927969e0526.review-state.json",
+          "edd/review-receipts/phase9-c25-review-hunt/review-94bcf88f55185c66.review-state.json",
+          "edd/review-receipts/phase9-c26-review-contract/review-55260927969e0526.review-state.json",
+          "edd/review-receipts/phase9-c26-review-contract/review-94bcf88f55185c66.review-state.json",
+          "edd/review-receipts/phase9-c27-review-recall/review-55260927969e0526.review-state.json",
+          "edd/review-receipts/phase9-c27-review-recall/review-94bcf88f55185c66.review-state.json",
+          "edd/review-results/README.md",
+          "edd/review-results/phase9-c11-openspec-archive/91dc9fa507eb-2.json",
+          "edd/review-results/phase9-c22-knowledge-ingestion/a00310b22a81-2.exempt.json",
+          "engine/cmd/registry_golden_cases_test.go",
+          "engine/cmd/registry_golden_verbs_test.go",
+          "engine/cmd/skills_flags.go",
+          "engine/cmd/skills_flags_test.go",
+          "engine/cmd/skills_install_cli_test.go",
+          "engine/cmd/skills_writers_argv_golden_test.go",
+          "engine/cmd/testdata/registry-golden/add-refuses-what-it-cannot-add.golden",
+          "engine/cmd/testdata/registry-golden/add-registers-a-skill-in-the-registry-and-the-manifest.golden",
+          "engine/cmd/testdata/registry-golden/registry-reads-a-list-item-with-a-colon-and-a-space.golden",
+          "engine/cmd/testdata/skills-writers-argv-golden/add-argv-reads-the-last-of-a-repeated-flag.golden",
+          "engine/cmd/testdata/skills-writers-argv-golden/add-argv-says-what-it-does-with-a-flag-that-has-no-value.golden",
+          "engine/cmd/testdata/skills-writers-argv-golden/add-argv-takes-the-flags-it-reads.golden",
+          "engine/cmd/testdata/skills-writers-argv-golden/approve-argv-refuses-a-flag-it-does-not-know-and-a-word.golden",
+          "engine/cmd/testdata/skills-writers-argv-golden/install-argv-says-what-it-does-with-a-flag-it-does-not-know.golden",
+          "engine/cmd/testdata/skills-writers-argv-golden/remove-argv-takes-the-flags-it-reads.golden",
+          "engine/cmd/testdata/skills-writers-argv-golden/sync-manifest-argv-takes-the-flags-it-reads.golden",
+          "engine/cmd/usage.go",
+          "engine/skills/actuals_instrumentation_contract_test.go",
+          "engine/skills/app/add.go",
+          "engine/skills/issue_creation_artifact_test.go",
+          "odd/tasks/consolidation-phase9.md",
+          "odd/tasks/own-rdd.md",
+          "odd/tasks/phase9-c11-openspec-archive.md",
+          "odd/tasks/phase9-c22-knowledge-ingestion.md",
+          "openspec/changes/archive/2026-07-10-skill-external-provenance/apply-progress.md",
+          "openspec/changes/archive/2026-07-10-skill-external-provenance/design.md",
+          "openspec/changes/archive/2026-07-10-skill-external-provenance/proposal.md",
+          "openspec/changes/archive/2026-07-10-skill-external-provenance/specs/spec.md",
+          "openspec/changes/archive/2026-07-10-skill-external-provenance/tasks.md",
+          "openspec/changes/archive/2026-07-10-skill-external-provenance/verify-report.md",
+          "openspec/changes/archive/2026-08-24-tui-self-update-offer/design.md",
+          "openspec/changes/archive/2026-09-13-pi-package-hardening/apply-progress.md",
+          "openspec/changes/archive/2026-09-13-pi-package-hardening/archive-report.md",
+          "openspec/changes/archive/2026-09-13-pi-package-hardening/verify-report.md",
+          "openspec/specs/skill-lifecycle/spec.md",
+          "plugins/trysm/skills/_shared/pre-sdd-contracts.md",
+          "plugins/trysm/skills/issue-creation/references/procedure.md",
+          "skills/_shared/pre-sdd-contracts.md",
+          "skills/issue-creation/references/procedure.md",
+          "tools/actuals-record-validator/main.go",
+          "tools/actuals-record-validator/main_test.go",
+          "tools/archive-anchor-gate/gate_test.go",
+          "tools/archive-anchor-gate/main.go",
+          "tools/archive-anchor-gate/receipt_test.go"
+        ]
+      },
+      {
+        "name": "TestShippedLedgerMatchesThisRepository",
+        "hits": [
+          "odd/tasks/phase9-c11-openspec-archive.md",
+          "openspec/changes/archive/2026-09-10-longterm-mem-sync-triggers/verify-report.md"
+        ]
+      }
+    ]
+  },
+  "t2": [],
+  "t3": [],
+  "t4": {
+    "leftovers": [],
+    "orphaned_fixtures": []
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "binding": {
+    "base": "3c479753277ec4ca8bdeece30ffa2bc06e95ba77",
+    "head": "0fcd38b2588f6d1963fa5dd77505256322c9c9af",
+    "diff_sha256": "3b64fac45eced3c544ee26a34562e61ab4ed32f06e384fd0f59e690fcd56ff24",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "docs/reference.md",
+      "engine/cmd/review_anchor_test.go",
+      "tools/archive-reconcile/known-gaps.txt",
+      "tools/archive-reconcile/main.go",
+      "tools/archive-reconcile/main_test.go"
+    ]
+  },
+  "rows": [
+    "risk-line"
+  ],
+  "reply": {
+    "candidate": {
+      "base": "3c479753277ec4ca8bdeece30ffa2bc06e95ba77",
+      "head": "0fcd38b2588f6d1963fa5dd77505256322c9c9af",
+      "diff_sha256": "3b64fac45eced3c544ee26a34562e61ab4ed32f06e384fd0f59e690fcd56ff24"
+    },
+    "inspection": {
+      "status": "completed",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "docs/reference.md",
+        "engine/cmd/review_anchor_test.go",
+        "tools/archive-reconcile/known-gaps.txt",
+        "tools/archive-reconcile/main.go",
+        "tools/archive-reconcile/main_test.go"
+      ],
+      "reason": ""
+    },
+    "findings": [],
+    "evidence": [
+      "ci.yml: the diff removes only the step 'Validate real entry contracts' with its comment, the job test-archive-anchor-gate, and the step 'Archive reconcile guard against this repository' with its comment. No changed line falls inside the review-anchor job, and the hunks show it still directly followed by test-archive-reconcile.",
+      "ci.yml: the steps kept next to the removals (the preceding fixture step of the entry-contract job, and the 'go test ./... -cover' step of test-archive-reconcile) remain, so neither edited job is left without steps in the visible hunks. The full file was not available to parse or to search for other references to the removed job.",
+      "review_anchor_test.go: the exact-text check of the review-anchor block followed by 'test-archive-reconcile:' is unchanged. Only the ordering assertion against the removed job was dropped, and the failure message and comment were updated.",
+      "tools/archive-reconcile: main.go changes a comment only, not usageText or any code. main_test.go changes two comments and deletes only TestShippedLedgerMatchesThisRepository, which read the deleted known-gaps.txt and the live openspec/changes.",
+      "docs/reference.md: only the sentence about tools/archive-anchor-gate is removed; the exit code statement is reflowed with the same wording.",
+      "Inspection was limited to the supplied diff. No tests, builds or repository-wide searches were run."
+    ]
+  }
+}
