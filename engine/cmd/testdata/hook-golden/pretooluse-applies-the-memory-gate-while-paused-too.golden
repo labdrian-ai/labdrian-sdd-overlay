@@ -1,17 +1,17 @@
 $ projection hook --event PreToolUse
 # paused, another project
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this Engram read asks for project \"other\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: this memorycard read asks for project \"other\", but the memory plan of workflow wf-1 of project proj-1 permits only project \"proj-1\". Name project \"proj-1\" without all_projects, or stop following this workflow with 'trysm workflow unbind'."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
 # paused, the plan's project
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"proj-1"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"proj-1"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---

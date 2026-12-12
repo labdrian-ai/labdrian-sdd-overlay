@@ -1,77 +1,86 @@
 $ projection hook --event PreToolUse
 # scope none, {"project":"proj-1"}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"proj-1"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"proj-1"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every memorycard read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
 # scope none, {"project":"other"}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every memorycard read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
 # scope none, {}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every memorycard read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
 # scope none, {"project":""}
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":""},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":""},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every memorycard read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
 # scope none, "a string"
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":"a string","tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":"a string","tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every memorycard read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
 # a read by id is denied too: scope none has no source
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_engram_engram__mem_get_observation","tool_input":{"id":"e1"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_memorycard_memorycard__mem_get","tool_input":{"id":"e1"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every memorycard read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
-# so is another Engram read
+# so is another memorycard read
+--- stdin ---
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_memorycard_memorycard__mem_context","tool_input":{"query":"q","project":"proj-1"},"tool_use_id":"toolu_01"}
+--- exit ---
+0
+--- stdout ---
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every memorycard read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
+--- stderr ---
+
+$ projection hook --event PreToolUse
+# an Engram read is no memory read (S15 of phase 9)
 --- stdin ---
 {"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_engram_engram__mem_context","tool_input":{"query":"q","project":"proj-1"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"trysm: workflow wf-1 of project proj-1 (profile \"standalone-minimal\") permits no project in its memory plan (scope none), so every Engram read is denied. Stop following this workflow with 'trysm workflow unbind' to read it."}}
 --- stderr ---
 
 $ projection hook --event PreToolUse
 # a write is never touched
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_engram_engram__mem_save","tool_input":{"title":"t"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__plugin_memorycard_memorycard__mem_save","tool_input":{"title":"t"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---

@@ -10,7 +10,7 @@ $ projection hook --event PreToolUse
 $ projection hook --event PreToolUse
 # the workflow log is gone: a query
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -28,7 +28,7 @@ $ projection hook --event PreToolUse
 $ projection hook --event PreToolUse
 # the workflow log is foreign: a query
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -46,7 +46,7 @@ $ projection hook --event PreToolUse
 $ projection hook --event PreToolUse
 # the workflow log is malformed: a query
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -64,7 +64,7 @@ $ projection hook --event PreToolUse
 $ projection hook --event PreToolUse
 # the workflow log drifted: a query
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -82,7 +82,7 @@ $ projection hook --event PreToolUse
 $ projection hook --event PreToolUse
 # the binding file is foreign: a query
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -100,7 +100,7 @@ $ projection hook --event PreToolUse
 $ projection hook --event PreToolUse
 # the binding file is malformed: a query
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
@@ -118,7 +118,7 @@ $ projection hook --event PreToolUse
 $ projection hook --event PreToolUse
 # the binding file is gone: a query
 --- stdin ---
-{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__engram__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
+{"session_id":"s1","transcript_path":"/t.jsonl","cwd":"<REPO>","permission_mode":"default","hook_event_name":"PreToolUse","tool_name":"mcp__memorycard__mem_search","tool_input":{"project":"other"},"tool_use_id":"toolu_01"}
 --- exit ---
 0
 --- stdout ---
